@@ -2960,6 +2960,7 @@
         "The link to this content has expired.": "A ligação para este conteúdo expirou.",
         "The link to this content has been withdrawn.": "A ligação para este conteúdo foi retirada.",
         "This content cannot be shown on this website.": "Este conteúdo não pode ser mostrado neste site.",
+        "Launchpad is not available for your account.": "O Launchpad não está disponível para a sua conta.",
         "The content could not be loaded.": "Não foi possível carregar o conteúdo.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n pedido chegou depois de o token ter sido revogado.", "%n pedidos chegaram depois de o token ter sido revogado."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token de incorporação usa este tema e passa a usar o tema predefinido.", "%n tokens de incorporação usam este tema e passam a usar o tema predefinido."],

@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Ο σύνδεσμος προς αυτό το περιεχόμενο έχει λήξει.",
     "The link to this content has been withdrawn." : "Ο σύνδεσμος προς αυτό το περιεχόμενο έχει αποσυρθεί.",
     "This content cannot be shown on this website." : "Αυτό το περιεχόμενο δεν μπορεί να εμφανιστεί σε αυτόν τον ιστότοπο.",
+    "Launchpad is not available for your account." : "Το Launchpad δεν είναι διαθέσιμο για τον λογαριασμό σας.",
     "The content could not be loaded." : "Δεν ήταν δυνατή η φόρτωση του περιεχομένου.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n αίτημα έφτασε μετά την ανάκληση του διακριτικού.", "%n αιτήματα έφτασαν μετά την ανάκληση του διακριτικού."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n διακριτικό ενσωμάτωσης χρησιμοποιεί αυτό το θέμα και επιστρέφει στο προεπιλεγμένο θέμα.", "%n διακριτικά ενσωμάτωσης χρησιμοποιούν αυτό το θέμα και επιστρέφουν στο προεπιλεγμένο θέμα."],

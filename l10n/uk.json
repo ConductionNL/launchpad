@@ -2963,6 +2963,7 @@
         "The link to this content has expired.": "Термін дії посилання на цей вміст минув.",
         "The link to this content has been withdrawn.": "Посилання на цей вміст відкликано.",
         "This content cannot be shown on this website.": "Цей вміст неможливо показати на цьому вебсайті.",
+        "Launchpad is not available for your account.": "Launchpad недоступний для вашого облікового запису.",
         "The content could not be loaded.": "Не вдалося завантажити вміст.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n запит надійшов після відкликання токена.", "%n запити надійшли після відкликання токена.", "%n запитів надійшло після відкликання токена."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n токен вбудовування використовує цю тему й повертається до типової теми.", "%n токени вбудовування використовують цю тему й повертаються до типової теми.", "%n токенів вбудовування використовують цю тему й повертаються до типової теми."],

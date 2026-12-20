@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "A tartalomra mutató hivatkozás lejárt.",
     "The link to this content has been withdrawn." : "A tartalomra mutató hivatkozást visszavonták.",
     "This content cannot be shown on this website." : "Ez a tartalom nem jeleníthető meg ezen a webhelyen.",
+    "Launchpad is not available for your account." : "A Launchpad nem érhető el az Ön fiókjához.",
     "The content could not be loaded." : "A tartalmat nem sikerült betölteni.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n kérés érkezett a token visszavonása után.", "%n kérés érkezett a token visszavonása után."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n beágyazási token használja ezt a témát, és az alapértelmezett témára vált vissza.", "%n beágyazási token használja ezt a témát, és az alapértelmezett témára vált vissza."],

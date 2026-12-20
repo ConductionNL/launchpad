@@ -2960,6 +2960,7 @@
         "The link to this content has expired.": "Lidhja për këtë përmbajtje ka skaduar.",
         "The link to this content has been withdrawn.": "Lidhja për këtë përmbajtje është tërhequr.",
         "This content cannot be shown on this website.": "Kjo përmbajtje nuk mund të shfaqet në këtë sajt.",
+        "Launchpad is not available for your account.": "Launchpad nuk është i disponueshëm për llogarinë tuaj.",
         "The content could not be loaded.": "Përmbajtja nuk mund të ngarkohej.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n kërkesë mbërriti pasi token-i u revokua.", "%n kërkesa mbërritën pasi token-i u revokua."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token ngulitjeje përdor këtë temë dhe kthehet te tema e parazgjedhur.", "%n token-ë ngulitjeje përdorin këtë temë dhe kthehen te tema e parazgjedhur."],

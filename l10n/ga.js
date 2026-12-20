@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Tá an nasc chuig an ábhar seo imithe in éag.",
     "The link to this content has been withdrawn." : "Tarraingíodh siar an nasc chuig an ábhar seo.",
     "This content cannot be shown on this website." : "Ní féidir an t-ábhar seo a thaispeáint ar an suíomh gréasáin seo.",
+    "Launchpad is not available for your account." : "Níl Launchpad ar fáil do do chuntas.",
     "The content could not be loaded." : "Níorbh fhéidir an t-ábhar a lódáil.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["Tháinig %n iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n n-iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n iarratas tar éis an comhartha a chúlghairm."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["Úsáideann %n chomhartha leabaithe an téama seo agus titeann sé siar ar an téama réamhshocraithe.", "Úsáideann %n chomhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe.", "Úsáideann %n chomhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe.", "Úsáideann %n gcomhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe.", "Úsáideann %n comhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe."],

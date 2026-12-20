@@ -2973,6 +2973,7 @@
         "The link to this content has expired.": "Der Link zu diesem Inhalt ist abgelaufen.",
         "The link to this content has been withdrawn.": "Der Link zu diesem Inhalt wurde zurückgezogen.",
         "This content cannot be shown on this website.": "Dieser Inhalt kann auf dieser Website nicht angezeigt werden.",
+        "Launchpad is not available for your account.": "Launchpad ist für Ihr Konto nicht verfügbar.",
         "The content could not be loaded.": "Der Inhalt konnte nicht geladen werden.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n Anfrage kam nach dem Widerruf des Tokens an.", "%n Anfragen kamen nach dem Widerruf des Tokens an."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n Einbettungstoken verwendet dieses Theme und fällt auf das Standard-Theme zurück.", "%n Einbettungstoken verwenden dieses Theme und fallen auf das Standard-Theme zurück."],

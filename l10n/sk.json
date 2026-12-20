@@ -2963,6 +2963,7 @@
         "The link to this content has expired.": "Platnosť odkazu na tento obsah vypršala.",
         "The link to this content has been withdrawn.": "Odkaz na tento obsah bol stiahnutý.",
         "This content cannot be shown on this website.": "Tento obsah sa na tejto webovej stránke nedá zobraziť.",
+        "Launchpad is not available for your account.": "Launchpad nie je pre váš účet dostupný.",
         "The content could not be loaded.": "Obsah sa nepodarilo načítať.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n požiadavka prišla po odvolaní tokenu.", "%n požiadavky prišli po odvolaní tokenu.", "%n požiadaviek prišlo po odvolaní tokenu."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token na vkladanie používa tento motív a prejde na predvolený motív.", "%n tokeny na vkladanie používajú tento motív a prejdú na predvolený motív.", "%n tokenov na vkladanie používa tento motív a prejde na predvolený motív."],

@@ -55,6 +55,7 @@ class TemplateService {
 	 * @return Dashboard The created dashboard.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-7
+	 * @orphaned-write-capability exclude No live caller since organisation-default-is-a-normal-dashboard removed the template rung; kept as the pre-change copy path the e2e re-sync and permission suites use to make legacy copies (design "Copies stay", tests/e2e/support/adminTemplates.ts).
 	 */
 	public function createDashboardFromTemplate(
 		string $userId,

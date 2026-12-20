@@ -2960,6 +2960,7 @@
         "The link to this content has expired.": "Linkki tähän sisältöön on vanhentunut.",
         "The link to this content has been withdrawn.": "Linkki tähän sisältöön on peruttu.",
         "This content cannot be shown on this website.": "Tätä sisältöä ei voi näyttää tällä verkkosivustolla.",
+        "Launchpad is not available for your account.": "Launchpad ei ole käytettävissä tililläsi.",
         "The content could not be loaded.": "Sisältöä ei voitu ladata.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n pyyntö saapui tunnuksen perumisen jälkeen.", "%n pyyntöä saapui tunnuksen perumisen jälkeen."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n upotustunnus käyttää tätä teemaa ja palaa oletusteemaan.", "%n upotustunnusta käyttää tätä teemaa ja palaa oletusteemaan."],

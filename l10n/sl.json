@@ -2966,6 +2966,7 @@
         "The link to this content has expired.": "Povezava do te vsebine je potekla.",
         "The link to this content has been withdrawn.": "Povezava do te vsebine je bila umaknjena.",
         "This content cannot be shown on this website.": "Te vsebine ni mogoče prikazati na tem spletnem mestu.",
+        "Launchpad is not available for your account.": "Launchpad ni na voljo za vaš račun.",
         "The content could not be loaded.": "Vsebine ni bilo mogoče naložiti.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n zahteva je prispela po preklicu žetona.", "%n zahtevi sta prispeli po preklicu žetona.", "%n zahteve so prispele po preklicu žetona.", "%n zahtev je prispelo po preklicu žetona."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n žeton za vdelavo uporablja to temo in se vrne na privzeto temo.", "%n žetona za vdelavo uporabljata to temo in se vrneta na privzeto temo.", "%n žetoni za vdelavo uporabljajo to temo in se vrnejo na privzeto temo.", "%n žetonov za vdelavo uporablja to temo in se vrne na privzeto temo."],

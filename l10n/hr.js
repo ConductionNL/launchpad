@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Poveznica na ovaj sadržaj je istekla.",
     "The link to this content has been withdrawn." : "Poveznica na ovaj sadržaj je povučena.",
     "This content cannot be shown on this website." : "Ovaj sadržaj nije moguće prikazati na ovom web-mjestu.",
+    "Launchpad is not available for your account." : "Launchpad nije dostupan za vaš račun.",
     "The content could not be loaded." : "Sadržaj nije bilo moguće učitati.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n zahtjev stigao je nakon opoziva tokena.", "%n zahtjeva stigla su nakon opoziva tokena.", "%n zahtjeva stiglo je nakon opoziva tokena."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n token za ugradnju koristi ovu temu i vraća se na zadanu temu.", "%n tokena za ugradnju koriste ovu temu i vraćaju se na zadanu temu.", "%n tokena za ugradnju koristi ovu temu i vraća se na zadanu temu."],

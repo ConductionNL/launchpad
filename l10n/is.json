@@ -2960,6 +2960,7 @@
         "The link to this content has expired.": "Tengillinn á þetta efni er útrunninn.",
         "The link to this content has been withdrawn.": "Tengillinn á þetta efni hefur verið dreginn til baka.",
         "This content cannot be shown on this website.": "Ekki er hægt að sýna þetta efni á þessu vefsvæði.",
+        "Launchpad is not available for your account.": "Launchpad er ekki í boði fyrir aðganginn þinn.",
         "The content could not be loaded.": "Ekki tókst að hlaða efninu.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n beiðni barst eftir að tókinn var afturkallaður.", "%n beiðnir bárust eftir að tókinn var afturkallaður."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n ívefjunartóki notar þetta þema og fellur aftur á sjálfgefna þemað.", "%n ívefjunartókar nota þetta þema og falla aftur á sjálfgefna þemað."],

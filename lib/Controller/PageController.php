@@ -122,16 +122,28 @@ class PageController extends Controller {
 	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(string $deepLink = ''): TemplateResponse {
+		// REQ-DASH-041: a portal-only user who opens the app by its address gets
+		// one plain line, not the empty workspace with its create button and tour.
+		$userId = $this->resolveUserId();
+		if ($userId !== '' && $this->settings->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return new TemplateResponse(
+				appName: Application::APP_ID,
+				templateName: 'not-available',
+				params: [],
+				renderAs: TemplateResponse::RENDER_AS_USER
+			);
+		}
+
 		$this->addAssets(script: 'launchpad-main');
 
 		// Settings are read once and reused below; getSettings() resolves every
 		// safe default, so neither read throws on an unset key.
 		$settings = $this->settings->adminSettingsService->getSettings();
-		$userId = $this->resolveUserId();
 		$allowedWidgets = $this->allowedWidgets(userId: $userId);
 		$widgets = AllowedWidgetFilter::permitted(
 			widgets: $this->resolveWidgetCatalogue(settings: $settings),

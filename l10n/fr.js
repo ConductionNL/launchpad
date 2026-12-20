@@ -2947,6 +2947,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Le lien vers ce contenu a expiré.",
     "The link to this content has been withdrawn." : "Le lien vers ce contenu a été retiré.",
     "This content cannot be shown on this website." : "Ce contenu ne peut pas être affiché sur ce site web.",
+    "Launchpad is not available for your account." : "Launchpad n’est pas disponible pour votre compte.",
     "The content could not be loaded." : "Le contenu n’a pas pu être chargé.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n requête est arrivée après la révocation du jeton.", "%n requêtes sont arrivées après la révocation du jeton."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n jeton d’intégration utilise ce thème et revient au thème par défaut.", "%n jetons d’intégration utilisent ce thème et reviennent au thème par défaut."],

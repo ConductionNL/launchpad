@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Saite uz šo saturu ir beigusies.",
     "The link to this content has been withdrawn." : "Saite uz šo saturu ir atsaukta.",
     "This content cannot be shown on this website." : "Šo saturu nevar parādīt šajā tīmekļa vietnē.",
+    "Launchpad is not available for your account." : "Launchpad jūsu kontam nav pieejams.",
     "The content could not be loaded." : "Saturu nevarēja ielādēt.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n pieprasījumu ienāca pēc pilnvaras atsaukšanas.", "%n pieprasījums ienāca pēc pilnvaras atsaukšanas.", "%n pieprasījumi ienāca pēc pilnvaras atsaukšanas."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n iegulšanas pilnvaru izmanto šo motīvu un pāriet uz noklusējuma motīvu.", "%n iegulšanas pilnvara izmanto šo motīvu un pāriet uz noklusējuma motīvu.", "%n iegulšanas pilnvaras izmanto šo motīvu un pāriet uz noklusējuma motīvu."],

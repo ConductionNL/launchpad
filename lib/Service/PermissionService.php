@@ -72,6 +72,8 @@ class PermissionService {
 	 *                                 layered on top of the
 	 *                                 permissions capability
 	 *                                 (REQ-ROLE-007, REQ-ROLE-008).
+	 * @param PortalUserPolicy|null $portalUsers Whether a user signs in to a portal only,
+	 *                                           who may create no dashboard (REQ-DASH-041).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -81,6 +83,7 @@ class PermissionService {
 		private readonly IGroupManager $groupManager,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly RoleService $roleService,
+		private readonly ?PortalUserPolicy $portalUsers=null,
 	) {
 	}//end __construct()
 
@@ -462,8 +465,14 @@ class PermissionService {
 	 * @return bool Whether the user can create dashboards.
 	 *
 	 * @spec openspec/specs/permissions/spec.md
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
 	 */
 	public function canCreateDashboard(string $userId): bool {
+		// REQ-DASH-041: a portal-only user gets no Launchpad dashboard, own ones included.
+		if ($this->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return false;
+		}
+
 		// REQ-ROLE-008: Viewer role explicitly blocks dashboard creation
 		// including personal dashboards (REQ-ROLE-003 scenario).
 		if ($this->roleService->isViewer(userId: $userId) === true) {

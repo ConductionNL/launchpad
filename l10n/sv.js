@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Länken till det här innehållet har gått ut.",
     "The link to this content has been withdrawn." : "Länken till det här innehållet har dragits tillbaka.",
     "This content cannot be shown on this website." : "Det här innehållet kan inte visas på den här webbplatsen.",
+    "Launchpad is not available for your account." : "Launchpad är inte tillgängligt för ditt konto.",
     "The content could not be loaded." : "Innehållet kunde inte läsas in.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n begäran kom efter att token återkallades.", "%n begäranden kom efter att token återkallades."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n inbäddningstoken använder det här temat och faller tillbaka på standardtemat.", "%n inbäddningstokens använder det här temat och faller tillbaka på standardtemat."],

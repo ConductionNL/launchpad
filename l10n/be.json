@@ -2963,6 +2963,7 @@
         "The link to this content has expired.": "Тэрмін дзеяння спасылкі на гэта змесціва скончыўся.",
         "The link to this content has been withdrawn.": "Спасылка на гэта змесціва адклікана.",
         "This content cannot be shown on this website.": "Гэта змесціва немагчыма паказаць на гэтым вэб-сайце.",
+        "Launchpad is not available for your account.": "Launchpad недаступны для вашага ўліковага запісу.",
         "The content could not be loaded.": "Не ўдалося загрузіць змесціва.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n запыт паступіў пасля адклікання токена.", "%n запыты паступілі пасля адклікання токена.", "%n запытаў паступіла пасля адклікання токена."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n токен убудоўвання выкарыстоўвае гэту тэму і пераходзіць на прадвызначаную тэму.", "%n токены ўбудоўвання выкарыстоўваюць гэту тэму і пераходзяць на прадвызначаную тэму.", "%n токенаў убудоўвання выкарыстоўваюць гэту тэму і пераходзяць на прадвызначаную тэму."],

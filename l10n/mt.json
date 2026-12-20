@@ -2966,6 +2966,7 @@
         "The link to this content has expired.": "Il-link għal dan il-kontenut skada.",
         "The link to this content has been withdrawn.": "Il-link għal dan il-kontenut ġie rtirat.",
         "This content cannot be shown on this website.": "Dan il-kontenut ma jistax jintwera fuq dan is-sit web.",
+        "Launchpad is not available for your account.": "Launchpad mhux disponibbli għall-kont tiegħek.",
         "The content could not be loaded.": "Il-kontenut ma setax jitgħabba.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n talba waslet wara li t-token ġie rrevokat.", "%n talbiet waslu wara li t-token ġie rrevokat.", "%n-il talba waslu wara li t-token ġie rrevokat.", "%n talba waslu wara li t-token ġie rrevokat."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token tal-inkorporazzjoni juża din it-tema u jaqa' lura għat-tema default.", "%n tokens tal-inkorporazzjoni jużaw din it-tema u jaqgħu lura għat-tema default.", "%n-il token tal-inkorporazzjoni jużaw din it-tema u jaqgħu lura għat-tema default.", "%n token tal-inkorporazzjoni jużaw din it-tema u jaqgħu lura għat-tema default."],

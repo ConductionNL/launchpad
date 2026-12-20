@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Link sellele sisule on aegunud.",
     "The link to this content has been withdrawn." : "Link sellele sisule on tagasi võetud.",
     "This content cannot be shown on this website." : "Seda sisu ei saa sellel veebisaidil näidata.",
+    "Launchpad is not available for your account." : "Launchpad ei ole teie kontole saadaval.",
     "The content could not be loaded." : "Sisu ei õnnestunud laadida.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n päring saabus pärast loa tühistamist.", "%n päringut saabus pärast loa tühistamist."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n manustamise luba kasutab seda teemat ja läheb tagasi vaiketeemale.", "%n manustamise luba kasutavad seda teemat ja lähevad tagasi vaiketeemale."],

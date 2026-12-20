@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "La colliaziun a quest cuntegn è scadida.",
     "The link to this content has been withdrawn." : "La colliaziun a quest cuntegn è vegnida retratga.",
     "This content cannot be shown on this website." : "Quest cuntegn na po betg vegnir mussà sin questa website.",
+    "Launchpad is not available for your account." : "Launchpad n’è betg disponibel per Voss conto.",
     "The content could not be loaded." : "Il cuntegn n'ha betg pudì vegnir chargià.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n dumondas èn arrivadas suenter che il token è vegnì revocà.", "%n dumondas èn arrivadas suenter che il token è vegnì revocà."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n tokens d'integraziun duvran quest tema e returnan al tema predefinì.", "%n tokens d'integraziun duvran quest tema e returnan al tema predefinì."],

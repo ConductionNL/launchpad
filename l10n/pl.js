@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Link do tej zawartości wygasł.",
     "The link to this content has been withdrawn." : "Link do tej zawartości został wycofany.",
     "This content cannot be shown on this website." : "Tej zawartości nie można pokazać na tej stronie.",
+    "Launchpad is not available for your account." : "Launchpad nie jest dostępny dla Twojego konta.",
     "The content could not be loaded." : "Nie udało się wczytać zawartości.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n żądanie dotarło po cofnięciu tokenu.", "%n żądania dotarły po cofnięciu tokenu.", "%n żądań dotarło po cofnięciu tokenu."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n token osadzania używa tego motywu i wraca do motywu domyślnego.", "%n tokeny osadzania używają tego motywu i wracają do motywu domyślnego.", "%n tokenów osadzania używa tego motywu i wraca do motywu domyślnego."],

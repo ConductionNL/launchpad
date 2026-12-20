@@ -32,3 +32,9 @@ and no organisation default from Launchpad, and Launchpad SHALL NOT appear in th
 - WHEN they request `GET /api/dashboard`
 - THEN no dashboard is returned
 - AND Launchpad is not in their navigation
+
+#### Scenario: A portal resident opens Launchpad by its address
+- GIVEN a portal-only user
+- WHEN they open `/apps/launchpad`
+- THEN they see one line saying Launchpad is not available for their account, with no workspace, no create button and no tour
+- AND `POST /api/dashboard` refuses them with 403

@@ -2960,6 +2960,7 @@
         "The link to this content has expired.": "De Link op dësen Inhalt ass ofgelaf.",
         "The link to this content has been withdrawn.": "De Link op dësen Inhalt gouf zréckgezunn.",
         "This content cannot be shown on this website.": "Dësen Inhalt kann op dëser Websäit net ugewise ginn.",
+        "Launchpad is not available for your account.": "Launchpad ass fir Äre Kont net verfügbar.",
         "The content could not be loaded.": "Den Inhalt konnt net geluede ginn.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n Ufro ass ukomm, nodeems den Token zréckgezu gouf.", "%n Ufroe sinn ukomm, nodeems den Token zréckgezu gouf."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n Abett-Token benotzt dësen Theme a fällt op de Standard-Theme zréck.", "%n Abett-Tokene benotzen dësen Theme a falen op de Standard-Theme zréck."],

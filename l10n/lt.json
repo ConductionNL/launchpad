@@ -2963,6 +2963,7 @@
         "The link to this content has expired.": "Nuorodos į šį turinį galiojimas baigėsi.",
         "The link to this content has been withdrawn.": "Nuoroda į šį turinį atšaukta.",
         "This content cannot be shown on this website.": "Šio turinio negalima rodyti šioje svetainėje.",
+        "Launchpad is not available for your account.": "Launchpad jūsų paskyrai nepasiekiamas.",
         "The content could not be loaded.": "Nepavyko įkelti turinio.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n užklausa atėjo po žetono atšaukimo.", "%n užklausos atėjo po žetono atšaukimo.", "%n užklausų atėjo po žetono atšaukimo."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n įterpimo žetonas naudoja šią temą ir grįžta prie numatytosios temos.", "%n įterpimo žetonai naudoja šią temą ir grįžta prie numatytosios temos.", "%n įterpimo žetonų naudoja šią temą ir grįžta prie numatytosios temos."],

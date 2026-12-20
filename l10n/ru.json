@@ -2963,6 +2963,7 @@
         "The link to this content has expired.": "Срок действия ссылки на это содержимое истёк.",
         "The link to this content has been withdrawn.": "Ссылка на это содержимое отозвана.",
         "This content cannot be shown on this website.": "Это содержимое нельзя показать на этом сайте.",
+        "Launchpad is not available for your account.": "Launchpad недоступен для вашей учётной записи.",
         "The content could not be loaded.": "Не удалось загрузить содержимое.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n запрос поступил после отзыва токена.", "%n запроса поступили после отзыва токена.", "%n запросов поступили после отзыва токена."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n токен встраивания использует эту тему и вернётся к теме по умолчанию.", "%n токена встраивания используют эту тему и вернутся к теме по умолчанию.", "%n токенов встраивания используют эту тему и вернутся к теме по умолчанию."],

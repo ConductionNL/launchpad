@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Bu içeriğin bağlantısının süresi doldu.",
     "The link to this content has been withdrawn." : "Bu içeriğin bağlantısı geri çekildi.",
     "This content cannot be shown on this website." : "Bu içerik bu web sitesinde gösterilemez.",
+    "Launchpad is not available for your account." : "Launchpad hesabınız için kullanılamıyor.",
     "The content could not be loaded." : "İçerik yüklenemedi.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["Belirteç iptal edildikten sonra %n istek geldi.", "Belirteç iptal edildikten sonra %n istek geldi."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n yerleştirme belirteci bu temayı kullanıyor ve varsayılan temaya geri dönüyor.", "%n yerleştirme belirteci bu temayı kullanıyor ve varsayılan temaya geri dönüyor."],

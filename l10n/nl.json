@@ -3057,6 +3057,7 @@
         "The link to this content has expired.": "De link naar deze inhoud is verlopen.",
         "The link to this content has been withdrawn.": "De link naar deze inhoud is ingetrokken.",
         "This content cannot be shown on this website.": "Deze inhoud kan niet op deze website worden getoond.",
+        "Launchpad is not available for your account.": "Launchpad is niet beschikbaar voor uw account.",
         "The content could not be loaded.": "De inhoud kon niet worden geladen.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n aanvraag kwam binnen nadat het token was ingetrokken.", "%n aanvragen kwamen binnen nadat het token was ingetrokken."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n insluittoken gebruikt dit thema en valt terug op het standaardthema.", "%n insluittokens gebruiken dit thema en vallen terug op het standaardthema."],

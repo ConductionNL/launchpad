@@ -446,6 +446,8 @@ is deleted its screen link SHALL be revoked.
 - **THEN** the tab MUST NOT offer Create screen link
 - **AND** a create request he sends MUST be refused with HTTP 403
 
+@e2e exclude covered by src/components/Workspace/config/__tests__/SharingScreenLink.spec.js 'shows nothing to someone who may not share' (vitest) and ScreenLinkServiceTest::testCreateIsRefusedWhenTheSharingPolicyForbidsSharing (phpunit; OCSForbiddenException answers 403)
+
 #### Scenario: A screen link does not grow into a rotation
 
 @e2e exclude a back-door API call with no UI path; pinned by KioskServiceTest and the controller test for PUT on a screen link

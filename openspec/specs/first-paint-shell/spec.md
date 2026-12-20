@@ -103,6 +103,8 @@ SHALL NOT read anything the page does not already read.
 - **WHEN** the page renders
 - **THEN** the shell's frames name exactly the placements the page draws first (the `dashboardFirstLoad` envelope's, or a deep-linked dashboard's own), in the same order
 
+@e2e exclude covered by PageControllerIndexTest::testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads (phpunit; frames equal the dashboardFirstLoad placements, in order, for an owned and a group dashboard) and PageControllerIndexTest::testTheShellDrawsWhatThePageDrawsFirst (phpunit; a deep-linked dashboard's own placements)
+
 ### Requirement: The page takes over without a layout shift (REQ-FPS-003)
 
 The mounted page SHALL take over from the shell without moving anything: until the dashboard grid has laid out, the

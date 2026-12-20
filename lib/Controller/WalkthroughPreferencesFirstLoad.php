@@ -93,6 +93,19 @@ class WalkthroughPreferencesFirstLoad {
 			return null;
 		}
 
+		return ['values' => (object)$this->storedValues(userId: $userId)];
+	}//end everyPreference()
+
+	/**
+	 * The caller's non-empty `pref_` values, keyed without `pref_`.
+	 *
+	 * @param string $userId The caller's uid.
+	 *
+	 * @return array<string, string> Stored key to stored value.
+	 *
+	 * @spec openspec/specs/initial-state-contract/spec.md#REQ-INIT-015
+	 */
+	private function storedValues(string $userId): array {
 		$values = [];
 		foreach ($this->config->getUserKeys(userId: $userId, appName: Application::APP_ID) as $stored) {
 			$value = $this->config->getUserValue(userId: $userId, appName: Application::APP_ID, key: $stored, default: '');
@@ -101,8 +114,8 @@ class WalkthroughPreferencesFirstLoad {
 			}
 		}
 
-		return ['values' => (object)$values];
-	}//end everyPreference()
+		return $values;
+	}//end storedValues()
 
 	/**
 	 * One preference as `GET /api/preferences/{key}` reads it.

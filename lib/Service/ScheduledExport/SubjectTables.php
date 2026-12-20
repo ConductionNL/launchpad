@@ -266,11 +266,17 @@ class SubjectTables {
 			return ['title' => $title] + self::textTable(tableData: (array)$props['tableData']);
 		}
 
-		$chart = (new ChartTable())->fromContent(content: $props);
-		if ($chart !== null) {
-			return ['title' => $title] + $chart;
-		}
+		return ['title' => $title] + ((new ChartTable())->fromContent(content: $props) ?? self::objectTable(props: $props));
+	}//end table()
 
+	/**
+	 * Rows of objects as a table, the union of their keys as headers.
+	 *
+	 * @param array<string, mixed> $props The widget's content.
+	 *
+	 * @return array{headers: list<string>, rows: list<list<mixed>>}
+	 */
+	private static function objectTable(array $props): array {
 		$data = $props['rows'] ?? $props['data'] ?? [];
 		if (is_array($data) === false) {
 			$data = [];
@@ -288,8 +294,8 @@ class SubjectTables {
 		$headers = array_keys($headers);
 		$rows    = array_map(static fn (array $row): array => array_map(static fn (string $header): mixed => $row[$header] ?? null, $headers), $data);
 
-		return ['title' => $title, 'headers' => array_map('strval', $headers), 'rows' => $rows];
-	}//end table()
+		return ['headers' => array_map('strval', $headers), 'rows' => $rows];
+	}//end objectTable()
 
 	/**
 	 * The headers and rows of a text widget's table: cell texts, the first

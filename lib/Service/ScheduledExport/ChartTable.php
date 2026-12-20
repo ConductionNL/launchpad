@@ -44,15 +44,50 @@ final class ChartTable {
 	 */
 	public function fromContent(array $content): ?array {
 		$inner  = (array)($content['props'] ?? []);
-		$series = $content['series'] ?? $inner['series'] ?? null;
-		if (is_array($series) === false || $series === [] || isset($content['rows']) === true || isset($content['data']) === true) {
+		$series = self::seriesOf(content: $content, inner: $inner);
+		if ($series === null) {
 			return null;
 		}
 
-		$names   = self::names(content: $content, inner: $inner);
 		$columns = self::columns(series: $series);
-		$length  = max(array_merge([count($names)], array_map(static fn (array $entry): int => count((array)($entry['data'] ?? [])), $columns)));
-		$rows    = [];
+		$headers = array_merge(['Category'], array_map(static fn (array $column): string => (string)($column['name'] ?? 'Value'), $columns));
+
+		return ['headers' => $headers, 'rows' => self::rows(names: self::names(content: $content, inner: $inner), columns: $columns)];
+	}//end fromContent()
+
+	/**
+	 * The chart's series, or null when there are none or the content has
+	 * its own rows/data (those take the rows path).
+	 *
+	 * @param array<string, mixed> $content The placement's content.
+	 * @param array<string, mixed> $inner   Its apexcharts overrides.
+	 *
+	 * @return array<mixed>|null
+	 */
+	private static function seriesOf(array $content, array $inner): ?array {
+		$series = $content['series'] ?? $inner['series'] ?? null;
+		if (is_array($series) === false || $series === []) {
+			return null;
+		}
+
+		if (array_intersect_key(array_filter($content, static fn (mixed $value): bool => $value !== null), ['rows' => true, 'data' => true]) !== []) {
+			return null;
+		}
+
+		return $series;
+	}//end seriesOf()
+
+	/**
+	 * One row per category: its name, then each column's value there.
+	 *
+	 * @param list<string>               $names   The category names.
+	 * @param list<array<string, mixed>> $columns The series.
+	 *
+	 * @return list<list<mixed>>
+	 */
+	private static function rows(array $names, array $columns): array {
+		$length = max(array_merge([count($names)], array_map(static fn (array $entry): int => count((array)($entry['data'] ?? [])), $columns)));
+		$rows   = [];
 		for ($index = 0; $index < $length; $index++) {
 			$row = [$names[$index] ?? (string)($index + 1)];
 			foreach ($columns as $column) {
@@ -62,10 +97,8 @@ final class ChartTable {
 			$rows[] = $row;
 		}
 
-		$headers = array_merge(['Category'], array_map(static fn (array $column): string => (string)($column['name'] ?? 'Value'), $columns));
-
-		return ['headers' => $headers, 'rows' => $rows];
-	}//end fromContent()
+		return $rows;
+	}//end rows()
 
 	/**
 	 * The category (or label) names of a chart, as cell texts.

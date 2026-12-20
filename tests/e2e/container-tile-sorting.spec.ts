@@ -233,7 +233,7 @@ test('alphabetically: the tiles are drawn A to Z, left to right', async ({
 	await sortBy('alphabetical')
 
 	await page.goto('/index.php/apps/launchpad/')
-	expect(await drawnOrder(page)).toEqual(ALPHABETICAL)
+	await expect.poll(() => drawnOrder(page)).toEqual(ALPHABETICAL)
 
 	// Sorting is a view: the stored order on the server is untouched.
 	const stored = await api.get(`${API}/dashboard/${dashboard!.id}`)
@@ -336,9 +336,22 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 	await sortBy('most-used')
 	closePopups(context)
 	await page.goto('/index.php/apps/launchpad/')
+	// Click only once the container is drawn (as the test above does), and see
+	// the three clicks counted before reloading, so a miss names its step.
+	await drawnOrder(page)
 	await openTile(page, 'Zaaksysteem', 3)
+	await expect
+		.poll(() =>
+			page.evaluate(
+				([key, child]) =>
+					JSON.parse(window.localStorage.getItem(key) ?? '{}')[child]
+						?.count ?? 0,
+				[TILE_USE_KEY, childKey(0)],
+			),
+		)
+		.toBe(3)
 	await page.reload()
-	expect((await drawnOrder(page))[0]).toBe('Zaaksysteem')
+	await expect.poll(async () => (await drawnOrder(page))[0]).toBe('Zaaksysteem')
 
 	const container = page
 		.locator('.container-widget')
@@ -356,13 +369,29 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 	}
 
 	// Still alphabetical on the next visit: the counts are gone, not hidden.
+	// Polled like the reads above: widgets further down the page mount once it
+	// has settled (REQ-WDG-044) and can reflow it while the tile boxes are read.
 	await page.reload()
-	expect(await drawnOrder(page)).toEqual(ALPHABETICAL)
+	await expect.poll(() => drawnOrder(page)).toEqual(ALPHABETICAL)
 
 	// Until he clicks one again: that tile leads after the next load.
 	await openTile(page, 'Mail', 1)
+	// Reload only once the click is counted, as after the three clicks above:
+	// reloading first drops the count and the order stays alphabetical.
+	await expect
+		.poll(() =>
+			page.evaluate(
+				([key, child]) =>
+					JSON.parse(window.localStorage.getItem(key) ?? '{}')[child]
+						?.count ?? 0,
+				[TILE_USE_KEY, childKey(2)],
+			),
+		)
+		.toBe(1)
 	await page.reload()
-	expect(await drawnOrder(page)).toEqual(['Mail', 'Agenda', 'Zaaksysteem'])
+	await expect
+		.poll(() => drawnOrder(page))
+		.toEqual(['Mail', 'Agenda', 'Zaaksysteem'])
 })
 
 // @e2e container-widget::no-jumping-tiles

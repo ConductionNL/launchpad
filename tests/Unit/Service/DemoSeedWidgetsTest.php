@@ -283,6 +283,11 @@ class DemoSeedWidgetsTest extends TestCase {
 		$this->assertSame(expected: ['my-cases -> object-list'], actual: $result['fallbacks']);
 		$this->assertSame(expected: ['wiki (Wiki)', 'tile unknown'], actual: $result['skipped']);
 		$this->assertSame(expected: [0, 2], actual: array_column(array: $result['placed'], column_key: 'sortOrder'));
+
+		// Once the wiki type ships, the next run places it.
+		$later = $this->expander(types: ['object-list', 'clock', 'wiki'])->expand(entries: $entries);
+		$this->assertSame(expected: ['object-list', 'wiki', 'clock'], actual: array_column(array: $later['placed'], column_key: 'widgetId'));
+		$this->assertSame(expected: ['tile unknown'], actual: $later['skipped']);
 	}//end testUnregisteredTypeUsesItsFallbackOrIsSkipped()
 
 	/**

@@ -3,7 +3,7 @@
 /**
  * Application service factories test
  *
- * Pins the lazy DI factories Application registers for the store plane
+ * Pins the lazy DI factories Registrations registers for the store plane
  * (ADR-080) and the AppHost observability controllers (ADR-040): each
  * resolves its OpenRegister collaborators through optional(), so an absent
  * or broken OpenRegister yields a degraded service, never an exception.
@@ -22,9 +22,10 @@ declare(strict_types=1);
 
 namespace Unit\AppInfo;
 
-use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\AppInfo\Registrations;
 use OCA\LaunchPad\Controller\HealthController;
 use OCA\LaunchPad\Controller\MetricsController;
+use OCA\LaunchPad\Listener\McpToolProvidersListener;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\StoreService;
@@ -40,7 +41,7 @@ use RuntimeException;
 use stdClass;
 
 /**
- * @covers \OCA\LaunchPad\AppInfo\Application
+ * @covers \OCA\LaunchPad\AppInfo\Registrations
  * @uses   \OCA\LaunchPad\Controller\HealthController
  * @uses   \OCA\LaunchPad\Controller\MetricsController
  * @uses   \OCA\LaunchPad\Service\StoreService
@@ -51,7 +52,7 @@ class ApplicationServiceFactoriesTest extends TestCase {
 	private array $factories = [];
 
 	/**
-	 * Run one of Application's private register steps against a context
+	 * Run one of Registrations' private register steps against a context
 	 * that records each registered factory.
 	 *
 	 * @param string $step The private method name.
@@ -65,9 +66,7 @@ class ApplicationServiceFactoriesTest extends TestCase {
 				$this->factories[$name] = $factory;
 			}
 		);
-		// The constructor boots the Nextcloud server; the register steps need none of it.
-		$app = (new ReflectionClass(Application::class))->newInstanceWithoutConstructor();
-		(new ReflectionClass(Application::class))->getMethod($step)->invoke($app, $context);
+		(new ReflectionClass(Registrations::class))->getMethod($step)->invoke(new Registrations(), $context);
 	}//end registerVia()
 
 	/**
@@ -180,4 +179,27 @@ class ApplicationServiceFactoriesTest extends TestCase {
 		$this->assertSame(expected: 'launchpad', actual: $response->getData()['app']);
 		$this->assertNull(self::property(object: $metrics, name: 'engine'));
 	}//end testHealthWithoutOpenRegisterIsUnavailable()
+
+	/**
+	 * The MCP tool provider is announced on OpenRegister's event by name only: registering it loads
+	 * no OpenRegister class, so the app boots where OpenRegister is not installed (mcp-tools REQ-MCP-001).
+	 *
+	 * @return void
+	 */
+	public function testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister(): void {
+		$event      = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
+		$registered = [];
+		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			function (string $event, string $listener) use (&$registered): void {
+				$registered[] = [$event, $listener];
+			}
+		);
+		$loaded = class_exists(class: $event, autoload: false);
+
+		(new ReflectionClass(Registrations::class))->getMethod('registerMcpToolProvider')->invoke(new Registrations(), $context);
+
+		$this->assertSame(expected: [[$event, McpToolProvidersListener::class]], actual: $registered);
+		$this->assertSame(expected: $loaded, actual: class_exists(class: $event, autoload: false), message: 'registering must not autoload the event');
+	}//end testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister()
 }//end class

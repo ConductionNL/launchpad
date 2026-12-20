@@ -114,7 +114,13 @@ test('choosing the Calendar card and Add widget puts it at the first free spot i
 	// Calendar carries a setup window: tick the first calendar and save it.
 	const setup = page.getByRole('dialog', { name: /set up widget/i })
 	await expect(setup).toBeVisible({ timeout: 10_000 })
-	await setup.getByRole('checkbox').first().check({ force: true })
+	// The window also holds the widget's own "Show title" checkbox, so take the
+	// first box of the Calendars group, not the first box of the window.
+	await setup
+		.getByRole('group', { name: 'Calendars' })
+		.getByRole('checkbox')
+		.first()
+		.check({ force: true })
 	await setup.getByRole('button', { name: 'Save' }).click()
 	await expect(setup).toHaveCount(0)
 

@@ -26,6 +26,7 @@ vi.mock('@nextcloud/auth', async (importOriginal) => ({
 vi.mock('@nextcloud/router', async (importOriginal) => ({
 	...(await importOriginal()),
 	generateUrl: (path) => `/index.php${path}`,
+	imagePath: (app, file) => `/custom_apps/${app}/img/${file}`,
 }))
 vi.mock('../../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
@@ -45,6 +46,21 @@ const resolveTileCount = vi.fn()
 vi.mock('../../../../services/tileCount.js', () => ({
 	resolveTileCount: (...args) => resolveTileCount(...args),
 }))
+
+// The hex grid is nextcloud-vue's; here only what the banner hands it is checked.
+vi.mock('@conduction/nextcloud-vue', async (importOriginal) => {
+	const { h } = await import('vue')
+	return {
+		...(await importOriginal()),
+		CnHexWaveBackground: {
+			name: 'CnHexWaveBackground',
+			props: ['cell', 'originX', 'originY', 'emblem'],
+			render() {
+				return h('div', { 'aria-hidden': 'true' })
+			},
+		},
+	}
+})
 
 import TodayFirstWidget, { heroActions } from '../TodayFirstWidget.vue'
 
@@ -213,12 +229,13 @@ describe('TodayFirstWidget', () => {
 					task('overdue', '2026-12-10'),
 				],
 			},
-			{ ...CONTENT, order: 'first', limit: 3 },
+			// Room for five: the task due next week comes after the declared sources.
+			{ ...CONTENT, order: 'first', limit: 5 },
 		)
 		const items = wrapper.findAll('[data-testid^="today-first-item-"]')
 		expect(
 			items.map((entry) => entry.get('.today-first__title').text()),
-		).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket'])
+		).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket', 'Soon: later'])
 		expect(items[0].classes()).toContain('today-first__item--error')
 	})
 
@@ -320,6 +337,63 @@ describe('TodayFirstWidget', () => {
 		expect(mesh.findAll('.today-first__mesh-solid')).toHaveLength(3)
 	})
 
+	it('draws the heartbeat hex grid instead of the mesh only with the hexWave setting', async () => {
+		const plain = await mountWith({ items: [] }, { ...CONTENT, mesh: true })
+		expect(plain.find('[data-testid="today-first-hexwave"]').exists()).toBe(
+			false,
+		)
+		expect(plain.classes()).not.toContain('today-first--hexwave')
+
+		const wrapper = await mountWith(
+			{ items: [] },
+			{
+				...CONTENT,
+				mesh: true,
+				hexWave: true,
+				hexWaveEmblem: '/apps/theming/favicon',
+			},
+		)
+		const grid = wrapper.getComponent({ name: 'CnHexWaveBackground' })
+		expect(wrapper.find('[data-testid="today-first-mesh"]').exists()).toBe(false)
+		expect(wrapper.classes()).toContain('today-first--hexwave')
+		expect(grid.props('cell')).toBe(34)
+		expect(grid.props('originX')).toBe('62px')
+		expect(grid.props('originY')).toBe('50%')
+		expect(grid.props('emblem')).toBe('/apps/theming/favicon')
+	})
+
+	it("resolves an app image emblem through the app's web root", async () => {
+		const wrapper = await mountWith(
+			{ items: [] },
+			{
+				...CONTENT,
+				hexWave: true,
+				hexWaveEmblem: '/apps/launchpad/img/conduction-logo-white.svg',
+			},
+		)
+		expect(
+			wrapper.getComponent({ name: 'CnHexWaveBackground' }).props('emblem'),
+		).toBe('/custom_apps/launchpad/img/conduction-logo-white.svg')
+	})
+
+	it('leaves out an emblem that is neither an app path nor an https address', async () => {
+		for (const emblem of [
+			'javascript:alert(1)',
+			'//evil.example/x.svg',
+			'http://x/y.svg',
+		]) {
+			const wrapper = await mountWith(
+				{ items: [] },
+				{ ...CONTENT, hexWave: true, hexWaveEmblem: emblem },
+			)
+			expect(
+				wrapper
+					.getComponent({ name: 'CnHexWaveBackground' })
+					.props('emblem'),
+			).toBe('')
+		}
+	})
+
 	it('draws the light card only when the content asks for it', async () => {
 		expect((await mountWith({ items: [] })).classes()).not.toContain(
 			'today-first--card-light',
@@ -367,7 +441,7 @@ describe('TodayFirstWidget motion styles', () => {
 	it('keeps the secondary action a ghost button with its label, whatever a theme fills buttons with', () => {
 		// Pixel round 3: a theme painted the box white under the white label.
 		expect(css).toMatch(
-			/\.today-first__action--secondary \{[^}]*background: transparent !important;[^}]*color: var\(--today-first-ghost-text, var\(--today-first-text\)\) !important;/,
+			/\.today-first__action--secondary \{[^}]*background: var\(--today-first-ground\) !important;[^}]*color: var\(--today-first-ghost-text, var\(--today-first-text\)\) !important;/,
 		)
 		expect(css).toMatch(
 			/\.today-first__action--secondary:hover,\s*\.today-first__action--secondary:focus-visible \{[^}]*background: var\(--today-first-card\) !important;/,
@@ -399,6 +473,13 @@ describe('TodayFirstWidget motion styles', () => {
 		)
 	})
 
+	it('makes room for the origin cell before the greeting while the hex grid is drawn', () => {
+		expect(css).toMatch(
+			/\.today-first--hexwave \.today-first__intro \{[^}]*padding-inline-start: 84px/,
+		)
+		expect(css).toMatch(/\.today-first--hexwave \{[^}]*isolation: isolate/)
+	})
+
 	it('drifts the solid hexes on the ambient token', () => {
 		expect(css).toMatch(
 			/\.today-first__mesh-solid \{[^}]*animation: today-first-drift var\(--lp-motion-ambient, 9s\) ease-in-out infinite/,
@@ -424,6 +505,33 @@ describe('TodayFirstWidget motion styles', () => {
 		)
 		expect(css).toMatch(
 			/\.today-first--card-light \.today-first__card-title::before \{\s*background: var\(--color-primary-element\)/,
+		)
+	})
+
+	it('draws the light card label as an 11px mono eyebrow, over a theme heading face', () => {
+		// A theme sets every h1-h6 face with !important (board conduction/LpToday).
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card-title \{[^}]*font-family: var\(--today-first-mono, ui-monospace, monospace\) !important;[^}]*font-size: 11px;[^}]*line-height: 1\.2;/,
+		)
+	})
+
+	it('draws the light card without a frame, its rows flush with the label', () => {
+		// Board conduction/LpToday "Vandaag eerst": border 0, radius 10,
+		// 16px 20px in, the label 40px in after a 12px hex.
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card \{[^}]*padding: 16px 20px 6px;[^}]*border: 0;[^}]*border-radius: var\(--today-first-card-radius, 10px\);/,
+		)
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card-title \{[^}]*color: var\(--today-first-label, var\(--color-text-maxcontrast\)\) !important;/,
+		)
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__card-title::before \{\s*width: 12px;\s*height: 14px;/,
+		)
+		expect(css).toMatch(
+			/\.today-first--card-light \.today-first__row \{[^}]*padding-inline: 0;/,
+		)
+		expect(css).toMatch(
+			/\.today-first \{[^}]*grid-template-columns: minmax\(0, 1\.3fr\) minmax\(360px, 1fr\);/,
 		)
 	})
 

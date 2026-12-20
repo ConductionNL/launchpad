@@ -621,11 +621,15 @@ A re-sync MUST write the change to each copy as a draft (publication-is-a-versio
 - THEN Pieter's copy MUST hold a new version 5 with the template's change
 - AND version 4 MUST stay published, so Jan still sees version 4
 
+@e2e exclude covered by TemplateResyncServiceTest::testAReSyncedCopyGetsAVersionByTheTemplate, TemplateResyncServiceTest::testAReSyncWritesADraftOnTheCopy and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
+
 #### Scenario: Publish all copies
 
 - GIVEN Pieter's copy of template 1 is shared with Jan and has version 4 published
 - WHEN the admin chooses "Publish all copies" and pushes the change
 - THEN version 5 MUST be published on Pieter's copy, so Jan sees the change
+
+@e2e exclude covered by TemplateResyncServiceTest::testPublishAllCopiesPublishesEachCopy and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
 
 #### Scenario: Non-admin cannot re-sync
 
@@ -794,6 +798,8 @@ The first shipped template is `mijn-werkdag`, a start page for a municipal emplo
 - THEN no widget MUST show "This widget can only be shown on the Nextcloud dashboard itself." or a raw widget id as its heading
 - AND the "Termijn" column of both case lists MUST show each case's deadline
 
+@e2e exclude covered by ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled (phpunit)
+
 #### Scenario: Every widget in the shipped template is one LaunchPad can place
 - GIVEN the shipped definition `data/templates/mijn-werkdag.json`
 - WHEN its widgets are read
@@ -857,6 +863,8 @@ before this rule lands on their group default or Vandaag until they choose Set a
 - **GIVEN** no group dashboard exists and the template targets Sanne's group
 - **WHEN** Sanne opens launchpad for the first time
 - **THEN** she MUST see the template's dashboard and MUST NOT see "No dashboards available"
+
+@e2e exclude needs an instance with no group dashboard at all, and the e2e instance is shared with other suites' fixtures; pinned by tests/Unit/Service/DashboardServiceTemplateRungTest.php::testWithNoOtherDashboardThePageStillShowsTheTemplate
 
 #### Scenario: The default template replaces the dashboard for everyone
 
@@ -994,6 +1002,15 @@ LaunchPad does not know on the server which registers an instance has. So the li
 - WHEN Pieter enters edit mode
 - THEN the list MUST be on the page
 
+#### Scenario: The row closes up around a hidden widget
+- GIVEN the KPI cards "Omgevingen" (stackiq, `hideWhenUnavailable`) and "Leads" share a row side by side
+- AND OpenRegister answers 404 for stackiq's register
+- WHEN the page is shown outside edit mode
+- THEN "Leads" MUST widen to the row's full width instead of sitting beside an empty cell
+- AND the stored placements MUST NOT change
+
+@e2e exclude Layout arithmetic on the viewer's placements, pinned by ViewsHideUnavailableSource.spec.js and unavailableNcWidgets.spec.js (withoutClosingUp); the same close-up as REQ-WDG-074.
+
 ### Requirement: REQ-TMPL-022a The source question of the first dashboard is asked at boot
 
 The page SHALL ask whether each hideable source (REQ-TMPL-022) of the dashboard
@@ -1006,6 +1023,8 @@ and SHALL NOT ask a second time.
 - **GIVEN** the reader's start board holds an object-list with `hideWhenUnavailable: true` on dossiq/case
 - **WHEN** the page loads
 - **THEN** the question for dossiq/case leaves with the app's boot, the list still shows only after the answer, and no second question is sent
+
+@e2e exclude covered by src/services/__tests__/sourceAvailability.spec.js (asks once per hideable source of the carried dashboard, shares its answer with the view, which asks no second time) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (keeps a hideable list in its placeholder until OpenRegister answered) (vitest)
 
 ### Requirement: REQ-TMPL-022b A hideable widget reads beside the source question
 
@@ -1022,11 +1041,15 @@ hidden without ever having shown its content or its error.
 - **THEN** the list's own reads leave beside the source question, not after its answer
 - **AND** the list shows once its rows and the answer are in
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.spec.js (creates the widget while its source is being asked for, so it reads beside the question; keeps the placeholder until the answer is in) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (shows the list once dossiq answers that it is here, with one question only) (vitest)
+
 #### Scenario: The source is not here
 
 - **GIVEN** the same board on an instance without dossiq
 - **WHEN** the page loads
 - **THEN** the list never shows its rows or its error line, and is hidden once the answer is in
+
+@e2e exclude covered by src/views/__tests__/ViewsHideUnavailableSource.spec.js (holds the list in its placeholder while dossiq is asked, then leaves it out on the 404) and src/components/__tests__/WidgetWrapper.spec.js (keeps the placeholder until the answer is in, even when the content has loaded) (vitest)
 
 ### Requirement: REQ-TMPL-022c The page answers a source whose register does not exist
 
@@ -1046,6 +1069,8 @@ there, the page SHALL answer nothing and the browser asks.
 - **THEN** the page carries "not here" for decidiq/decision and the list on it is not shown
 - **AND** no request for decidiq/decision is sent
 - **AND** the question for dossiq/case is asked at boot as before
+
+@e2e exclude covered by HideableSourceAnswersTest::testAnAbsentRegisterIsAnsweredAndAPresentOneIsLeftToTheBrowser (phpunit), src/services/__tests__/sourceAvailability.spec.js (asks nothing for a source the page answered as not here, asks once per hideable source of the carried dashboard) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (leaves out the list OpenRegister answered 404 for) (vitest)
 
 ### Requirement: REQ-TMPL-023 A refused delete of a compulsory widget says why
 

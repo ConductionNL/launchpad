@@ -140,6 +140,38 @@ describe('ActionAuthMatrix', () => {
 		expect(sent['analytics.instance-summary']).toEqual(['admin'])
 	})
 
+	// openspec/specs/action-authorization: an administrator opens the publish action to a group
+	it('sends the ticked group with admin, redraws from the saved matrix and says it is saved', async () => {
+		const { showSuccess } = await import('@nextcloud/dialogs')
+		const wrapper = await mountWith({
+			actions: ['dashboard.publish'],
+			groups: ['admin', 'redactie'],
+			matrix: { 'dashboard.publish': ['admin'] },
+		})
+		api.updateActionMatrix.mockResolvedValue({
+			data: {
+				matrix: { 'dashboard.publish': ['admin', 'redactie', 'ict'] },
+			},
+		})
+
+		wrapper.vm.addGroup({ id: 'redactie' })
+		wrapper.vm.toggle('dashboard.publish', 'redactie', true)
+		await wrapper
+			.get('[data-testid="admin-action-matrix-save"]')
+			.trigger('click')
+		await wrapper.vm.$nextTick()
+
+		expect(api.updateActionMatrix).toHaveBeenCalledWith({
+			'dashboard.publish': ['admin', 'redactie'],
+		})
+		expect(wrapper.vm.matrix['dashboard.publish']).toEqual([
+			'admin',
+			'redactie',
+			'ict',
+		])
+		expect(showSuccess).toHaveBeenCalledWith('Action matrix saved.')
+	})
+
 	it('does not duplicate the sentinel column if the server ever reports it', async () => {
 		const wrapper = await mountWith({
 			...payload,

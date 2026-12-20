@@ -67,6 +67,7 @@ export default {
 		 * The card's look; anything unknown draws the Drilldown look.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/cross-widget-filter/spec.md
 		 */
 		look() {
 			return ACTIVE_FILTERS_LOOKS.includes(this.content?.display)
@@ -80,6 +81,7 @@ export default {
 		 * clauses, so the card shows it at once.
 		 *
 		 * @return {string}
+		 * @spec openspec/specs/cross-widget-filter/spec.md
 		 */
 		address() {
 			if (

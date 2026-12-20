@@ -109,6 +109,16 @@ class EgressGuardTest extends TestCase {
 	}//end testRefusesANameWithOnePrivateAddress()
 
 	/**
+	 * The name localhost is refused as blocked-private: it resolves to the server itself.
+	 *
+	 * @return void
+	 */
+	public function testRefusesLocalhostByName(): void {
+		$guard = $this->guard(dns: ['localhost' => ['127.0.0.1', '::1']]);
+		$this->assertSame(expected: 'blocked-private', actual: $guard->refusal(url: 'http://localhost:3000'));
+	}//end testRefusesLocalhostByName()
+
+	/**
 	 * The escape hatch lets a listed intranet host through, never in Allow all.
 	 *
 	 * @return void

@@ -129,6 +129,9 @@ export default {
 		},
 	},
 
+	/**
+	 * @spec openspec/specs/dashboard-title-widget/spec.md
+	 */
 	mounted() {
 		// Keyboard users land in the window, on the chosen subline.
 		this.$nextTick(() => {

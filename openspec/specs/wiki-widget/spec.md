@@ -60,6 +60,8 @@ edit mode it SHALL render and explain that OpenRegister is needed.
 - **WHEN** they open the widget picker
 - **THEN** "Wiki" is not offered
 
+@e2e exclude covered by src/constants/__tests__/widgetRegistry.spec.js 'offers a type without an app always, and a type with one only when it is enabled for the viewer' (vitest)
+
 ### Requirement: A placement can draw the wiki lists compact (REQ-WIKI-005)
 A `wiki-pages` placement MAY set `content.layout: 'compact'`. The widget MUST then draw the favourites as links with a
 star before each and no toggle button, and the recent pages and search results as one-line rows with the title first and

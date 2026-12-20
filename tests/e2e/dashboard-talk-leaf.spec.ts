@@ -109,6 +109,52 @@ test.afterAll(async () => {
 })
 
 /**
+ * The page's HTML with Talk enabled in its `integrationApps` initial state
+ * (base64 JSON in a hidden input). A page without that state is left as it was.
+ *
+ * @param html the page as the server sent it.
+ * @return the page.
+ */
+function withTalkEnabled(html: string): string {
+	return html.replace(
+		/(id="initial-state-launchpad-integrationApps" value=")([^"]*)(")/,
+		(_whole, before: string, value: string, after: string) => {
+			const apps = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+			const enabled = { ...(apps ?? {}), spreed: true, openregister: true }
+			return (
+				before
+				+ Buffer.from(JSON.stringify(enabled), 'utf8').toString('base64')
+				+ after
+			)
+		},
+	)
+}
+
+/**
+ * Place the discussion widget on a dashboard: since
+ * dashboard-discussion-widget it is on no dashboard unless added (REQ-LEAF-002).
+ *
+ * @param api a context that may edit the dashboard.
+ * @param dashboardId the dashboard.
+ * @return nothing; throws when the placement is refused.
+ */
+async function placeDiscussion(
+	api: APIRequestContext,
+	dashboardId: number,
+): Promise<void> {
+	const res = await api.post(`${API}/dashboard/${dashboardId}/widgets`, {
+		data: {
+			widgetId: 'discussion',
+			gridX: 0,
+			gridY: 0,
+			gridWidth: 6,
+			gridHeight: 4,
+		},
+	})
+	expect(res.status(), await res.text()).toBeLessThan(300)
+}
+
+/**
  * Make the page see Talk as installed, and answer Talk's own routes.
  *
  * @param context the browser context, before the page navigates.
@@ -131,6 +177,23 @@ async function pretendTalkIsInstalled(context: BrowserContext): Promise<string[]
 			},
 		})
 	})
+	// The widget picker and the page keep a `discussion` placement only when
+	// the server says Talk is enabled for the viewer (`integrationApps`,
+	// REQ-LEAF-002), so the page's initial state says so too.
+	await context.route(
+		(url) => url.pathname.replace(/\/$/, '').endsWith('/apps/launchpad'),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			await route.fulfill({
+				response,
+				body: withTalkEnabled(await response.text()),
+			})
+		},
+	)
 	const stubbed: string[] = []
 	await context.route(/\/(ocs\/v[12]\.php\/)?apps\/spreed\//, async (route) => {
 		const url = route.request().url()
@@ -221,7 +284,11 @@ async function expectDiscussion(
 	integrationStatuses: number[],
 ): Promise<void> {
 	await expect(page.locator(DISCUSSION)).toBeVisible({ timeout: 20_000 })
-	await expect(page.locator(DISCUSSION)).toContainText('Discussion')
+	await expect(page.locator(DISCUSSION)).toHaveAttribute(
+		'aria-label',
+		'Discussion',
+	)
+	await expect(page.locator(DISCUSSION)).toHaveAttribute('data-state', 'shown')
 	await expect
 		.poll(() => integrationStatuses.length, { timeout: 15_000 })
 		.toBeGreaterThan(0)
@@ -278,12 +345,17 @@ test("Task 11: a member of a group dashboard's group sees its discussion", async
 	groups.push(group)
 	const member = await principal('e2e-leaf-member')
 	await addToGroup(admin, member.username, group)
+	// Members read the published version, so the widget goes on before publishing.
 	const dashboard: DashboardRow = await createGroupDashboard(
 		admin,
 		group,
 		`E2E Leaf Group ${RUN}`,
+		false,
 	)
 	groupDashboards.push({ groupId: group, uuid: dashboard.uuid })
+	await placeDiscussion(admin, Number(dashboard.id))
+	const published = await admin.post(`${API}/dashboards/${dashboard.uuid}/publish`)
+	expect(published.status(), await published.text()).toBe(200)
 
 	const session = await openWithTalk(browser, member, dashboard.uuid)
 	try {
@@ -301,6 +373,7 @@ test('Task 12: a shared personal dashboard shows the discussion to owner and rec
 		`E2E Leaf Shared ${RUN}`,
 	)
 	ownDashboards.push(shared)
+	await placeDiscussion(shared.owner.api, shared.id)
 	const recipient = await principal('e2e-leaf-recipient')
 	await publishForRecipients(shared.owner.api, shared.id)
 	await share(shared.owner.api, shared.id, 'user', recipient.username, 'view_only')

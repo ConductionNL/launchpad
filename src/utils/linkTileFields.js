@@ -31,7 +31,8 @@ const FIELD_DEFAULTS = Object.freeze({
 	title: '',
 	icon: 'icon-link',
 	iconType: 'class',
-	backgroundColor: '#0082c9',
+	// Empty draws the theme's primary colour (tileBackground).
+	backgroundColor: '',
 	textColor: '#ffffff',
 	linkType: 'url',
 	linkValue: '',

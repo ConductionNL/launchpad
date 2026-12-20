@@ -406,11 +406,7 @@ class BulkOperationService {
 				continue;
 			}
 
-			$level = $this->access->permissionService->resolveAccessLevel(
-				userId: $userId,
-				dashboard: $dashboard
-			);
-			if ($level === null) {
+			if ($this->mayTouch(userId: $userId, dashboard: $dashboard) === false) {
 				$denied[] = $uuidString;
 			}
 		}
@@ -422,6 +418,30 @@ class BulkOperationService {
 			);
 		}
 	}//end assertPermissions()
+
+	/**
+	 * Whether a bulk operation may touch one dashboard. An admin template
+	 * is read by everyone it is served to, but only a Nextcloud admin
+	 * manages it (REQ-PERM-011), so reading it is not enough here.
+	 *
+	 * @param string    $userId    The acting user.
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return bool TRUE when the operation may touch it.
+	 */
+	private function mayTouch(string $userId, Dashboard $dashboard): bool {
+		if ($dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE) {
+			return $this->access->permissionService->canEditDashboard(
+				userId: $userId,
+				dashboardId: (int)$dashboard->getId()
+			);
+		}
+
+		return $this->access->permissionService->resolveAccessLevel(
+			userId: $userId,
+			dashboard: $dashboard
+		) !== null;
+	}//end mayTouch()
 
 	/**
 	 * Delete a single dashboard as part of a {@see self::bulkDelete()} batch.

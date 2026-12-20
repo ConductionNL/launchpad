@@ -69,37 +69,60 @@ export function titleContent(content) {
 		greeting: content?.greeting !== false,
 		showDate: content?.showDate !== false,
 		showWeek: content?.showWeek !== false,
-		// Only a greeting heading is written, so a title by name keeps its content as it was.
-		...(content?.heading === 'greeting' ? { heading: 'greeting' } : {}),
-		// Figures beside the title are configuration; an edit keeps them.
-		...(Array.isArray(content?.figures) && content.figures.length > 0
-			? { figures: content.figures }
-			: {}),
-		...(content?.summary && typeof content.summary === 'object'
-			? { summary: content.summary }
-			: {}),
-		// The date line's extra parts are configuration too; an edit keeps them.
-		...(typeof content?.dateLineContext === 'string'
-		&& content.dateLineContext.trim() !== ''
-			? { dateLineContext: content.dateLineContext }
-			: {}),
-		...(content?.dateLineWeek === true ? { dateLineWeek: true } : {}),
-		// A configured kind chip text (e.g. "Department dashboard · shared by
-		// Marieke Jansen") replaces the computed one; an edit keeps it.
-		...(typeof content?.kindText === 'string' && content.kindText.trim() !== ''
-			? { kindText: content.kindText }
-			: {}),
-		// The emblem beside the title (board LpToday) is configuration; an edit keeps it.
-		...(content?.emblem === true
-		|| (typeof content?.emblem === 'string' && content.emblem.trim() !== '')
-			? { emblem: content.emblem }
-			: {}),
-		// How the page's More button reads is configuration as well.
-		...(MENU_BUTTON_KINDS.includes(content?.menuButton)
-		&& content.menuButton !== 'more'
-			? { menuButton: content.menuButton }
-			: {}),
+		...keptConfiguration(content),
 	}
+}
+
+/**
+ * Whether a value is a string with text in it.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean} True for a non-blank string.
+ */
+function isFilledString(value) {
+	return typeof value === 'string' && value.trim() !== ''
+}
+
+/**
+ * The configuration an edit keeps as it was: the greeting heading, the
+ * figures and summary beside the title, the date line's extra parts, the kind
+ * chip text, the emblem and how the More button reads.
+ *
+ * @param {object|null|undefined} content The stored content.
+ * @return {object} The kept keys that are set.
+ */
+function keptConfiguration(content) {
+	const kept = {}
+	// Only a greeting heading is written, so a title by name keeps its content as it was.
+	if (content?.heading === 'greeting') {
+		kept.heading = 'greeting'
+	}
+	if (Array.isArray(content?.figures) && content.figures.length > 0) {
+		kept.figures = content.figures
+	}
+	if (content?.summary && typeof content.summary === 'object') {
+		kept.summary = content.summary
+	}
+	if (isFilledString(content?.dateLineContext)) {
+		kept.dateLineContext = content.dateLineContext
+	}
+	if (content?.dateLineWeek === true) {
+		kept.dateLineWeek = true
+	}
+	// A configured kind chip text replaces the computed one; an edit keeps it.
+	if (isFilledString(content?.kindText)) {
+		kept.kindText = content.kindText
+	}
+	if (content?.emblem === true || isFilledString(content?.emblem)) {
+		kept.emblem = content.emblem
+	}
+	if (
+		MENU_BUTTON_KINDS.includes(content?.menuButton)
+		&& content.menuButton !== 'more'
+	) {
+		kept.menuButton = content.menuButton
+	}
+	return kept
 }
 
 /**

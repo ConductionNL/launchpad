@@ -125,6 +125,32 @@ describe('WizardSampleCards', () => {
 		expect(kcc.find('[data-test="wizard-sample-load"]').exists()).toBe(true)
 	})
 
+	it('puts the action last in each card, centred at the bottom, loaded or not', async () => {
+		const wrapper = mountCards()
+		await flush()
+
+		for (const card of wrapper.findAll('li')) {
+			const last = card.element.lastElementChild
+			expect(last.classList.contains('wizard-samples__action')).toBe(true)
+		}
+	})
+
+	it("keeps a failed load's error above the action, so the action stays last", async () => {
+		const wrapper = mountCards()
+		await flush()
+		const kcc = wrapper.findAll('li')[1]
+		api.installDemoShowcase.mockRejectedValueOnce(new Error('boom'))
+		await kcc.find('[data-test="wizard-sample-load"]').trigger('click')
+		await flush()
+
+		const error = kcc.find('[data-test="wizard-sample-error"]').element
+		const last = kcc.element.lastElementChild
+		expect(last.classList.contains('wizard-samples__action')).toBe(true)
+		expect(
+			error.compareDocumentPosition(last) & Node.DOCUMENT_POSITION_FOLLOWING,
+		).toBeTruthy()
+	})
+
 	it('Load installs the sample at once and turns the card Loaded', async () => {
 		const wrapper = mountCards()
 		await flush()

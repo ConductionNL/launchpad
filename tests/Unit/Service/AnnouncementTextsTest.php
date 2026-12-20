@@ -230,10 +230,20 @@ class AnnouncementTextsTest extends TestCase {
 
 			return $announcement;
 		});
-		$l = $this->createMock(originalClassName: IL10N::class);
-		$l->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
+		// The recipient's language comes with the shipped catalogue: Dutch from l10n/nl.json, English as written.
+		$dutch = json_decode(json: (string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), associative: true)['translations'];
+		$catalogues = [];
+		foreach (['nl' => $dutch, 'en' => []] as $code => $translations) {
+			$catalogues[$code] = $this->createMock(originalClassName: IL10N::class);
+			$catalogues[$code]->method('t')->willReturnCallback(
+				static fn (string $text, array $params = []): string => vsprintf((string)($translations[$text] ?? $text), $params)
+			);
+		}
+
 		$factory = $this->createMock(originalClassName: IFactory::class);
-		$factory->method('get')->willReturn($l);
+		$factory->method('get')->willReturnCallback(
+			static fn (string $app, ?string $lang = null): IL10N => $catalogues[$lang] ?? $catalogues['en']
+		);
 		$notifier = new Notifier(
 			l10nFactory: $factory,
 			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
@@ -257,9 +267,9 @@ class AnnouncementTextsTest extends TestCase {
 
 		self::assertSame(
 			expected: [
-				'Please confirm you have read: Onderhoud',
+				'Bevestig dat je dit hebt gelezen: Onderhoud',
 				'Please confirm you have read: Maintenance',
-				'Please confirm you have read: Maintenance (as sent)',
+				'Bevestig dat je dit hebt gelezen: Maintenance (as sent)',
 			],
 			actual: $subjects
 		);

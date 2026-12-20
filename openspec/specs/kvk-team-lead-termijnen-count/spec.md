@@ -14,3 +14,5 @@ the title, and draw each row's next action as an outlined button.
 - GIVEN six open cases with a deadline within seven days
 - WHEN ruud.hofstede opens the start page
 - THEN the card title reads "Termijnen in gevaar 6" with 6 in grey, and each Actie cell is an outlined button
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadDeadlinesCountAndOutlineTheirActions (phpunit, the seeded placement)

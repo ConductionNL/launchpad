@@ -23,6 +23,8 @@ is not present in `lib/` or `src/` at HEAD.
 - **THEN** `appinfo/info.xml`'s `<dependencies>` block SHALL NOT list that
   app
 
+@e2e exclude covered by InfoXmlAlignmentTest::testInfoXmlListsNoForbiddenInstallTimeDependency (phpunit)
+
 ### Requirement: The license tag SHALL match the declared license text
 `appinfo/info.xml`'s `<licence>` element and its top-of-file SPDX header
 SHALL match the license asserted in both `<description>` CDATA blocks
@@ -32,6 +34,8 @@ SHALL match the license asserted in both `<description>` CDATA blocks
 #### Scenario: licence tag matches description text
 - **WHEN** `info.xml`'s description states a license
 - **THEN** the `<licence>` element SHALL declare the same license
+
+@e2e exclude covered by InfoXmlAlignmentTest::testTheLicenceTagMatchesTheDescriptionText (phpunit)
 
 ### Requirement: A translated product page SHALL live at the same relative path as its source page
 Docusaurus i18n resolves a translated page by matching the source page's

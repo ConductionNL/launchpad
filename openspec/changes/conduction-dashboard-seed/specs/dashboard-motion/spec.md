@@ -14,14 +14,14 @@ to their place, one after the other in reading order (row, then column), a stagg
 @e2e exclude Motion is CSS; pinned by dashboardMotion.spec.js and checked in a browser.
 
 ### Requirement: REQ-MOT-002 Hover answers without moving what someone reads
-Outside edit mode a figure (`stat`) SHALL lift a little and darken its hairline on hover; another framed card SHALL only
-darken its hairline; a list row SHALL fade its background in. Text SHALL NOT move.
+Outside edit mode every framed card, a figure (`stat`) included, SHALL answer a hover the same way: it darkens its
+hairline and stays where it is. A list row SHALL fade its background in. Text SHALL NOT move.
 
 #### Scenario: Hovering a figure and a list
 - GIVEN the `conduction` dashboard
 - WHEN a reader points at "Klanttickets" the figure and then at a row of "Mijn leads"
-- THEN the figure rises two pixels with a darker hairline
-- AND the row's background fades in while the card stays where it is
+- THEN the figure darkens its hairline exactly as the list card does, and neither card moves
+- AND the row's background fades in
 
 @e2e exclude Motion is CSS; pinned by dashboardMotion.spec.js and checked in a browser.
 

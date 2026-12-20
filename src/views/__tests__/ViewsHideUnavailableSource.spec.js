@@ -81,6 +81,36 @@ beforeEach(async () => {
 })
 
 describe('Views hides a list whose register is not here', () => {
+	it('closes up the row: the KPI beside a hidden one takes its cell (widget-chrome measure, Leads)', async () => {
+		const omgevingen = {
+			id: 6,
+			widgetId: 'stat',
+			gridX: 0,
+			gridY: 10,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: {
+				source: { register: 'pipelinq', schema: 'ticket' },
+				hideWhenUnavailable: true,
+			},
+		}
+		const leads = {
+			id: 7,
+			widgetId: 'stat',
+			gridX: 6,
+			gridY: 10,
+			gridWidth: 6,
+			gridHeight: 2,
+			content: { register: 'pipelinq', schema: 'lead' },
+		}
+		const host = makeHost([omgevingen, leads])
+		await host.probeHideableSources()
+		const shown = host.shownPlacements
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([[7, 0, 12]])
+		// The stored placement is not changed.
+		expect(leads.gridX).toBe(6)
+	})
+
 	it('leaves out the list OpenRegister answered 404 for, and keeps the others', async () => {
 		const host = makeHost([header, cases, tickets, plainList])
 		expect(host.shownPlacements.map((p) => p.id)).toEqual([1, 2, 3, 4])
@@ -159,6 +189,57 @@ describe('Views holds a hideable widget until its source is answered', () => {
 	it('holds nothing in edit mode', () => {
 		const host = makeHost([cases], true)
 		expect(host.awaitsSourceAnswer(cases)).toBe(false)
+	})
+})
+
+describe('Views follows one hideable list from the first render to the answer', () => {
+	/**
+	 * @return {object} a promise whose answer the test hands in later.
+	 */
+	function deferred() {
+		let settle
+		const promise = new Promise((resolve, reject) => {
+			settle = { resolve, reject }
+		})
+		return { promise, ...settle }
+	}
+
+	// @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+	it('holds the list in its placeholder while dossiq is asked, then leaves it out on the 404', async () => {
+		const pending = deferred()
+		get.mockImplementation(() => pending.promise)
+		const host = makeHost([header, cases])
+
+		const probe = host.probeHideableSources()
+		// Before the answer: the list is on the page only as a placeholder,
+		// so neither its rows nor its error line can show.
+		expect(host.shownPlacements.map((p) => p.id)).toEqual([1, 2])
+		expect(host.awaitsSourceAnswer(cases)).toBe(true)
+
+		pending.reject({ response: { status: 404 } })
+		await probe
+
+		// Once the answer is in, the list is gone; the header stays.
+		expect(host.shownPlacements.map((p) => p.id)).toEqual([1])
+		expect(get).toHaveBeenCalledTimes(1)
+	})
+
+	// @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+	it('shows the list once dossiq answers that it is here, with one question only', async () => {
+		const pending = deferred()
+		get.mockImplementation(() => pending.promise)
+		const host = makeHost([header, cases])
+
+		const probe = host.probeHideableSources()
+		expect(host.awaitsSourceAnswer(cases)).toBe(true)
+
+		pending.resolve({ data: { results: [], total: 0 } })
+		await probe
+
+		expect(host.awaitsSourceAnswer(cases)).toBe(false)
+		expect(host.shownPlacements.map((p) => p.id)).toEqual([1, 2])
+		await host.probeHideableSources()
+		expect(get).toHaveBeenCalledTimes(1)
 	})
 })
 

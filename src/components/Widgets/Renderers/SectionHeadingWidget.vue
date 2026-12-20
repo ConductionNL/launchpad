@@ -6,7 +6,10 @@
 <template>
 	<div
 		class="lp-section-heading"
-		:class="{ 'lp-section-heading--no-rule': !showRule }"
+		:class="{
+			'lp-section-heading--no-rule': !showRule,
+			'lp-section-heading--eyebrow': isEyebrow,
+		}"
 		data-testid="section-heading-widget">
 		<div class="lp-section-heading__row">
 			<h2 class="lp-section-heading__title">
@@ -45,9 +48,10 @@ export default {
 
 	props: {
 		/**
-		 * Persisted content: `{title, description, link?: {label, href}, showRule?}`.
+		 * Persisted content: `{title, description, link?: {label, href}, showRule?, style?}`.
+		 * `style: 'eyebrow'` draws the title as a small uppercase label with a hex bullet.
 		 *
-		 * @type {{title?: string, description?: string, link?: {label: string, href: string}, showRule?: boolean}}
+		 * @type {{title?: string, description?: string, link?: {label: string, href: string}, showRule?: boolean, style?: string}}
 		 */
 		content: OBJECT_PROP,
 	},
@@ -114,6 +118,18 @@ export default {
 		showRule() {
 			return this.content?.showRule !== false
 		},
+
+		/**
+		 * Whether the heading is an eyebrow (`content.style: 'eyebrow'`): the
+		 * small uppercase row label with a hex bullet that board conduction/LpToday
+		 * draws over each row of figures ("Voor jou", "Voor Conduction").
+		 *
+		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md#requirement-req-wdg-031-a-section-heading-widget
+		 */
+		isEyebrow() {
+			return this.content?.style === 'eyebrow'
+		},
 	},
 }
 </script>
@@ -177,5 +193,34 @@ export default {
 	flex: none;
 	text-overflow: ellipsis;
 	white-space: nowrap;
+}
+
+/* Board conduction/LpToday's row label: 12px uppercase, spaced, muted, after
+   a pointy-top hex in the primary colour. */
+.lp-section-heading--eyebrow .lp-section-heading__title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+	color: var(
+		--cn-widget-section-heading-eyebrow-color,
+		var(--color-text-maxcontrast)
+	);
+	font-size: 12px;
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	line-height: 16px;
+	text-transform: uppercase;
+}
+
+.lp-section-heading--eyebrow .lp-section-heading__title::before {
+	content: '';
+	flex: none;
+	width: 10px;
+	height: 11px;
+	background: var(
+		--cn-widget-section-heading-bullet-color,
+		var(--color-primary-element)
+	);
+	clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
 }
 </style>

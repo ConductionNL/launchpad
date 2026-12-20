@@ -116,7 +116,7 @@ The system MUST provide `UserAttributeResolver` to back attribute-based features
 
 The system MUST provide `RequestDataExtractor` to convert `IRequest` parameters into typed array shapes for tile creation and placement updates. The extractor MUST:
 
-- `extractTileData($request)` — return an associative array with the keys `title`, `icon`, `iconType`, `bgColor`, `txtColor`, `linkType`, `linkVal`, `gridX`, `gridY`. Every field has a default (`title='New Tile'`, `icon='icon-link'`, `iconType='class'`, `bgColor='#0082c9'`, `txtColor='#ffffff'`, `linkType='app'`, `linkVal=''`, `gridX=0`, `gridY=0`). `gridX` and `gridY` MUST be cast to integers. The request parameter name `textColor` MUST be mapped to the output key `txtColor`; the request parameter name `linkValue` MUST be mapped to the output key `linkVal`.
+- `extractTileData($request)` — return an associative array with the keys `title`, `icon`, `iconType`, `bgColor`, `txtColor`, `linkType`, `linkVal`, `gridX`, `gridY`. Every field has a default (`title='New Tile'`, `icon='icon-link'`, `iconType='class'`, `bgColor=''` (no colour: the frontend draws the theme's primary colour, #3487), `txtColor='#ffffff'`, `linkType='app'`, `linkVal=''`, `gridX=0`, `gridY=0`). `gridX` and `gridY` MUST be cast to integers. The request parameter name `textColor` MUST be mapped to the output key `txtColor`; the request parameter name `linkValue` MUST be mapped to the output key `linkVal`.
 - `extractPlacementData($request)` — iterate over the fixed list of 16 placement field names (`gridX`, `gridY`, `gridWidth`, `gridHeight`, `isVisible`, `showTitle`, `customTitle`, `customIcon`, `styleConfig`, `tileTitle`, `tileIcon`, `tileIconType`, `tileBackgroundColor`, `tileTextColor`, `tileLinkType`, `tileLinkValue`) and return only the fields whose request parameter is not null. The output preserves request-parameter values as-is (no type casting).
 
 Neither method validates field shapes or values — downstream callers are responsible for validation.
@@ -125,7 +125,7 @@ Neither method validates field shapes or values — downstream callers are respo
 
 - GIVEN a request with no parameters set
 - WHEN `RequestDataExtractor::extractTileData($request)` is called
-- THEN the result is `{title: 'New Tile', icon: 'icon-link', iconType: 'class', bgColor: '#0082c9', txtColor: '#ffffff', linkType: 'app', linkVal: '', gridX: 0, gridY: 0}`
+- THEN the result is `{title: 'New Tile', icon: 'icon-link', iconType: 'class', bgColor: '', txtColor: '#ffffff', linkType: 'app', linkVal: '', gridX: 0, gridY: 0}`
 
 #### Scenario: extractTileData maps textColor → txtColor and linkValue → linkVal
 
@@ -156,5 +156,5 @@ Neither method validates field shapes or values — downstream callers are respo
 
 - `SlugGenerator::slugify()` empty-string return is intentional; callers (e.g. `DashboardFactory`) substitute a UUID. Documented to prevent regression to a "throw on empty" version.
 - `UserAttributeResolver::evaluateOperator()` returning false for unknown operators is observed defensive behaviour. A future tightening could throw `InvalidArgumentException` so frontend bugs surface louder; deferred.
-- `RequestDataExtractor::extractTileData()` defaults include the legacy `#0082c9` Nextcloud-blue background. This is preserved for backwards-compatibility with existing tiles; a wider tile-defaults review (e.g. brand-aligned colours) is out of scope here.
+- `RequestDataExtractor::extractTileData()` no longer defaults to the legacy `#0082c9` Nextcloud-blue background: since #3487 a tile stored without a colour draws on the theme's primary colour. Tiles stored with `#0082c9` keep it.
 - `RequestDataExtractor::extractPlacementData()` skips type casting — `gridX` arrives as a string from the HTTP layer and is cast downstream in the placement mapper. The asymmetry with `extractTileData` (which casts) is observed-but-suspicious; flagged for future cleanup.

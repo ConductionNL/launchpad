@@ -233,6 +233,25 @@ class McpWidgetToolsTest extends TestCase {
 	}//end testUpdateTileChecksTheFieldsItIsGiven()
 
 	/**
+	 * REQ-MCP-005: a negative gridWidth is refused, naming the field, before
+	 * the gate or any service is asked.
+	 *
+	 * @return void
+	 * @spec openspec/specs/mcp-tools/spec.md#requirement-req-mcp-005-argument-validation-before-any-service-call
+	 */
+	public function testANegativeGridWidthIsRefusedNamingTheField(): void {
+		$this->gate->expects($this->never())->method('requireWidgetPermission');
+		$this->widgets->expects($this->never())->method('getPlacement');
+		$this->widgets->expects($this->never())->method('updatePlacement');
+
+		$refusal = $this->tools()->updateWidgetPlacement(args: ['placementId' => 5, 'gridWidth' => -2]);
+
+		$this->assertSame(expected: 'invalid_arguments', actual: $refusal['error']);
+		$this->assertStringContainsString(needle: 'gridWidth', haystack: $refusal['message']);
+		$this->assertSame(expected: [], actual: $this->asked);
+	}//end testANegativeGridWidthIsRefusedNamingTheField()
+
+	/**
 	 * updateWidgetPlacement leaves calculated fields, acknowledgement settings
 	 * and the content of materialised widgets to the app, and maps a stale version.
 	 *
@@ -290,7 +309,7 @@ class McpWidgetToolsTest extends TestCase {
 			3,
 			[
 				'title' => 'Intranet', 'icon' => 'icon-link', 'iconType' => 'class',
-				'bgColor' => '#0082c9', 'txtColor' => '#ffffff',
+				'bgColor' => '', 'txtColor' => '#ffffff',
 				'linkType' => 'url', 'linkVal' => 'https://intra.example.nl', 'linkTarget' => null,
 				'gridX' => 2, 'gridY' => 0,
 			]

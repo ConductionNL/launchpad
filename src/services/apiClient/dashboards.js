@@ -1,0 +1,641 @@
+/**
+ * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+import axios from '@nextcloud/axios'
+import { baseUrl } from './base.js'
+
+/**
+ * Dashboards: lifecycle, locks, presence, versions, publishing, analytics and the dashboard tree.
+ * Merged into `api` by src/services/api.js; import `api` from there.
+ */
+export const dashboardApi = {
+	// Dashboard endpoints
+	getDashboards() {
+		return axios.get(`${baseUrl}/api/dashboards`)
+	},
+
+	/**
+	 * REQ-DASH-013: deduplicated union of personal, group and default dashboards.
+	 *
+	 * @param {object|null} metadata Optional `{key: value}` detail filter (REQ-MDUI-003).
+	 * @return {Promise<object>} The axios response.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	getVisibleDashboards(metadata = null) {
+		// dashboard-language-and-details-tabs: `metadata[<key>]=<value>`
+		// filters the list server-side (REQ-MDUI-003).
+		if (metadata && Object.keys(metadata).length > 0) {
+			return axios.get(`${baseUrl}/api/dashboards/visible`, {
+				params: { metadata },
+			})
+		}
+		return axios.get(`${baseUrl}/api/dashboards/visible`)
+	},
+
+	/**
+	 * Create a dashboard shared with a Nextcloud group (REQ-DASH-014).
+	 *
+	 * @param {string} groupId Nextcloud group id that will own the dashboard.
+	 * @param {object} data Dashboard attributes (name, description, icon, …).
+	 * @return {Promise} Axios response resolving to the created dashboard.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	createGroupDashboard(groupId, data) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/group/${encodeURIComponent(groupId)}`,
+			data,
+		)
+	},
+
+	/**
+	 * Delete one of a group's shared dashboards (REQ-DASH-014).
+	 *
+	 * @param {string} groupId Nextcloud group id owning the dashboard.
+	 * @param {string} uuid UUID of the dashboard to delete.
+	 * @return {Promise} Axios response for the delete call.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	deleteGroupDashboard(groupId, uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/group/${encodeURIComponent(groupId)}/${encodeURIComponent(uuid)}`,
+		)
+	},
+
+	getActiveDashboard() {
+		return axios.get(`${baseUrl}/api/dashboard`)
+	},
+
+	/**
+	 * Persist the user's active-dashboard preference (REQ-DASH-019).
+	 *
+	 * The endpoint does NOT validate that the UUID exists — the resolver's
+	 * stale-pref path discards unknown UUIDs on the next page load.
+	 *
+	 * @param {string} uuid Dashboard UUID to make active; the empty string
+	 *   clears the preference so the resolver falls back through its
+	 *   7-step chain on the next render.
+	 * @return {Promise} Axios response for the preference write.
+	 */
+	setActiveDashboardPreference(uuid) {
+		return axios.post(`${baseUrl}/api/dashboards/active`, { uuid })
+	},
+
+	/**
+	 * Pin the user's EXPLICIT default-dashboard choice (Wave3.7).
+	 *
+	 * Distinct from `setActiveDashboardPreference`, which auto-overwrites on
+	 * every switch — this is only written when the user clicks "Set as
+	 * default" on a row's cog menu. The resolver checks it BEFORE the active
+	 * preference, so the pin survives across switches.
+	 *
+	 * @param {string} uuid Dashboard UUID to pin as the user's default.
+	 * @return {Promise} Axios response for the preference write.
+	 */
+	setDefaultDashboardPreference(uuid) {
+		return axios.post(`${baseUrl}/api/dashboards/default`, { uuid })
+	},
+	/** @spec openspec/specs/dashboards/spec.md */
+	clearDefaultDashboardPreference() {
+		return axios.post(`${baseUrl}/api/dashboards/default`, { uuid: '' })
+	},
+	getDefaultDashboardPreference() {
+		return axios.get(`${baseUrl}/api/dashboards/default`)
+	},
+
+	/**
+	 * Create a personal dashboard.
+	 *
+	 * @param {object} data Dashboard attributes (name, description, icon, …).
+	 * @return {Promise} Axios response resolving to the created dashboard.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	createDashboard(data) {
+		return axios.post(`${baseUrl}/api/dashboard`, data)
+	},
+
+	/**
+	 * Update an existing dashboard.
+	 *
+	 * @param {number|string} id Numeric id of the dashboard to update.
+	 * @param {object} data Changed dashboard attributes.
+	 * @return {Promise} Axios response resolving to the updated dashboard.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	updateDashboard(id, data) {
+		return axios.put(`${baseUrl}/api/dashboard/${id}`, data)
+	},
+
+	/**
+	 * Delete a dashboard and its placements.
+	 *
+	 * @param {number|string} id Numeric id of the dashboard to delete.
+	 * @param cascade
+	 * @return {Promise} Axios response for the delete call.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	deleteDashboard(id, cascade = false) {
+		if (cascade) {
+			// REQ-DASH-030: also delete the dashboards under it.
+			return axios.delete(`${baseUrl}/api/dashboard/${id}`, {
+				params: { cascade: true },
+			})
+		}
+		return axios.delete(`${baseUrl}/api/dashboard/${id}`)
+	},
+
+	/**
+	 * Make a dashboard the caller's active dashboard server-side.
+	 *
+	 * @param {number|string} id Numeric id of the dashboard to activate.
+	 * @return {Promise} Axios response for the activate call.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	activateDashboard(id) {
+		return axios.post(`${baseUrl}/api/dashboard/${id}/activate`)
+	},
+
+	/**
+	 * Fetch a single dashboard by its numeric id.
+	 *
+	 * @param {number|string} id Numeric id of the dashboard to fetch.
+	 * @return {Promise} Axios response resolving to the dashboard.
+	 */
+	getDashboardById(id) {
+		return axios.get(`${baseUrl}/api/dashboard/${id}`)
+	},
+
+	/**
+	 * List a group's shared dashboards (REQ-DASH-014).
+	 *
+	 * @param {string} groupId Nextcloud group id to list dashboards for.
+	 * @return {Promise} Axios response resolving to the group's dashboards.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	listGroupDashboards(groupId) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/group/${encodeURIComponent(groupId)}`,
+		)
+	},
+
+	/**
+	 * Promote one group-shared dashboard to the group's default
+	 * (REQ-DASH-015). Admin-only — the backend enforces the admin guard and
+	 * runs the flip in a single transaction.
+	 *
+	 * @param {string} groupId Nextcloud group id owning the dashboard.
+	 * @param {string} uuid UUID of the dashboard to promote.
+	 * @return {Promise} Axios response for the promotion call.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	setGroupDashboardDefault(groupId, uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/group/${encodeURIComponent(groupId)}/default`,
+			{ uuid },
+		)
+	},
+
+	/**
+	 * Fork any visible dashboard into a brand-new personal copy
+	 * (REQ-DASH-020).
+	 *
+	 * @param {string} sourceUuid UUID of the dashboard to copy.
+	 * @param {string} [name] Name for the copy; when omitted (or empty) the
+	 *   backend applies the localised default `My copy of {source name}`.
+	 * @return {Promise} Axios response resolving to the new dashboard.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	forkDashboard(sourceUuid, name) {
+		const payload =
+			name === undefined || name === null || name === '' ? {} : { name }
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(sourceUuid)}/fork`,
+			payload,
+		)
+	},
+
+	/**
+	 * The templates the gallery offers the current user (REQ-TMPL-014,
+	 * REQ-TMPL-018): starting points, forked with {@link forkDashboard}.
+	 *
+	 * @return {Promise} Axios response resolving to `{status, templates}`.
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-4
+	 */
+	getTemplateGallery() {
+		return axios.get(`${baseUrl}/api/templates/gallery`)
+	},
+
+	/**
+	 * Acquire the editing lock on a dashboard (REQ-LOCK-001). A 409 carries
+	 * `{error, code: 'lock_conflict', lock: {displayName, acquiredAt, ...}}`.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to the held lock.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	acquireLock(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+		)
+	},
+
+	/**
+	 * Refresh the editing lock (REQ-LOCK-002). 404 means the lock is gone.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to the refreshed lock.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	heartbeatLock(uuid) {
+		return axios.put(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+		)
+	},
+
+	/**
+	 * Release the editing lock (REQ-LOCK-003).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response (204).
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	releaseLock(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+		)
+	},
+
+	/**
+	 * Release the editing lock while the page is closing. A DELETE cannot
+	 * use `sendBeacon`, so the request goes through axios' fetch adapter
+	 * with `keepalive`, which keeps the request token interceptor.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response (204), usually never read.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	releaseLockOnPageHide(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock`,
+			{ adapter: 'fetch', fetchOptions: { keepalive: true } },
+		)
+	},
+
+	/**
+	 * Announce or renew editing a dashboard; resolves to
+	 * `{editors: [{displayName, since}]}`, the colleagues editing it.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/changes/archive/2026-11-19-building-edit-a-dashboard-together/tasks.md#task-1.1
+	 */
+	joinPresence(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/presence`,
+		)
+	},
+
+	/**
+	 * Stop editing a dashboard. With `onPageHide` the request survives the
+	 * page closing (fetch adapter with `keepalive`).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {boolean} [onPageHide] Whether the page is closing.
+	 * @return {Promise} Axios response (204).
+	 * @spec openspec/changes/archive/2026-11-19-building-edit-a-dashboard-together/tasks.md#task-1.1
+	 */
+	leavePresence(uuid, onPageHide = false) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/presence`,
+			onPageHide
+				? { adapter: 'fetch', fetchOptions: { keepalive: true } }
+				: undefined,
+		)
+	},
+
+	/**
+	 * Force-release another person's lock; administrators only (REQ-LOCK-005).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to `{status: 'ok'}`.
+	 * @spec openspec/specs/dashboard-locking/spec.md
+	 */
+	forceReleaseLock(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/lock/force-release`,
+		)
+	},
+
+	/**
+	 * List a dashboard's saved versions (REQ-VERS-004). Resolves to
+	 * `{versions, modeSupported}`; `modeSupported` is false when the
+	 * dashboard's storage cannot keep versions (REQ-VERS-009).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response.
+	 * @spec openspec/specs/dashboard-versioning/spec.md
+	 */
+	listVersions(uuid) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions`,
+		)
+	},
+
+	/**
+	 * Save the dashboard as it is now, with an optional note (REQ-VERS-002).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {string|null} note Optional note shown in the history.
+	 * @return {Promise} Axios response resolving to `{version}` (201).
+	 * @spec openspec/specs/dashboard-versioning/spec.md
+	 */
+	createVersion(uuid, note) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions`,
+			{ note },
+		)
+	},
+
+	/**
+	 * Restore a saved version. The server saves the current state as a
+	 * `pre-restore` version first (REQ-VERS-006).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {number} versionNumber Version to restore.
+	 * @return {Promise} Axios response resolving to `{version, snapshot}`.
+	 * @spec openspec/specs/dashboard-versioning/spec.md
+	 */
+	restoreVersion(uuid, versionNumber) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions/${encodeURIComponent(versionNumber)}/restore`,
+		)
+	},
+
+	/**
+	 * Publish a dashboard (REQ-DASH-032). Owner-or-admin only on the
+	 * backend; a 403 envelope surfaces here when the caller lacks permission.
+	 *
+	 * @param {string} uuid UUID of the dashboard to publish.
+	 * @return {Promise} Axios response for the publish call.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	publishDashboard(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/publish`,
+		)
+	},
+
+	/**
+	 * Unpublish a dashboard, returning it to draft (REQ-DASH-033). The
+	 * backend preserves `publishedAt` for audit history.
+	 *
+	 * @param {string} uuid UUID of the dashboard to unpublish.
+	 * @return {Promise} Axios response for the unpublish call.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	unpublishDashboard(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/unpublish`,
+		)
+	},
+
+	/**
+	 * Read one saved version with its snapshot (REQ-VERSUI-006).
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @param {number} versionNumber The version.
+	 * @return {Promise} Axios response resolving to `{version, snapshot}`; the snapshot is a JSON string.
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 */
+	fetchVersion(uuid, versionNumber) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/versions/${encodeURIComponent(versionNumber)}`,
+		)
+	},
+
+	/**
+	 * Cancel the scheduled publication of a dashboard's draft.
+	 *
+	 * @param {string} uuid UUID of the dashboard.
+	 * @return {Promise} Axios response resolving to `{dashboard}`.
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-manager-can-publish-unpublish-and-schedule-a-dashboard-req-schedui-001
+	 */
+	cancelSchedule(uuid) {
+		return axios.delete(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/schedule`,
+		)
+	},
+
+	/**
+	 * Record a dashboard view event (REQ-ANLT-002). Authenticated users
+	 * only; the server short-circuits to 204 silently when the user has
+	 * opted out (REQ-ANLT-004) or analytics is globally disabled
+	 * (REQ-ANLT-005).
+	 *
+	 * @param {string} uuid UUID of the dashboard that was viewed.
+	 * @return {Promise} Axios response for the (empty-bodied) event post.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	recordDashboardViewEvent(uuid) {
+		return axios.post(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/view-event`,
+			{},
+		)
+	},
+
+	/**
+	 * Record a tile click (REQ-TANLT-002). Authenticated users only; the
+	 * server short-circuits to 204 silently when the user has opted out or
+	 * analytics is globally disabled — the same gates as the dashboard
+	 * view-event above.
+	 *
+	 * @param {number|string} placementId Id of the clicked tile placement.
+	 * @return {Promise} Axios response for the (empty-bodied) click post.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	recordTileClick(placementId) {
+		return axios.post(
+			`${baseUrl}/api/tile-click/${encodeURIComponent(placementId)}`,
+			{},
+		)
+	},
+
+	// REQ-TANLT-003: whether tile-click tracking is currently active
+	// for the calling user (globally enabled AND not opted out).
+	/** @spec openspec/specs/dashboard-view-analytics/spec.md */
+	getTileAnalyticsConfig() {
+		return axios.get(`${baseUrl}/api/tile-analytics/config`)
+	},
+
+	/**
+	 * Top-N tiles by click count for the given period (REQ-TANLT-004).
+	 *
+	 * @param {string} [period] Reporting window, e.g. `7d` / `30d` / `90d`.
+	 * @param {number} [limit] Maximum tiles to return.
+	 * @return {Promise} Axios response resolving to the ranked tile list.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	getAnalyticsTopTiles(period = '30d', limit = 10) {
+		return axios.get(`${baseUrl}/api/admin/analytics/tiles/top`, {
+			params: { period, limit },
+		})
+	},
+
+	/**
+	 * Per-dashboard tile-click breakdown for the given period
+	 * (REQ-TANLT-004).
+	 *
+	 * @param {string} uuid UUID of the dashboard to break down.
+	 * @param {string} [period] Reporting window, e.g. `7d` / `30d` / `90d`.
+	 * @return {Promise} Axios response resolving to the per-tile breakdown.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	getAnalyticsTileDashboardBreakdown(uuid, period = '30d') {
+		return axios.get(
+			`${baseUrl}/api/admin/analytics/tiles/by-dashboard/${encodeURIComponent(uuid)}`,
+			{ params: { period } },
+		)
+	},
+
+	/**
+	 * Top-N dashboards by view count for the given period (REQ-ANLT-006).
+	 *
+	 * @param {string} [period] Reporting window, e.g. `7d` / `30d` / `90d`.
+	 * @param {number} [limit] Maximum dashboards to return.
+	 * @return {Promise} Axios response resolving to the ranked dashboard list.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	getAnalyticsTopDashboards(period = '30d', limit = 10) {
+		return axios.get(`${baseUrl}/api/admin/analytics/dashboards/top`, {
+			params: { period, limit },
+		})
+	},
+
+	/**
+	 * Instance-wide analytics totals plus the top-5 dashboards
+	 * (REQ-ANLT-008).
+	 *
+	 * @param {string} [period] Reporting window, e.g. `7d` / `30d` / `90d`.
+	 * @return {Promise} Axios response resolving to the summary payload.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	getAnalyticsInstanceSummary(period = '30d') {
+		return axios.get(`${baseUrl}/api/admin/analytics/summary`, {
+			params: { period },
+		})
+	},
+
+	/**
+	 * The instance footer settings (REQ-FTR-001, REQ-FTR-010).
+	 *
+	 * @return {Promise} Axios response resolving to the footer settings.
+	 * @spec openspec/specs/footer-customization/spec.md
+	 */
+	getFooterSettings() {
+		return axios.get(`${baseUrl}/api/admin/footer-settings`)
+	},
+
+	/**
+	 * Patch the instance footer settings; the server validates the
+	 * structured config and sanitises HTML (REQ-FTR-001..003).
+	 *
+	 * @param {object} patch Any subset of the footer settings.
+	 * @return {Promise} Axios response resolving to the stored settings.
+	 * @spec openspec/specs/footer-customization/spec.md
+	 */
+	updateFooterSettings(patch) {
+		return axios.put(`${baseUrl}/api/admin/footer-settings`, patch)
+	},
+
+	/**
+	 * The view-data retention window and its bounds (REQ-ANLT-009).
+	 *
+	 * @return {Promise} Axios response resolving to `{ days, min, max }`.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	getAnalyticsRetention() {
+		return axios.get(`${baseUrl}/api/admin/analytics/retention`)
+	},
+
+	/**
+	 * Store the view-data retention window; the server clamps it to its
+	 * bounds and answers what is now in force (REQ-ANLT-009).
+	 *
+	 * @param {number} days The retention window in days.
+	 * @return {Promise} Axios response resolving to `{ days, min, max }`.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md#requirement-req-anlt-009-analytics-data-retention-and-purge
+	 */
+	updateAnalyticsRetention(days) {
+		return axios.put(`${baseUrl}/api/admin/analytics/retention`, { days })
+	},
+
+	/**
+	 * Download dashboard analytics as CSV (REQ-ANLT-010). Returns the raw
+	 * blob response so the caller can stream it to disk or hand it to
+	 * `URL.createObjectURL` for an in-browser download.
+	 *
+	 * @param {string} [period] Reporting window, e.g. `7d` / `30d` / `90d`.
+	 * @return {Promise} Axios response whose `data` is a CSV Blob.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	getAnalyticsCsvExport(period = '30d') {
+		return axios.get(`${baseUrl}/api/admin/analytics/export`, {
+			params: { period },
+			responseType: 'blob',
+		})
+	},
+
+	/**
+	 * Download tile analytics as CSV (REQ-TANLT-005).
+	 *
+	 * @param {string} [period] Reporting window, e.g. `7d` / `30d` / `90d`.
+	 * @return {Promise} Axios response whose `data` is a CSV Blob.
+	 * @spec openspec/specs/dashboard-view-analytics/spec.md
+	 */
+	getTileAnalyticsCsvExport(period = '30d') {
+		return axios.get(`${baseUrl}/api/admin/analytics/tiles/export`, {
+			params: { period },
+			responseType: 'blob',
+		})
+	},
+
+	// Fetch the nested dashboard tree (REQ-DASH-026).
+	getDashboardTree() {
+		return axios.get(`${baseUrl}/api/dashboards/tree`)
+	},
+
+	/**
+	 * Resolve a slug-chain path to a dashboard (REQ-DASH-027).
+	 *
+	 * @param {string} path Slug chain, e.g. `marketing/campaigns`. Segments
+	 *   are forwarded verbatim; the backend folds case and strips trailing
+	 *   slashes, but callers SHOULD pass lowercase without leading/trailing
+	 *   `/` to maximise the cache hit rate.
+	 * @return {Promise} Axios response resolving to the matched dashboard.
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	getDashboardByPath(path) {
+		const cleanPath = String(path || '')
+			.replace(/^\/+/, '')
+			.replace(/\/+$/, '')
+		return axios.get(`${baseUrl}/api/dashboards/by-path/${cleanPath}`)
+	},
+
+	/**
+	 * Reverse lookup: dashboard UUID to canonical slug-chain path. Used by
+	 * the sidebar after every switch to keep `window.location.pathname` in
+	 * sync with the active dashboard.
+	 *
+	 * @param {string} uuid UUID of the dashboard to resolve.
+	 * @return {Promise} Axios response resolving to `{path: string}`. An
+	 *   empty path is valid — the dashboard has no slug and therefore no
+	 *   addressable URL.
+	 * @spec openspec/specs/dashboard-deeplinking/spec.md#requirement-req-ddl-003-canonical-path-round-trip
+	 */
+	getDashboardPath(uuid) {
+		return axios.get(
+			`${baseUrl}/api/dashboards/${encodeURIComponent(uuid)}/path`,
+		)
+	},
+}

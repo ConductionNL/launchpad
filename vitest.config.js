@@ -91,6 +91,15 @@ module.exports = {
 	resolve: {
 		alias: [
 			{ find: '@', replacement: path.resolve(__dirname, 'src') },
+			// The package under the name src/utils/lazyToasts.js imports it by,
+			// as webpack.config.js answers it (lazyToasts.spec.js mocks it).
+			{
+				find: /^@nextcloud\/dialogs-package$/,
+				replacement: path.resolve(
+					__dirname,
+					'node_modules/@nextcloud/dialogs/dist/index.mjs',
+				),
+			},
 			// VTU v2 silently ignores v1's top-level stubs/provide/mocks. This
 			// adapter hoists them into `global` so the legacy specs keep the
 			// isolation they were written with. See the file's docblock.

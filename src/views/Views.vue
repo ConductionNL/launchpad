@@ -80,6 +80,7 @@
 					:groupDashboards="sidebarGroupDashboards"
 					:sharedDashboards="sharedWithMeDashboards"
 					:defaultUuid="defaultDashboardUuid"
+					:startUuid="startDashboardUuid"
 					:canEdit="canEdit"
 					:permissionLevel="permissionLevel"
 					:screenView="kiosk"
@@ -103,6 +104,7 @@
 					@duplicate="onSidebarCreateDashboard"
 					@delete="onSidebarDeleteDashboard(activeDashboard.id)"
 					@newDashboard="createWorkspaceDashboard"
+					@newFromTemplate="templateGalleryOpen = true"
 					@expandDashboards="loadDetailFieldsOnce"
 					@detailFilter="onDetailFilter" />
 				<!-- dashboards-personal-hide-ui REQ-PERSUI-002: what this
@@ -244,7 +246,7 @@
 				:dashboard="activeDashboard"
 				:titleInGrid="hasTitleWidget"
 				:source="activeDashboardSource"
-				:isDefault="activeDashboard.uuid === defaultDashboardUuid"
+				:isDefault="activeDashboard.uuid === badgeDashboardUuid"
 				:permissionLevel="permissionLevel"
 				:showsPeriod="showsPeriod"
 				:period="dashboardPeriod"
@@ -592,6 +594,13 @@
 			:initialFile="bookmarkInitialFile"
 			@close="closeBookmarkImport" />
 
+		<!-- organisation-default-is-a-normal-dashboard task 4: a template is a starting point. -->
+		<TemplateGalleryModal
+			v-if="templateGalleryOpen"
+			:open="templateGalleryOpen"
+			@close="templateGalleryOpen = false"
+			@use="useTemplate" />
+
 		<!-- app-link-tile-widget REQ-APPTILE-004: the App or link tile form;
 		     its "Choose the app" list replaced the Add tiles dialog. -->
 		<TileEditor
@@ -766,6 +775,9 @@ const ReadConfirmationDialog = defineAsyncComponent(
 const BookmarkImportModal = defineAsyncComponent(
 	() => import('../modals/BookmarkImportModal.vue'),
 )
+const TemplateGalleryModal = defineAsyncComponent(
+	() => import('../modals/TemplateGalleryModal.vue'),
+)
 
 /** The content keys the tile form writes; every other key survives a save. */
 const TILE_FORM_CONTENT_KEYS = Object.freeze([
@@ -911,7 +923,10 @@ import {
 	translatedDashboard,
 	withTitlePlacement,
 } from '../utils/titleWidget.js'
-import { withoutUnavailableNcWidgets } from '../utils/unavailableNcWidgets.js'
+import {
+	withoutClosingUp,
+	withoutUnavailableNcWidgets,
+} from '../utils/unavailableNcWidgets.js'
 import { consumersPerDimension } from '../utils/widgetBusConsumption.js'
 import { busNotices } from '../utils/widgetBusNotices.js'
 import { resolveWidgetTitle } from '../utils/widgetTitle.js'
@@ -1102,14 +1117,28 @@ function viewerPlacementsOf(vm) {
 	if (vm.isEditMode) {
 		return all
 	}
-	const unavailable = vm.unavailableSources || {}
-	const shown = all.filter(
-		(p) =>
-			(!hidesWhenUnavailable(p) || unavailable[sourceKey(p.content)] !== true)
-			&& shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
+	const offered = all.filter((p) =>
+		shownForViewer(getWidgetTypeEntry(p.widgetId), vm.integrationApps),
 	)
+	const shown = withoutUnavailableSources(offered, vm.unavailableSources || {})
 	// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
 	return withoutUnavailableNcWidgets(shown, vm.availableWidgets)
+}
+
+/**
+ * Leaves out the placements whose source is unavailable and closes up their
+ * rows, so the widget beside one does not sit next to an empty cell.
+ *
+ * @param {Array<object>} placements The placements offered to the viewer.
+ * @param {object} unavailable Source key to `true` for each unavailable source.
+ * @return {Array<object>} The placements left, rows closed up.
+ * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022-a-list-on-a-register-that-is-not-here-is-hidden
+ */
+function withoutUnavailableSources(placements, unavailable) {
+	const hidden = placements.filter(
+		(p) => hidesWhenUnavailable(p) && unavailable[sourceKey(p.content)] === true,
+	)
+	return withoutClosingUp(placements, new Set(hidden))
 }
 
 /**
@@ -1199,6 +1228,7 @@ export default {
 		CnWidgetSettingsModal,
 		TitleConfigureWindow,
 		BookmarkImportModal,
+		TemplateGalleryModal,
 		TileEditor,
 		DashboardConfigModal,
 		CnAddWidgetModal,
@@ -1292,7 +1322,7 @@ export default {
 					this.dashboardTranslation,
 				),
 				source: this.activeDashboardSource,
-				isDefault: this.activeDashboard?.uuid === this.defaultDashboardUuid,
+				isDefault: this.activeDashboard?.uuid === this.badgeDashboardUuid,
 				permissionLevel: this.permissionLevel,
 			})),
 
@@ -1464,6 +1494,8 @@ export default {
 			publishingDraft: false,
 			/** #3482: New dashboard is being made; a second click waits for it. */
 			creatingDashboard: false,
+			/** Task 4 (organisation-default-is-a-normal-dashboard): the template gallery is open. */
+			templateGalleryOpen: false,
 			// REQ-VERSUI-006: the version shown read-only, `{version, placements, newest}`.
 			viewedVersion: null,
 			restorePrompt: false,
@@ -1578,6 +1610,8 @@ export default {
 			// `GET /api/dashboards/default` and refreshed locally
 			// whenever the user picks a new default via the cog menu.
 			defaultDashboardUuid: '',
+			// REQ-DASH-040: the dashboard /apps/launchpad opens, pinned or not.
+			startDashboardUuid: '',
 			// dashboard-acknowledgements REQ-ACK-004: admin read-receipt
 			// report modal state.
 			// engagement-acknowledgement-toggle: the placement whose read
@@ -1604,6 +1638,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Where the default badge goes: the pinned dashboard, else the one
+		 * `/apps/launchpad` opens (REQ-DASH-040).
+		 *
+		 * @return {string} The uuid, or '' when there is none.
+		 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-040-one-resolution-order-for-the-page-and-the-api
+		 */
+		badgeDashboardUuid() {
+			return this.defaultDashboardUuid || this.startDashboardUuid
+		},
+
 		/**
 		 * The line above the widget configure window's title: the name of the
 		 * dashboard the widget is set up on (board LpConfigureWidget).
@@ -2063,6 +2108,9 @@ export default {
 			return this.isEditMode ? new Map() : entranceSteps(this.gridLayout)
 		},
 
+		/**
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
 		gridLayout() {
 			const placements = this.shownPlacements.map(withTypeMinHeight)
 			if (this.isEditMode) {
@@ -2230,13 +2278,20 @@ export default {
 
 		/**
 		 * Whether "Hide for me" and "Hidden (n)" are offered: a dashboard
-		 * this person does not own (REQ-PERSUI-001).
+		 * this person does not own (REQ-PERSUI-001). An admin template shown
+		 * as itself (personal dashboards off, REQ-TMPL-019) is not one of the
+		 * reader's dashboards, so it carries no personal layer: asking for one
+		 * only answered 404 on every page load.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		canHideForMe() {
-			return !!this.activeDashboard && this.activeDashboard.isOwner !== true
+			return (
+				!!this.activeDashboard
+				&& this.activeDashboard.isOwner !== true
+				&& this.activeDashboard.type !== 'admin_template'
+			)
 		},
 
 		/**
@@ -3542,11 +3597,13 @@ export default {
 			const carried = takeBootRead('defaultDashboard')
 			if (carried && typeof carried.uuid === 'string') {
 				this.defaultDashboardUuid = carried.uuid
+				this.startDashboardUuid = carried.startUuid ?? ''
 				return
 			}
 			try {
 				const res = await api.getDefaultDashboardPreference()
 				this.defaultDashboardUuid = res?.data?.uuid ?? ''
+				this.startDashboardUuid = res?.data?.startUuid ?? ''
 			} catch (error) {
 				logger.error(
 					'[Views] Failed to load default-dashboard preference:',
@@ -5272,6 +5329,15 @@ export default {
 			await store.updateWidgetPlacement(owner.id, { content })
 		},
 
+		/**
+		 * Apply a change to one child of a well or tabs widget and save the holder.
+		 *
+		 * @param {number|string} ownerId The widget on the dashboard that holds the child.
+		 * @param {string} key The child's key.
+		 * @param {function(object, string): (object|null)} change Takes the holder's content and the key, returns the new content or null.
+		 * @return {Promise<void>}
+		 * @spec openspec/specs/dashboards/spec.md
+		 */
 		async changeChild(ownerId, key, change) {
 			const store = useDashboardStore()
 			const owner = store.widgetPlacements.find(
@@ -6044,7 +6110,7 @@ export default {
 			if (error?.response?.data?.error === 'contrast_too_low') {
 				return t(
 					'launchpad',
-					'Buttons in this colour are hard to see (contrast {ratio} to 1, needs 3 to 1)',
+					'Buttons in this color are hard to see (contrast {ratio} to 1, needs 3 to 1)',
 					{ ratio: Number(error.response.data.ratio).toFixed(1) },
 				)
 			}
@@ -6683,6 +6749,25 @@ export default {
 			} finally {
 				busy?.hideToast?.()
 				this.creatingDashboard = false
+			}
+		},
+
+		/**
+		 * "Use this template" in the gallery: make a normal personal dashboard
+		 * from the template, named after it, and open it. The store shows the
+		 * toast when the server refuses (REQ-ASET-003, quota).
+		 *
+		 * @param {{uuid: string, name: string}} template The chosen template.
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-4
+		 */
+		async useTemplate(template) {
+			try {
+				await this.forkDashboard(template.uuid, template.name)
+			} catch {
+				// The store reported it.
+			} finally {
+				this.templateGalleryOpen = false
 			}
 		},
 

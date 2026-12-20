@@ -17,15 +17,21 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\AnnouncementController;
 use OCA\LaunchPad\Controller\AnnouncementReadController;
 use OCA\LaunchPad\Controller\AttentionController;
+use OCA\LaunchPad\Controller\CalendarBootWindows;
 use OCA\LaunchPad\Controller\DashboardReactionApiController;
 use OCA\LaunchPad\Controller\DashboardTranslationApiController;
 use OCA\LaunchPad\Controller\FilesWidgetController;
 use OCA\LaunchPad\Controller\PersonalLayerApiController;
 use OCA\LaunchPad\Controller\PreferencesController;
+use OCA\LaunchPad\Controller\WeatherController;
+use OCA\LaunchPad\Controller\WidgetApiController;
 use OCA\LaunchPad\Controller\WorkspaceApiReads;
+use DateTimeImmutable;
+use DateTimeZone;
 use OCA\LaunchPad\Db\Dashboard;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\IConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -60,6 +66,15 @@ class WorkspaceApiReadsTest extends TestCase {
 	/** @var AttentionController&MockObject */
 	private AttentionController $attention;
 
+	/** @var WeatherController&MockObject */
+	private WeatherController $weather;
+
+	/** @var WidgetApiController&MockObject */
+	private WidgetApiController $widgetApi;
+
+	/** @var IConfig&MockObject */
+	private IConfig $config;
+
 	/** @var list<string> The controllers the container was asked for. */
 	private array $built = [];
 
@@ -85,6 +100,18 @@ class WorkspaceApiReadsTest extends TestCase {
 		$this->translations->method('resolved')->willReturn(new JSONResponse(['currentLanguage' => 'nl', 'isFallback' => false]));
 		$this->attention = $this->createMock(originalClassName: AttentionController::class);
 		$this->attention->method('sources')->willReturn(new JSONResponse(['userId' => 'pieter', 'sources' => [], 'invalid' => []]));
+		$this->weather = $this->createMock(originalClassName: WeatherController::class);
+		$this->weather->method('show')->willReturnCallback(
+			static fn (int $placementId): JSONResponse => new JSONResponse(['configured' => false, 'placement' => $placementId])
+		);
+		$this->widgetApi = $this->createMock(originalClassName: WidgetApiController::class);
+		$this->widgetApi->method('calendarEvents')->willReturnCallback(
+			static fn (int $placementId, string $from, string $to): JSONResponse => new JSONResponse(
+				['events' => [], 'placement' => $placementId, 'from' => $from, 'to' => $to]
+			)
+		);
+		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config->method('getUserValue')->willReturn('Europe/Amsterdam');
 		$this->files->method('contents')->willReturnCallback(
 			static fn (int $placementId): JSONResponse => new JSONResponse(['items' => [], 'placement' => $placementId])
 		);
@@ -105,6 +132,9 @@ class WorkspaceApiReadsTest extends TestCase {
 			AnnouncementReadController::class => $this->readState,
 			DashboardTranslationApiController::class => $this->translations,
 			AttentionController::class => $this->attention,
+			WeatherController::class => $this->weather,
+			WidgetApiController::class => $this->widgetApi,
+			IConfig::class => $this->config,
 		];
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -291,7 +321,7 @@ class WorkspaceApiReadsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	public function testTheResolvedVersionIsCarriedOnlyForADashboardWithVersions(): void {
 		$opening = ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => []];
@@ -313,7 +343,7 @@ class WorkspaceApiReadsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	public function testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget(): void {
 		$with = $this->reads()->firstLoad(
@@ -332,11 +362,137 @@ class WorkspaceApiReadsTest extends TestCase {
 	}//end testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget()
 
 	/**
+	 * Each visible weather widget's reading is carried under the path the
+	 * browser asks (no query), at most two; a hidden one is not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	public function testTheWeatherReadingsOfVisibleWeatherWidgetsAreCarried(): void {
+		$layout = [
+			['id' => 4, 'widgetId' => 'weather', 'isVisible' => 1],
+			['id' => 5, 'widgetId' => 'weather', 'isVisible' => 0],
+			['id' => 6, 'widgetId' => 'weather', 'isVisible' => 1],
+			['id' => 7, 'widgetId' => 'weather', 'isVisible' => 1],
+		];
+		$reads = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => $layout]
+		);
+
+		$weather = array_values(array_filter($reads, static fn (array $read): bool => str_starts_with($read['path'], '/api/weather/')));
+		$this->assertSame(expected: ['/api/weather/4', '/api/weather/6'], actual: array_column($weather, 'path'));
+		$this->assertSame(expected: [], actual: $weather[0]['params']);
+		$this->assertSame(expected: ['configured' => false, 'placement' => 4], actual: $weather[0]['data']);
+
+		$this->built = [];
+		$none = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 5, 'widgetId' => 'weather', 'isVisible' => 0]]]
+		);
+		$this->assertNotContains(needle: WeatherController::class, haystack: $this->built);
+		$weatherPaths = array_filter(self::paths(reads: $none), static fn (string $path): bool => str_starts_with($path, '/api/weather/'));
+		$this->assertSame(expected: [], actual: $weatherPaths);
+	}//end testTheWeatherReadingsOfVisibleWeatherWidgetsAreCarried()
+
+	/**
+	 * The events of each visible agenda calendar widget on the first screen
+	 * are carried under the window CnCalendarWidget asks, at most two; a
+	 * hidden one, a month view and one further down are not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+	 */
+	public function testTheEventsOfFirstScreenCalendarWidgetsAreCarried(): void {
+		$layout = [
+			['id' => 8, 'widgetId' => 'calendar', 'isVisible' => 1, 'gridY' => 0, 'content' => ['daysAhead' => 0]],
+			['id' => 9, 'widgetId' => 'calendar', 'isVisible' => 0, 'gridY' => 0, 'content' => []],
+			['id' => 10, 'widgetId' => 'calendar', 'isVisible' => 1, 'gridY' => 2, 'content' => ['viewMode' => 'month']],
+			['id' => 11, 'widgetId' => 'calendar', 'isVisible' => 1, 'gridY' => 30, 'content' => []],
+			['id' => 12, 'widgetId' => 'calendar', 'isVisible' => 1, 'gridY' => 4, 'content' => '{"daysAhead":"7"}'],
+			['id' => 13, 'widgetId' => 'calendar', 'isVisible' => 1, 'gridY' => 5, 'content' => (object)[]],
+		];
+		$reads = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => $layout]
+		);
+
+		$calendar = array_values(array_filter($reads, static fn (array $read): bool => str_starts_with($read['path'], '/api/widgets/calendar/')));
+		$this->assertSame(
+			expected: ['/api/widgets/calendar/8/events', '/api/widgets/calendar/12/events'],
+			actual: array_column($calendar, 'path')
+		);
+
+		$today = (new DateTimeImmutable(timezone: new DateTimeZone(timezone: 'Europe/Amsterdam')))->setTime(hour: 0, minute: 0);
+		$this->assertSame(expected: CalendarBootWindows::calendarWindow(today: $today, daysAhead: 0), actual: $calendar[0]['params']);
+		$this->assertSame(expected: CalendarBootWindows::calendarWindow(today: $today, daysAhead: 7), actual: $calendar[1]['params']);
+		$this->assertSame(expected: 8, actual: $calendar[0]['data']['placement']);
+		$this->assertSame(expected: $calendar[0]['params']['from'], actual: $calendar[0]['data']['from']);
+
+		$this->built = [];
+		$this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 9, 'widgetId' => 'calendar', 'isVisible' => 0]]]
+		);
+		$this->assertNotContains(needle: WidgetApiController::class, haystack: $this->built);
+		$this->assertNotContains(needle: IConfig::class, haystack: $this->built);
+	}//end testTheEventsOfFirstScreenCalendarWidgetsAreCarried()
+
+	/**
+	 * The window is what `Date.toISOString()` writes for local midnight and
+	 * the last millisecond of the last day: Amsterdam in winter is UTC+1.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+	 */
+	public function testTheCalendarWindowIsWrittenAsTheBrowserWritesIt(): void {
+		$amsterdam = new DateTimeImmutable('2026-12-19 00:00:00', new DateTimeZone(timezone: 'Europe/Amsterdam'));
+		$this->assertSame(
+			expected: ['from' => '2026-12-18T23:00:00.000Z', 'to' => '2026-12-19T22:59:59.999Z'],
+			actual: CalendarBootWindows::calendarWindow(today: $amsterdam, daysAhead: 0)
+		);
+		$utc = new DateTimeImmutable('2026-12-19 00:00:00', new DateTimeZone(timezone: 'UTC'));
+		$this->assertSame(
+			expected: ['from' => '2026-12-19T00:00:00.000Z', 'to' => '2026-12-26T23:59:59.999Z'],
+			actual: CalendarBootWindows::calendarWindow(today: $utc, daysAhead: 7)
+		);
+	}//end testTheCalendarWindowIsWrittenAsTheBrowserWritesIt()
+
+	/**
+	 * A start board with language versions and a visible attention widget,
+	 * as the kvk boards: the page carries all three reads, the read state,
+	 * the resolved version and the attention sources, so the browser sends
+	 * none of them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workspace-api-reads/spec.md#requirement-the-workspace-carries-its-read-state-resolved-version-and-attention-sources
+	 */
+	public function testAKvkStartBoardCarriesAllThreeReads(): void {
+		$reads = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: [
+				'dashboard'   => self::dashboard(owner: 'pieter'),
+				'layout'      => [['id' => 2, 'widgetId' => 'attention', 'isVisible' => 1]],
+				'hasVariants' => true,
+			]
+		);
+
+		$paths = self::paths(reads: $reads);
+		foreach (['/api/announcements/read-state', '/api/dashboards/d-uuid/resolved', '/api/attention/sources'] as $path) {
+			$this->assertContains(needle: $path, haystack: $paths);
+		}
+	}//end testAKvkStartBoardCarriesAllThreeReads()
+
+	/**
 	 * Every workspace carries the announcements' read state.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	public function testTheReadStateIsCarried(): void {
 		$reads = $this->reads()->firstLoad(userId: 'pieter', opening: ['layout' => []]);

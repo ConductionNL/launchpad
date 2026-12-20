@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\AnnouncementFollowService
  * @uses   \OCA\LaunchPad\Service\AnnouncementInput
  * @uses   \OCA\LaunchPad\Db\AnnouncementFollow
+ * @uses   \OCA\LaunchPad\Support\AnnouncementCategoryList
  */
 class AnnouncementFollowServiceTest extends TestCase {
 

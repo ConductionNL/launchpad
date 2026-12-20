@@ -20,7 +20,7 @@
  */
 
 import axios from '@nextcloud/axios'
-import { generateOcsUrl, generateUrl } from '@nextcloud/router'
+import { generateUrl } from '@nextcloud/router'
 
 /** How long a count is reused, in milliseconds. */
 export const COUNT_TTL_MS = 60 * 1000
@@ -118,15 +118,17 @@ export function registerTotal(data) {
 }
 
 /**
- * The count in a dashboard API v2 answer for one widget.
+ * The count in a widget-items answer for one widget: Launchpad's own
+ * `GET /api/widgets/items` (`{ <widgetId>: { items } }`), or the legacy OCS
+ * envelope of the Dashboard app.
  *
- * @param {object} data The OCS answer.
+ * @param {object} data The answer.
  * @param {string} widgetId The widget.
  * @return {number|null}
  * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
  */
 export function widgetItemsCount(data, widgetId) {
-	const entry = data?.ocs?.data?.[widgetId]
+	const entry = (data?.ocs?.data ?? data)?.[widgetId]
 	const items = Array.isArray(entry) ? entry : entry?.items
 	return Array.isArray(items) ? items.length : null
 }
@@ -153,7 +155,8 @@ async function fetchCount(source, uid) {
 			})
 			return registerTotal(response?.data)
 		}
-		const url = generateOcsUrl('/apps/dashboard/api/v2/widget-items')
+		// Launchpad's own endpoint reads core's widget registry, so it works with the Dashboard app disabled.
+		const url = generateUrl('/apps/launchpad/api/widgets/items')
 		// `limit` (1 to 30) asks for more items than the API's default 7, so a count can pass 7.
 		const limit =
 			Number.isInteger(source.limit) && source.limit > 0

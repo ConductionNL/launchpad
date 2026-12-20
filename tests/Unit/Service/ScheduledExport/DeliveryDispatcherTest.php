@@ -123,6 +123,55 @@ class DeliveryDispatcherTest extends TestCase {
 	}//end testEmailGoesToAllAddressesWithTheAttachment()
 
 	/**
+	 * One PDF to two recipients: two deliveries, each a success with its own provider message id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md
+	 */
+	public function testOnePdfToTwoRecipientsGivesTwoSuccessfulDeliveries(): void {
+		$this->mailer->method('createMessage')->willReturnCallback(fn (): IMessage => $this->createMock(IMessage::class));
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
+		$this->mailer->expects($this->exactly(2))->method('send')->willReturn([]);
+
+		$deliveries = $this->dispatcher->dispatch(
+			context: $this->context,
+			recipients: [
+				'r1' => ['channel' => 'email', 'channelConfig' => ['addresses' => ['a@gemeente.nl']]],
+				'r2' => ['channel' => 'email', 'channelConfig' => ['addresses' => ['b@gemeente.nl']]],
+			]
+		);
+
+		$this->assertSame(['r1', 'r2'], array_column($deliveries, 'recipientId'));
+		$this->assertSame(['success', 'success'], array_column($deliveries, 'status'));
+		$ids = array_column($deliveries, 'providerMessageId');
+		$this->assertCount(2, array_filter($ids, static fn ($id): bool => is_string($id) && $id !== ''));
+	}//end testOnePdfToTwoRecipientsGivesTwoSuccessfulDeliveries()
+
+	/**
+	 * A delivery that failed twice and succeeds on the third attempt is a success after three attempts.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess(): void {
+		$message = $this->createMock(IMessage::class);
+		$this->mailer->method('createMessage')->willReturn($message);
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
+		$this->mailer->expects($this->once())->method('send')->with($message)->willReturn([]);
+
+		$delivery = $this->dispatcher->deliver(
+			delivery: ['recipientId' => 'r1', 'attemptCount' => 2, 'status' => 'retrying'],
+			recipient: ['channel' => 'email', 'channelConfig' => ['addresses' => ['a@gemeente.nl']], 'retryPolicy' => ['maxAttempts' => 5]],
+			context: $this->context
+		);
+
+		$this->assertSame('success', $delivery['status']);
+		$this->assertSame(3, $delivery['attemptCount']);
+	}//end testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess()
+
+	/**
 	 * An invalid address fails the attempt with the address, and it is scheduled for a retry.
 	 *
 	 * @return void

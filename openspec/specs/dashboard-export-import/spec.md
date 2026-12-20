@@ -491,3 +491,5 @@ When the imported dashboard has `type: "admin_template"`, the import MUST carry 
 - WHEN it is exported and imported
 - THEN the imported widget MUST NOT be compulsory
 
+@e2e exclude covered by ImportServiceTest::testCompulsoryIsCarriedForATemplateOnly (phpunit): a personal (user) dashboard imports its widget with isCompulsory 0
+

@@ -59,7 +59,7 @@
 					" />
 				<NcTextField
 					:modelValue="row.colour"
-					:label="t('launchpad', 'Colour (optional)')"
+					:label="t('launchpad', 'Color (optional)')"
 					placeholder="#3669a5"
 					@update:modelValue="
 						setSlice(index, { colour: String($event) })

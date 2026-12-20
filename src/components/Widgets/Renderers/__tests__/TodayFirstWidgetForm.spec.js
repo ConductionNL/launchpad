@@ -17,7 +17,7 @@ vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 
 import TodayFirstWidgetForm from '../TodayFirstWidgetForm.vue'
 
-const STUBS = { NcSelect: true, NcTextField: true }
+const STUBS = { NcSelect: true, NcTextField: true, NcCheckboxRadioSwitch: true }
 
 describe('TodayFirstWidgetForm', () => {
 	it('starts from the placement it edits', () => {
@@ -60,5 +60,48 @@ describe('TodayFirstWidgetForm', () => {
 			[{ limit: 3, firstTitle: 'First today' }],
 		])
 		expect(wrapper.vm.validate()).toEqual([])
+	})
+
+	it('switches the hex wave on and keeps the emblem', () => {
+		const wrapper = mount(TodayFirstWidgetForm, {
+			props: { editingWidget: { content: { limit: 3, hexWave: false } } },
+			global: { stubs: STUBS },
+		})
+		expect(wrapper.vm.hexWave).toBe(false)
+		wrapper.vm.update({ hexWave: true })
+		expect(wrapper.emitted('update:content')[0][0]).toMatchObject({
+			hexWave: true,
+			hexWaveEmblem: '/apps/launchpad/img/conduction-logo-white.svg',
+		})
+		wrapper.vm.update({ hexWaveEmblem: '/apps/launchpad/img/x.svg' })
+		expect(wrapper.emitted('update:content')[1][0].hexWaveEmblem).toBe(
+			'/apps/launchpad/img/x.svg',
+		)
+	})
+
+	it('round-trips the hex wave setting of the placement', () => {
+		const wrapper = mount(TodayFirstWidgetForm, {
+			props: {
+				editingWidget: {
+					content: {
+						hexWave: true,
+						hexWaveEmblem: '/apps/launchpad/img/a.svg',
+					},
+				},
+			},
+			global: { stubs: STUBS },
+		})
+		wrapper.vm.update({ limit: 2 })
+		expect(wrapper.emitted('update:content')[0][0]).toMatchObject({
+			hexWave: true,
+			hexWaveEmblem: '/apps/launchpad/img/a.svg',
+			limit: 2,
+		})
+	})
+
+	it('leaves the hex wave keys out until they are set or changed', () => {
+		const wrapper = mount(TodayFirstWidgetForm, { global: { stubs: STUBS } })
+		wrapper.vm.update({ limit: 2 })
+		expect(wrapper.emitted('update:content')[0][0]).not.toHaveProperty('hexWave')
 	})
 })

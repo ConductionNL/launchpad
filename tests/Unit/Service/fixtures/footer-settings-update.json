@@ -131,15 +131,15 @@
     },
     "background bad": {
         "stored": [],
-        "outcome": "InvalidArgumentException: footerBackgroundColor must be a hex colour string (e.g. #1a1a1a) (0)"
+        "outcome": "InvalidArgumentException: footerBackgroundColor must be a hex color string (e.g. #1a1a1a) (0)"
     },
     "text bad": {
         "stored": [],
-        "outcome": "InvalidArgumentException: footerTextColor must be a hex colour string (e.g. #1a1a1a) (0)"
+        "outcome": "InvalidArgumentException: footerTextColor must be a hex color string (e.g. #1a1a1a) (0)"
     },
     "text not string": {
         "stored": [],
-        "outcome": "InvalidArgumentException: footerTextColor must be a hex colour string (e.g. #1a1a1a) (0)"
+        "outcome": "InvalidArgumentException: footerTextColor must be a hex color string (e.g. #1a1a1a) (0)"
     },
     "all": {
         "stored": [
@@ -177,6 +177,6 @@
                 "<p>x</p>"
             ]
         ],
-        "outcome": "InvalidArgumentException: footerBackgroundColor must be a hex colour string (e.g. #1a1a1a) (0)"
+        "outcome": "InvalidArgumentException: footerBackgroundColor must be a hex color string (e.g. #1a1a1a) (0)"
     }
 }

@@ -886,7 +886,7 @@ class WidgetApiController extends Controller {
 		$result = $this->sources->calculatedFields->validateAndCompile(
 			widget: ['id' => (string) $placementId, 'calculatedFields' => $data['calculatedFields']],
 			others: $others,
-			options: ['sources' => $keys]
+			options: ['sources' => $keys, 'allowedFunctions' => $this->sources->allowedFunctions()]
 		);
 
 		$planned = $this->sources->calculatedFields->planServerFields(id: (string) $placementId, fields: $result['fields']);

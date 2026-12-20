@@ -69,7 +69,7 @@ final class DashboardLook {
 		}
 
 		if (preg_match('/^#[0-9a-f]{6}$/', $colour) !== 1) {
-			throw new InvalidArgumentException($field . ' must be a colour like #1f5c3a.');
+			throw new InvalidArgumentException($field . ' must be a color like #1f5c3a.');
 		}
 
 		return $colour;

@@ -37,7 +37,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
-use OCP\IUser;
 
 /**
  * REST controller exposing the paginated People widget directory.
@@ -112,13 +111,13 @@ class PeopleWidgetController extends Controller {
 		?int $offset = 0,
 		?string $q = null,
 	): JSONResponse {
-		$user = $this->caller();
-		if ($user instanceof JSONResponse) {
-			return $user;
+		$refused = $this->actionRefusal(action: 'people-widget.get-users');
+		if ($refused !== null) {
+			return $refused;
 		}
 
 		return $this->listFor(
-			user: $user,
+			viewerId: (string)$this->context->actor->userSession->getUser()?->getUID(),
 			params: [
 				'filters'         => $filters,
 				'excludeDisabled' => ($excludeDisabled ?? 1) === 1,
@@ -132,37 +131,35 @@ class PeopleWidgetController extends Controller {
 	}//end getUsers()
 
 	/**
-	 * The signed-in caller who may list people, or the refusal: 401 without a
-	 * user, 403 when the action matrix refuses `people-widget.get-users`.
+	 * The refusal for a caller who may not run this action, or null: 401
+	 * without a signed-in user, 403 when the action matrix refuses it.
 	 *
-	 * @return IUser|JSONResponse The caller, or the refusal.
+	 * @param string $action The action id.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may go on.
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
-	private function caller(): IUser|JSONResponse {
-		if ($this->context->userId === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
+	private function actionRefusal(string $action): ?JSONResponse {
 		$user = $this->context->actor->userSession->getUser();
-		if ($user === null) {
+		if ($this->context->userId === null || $user === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 
 		try {
-			$this->context->actor->actionAuth->requireAction($user, 'people-widget.get-users');
+			$this->context->actor->actionAuth->requireAction($user, $action);
 		} catch (OCSForbiddenException) {
 			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $user;
-	}//end caller()
+		return null;
+	}//end actionRefusal()
 
 	/**
 	 * One page of people for the caller, or a 400 for a bad `limit`,
 	 * `filters` or request.
 	 *
-	 * @param IUser                $user   The caller.
+	 * @param string               $viewerId The caller's uid.
 	 * @param array<string, mixed> $params `filters` (JSON or null), `excludeDisabled` and `showBirthdays` (bool),
 	 *                                     `sortBy`, `limit` (raw), `offset` (int) and `q` (search text or null).
 	 *
@@ -171,7 +168,7 @@ class PeopleWidgetController extends Controller {
 	 * @spec openspec/specs/people-widget/spec.md
 	 * @spec openspec/specs/people-widget/spec.md#requirement-people-listings-honour-the-user-enumeration-settings-req-ppl-015
 	 */
-	private function listFor(IUser $user, array $params): JSONResponse {
+	private function listFor(string $viewerId, array $params): JSONResponse {
 		$pageSize = $this->parseLimit(raw: $params['limit']);
 		if ($pageSize === null) {
 			return new JSONResponse(['error' => 'limit must be an integer'], Http::STATUS_BAD_REQUEST);
@@ -180,13 +177,13 @@ class PeopleWidgetController extends Controller {
 		try {
 			$parsedFilters = $this->enumeration->narrowFilters(
 				filters: $this->parseFilters(raw: $params['filters']),
-				viewerId: $user->getUID()
+				viewerId: $viewerId
 			);
 		} catch (InvalidArgumentException $e) {
 			return $this->badRequest(exception: $e, message: 'Invalid filters parameter');
 		}
 
-		return $this->pageFor(user: $user, params: ['filters' => $parsedFilters, 'limit' => $pageSize] + $params);
+		return $this->pageFor(viewerId: $viewerId, params: ['filters' => $parsedFilters, 'limit' => $pageSize] + $params);
 	}//end listFor()
 
 	/**
@@ -215,16 +212,16 @@ class PeopleWidgetController extends Controller {
 	/**
 	 * The listing for a checked request, or a 400 when its window or the service refuses it.
 	 *
-	 * @param IUser                $user   The caller.
+	 * @param string               $viewerId The caller's uid.
 	 * @param array<string, mixed> $params The request values, `filters` narrowed and `limit` the page size.
 	 *
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
-	private function pageFor(IUser $user, array $params): JSONResponse {
+	private function pageFor(string $viewerId, array $params): JSONResponse {
 		try {
-			$payload = $this->service->listUsers(request: self::query(params: $params), viewerId: $user->getUID());
+			$payload = $this->service->listUsers(request: self::query(params: $params), viewerId: $viewerId);
 		} catch (InvalidPeopleRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (InvalidArgumentException $e) {

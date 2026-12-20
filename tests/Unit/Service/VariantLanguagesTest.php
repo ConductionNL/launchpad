@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * The primary and available languages of a dashboard's translation rows.
  *
  * @covers \OCA\LaunchPad\Service\VariantLanguages
+ * @uses   \OCA\LaunchPad\Db\DashboardTranslation
  *
  * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
  */

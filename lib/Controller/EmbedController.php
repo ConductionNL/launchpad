@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
@@ -225,20 +226,14 @@ class EmbedController extends Controller {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
 	 */
 	private function record(EmbedToken $token, string $eventType, int $status): void {
-		$viewport = $this->request->getParam('viewport');
-		if (is_string($viewport) === false || $viewport === '') {
-			$viewport = null;
-		}
-
 		$this->telemetry->record(
 			tokenId: $token->id,
-			eventType: $eventType,
-			origin: $this->request->getHeader('Origin'),
-			referer: $this->request->getHeader('Referer'),
-			userAgent: $this->request->getHeader('User-Agent'),
-			viewport: $viewport,
-			status: $status,
-			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
+			answer: new EmbedAnswer(
+				eventType: $eventType,
+				status: $status,
+				latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
+			),
+			visit: $this->context->visit(request: $this->request)
 		);
 	}//end record()
 }//end class

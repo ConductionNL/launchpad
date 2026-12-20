@@ -339,22 +339,22 @@ class CalculatedFieldTypeChecker {
 	/**
 	 * The `functionSignature` error of one argument.
 	 *
-	 * @param string              $name    The function.
+	 * @param array<string,mixed> $call    The call: its `name` and `args`.
+	 * @param list<string>        $types   The argument types.
 	 * @param int                 $index   The argument's index.
-	 * @param array<string,mixed> $node    The argument.
-	 * @param string              $actual  Its type.
 	 * @param list<string>        $allowed The allowed types.
 	 *
 	 * @return CalculatedFieldValidationError
 	 */
-	private static function signatureError(string $name, int $index, array $node, string $actual, array $allowed): CalculatedFieldValidationError {
+	private static function signatureError(array $call, array $types, int $index, array $allowed): CalculatedFieldValidationError {
+		$name = $call['name'];
 		return new CalculatedFieldValidationError(
 			detail: [
 				'error'    => 'functionSignature',
 				'name'     => $name,
 				'argument' => ($index + 1),
 				'message'  => "'".$name."' argument ".($index + 1).' must be '.implode(' or ', $allowed)
-					.', got '.self::describe(node: $node).' ('.$actual.')',
+					.', got '.self::describe(node: $call['args'][$index]).' ('.$types[$index].')',
 			]
 		);
 	}//end signatureError()
@@ -527,7 +527,7 @@ class CalculatedFieldTypeChecker {
 		foreach ($types as $i => $type) {
 			$allowed = $signature['params'][$i] ?? ($signature['rest'] ?? null);
 			if ($allowed !== null && self::fits(actual: $type, allowed: $allowed) === false) {
-				throw self::signatureError(name: $name, index: $i, node: $node['args'][$i], actual: $type, allowed: $allowed);
+				throw self::signatureError(call: $node, types: $types, index: $i, allowed: $allowed);
 			}
 		}
 
@@ -564,7 +564,7 @@ class CalculatedFieldTypeChecker {
 			}
 
 			if (self::fits(actual: $types[$i], allowed: ['boolean']) === false) {
-				throw self::signatureError(name: 'case', index: $i, node: $args[$i], actual: $types[$i], allowed: ['boolean']);
+				throw self::signatureError(call: ['name' => 'case', 'args' => $args], types: $types, index: $i, allowed: ['boolean']);
 			}
 
 			$values[] = $types[($i + 1)];

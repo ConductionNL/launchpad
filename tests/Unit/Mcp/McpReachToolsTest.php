@@ -38,6 +38,7 @@ use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareService;
 use OCA\LaunchPad\Service\ShareGrant;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Kernel\Contracts\TemplateResyncServiceInterface;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -262,7 +263,7 @@ class McpReachToolsTest extends TestCase {
 		$admin->method('requireAdmin')->willReturn(null);
 		$admin->method('currentUserId')->willReturn('root');
 		$resync->expects($this->once())->method('resync')->willReturnCallback(
-			callback: static fn (int $templateId, string $strategy, bool $dryRun, string $actingAdminId): array => [
+			callback: static fn (TemplateResyncRequest $request, bool $dryRun, string $actingAdminId): array => [
 				'dryRun' => $dryRun,
 				'by' => $actingAdminId,
 			]

@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Kernel\Contracts;
 
+use OCA\LaunchPad\Service\TemplateResyncRequest;
+
 /**
  * Contract of TemplateResyncService.
  *
@@ -45,13 +47,14 @@ interface TemplateResyncServiceInterface {
 	 * synchronous apply, or the async job enqueue depending on `$dryRun`
 	 * and the provisioned-copy count.
 	 *
-	 * @param int $templateId The admin template's dashboard ID.
-	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
+	 * @param TemplateResyncRequest $request The template, the strategy (`'overwrite'`,
+	 *                                       `'merge'` or `'add_only'`) and whether
+	 *                                       every changed copy publishes its new version
+	 *                                       (otherwise it is a draft).
 	 * @param bool $dryRun When true, compute and return the plan
 	 *                     without mutating anything.
 	 * @param string $actingAdminId The acting admin's NC user ID (for the
 	 *                              audit record).
-	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> The dry-run report, the applied result,
 	 *                              or the async-accepted envelope.
@@ -60,15 +63,9 @@ interface TemplateResyncServiceInterface {
 	 *                                  dashboard is not an admin template.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The dry run previews the same re-sync, it is not a separate operation.
 	 */
-	public function resync(
-		int $templateId,
-		string $strategy,
-		bool $dryRun,
-		string $actingAdminId,
-		bool $publishCopies=false,
-	): array;
+	public function resync(TemplateResyncRequest $request, bool $dryRun, string $actingAdminId): array;
 
 	/**
 	 * Recompute the plan and apply it, per copy, inside its own

@@ -114,9 +114,8 @@ class PersonalLayerService implements PersonalLayerServiceInterface {
 	 *
 	 * @param string $userId The person.
 	 * @param int $dashboardId The dashboard.
-	 * @param array<int, array<string, mixed>> $overrides Per placement id, the
-	 *                                                    keys they changed.
-	 * @param array<int, int> $hide The placement ids they want hidden.
+	 * @param array<string, array<int, mixed>> $arrangement Per placement id the keys they changed (`overrides`),
+	 *                                                      and the placement ids they want hidden (`hidden`).
 	 * @param array<int, WidgetPlacement> $placements The shared placements, to
 	 *                                                decide what is compulsory.
 	 *
@@ -126,7 +125,9 @@ class PersonalLayerService implements PersonalLayerServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
 	#[\Override]
-	public function save(string $userId, int $dashboardId, array $overrides, array $hide, array $placements): array {
+	public function save(string $userId, int $dashboardId, array $arrangement, array $placements): array {
+		$overrides = ($arrangement['overrides'] ?? []);
+		$hide      = ($arrangement['hidden'] ?? []);
 		[$known, $compulsory] = $this->knownAndCompulsoryIds(placements: $placements);
 
 		$refused = $this->firstCompulsoryHidden(hide: $hide, compulsory: $compulsory);

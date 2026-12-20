@@ -57,13 +57,8 @@ final class EmbedUsageEvent {
 	 * The stored event.
 	 *
 	 * @param string      $tokenId       The token.
-	 * @param string      $eventType     One of TYPES (anything else is a pageView).
-	 * @param string|null $origin        The Origin header.
-	 * @param string|null $referer       The Referer header, used only for its origin.
-	 * @param string|null $userAgent     The User-Agent header, kept only as family, major and hash.
-	 * @param string|null $viewport      A width, "WxH" or a bucket name, from the SDK.
-	 * @param int         $status        The response status code.
-	 * @param int         $latencyMs     The response latency.
+	 * @param EmbedAnswer $answer        What the request was answered.
+	 * @param EmbedVisit  $visit         What the embedding page sent.
 	 * @param string      $timestamp     ISO 8601.
 	 * @param string|null $correlationId A request correlation id.
 	 *
@@ -73,36 +68,31 @@ final class EmbedUsageEvent {
 	 */
 	public static function build(
 		string $tokenId,
-		string $eventType,
-		?string $origin,
-		?string $referer,
-		?string $userAgent,
-		?string $viewport,
-		int $status,
-		int $latencyMs,
+		EmbedAnswer $answer,
+		EmbedVisit $visit,
 		string $timestamp,
 		?string $correlationId=null,
 	): array {
 		$type = 'pageView';
-		if (in_array($eventType, self::TYPES, true) === true) {
-			$type = $eventType;
+		if (in_array($answer->eventType, self::TYPES, true) === true) {
+			$type = $answer->eventType;
 		}
 
 		$hash = null;
-		if ($userAgent !== null && $userAgent !== '') {
-			$hash = hash('sha256', $userAgent);
+		if ($visit->userAgent !== null && $visit->userAgent !== '') {
+			$hash = hash('sha256', $visit->userAgent);
 		}
 
 		return [
 			'tokenId'            => $tokenId,
 			'eventType'          => $type,
-			'hostOrigin'         => self::hostOrigin(origin: $origin, referer: $referer),
-			'userAgent'          => self::browser(userAgent: (string)$userAgent),
+			'hostOrigin'         => self::hostOrigin(origin: $visit->origin, referer: $visit->referer),
+			'userAgent'          => self::browser(userAgent: (string)$visit->userAgent),
 			'userAgentHash'      => $hash,
-			'viewportSize'       => self::viewportBucket(viewport: $viewport),
+			'viewportSize'       => self::viewportBucket(viewport: $visit->viewport),
 			'timestamp'          => $timestamp,
-			'responseStatusCode' => $status,
-			'responseLatencyMs'  => max(0, $latencyMs),
+			'responseStatusCode' => $answer->status,
+			'responseLatencyMs'  => max(0, $answer->latencyMs),
 			'correlationId'      => $correlationId,
 		];
 	}//end build()

@@ -502,6 +502,28 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testPublishingWithATakeDownTimeNormalisesItAndAnnounces()
 
 	/**
+	 * Republishing when the published version stays the same announces
+	 * nothing: only a newly live version is announced (#713).
+	 *
+	 * @return void
+	 */
+	public function testRepublishingTheSameVersionAnnouncesNothing(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5');
+		$dashboard->setPublishedVersionId(42);
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+
+		$publication = $this->createMock(DashboardPublicationService::class);
+		$publication->expects($this->once())->method('publish')->willReturn($dashboard);
+		$activity = $this->createMock(DashboardActivityEmitter::class);
+		$activity->expects($this->never())->method('published');
+
+		$result = $this->service(publication: $publication, activity: $activity)
+			->publishDashboard(uuid: 'u-5', userId: 'alice');
+
+		$this->assertSame(expected: $dashboard, actual: $result);
+	}//end testRepublishingTheSameVersionAnnouncesNothing()
+
+	/**
 	 * A blank or unparseable take-down time is refused before publishing.
 	 *
 	 * @return void

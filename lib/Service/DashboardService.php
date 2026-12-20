@@ -2537,21 +2537,51 @@ class DashboardService {
 		);
 
 		// Publication-is-a-version REQ-PUB-001: the newest version becomes the published version.
-		$publication = $this->outlets->publication;
-		if ($publication !== null) {
-			if ($unpublishAt !== null) {
-				$unpublishAt = $this->parseFuturePublishAt(publishAt: $unpublishAt);
-			}
-
-			$wasLive = $dashboard->getPublishedVersionId();
-			$saved   = $publication->publish(dashboard: $dashboard, userId: $userId, unpublishAt: $unpublishAt);
-			if ($saved->getPublishedVersionId() !== $wasLive) {
-				$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
-			}
-
-			return $saved;
+		if ($this->outlets->publication !== null) {
+			return $this->publishAsVersion(dashboard: $dashboard, userId: $userId, unpublishAt: $unpublishAt);
 		}
 
+		return $this->publishInPlace(dashboard: $dashboard, userId: $userId);
+	}//end publishDashboard()
+
+	/**
+	 * Publish the newest version of a dashboard (REQ-PUB-001), announcing it
+	 * only when the published version changed.
+	 *
+	 * @param Dashboard   $dashboard   The dashboard, already access-checked.
+	 * @param string      $userId      The acting user ID.
+	 * @param string|null $unpublishAt When the published version comes down, or null.
+	 *
+	 * @return Dashboard The updated dashboard entity.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-exactly-one-version-of-a-dashboard-is-published-req-pub-001
+	 */
+	private function publishAsVersion(Dashboard $dashboard, string $userId, ?string $unpublishAt): Dashboard {
+		if ($unpublishAt !== null) {
+			$unpublishAt = $this->parseFuturePublishAt(publishAt: $unpublishAt);
+		}
+
+		$wasLive = $dashboard->getPublishedVersionId();
+		$saved   = $this->outlets->publication->publish(dashboard: $dashboard, userId: $userId, unpublishAt: $unpublishAt);
+		if ($saved->getPublishedVersionId() !== $wasLive) {
+			$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
+		}
+
+		return $saved;
+	}//end publishAsVersion()
+
+	/**
+	 * Publish a dashboard by its status field, without the version store
+	 * (REQ-DASH-032): stamp `publishedAt` the first time, idempotent after.
+	 *
+	 * @param Dashboard $dashboard The dashboard, already access-checked.
+	 * @param string    $userId    The acting user ID.
+	 *
+	 * @return Dashboard The updated dashboard entity.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function publishInPlace(Dashboard $dashboard, string $userId): Dashboard {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 
 		// REQ-SCHEDUI-002: publishing now overrides a take-down time that
@@ -2593,7 +2623,7 @@ class DashboardService {
 		$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
 
 		return $saved;
-	}//end publishDashboard()
+	}//end publishInPlace()
 
 	/**
 	 * Transition a dashboard back to `draft` while preserving
@@ -2926,20 +2956,7 @@ class DashboardService {
 		string $sourceUuid,
 		?string $name = null,
 	): Dashboard {
-		// REQ-ASET-003 (extended): gate FIRST so we never persist when
-		// personal dashboards are disabled — and so the caller surfaces
-		// the stable `personal_dashboards_disabled` envelope no matter
-		// what happens with the body. The switch never restricts a Nextcloud
-		// administrator, exactly as denyCreate() does for a plain create (#3481).
-		if ($this->isAdmin(userId: $userId) === false) {
-			$this->assertPersonalDashboardsAllowed();
-		}
-
-		// Dashboard-quota-limits REQ-QUOTA-002: a fork creates a new
-		// personal-scope dashboard, so it is bound by the per-user
-		// dashboard quota exactly like a plain create. Runs before any DB
-		// write and before the transaction opens.
-		$this->limits->quotaService?->assertCanCreateDashboard(userId: $userId);
+		$this->assertMayFork(userId: $userId);
 
 		// REQ-DASH-020: source must be visible to the user — reuse the
 		// visible-to-user resolver so personal / group / default-group
@@ -2955,6 +2972,53 @@ class DashboardService {
 			sourceName: (string)$source->getName()
 		);
 
+		return $this->persistForkUnderLock(userId: $userId, source: $source, name: $resolvedName);
+	}//end forkAsPersonal()
+
+	/**
+	 * Refuse a fork the user may not make: personal dashboards switched off
+	 * (never for an administrator, #3481) or the per-user dashboard quota
+	 * reached (REQ-QUOTA-002).
+	 *
+	 * @param string $userId The forking user.
+	 *
+	 * @return void
+	 *
+	 * @throws PersonalDashboardsDisabledException When personal dashboards are off.
+	 * @throws Exception When the per-user dashboard quota is reached.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function assertMayFork(string $userId): void {
+		// REQ-ASET-003 (extended): gate FIRST so we never persist when
+		// personal dashboards are disabled — and so the caller surfaces
+		// the stable `personal_dashboards_disabled` envelope no matter
+		// what happens with the body. The switch never restricts a Nextcloud
+		// administrator, exactly as denyCreate() does for a plain create (#3481).
+		if ($this->isAdmin(userId: $userId) === false) {
+			$this->assertPersonalDashboardsAllowed();
+		}
+
+		// Dashboard-quota-limits REQ-QUOTA-002: a fork creates a new
+		// personal-scope dashboard, so it is bound by the per-user
+		// dashboard quota exactly like a plain create. Runs before any DB
+		// write and before the transaction opens.
+		$this->limits->quotaService?->assertCanCreateDashboard(userId: $userId);
+	}//end assertMayFork()
+
+	/**
+	 * Give the fork a name no other root dashboard of the user has, and
+	 * persist it, under a per-user lock (REQ-DASH-020).
+	 *
+	 * @param string    $userId The forking user.
+	 * @param Dashboard $source The dashboard being forked.
+	 * @param string    $name   The requested or derived fork name.
+	 *
+	 * @return Dashboard The persisted fork.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function persistForkUnderLock(string $userId, Dashboard $source, string $name): Dashboard {
 		// REQ-DASH-020: the slug is derived from the name, so a fork name
 		// that collides with one of the user's existing root dashboards
 		// would produce a duplicate "/my-copy-of-x" slug (forks bypass the
@@ -2978,7 +3042,7 @@ class DashboardService {
 		try {
 			$resolvedName = $this->makeUniquePersonalName(
 				userId: $userId,
-				baseName: $resolvedName
+				baseName: $name
 			);
 
 			return $this->persistFork(
@@ -2994,7 +3058,7 @@ class DashboardService {
 				);
 			}
 		}//end try
-	}//end forkAsPersonal()
+	}//end persistForkUnderLock()
 
 	/**
 	 * Persist a fork inside a transaction, cloning the source's

@@ -3142,27 +3142,7 @@ class DashboardService {
 	): Dashboard {
 		$this->platform->db->beginTransaction();
 		try {
-			// REQ-DASH-020: force `isDefault = 0` and `groupId = null`
-			// on the fork — the factory is the single source of truth
-			// for the (type, groupId) invariant (REQ-DASH-011).
-			$fork = $this->builders->dashboardFactory->create(
-				userId: $userId,
-				name: $resolvedName,
-				options: [
-					'description'     => $source->getDescription(),
-					'type'            => Dashboard::TYPE_USER,
-					'groupId'         => null,
-					'gridColumns'     => $source->getGridColumns(),
-					'permissionLevel' => Dashboard::PERMISSION_FULL,
-				]
-			);
-			// Defensive — the factory already sets this for TYPE_USER but
-			// we make the contract visible at the call site.
-			$fork->setIsDefault(0);
-			// REQ-CWF-011: the copy's filter bus joins widgets as the source's does.
-			$fork->setHierarchiesArray($source->getHierarchiesArray());
-			// REQ-DCA-001: the copy offers what the source's start page offers.
-			$fork->setCreateActionArray($source->getCreateActionArray());
+			$fork = $this->newForkOf(userId: $userId, source: $source, resolvedName: $resolvedName);
 
 			// REQ-DASH-020: deactivate every other personal dashboard
 			// for this user before persisting the fork — mirrors
@@ -3172,26 +3152,7 @@ class DashboardService {
 			$fork->setIsActive(1);
 
 			$persisted = $this->stores->dashboardMapper->insert(entity: $fork);
-
-			// REQ-DASH-020: byte-for-byte placement clone. Any DB error
-			// bubbles out of the mapper and the catch below rolls back.
-			$this->stores->placementMapper->cloneToDashboard(
-				sourceDashboardId: (int)$source->getId(),
-				targetDashboardId: (int)$persisted->getId()
-			);
-			$this->titles?->ensure(dashboardId: (int)$persisted->getId());
-
-			// REQ-DASH-018 / REQ-DASH-019: also pin the active-dashboard
-			// user-pref so the resolver returns the fork on the next
-			// render even when the personal `is_active` column is not
-			// the source of truth (multi-scope deployments).
-			$forkUuid = (string)$persisted->getUuid();
-			if ($forkUuid !== '') {
-				$this->setActivePreference(
-					userId: $userId,
-					uuid: $forkUuid
-				);
-			}
+			$this->fillFork(source: $source, persisted: $persisted, userId: $userId);
 
 			$this->platform->db->commit();
 
@@ -3201,6 +3162,78 @@ class DashboardService {
 			throw $t;
 		}//end try
 	}//end persistFork()
+
+	/**
+	 * The fork entity, not yet persisted: a full-permission personal
+	 * dashboard carrying the source's description, grid, hierarchies and
+	 * create action.
+	 *
+	 * @param string    $userId       The forking user.
+	 * @param Dashboard $source       The dashboard being forked.
+	 * @param string    $resolvedName The already-disambiguated fork name.
+	 *
+	 * @return Dashboard The fork, not yet persisted.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	private function newForkOf(string $userId, Dashboard $source, string $resolvedName): Dashboard {
+		// REQ-DASH-020: force `isDefault = 0` and `groupId = null`
+		// on the fork — the factory is the single source of truth
+		// for the (type, groupId) invariant (REQ-DASH-011).
+		$fork = $this->builders->dashboardFactory->create(
+			userId: $userId,
+			name: $resolvedName,
+			options: [
+				'description'     => $source->getDescription(),
+				'type'            => Dashboard::TYPE_USER,
+				'groupId'         => null,
+				'gridColumns'     => $source->getGridColumns(),
+				'permissionLevel' => Dashboard::PERMISSION_FULL,
+			]
+		);
+		// Defensive — the factory already sets this for TYPE_USER but
+		// we make the contract visible at the call site.
+		$fork->setIsDefault(0);
+		// REQ-CWF-011: the copy's filter bus joins widgets as the source's does.
+		$fork->setHierarchiesArray($source->getHierarchiesArray());
+		// REQ-DCA-001: the copy offers what the source's start page offers.
+		$fork->setCreateActionArray($source->getCreateActionArray());
+
+		return $fork;
+	}//end newForkOf()
+
+	/**
+	 * Fill a just-inserted fork: clone the source's placements, ensure its
+	 * titles, and pin it as the user's active dashboard. Runs inside the
+	 * fork's transaction, so any error rolls the whole fork back.
+	 *
+	 * @param Dashboard $source    The dashboard being forked.
+	 * @param Dashboard $persisted The inserted fork.
+	 * @param string    $userId    The forking user.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function fillFork(Dashboard $source, Dashboard $persisted, string $userId): void {
+		// REQ-DASH-020: byte-for-byte placement clone. Any DB error
+		// bubbles out of the mapper and the caller rolls back.
+		$this->stores->placementMapper->cloneToDashboard(
+			sourceDashboardId: (int)$source->getId(),
+			targetDashboardId: (int)$persisted->getId()
+		);
+		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+
+		// REQ-DASH-018 / REQ-DASH-019: also pin the active-dashboard
+		// user-pref so the resolver returns the fork on the next
+		// render even when the personal `is_active` column is not
+		// the source of truth (multi-scope deployments).
+		$forkUuid = (string)$persisted->getUuid();
+		if ($forkUuid !== '') {
+			$this->setActivePreference(userId: $userId, uuid: $forkUuid);
+		}
+	}//end fillFork()
 
 	/**
 	 * Acquire the per-user exclusive fork-naming lock, with a bounded

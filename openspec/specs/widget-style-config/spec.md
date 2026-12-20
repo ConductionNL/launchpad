@@ -23,3 +23,5 @@ colours. When a placement sets neither, the row SHALL keep the library's warning
 - **GIVEN** a bar-list placement with a norm and no over-norm variables
 - **WHEN** a row passes the norm
 - **THEN** it keeps the library's warning fill and value colours
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.overNormColours.style.spec.js "falls back to exactly the library's own warning fill and value colours" and 'applies only to over-norm rows in the warning tone' (vitest)

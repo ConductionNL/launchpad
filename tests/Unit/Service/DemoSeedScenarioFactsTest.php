@@ -1379,4 +1379,25 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertStringContainsString(needle: 'maintenance on Saturday', haystack: $notices[0]['title']);
 		$this->assertSame(expected: ['communicatie'], actual: $notices[0]['targetGroups']);
 	}//end testTheZuiddrechtMaintenanceNoticeIsForCommunicatieOnly()
+
+	/**
+	 * The frankendesk Today page opens on one full-width greeting band with two figures and nothing beside it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-024-the-la-frankendesk-today-page-opens-on-a-greeting-band-with-figures
+	 */
+	public function testTheFrankendeskTodayOpensOnAGreetingBandWithFigures(): void {
+		$widgets = self::widgetsOf(seed: 'frankendesk-boards', name: 'Today');
+		$band = $widgets[0];
+		$this->assertSame(expected: 'title', actual: $band['widgetId']);
+		$this->assertSame(expected: [0, 0, 48], actual: [$band['gridX'], $band['gridY'], $band['gridWidth']]);
+		$this->assertSame(expected: 'greeting', actual: $band['content']['heading']);
+		$this->assertTrue(condition: $band['content']['showDate']);
+		$this->assertTrue(condition: $band['content']['figuresBelow']);
+		$this->assertCount(expectedCount: 2, haystack: $band['content']['figures']);
+		foreach (array_slice(array: $widgets, offset: 1) as $other) {
+			$this->assertGreaterThanOrEqual(expected: $band['gridHeight'], actual: $other['gridY'], message: $other['widgetId']);
+		}
+	}//end testTheFrankendeskTodayOpensOnAGreetingBandWithFigures()
 }//end class

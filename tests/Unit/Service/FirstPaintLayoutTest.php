@@ -149,4 +149,69 @@ class FirstPaintLayoutTest extends TestCase {
 		$this->assertSame(expected: ['a', 'b'], actual: array_column(FirstPaintLayout::readingOrder(nodes: [$a, $b], fromColumns: 12), 'id'));
 		$this->assertSame(expected: ['b', 'a'], actual: array_column(FirstPaintLayout::readingOrder(nodes: [$b, $a], fromColumns: 12), 'id'));
 	}//end testEqualKeysKeepTheirInputOrder()
+
+	/**
+	 * On the medium grid a widget that finds two free spots at the same
+	 * height, equally far from its own column, takes the left one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	public function testATieBetweenTwoFreeSpotsGoesLeft(): void {
+		$nodes = [
+			['id' => 'band', 'x' => 3, 'y' => 1, 'w' => 8, 'h' => 1],
+			['id' => 'small', 'x' => 6, 'y' => 1, 'w' => 1, 'h' => 1],
+		];
+
+		$placed = FirstPaintLayout::flowScaled(nodes: $nodes, column: 8, fromColumns: 12);
+
+		$this->assertSame(expected: ['x' => 2, 'y' => 1, 'w' => 5], actual: array_intersect_key($placed[0], ['x' => 0, 'y' => 0, 'w' => 0]));
+		// Column 1 and column 7 are both free on row 1 and both three columns from column 4.
+		$this->assertSame(expected: ['x' => 1, 'y' => 1, 'w' => 1], actual: array_intersect_key($placed[1], ['x' => 0, 'y' => 0, 'w' => 0]));
+	}//end testATieBetweenTwoFreeSpotsGoesLeft()
+
+	/**
+	 * App tiles under a heading flow one cell each; a tile that stood on a
+	 * later row starts a new line under the tallest tile of the line before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	public function testATileOnALaterRowStartsANewLineUnderItsHeading(): void {
+		$nodes = [
+			['id' => 'heading', 'x' => 0, 'y' => 0, 'w' => 12, 'h' => 1],
+			['id' => 'first', 'x' => 5, 'y' => 1, 'w' => 1, 'h' => 2],
+			['id' => 'second', 'x' => 6, 'y' => 3, 'w' => 1, 'h' => 2],
+			['id' => 'third', 'x' => 10, 'y' => 3, 'w' => 1, 'h' => 2],
+		];
+
+		$placed = FirstPaintLayout::flowScaled(nodes: $nodes, column: 8, fromColumns: 12);
+		$cells  = array_map(static fn (array $node): array => [$node['id'], $node['x'], $node['y'], $node['w']], $placed);
+
+		$this->assertSame(
+			expected: [['heading', 0, 0, 8], ['first', 0, 1, 1], ['second', 0, 3, 1], ['third', 1, 3, 1]],
+			actual: $cells
+		);
+	}//end testATileOnALaterRowStartsANewLineUnderItsHeading()
+
+	/**
+	 * Two pairs of equal widths on the medium grid: the pair with the larger
+	 * fraction takes the two columns left, exactly as many as it needs, so
+	 * both pairs keep equal widths and the row stays filled.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	public function testAPairThatFitsTheColumnsLeftExactlyTakesThem(): void {
+		$row = [['x' => 0, 'w' => 4], ['x' => 4, 'w' => 4], ['x' => 8, 'w' => 2], ['x' => 10, 'w' => 2]];
+
+		$this->assertSame(
+			expected: [['x' => 0, 'w' => 3], ['x' => 3, 'w' => 3], ['x' => 6, 'w' => 1], ['x' => 7, 'w' => 1]],
+			actual: FirstPaintLayout::shareRow(row: $row, column: 8, fromColumns: 12)
+		);
+	}//end testAPairThatFitsTheColumnsLeftExactlyTakesThem()
+
 }//end class

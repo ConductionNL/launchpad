@@ -275,6 +275,23 @@ class EmbedTokenServiceTest extends TestCase {
 	}//end testAMalformedOriginIsRefusedAndNothingIsStored()
 
 	/**
+	 * A wildcard origin is refused with the validator's own message at its
+	 * index; an origin that is no string at all is "not an origin".
+	 *
+	 * @return void
+	 */
+	public function testAWildcardAndANonStringOriginNameTheirIndexAndProblem(): void {
+		$wildcard = $this->service()->createToken(input: ['hostOrigins' => ['https://www.example.com', 'https://*.zeist.nl']] + self::INPUT, userId: 'admin');
+		$this->assertSame('Wildcard origin \'*\' is not permitted. Specify explicit origins, e.g., ["https://www.example.com"]', $wildcard['message']);
+		$this->assertSame(['hostOrigins[1]' => 'invalid_hostOrigins'], $wildcard['fieldErrors']);
+
+		$number = $this->service()->createToken(input: ['hostOrigins' => [5, 'https://www.example.com']] + self::INPUT, userId: 'admin');
+		$this->assertSame('Invalid origin format at index 0: not an origin. Expected format: https://domain.com', $number['message']);
+		$this->assertSame(['hostOrigins[0]' => 'invalid_hostOrigins'], $number['fieldErrors']);
+		$this->assertSame([], $this->objects->objects);
+	}//end testAWildcardAndANonStringOriginNameTheirIndexAndProblem()
+
+	/**
 	 * Every other bad field is refused with its own code.
 	 *
 	 * @return void

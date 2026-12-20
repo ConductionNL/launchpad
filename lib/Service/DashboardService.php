@@ -2455,6 +2455,29 @@ class DashboardService {
 	}//end setDefaultPreference()
 
 	/**
+	 * The dashboard `/apps/launchpad` opens for this user: their pin, else
+	 * their group's default, else the organisation default, else their own
+	 * (REQ-DASH-040). The dashboard list puts its default badge here.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return string The UUID, or '' when nothing opens.
+	 *
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-040-one-resolution-order-for-the-page-and-the-api
+	 */
+	public function getStartUuid(string $userId): string {
+		$active = $this->resolveActiveDashboard(
+			userId: $userId,
+			primaryGroupId: $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId)
+		);
+		if ($active === null) {
+			return '';
+		}
+
+		return (string)$active['dashboard']->getUuid();
+	}//end getStartUuid()
+
+	/**
 	 * Read the user's explicit default-dashboard pin (wave3.7).
 	 *
 	 * Returns the empty string when no pin is set. No existence

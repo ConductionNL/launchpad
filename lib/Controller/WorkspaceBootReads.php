@@ -83,7 +83,11 @@ class WorkspaceBootReads {
 		}
 
 		if ($this->actor->refusal(userId: $userId, action: 'dashboard.get-default-dashboard') === null) {
-			$reads['defaultDashboard'] = ['uuid' => $this->dashboardService->getDefaultPreference(userId: $userId)];
+			$reads['defaultDashboard'] = [
+				'uuid'      => $this->dashboardService->getDefaultPreference(userId: $userId),
+				// REQ-DASH-040: where the default badge goes when nothing is pinned.
+				'startUuid' => $this->dashboardService->getStartUuid(userId: $userId),
+			];
 		}
 
 		try {

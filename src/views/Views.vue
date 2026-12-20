@@ -80,6 +80,7 @@
 					:groupDashboards="sidebarGroupDashboards"
 					:sharedDashboards="sharedWithMeDashboards"
 					:defaultUuid="defaultDashboardUuid"
+					:startUuid="startDashboardUuid"
 					:canEdit="canEdit"
 					:permissionLevel="permissionLevel"
 					:screenView="kiosk"
@@ -244,7 +245,7 @@
 				:dashboard="activeDashboard"
 				:titleInGrid="hasTitleWidget"
 				:source="activeDashboardSource"
-				:isDefault="activeDashboard.uuid === defaultDashboardUuid"
+				:isDefault="activeDashboard.uuid === badgeDashboardUuid"
 				:permissionLevel="permissionLevel"
 				:showsPeriod="showsPeriod"
 				:period="dashboardPeriod"
@@ -1309,7 +1310,7 @@ export default {
 					this.dashboardTranslation,
 				),
 				source: this.activeDashboardSource,
-				isDefault: this.activeDashboard?.uuid === this.defaultDashboardUuid,
+				isDefault: this.activeDashboard?.uuid === this.badgeDashboardUuid,
 				permissionLevel: this.permissionLevel,
 			})),
 
@@ -1595,6 +1596,8 @@ export default {
 			// `GET /api/dashboards/default` and refreshed locally
 			// whenever the user picks a new default via the cog menu.
 			defaultDashboardUuid: '',
+			// REQ-DASH-040: the dashboard /apps/launchpad opens, pinned or not.
+			startDashboardUuid: '',
 			// dashboard-acknowledgements REQ-ACK-004: admin read-receipt
 			// report modal state.
 			// engagement-acknowledgement-toggle: the placement whose read
@@ -1621,6 +1624,17 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * Where the default badge goes: the pinned dashboard, else the one
+		 * `/apps/launchpad` opens (REQ-DASH-040).
+		 *
+		 * @return {string} The uuid, or '' when there is none.
+		 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-040-one-resolution-order-for-the-page-and-the-api
+		 */
+		badgeDashboardUuid() {
+			return this.defaultDashboardUuid || this.startDashboardUuid
+		},
+
 		/**
 		 * The line above the widget configure window's title: the name of the
 		 * dashboard the widget is set up on (board LpConfigureWidget).
@@ -3569,11 +3583,13 @@ export default {
 			const carried = takeBootRead('defaultDashboard')
 			if (carried && typeof carried.uuid === 'string') {
 				this.defaultDashboardUuid = carried.uuid
+				this.startDashboardUuid = carried.startUuid ?? ''
 				return
 			}
 			try {
 				const res = await api.getDefaultDashboardPreference()
 				this.defaultDashboardUuid = res?.data?.uuid ?? ''
+				this.startDashboardUuid = res?.data?.startUuid ?? ''
 			} catch (error) {
 				logger.error(
 					'[Views] Failed to load default-dashboard preference:',

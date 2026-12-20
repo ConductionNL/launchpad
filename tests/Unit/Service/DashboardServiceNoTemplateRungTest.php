@@ -352,4 +352,17 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 		self::assertNull($first['page']);
 		self::assertNull($first['api']);
 	}
+
+	/**
+	 * The default badge goes on what /apps/launchpad opens: the group
+	 * default here, and nothing for a portal-only user.
+	 */
+	public function testTheStartUuidIsWhatThePageOpens(): void {
+		$this->seedEveryoneDashboard();
+		$this->groupDashboards[] = $this->groupDashboard('vandaag', 'behandelaars', 1);
+
+		self::assertSame('vandaag', $this->service->getStartUuid(userId: self::USER));
+		$this->portalOnly = true;
+		self::assertSame('', $this->service->getStartUuid(userId: self::USER));
+	}
 }

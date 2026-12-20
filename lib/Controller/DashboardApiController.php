@@ -1974,7 +1974,11 @@ class DashboardApiController extends Controller {
 
 		return $this->context->responseHelper->success(
 			data: [
-				'uuid' => $this->services->dashboardService->getDefaultPreference(
+				'uuid'      => $this->services->dashboardService->getDefaultPreference(
+					userId: $this->context->userId
+				),
+				// REQ-DASH-040: the dashboard /apps/launchpad opens, pinned or not.
+				'startUuid' => $this->services->dashboardService->getStartUuid(
 					userId: $this->context->userId
 				),
 			]

@@ -580,6 +580,8 @@ card's 18px inset. A placement without the option, or with any other value, MUST
 - THEN each group heading shows its chevron at the start, pointing down
 - AND the group's links stand 22px in from a 2px rule
 
+@e2e exclude covered by src/styles/__tests__/workspaceMenuGroupRows.spec.js (the group-rows stylesheet brings back the depth-1 chevron of a fully opened tree, which nextcloud-vue draws before the label as an unrotated ChevronDown when open; the children carry a 2px rule and the links a 22px inset) and src/components/__tests__/WidgetWrapper.menuGroupRows.spec.js (groupRows true marks the placement) (vitest)
+
 #### Scenario: The organisation menu keeps its look (menu placement can draw its groups as headings over)
 - GIVEN a menu placement without `groupRows`
 - WHEN the dashboard renders

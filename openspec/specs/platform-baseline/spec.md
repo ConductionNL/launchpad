@@ -22,6 +22,8 @@ LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, pas
 - **THEN** Nextcloud answers with its own login page (and from there the identity provider)
 - **AND** no LaunchPad page or dashboard data is sent before sign-in
 
+@e2e exclude covered by tests/Unit/Controller/SignedOutVisitorGoesToLoginTest.php (/ is page#index; page#index, page#deepLink and dashboardApi#list carry no PublicPage, so Nextcloud's middleware sends a session-less browser to its login before LaunchPad runs) (phpunit)
+
 #### Scenario: Only the visitor routes are public
 
 - **GIVEN** the LaunchPad controllers
@@ -161,6 +163,8 @@ page. It SHALL be reachable by keyboard and screen reader like any notice.
 - **WHEN** he chooses Install
 - **THEN** the browser's install prompt opens
 - **AND** after installing, opening LaunchPad from the home screen shows no banner
+
+@e2e exclude covered by src/components/Workspace/__tests__/InstallBanner.spec.js 'Install opens the browser prompt and hides once accepted' and 'does not show when opened as an installed app' (vitest)
 
 #### Scenario: Not now
 

@@ -286,6 +286,8 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **WHEN** the first paint happens and when the page has taken over
 - **THEN** the shillinq frame shows rows and the opencatalogi frame shows a number block, both times
 
+@e2e exclude covered by tests/Unit/Service/FirstPaintShellPlaceholderTest.php::testTheShellResolvesTheFixture (first paint: the fixture cases "a Conduction Nextcloud widget declaring rows" and "... declaring counter") (phpunit) and src/components/__tests__/WidgetWrapper.declaredPlaceholder.spec.js (after the take-over: the mounted card hands CnWidgetWrapper rows for shillinq and counter for opencatalogi) (vitest)
+
 #### Scenario: Another vendor's widget draws rows
 
 - **GIVEN** Pieter's start page has the Nextcloud Talk widget, which declares nothing
@@ -299,6 +301,8 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **GIVEN** a placement of type `chart`, which nextcloud-vue's registry declares as `block`
 - **WHEN** the first paint happens and when the page has taken over
 - **THEN** the frame shows one block, both times
+
+@e2e exclude covered by tests/Unit/Service/FirstPaintShellPlaceholderTest.php::testTheShellResolvesTheFixture (first paint: the fixture case "a registry type uses the library's declaration", chart -> block) (phpunit) and src/components/__tests__/WidgetWrapper.declaredPlaceholder.spec.js (after the take-over: a chart card waits in one block) (vitest)
 
 #### Scenario: An invalid declaration falls back to rows
 

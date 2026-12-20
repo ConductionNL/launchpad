@@ -194,6 +194,8 @@ Candidate C-reporting-21, `could`, one driven passer (xxllnc-zaken).
 - **THEN** the rows are filtered before the reload and unfiltered after it
 - **AND** the placement's saved search is unchanged
 
+@e2e exclude covered by src/components/Widgets/__tests__/WidgetRowFilter.spec.js 'filters the rows before a reload and shows them all after it, leaving the definition alone' (vitest)
+
 ### Requirement: REQ-DWMS-009 Geographic trend reporting
 
 The system MUST report counts and rates per area over a period for objects

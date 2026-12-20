@@ -439,6 +439,8 @@ initial state.
   filled star
 - **AND** below them MUST stand More with "8 more dashboards"
 
+@e2e exclude covered by src/components/Workspace/__tests__/moreMenuItems.spec.js "folded on Vandaag with four stars out of twelve: the four in order, Vandaag checked and default, '8 more dashboards'" (vitest)
+
 #### Scenario: No favourites yet
 
 - **GIVEN** Noor has starred nothing and is on "Mijn werkplek"

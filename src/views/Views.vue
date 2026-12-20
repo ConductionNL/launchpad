@@ -2250,13 +2250,20 @@ export default {
 
 		/**
 		 * Whether "Hide for me" and "Hidden (n)" are offered: a dashboard
-		 * this person does not own (REQ-PERSUI-001).
+		 * this person does not own (REQ-PERSUI-001). An admin template shown
+		 * as itself (personal dashboards off, REQ-TMPL-019) is not one of the
+		 * reader's dashboards, so it carries no personal layer: asking for one
+		 * only answered 404 on every page load.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/specs/dashboards/spec.md
 		 */
 		canHideForMe() {
-			return !!this.activeDashboard && this.activeDashboard.isOwner !== true
+			return (
+				!!this.activeDashboard
+				&& this.activeDashboard.isOwner !== true
+				&& this.activeDashboard.type !== 'admin_template'
+			)
 		},
 
 		/**

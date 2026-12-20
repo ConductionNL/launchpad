@@ -617,10 +617,14 @@ save error for it. In edit mode a reported layout MUST be handled as before.
 - THEN no layout is sent to the server
 - AND no "The layout could not be saved." message shows
 
+@e2e exclude covered by src/views/__tests__/Views.viewModeLayout.methods.spec.js "listens to nothing the read view's grid reports, so nothing is saved" (vitest)
+
 #### Scenario: a user moves a card while editing
 - GIVEN the dashboard in edit mode
 - WHEN the grid reports the moved layout
 - THEN it is handled as before
+
+@e2e exclude covered by src/views/__tests__/Views.viewModeLayout.methods.spec.js 'hands what the grid reports in edit mode to the page editor, as before' (vitest)
 
 ## Non-Functional Requirements
 

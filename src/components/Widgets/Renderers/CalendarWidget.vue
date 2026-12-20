@@ -245,9 +245,6 @@ export default {
 			loading: false,
 			error: null,
 			today: new Date(),
-			// The clock the attention check reads, moved on every minute.
-			now: new Date(),
-			nowTimer: null,
 		}
 	},
 
@@ -455,7 +452,7 @@ export default {
 			if (!Number.isFinite(minutes) || minutes <= 0) {
 				return null
 			}
-			const now = this.now.getTime()
+			const now = this.today.getTime()
 			const until = now + minutes * 60000
 			return this.events.some((event) => {
 				if (event.allDay || !event.start) {
@@ -497,18 +494,31 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the events; with `content.attentionWithinMinutes` move the clock
+	 * on every minute, so "starts soon" follows the time (REQ-CAL-030).
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-030-the-calendar-can-say-an-event-starts-soon
+	 */
 	mounted() {
 		this.fetchEvents()
-		if (Number(this.content?.attentionWithinMinutes) > 0) {
-			this.nowTimer = setInterval(() => {
-				this.now = new Date()
-			}, 60000)
-		}
+		// Not reactive state: only the interval handle, cleared on unmount.
+		this.clockTimer =
+			Number(this.content?.attentionWithinMinutes) > 0
+				? setInterval(() => {
+						this.today = new Date()
+					}, 60000)
+				: null
 	},
 
+	/**
+	 * Stop the minute clock.
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-030-the-calendar-can-say-an-event-starts-soon
+	 */
 	beforeUnmount() {
-		if (this.nowTimer !== null) {
-			clearInterval(this.nowTimer)
+		if (this.clockTimer) {
+			clearInterval(this.clockTimer)
 		}
 	},
 

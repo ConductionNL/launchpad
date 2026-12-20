@@ -165,6 +165,32 @@ class UsageTelemetryServiceTest extends TestCase {
 	}//end testTheEventFieldsAreBucketed()
 
 	/**
+	 * The three agents of scenario 8.4 keep only their family and major
+	 * version, including a mobile Safari agent that carries no Version/;
+	 * the full agent is kept only as its hash.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-84--user-agent-family--major-version-only
+	 */
+	public function testTheScenarioAgentsKeepFamilyAndMajorOnly(): void {
+		$agents = [
+			'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.6367.60' => 'Chrome 124',
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) Mobile Safari/604.1'       => 'Safari 17',
+			'Mozilla/5.0 (X11; Linux x86_64; rv:125.0) Gecko/20100101 Firefox/125.0'            => 'Firefox 125',
+			'Mozilla/5.0 (iPad; CPU OS 16_2 like Mac OS X) Mobile Safari/604.1'                  => 'Safari 16',
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) CriOS/124.0 Mobile/15E148 Safari/604.1' => 'Chrome 124',
+		];
+		foreach ($agents as $agent => $family) {
+			$this->assertSame($family, EmbedUsageEvent::browser(userAgent: $agent));
+		}
+
+		$event = EmbedUsageEvent::build('t', 'pageView', null, null, array_key_first($agents), null, 200, 5, 'now');
+		$this->assertSame('Chrome 124', $event['userAgent']);
+		$this->assertSame(hash('sha256', (string) array_key_first($agents)), $event['userAgentHash']);
+	}//end testTheScenarioAgentsKeepFamilyAndMajorOnly()
+
+	/**
 	 * With telemetry off nothing is written; turning it off and on is audited
 	 * once per change.
 	 *

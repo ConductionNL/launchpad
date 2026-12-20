@@ -562,6 +562,8 @@ the flat link list.
 - THEN each link is a row of at least 34px with a chevron at its end
 - AND the first link's text starts 8px inside the card's 18px inset
 
+@e2e exclude covered by src/styles/__tests__/workspaceMenuLinkRows.spec.js 'draws each link as a row of at least 34px with a chevron at its end' and "starts the first link's text 8px inside the card's 18px inset" (vitest; workspace.css read, jsdom has no layout) and src/components/__tests__/WidgetWrapper.menuLinkRows.spec.js 'marks a menu placement with linkRows true' (vitest)
+
 #### Scenario: The organisation menu keeps its look
 - GIVEN a menu placement without `linkRows`
 - WHEN the dashboard renders
@@ -579,6 +581,8 @@ card's 18px inset. A placement without the option, or with any other value, MUST
 - WHEN the dashboard renders
 - THEN each group heading shows its chevron at the start, pointing down
 - AND the group's links stand 22px in from a 2px rule
+
+@e2e exclude covered by src/styles/__tests__/workspaceMenuGroupRows.spec.js (the group-rows stylesheet brings back the depth-1 chevron of a fully opened tree, which nextcloud-vue draws before the label as an unrotated ChevronDown when open; the children carry a 2px rule and the links a 22px inset) and src/components/__tests__/WidgetWrapper.menuGroupRows.spec.js (groupRows true marks the placement) (vitest)
 
 #### Scenario: The organisation menu keeps its look (menu placement can draw its groups as headings over)
 - GIVEN a menu placement without `groupRows`

@@ -92,6 +92,7 @@ by a person.
 Candidate C-reporting-3, `could`, one driven passer (odoo).
 
 #### Scenario: A programme report is prefilled and then edited
+@e2e exclude covered by tests/Unit/Service/StatusReport/StatusReportServiceTest.php::testTheRatingAndTheFiguresArePrefilledFromTheBodyOfWork and ::testAKeptReportRecordsTheSummaryAsWrittenByAPerson (phpunit): the draft carries the computed rating and figures; keeping it with an edited summary stores the summary with provenance `written` and the rating and figures as `computed`
 
 - **GIVEN** a body of work with open and closed items and a deadline
 - **WHEN** a user creates a status report
@@ -193,6 +194,8 @@ Candidate C-reporting-21, `could`, one driven passer (xxllnc-zaken).
 - **THEN** the rows are filtered before the reload and unfiltered after it
 - **AND** the placement's saved search is unchanged
 
+@e2e exclude covered by src/components/Widgets/__tests__/WidgetRowFilter.spec.js 'filters the rows before a reload and shows them all after it, leaving the definition alone' (vitest)
+
 ### Requirement: REQ-DWMS-009 Geographic trend reporting
 
 The system MUST report counts and rates per area over a period for objects
@@ -204,6 +207,7 @@ Candidate C-reporting-25, `could`, one documented passer (mozard).
 Documented, never counted in a driven tally (D21).
 
 #### Scenario: Reports per district over a quarter
+@e2e exclude covered by tests/Unit/Service/Reporting/AreaAggregationTest.php::testEachDistrictCarriesACountAndARateAndTheRestIsNoLocation (phpunit): over a quarter each district gets a count and a rate, a blank or missing district lands in the no-location bucket, rows outside the quarter are not counted
 
 - **GIVEN** objects with a district property and a quarter to report on
 - **WHEN** the report runs

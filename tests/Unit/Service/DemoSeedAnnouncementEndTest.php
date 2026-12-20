@@ -150,6 +150,12 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		self::assertSame(expected: 'Handelsregister', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $inserted[0], language: 'nl'));
 		self::assertSame(expected: 'IT', actual: AnnouncementCategoryTexts::categoryLabel(announcement: $inserted[1], language: 'en'));
 		self::assertNull(actual: $inserted[1]->getTextTranslations());
+
+		// The shipped kvk-boards seed carries that category and its English name.
+		$seed    = json_decode(json: (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/kvk-boards.json'), associative: true);
+		$english = json_decode(json: (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/kvk-boards.en.json'), associative: true);
+		self::assertContains(needle: 'Handelsregister', haystack: array_column(array: $seed['announcements'] ?? [], column_key: 'category'));
+		self::assertSame(expected: 'Trade register', actual: $english['strings']['Handelsregister'] ?? null);
 	}//end testTheCategoryGetsItsNamesPerLanguage()
 
 	/**

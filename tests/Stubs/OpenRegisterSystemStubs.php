@@ -41,7 +41,7 @@ namespace OCA\OpenRegister\Service {
 			 *
 			 * @return mixed What it returns.
 			 */
-			public static function run(callable $operation) {
+			public function run(callable $operation) {
 				self::$depth++;
 				try {
 					return $operation();
@@ -55,7 +55,7 @@ namespace OCA\OpenRegister\Service {
 			 *
 			 * @return bool
 			 */
-			public static function isActive(): bool {
+			public function isActive(): bool {
 				return self::$depth > 0;
 			}
 		}

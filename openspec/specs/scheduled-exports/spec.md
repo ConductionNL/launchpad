@@ -70,11 +70,15 @@ The system MUST render the configured `subjectId` once per `render_target` and M
 - WHEN the runner fires
 - THEN three artefacts SHALL be produced with distinct sha256s, all referencing the same `correlationId`
 
+@e2e exclude covered by RenderPipelineTest::testPreviewRendersEveryTarget (phpunit; pdf, png, csv and xlsx give artefacts with distinct sha256s) and AuditLogTest::testStartOpensARunningRow and ::testRecordRollsUpTheDeliveries (phpunit; one run row with one correlationId holds every artefact in renderArtefacts)
+
 #### Scenario: CSV of a chart widget contains tabular data
 
 - GIVEN a `csv` render target on a `subjectType=widget` export where the widget is a chart
 - WHEN the runner fires
 - THEN the CSV SHALL contain the chart's underlying tabular data (headers + rows), not a rasterised representation
+
+@e2e exclude covered by SubjectTablesTest::testACsvOfAChartWidgetHoldsItsTabularData (phpunit)
 
 #### Scenario: XLSX with per-widget sheets
 
@@ -136,6 +140,8 @@ The system MUST deliver render artefacts through the configured channel, using t
 - WHEN delivery runs
 - THEN the artefact SHALL be uploaded to the remote path and the delivery row SHALL record the SFTP server's post-upload size confirmation
 
+@e2e exclude covered by DeliveryDispatcherTest::testSftpUploadsToAllowedHostsOnly (phpunit; the delivery records 'sftp-size Weekly.pdf:4', the size the server confirmed) and SftpUploaderTest::testPasswordOptionsPinTheHostKey, ::testKeyOptions and ::testMissingHostKeyOrCredentialsIsRefused (phpunit; the host key is pinned, an upload without one is refused)
+
 ### Requirement: REQ-SCH-006 Retry with exponential backoff and dead-letter
 
 The system MUST retry failed deliveries with exponential backoff up to `retryPolicy.maxAttempts` and MUST move permanently-failed deliveries into a dead-letter state that surfaces in the UI and triggers an admin notification.
@@ -195,6 +201,8 @@ The system MUST persist a `scheduled_export_run` row for every fire (manual or s
 - GIVEN a fire that produces one PDF artefact and dispatches to two recipients successfully
 - WHEN the run completes
 - THEN the run-row SHALL contain one entry in `renderArtefacts` (with non-empty `sha256`) and two entries in `deliveries` each with `status=success` and a non-null `providerMessageId`
+
+@e2e exclude covered by DeliveryDispatcherTest::testOnePdfToTwoRecipientsGivesTwoSuccessfulDeliveries (phpunit; two deliveries, each success with a provider message id) and AuditLogTest::testRecordRollsUpTheDeliveries (phpunit; one PDF artefact with its sha256 in renderArtefacts, two successes roll up to a finished success row)
 
 #### Scenario: Partial run with one failed delivery
 

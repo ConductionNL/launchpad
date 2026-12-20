@@ -356,6 +356,8 @@ The wizard MUST be re-runnable even after `launchpad.setup_wizard_complete = tru
 - AND the group order, the installed samples and the role assignments MUST stay as they are
 - AND the admin UI MUST NOT offer a way to mark a finished setup unfinished
 
+@e2e exclude covered by SetupResetCommandTest::testResetClearsTheFinishedFlagOnly and ::testOnlyTheCommandResetsAFinishedSetup (phpunit; only the occ command calls the reset, no route reaches it) and SetupWizardServiceTest::testResetWizardClearsTheFinishedFlag (phpunit; one write, the finished flag to false, so group order, samples and roles stay); the banner then shows as in 'Fresh instance shows banner'
+
 ### Requirement: REQ-WIZ-012 Multi-Step Wizard Flow with 5 Steps
 
 The wizard MUST guide the admin through a linear, skippable sequence of 5 steps, as board LpSetup draws them:

@@ -90,6 +90,8 @@ The client-side evaluator SHALL recompute every `client` and `both` mode calcula
 - THEN W3's calculated field SHALL be recomputed after both W1 and W2 complete their refresh
 - AND the order of recomputation shall be deterministic (topological sort order)
 
+@e2e exclude covered by src/stores/__tests__/calculatedFields.filterChain.spec.js 'recomputes the calculated field from both refreshed widgets once both have reported', 'ends on the same value whichever source widget answers first' and 'evaluates in the same order whatever the widget order on the dashboard' (vitest)
+
 ### Requirement: REQ-CALC-004 Server-side evaluation via OpenRegister computed-fields
 
 The system SHALL, for every calculated field in `evaluationMode=server` or `both`, create a corresponding `computed-fields` entry on the underlying schema and SHALL keep the two in sync on widget save.

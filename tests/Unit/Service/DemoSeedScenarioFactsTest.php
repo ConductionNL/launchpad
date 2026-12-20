@@ -1537,6 +1537,11 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	public function testTheKvkTeamLeadDeadlineColumnsHaveTheBoardsWidths(): void {
 		$this->assertSame(expected: '240px', actual: self::deadlinesColumn(key: 'title')['width']);
 		$this->assertSame(expected: '320px', actual: self::deadlinesColumn(key: 'initiatorDisplayName')['width']);
+		// The lead-time chart's grey note right of its title.
+		$this->assertSame(
+			expected: 'werkdagen, afgesloten in november',
+			actual: self::teamLeadCard(title: 'Doorlooptijd per zaaktype')['content']['headerNote'] ?? null
+		);
 	}//end testTheKvkTeamLeadDeadlineColumnsHaveTheBoardsWidths()
 
 	/**

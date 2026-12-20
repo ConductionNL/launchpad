@@ -614,8 +614,8 @@ class ShippedTemplateServiceTest extends TestCase {
 		// Nextcloud widgets whose provider implements IAPIWidget(V2), measured
 		// on Nextcloud 35 via /ocs/v2.php/apps/dashboard/api/v1/widgets
 		// (`item_api_versions` not empty). Add one only after measuring it.
-		// mail-unread: Mail's MailWidget implements IAPIWidget and IAPIWidgetV2 (apps/mail lib/Dashboard),
-		// placed on the conduction Vandaag board (20 Dec 2026); measure it live with Mail configured.
+		// mail-unread: measured 20 Dec 2026 on Nextcloud 35 with Mail 5 (item_api_versions [1, 2]),
+		// for the Mail card of the conduction Vandaag board.
 		$itemsApiWidgets = ['activity', 'recommendations', 'files-favorites', 'user_status', 'mail-unread'];
 		$schemas = [];
 		$enums = [];

@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "Impossibile caricare i modelli.",
         "There are no templates for you yet.": "Non ci sono ancora modelli per te.",
         "Use the template {name}": "Usa il modello {name}",
-        "Use this template": "Usa questo modello"
+        "Use this template": "Usa questo modello",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Una dashboard di gruppo è una normale dashboard condivisa con un gruppo. Impostane una come predefinita e si aprirà per prima per quel gruppo. La predefinita dell'intera organizzazione si apre per chi non ne ha una nei propri gruppi.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "I modelli sono punti di partenza. Chi ne sceglie uno da Nuovo da un modello ottiene una dashboard tutta sua. Cosa si apre per primo si imposta nella scheda Dashboard di gruppo.",
+        "Whole organisation": "Intera organizzazione",
+        "Give the tile a name.": "Dai un nome al riquadro.",
+        "Enter the web address the tile opens.": "Inserisci l'indirizzo web che il riquadro apre."
     }
 }

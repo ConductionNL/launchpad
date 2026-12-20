@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Šablóny sa nepodarilo načítať.",
     "There are no templates for you yet." : "Zatiaľ pre vás nie sú žiadne šablóny.",
     "Use the template {name}" : "Použiť šablónu {name}",
-    "Use this template" : "Použiť túto šablónu"
+    "Use this template" : "Použiť túto šablónu",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Skupinová nástenka je bežná nástenka zdieľaná so skupinou. Nastavte jednu ako predvolenú a pre túto skupinu sa otvorí ako prvá. Predvolená nástenka celej organizácie sa otvorí každému, ktorého skupiny žiadnu nemajú.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Šablóny sú východiskové body. Kto si vyberie šablónu v ponuke Nový zo šablóny, dostane vlastnú nástenku. Čo sa otvorí ako prvé, nastavíte na karte Skupinové nástenky.",
+    "Whole organisation" : "Celá organizácia",
+    "Give the tile a name." : "Pomenujte dlaždicu.",
+    "Enter the web address the tile opens." : "Zadajte webovú adresu, ktorú dlaždica otvorí."
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

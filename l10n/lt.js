@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Nepavyko įkelti šablonų.",
     "There are no templates for you yet." : "Jums dar nėra šablonų.",
     "Use the template {name}" : "Naudoti šabloną {name}",
-    "Use this template" : "Naudoti šį šabloną"
+    "Use this template" : "Naudoti šį šabloną",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grupės skydelis yra įprastas skydelis, bendrinamas su grupe. Nustatykite vieną numatytuoju, ir jis tai grupei atsidarys pirmas. Visos organizacijos numatytasis atsidaro visiems, kurių grupės jo neturi.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Šablonai yra atspirties taškai. Pasirinkęs šabloną per Naujas iš šablono, žmogus gauna savo skydelį. Kas atsidaro pirmiausia, nustatote skirtuke Grupės skydeliai.",
+    "Whole organisation" : "Visa organizacija",
+    "Give the tile a name." : "Suteikite plytelei pavadinimą.",
+    "Enter the web address the tile opens." : "Įveskite žiniatinklio adresą, kurį atidaro plytelė."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

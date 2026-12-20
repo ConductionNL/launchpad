@@ -16,13 +16,17 @@
         REMOVED requirements (REQ-TMPL-005 / -021 hand-out rules), and run them on Nextcloud 35.
 - [x] 5. Portal-only users: `portal_groups` config, no dashboard, no navigation entry.
 - [x] 7. The default badge sits on what `/apps/launchpad` opens (pin, else `startUuid`).
-- [ ] 6. Remove dead code: `adminTemplateAccessLevel`, `ApplicableTemplatePicker` as a server of live dashboards, the
+- [x] 6. Remove dead code: `adminTemplateAccessLevel`, `ApplicableTemplatePicker` as a server of live dashboards, the
       admin-template UI in settings. Admin settings "Groepsdashboards" sets organisation and group defaults (board in
       design-system first).
   - [x] 6a. Backend: `ApplicableTemplatePicker` and `TemplateService::getApplicableTemplate` removed (nothing served
         live any more; the gallery and its fork use `TemplateAudience`). An admin template is read by Nextcloud admins
         only, at its own level capped at add_only; members of its target groups fork it without reading it.
         `TemplateService` loses its unused `AdminTemplateService` and `IAppConfig`, `PermissionService` its `IAppConfig`.
-  - [ ] 6b. Settings UI: admin-template targeting/default controls go; Groepsdashboards sets organisation and group
-        defaults (design-system board first).
+  - [x] 6b. Settings UI (boards amended first: design-system#1581, LpAdminGroupDashboards + LpAdminTemplates). The
+        template editor loses "Set as default template" and the Templates tab its Default badge and says templates
+        are starting points. Groepsdashboards names each group's default in a Default column, calls the `default`
+        row "Whole organisation" and says a group dashboard is a normal dashboard whose default opens first.
+        Targeting stays: it decides who is offered the template in the gallery (REQ-TMPL-018). Strings in all 36
+        locales (plus the two tile-editor strings main carried in en.json only).
 - [ ] 8. Verify live on Nextcloud 35: migration result, list and `/apps/launchpad` agree, portal-only user.

@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Predlošci se nisu mogli učitati.",
     "There are no templates for you yet." : "Za vas još nema predložaka.",
     "Use the template {name}" : "Upotrijebi predložak {name}",
-    "Use this template" : "Upotrijebi ovaj predložak"
+    "Use this template" : "Upotrijebi ovaj predložak",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grupna nadzorna ploča je obična nadzorna ploča podijeljena s grupom. Postavite jednu kao zadanu i otvorit će se prva za tu grupu. Zadana ploča cijele organizacije otvara se svima čije grupe je nemaju.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Predlošci su polazišta. Tko odabere predložak pod Novo iz predloška, dobiva vlastitu nadzornu ploču. Što se otvara prvo, postavljate na kartici Grupne nadzorne ploče.",
+    "Whole organisation" : "Cijela organizacija",
+    "Give the tile a name." : "Dajte pločici naziv.",
+    "Enter the web address the tile opens." : "Unesite web-adresu koju pločica otvara."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

@@ -3935,7 +3935,10 @@ OC.L10N.register(
     "The templates could not be loaded." : "De sjablonen konden niet worden geladen.",
     "There are no templates for you yet." : "Er zijn nog geen sjablonen voor je.",
     "Use the template {name}" : "Gebruik het sjabloon {name}",
-    "Use this template" : "Gebruik dit sjabloon"
+    "Use this template" : "Gebruik dit sjabloon",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Een groepsdashboard is een gewoon dashboard dat je met een groep deelt. Maak er een de standaard, dan opent het als eerste voor die groep. De standaard van de hele organisatie opent voor iedereen van wie geen groep een standaard heeft.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Sjablonen zijn beginpunten. Iemand kiest er een via Nieuw vanuit een sjabloon en krijgt een eigen dashboard. Wat als eerste opent, stel je in op het tabblad Groepsdashboards.",
+    "Whole organisation" : "Hele organisatie"
 },
 "nplurals=2; plural=(n != 1);"
 );

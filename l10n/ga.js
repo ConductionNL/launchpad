@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Níorbh fhéidir na teimpléid a lódáil.",
     "There are no templates for you yet." : "Níl aon teimpléid duit fós.",
     "Use the template {name}" : "Úsáid an teimpléad {name}",
-    "Use this template" : "Úsáid an teimpléad seo"
+    "Use this template" : "Úsáid an teimpléad seo",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Is deais gnáth é deais grúpa a roinntear le grúpa. Déan réamhshocrú de cheann acu agus osclóidh sé ar dtús don ghrúpa sin. Osclaíonn réamhshocrú na heagraíochta ar fad do dhuine ar bith nach bhfuil ceann ag a ghrúpaí.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Is pointí tosaigh iad teimpléid. An té a roghnaíonn ceann faoi Nua ó theimpléad, faigheann sé a dheais féin. Socraíonn tú cad a osclaíonn ar dtús ar an gcluaisín Deaiseanna grúpa.",
+    "Whole organisation" : "An eagraíocht ar fad",
+    "Give the tile a name." : "Tabhair ainm don tíl.",
+    "Enter the web address the tile opens." : "Cuir isteach an seoladh gréasáin a osclaíonn an tíl."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

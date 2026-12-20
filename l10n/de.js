@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Die Vorlagen konnten nicht geladen werden.",
     "There are no templates for you yet." : "Für dich gibt es noch keine Vorlagen.",
     "Use the template {name}" : "Vorlage {name} verwenden",
-    "Use this template" : "Diese Vorlage verwenden"
+    "Use this template" : "Diese Vorlage verwenden",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Ein Gruppen-Dashboard ist ein normales Dashboard, das mit einer Gruppe geteilt wird. Machen Sie eines zum Standard, dann öffnet es sich für diese Gruppe zuerst. Der Standard der gesamten Organisation öffnet sich für alle, deren Gruppen keinen haben.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Vorlagen sind Ausgangspunkte. Wer eine unter Neu aus einer Vorlage auswählt, erhält ein eigenes Dashboard. Was sich zuerst öffnet, legen Sie im Tab Gruppen-Dashboards fest.",
+    "Whole organisation" : "Gesamte Organisation",
+    "Give the tile a name." : "Geben Sie der Kachel einen Namen.",
+    "Enter the web address the tile opens." : "Geben Sie die Webadresse ein, die die Kachel öffnet."
 },
 "nplurals=2; plural=(n != 1);"
 );

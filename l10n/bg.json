@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "Шаблоните не можаха да бъдат заредени.",
         "There are no templates for you yet.": "Все още няма шаблони за вас.",
         "Use the template {name}": "Използване на шаблона {name}",
-        "Use this template": "Използване на този шаблон"
+        "Use this template": "Използване на този шаблон",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Груповото табло е обикновено табло, споделено с група. Задайте едно по подразбиране и то ще се отваря първо за тази група. Таблото по подразбиране на цялата организация се отваря за всеки, чиито групи нямат такова.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Шаблоните са отправни точки. Който избере шаблон от Ново от шаблон, получава собствено табло. Какво се отваря първо, задавате в раздела Групови табла.",
+        "Whole organisation": "Цялата организация",
+        "Give the tile a name.": "Дайте име на плочката.",
+        "Enter the web address the tile opens.": "Въведете уеб адреса, който плочката отваря."
     }
 }

@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Mallarna kunde inte läsas in.",
     "There are no templates for you yet." : "Det finns inga mallar för dig än.",
     "Use the template {name}" : "Använd mallen {name}",
-    "Use this template" : "Använd den här mallen"
+    "Use this template" : "Använd den här mallen",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "En gruppinstrumentpanel är en vanlig instrumentpanel som delas med en grupp. Gör en till standard så öppnas den först för den gruppen. Standarden för hela organisationen öppnas för alla vars grupper saknar en.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallar är utgångspunkter. Den som väljer en under Ny från en mall får en egen instrumentpanel. Vad som öppnas först ställer du in på fliken Gruppinstrumentpaneler.",
+    "Whole organisation" : "Hela organisationen",
+    "Give the tile a name." : "Ge rutan ett namn.",
+    "Enter the web address the tile opens." : "Ange webbadressen som rutan öppnar."
 },
 "nplurals=2; plural=(n != 1);"
 );

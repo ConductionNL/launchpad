@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Il-mudelli ma setgħux jitgħabbew.",
     "There are no templates for you yet." : "Għad m'hemmx mudelli għalik.",
     "Use the template {name}" : "Uża l-mudell {name}",
-    "Use this template" : "Uża dan il-mudell"
+    "Use this template" : "Uża dan il-mudell",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Dashboard tal-grupp huwa dashboard normali maqsum ma' grupp. Agħmel wieħed prestabbilit u jinfetaħ l-ewwel għal dak il-grupp. Il-prestabbilit tal-organizzazzjoni kollha jinfetaħ għal kull min il-gruppi tiegħu m'għandhomx wieħed.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Il-mudelli huma punti tat-tluq. Min jagħżel wieħed taħt Ġdid minn mudell jieħu dashboard tiegħu. X'jinfetaħ l-ewwel tissettjah fit-tab Dashboards tal-grupp.",
+    "Whole organisation" : "L-organizzazzjoni kollha",
+    "Give the tile a name." : "Agħti isem lit-tile.",
+    "Enter the web address the tile opens." : "Daħħal l-indirizz tal-web li jiftaħ it-tile."
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "No s'han pogut carregar les plantilles.",
         "There are no templates for you yet.": "Encara no hi ha plantilles per a tu.",
         "Use the template {name}": "Utilitza la plantilla {name}",
-        "Use this template": "Utilitza aquesta plantilla"
+        "Use this template": "Utilitza aquesta plantilla",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Un tauler de grup és un tauler normal compartit amb un grup. Marca'n un com a predeterminat i s'obrirà primer per a aquest grup. El predeterminat de tota l'organització s'obre per a qui no en tingui cap als seus grups.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Les plantilles són punts de partida. Qui en tria una a Nou a partir d'una plantilla obté un tauler propi. El que s'obre primer es configura a la pestanya Taulers de grup.",
+        "Whole organisation": "Tota l'organització",
+        "Give the tile a name.": "Posa un nom al mosaic.",
+        "Enter the web address the tile opens.": "Introdueix l'adreça web que obre el mosaic."
     }
 }

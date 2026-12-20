@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "Skabelonerne kunne ikke indlæses.",
         "There are no templates for you yet.": "Der er endnu ingen skabeloner til dig.",
         "Use the template {name}": "Brug skabelonen {name}",
-        "Use this template": "Brug denne skabelon"
+        "Use this template": "Brug denne skabelon",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Et gruppedashboard er et almindeligt dashboard, der deles med en gruppe. Gør et til standard, så åbner det først for den gruppe. Standarden for hele organisationen åbner for alle, hvis grupper ikke har en.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Skabeloner er udgangspunkter. Den, der vælger en under Ny fra en skabelon, får sit eget dashboard. Hvad der åbner først, indstiller du på fanen Gruppedashboards.",
+        "Whole organisation": "Hele organisationen",
+        "Give the tile a name.": "Giv feltet et navn.",
+        "Enter the web address the tile opens.": "Angiv den webadresse, feltet åbner."
     }
 }

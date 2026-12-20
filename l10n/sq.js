@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Shabllonet nuk mund të ngarkoheshin.",
     "There are no templates for you yet." : "Ende nuk ka shabllone për ty.",
     "Use the template {name}" : "Përdor shabllonin {name}",
-    "Use this template" : "Përdor këtë shabllon"
+    "Use this template" : "Përdor këtë shabllon",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Pulti i grupit është një pult i zakonshëm i ndarë me një grup. Bëjeni njërin të parazgjedhur dhe ai hapet i pari për atë grup. I parazgjedhuri i gjithë organizatës hapet për këdo, grupet e të cilit nuk kanë një të tillë.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Shabllonet janë pika nisjeje. Kush zgjedh një te E re nga një shabllon merr pultin e vet. Çfarë hapet e para e caktoni te skeda Pultet e grupit.",
+    "Whole organisation" : "E gjithë organizata",
+    "Give the tile a name." : "Jepini pllakëzës një emër.",
+    "Enter the web address the tile opens." : "Jepni adresën e uebit që hap pllakëza."
 },
 "nplurals=2; plural=(n != 1);"
 );

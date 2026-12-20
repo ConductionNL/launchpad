@@ -3721,6 +3721,9 @@
         "The templates could not be loaded.": "The templates could not be loaded.",
         "There are no templates for you yet.": "There are no templates for you yet.",
         "Use the template {name}": "Use the template {name}",
-        "Use this template": "Use this template"
+        "Use this template": "Use this template",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.",
+        "Whole organisation": "Whole organisation"
     }
 }

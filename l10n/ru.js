@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Не удалось загрузить шаблоны.",
     "There are no templates for you yet." : "Для вас пока нет шаблонов.",
     "Use the template {name}" : "Использовать шаблон {name}",
-    "Use this template" : "Использовать этот шаблон"
+    "Use this template" : "Использовать этот шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Дашборд группы — это обычный дашборд, общий для группы. Сделайте один дашбордом по умолчанию, и он будет открываться первым для этой группы. Дашборд по умолчанию всей организации открывается у всех, чьи группы своего не имеют.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблоны — это отправные точки. Тот, кто выбирает шаблон в меню Новый из шаблона, получает собственный дашборд. Что открывается первым, задаётся на вкладке Дашборды группы.",
+    "Whole organisation" : "Вся организация",
+    "Give the tile a name." : "Дайте плитке название.",
+    "Enter the web address the tile opens." : "Введите веб-адрес, который открывает плитка."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

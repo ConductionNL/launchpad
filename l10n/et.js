@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Malle ei õnnestunud laadida.",
     "There are no templates for you yet." : "Sinu jaoks pole veel malle.",
     "Use the template {name}" : "Kasuta malli {name}",
-    "Use this template" : "Kasuta seda malli"
+    "Use this template" : "Kasuta seda malli",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grupi töölaud on tavaline töölaud, mida jagatakse grupiga. Määra üks vaikimisi ja see avaneb sellele grupile esimesena. Kogu organisatsiooni vaikimisi töölaud avaneb kõigile, kelle gruppidel seda pole.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallid on lähtepunktid. Kes valib malli kohast Uus mallist, saab oma töölaua. Mis avaneb esimesena, määrad vahekaardil Grupi töölauad.",
+    "Whole organisation" : "Kogu organisatsioon",
+    "Give the tile a name." : "Anna plaadile nimi.",
+    "Enter the web address the tile opens." : "Sisesta veebiaadress, mille plaat avab."
 },
 "nplurals=2; plural=(n != 1);"
 );

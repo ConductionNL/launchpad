@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "D'Virlagen konnten net geluede ginn.",
     "There are no templates for you yet." : "Et gëtt nach keng Virlage fir dech.",
     "Use the template {name}" : "D'Virlag {name} benotzen",
-    "Use this template" : "Dës Virlag benotzen"
+    "Use this template" : "Dës Virlag benotzen",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "E Grupp-Dashboard ass en normaalt Dashboard, dat mat enger Grupp gedeelt gëtt. Maacht een zum Standard, da geet et fir déi Grupp als éischt op. De Standard vun der ganzer Organisatioun geet fir jiddereen op, deem seng Gruppen keen hunn.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Virlagen sinn Ausgankspunkten. Wien eng ënner Nei aus enger Virlag auswielt, kritt säin eegent Dashboard. Wat als éischt opgeet, stellt Dir um Tab Grupp-Dashboards an.",
+    "Whole organisation" : "Ganz Organisatioun",
+    "Give the tile a name." : "Gitt der Kachel en Numm.",
+    "Enter the web address the tile opens." : "Gitt d'Webadress an, déi d'Kachel opmécht."
 },
 "nplurals=2; plural=(n != 1);"
 );

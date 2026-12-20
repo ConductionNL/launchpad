@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "A sablonokat nem sikerült betölteni.",
         "There are no templates for you yet.": "Még nincsenek sablonok számodra.",
         "Use the template {name}": "A(z) {name} sablon használata",
-        "Use this template": "Sablon használata"
+        "Use this template": "Sablon használata",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "A csoportos irányítópult egy csoporttal megosztott, szokásos irányítópult. Állítson be egyet alapértelmezettnek, és az nyílik meg elsőként a csoportnak. Az egész szervezet alapértelmezettje mindenkinek megnyílik, akinek a csoportjaiban nincs ilyen.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "A sablonok kiindulópontok. Aki az Új sablonból menüben választ egyet, saját irányítópultot kap. Hogy mi nyílik meg elsőként, a Csoportos irányítópultok lapon állíthatja be.",
+        "Whole organisation": "Az egész szervezet",
+        "Give the tile a name.": "Adjon nevet a csempének.",
+        "Enter the web address the tile opens.": "Adja meg a webcímet, amelyet a csempe megnyit."
     }
 }

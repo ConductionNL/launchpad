@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Ekki tókst að hlaða inn sniðmátunum.",
     "There are no templates for you yet." : "Það eru engin sniðmát fyrir þig enn.",
     "Use the template {name}" : "Nota sniðmátið {name}",
-    "Use this template" : "Nota þetta sniðmát"
+    "Use this template" : "Nota þetta sniðmát",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Hópmælaborð er venjulegt mælaborð sem er deilt með hópi. Gerðu eitt að sjálfgefnu og það opnast fyrst fyrir þann hóp. Sjálfgefið mælaborð allrar stofnunarinnar opnast fyrir þá sem hafa ekkert í sínum hópum.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Sniðmát eru upphafspunktar. Sá sem velur eitt undir Nýtt úr sniðmáti fær sitt eigið mælaborð. Hvað opnast fyrst stillir þú á flipanum Hópmælaborð.",
+    "Whole organisation" : "Öll stofnunin",
+    "Give the tile a name." : "Gefðu flísinni nafn.",
+    "Enter the web address the tile opens." : "Sláðu inn vefslóðina sem flísin opnar."
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

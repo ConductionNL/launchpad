@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Les modèles n'ont pas pu être chargés.",
     "There are no templates for you yet." : "Il n'y a pas encore de modèles pour vous.",
     "Use the template {name}" : "Utiliser le modèle {name}",
-    "Use this template" : "Utiliser ce modèle"
+    "Use this template" : "Utiliser ce modèle",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Un tableau de bord de groupe est un tableau de bord normal partagé avec un groupe. Définissez-en un par défaut et il s'ouvre en premier pour ce groupe. Le tableau par défaut de toute l'organisation s'ouvre pour toute personne dont les groupes n'en ont pas.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Les modèles sont des points de départ. Une personne en choisit un via Nouveau à partir d'un modèle et obtient son propre tableau de bord. Ce qui s'ouvre en premier se règle dans l'onglet Tableaux de bord de groupe.",
+    "Whole organisation" : "Toute l'organisation",
+    "Give the tile a name." : "Donnez un nom à la tuile.",
+    "Enter the web address the tile opens." : "Saisissez l'adresse web que la tuile ouvre."
 },
 "nplurals=2; plural=(n > 1);"
 );

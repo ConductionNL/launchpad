@@ -3742,6 +3742,11 @@ OC.L10N.register(
     "The templates could not be loaded." : "Не ўдалося загрузіць шаблоны.",
     "There are no templates for you yet." : "Для вас пакуль няма шаблонаў.",
     "Use the template {name}" : "Выкарыстаць шаблон {name}",
-    "Use this template" : "Выкарыстаць гэты шаблон"
+    "Use this template" : "Выкарыстаць гэты шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Групавая панэль — гэта звычайная панэль, агульная для групы. Зрабіце адну прадвызначанай, і яна будзе адкрывацца першай для гэтай групы. Прадвызначаная панэль усёй арганізацыі адкрываецца ўсім, чые групы сваёй не маюць.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблоны — гэта адпраўныя пункты. Хто выбірае шаблон у меню Новы з шаблона, атрымлівае ўласную панэль. Што адкрываецца першым, задаецца на ўкладцы Групавыя панэлі.",
+    "Whole organisation" : "Уся арганізацыя",
+    "Give the tile a name." : "Дайце плітцы назву.",
+    "Enter the web address the tile opens." : "Увядзіце вэб-адрас, які адкрывае плітка."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

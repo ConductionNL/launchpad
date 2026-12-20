@@ -3742,6 +3742,11 @@ OC.L10N.register(
     "The templates could not be loaded." : "Шаблони нису могли да се учитају.",
     "There are no templates for you yet." : "За вас још нема шаблона.",
     "Use the template {name}" : "Користи шаблон {name}",
-    "Use this template" : "Користи овај шаблон"
+    "Use this template" : "Користи овај шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Групна контролна табла је обична контролна табла подељена са групом. Поставите једну као подразумевану и отвориће се прва за ту групу. Подразумевана табла целе организације отвара се свима чије групе је немају.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблони су полазне тачке. Ко изабере шаблон под Ново из шаблона, добија сопствену контролну таблу. Шта се отвара прво, подешавате на картици Групне контролне табле.",
+    "Whole organisation" : "Цела организација",
+    "Give the tile a name." : "Дајте плочици назив.",
+    "Enter the web address the tile opens." : "Унесите веб-адресу коју плочица отвара."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);");

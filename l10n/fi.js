@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Mallipohjia ei voitu ladata.",
     "There are no templates for you yet." : "Sinulle ei ole vielä mallipohjia.",
     "Use the template {name}" : "Käytä mallipohjaa {name}",
-    "Use this template" : "Käytä tätä mallipohjaa"
+    "Use this template" : "Käytä tätä mallipohjaa",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Ryhmän koontinäyttö on tavallinen koontinäyttö, joka jaetaan ryhmän kanssa. Tee siitä oletus, niin se avautuu ryhmälle ensimmäisenä. Koko organisaation oletus avautuu kaikille, joiden ryhmillä ei ole omaa.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallipohjat ovat lähtökohtia. Kun joku valitsee pohjan kohdasta Uusi mallipohjasta, hän saa oman koontinäytön. Ensimmäisenä avautuvan näkymän asetat välilehdellä Ryhmän koontinäytöt.",
+    "Whole organisation" : "Koko organisaatio",
+    "Give the tile a name." : "Anna ruudulle nimi.",
+    "Enter the web address the tile opens." : "Anna verkko-osoite, jonka ruutu avaa."
 },
 "nplurals=2; plural=(n != 1);"
 );

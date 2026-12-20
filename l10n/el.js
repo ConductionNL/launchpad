@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Δεν ήταν δυνατή η φόρτωση των προτύπων.",
     "There are no templates for you yet." : "Δεν υπάρχουν ακόμη πρότυπα για εσάς.",
     "Use the template {name}" : "Χρήση του προτύπου {name}",
-    "Use this template" : "Χρήση αυτού του προτύπου"
+    "Use this template" : "Χρήση αυτού του προτύπου",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Ένας πίνακας ομάδας είναι ένας κανονικός πίνακας που μοιράζεται με μια ομάδα. Ορίστε έναν ως προεπιλογή και θα ανοίγει πρώτος για αυτή την ομάδα. Η προεπιλογή ολόκληρου του οργανισμού ανοίγει για όποιον δεν έχει στις ομάδες του.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Τα πρότυπα είναι σημεία εκκίνησης. Όποιος επιλέξει ένα από το Νέο από πρότυπο παίρνει δικό του πίνακα. Τι ανοίγει πρώτο ορίζεται στην καρτέλα Πίνακες ομάδας.",
+    "Whole organisation" : "Ολόκληρος ο οργανισμός",
+    "Give the tile a name." : "Δώστε ένα όνομα στο πλακίδιο.",
+    "Enter the web address the tile opens." : "Εισαγάγετε τη διεύθυνση ιστού που ανοίγει το πλακίδιο."
 },
 "nplurals=2; plural=(n != 1);"
 );

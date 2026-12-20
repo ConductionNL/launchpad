@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "Malene kunne ikke lastes inn.",
         "There are no templates for you yet.": "Det finnes ingen maler for deg ennå.",
         "Use the template {name}": "Bruk malen {name}",
-        "Use this template": "Bruk denne malen"
+        "Use this template": "Bruk denne malen",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Et gruppedashbord er et vanlig dashbord som deles med en gruppe. Gjør ett til standard, så åpnes det først for den gruppen. Standarden for hele organisasjonen åpnes for alle som ikke har en i gruppene sine.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Maler er utgangspunkter. Den som velger en under Ny fra en mal, får sitt eget dashbord. Hva som åpnes først, stiller du inn på fanen Gruppedashbord.",
+        "Whole organisation": "Hele organisasjonen",
+        "Give the tile a name.": "Gi flisen et navn.",
+        "Enter the web address the tile opens.": "Skriv inn nettadressen flisen åpner."
     }
 }

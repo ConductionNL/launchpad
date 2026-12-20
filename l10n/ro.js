@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Șabloanele nu au putut fi încărcate.",
     "There are no templates for you yet." : "Încă nu există șabloane pentru tine.",
     "Use the template {name}" : "Folosește șablonul {name}",
-    "Use this template" : "Folosește acest șablon"
+    "Use this template" : "Folosește acest șablon",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Un tablou de bord de grup este un tablou de bord obișnuit, partajat cu un grup. Setează unul ca implicit și se va deschide primul pentru acel grup. Tabloul implicit al întregii organizații se deschide pentru oricine ale cărui grupuri nu au unul.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Șabloanele sunt puncte de plecare. Cine alege unul din Nou dintr-un șablon primește propriul tablou de bord. Ce se deschide primul setezi în fila Tablouri de bord de grup.",
+    "Whole organisation" : "Întreaga organizație",
+    "Give the tile a name." : "Dă un nume dalei.",
+    "Enter the web address the tile opens." : "Introdu adresa web pe care o deschide dala."
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Nie udało się wczytać szablonów.",
     "There are no templates for you yet." : "Nie ma jeszcze dla Ciebie szablonów.",
     "Use the template {name}" : "Użyj szablonu {name}",
-    "Use this template" : "Użyj tego szablonu"
+    "Use this template" : "Użyj tego szablonu",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grupowy pulpit nawigacyjny to zwykły pulpit udostępniony grupie. Ustaw jeden jako domyślny, a otworzy się jako pierwszy dla tej grupy. Domyślny pulpit całej organizacji otwiera się każdemu, którego grupy go nie mają.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Szablony to punkty wyjścia. Kto wybierze szablon w Nowy z szablonu, dostaje własny pulpit. To, co otwiera się jako pierwsze, ustawisz na karcie Grupowe pulpity nawigacyjne.",
+    "Whole organisation" : "Cała organizacja",
+    "Give the tile a name." : "Nadaj kafelkowi nazwę.",
+    "Enter the web address the tile opens." : "Wpisz adres internetowy, który otwiera kafelek."
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

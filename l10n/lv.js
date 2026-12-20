@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Veidnes neizdevās ielādēt.",
     "There are no templates for you yet." : "Jums vēl nav veidņu.",
     "Use the template {name}" : "Izmantot veidni {name}",
-    "Use this template" : "Izmantot šo veidni"
+    "Use this template" : "Izmantot šo veidni",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grupas vadības panelis ir parasts vadības panelis, kas kopīgots ar grupu. Iestatiet vienu kā noklusējumu, un tas šai grupai atvērsies pirmais. Visas organizācijas noklusējums atveras ikvienam, kura grupām tāda nav.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Veidnes ir sākumpunkti. Kas izvēlas veidni sadaļā Jauns no veidnes, saņem savu vadības paneli. Ko atvērt pirmo, iestatiet cilnē Grupas vadības paneļi.",
+    "Whole organisation" : "Visa organizācija",
+    "Give the tile a name." : "Piešķiriet elementam nosaukumu.",
+    "Enter the web address the tile opens." : "Ievadiet tīmekļa adresi, ko elements atver."
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

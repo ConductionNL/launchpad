@@ -3742,7 +3742,12 @@ OC.L10N.register(
     "The templates could not be loaded." : "Şablonlar yüklenemedi.",
     "There are no templates for you yet." : "Henüz sizin için şablon yok.",
     "Use the template {name}" : "{name} şablonunu kullan",
-    "Use this template" : "Bu şablonu kullan"
+    "Use this template" : "Bu şablonu kullan",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grup panosu, bir grupla paylaşılan normal bir panodur. Birini varsayılan yapın, o grup için ilk o açılır. Tüm kuruluşun varsayılanı, gruplarında varsayılan olmayan herkes için açılır.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Şablonlar başlangıç noktalarıdır. Şablondan yeni altında bir şablon seçen kişi kendi panosunu alır. İlk neyin açılacağını Grup panoları sekmesinde ayarlarsınız.",
+    "Whole organisation" : "Tüm kuruluş",
+    "Give the tile a name." : "Kutucuğa bir ad verin.",
+    "Enter the web address the tile opens." : "Kutucuğun açacağı web adresini girin."
 },
 "nplurals=2; plural=(n != 1);"
 );

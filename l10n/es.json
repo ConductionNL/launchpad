@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "No se pudieron cargar las plantillas.",
         "There are no templates for you yet.": "Todavía no hay plantillas para ti.",
         "Use the template {name}": "Usar la plantilla {name}",
-        "Use this template": "Usar esta plantilla"
+        "Use this template": "Usar esta plantilla",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Un panel de grupo es un panel normal compartido con un grupo. Marca uno como predeterminado y se abrirá primero para ese grupo. El predeterminado de toda la organización se abre para quien no tenga ninguno en sus grupos.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Las plantillas son puntos de partida. Alguien elige una en Nuevo a partir de una plantilla y obtiene su propio panel. Lo que se abre primero se configura en la pestaña Paneles de grupo.",
+        "Whole organisation": "Toda la organización",
+        "Give the tile a name.": "Ponle un nombre al mosaico.",
+        "Enter the web address the tile opens.": "Introduce la dirección web que abre el mosaico."
     }
 }

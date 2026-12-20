@@ -3750,6 +3750,11 @@
         "The templates could not be loaded.": "Ils models n'han betg pudì vegnir chargiads.",
         "There are no templates for you yet.": "I na dat anc nagins models per tai.",
         "Use the template {name}": "Utilisar il model {name}",
-        "Use this template": "Utilisar quest model"
+        "Use this template": "Utilisar quest model",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "In tabla da gruppa è ina tabla normala che vegn partida cun ina gruppa. Fa ina da standard e quella s'avra l'emprima per questa gruppa. Il standard da l'entira organisaziun s'avra per tuttas e tuts, da las gruppas da las qualas nagina n'ha in.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Models èn puncts da partenza. Tgi che tscherna in sut Nov d'in model, survegn atgna tabla. Tge che s'avra l'emprim, fixeschas ti en il tab Tabladis da gruppa.",
+        "Whole organisation": "Entira organisaziun",
+        "Give the tile a name.": "Dà in num a la plattatscha.",
+        "Enter the web address the tile opens.": "Endatescha l'adressa web che la plattatscha avra."
     }
 }

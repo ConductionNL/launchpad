@@ -1,0 +1,250 @@
+{
+	"templateId": "conduction-sales",
+	"templateVersion": 1,
+	"language": "nl",
+	"dashboard": {
+		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026122000b1",
+		"name": "Sales",
+		"description": "Je leads en de pijplijn van Conduction in één scherm.",
+		"icon": null,
+		"type": "admin_template",
+		"userId": null,
+		"gridColumns": 12,
+		"permissionLevel": "add_only",
+		"targetGroups": [],
+		"slug": null,
+		"sortOrder": 0,
+		"publicationStatus": "published",
+		"templateCategory": "Werkplek",
+		"templateDescription": "Het salesdashboard van Conduction (board conduction/LpSales). Bovenaan het laatste bericht van Conduction als smalle strook. Daaronder de open leads, de pijplijn per fase met de gewogen waarde en je eigen leads met hun volgende stap en het open en gewogen totaal. Leest pipelinq.",
+		"widgets": [
+			{
+				"widgetId": "announcements",
+				"gridX": 0,
+				"gridY": 0,
+				"gridWidth": 12,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Van Conduction",
+				"customIcon": null,
+				"content": {
+					"category": "",
+					"limit": 1,
+					"showActions": false,
+					"display": "list",
+					"cardMedia": false,
+					"cardMetaAuthor": false,
+					"cardCategory": "meta",
+					"headerLink": {
+						"label": "Alle berichten",
+						"href": "/index.php/apps/launchpad/"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 0
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 2,
+				"gridWidth": 4,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Leads",
+					"caption": "open in de pijplijn",
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"open"
+							]
+						}
+					},
+					"link": "/index.php/apps/pipelinq/leads",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 0,
+				"gridY": 4,
+				"gridWidth": 4,
+				"gridHeight": 6,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Pijplijn per fase",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar-list",
+					"dataSource": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"filter": {
+							"status": [
+								"open"
+							]
+						},
+						"groupBy": {
+							"field": "stage",
+							"metric": "sum",
+							"metricField": "value",
+							"sort": "desc",
+							"limit": 8
+						}
+					},
+					"valueFormat": {
+						"name": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
+					"barListWeighted": {
+						"factors": {
+							"Aanvraag ontvangen": 10,
+							"Intake": 30,
+							"Offerte": 50,
+							"Akkoord en inrichting": 90
+						},
+						"label": "gewogen {value}"
+					},
+					"footnote": "Open waarde per fase. De donkere balk is gewogen met de kans van de fase.",
+					"emptyAction": {
+						"label": "Naar de leads",
+						"route": "/index.php/apps/pipelinq/leads"
+					},
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "object-list",
+				"gridX": 4,
+				"gridY": 2,
+				"gridWidth": 8,
+				"gridHeight": 8,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Mijn leads",
+				"customIcon": null,
+				"content": {
+					"register": "pipelinq",
+					"schema": "lead",
+					"filter": {
+						"assignee": "@me",
+						"status": [
+							"open"
+						]
+					},
+					"sort": {
+						"field": "value",
+						"dir": "desc"
+					},
+					"limit": 6,
+					"allowCreate": false,
+					"extend": [
+						"client"
+					],
+					"columns": [
+						{
+							"key": "title",
+							"label": "Lead",
+							"secondary": "{client.name}"
+						},
+						{
+							"key": "stage",
+							"label": "Fase",
+							"widget": "badge",
+							"align": "end"
+						},
+						{
+							"key": "value",
+							"label": "Waarde",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"align": "end"
+						},
+						{
+							"key": "nextStep",
+							"label": "Volgende stap",
+							"type": "next-step",
+							"align": "end",
+							"nextStep": {
+								"register": "pipelinq",
+								"schema": "crmTask",
+								"relation": "leadId",
+								"title": "subject",
+								"date": "deadline",
+								"dateFallback": "preferredTimeSlot",
+								"open": {
+									"status": [
+										"open",
+										"in_progress"
+									]
+								}
+							}
+						}
+					],
+					"rowTitle": "plain",
+					"hideHeader": true,
+					"hideWhenUnavailable": true,
+					"showActions": false,
+					"pager": false,
+					"sizeToContent": true,
+					"footerSum": {
+						"text": "Open: {sum} · gewogen {weighted}",
+						"field": "value",
+						"format": {
+							"style": "currency",
+							"currency": "EUR",
+							"decimals": 0
+						},
+						"roundTo": 100,
+						"weight": {
+							"relation": "pipeline",
+							"list": "stages",
+							"match": {
+								"name": "stage"
+							},
+							"field": "probability",
+							"scale": 100
+						}
+					},
+					"footerLinks": [
+						{
+							"label": "Alle leads",
+							"href": "/index.php/apps/pipelinq/leads"
+						}
+					],
+					"rowLink": {
+						"app": "pipelinq",
+						"path": "/leads/{id}"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 3
+			}
+		]
+	}
+}

@@ -257,4 +257,18 @@ class DashboardTranslationApiControllerGuardsTest extends TestCase {
 		$this->assertSame(200, $response->getStatus());
 		$this->assertSame(['uuid-a', 'nl', ['description' => 'Intro']], $this->arguments['updateVariant']);
 	}//end testUpdatePatchesOnlyTheGivenFields()
+	/**
+	 * A write with a widget tree answers 410 and reaches no service write (REQ-WTL-005).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-texts-per-language/spec.md#requirement-widgettreejson-is-retired-with-a-compatibility-window-req-wtl-005
+	 */
+	public function testAWidgetTreeIsRetired(): void {
+		$updated = $this->controller(userId: 'alice', sessionUser: true)->update('uuid-a', 'nl', 'Name', null, '{"a":1}');
+		$created = $this->controller(userId: 'alice', sessionUser: true)->create('uuid-a', 'de', 'Name', null, '{"a":1}', null);
+
+		$this->assertSame(expected: [410, 410], actual: [$updated->getStatus(), $created->getStatus()]);
+		$this->assertSame(expected: [], actual: array_intersect(['createVariant', 'updateVariant'], $this->reached));
+	}//end testAWidgetTreeIsRetired()
 }//end class

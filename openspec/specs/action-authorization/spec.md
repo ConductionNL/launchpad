@@ -88,6 +88,8 @@ A label cell MUST be ticked when the group holds every id of the row, half-ticke
 - AND the table MUST redraw from the matrix the server returns
 - AND the message "Action matrix saved." MUST appear
 
+@e2e exclude covered by src/components/admin/__tests__/ActionAuthMatrix.spec.js 'sends the ticked group with admin, redraws from the saved matrix and says it is saved' (vitest)
+
 #### Scenario: A drawn label grants its actions together
 - GIVEN Fatima is an administrator on the Roles and permissions tab
 - WHEN she ticks the `redactie` column on the "Add widgets" row and presses "Save"

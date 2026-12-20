@@ -11,6 +11,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetCalendarEvents } from '../calendarEventsRequest.js'
 
 const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
@@ -117,6 +118,7 @@ function answerCounts(byRegister) {
 }
 
 beforeEach(() => {
+	resetCalendarEvents()
 	get.mockReset()
 })
 

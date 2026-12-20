@@ -171,15 +171,21 @@ class) MUST be restyled on upgrade; a tile its owner changed is kept.
 - **WHEN** each brand tile is read
 - **THEN** its icon MUST be a `url` naming an SVG file that exists under `img/`, on the brand colour above, with `#ffffff` text
 
+@e2e exclude covered by DashboardServiceWidgetSeedsTest::testEverySeededTileIconIsAShippedWhiteSvg (phpunit)
+
 #### Scenario: An old seeded tile is restyled, an edited one is kept
 - **GIVEN** a placement seeded with `icon-nextcloud` and one whose owner set their own icon
 - **WHEN** the post-migration repair runs
 - **THEN** the first MUST show `nextcloud-white.svg` on `#0082C9` and the second MUST be unchanged
 
+@e2e exclude covered by RestyleSeededTilesTest::testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft (phpunit): each update sets the shipped white SVG on the brand colour and matches only a legacy seeded icon, so an icon the owner set stays
+
 #### Scenario: The Sendent tile shows the mark without the wordmark
 - **GIVEN** a start page seeded before this change, whose Sendent tile carries `sendent-logo-white.svg`
 - **WHEN** the app upgrades
 - **THEN** the tile MUST carry `sendent-mark-white.svg`, so the Conduction, Sendent and Nextcloud tiles all show a mark only
+
+@e2e exclude covered by RestyleSeededTilesTest::testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft and ::testTheLegacyPatternsMatchWhatOlderVersionsSeeded (phpunit)
 
 ### Requirement: REQ-DWB-008 The start page is the Vandaag layout
 
@@ -225,11 +231,15 @@ titled well is left alone.
 - **WHEN** the post-migration repair step runs
 - **THEN** the start page MUST be created as the default, and the old dashboard MUST remain with `isDefault = 0`
 
+@e2e exclude covered by tests/Unit/Service/DashboardServiceCreateDefaultsTest.php::testAnUntouchedPreviousSeedHandsTheDefaultToTheStartPage (phpunit; the repair step SeedDefaultDashboard runs DashboardService::ensureDefaultDashboard)
+
 #### Scenario: A changed previous seed is kept as the start
 
 - **GIVEN** the previous seed with one widget added, or renamed
 - **WHEN** the post-migration repair step runs
 - **THEN** nothing MUST change
+
+@e2e exclude covered by tests/Unit/Service/DashboardServiceCreateDefaultsTest.php::testAChangedPreviousSeedIsLeftAlone (phpunit; the repair step SeedDefaultDashboard runs DashboardService::ensureDefaultDashboard)
 
 #### Scenario: The brand tiles are two columns wide and no apps bar closes the page
 
@@ -337,6 +347,8 @@ for the card and its edge, no skyline, the text 20px in and centred in the card,
 - **GIVEN** the zuiddrecht seed's Today with its welcome banner set to `bannerLook: "plain"`
 - **WHEN** Pieter opens Today
 - **THEN** the banner is one deep blue card without the skyline, "Good morning, Pieter" 24px and centred
+
+@e2e exclude Unit: vitest src/utils/__tests__/welcomeBanner.spec.js; compdiff LpToday
 
 ## References
 

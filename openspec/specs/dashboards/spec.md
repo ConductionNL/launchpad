@@ -372,6 +372,8 @@ The system MUST support a third dashboard type `group_shared` in addition to `us
 - WHEN she sends `POST /api/dashboards/group/marketing` with any body
 - THEN the system MUST return HTTP 403
 
+@e2e exclude covered by DashboardApiControllerGroupSharedTest::testCreateGroupReturns403WhenTheCallerMayNotCreateForTheGroup (phpunit)
+
 #### Scenario: Group-shared dashboard appears for every group member
 
 - GIVEN admin has created a group-shared dashboard `D1` with `groupId = 'marketing'`
@@ -711,6 +713,8 @@ order.
 - **WHEN** any user opens the workspace page
 - **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
   the empty state
+
+@e2e exclude needs a brand-new install with no dashboard of any type, which would empty the shared instance; pinned by tests/Unit/Service/DashboardServiceActiveResolutionTest.php::testStep7EmptyStateReturnsNull
 
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
@@ -1131,6 +1135,8 @@ The system MUST track dashboard publication state via three new database columns
 - AND a composite index `launchpad_dash_user_pub` on `(user_id, publication_status)` MUST be created
 - NOTE: New dashboards created after the migration default to `'draft'` via application logic in `DashboardFactory::create()`, NOT via the column default. The column default exists only to backfill pre-existing rows safely.
 
+@e2e exclude covered by PublicationColumnsMigrationTest::testExistingDashboardsDefaultToPublishedThroughTheColumnDefault and ::testThePublicationTimestampsAreNullable (phpunit)
+
 #### Scenario: Timestamp formats
 
 - GIVEN a dashboard with `publishAt` or `publishedAt` set
@@ -1253,6 +1259,7 @@ The publication-state migration MUST preserve the visibility of every dashboard 
 - WHEN `Version001011Date20260502130000::changeSchema()` runs
 - THEN the `publication_status` column MUST be added with `DEFAULT 'published'`
 - AND every existing row MUST acquire `'published'` via the column default — no explicit `UPDATE` statement is required (design D1)
+@e2e exclude covered by PublicationColumnsMigrationTest::testExistingDashboardsDefaultToPublishedThroughTheColumnDefault (phpunit): a schema migration is not reachable from a browser; the test runs changeSchema on a table double and asserts the NOT NULL column with default 'published' and the user/status index, and goes red when the default changes
 
 #### Scenario: New dashboards default to draft despite the column default
 
@@ -1260,6 +1267,8 @@ The publication-state migration MUST preserve the visibility of every dashboard 
 - WHEN any user creates a new dashboard via `POST /api/dashboard`
 - THEN the new dashboard MUST be persisted with `publicationStatus = 'draft'` because `DashboardFactory::create()` overrides the default before insertion
 - AND the dashboard MUST NOT appear in `GET /api/dashboards/visible` for any non-owner non-admin caller until explicitly published
+
+@e2e exclude covered by DashboardFactoryTest::testCreateSetsPublicationStatusToDraft and DashboardServiceSharedResolutionTest::testUnsharedDraftStaysHiddenFromNonOwners (phpunit)
 
 ### Requirement: REQ-DASH-036 Draft visibility restrictions
 
@@ -1775,6 +1784,8 @@ nothing MUST be replaced silently.
 - **THEN** the server MUST answer 403, neither change MUST be stored, and the member MUST stay in edit mode with the
   draft
 
+@e2e exclude covered by DraftSaveServiceTest::testARefusedRemovalStoresNothing and DashboardApiControllerUpdateAccessTest::testARefusedOrConflictingDraftAnswers403Or409 (phpunit), src/stores/__tests__/dashboard.draft.spec.js 'keeps the draft when the save is refused or a colleague was first' (vitest)
+
 ### Requirement: Leaving with unsaved changes asks first (REQ-EDIT-003)
 
 When the person leaves edit mode or the dashboard while the draft has changes, by any way other than Save or Cancel
@@ -1880,11 +1891,15 @@ next render reads the tokens again. When the token store cannot be read nothing 
 - **WHEN** she opens the page again within five minutes
 - **THEN** the render MUST answer REQ-PUB-002 without reading the embed tokens through OpenRegister
 
+@e2e exclude covered by DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce (phpunit)
+
 #### Scenario: A new embed token counts at once
 
 - **GIVEN** the same board and a kept list that does not name it
 - **WHEN** an administrator creates an embed token for "Mijn week" and Sanne then saves a change
 - **THEN** the board MUST have readers and the change MUST go to the draft flow
+
+@e2e exclude covered by EmbedObjectStoreTest::testATokenWriteDropsTheKeptSubjects, DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
 
 ### Requirement: Readers always get the published version (REQ-PUB-003)
 
@@ -1912,6 +1927,8 @@ MUST read the placement table directly.
 - **GIVEN** Sanne's new group dashboard "Open dag 2027" that has never been published
 - **WHEN** a group member lists dashboards and opens its link
 - **THEN** it MUST not be listed and the link MUST answer 404, while Sanne and administrators open it with the draft bar
+
+@e2e exclude pinned by PHPUnit per reader route in tests/Unit/Service/PlacementReaderTest.php::testNothingPublishedNothingToSee
 
 
 ### Requirement: Publishing can be scheduled on the draft (REQ-PUB-004)
@@ -1978,12 +1995,16 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
+@e2e exclude runs once in the upgrade; pinned by tests/Unit/Repair/MapPublicationOntoVersionsTest.php::testAPublishedDashboardPointsAtItsWorkingCopy
+
 
 #### Scenario: A dashboard that never had a version
 
 - **GIVEN** a `draft` dashboard with no version rows
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
+
+@e2e exclude runs once in the upgrade; pinned by tests/Unit/Repair/MapPublicationOntoVersionsTest.php::testDraftsGetAVersionOnlyWhenTheyHaveNone
 
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)

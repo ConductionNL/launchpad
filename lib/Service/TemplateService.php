@@ -19,12 +19,10 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
-use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 
 /**
@@ -75,88 +73,12 @@ class TemplateService {
 	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
 	 */
 	public function getApplicableTemplate(string $userId): ?Dashboard {
-		// Group memberships are read through the routing resolver so the
-		// single-source-of-truth invariant (REQ-TMPL-013) holds. An empty
-		// result means either an unknown user OR a known user with no
-		// group memberships — in both cases no template can match and the
-		// default template lookup at the end decides.
-		$best = $this->bestGroupTemplate(
-			templates: $this->dashboardMapper->findAdminTemplates(),
-			userGroups: $this->adminTemplateService->getUserGroupIdsFor(userId: $userId)
-		);
-		if ($best !== null) {
-			return $best;
-		}
-
-		// Return default template if exists.
-		try {
-			return $this->dashboardMapper->findDefaultTemplate();
-		} catch (DoesNotExistException) {
-			return null;
-		}
+		return (new ApplicableTemplatePicker(
+			dashboardMapper: $this->dashboardMapper,
+			adminTemplateService: $this->adminTemplateService,
+			appConfig: $this->appConfig
+		))->pick(userId: $userId);
 	}//end getApplicableTemplate()
-
-	/**
-	 * The template that targets one of these groups and wins REQ-TMPL-021's
-	 * rule: the newest shipped version first (a hand-made template counts as
-	 * version 0), then the lowest id; null when none targets them. A
-	 * template without target groups is not group-targeted.
-	 *
-	 * @param array $templates  The admin templates.
-	 * @param array $userGroups The user's group ids.
-	 *
-	 * @return Dashboard|null The winning template, or null.
-	 *
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
-	 */
-	private function bestGroupTemplate(array $templates, array $userGroups): ?Dashboard {
-		$versions = $this->shippedVersionsByUuid();
-		$ranked   = [];
-		foreach ($templates as $template) {
-			if (array_intersect($userGroups, $template->getTargetGroupsArray()) !== []) {
-				$ranked[] = [-($versions[(string)$template->getUuid()] ?? 0), $template->getId(), $template];
-			}
-		}
-
-		// The sort is stable: of two equal templates the first listed stays first.
-		usort($ranked, static fn (array $one, array $other): int => [$one[0], $one[1]] <=> [$other[0], $other[1]]);
-
-		return ($ranked[0][2] ?? null);
-	}//end bestGroupTemplate()
-
-	/**
-	 * The shipped version each installed shipped template carries, by the
-	 * template's UUID. A template an administrator made by hand, and an
-	 * earlier copy a forced install left behind, are not in the list.
-	 *
-	 * @return array<string, int> Template UUID to shipped version.
-	 */
-	private function shippedVersionsByUuid(): array {
-		$versions = [];
-		foreach (ShippedTemplateService::SHIPPED_IDS as $id) {
-			$uuid = $this->appConfig->getValueString(
-				Application::APP_ID,
-				ShippedTemplateService::CONFIG_PREFIX . $id,
-				''
-			);
-			if ($uuid === '') {
-				continue;
-			}
-
-			// At least 1: a recorded install without a recorded version is
-			// still the shipped one.
-			$versions[$uuid] = max(
-				1,
-				$this->appConfig->getValueInt(
-					Application::APP_ID,
-					ShippedTemplateService::CONFIG_VERSION_PREFIX . $id,
-					0
-				)
-			);
-		}
-
-		return $versions;
-	}//end shippedVersionsByUuid()
 
 	/**
 	 * Create a user dashboard based on an admin template.

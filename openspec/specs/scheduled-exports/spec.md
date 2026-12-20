@@ -16,17 +16,23 @@ The system MUST compute `nextRunAt` from `recurrence` and `runTimezone` determin
 - WHEN `nextRunAt` is computed on a Friday at 12:00 local time
 - THEN `nextRunAt` SHALL be the upcoming Monday at 09:00 Europe/Amsterdam
 
+@e2e exclude covered by RecurrenceResolverTest::testNextRun (phpunit)
+
 #### Scenario: Monthly recurrence on day 31 clamps to last day
 
 - GIVEN a `monthly` recurrence with `dayOfMonth=31`, `timeOfDay=08:00`
 - WHEN the current month is February
 - THEN `nextRunAt` SHALL fall on the last day of February at 08:00 (clamped, not skipped)
 
+@e2e exclude covered by RecurrenceResolverTest::testNextRun (phpunit)
+
 #### Scenario: Cron expression across spring DST transition
 
 - GIVEN a `cron` recurrence `0 9 * * 1` evaluated across the spring DST transition
 - WHEN the Monday-at-09:00 fire would land in the missing hour
 - THEN the fire SHALL occur at 09:00 local time (post-transition wall-clock), not 08:00 or 10:00 UTC-offset-equivalent
+
+@e2e exclude covered by RecurrenceResolverTest::testNextRun (phpunit)
 
 ### Requirement: REQ-SCH-002 Background runner fires schedules without an active browser session
 
@@ -44,11 +50,15 @@ The system MUST evaluate `scheduled_export` rows from a Nextcloud background job
 - WHEN the background job runs
 - THEN the run SHALL be skipped, `lastRunStatus` SHALL be set to `failed`, and an admin notification SHALL be queued
 
+@e2e exclude covered by ExportFireTest::testDisabledCreatorIsSkipped and ExportNotifierTest::testAdminsAndCreatorAreNotified (phpunit)
+
 #### Scenario: Overlap prevention — no concurrent runs
 
 - GIVEN an export whose previous run is still `running` past its expected runtime
 - WHEN the next fire window arrives
 - THEN the new fire SHALL be skipped (no overlap) and a `partial` run-row SHALL record the skip reason
+
+@e2e exclude covered by ExportFireTest::testOverlapIsSkipped (phpunit)
 
 ### Requirement: REQ-SCH-003 Multi-format render from a single fire
 
@@ -72,6 +82,8 @@ The system MUST render the configured `subjectId` once per `render_target` and M
 - WHEN the runner fires
 - THEN the resulting workbook SHALL have five sheets named after each widget plus a cover sheet with the export name and run timestamp
 
+@e2e exclude covered by TabularWriterTest::testXlsxHasCoverAndOneSheetPerWidget (phpunit)
+
 ### Requirement: REQ-SCH-004 Per-recipient filter context
 
 The system MUST apply each recipient's `filterContext` (if set) before rendering for that recipient, producing recipient-specific artefacts, and MUST share render output across recipients whose filter contexts are identical.
@@ -81,6 +93,8 @@ The system MUST apply each recipient's `filterContext` (if set) before rendering
 - GIVEN an export with two recipients, both with `filterContext={gemeenteCode: "GM0355"}`
 - WHEN the runner fires
 - THEN a single render SHALL be produced and SHALL be delivered to both recipients
+
+@e2e exclude covered by ExportFireTest::testOneRenderPerDistinctFilterContext (phpunit)
 
 #### Scenario: Two recipients with distinct filter contexts produce two renders
 
@@ -94,6 +108,8 @@ The system MUST apply each recipient's `filterContext` (if set) before rendering
 - WHEN the runner attempts to render for that recipient
 - THEN that recipient's delivery SHALL be marked `failed` with a validation error and OTHER recipients SHALL still be processed
 
+@e2e exclude covered by ExportFireTest::testInvalidFilterContextFailsOnlyItsRecipients (phpunit)
+
 ### Requirement: REQ-SCH-005 Email, Nextcloud Files, webhook, and SFTP delivery channels
 
 The system MUST deliver render artefacts through the configured channel, using the Nextcloud mailer for `email`, writing into the user's Files area for `nextcloudFiles`, POSTing a signed multipart payload for `webhook`, and uploading via SFTP for `sftp`.
@@ -104,11 +120,15 @@ The system MUST deliver render artefacts through the configured channel, using t
 - WHEN delivery runs
 - THEN one email SHALL be sent with the PDF attached and all three addresses on the To: header, and the delivery row SHALL record the mailer's message-id
 
+@e2e exclude covered by DeliveryDispatcherTest::testEmailGoesToAllAddressesWithTheAttachment (phpunit)
+
 #### Scenario: Nextcloud Files delivery respects overwrite setting
 
 - GIVEN a recipient with `channel=nextcloudFiles`, `channelConfig.targetPath="/Reports/Weekly"`, and a CSV render target
 - WHEN delivery runs
 - THEN the CSV SHALL be written to `/Reports/Weekly/{filenamePattern}` in the recipient user's Files area, overwriting any existing file with the same name only if `overwrite=true` is set in `channelConfig`
+
+@e2e exclude covered by DeliveryDispatcherTest::testFilesWritesIntoTheCreatorsFolder (phpunit)
 
 #### Scenario: SFTP delivery with host-key verification
 
@@ -138,6 +158,8 @@ The system MUST retry failed deliveries with exponential backoff up to `retryPol
 - WHEN the third attempt returns 200
 - THEN `attemptCount` SHALL be 3, `status` SHALL be `success`, and the run-row SHALL roll up to `success` (not `partial`) if all other deliveries also succeeded
 
+@e2e exclude covered by DeliveryDispatcherTest::testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess and AuditLogTest::testRecordRollsUpTheDeliveries (phpunit)
+
 ### Requirement: REQ-SCH-007 Retention policy enforced by janitor
 
 The system MUST delete render artefacts after `retention.keepArtefactsForDays` days and MUST delete run-rows after `retention.keepAuditForDays` days, except where the export is explicitly configured to keep artefacts forever.
@@ -154,11 +176,15 @@ The system MUST delete render artefacts after `retention.keepArtefactsForDays` d
 - WHEN the janitor runs
 - THEN no artefact SHALL be deleted regardless of age
 
+@e2e exclude covered by RetentionJanitorTest::testSweep (phpunit), the 900-day run of the export with null retention
+
 #### Scenario: Audit rows expire and are purged
 
 - GIVEN a run-row older than `retention.keepAuditForDays`
 - WHEN the janitor runs
 - THEN the run-row SHALL be deleted (and any remaining artefact files purged together with it)
+
+@e2e exclude covered by RetentionJanitorTest::testSweep (phpunit), the 40-day run past keepAuditForDays=30
 
 ### Requirement: REQ-SCH-008 Audit row per run with hash and delivery outcome
 
@@ -175,6 +201,8 @@ The system MUST persist a `scheduled_export_run` row for every fire (manual or s
 - GIVEN a fire where one of two recipients fails permanently
 - WHEN the run completes
 - THEN the run-row SHALL have `status=partial` and the failed delivery entry SHALL include `attemptCount`, the final `error` body, and `status=failed-permanent`
+
+@e2e exclude covered by ExportFireTest::testInvalidFilterContextFailsOnlyItsRecipients (phpunit)
 
 ### Requirement: REQ-SCH-009 Manual "Run now" and "Preview" actions
 
@@ -208,11 +236,15 @@ The system MUST HMAC-SHA256-sign webhook payloads with a per-recipient secret in
 - WHEN the channel is read back
 - THEN the password/keymaterial SHALL be returned as a redacted placeholder (`********`) and the original value SHALL be retrievable only by the dispatcher
 
+@e2e exclude covered by ScheduledExportServiceTest::testSftpCredentialsAreRedactedOnRead and ScheduledExportServiceTest::testForDispatchRevealsSecrets (phpunit)
+
 #### Scenario: Credentials routed through OpenConnector
 
 - GIVEN a recipient with `openconnectorSourceId=S`
 - WHEN delivery runs
 - THEN the dispatch SHALL be issued through OpenConnector source S (so the credential lives in the OC vault and the dispatch appears in the OC call-log) instead of using launchpad-local credentials
+
+@e2e exclude covered by DeliveryDispatcherTest::testVaultRouteIsUsedForASource and ConnectorVaultTest::testSendsThroughTheSource (phpunit)
 
 ### Requirement: REQ-SCH-011 Scheduled exports live in the dashboard settings
 

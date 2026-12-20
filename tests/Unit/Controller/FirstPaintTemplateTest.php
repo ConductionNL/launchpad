@@ -433,4 +433,30 @@ class FirstPaintTemplateTest extends TestCase {
 		$this->assertStringContainsString(needle: FirstPaintPage::TITLE_FIT_SCRIPT, haystack: $html);
 		$this->assertGreaterThan(expected: $next, actual: strpos($html, FirstPaintPage::TITLE_FIT_SCRIPT));
 	}//end testWithATitleWidgetThePhoneOfferIsInTheTitleFrame()
+
+	/**
+	 * A new user without a dashboard, to whom no template applies, gets a page
+	 * whose HTML holds no widget frames and no "Loading widgets" status line:
+	 * only the workspace element the app mounts its empty state into.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-no-dashboard-no-shell-req-fps-006
+	 */
+	public function testANewUserWithoutADashboardGetsNoFramesAndNoStatusLine(): void {
+		$page = [
+			'firstLoad'         => ['visible' => [], 'active' => null],
+			'activeDashboardId' => '',
+			'dashboardSource'   => 'none',
+			'widgets'           => [['id' => 'calendar', 'title' => 'Agenda']],
+		];
+		$html = $this->render(params: FirstPaintPage::params(page: $page, context: ['user' => null, 'deepLink' => '']));
+
+		$this->assertStringContainsString(needle: '<div id="app-workspace" class="launchpad-workspace">', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'launchpad-first-paint', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'lp-fp__f', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'data-placement-id', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'role="status"', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'Loading widgets', haystack: $html);
+	}//end testANewUserWithoutADashboardGetsNoFramesAndNoStatusLine()
 }//end class

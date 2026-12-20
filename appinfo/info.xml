@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.2.0-beta.7</version>
+	<version>1.2.0-beta.10</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -206,6 +206,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<!-- Seeded Conduction boards: the Omgevingen card reads stackiq clientEnvironment and counts failed workplace checks,
 			     the old storing table goes, a stale Issues card counts open issues. Only shipped shapes change. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi</step>
+			<!-- Seeded Conduction boards: a view-all link earlier seeds stored with placement header (Alle taken, Agenda,
+			     Alle tickets, Alle berichten) moves to the card footer. Only shipped shapes change. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\MoveSeededViewAllLinksToFooter</step>
 		</post-migration>
 		<install>
 			<!-- REQ-ASET-022: a new install starts the allowed websites on

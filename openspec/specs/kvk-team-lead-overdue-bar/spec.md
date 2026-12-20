@@ -15,3 +15,5 @@ token colour.
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** that person's bar is rgb 188, 63, 56, as on board kvk/LpTeamLead
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadWorkloadBarFlagsOverdueInKvkRed (phpunit, the seeded chart)

@@ -96,20 +96,26 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * A newly shared dashboard gets an object keyed by its uuid, with its audience.
+	 * A newly shared dashboard gets an object keyed by its uuid, with its audience: the owner and the
+	 * shared users, and the shared groups.
 	 *
 	 * @return void
 	 */
 	public function testASharedDashboardGetsAnObjectWithItsAudience(): void {
 		$this->dashboards->method('find')->willReturn($this->dashboard(id: 7, owner: 'alice'));
-		$this->shares->method('findByDashboardId')->willReturn([$this->share(type: DashboardShare::SHARE_TYPE_USER, with: 'bob')]);
+		$this->shares->method('findByDashboardId')->willReturn(
+			[
+				$this->share(type: DashboardShare::SHARE_TYPE_USER, with: 'bob'),
+				$this->share(type: DashboardShare::SHARE_TYPE_GROUP, with: 'finance'),
+			]
+		);
 		$this->store->method('find')->willReturn(null);
 		$this->store->expects($this->once())->method('save')->with(
 			'dashboard',
 			$this->callback(callback: fn (array $data): bool => $data['id'] === 'uuid-7'
 				&& $data['slug'] === 'uuid-7'
 				&& $data['audienceUsers'] === ['alice', 'bob']
-				&& $data['audienceGroups'] === []
+				&& $data['audienceGroups'] === ['finance']
 				&& $data['audienceEveryone'] === false)
 		)->willReturn([]);
 

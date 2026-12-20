@@ -193,6 +193,7 @@ page carries no `dashboardFirstLoad`), the server SHALL render no header, frames
 mount as before (its empty state, REQ-SHELL-005). The shell SHALL never draw widgets the page will not show.
 
 #### Scenario: A new user without a dashboard
+@e2e exclude covered by FirstPaintTemplateTest::testANewUserWithoutADashboardGetsNoFramesAndNoStatusLine (phpunit): the page HTML for a reader without a dashboard holds no frame and no status line; and src/views/__tests__/Views.loadingState.spec.js::renders the empty-state CTA once loading=false and activeDashboard is still null (vitest) for the empty state once the page has mounted
 
 - **GIVEN** Noor has no dashboard and no template applies to her
 - **WHEN** she opens the workspace
@@ -232,6 +233,7 @@ mounted heading paints the same box as the shell's heading and the page's first 
 paint (REQ-FPS-007).
 
 #### Scenario: A board whose largest text is its title
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.firstContent.style.spec.js::both title rules name the same font-weight (vitest)
 
 - **GIVEN** Hanneke's start board "Management information", whose title is the largest text on the first screen
 - **WHEN** the page loads and the title widget mounts over the shell
@@ -290,6 +292,8 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **WHEN** the first paint happens
 - **THEN** its frame shows rows
 
+@e2e exclude covered by FirstPaintShellTest::testKindOf (phpunit)
+
 #### Scenario: A registry type uses the library's declaration
 
 - **GIVEN** a placement of type `chart`, which nextcloud-vue's registry declares as `block`
@@ -301,6 +305,8 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **GIVEN** a Nextcloud widget whose class returns `spinner` from `getPlaceholder()`
 - **WHEN** the catalogue is built
 - **THEN** its descriptor carries no placeholder and its frame shows rows
+
+@e2e exclude a server-side validation of a widget class's return value; pinned by tests/Unit/Service/WidgetFormatterTest.php::testInvalidPlaceholderIsDropped (a widget returning `spinner` gets no placeholder in its descriptor and draws rows)
 
 #### Scenario: The mounted card keeps the shell's shape
 
@@ -352,18 +358,21 @@ content region (for example thematiq's design systems, which paint it `--color-m
 without a content surface white) repaints the shell the same way.
 
 #### Scenario: A house style with square cards and a top line
+@e2e exclude covered by src/utils/__tests__/firstPaintShellHouseStyle.spec.js::draws square cards with the 4px line along the top on the style's content surface (vitest): the shell's inline card and ground rules resolved with and without the house-style custom properties
 
 - **GIVEN** a house style that sets `--lp-first-paint-card-radius: 0px` and `--lp-first-paint-card-accent: 4px solid <highlight>`
 - **WHEN** a start page loads and the shell shows "Widgets worden geladen"
 - **THEN** the shell's cards MUST be square with the 4px line along the top, on the style's content surface
 
 #### Scenario: A house style that sets nothing
+@e2e exclude covered by src/utils/__tests__/firstPaintShellHouseStyle.spec.js::keeps 12px corners and the 1px frame on --color-background-hover when the house style sets nothing (vitest): the shell's inline card and ground rules resolved with and without the house-style custom properties
 
 - **GIVEN** a house style that names neither option nor a content surface
 - **WHEN** the shell shows
 - **THEN** its cards MUST keep 12px corners and the 1px frame, on `--color-background-hover`
 
 #### Scenario: A house style that repaints the content region
+@e2e exclude covered by src/utils/__tests__/firstPaintShellGround.spec.js::draws the ground the mounted app root draws (pageGround) (vitest) and src/utils/__tests__/firstPaintShellGround.spec.js::carries the content region class, so a house style that repaints the loaded content region repaints the shell (vitest)
 
 - **GIVEN** a house style whose design system paints the app's content region (`.app-content`) itself, and that names no content surface (rijkshuisstijl: white)
 - **WHEN** a start page loads and the shell shows

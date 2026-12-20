@@ -267,6 +267,8 @@ When the workspace switches to another dashboard, the store SHOULD start `GET /a
 - **WHEN** he leaves edit mode more than 5 seconds later
 - **THEN** the reactions bar requests the reactions from the server
 
+@e2e exclude covered by src/utils/__tests__/carriedApiReads.early.spec.js (vitest)
+
 ### Requirement: A reader page carries what image widgets may load from (REQ-INIT-013)
 
 A page that only reads a dashboard (a public share link, the public start page, a kiosk screen and an embed) SHALL

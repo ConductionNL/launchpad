@@ -1,0 +1,305 @@
+{
+	"templateId": "conduction-service",
+	"templateVersion": 1,
+	"language": "nl",
+	"dashboard": {
+		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026122000b2",
+		"name": "Service",
+		"description": "Je klanttickets, de omgevingen en je team in één scherm.",
+		"icon": null,
+		"type": "admin_template",
+		"userId": null,
+		"gridColumns": 12,
+		"permissionLevel": "add_only",
+		"targetGroups": [],
+		"slug": null,
+		"sortOrder": 0,
+		"publicationStatus": "published",
+		"templateCategory": "Werkplek",
+		"templateDescription": "Het servicedashboard van Conduction (board conduction/LpService). Bovenaan het laatste bericht van Conduction als smalle strook. Daaronder je open klanttickets en de actieve omgevingen met het aantal storingen, de lijst klanttickets die je vanuit de rij oppakt of beantwoordt, en Team Dienstverlening. Leest pipelinq en stackiq.",
+		"widgets": [
+			{
+				"widgetId": "announcements",
+				"gridX": 0,
+				"gridY": 0,
+				"gridWidth": 12,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Van Conduction",
+				"customIcon": null,
+				"content": {
+					"category": "",
+					"limit": 1,
+					"showActions": false,
+					"display": "list",
+					"cardMedia": false,
+					"cardMetaAuthor": false,
+					"cardCategory": "meta",
+					"headerLink": {
+						"label": "Alle berichten",
+						"href": "/index.php/apps/launchpad/"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 0
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 2,
+				"gridWidth": 6,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Klanttickets",
+					"caption": "open op jouw naam",
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"metric": "count",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							]
+						}
+					},
+					"link": "/index.php/apps/pipelinq/tickets",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 6,
+				"gridY": 2,
+				"gridWidth": 6,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Omgevingen",
+					"caption": "{count} met een storing",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "stackiq",
+						"schema": "environmentCheck",
+						"metric": "count",
+						"filter": {
+							"service": [
+								"workplace"
+							],
+							"state": [
+								"failed"
+							]
+						}
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
+					"variant": "success",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "stackiq",
+						"schema": "clientEnvironment",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"active"
+							]
+						}
+					},
+					"link": "/index.php/apps/stackiq/omgevingen",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "object-list",
+				"gridX": 0,
+				"gridY": 4,
+				"gridWidth": 8,
+				"gridHeight": 6,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Klanttickets",
+				"customIcon": null,
+				"content": {
+					"register": "pipelinq",
+					"schema": "ticket",
+					"filter": {
+						"assignee": "@me",
+						"status": [
+							"new",
+							"in_progress",
+							"awaiting_customer"
+						]
+					},
+					"sort": {
+						"field": "slaDeadline",
+						"dir": "asc"
+					},
+					"limit": 4,
+					"allowCreate": false,
+					"extend": [
+						"client"
+					],
+					"columns": [
+						{
+							"key": "title",
+							"label": "Ticket",
+							"secondary": "{reference} · {client.name}"
+						},
+						{
+							"key": "status",
+							"label": "Status",
+							"widget": "badge",
+							"align": "end",
+							"colorMap": {
+								"new": "secondary",
+								"in_progress": "primary",
+								"awaiting_customer": "secondary"
+							},
+							"valueWhen": [
+								{
+									"when": {
+										"field": "status",
+										"op": "eq",
+										"value": "new"
+									},
+									"value": "Nieuw"
+								},
+								{
+									"when": {
+										"field": "status",
+										"op": "eq",
+										"value": "in_progress"
+									},
+									"value": "In behandeling"
+								},
+								{
+									"when": {
+										"field": "status",
+										"op": "eq",
+										"value": "awaiting_customer"
+									},
+									"value": "Wacht op klant"
+								}
+							]
+						}
+					],
+					"rowActions": [
+						{
+							"label": "Oppakken",
+							"inline": true,
+							"variant": "primary",
+							"visibleWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "new"
+							},
+							"type": "patch",
+							"set": {
+								"status": "in_progress",
+								"assignee": "@user"
+							}
+						},
+						{
+							"label": "Beantwoorden",
+							"inline": true,
+							"visibleWhen": {
+								"field": "status",
+								"op": "eq",
+								"value": "in_progress"
+							},
+							"type": "navigate",
+							"target": "/index.php/apps/pipelinq/tickets/{id}"
+						}
+					],
+					"rowTitle": "plain",
+					"hideHeader": true,
+					"hideWhenUnavailable": true,
+					"showActions": false,
+					"pager": false,
+					"sizeToContent": true,
+					"headerLink": {
+						"label": "Alle tickets",
+						"href": "/index.php/apps/pipelinq/tickets"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 3
+			},
+			{
+				"widgetId": "people",
+				"gridX": 8,
+				"gridY": 4,
+				"gridWidth": 4,
+				"gridHeight": 6,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Team Dienstverlening",
+				"customIcon": null,
+				"content": {
+					"layout": "list",
+					"filters": [
+						{
+							"fieldName": "group",
+							"operator": "in",
+							"values": [
+								"conduction-dienstverlening"
+							]
+						}
+					],
+					"excludeDisabled": true,
+					"sortBy": "displayName",
+					"showFields": {
+						"role": true,
+						"status": true
+					},
+					"showActions": false,
+					"showSearch": false,
+					"listAvatar": "initials",
+					"avatarShape": "hex",
+					"profileLinks": false,
+					"headerLink": {
+						"label": "Werkbord",
+						"href": "/index.php/apps/deck/",
+						"placement": "header"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 4
+			}
+		]
+	}
+}

@@ -371,3 +371,5 @@ the public start page, whether the public start page is on or off.
 - **GIVEN** a signed-in user without a chosen start page
 - **WHEN** they open `/apps/launchpad/start`
 - **THEN** the workspace opens on the dashboard the root opens for them, the default group's start page
+
+@e2e exclude covered by PageControllerStartTest::testASignedInUserGetsTheWorkspaceOnTheirStartPage (phpunit; `/start` answers the workspace exactly as the root does)

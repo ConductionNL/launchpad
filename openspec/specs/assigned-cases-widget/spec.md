@@ -63,8 +63,12 @@ and with `showAllLink: false` it MUST NOT render the link. Its form MUST keep co
 - **WHEN** it renders
 - **THEN** the counts per status and the "All n open cases" link MUST show
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AssignedCasesWidget.spec.js 'shows the counts and the all-cases link by default' and 'reads the viewer's cases from the dossiq register and lists the first four with deadline and status' (vitest)
+
 #### Scenario: Both off
 
 - **GIVEN** an `assigned-cases` widget with `showCounts: false` and `showAllLink: false`
 - **WHEN** it renders
 - **THEN** the list MUST get no counts, still list its cases, and the link MUST NOT render
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AssignedCasesWidget.spec.js 'leaves out the counts and the all-cases link when the content says so' (vitest)

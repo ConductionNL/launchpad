@@ -13,3 +13,5 @@ The kvk teamleider start page MUST set `themeBackgroundColor` to `#efefef`, like
 - GIVEN the kvk example set is installed
 - WHEN ruud.hofstede opens the start page
 - THEN the page below the title band is #efefef and the cards stay white
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadPageIsGrey (phpunit, the seeded placement)

@@ -12,6 +12,7 @@ The kvk-boards seed SHALL give the registratie page's "Snel naar" tiles Werkvoor
 the Material Design `text`, `calendar-blank-outline` and `currency-usd` paths.
 
 #### Scenario: Board glyphs on the quick tiles
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkQuickTilesDrawTheBoardGlyphs (phpunit): the seeded Snel naar paths are Material Design text, calendar-blank-outline and currency-usd
 - **GIVEN** the kvk-boards seed
 - **THEN** Werkvoorraad shows three lines, the last one short
 - **AND** Afspraken balie shows a plain calendar
@@ -27,6 +28,8 @@ The kvk-boards seed SHALL set `--cn-row-mark-overdue` and `--cn-row-mark-soon` o
 - **THEN** its row mark is rgb(188, 63, 56)
 - **AND** a case due within a week has a mark of rgb(245, 102, 0)
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkRegistratieWorkQueueRowsCarryAMark (phpunit, the seeded placement)
+
 ### Requirement: The kvk registratie top blocks keep the height of their content
 The kvk-boards seed SHALL set `content.sizeToContent: true` on the registratie page's Vandaag eerst, Mijn werkvoorraad
 and Agenda cards, and `content.clear: true` on its "Snel naar" heading.
@@ -35,6 +38,8 @@ and Agenda cards, and `content.clear: true` on its "Snel naar" heading.
 - **GIVEN** the kvk-boards seed
 - **THEN** the three top cards of the registratie page keep their content's height
 - **AND** the "Snel naar" heading starts below the tallest of them
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTopBlocksKeepTheirContentHeight (phpunit)
 
 ### Requirement: The La Frankendesk start page follows board LpToday
 The `today` dashboard of seed `frankendesk-boards` MUST open with a full-width `title` band with figures,
@@ -61,6 +66,8 @@ The zuiddrecht seed SHALL configure every "New colleagues" people placement with
 - **GIVEN** the zuiddrecht-boards seed is loaded
 - **THEN** each `people` placement titled "New colleagues" carries `listAvatar` `picture`
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testNewColleaguesShowPictures (phpunit)
+
 ### Requirement: Today's wiki is compact
 The zuiddrecht seed's Today Wiki placement SHALL set `layout: 'compact'`, `recentTitle: 'Recently viewed'` and
 `headerNote: 'XWiki · Zuiddrecht knowledge base'`.
@@ -68,6 +75,8 @@ The zuiddrecht seed's Today Wiki placement SHALL set `layout: 'compact'`, `recen
 #### Scenario: Seeded Today
 - GIVEN the zuiddrecht-boards seed is loaded
 - THEN the Today dashboard's `wiki-pages` placement carries `layout` `compact` and `recentTitle` `Recently viewed`
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTodayWikiIsCompact (phpunit)
 
 ### Requirement: The zuiddrecht Today Wiki shows the board's pages without a wiki
 The zuiddrecht seed's Today dashboard Wiki placement MUST set `pagesWhenNotConnected` with three favourites and three
@@ -78,6 +87,8 @@ recently viewed pages (board LpToday), each translated in the nl strings.
 - WHEN the Today dashboard's wiki-pages placement is read
 - THEN its content has three favourites and three recent pages
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTodayWikiCarriesTheBoardsPages (phpunit)
+
 ### Requirement: Today's unread mail shows initials tiles
 
 The zuiddrecht seed's Today dashboard SHALL configure its Unread mail placement with `itemIcon: "initials"`.
@@ -85,6 +96,8 @@ The zuiddrecht seed's Today dashboard SHALL configure its Unread mail placement 
 #### Scenario: Seeded Today (today's unread mail shows initials tiles)
 - **GIVEN** the zuiddrecht-boards seed is loaded
 - **THEN** the Today dashboard's `mail-unread` placement carries `itemIcon` `initials`
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTodaysUnreadMailShowsInitials (phpunit)
 
 ### Requirement: The zuiddrecht Start dashboard's title sits at the board's height
 The zuiddrecht seed's Start dashboard title widget MUST move its text 16px up in its cell and MUST put 6px between
@@ -95,6 +108,8 @@ the title and its line.
 - WHEN the Start dashboard's title widget content is read
 - THEN `blockOffset` is -16 and `textGap` is 6
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTitleOptionsAreSeeded (phpunit)
+
 ### Requirement: The zuiddrecht Start dashboard's cards keep the height of their content
 Every card of the zuiddrecht seed's Start dashboard below the title and the section headings MUST set
 `content.sizeToContent: true`.
@@ -103,6 +118,8 @@ Every card of the zuiddrecht seed's Start dashboard below the title and the sect
 - GIVEN the zuiddrecht-boards seed is loaded
 - WHEN the Start dashboard's attention, stat, calendar, recent-work and announcements placements are read
 - THEN each content has `sizeToContent` true
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCardsAreSeededToKeepTheirOwnHeight (phpunit)
 
 ### Requirement: The zuiddrecht Start dashboard draws Calendar today as a ruled time list
 The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement with the `list` agenda layout and its
@@ -113,10 +130,14 @@ The zuiddrecht seed's Start dashboard MUST seed its Calendar today placement wit
 - WHEN the Start dashboard's calendar placement is read
 - THEN its `agendaLayout` is `list` and its `headerLink.placement` is `header`
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCalendarIsSeededAsAListWithAHeaderLink (phpunit)
+
 #### Scenario: The time column rule is scoped to the Start dashboard
 - GIVEN the same seed
 - WHEN the Start dashboard's custom CSS is read
 - THEN it holds the rule giving the calendar list rows (`.cn-calendar-widget__list-row`) a 92px time column, scoped to that dashboard's region
+
+@e2e exclude covered by DemoSeedServiceTest::testSeededCustomCssIsScopedToTheDashboard (phpunit)
 
 ### Requirement: The zuiddrecht Start dashboard's "My work" cards follow the board's card layout
 The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the start, the horizontal layout and a
@@ -127,10 +148,14 @@ The zuiddrecht seed's Start dashboard stat cards MUST carry their icon at the st
 - WHEN the Start dashboard's stat placements are read
 - THEN their labels are "dossiq · Cases", "pipelinq · Customer contact", "decidiq · Decision-making" and "Tasks · From all apps"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCardsAreSeededWithTheBoardLabels (phpunit)
+
 #### Scenario: The card padding is scoped to the dashboard
 - GIVEN the zuiddrecht-boards seed is loaded
 - WHEN the Start dashboard's customCss is read
 - THEN it holds a 20px padding rule for wrapper content that contains a `.cn-kpi-card`, scoped to that dashboard
+
+@e2e exclude covered by DemoSeedServiceTest::testSeededCustomCssIsScopedToTheDashboard (phpunit)
 
 ### Requirement: The zuiddrecht Start dashboard shows one count card per app under "My work"
 The zuiddrecht seed's Start dashboard MUST place, under its "My work" heading, one `stat` card each for dossiq,
@@ -142,10 +167,14 @@ OpenRegister and MUST hide when that source is not available.
 - WHEN the Start dashboard's placements are read
 - THEN it has four `stat` placements labelled dossiq, pipelinq, decidiq and Tasks
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheFourCardsAreSeeded (phpunit)
+
 #### Scenario: The dossiq card counts live
 - GIVEN the same dashboard
 - WHEN the dossiq card is read
 - THEN its source is register dossiq, schema case, metric count
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheDossiqCardCountsLive (phpunit)
 
 ### Requirement: The Start page's My work tiles stand as board LpStart
 The zuiddrecht demo seed's Start dashboard MUST draw the "My work" heading without a rule and its four count tiles with
@@ -184,6 +213,8 @@ The kvk-boards seed SHALL configure the Dashboard's Recente bestanden widget to 
 - **GIVEN** the kvk-boards seed
 - **THEN** the Recente bestanden widget's content has `limit` 3 and `showAll` false
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testRecentFilesListsThree (phpunit)
+
 ### Requirement: The kvk registratie team strip starts its initials after the presence line
 The kvk-boards seed SHALL configure "Team registratie Utrecht" with `--cn-widget-single-row-title-grow` 0,
 `--cn-widget-single-row-body-offset` -6px, `--cn-widget-single-row-padding` 18px 22px and
@@ -192,6 +223,8 @@ The kvk-boards seed SHALL configure "Team registratie Utrecht" with `--cn-widget
 #### Scenario: Board spacing
 - **GIVEN** the kvk-boards seed
 - **THEN** the team strip's style variables hold those four values
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheTeamStripHoldsTheBoardSpacing (phpunit)
 
 ### Requirement: The kvk team lead's Team vandaag list draws initials rows
 The kvk example set's teamleider page SHALL configure "Team vandaag" with `listAvatar: "initials"` and the board's
@@ -203,6 +236,8 @@ with 9px above and below.
 - **WHEN** the teamleider page is read
 - **THEN** its "Team vandaag" placement has `content.listAvatar` "initials" and `--cn-people-list-row-padding` "9px 0"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTeamTodayDrawsInitialsRows (phpunit)
+
 ### Requirement: Team vandaag lists team registratie in the board's order
 
 The kvk-boards seed SHALL configure Team vandaag to show Sanne Verhoeven, Yusuf Demir, Iris Brouwer, Petra Kwakman,
@@ -212,3 +247,5 @@ Lotte de Graaf, Noor El Idrissi and Thomas Akkerman, in that order, each with th
 - **GIVEN** the kvk-boards seed
 - **THEN** Team vandaag's `order` names those seven uids in that order and its `limit` is seven
 - **AND** its `showFields` are organisation and status
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTeamTodayListsSevenInOrder (phpunit)

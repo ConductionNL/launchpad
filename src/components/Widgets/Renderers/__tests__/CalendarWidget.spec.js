@@ -16,6 +16,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CalendarWidget from '../CalendarWidget.vue'
+import { resetCalendarEvents } from '../../../../services/calendarEventsRequest.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
@@ -54,6 +55,7 @@ function windowOf(n = 0) {
 }
 
 beforeEach(() => {
+	resetCalendarEvents()
 	vi.useFakeTimers({ toFake: ['Date'] })
 	vi.setSystemTime(TODAY)
 	globalThis.t = (_app, key) => key
@@ -283,6 +285,15 @@ describe('CalendarWidget: views', () => {
 		await flushPromises()
 
 		expect(wrapper.findAll('.calendar-widget__agenda-header')).toHaveLength(2)
+		// Each day's rows sit under that day's header, in the list's own order.
+		const items = wrapper
+			.findAll('.calendar-widget__agenda > li')
+			.map((item) =>
+				item.classes('calendar-widget__agenda-header')
+					? `day ${item.text().slice(0, 3)}`
+					: item.find('.calendar-widget__agenda-title').text(),
+			)
+		expect(items).toEqual(['day Wed', 'Standup', 'Holiday', 'day Thu', 'Review'])
 	})
 
 	it('accents events by calendar colour unless turned off', async () => {

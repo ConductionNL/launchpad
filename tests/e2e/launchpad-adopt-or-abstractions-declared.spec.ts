@@ -83,10 +83,13 @@ test('the installed info.xml declares no OpenRegister or OpenConnector dependenc
 
 	// Guard against reading an empty parse: the block must be there and carry
 	// the dependencies info.xml really declares.
-	expect(info.id, 'the OCS answer is LaunchPad\'s own app info').toBe('launchpad')
+	expect(info.id, "the OCS answer is LaunchPad's own app info").toBe('launchpad')
 	const dependencies = info.dependencies as Record<string, unknown> | undefined
 	expect(dependencies, 'info.xml has a <dependencies> block').toBeTruthy()
-	expect(Object.keys(dependencies!), 'the block is parsed (it names the nextcloud range)').toContain('nextcloud')
+	expect(
+		Object.keys(dependencies!),
+		'the block is parsed (it names the nextcloud range)',
+	).toContain('nextcloud')
 
 	// THEN no <dependencies><app>openregister|openconnector</app>.
 	expect(
@@ -95,15 +98,23 @@ test('the installed info.xml declares no OpenRegister or OpenConnector dependenc
 	).not.toMatch(OR_FAMILY)
 	// ... and <types> carries neither (it declares no app at all, but an app id
 	// there would be the same mistake).
-	expect(JSON.stringify(info.types ?? []), '<types> names neither app').not.toMatch(OR_FAMILY)
+	expect(
+		JSON.stringify(info.types ?? []),
+		'<types> names neither app',
+	).not.toMatch(OR_FAMILY)
 
 	// AND no soft-fail "recommended app" string implies that OR is required:
 	// what an admin reads on the apps page is the name, summary and description.
 	const prose = [info.name, info.summary, info.description].flatMap(strings)
-	expect(prose.length, 'the app info carries its summary and description').toBeGreaterThan(1)
+	expect(
+		prose.length,
+		'the app info carries its summary and description',
+	).toBeGreaterThan(1)
 	for (const text of prose) {
 		for (const claim of REQUIRED_WORDING) {
-			expect(text, `"${claim}" must not match the app's own text`).not.toMatch(claim)
+			expect(text, `"${claim}" must not match the app's own text`).not.toMatch(
+				claim,
+			)
 		}
 	}
 
@@ -113,7 +124,10 @@ test('the installed info.xml declares no OpenRegister or OpenConnector dependenc
 	const block = xml.match(/<dependencies>([\s\S]*?)<\/dependencies>/)
 	expect(block, 'the deployed info.xml has a <dependencies> block').not.toBeNull()
 	const withoutComments = block![1].replace(/<!--[\s\S]*?-->/g, '')
-	expect(withoutComments, 'the deployed <dependencies> block names neither app').not.toMatch(OR_FAMILY)
+	expect(
+		withoutComments,
+		'the deployed <dependencies> block names neither app',
+	).not.toMatch(OR_FAMILY)
 })
 
 // @e2e launchpad-adopt-or-abstractions::composer-dependency-check
@@ -126,7 +140,9 @@ test('the deployed composer.json requires no OpenRegister package, and no class 
 	for (const block of ['require', 'require-dev']) {
 		const packages = Object.keys(composer[block] ?? {})
 		expect(
-			packages.filter((name) => /^conduction\/(openregister|openconnector)/i.test(name)),
+			packages.filter((name) =>
+				/^conduction\/(openregister|openconnector)/i.test(name),
+			),
 			`${block} names no OpenRegister/OpenConnector package`,
 		).toEqual([])
 	}
@@ -146,41 +162,74 @@ test('the deployed composer.json requires no OpenRegister package, and no class 
 	// it is reached by a string service alias, never by a class reference the
 	// bootstrap autoloads.
 	const listing = await onInstance(
-		'grep', '-rlE', '^use OCA\\\\(OpenRegister|OpenConnector)\\\\', `${appPath}/lib`,
+		'grep',
+		'-rlE',
+		'^use OCA\\\\(OpenRegister|OpenConnector)\\\\',
+		`${appPath}/lib`,
 	)
 	// grep exits 1 for "no match"; anything above that is a failed run.
 	expect(listing.code, describeRun(listing)).toBeLessThan(2)
-	const files = listing.stdout.split('\n').map((line) => line.trim()).filter(Boolean)
+	const files = listing.stdout
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean)
 
 	const builtOnOr: string[] = []
 	for (const file of files) {
 		const source = await readOnInstance(file)
-		const imported = [...source.matchAll(/^use OCA\\(?:OpenRegister|OpenConnector)\\[\w\\]*?(\w+)(?:\s+as\s+(\w+))?;/gm)]
-			.map((match) => match[2] ?? match[1])
+		const imported = [
+			...source.matchAll(
+				/^use OCA\\(?:OpenRegister|OpenConnector)\\[\w\\]*?(\w+)(?:\s+as\s+(\w+))?;/gm,
+			),
+		].map((match) => match[2] ?? match[1])
 		// The parent and interface list: what follows the declared name, up to the body.
-		const declaration = source.match(/^(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+\w+([^{]*)/m)
+		const declaration = source.match(
+			/^(?:final\s+|abstract\s+|readonly\s+)*(?:class|interface|trait|enum)\s+\w+([^{]*)/m,
+		)
 		if (declaration === null) {
 			continue
 		}
 		const header = declaration[1]
 		const direct = /\\?OCA\\(?:OpenRegister|OpenConnector)\\/.test(header)
-		const viaImport = imported.some((name) => new RegExp(`\\b${name}\\b`).test(header))
+		const viaImport = imported.some((name) =>
+			new RegExp(`\\b${name}\\b`).test(header),
+		)
 		if (direct || viaImport) {
 			builtOnOr.push(file.slice(appPath.length + 1))
 		}
 	}
 
 	// Today that is the MCP tool provider, and nothing else.
-	expect(builtOnOr, 'the only LaunchPad class built on an OR type').toEqual(['lib/Mcp/LaunchPadToolProvider.php'])
+	expect(builtOnOr, 'the only LaunchPad class built on an OR type').toEqual([
+		'lib/Mcp/LaunchPadToolProvider.php',
+	])
 
 	// It is announced on OpenRegister's RegisterMcpToolProvidersEvent, named
 	// by a string, so booting LaunchPad never autoloads an OpenRegister class;
-	// only OpenRegister, when present, dispatches the event.
-	const application = await readOnInstance(`${appPath}/lib/AppInfo/Application.php`)
+	// only OpenRegister, when present, dispatches the event. Application
+	// hands every registration to Registrations, so the wiring lives there.
+	const application = await readOnInstance(
+		`${appPath}/lib/AppInfo/Application.php`,
+	)
+	const registrations = await readOnInstance(
+		`${appPath}/lib/AppInfo/Registrations.php`,
+	)
 	expect(
-		application,
+		registrations,
 		'the provider listener is wired to the event by a string, not a class reference to an OR type',
-	).toMatch(/registerEventListener\(\s*event:\s*'OCA\\\\OpenRegister\\\\Mcp\\\\RegisterMcpToolProvidersEvent',\s*listener:\s*McpToolProvidersListener::class/)
-	expect(application, 'the IMcpToolProvider alias scan is retired').not.toMatch(/IMcpToolProvider::launchpad/)
-	expect(application, 'Application imports no OR type').not.toMatch(/^use OCA\\(OpenRegister|OpenConnector)\\/m)
+	).toMatch(
+		/registerEventListener\(\s*event:\s*'OCA\\\\OpenRegister\\\\Mcp\\\\RegisterMcpToolProvidersEvent',\s*listener:\s*McpToolProvidersListener::class/,
+	)
+	for (const [file, source] of [
+		['Application', application],
+		['Registrations', registrations],
+	]) {
+		expect(
+			source,
+			`${file}: the IMcpToolProvider alias scan is retired`,
+		).not.toMatch(/IMcpToolProvider::launchpad/)
+		expect(source, `${file} imports no OR type`).not.toMatch(
+			/^use OCA\\(OpenRegister|OpenConnector)\\/m,
+		)
+	}
 })

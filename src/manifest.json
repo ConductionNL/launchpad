@@ -538,6 +538,23 @@
             },
             "allowManualNext": true,
             "optional": true
+          },
+          {
+            "id": "see-flows",
+            "placement": "right",
+            "title": "Flows",
+            "body": "Flows automate the repetitive parts of this app. Have a look, though you do not have to build one now.",
+            "task": "Open Flows from the menu",
+            "target": {
+              "kind": "nav-item",
+              "ref": "Flows"
+            },
+            "advanceOn": {
+              "type": "route-match",
+              "route": "Flows"
+            },
+            "allowManualNext": true,
+            "optional": true
           }
         ]
       },
@@ -545,6 +562,8 @@
         "id": "launchpad:admin-getting-started",
         "title": "Admin settings tour",
         "trigger": "manual",
+        "x-flows-stop": "not-applicable",
+        "x-flows-stop-reason": "This tour runs on the admin settings page, where the app navigation and its Flows entry do not exist.",
         "steps": [
           {
             "id": "general",

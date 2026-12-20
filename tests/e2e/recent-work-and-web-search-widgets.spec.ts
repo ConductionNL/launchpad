@@ -35,7 +35,12 @@ import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { quietFirstVisit } from './support/firstVisit.ts'
-import { adminContext, API, createPrincipal, removePrincipal } from './support/principals.ts'
+import {
+	adminContext,
+	API,
+	createPrincipal,
+	removePrincipal,
+} from './support/principals.ts'
 import {
 	activate,
 	createOwnDashboard,
@@ -48,8 +53,10 @@ const RUN = Date.now()
 const SAVED = `Besluit Woo-verzoek jeugdzorg ${RUN}.docx`
 const DELETED = `concept ${RUN}.docx`
 const QUERY = 'omgevingswet termijnen'
-const ACTIVITY_SELF = '/ocs/v2.php/apps/activity/api/v2/activity/self?format=json&limit=200'
-const NO_ACTIVITY = 'the Activity app is not installed on this instance, so there is no own activity to list'
+const ACTIVITY_SELF =
+	'/ocs/v2.php/apps/activity/api/v2/activity/self?format=json&limit=200'
+const NO_ACTIVITY =
+	'the Activity app is not installed on this instance, so there is no own activity to list'
 
 test.describe.configure({ mode: 'serial' })
 test.setTimeout(120_000)
@@ -88,7 +95,9 @@ async function ownActivityNames(): Promise<string[]> {
 	}
 	expect(res.status(), await res.text()).toBe(200)
 	const data = (await res.json())?.ocs?.data ?? []
-	return (data as Array<{ object_name?: string }>).map((a) => String(a.object_name ?? ''))
+	return (data as Array<{ object_name?: string }>).map((a) =>
+		String(a.object_name ?? ''),
+	)
 }
 
 /**
@@ -125,7 +134,9 @@ async function place(
  * @return its grid cell.
  */
 function widget(page: Page, key: string): Locator {
-	return page.locator(`.launchpad-grid-item[data-placement-id="${placements[key]}"]`)
+	return page.locator(
+		`.launchpad-grid-item[data-placement-id="${placements[key]}"]`,
+	)
 }
 
 /**
@@ -137,7 +148,9 @@ function widget(page: Page, key: string): Locator {
 async function openAsPieter(browser: Browser) {
 	const session = await loginAs(browser, pieter!.username, pieter!.password)
 	await session.page.goto('/index.php/apps/launchpad/')
-	await expect(session.page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible({
+	await expect(
+		session.page.locator('[data-testid="launchpad-more-menu"]'),
+	).toBeVisible({
 		timeout: 30_000,
 	})
 	return session
@@ -147,7 +160,9 @@ test.beforeAll(async () => {
 	test.setTimeout(300_000)
 	admin = await adminContext()
 	allowUserDashboardsBefore = await readAllowUserDashboards(admin)
-	const allow = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const allow = await admin.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(allow.status(), await allow.text()).toBeLessThan(300)
 
 	pieter = await createPrincipal(admin, 'e2e-recent-pieter')
@@ -158,10 +173,15 @@ test.beforeAll(async () => {
 	await place('filesOnly', 'recent-work', { limit: 6, apps: ['files'] }, 4)
 	await place('deckOnly', 'recent-work', { limit: 6, apps: ['deck'] }, 8)
 	await place('web', 'search', { layout: 'web' }, 12)
-	await place('intranet', 'search', {
-		layout: 'web',
-		engine: { name: 'Intranet', url: 'https://intranet.example.nl/search' },
-	}, 16)
+	await place(
+		'intranet',
+		'search',
+		{
+			layout: 'web',
+			engine: { name: 'Intranet', url: 'https://intranet.example.nl/search' },
+		},
+		16,
+	)
 	await activate(pieter.api, dashboard)
 
 	const probe = await pieter.api.get(ACTIVITY_SELF)
@@ -199,9 +219,11 @@ test('the file Pieter just saved is listed once, named by the file, with files a
 	const { context, page } = await openAsPieter(browser)
 	try {
 		const recent = widget(page, 'recent')
-		await expect(recent.locator('[data-testid="recent-work-list"]')).toBeVisible({
-			timeout: 30_000,
-		})
+		await expect(recent.locator('[data-testid="recent-work-list"]')).toBeVisible(
+			{
+				timeout: 30_000,
+			},
+		)
 		const rows = recent.locator('[data-testid="recent-work-row"]')
 		const saved = rows.filter({ hasText: SAVED })
 		// Saved twice, listed once.
@@ -234,7 +256,9 @@ test('a draft Pieter deleted is not listed', async ({ browser }) => {
 		const recent = widget(page, 'recent')
 		const rows = recent.locator('[data-testid="recent-work-row"]')
 		// Control: the widget did list his work.
-		await expect(rows.filter({ hasText: SAVED })).toHaveCount(1, { timeout: 30_000 })
+		await expect(rows.filter({ hasText: SAVED })).toHaveCount(1, {
+			timeout: 30_000,
+		})
 		await expect(rows.filter({ hasText: DELETED })).toHaveCount(0)
 	} finally {
 		await context.close()
@@ -248,9 +272,15 @@ test('with apps files only Files work is listed, and with apps deck none of it',
 	test.skip(!activityAvailable, NO_ACTIVITY)
 	const { context, page } = await openAsPieter(browser)
 	try {
-		const rows = widget(page, 'filesOnly').locator('[data-testid="recent-work-row"]')
-		await expect(rows.filter({ hasText: SAVED })).toHaveCount(1, { timeout: 30_000 })
-		for (const meta of await rows.locator('.recent-work__meta').allInnerTexts()) {
+		const rows = widget(page, 'filesOnly').locator(
+			'[data-testid="recent-work-row"]',
+		)
+		await expect(rows.filter({ hasText: SAVED })).toHaveCount(1, {
+			timeout: 30_000,
+		})
+		for (const meta of await rows
+			.locator('.recent-work__meta')
+			.allInnerTexts()) {
 			expect(meta).toMatch(/^files · /)
 		}
 		// Pieter did nothing in Deck: the same activity, filtered to deck, is empty.
@@ -268,7 +298,9 @@ test('with the Activity app switched off the widget says it needs it', async ({
 }) => {
 	const apps = await admin.get('/ocs/v1.php/cloud/apps?filter=enabled&format=json')
 	expect(apps.ok()).toBeTruthy()
-	const wasEnabled = ((await apps.json()).ocs.data.apps as string[]).includes('activity')
+	const wasEnabled = ((await apps.json()).ocs.data.apps as string[]).includes(
+		'activity',
+	)
 	if (wasEnabled) {
 		const off = await admin.delete('/ocs/v1.php/cloud/apps/activity')
 		expect(off.ok(), `disable activity -> ${off.status()}`).toBeTruthy()
@@ -277,7 +309,9 @@ test('with the Activity app switched off the widget says it needs it', async ({
 		const { context, page } = await openAsPieter(browser)
 		try {
 			await expect(
-				widget(page, 'recent').locator('[data-testid="recent-work-unavailable"]'),
+				widget(page, 'recent').locator(
+					'[data-testid="recent-work-unavailable"]',
+				),
 			).toHaveText('Recent work needs the Activity app.', { timeout: 30_000 })
 			await expect(
 				widget(page, 'recent').locator('[data-testid="recent-work-row"]'),
@@ -301,11 +335,17 @@ test('typing words and choosing Search opens DuckDuckGo with the encoded words i
 	try {
 		// The new tab's page is answered here, so no test reaches the internet.
 		await context.route('https://duckduckgo.com/**', (route) =>
-			route.fulfill({ status: 200, contentType: 'text/html', body: '<title>results</title>' }),
+			route.fulfill({
+				status: 200,
+				contentType: 'text/html',
+				body: '<title>results</title>',
+			}),
 		)
 		const form = widget(page, 'web').locator('[data-testid="search-widget-web"]')
 		await expect(form).toBeVisible({ timeout: 30_000 })
-		await expect(form.locator('[data-testid="search-widget-engine"]')).toHaveText('DuckDuckGo')
+		await expect(
+			form.locator('[data-testid="search-widget-engine"]'),
+		).toHaveText('DuckDuckGo')
 		await expect(form).toContainText('Opens the results in a new tab')
 		const field = form.getByLabel('Internet search')
 		const search = form.getByRole('button', { name: 'Search', exact: true })
@@ -324,7 +364,9 @@ test('typing words and choosing Search opens DuckDuckGo with the encoded words i
 		await search.click()
 		const results = await tab
 		await results.waitForLoadState('domcontentloaded')
-		expect(results.url()).toBe('https://duckduckgo.com/?q=omgevingswet%20termijnen')
+		expect(results.url()).toBe(
+			'https://duckduckgo.com/?q=omgevingswet%20termijnen',
+		)
 		// The page Pieter searched from stays where it was.
 		expect(page.url()).toContain('/apps/launchpad')
 		// noopener: the new tab has no handle on LaunchPad.
@@ -340,9 +382,13 @@ test('an engine url without {q} is ignored and the widget names DuckDuckGo', asy
 }) => {
 	const { context, page } = await openAsPieter(browser)
 	try {
-		const form = widget(page, 'intranet').locator('[data-testid="search-widget-web"]')
+		const form = widget(page, 'intranet').locator(
+			'[data-testid="search-widget-web"]',
+		)
 		await expect(form).toBeVisible({ timeout: 30_000 })
-		await expect(form.locator('[data-testid="search-widget-engine"]')).toHaveText('DuckDuckGo')
+		await expect(
+			form.locator('[data-testid="search-widget-engine"]'),
+		).toHaveText('DuckDuckGo')
 		await expect(form).not.toContainText('Intranet')
 	} finally {
 		await context.close()

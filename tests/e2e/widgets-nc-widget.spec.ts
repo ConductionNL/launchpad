@@ -99,7 +99,9 @@ function isItemsRequestFor(req: Request, widgetId: string): boolean {
 }
 
 /**
- * Answer Nextcloud's widget-items endpoint for `widgetId` with `items`, and
+ * Answer the widget-items endpoint for `widgetId` with `items` (Launchpad's own
+ * `/api/widgets/items`, which the library's widget source reads since #4486, or
+ * the Dashboard app's OCS route), and
  * count the calls.
  *
  * @param page the page.
@@ -114,7 +116,9 @@ async function serveItems(
 ): Promise<Request[]> {
 	const seen: Request[] = []
 	await page.route(
-		(url) => url.pathname.endsWith(ITEMS_PATH),
+		(url) =>
+			url.pathname.endsWith(ITEMS_PATH)
+			|| url.pathname.endsWith(LP_ITEMS_PATH),
 		async (route) => {
 			if (!isItemsRequestFor(route.request(), widgetId)) {
 				return route.continue()
@@ -220,7 +224,9 @@ function fourItems(): Array<Record<string, unknown>> {
  */
 async function offerInCatalogue(page: Page, widgetId: string): Promise<void> {
 	await page.route(
-		(url) => url.pathname.includes('/apps/launchpad') && !url.pathname.includes('/api/'),
+		(url) =>
+			url.pathname.includes('/apps/launchpad')
+			&& !url.pathname.includes('/api/'),
 		async (route) => {
 			if (route.request().resourceType() !== 'document') {
 				await route.fallback()
@@ -230,7 +236,9 @@ async function offerInCatalogue(page: Page, widgetId: string): Promise<void> {
 			const html = (await response.text()).replace(
 				/(<input[^>]*id="initial-state-launchpad-widgets"[^>]*value=")([^"]*)(")/,
 				(_all, head: string, value: string, tail: string) => {
-					const list = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+					const list = JSON.parse(
+						Buffer.from(value, 'base64').toString('utf8'),
+					)
 					list.push({
 						id: widgetId,
 						title: `E2E ${widgetId}`,
@@ -252,7 +260,8 @@ async function offerInCatalogue(page: Page, widgetId: string): Promise<void> {
 }
 
 /**
- * Every request either Nextcloud widget-items API (v1 or v2) receives for
+ * Every request a widget-items API (the Dashboard app's v1 or v2, or
+ * Launchpad's own `/api/widgets/items`) receives for
  * `widgetId`, collected from the moment of the call.
  *
  * @param page the page, before it navigates.
@@ -263,8 +272,11 @@ function watchBothItemsApis(page: Page, widgetId: string): string[] {
 	const asked: string[] = []
 	page.on('request', (req) => {
 		const url = new URL(req.url())
-		if (/\/apps\/dashboard\/api\/v[12]\/widget-items$/.test(url.pathname)
-			&& decodeURIComponent(url.search).includes(widgetId)) {
+		if (
+			(/\/apps\/dashboard\/api\/v[12]\/widget-items$/.test(url.pathname)
+				|| url.pathname.endsWith(LP_ITEMS_PATH))
+			&& decodeURIComponent(url.search).includes(widgetId)
+		) {
 			asked.push(req.url())
 		}
 	})
@@ -283,7 +295,9 @@ function watchBothItemsApis(page: Page, widgetId: string): string[] {
 async function allowListInInitialState(page: Page, ids: string[]): Promise<void> {
 	const input = `<input type="hidden" id="initial-state-launchpad-allowedWidgets" value="${Buffer.from(JSON.stringify(ids)).toString('base64')}">`
 	await page.route(
-		(url) => url.pathname.includes('/apps/launchpad') && !url.pathname.includes('/api/'),
+		(url) =>
+			url.pathname.includes('/apps/launchpad')
+			&& !url.pathname.includes('/api/'),
 		async (route) => {
 			if (route.request().resourceType() !== 'document') {
 				await route.fallback()
@@ -291,7 +305,10 @@ async function allowListInInitialState(page: Page, ids: string[]): Promise<void>
 			}
 			const response = await route.fetch()
 			const html = (await response.text())
-				.replace(/<input[^>]*id="initial-state-launchpad-allowedWidgets"[^>]*>/, '')
+				.replace(
+					/<input[^>]*id="initial-state-launchpad-allowedWidgets"[^>]*>/,
+					'',
+				)
 				.replace(/<body([^>]*)>/, `<body$1>${input}`)
 			const headers = { ...response.headers() }
 			delete headers['content-encoding']
@@ -367,12 +384,16 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		await page
 			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
 			.click()
-		await chooseAndAdd(page.locator('[data-testid="widget-picker-type-nc-widget"]'))
+		await chooseAndAdd(
+			page.locator('[data-testid="widget-picker-type-nc-widget"]'),
+		)
 
 		// The window opens on the type picked in the picker, without a type select (REQ-WDG-010).
 		const dialog = page.getByRole('dialog', { name: /set up widget/i })
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(dialog.locator('[data-testid="widget-type-select"]')).toHaveCount(0)
+		await expect(
+			dialog.locator('[data-testid="widget-type-select"]'),
+		).toHaveCount(0)
 
 		const picker = dialog.getByRole('radiogroup', { name: 'Pick a widget' })
 		await expect(picker.getByRole('radio')).toHaveCount(2)
@@ -672,7 +693,9 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 20_000 })
 
 		const cell = gridItem(page, placement.id).locator(CELL)
-		await expect(cell.locator('[data-testid="nc-widget-unsupported"]')).toBeVisible({
+		await expect(
+			cell.locator('[data-testid="nc-widget-unsupported"]'),
+		).toBeVisible({
 			timeout: 10_000,
 		})
 		// Past the late-callback polling window, still nothing was asked.
@@ -705,7 +728,10 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		expect(served.length).toBe(1)
 		expect(asked.length).toBeGreaterThan(0)
 		const meta = await page.evaluate(
-			(id) => (window as unknown as Record<string, any>).OCA.Dashboard.getWidget(id),
+			(id) =>
+				(window as unknown as Record<string, any>).OCA.Dashboard.getWidget(
+					id,
+				),
 			widgetId,
 		)
 		expect(meta).toBeNull()

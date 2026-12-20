@@ -37,7 +37,10 @@
 					trackBy="id"
 					data-testid="layout-default-group"
 					@update:modelValue="
-						$emit('update:row', { ...row, groupId: $event ? $event.id : '' })
+						$emit('update:row', {
+							...row,
+							groupId: $event ? $event.id : '',
+						})
 					" />
 				<NcSelect
 					:modelValue="widgetOption"
@@ -48,7 +51,10 @@
 					trackBy="id"
 					data-testid="layout-default-widget"
 					@update:modelValue="
-						$emit('update:row', { ...row, widgetId: $event ? $event.id : '' })
+						$emit('update:row', {
+							...row,
+							widgetId: $event ? $event.id : '',
+						})
 					" />
 				<div class="launchpad-admin__editor-row">
 					<NcTextField
@@ -134,7 +140,11 @@ import {
 	NcSelect,
 	NcTextField,
 } from '@conduction/nextcloud-vue'
-import { choiceOption, choiceOptions, loadGroupChoices } from '../utils/adminChoices.js'
+import {
+	choiceOption,
+	choiceOptions,
+	loadGroupChoices,
+} from '../utils/adminChoices.js'
 import { logger } from '../utils/logger.js'
 import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
 
@@ -196,12 +206,20 @@ export default {
 			return choiceOptions(this.widgets, this.row.widgetId)
 		},
 
-		/** @return {object|null} The chosen group option. */
+		/**
+		 * @return {object|null} The chosen group option.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		groupOption() {
 			return choiceOption(this.groupOptions, this.row.groupId)
 		},
 
-		/** @return {object|null} The chosen widget option. */
+		/**
+		 * @return {object|null} The chosen widget option.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		widgetOption() {
 			return choiceOption(this.widgetOptions, this.row.widgetId)
 		},
@@ -210,6 +228,12 @@ export default {
 	watch: {
 		open: {
 			immediate: true,
+			/**
+			 * React to the dialog opening or closing.
+			 *
+			 * @param {boolean} open Whether the dialog is open.
+			 * @spec openspec/specs/admin-roles/spec.md
+			 */
 			handler(open) {
 				if (open) {
 					this.loadChoices()

@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 5,
+	"seedVersion": 17,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -136,7 +136,7 @@
 			"board": "conduction/LpToday",
 			"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121202a1",
 			"name": "Vandaag",
-			"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets, je leads en je team.",
+			"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets en je team.",
 			"icon": "Home",
 			"type": "group_shared",
 			"group": "conduction-dienstverlening",
@@ -158,6 +158,8 @@
 					"gridHeight": 5,
 					"content": {
 						"showDate": true,
+						"hexWave": true,
+						"hexWaveEmblem": "/apps/launchpad/img/conduction-logo-white.svg",
 						"dateLineWeek": true,
 						"summary": {
 							"text": "Je hebt {tasks} en {tickets}.",
@@ -205,13 +207,43 @@
 						],
 						"firstTitle": "Vandaag eerst",
 						"limit": 3,
-						"order": "when",
+						"order": "first",
 						"whenField": "start",
 						"appSources": false,
 						"internalCalendars": [
 							"personal"
 						],
 						"sources": [
+							{
+								"appId": "tasks",
+								"appName": "Taken",
+								"id": "tasks-due",
+								"title": "Taak",
+								"reason": "{value} open taken",
+								"recordTitle": "{title}",
+								"recordReason": "termijn {dueDate|longdate}",
+								"severity": "warning",
+								"source": {
+									"register": "tasks",
+									"schema": "nc-task",
+									"filter": {
+										"status": [
+											"needs-action",
+											"in-process"
+										]
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Taak openen",
+									"path": "/"
+								},
+								"recordPath": "/",
+								"dueField": "dueDate",
+								"whenField": "dueDate",
+								"perSource": 100
+							},
 							{
 								"appId": "pipelinq",
 								"appName": "Pipelinq",
@@ -266,47 +298,44 @@
 					"showTitle": 0
 				},
 				{
-					"widgetId": "stat",
+					"widgetId": "section-heading",
 					"gridX": 0,
 					"gridY": 5,
-					"gridWidth": 3,
-					"gridHeight": 2,
+					"gridWidth": 12,
+					"gridHeight": 1,
 					"content": {
-						"label": "Mijn zaken",
-						"caption": "in behandeling",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
-						},
-						"source": {
-							"register": "pipelinq",
-							"schema": "ticket",
-							"metric": "count",
-							"filter": {
-								"assignee": "@me",
-								"status": [
-									"in_progress"
-								]
-							}
-						},
-						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": false,
-						"fitRows": true,
-						"note": "1 met een termijn vandaag"
+						"title": "Mijn werkplek",
+						"description": "",
+						"showRule": false,
+						"clear": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"content": {
+						"title": "Voor jou",
+						"description": "",
+						"showRule": false,
+						"clear": true,
+						"style": "eyebrow"
 					},
 					"showTitle": 0
 				},
 				{
 					"widgetId": "stat",
-					"gridX": 3,
-					"gridY": 5,
-					"gridWidth": 3,
+					"gridX": 0,
+					"gridY": 7,
+					"gridWidth": 4,
 					"gridHeight": 2,
 					"content": {
 						"label": "Klanttickets",
 						"caption": "open op jouw naam",
-						"layout": "horizontal",
+						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
@@ -325,7 +354,134 @@
 							}
 						},
 						"link": "/index.php/apps/pipelinq/tickets",
-						"hideWhenUnavailable": false,
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 4,
+					"gridY": 7,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"content": {
+						"label": "Issues",
+						"caption": "open issues",
+						"layout": "stacked",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"caseTypeIdentifier": "conduction-issue",
+								"isFinalStatus": false,
+								"isDraft": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 8,
+					"gridY": 7,
+					"gridWidth": 4,
+					"gridHeight": 2,
+					"content": {
+						"label": "Mijn taken",
+						"caption": "open op jouw naam",
+						"layout": "stacked",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "tasks",
+							"schema": "nc-task",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"needs-action",
+									"in-process"
+								]
+							}
+						},
+						"link": "/index.php/apps/tasks/",
+						"hideWhenUnavailable": true,
+						"fitRows": true
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "section-heading",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 1,
+					"content": {
+						"title": "Voor Conduction",
+						"description": "",
+						"showRule": false,
+						"clear": true,
+						"style": "eyebrow"
+					},
+					"showTitle": 0
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 10,
+					"gridWidth": 6,
+					"gridHeight": 2,
+					"content": {
+						"label": "Omgevingen",
+						"caption": "{count} met een storing",
+						"captionFigure": true,
+						"captionSource": {
+							"register": "stackiq",
+							"schema": "environmentCheck",
+							"metric": "count",
+							"filter": {
+								"service": [
+									"workplace"
+								],
+								"state": [
+									"failed"
+								]
+							}
+						},
+						"captionVariantWhen": [
+							{
+								"op": "gt",
+								"value": 0,
+								"variant": "error"
+							}
+						],
+						"variant": "success",
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"source": {
+							"register": "stackiq",
+							"schema": "clientEnvironment",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"active"
+								]
+							}
+						},
+						"link": "/index.php/apps/stackiq/omgevingen",
+						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
 					"showTitle": 0
@@ -333,43 +489,29 @@
 				{
 					"widgetId": "stat",
 					"gridX": 6,
-					"gridY": 5,
-					"gridWidth": 3,
+					"gridY": 10,
+					"gridWidth": 6,
 					"gridHeight": 2,
 					"content": {
-						"label": "Upgrades gepland",
-						"caption": "release 2026.12, voor de kerst",
-						"layout": "horizontal",
+						"label": "Leads",
+						"caption": "open in de pijplijn",
+						"layout": "stacked",
 						"format": {
 							"style": "decimal",
 							"decimals": 0
 						},
-						"staticValue": "–",
-						"note": "van 31 klantomgevingen",
-						"link": "/index.php/apps/launchpad/",
-						"hideWhenUnavailable": false,
-						"fitRows": true
-					},
-					"showTitle": 0
-				},
-				{
-					"widgetId": "stat",
-					"gridX": 9,
-					"gridY": 5,
-					"gridWidth": 3,
-					"gridHeight": 2,
-					"content": {
-						"label": "Uptime klanten",
-						"caption": "laatste 30 dagen",
-						"layout": "horizontal",
-						"format": {
-							"style": "decimal",
-							"decimals": 0
+						"source": {
+							"register": "pipelinq",
+							"schema": "lead",
+							"metric": "count",
+							"filter": {
+								"status": [
+									"open"
+								]
+							}
 						},
-						"staticValue": "–",
-						"note": "31 omgevingen",
-						"link": "/index.php/apps/launchpad/",
-						"hideWhenUnavailable": false,
+						"link": "/index.php/apps/pipelinq/leads",
+						"hideWhenUnavailable": true,
 						"fitRows": true
 					},
 					"showTitle": 0
@@ -377,7 +519,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 7,
+					"gridY": 12,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mijn taken",
@@ -395,7 +537,9 @@
 							"dir": "asc"
 						},
 						"limit": 5,
-						"allowCreate": false,
+						"allowCreate": true,
+						"addPlacement": "menu",
+						"addLabel": "Nieuwe taak",
 						"columns": [
 							{
 								"key": "title",
@@ -426,16 +570,23 @@
 								}
 							}
 						],
+						"rowCheck": {
+							"field": "status",
+							"doneValue": "completed",
+							"undoneValue": "needs-action",
+							"undo": true,
+							"endpoint": "/apps/openregister/api/tasks/{id}"
+						},
 						"rowTitle": "plain",
 						"hideHeader": true,
 						"hideWhenUnavailable": true,
 						"showActions": false,
 						"pager": false,
 						"sizeToContent": true,
+						"listHead": true,
 						"headerLink": {
 							"label": "Alle taken",
-							"href": "/index.php/apps/tasks/",
-							"placement": "header"
+							"href": "/index.php/apps/tasks/"
 						}
 					},
 					"showTitle": 1
@@ -443,7 +594,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 7,
+					"gridY": 12,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Vandaag",
@@ -452,6 +603,10 @@
 						"viewMode": "agenda",
 						"daysAhead": 0,
 						"agendaLayout": "start",
+						"joinAction": {
+							"field": "location",
+							"label": "Deelnemen"
+						},
 						"colorByCalendar": false,
 						"internalCalendars": [
 							"personal"
@@ -462,8 +617,7 @@
 						"showViewModes": false,
 						"headerLink": {
 							"label": "Agenda",
-							"href": "/index.php/apps/calendar/",
-							"placement": "header"
+							"href": "/index.php/apps/calendar/"
 						}
 					},
 					"showTitle": 1
@@ -471,7 +625,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 8,
-					"gridY": 7,
+					"gridY": 12,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Klanttickets",
@@ -539,6 +693,34 @@
 								]
 							}
 						],
+						"rowActions": [
+							{
+								"label": "Oppakken",
+								"inline": true,
+								"variant": "primary",
+								"visibleWhen": {
+									"field": "status",
+									"op": "eq",
+									"value": "new"
+								},
+								"type": "patch",
+								"set": {
+									"status": "in_progress",
+									"assignee": "@user"
+								}
+							},
+							{
+								"label": "Beantwoorden",
+								"inline": true,
+								"visibleWhen": {
+									"field": "status",
+									"op": "eq",
+									"value": "in_progress"
+								},
+								"type": "navigate",
+								"target": "/index.php/apps/pipelinq/tickets/{id}"
+							}
+						],
 						"rowTitle": "plain",
 						"hideHeader": true,
 						"hideWhenUnavailable": true,
@@ -547,130 +729,15 @@
 						"sizeToContent": true,
 						"headerLink": {
 							"label": "Alle tickets",
-							"href": "/index.php/apps/pipelinq/tickets",
-							"placement": "header"
-						}
-					},
-					"showTitle": 1
-				},
-				{
-					"widgetId": "object-list",
-					"gridX": 0,
-					"gridY": 13,
-					"gridWidth": 8,
-					"gridHeight": 5,
-					"customTitle": "Mijn leads",
-					"content": {
-						"register": "pipelinq",
-						"schema": "lead",
-						"filter": {
-							"assignee": "@me",
-							"status": [
-								"open"
-							]
-						},
-						"sort": {
-							"field": "value",
-							"dir": "desc"
-						},
-						"limit": 4,
-						"allowCreate": false,
-						"extend": [
-							"client"
-						],
-						"columns": [
-							{
-								"key": "title",
-								"label": "Lead",
-								"secondary": "{client.name}"
-							},
-							{
-								"key": "stage",
-								"label": "Fase",
-								"widget": "badge",
-								"align": "end"
-							},
-							{
-								"key": "value",
-								"label": "Waarde",
-								"format": {
-									"style": "currency",
-									"currency": "EUR",
-									"decimals": 0
-								},
-								"align": "end"
-							},
-							{
-								"key": "nextStep",
-								"label": "Volgende stap",
-								"type": "next-step",
-								"align": "end",
-								"nextStep": {
-									"register": "pipelinq",
-									"schema": "crmTask",
-									"relation": "leadId",
-									"title": "subject",
-									"date": "deadline",
-									"dateFallback": "preferredTimeSlot",
-									"open": {
-										"status": [
-											"open",
-											"in_progress"
-										]
-									}
-								}
-							}
-						],
-						"rowTitle": "plain",
-						"hideHeader": true,
-						"hideWhenUnavailable": true,
-						"showActions": false,
-						"pager": false,
-						"sizeToContent": true,
-						"headerLink": {
-							"label": "Pijplijn Uitbreidingen",
-							"href": "/index.php/apps/pipelinq/pipeline",
-							"query": {
-								"pipeline": "uitbreidingen-bij-klanten"
-							},
-							"placement": "header"
-						},
-						"footerSum": {
-							"text": "Open: {sum} · gewogen {weighted}",
-							"field": "value",
-							"format": {
-								"style": "currency",
-								"currency": "EUR",
-								"decimals": 0
-							},
-							"roundTo": 100,
-							"weight": {
-								"relation": "pipeline",
-								"list": "stages",
-								"match": {
-									"name": "stage"
-								},
-								"field": "probability",
-								"scale": 100
-							}
-						},
-						"footerLinks": [
-							{
-								"label": "Alle leads",
-								"href": "/index.php/apps/pipelinq/leads"
-							}
-						],
-						"rowLink": {
-							"app": "pipelinq",
-							"path": "/leads/{id}"
+							"href": "/index.php/apps/pipelinq/tickets"
 						}
 					},
 					"showTitle": 1
 				},
 				{
 					"widgetId": "people",
-					"gridX": 8,
-					"gridY": 13,
+					"gridX": 0,
+					"gridY": 18,
 					"gridWidth": 4,
 					"gridHeight": 5,
 					"customTitle": "Team Dienstverlening",
@@ -695,16 +762,21 @@
 						"showSearch": false,
 						"listAvatar": "initials",
 						"avatarShape": "hex",
-						"profileLinks": false
+						"profileLinks": false,
+						"headerLink": {
+							"label": "Werkbord",
+							"href": "/index.php/apps/deck/",
+							"placement": "header"
+						}
 					},
 					"showTitle": 1
 				},
 				{
 					"widgetId": "announcements",
-					"gridX": 0,
+					"gridX": 4,
 					"gridY": 18,
-					"gridWidth": 12,
-					"gridHeight": 4,
+					"gridWidth": 8,
+					"gridHeight": 5,
 					"customTitle": "Van Conduction",
 					"content": {
 						"category": "",
@@ -717,8 +789,7 @@
 						"cardCategory": "meta",
 						"headerLink": {
 							"label": "Alle berichten",
-							"href": "/index.php/apps/launchpad/",
-							"placement": "header"
+							"href": "/index.php/apps/launchpad/"
 						}
 					},
 					"showTitle": 1

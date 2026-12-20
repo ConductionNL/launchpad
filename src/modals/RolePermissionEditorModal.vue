@@ -49,7 +49,9 @@
 				trackBy="id"
 				multiple
 				data-testid="role-permission-allowed"
-				@update:modelValue="$emit('update:allowedWidgetsCsv', toCsv($event))" />
+				@update:modelValue="
+					$emit('update:allowedWidgetsCsv', toCsv($event))
+				" />
 			<NcSelect
 				:modelValue="deniedOptions"
 				:inputLabel="t('launchpad', 'Denied widgets')"
@@ -59,10 +61,15 @@
 				trackBy="id"
 				multiple
 				data-testid="role-permission-denied"
-				@update:modelValue="$emit('update:deniedWidgetsCsv', toCsv($event))" />
+				@update:modelValue="
+					$emit('update:deniedWidgetsCsv', toCsv($event))
+				" />
 		</div>
 		<template #actions>
-			<NcButton variant="secondary" data-cn-dialog-cancel @click="$emit('close')">
+			<NcButton
+				variant="secondary"
+				data-cn-dialog-cancel
+				@click="$emit('close')">
 				{{ t('launchpad', 'Cancel') }}
 			</NcButton>
 			<NcButton
@@ -77,7 +84,13 @@
 
 <script>
 import { CnDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
-import { choiceOption, choiceOptions, csvIds, csvOptions, loadGroupChoices } from '../utils/adminChoices.js'
+import {
+	choiceOption,
+	choiceOptions,
+	csvIds,
+	csvOptions,
+	loadGroupChoices,
+} from '../utils/adminChoices.js'
 import { logger } from '../utils/logger.js'
 import { loadWidgetCatalogueNames } from '../utils/widgetCatalogueNames.js'
 
@@ -141,7 +154,11 @@ export default {
 			return choiceOptions(this.groups, this.row.groupId)
 		},
 
-		/** @return {object|null} The chosen group option. */
+		/**
+		 * @return {object|null} The chosen group option.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		groupOption() {
 			return choiceOption(this.groupOptions, this.row.groupId)
 		},
@@ -154,15 +171,26 @@ export default {
 		 * @spec openspec/specs/admin-roles/spec.md
 		 */
 		widgetOptions() {
-			return choiceOptions(this.widgets, [...csvIds(this.allowedWidgetsCsv), ...csvIds(this.deniedWidgetsCsv)])
+			return choiceOptions(this.widgets, [
+				...csvIds(this.allowedWidgetsCsv),
+				...csvIds(this.deniedWidgetsCsv),
+			])
 		},
 
-		/** @return {Array<object>} The allowed widgets as options. */
+		/**
+		 * @return {Array<object>} The allowed widgets as options.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		allowedOptions() {
 			return csvOptions(this.widgetOptions, this.allowedWidgetsCsv)
 		},
 
-		/** @return {Array<object>} The denied widgets as options. */
+		/**
+		 * @return {Array<object>} The denied widgets as options.
+		 *
+		 * @spec openspec/specs/admin-roles/spec.md
+		 */
 		deniedOptions() {
 			return csvOptions(this.widgetOptions, this.deniedWidgetsCsv)
 		},

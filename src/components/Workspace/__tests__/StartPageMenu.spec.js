@@ -20,7 +20,10 @@ vi.mock('@nextcloud/router', () => ({
 	generateUrl: (tpl, vars) => tpl.replace('{appId}', vars?.appId),
 }))
 vi.mock('@nextcloud/axios', () => ({
-	default: { get: vi.fn(async () => ({ data: { value: null } })), put: vi.fn(async () => ({ data: {} })) },
+	default: {
+		get: vi.fn(async () => ({ data: { value: null } })),
+		put: vi.fn(async () => ({ data: {} })),
+	},
 }))
 vi.mock('../LaunchpadMoreMenu.vue', () => ({
 	default: {
@@ -40,7 +43,12 @@ import { useDashboardStore } from '../../../stores/dashboard.js'
 
 const ENTRIES = [
 	{ id: 'dashboards', label: 'Dashboards', route: 'Workspace' },
-	{ id: 'Documentation', label: 'Documentation', href: 'https://launchpad.conduction.nl', section: 'footer' },
+	{
+		id: 'Documentation',
+		label: 'Documentation',
+		href: 'https://launchpad.conduction.nl',
+		section: 'footer',
+	},
 	{ id: 'StoreMenu', label: 'Marketplace', route: 'Store', section: 'footer' },
 	{ id: 'FlowsMenu', label: 'Flows', route: 'Flows', section: 'settings' },
 ]
@@ -51,7 +59,9 @@ const ENTRIES = [
  * @param {object|null} chrome The chrome decision.
  * @return {object} The wrapper, the menu stub and the router.
  */
-function mountMenu(chrome = { railSuppressed: true, entries: ENTRIES, isAdmin: false }) {
+function mountMenu(
+	chrome = { railSuppressed: true, entries: ENTRIES, isAdmin: false },
+) {
 	const router = { push: vi.fn() }
 	const wrapper = mount(StartPageMenu, {
 		global: {
@@ -59,7 +69,11 @@ function mountMenu(chrome = { railSuppressed: true, entries: ENTRIES, isAdmin: f
 			mocks: { $router: router },
 		},
 	})
-	return { wrapper, menu: wrapper.findComponent({ name: 'LaunchpadMoreMenu' }), router }
+	return {
+		wrapper,
+		menu: wrapper.findComponent({ name: 'LaunchpadMoreMenu' }),
+		router,
+	}
 }
 
 describe('StartPageMenu', () => {
@@ -74,11 +88,15 @@ describe('StartPageMenu', () => {
 			{ id: 1, uuid: 'u-1', name: 'Vandaag', source: 'user' },
 			{ id: 2, uuid: 'u-2', name: 'Team Vergunningen', source: 'group' },
 		]
-		api.getDefaultDashboardPreference.mockResolvedValue({ data: { uuid: 'u-1' } })
+		api.getDefaultDashboardPreference.mockResolvedValue({
+			data: { uuid: 'u-1' },
+		})
 	})
 
 	it('renders nothing while the panel is rendered, or when nothing was provided', () => {
-		expect(mountMenu({ railSuppressed: false, entries: ENTRIES }).menu.exists()).toBe(false)
+		expect(
+			mountMenu({ railSuppressed: false, entries: ENTRIES }).menu.exists(),
+		).toBe(false)
 		expect(mountMenu(null).menu.exists()).toBe(false)
 	})
 
@@ -86,12 +104,24 @@ describe('StartPageMenu', () => {
 		const { wrapper, menu } = mountMenu()
 		// Nothing is open off the dashboard view: folded, without favourites,
 		// the column is the line about starring and More.
-		expect(menu.props('dashboards').map((i) => i.id)).toEqual(['favourites-hint', 'all-dashboards'])
+		expect(menu.props('dashboards').map((i) => i.id)).toEqual([
+			'favourites-hint',
+			'all-dashboards',
+		])
 		wrapper.vm.toggleDashboardsExpanded()
 		await wrapper.vm.$nextTick()
-		expect(menu.props('dashboards').map((i) => i.id)).toEqual(['dashboard-1', 'dashboard-2', 'all-dashboards'])
+		expect(menu.props('dashboards').map((i) => i.id)).toEqual([
+			'dashboard-1',
+			'dashboard-2',
+			'all-dashboards',
+		])
 		expect(menu.props('dashboards').some((i) => i.checked === true)).toBe(false)
-		expect(menu.props('settings').map((i) => i.id)).toEqual(['personal-settings', 'StoreMenu', 'FlowsMenu', 'Documentation'])
+		expect(menu.props('settings').map((i) => i.id)).toEqual([
+			'personal-settings',
+			'StoreMenu',
+			'FlowsMenu',
+			'Documentation',
+		])
 		expect(menu.props('actions')).toBeUndefined()
 	})
 
@@ -107,7 +137,10 @@ describe('StartPageMenu', () => {
 		expect(router.push).not.toHaveBeenCalled()
 		expect(menu.props('dashboards').at(-1).label).toBe('Less')
 		menu.props('dashboards')[1].onClick()
-		expect(router.push).toHaveBeenCalledWith({ name: 'dashboard-detail', params: { id: '2' } })
+		expect(router.push).toHaveBeenCalledWith({
+			name: 'dashboard-detail',
+			params: { id: '2' },
+		})
 	})
 
 	it('reads the default dashboard once, on first open, and marks it', async () => {

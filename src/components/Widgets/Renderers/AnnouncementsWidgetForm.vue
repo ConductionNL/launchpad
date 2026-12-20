@@ -41,11 +41,19 @@
 <script>
 import { translate as t } from '@nextcloud/l10n'
 import { NcCheckboxRadioSwitch, NcSelect, NcTextField } from '@nextcloud/vue'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 import { announcementsApi } from '../../../services/announcementsApi.js'
+import { announcementCategories } from '../../../utils/announcementCategory.js'
 import { logger } from '../../../utils/logger.js'
 
-export const DEFAULT_CONTENT = Object.freeze({ category: '', limit: 10, display: 'full' })
+export const DEFAULT_CONTENT = Object.freeze({
+	category: '',
+	limit: 10,
+	display: 'full',
+})
 
 /**
  * The displays of REQ-ANN-010; 'cards' and 'single' (REQ-ANN-014) are kept when set in the content but not offered
@@ -80,9 +88,18 @@ export default {
 		const initial = this.editingWidget?.content || this.value || {}
 		return {
 			category: typeof initial.category === 'string' ? initial.category : '',
-			limit: Number(initial.limit) > 0 ? Math.min(50, Number(initial.limit)) : DEFAULT_CONTENT.limit,
-			display: DISPLAYS.includes(initial.display) ? initial.display : DEFAULT_CONTENT.display,
-			announcement: typeof initial.announcement === 'string' ? initial.announcement : '',
+			limit:
+				Number(initial.limit) > 0
+					? Math.min(50, Number(initial.limit))
+					: DEFAULT_CONTENT.limit,
+
+			display: DISPLAYS.includes(initial.display)
+				? initial.display
+				: DEFAULT_CONTENT.display,
+
+			announcement:
+				typeof initial.announcement === 'string' ? initial.announcement : '',
+
 			categories: [],
 			loadingCategories: true,
 		}
@@ -130,11 +147,24 @@ export default {
 		async loadCategories() {
 			try {
 				const data = await announcementsApi.list()
-				const all = new Set(Array.isArray(data?.followedCategories) ? data.followedCategories : [])
-				;(Array.isArray(data?.announcements) ? data.announcements : [])
-					.forEach((item) => typeof item?.category === 'string' && item.category !== '' && all.add(item.category))
-				this.categories = [...all].filter((name) => typeof name === 'string' && name !== '').sort()
-				if (this.category !== '' && !this.categories.includes(this.category)) {
+				const all = new Set(
+					Array.isArray(data?.followedCategories)
+						? data.followedCategories
+						: [],
+				)
+				;(Array.isArray(data?.announcements)
+					? data.announcements
+					: []
+				).forEach((item) =>
+					announcementCategories(item).forEach((name) => all.add(name)),
+				)
+				this.categories = [...all]
+					.filter((name) => typeof name === 'string' && name !== '')
+					.sort()
+				if (
+					this.category !== ''
+					&& !this.categories.includes(this.category)
+				) {
 					this.set('category', '')
 				}
 			} catch (error) {
@@ -161,7 +191,9 @@ export default {
 		 */
 		setLimit(value) {
 			const parsed = parseInt(value, 10)
-			this.limit = Number.isNaN(parsed) ? DEFAULT_CONTENT.limit : Math.min(50, Math.max(1, parsed))
+			this.limit = Number.isNaN(parsed)
+				? DEFAULT_CONTENT.limit
+				: Math.min(50, Math.max(1, parsed))
 			this.emitUpdate()
 		},
 
@@ -187,7 +219,11 @@ export default {
 
 		/** @spec openspec/changes/engagement-announcements/tasks.md#task-7 */
 		emitUpdate() {
-			const content = { category: this.category, limit: this.limit, display: this.display }
+			const content = {
+				category: this.category,
+				limit: this.limit,
+				display: this.display,
+			}
 			// REQ-ANN-014: the single display keeps the announcement it names.
 			if (this.display === 'single' && this.announcement !== '') {
 				content.announcement = this.announcement

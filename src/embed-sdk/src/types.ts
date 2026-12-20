@@ -24,7 +24,8 @@ export interface EmbedConfig {
 	timeout?: number
 }
 
-export type EmbedEventType = 'filterApplied' | 'drillDown' | 'export' | 'error' | 'resized'
+export type EmbedEventType =
+	'filterApplied' | 'drillDown' | 'export' | 'error' | 'resized'
 
 export interface EmbedError {
 	error: string
@@ -36,8 +37,11 @@ export type EmbedEventHandler = (payload: unknown) => void
 export interface EmbedInstance {
 	readonly iframe: HTMLIFrameElement
 	on(eventType: EmbedEventType | string, handler: EmbedEventHandler): EmbedInstance
-	off(eventType: EmbedEventType | string, handler?: EmbedEventHandler): EmbedInstance
-	resize(): Promise<{ width: number, height: number }>
+	off(
+		eventType: EmbedEventType | string,
+		handler?: EmbedEventHandler,
+	): EmbedInstance
+	resize(): Promise<{ width: number; height: number }>
 	destroy(): void
 }
 

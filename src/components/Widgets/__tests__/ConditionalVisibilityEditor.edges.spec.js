@@ -136,7 +136,9 @@ describe('ConditionalVisibilityEditor — row edits', () => {
 	})
 
 	it('restores the removed row and emits nothing when the delete fails', async () => {
-		api.getWidgetRules.mockResolvedValue({ data: { rules: [groupRule, timeRule] } })
+		api.getWidgetRules.mockResolvedValue({
+			data: { rules: [groupRule, timeRule] },
+		})
 		api.deleteRule.mockRejectedValue(new Error('denied'))
 		const wrapper = mountEditor()
 		await settle(wrapper)
@@ -155,8 +157,16 @@ describe('ConditionalVisibilityEditor — row edits', () => {
 		await settle(wrapper)
 		wrapper.vm.addRule()
 		const draft = wrapper.vm.rules[0]
-		await wrapper.vm.onRowSave(draft, { ruleType: 'group', ruleConfig: { groups: ['a'] }, isInclude: true })
-		expect(api.addWidgetRule).toHaveBeenCalledWith(10, { ruleType: 'group', ruleConfig: { groups: ['a'] }, isInclude: true })
+		await wrapper.vm.onRowSave(draft, {
+			ruleType: 'group',
+			ruleConfig: { groups: ['a'] },
+			isInclude: true,
+		})
+		expect(api.addWidgetRule).toHaveBeenCalledWith(10, {
+			ruleType: 'group',
+			ruleConfig: { groups: ['a'] },
+			isInclude: true,
+		})
 		expect(api.getWidgetRules).toHaveBeenCalledTimes(2)
 		expect(wrapper.emitted('ruleAdded')).toHaveLength(1)
 	})
@@ -167,7 +177,11 @@ describe('ConditionalVisibilityEditor — row edits', () => {
 		const wrapper = mountEditor()
 		await settle(wrapper)
 		const row = wrapper.vm.rules[0]
-		await wrapper.vm.onRowSave(row, { ruleType: 'group', ruleConfig: {}, isInclude: true })
+		await wrapper.vm.onRowSave(row, {
+			ruleType: 'group',
+			ruleConfig: {},
+			isInclude: true,
+		})
 		expect(wrapper.emitted('ruleUpdated')).toBeUndefined()
 		expect(wrapper.vm.isRowBusy(row)).toBe(false)
 	})
@@ -187,30 +201,46 @@ describe('ConditionalVisibilityEditor — preview', () => {
 	it('sends the chosen date/time as an ISO string', async () => {
 		api.getWidgetRules.mockResolvedValue({ data: { rules: [groupRule] } })
 		api.previewVisibility.mockResolvedValue({
-			data: { visible: true, matchedIncludeRuleIds: [], matchedExcludeRuleIds: [] },
+			data: {
+				visible: true,
+				matchedIncludeRuleIds: [],
+				matchedExcludeRuleIds: [],
+			},
 		})
 		const wrapper = mountEditor()
 		await settle(wrapper)
 		wrapper.vm.previewDatetime = '2026-03-01T10:30'
 		await wrapper.vm.runPreview()
 		const body = api.previewVisibility.mock.calls[0][0]
-		expect(body.context.datetime).toBe(new Date('2026-03-01T10:30').toISOString())
+		expect(body.context.datetime).toBe(
+			new Date('2026-03-01T10:30').toISOString(),
+		)
 	})
 
 	it('names the matched exclude rule when the widget is hidden', async () => {
-		api.getWidgetRules.mockResolvedValue({ data: { rules: [groupRule, timeRule] } })
+		api.getWidgetRules.mockResolvedValue({
+			data: { rules: [groupRule, timeRule] },
+		})
 		api.previewVisibility.mockResolvedValue({
-			data: { visible: false, matchedIncludeRuleIds: [], matchedExcludeRuleIds: [2] },
+			data: {
+				visible: false,
+				matchedIncludeRuleIds: [],
+				matchedExcludeRuleIds: [2],
+			},
 		})
 		const wrapper = mountEditor()
 		await settle(wrapper)
 		await wrapper.find('[data-test="run-preview"]').trigger('click')
 		await settle(wrapper)
-		expect(wrapper.find('[data-test="preview-verdict-text"]').text()).toBe('Hidden')
+		expect(wrapper.find('[data-test="preview-verdict-text"]').text()).toBe(
+			'Hidden',
+		)
 		const reasons = wrapper.findAll('[data-test="preview-matched-exclude"]')
 		expect(reasons).toHaveLength(1)
 		expect(reasons[0].text()).toBe('Matched exclude rule: 09:00–17:00')
-		expect(wrapper.find('[data-test="preview-matched-include"]').exists()).toBe(false)
+		expect(wrapper.find('[data-test="preview-matched-include"]').exists()).toBe(
+			false,
+		)
 	})
 
 	it('names a matched exclude rule that was never saved', async () => {
@@ -219,7 +249,9 @@ describe('ConditionalVisibilityEditor — preview', () => {
 		api.previewVisibility.mockImplementation(async (body) => ({
 			data: {
 				visible: false,
-				matchedIncludeRuleIds: body.rules.filter((r) => r.isInclude).map((r, i) => r.id ?? i),
+				matchedIncludeRuleIds: body.rules
+					.filter((r) => r.isInclude)
+					.map((r, i) => r.id ?? i),
 				matchedExcludeRuleIds: body.rules
 					.map((r, i) => ({ r, i }))
 					.filter(({ r }) => !r.isInclude)
@@ -235,7 +267,9 @@ describe('ConditionalVisibilityEditor — preview', () => {
 		const reasons = wrapper.findAll('[data-test="preview-matched-exclude"]')
 		expect(reasons).toHaveLength(1)
 		expect(reasons[0].text()).toBe('Matched exclude rule: 09:00–17:00')
-		expect(wrapper.findAll('[data-test="preview-matched-include"]')).toHaveLength(1)
+		expect(
+			wrapper.findAll('[data-test="preview-matched-include"]'),
+		).toHaveLength(1)
 	})
 
 	it('shows the preview error when the preview request fails', async () => {

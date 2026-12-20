@@ -9,7 +9,7 @@
  * Widget form on that type; a Nextcloud widget, an app tile or the office
  * pack is placed and the picker closes.
  *
- * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpwidgetkiezen-draws-it-req-wdg-040
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
  */
 
 import type { Locator } from '@playwright/test'
@@ -32,7 +32,9 @@ export async function chooseAndAdd(card: Locator): Promise<void> {
 	// no Add step. Every other card is chosen and waits for Add widget.
 	const chosen = card.and(card.page().locator('[aria-pressed="true"]'))
 	await expect
-		.poll(async () => (await card.count()) === 0 || (await chosen.count()) > 0, { timeout: 5_000 })
+		.poll(async () => (await card.count()) === 0 || (await chosen.count()) > 0, {
+			timeout: 5_000,
+		})
 		.toBe(true)
 	if ((await card.count()) === 0) {
 		return

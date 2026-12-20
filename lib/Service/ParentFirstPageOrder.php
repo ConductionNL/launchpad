@@ -94,7 +94,7 @@ final class ParentFirstPageOrder {
 		}
 
 		$this->visiting[$key] = true;
-		$parentKey            = $this->pendingParentKey(page: $page, key: $key);
+		$parentKey            = $this->pendingParentKey(page: $page);
 		if ($parentKey !== null) {
 			$this->visit(page: $this->byPageId[$parentKey]);
 		}
@@ -108,11 +108,10 @@ final class ParentFirstPageOrder {
 	 * The parent's key when that parent is known, is not on the current visit chain (the page itself or a cycle) and is not emitted yet.
 	 *
 	 * @param ParsedPage $page The page.
-	 * @param string     $key  The page's lower-cased pageId.
 	 *
 	 * @return string|null The parent key to visit first, or null.
 	 */
-	private function pendingParentKey(ParsedPage $page, string $key): ?string {
+	private function pendingParentKey(ParsedPage $page): ?string {
 		if ($page->parentPageId === null) {
 			return null;
 		}

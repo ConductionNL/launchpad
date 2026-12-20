@@ -39,7 +39,9 @@ export const MAX_TRANSITION_MS = 3000
  */
 export function prefersReducedMotion(win = globalThis.window) {
 	try {
-		return win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true
+		return (
+			win?.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches === true
+		)
 	} catch {
 		return false
 	}
@@ -54,7 +56,9 @@ export function prefersReducedMotion(win = globalThis.window) {
  * @return {number[]} Each widget's start, in ms.
  */
 function delays(count, stagger, offset = 0) {
-	return Array.from({ length: Math.max(0, count) }, (_, i) => Math.round(offset + i * stagger))
+	return Array.from({ length: Math.max(0, count) }, (_, i) =>
+		Math.round(offset + i * stagger),
+	)
 }
 
 /**
@@ -69,7 +73,13 @@ function delays(count, stagger, offset = 0) {
 function buildPlan(out, inn) {
 	const phases = Number(out > 0) + Number(inn > 0)
 	if (phases === 0) {
-		return { kind: 'build', durationMs: 0, widgetMs: 0, outDelays: [], inDelays: [] }
+		return {
+			kind: 'build',
+			durationMs: 0,
+			widgetMs: 0,
+			outDelays: [],
+			inDelays: [],
+		}
 	}
 	const gaps = Math.max(0, out - 1) + Math.max(0, inn - 1)
 	const room = MAX_TRANSITION_MS - phases * BUILD_WIDGET_MS
@@ -113,9 +123,24 @@ const FIXED_MS = { fade: FADE_MS, scroll: SCROLL_MS }
  * @return {{kind: string, durationMs: number, widgetMs: number, outDelays: number[], inDelays: number[]}} The plan.
  * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-4
  */
-export function transitionPlan(transition, outCount = 0, inCount = 0, reducedMotion = false) {
-	const none = { kind: 'instant', durationMs: 0, widgetMs: 0, outDelays: [], inDelays: [] }
-	if (reducedMotion || !TRANSITIONS.includes(transition) || transition === 'instant') {
+export function transitionPlan(
+	transition,
+	outCount = 0,
+	inCount = 0,
+	reducedMotion = false,
+) {
+	const none = {
+		kind: 'instant',
+		durationMs: 0,
+		widgetMs: 0,
+		outDelays: [],
+		inDelays: [],
+	}
+	if (
+		reducedMotion
+		|| !TRANSITIONS.includes(transition)
+		|| transition === 'instant'
+	) {
 		return none
 	}
 	if (transition in FIXED_MS) {

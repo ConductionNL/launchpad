@@ -52,9 +52,10 @@ if (getBuiltinModule) {
 			}
 		},
 	}
-	process.getBuiltinModule = (id) => (
-		id === 'node:events' || id === 'events' ? tolerantEvents : getBuiltinModule(id)
-	)
+	process.getBuiltinModule = (id) =>
+		id === 'node:events' || id === 'events'
+			? tolerantEvents
+			: getBuiltinModule(id)
 }
 
 // jsdom has no layout and no ResizeObserver; floating-vue (NcPopover,

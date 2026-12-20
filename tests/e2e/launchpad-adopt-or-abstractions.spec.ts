@@ -89,15 +89,21 @@ async function openWidget(page: Page): Promise<Locator> {
 }
 
 // @e2e launchpad-adopt-or-abstractions::manifest-declares-no-install-time-or-dependency
-test('src/manifest.json lists OpenRegister only as an optional dependency', async ({ page }) => {
+test('src/manifest.json lists OpenRegister only as an optional dependency', async ({
+	page,
+}) => {
 	await page.goto(APP)
 	const manifest = await readShippedManifest(page)
-	expect(Array.isArray(manifest.dependencies), 'dependencies must be an array').toBe(true)
+	expect(
+		Array.isArray(manifest.dependencies),
+		'dependencies must be an array',
+	).toBe(true)
 	// The reviewer rule's enforceable form: OpenRegister is the only entry and
 	// it is optional; no bare app-id string, no required entry, no OpenConnector.
-	expect(manifest.dependencies, 'manifest.dependencies lists OpenRegister as optional').toEqual([
-		{ id: 'openregister', required: false, name: 'OpenRegister' },
-	])
+	expect(
+		manifest.dependencies,
+		'manifest.dependencies lists OpenRegister as optional',
+	).toEqual([{ id: 'openregister', required: false, name: 'OpenRegister' }])
 	expect(JSON.stringify(manifest.dependencies)).not.toContain('openconnector')
 })
 
@@ -122,7 +128,11 @@ test.describe('an OR-backed widget', () => {
 	test('a 503 shows a polite "Temporarily unavailable" state and retries on the next poll', async ({
 		browser,
 	}) => {
-		const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+		const { context, page } = await loginAs(
+			browser,
+			owner!.username,
+			owner!.password,
+		)
 		try {
 			const pageErrors: string[] = []
 			page.on('pageerror', (err) => pageErrors.push(err.message))
@@ -142,7 +152,9 @@ test.describe('an OR-backed widget', () => {
 					}),
 			)
 			const widget = await openWidget(page)
-			await expect.poll(() => polls.length, { timeout: 30_000 }).toBeGreaterThan(0)
+			await expect
+				.poll(() => polls.length, { timeout: 30_000 })
+				.toBeGreaterThan(0)
 
 			const notice = widget.locator('[aria-live="polite"]', {
 				hasText: 'Temporarily unavailable',
@@ -153,14 +165,17 @@ test.describe('an OR-backed widget', () => {
 			const first = polls.length
 			await expect
 				.poll(() => polls.length, {
-					message: 'the widget must retry on its next poll interval (default 60 s)',
+					message:
+						'the widget must retry on its next poll interval (default 60 s)',
 					timeout: POLL_WINDOW_MS,
 					intervals: [5_000],
 				})
 				.toBeGreaterThan(first)
 
 			// Not crashed: the dashboard and the widget are still there.
-			await expect(page.locator('[data-testid="launchpad-more-menu"]')).toBeVisible()
+			await expect(
+				page.locator('[data-testid="launchpad-more-menu"]'),
+			).toBeVisible()
 			await expect(widget).toBeVisible()
 			expect(pageErrors).toEqual([])
 		} finally {
@@ -172,7 +187,11 @@ test.describe('an OR-backed widget', () => {
 	test('editing a title PATCHes with X-Translation-Target-Language and a plain string', async ({
 		browser,
 	}) => {
-		const { context, page } = await loginAs(browser, owner!.username, owner!.password)
+		const { context, page } = await loginAs(
+			browser,
+			owner!.username,
+			owner!.password,
+		)
 		try {
 			// OpenRegister is played by the route so the row, its schema and
 			// the write are deterministic and nothing lands in the shared
@@ -184,11 +203,17 @@ test.describe('an OR-backed widget', () => {
 					route.fulfill({
 						status: 200,
 						contentType: 'application/json',
-						body: JSON.stringify({ results: [row], total: 1, page: 1, pages: 1 }),
+						body: JSON.stringify({
+							results: [row],
+							total: 1,
+							page: 1,
+							pages: 1,
+						}),
 					}),
 			)
 			await page.route(
-				(url) => isOrApi(url.pathname, `schemas/${OR_SCHEMA}`, { exact: true }),
+				(url) =>
+					isOrApi(url.pathname, `schemas/${OR_SCHEMA}`, { exact: true }),
 				(route) =>
 					route.fulfill({
 						status: 200,
@@ -197,7 +222,9 @@ test.describe('an OR-backed widget', () => {
 							id: 1,
 							slug: OR_SCHEMA,
 							title: 'Dashboard',
-							properties: { title: { type: 'string', title: 'Title' } },
+							properties: {
+								title: { type: 'string', title: 'Title' },
+							},
 						}),
 					}),
 			)
@@ -222,7 +249,10 @@ test.describe('an OR-backed widget', () => {
 
 			// One action, so it may sit inline; under the board look it is in
 			// the row's menu.
-			const inlineEdit = line.getByRole('button', { name: 'Edit', exact: true })
+			const inlineEdit = line.getByRole('button', {
+				name: 'Edit',
+				exact: true,
+			})
 			if ((await inlineEdit.count()) > 0) {
 				await inlineEdit.first().click()
 			} else {
@@ -244,9 +274,10 @@ test.describe('an OR-backed widget', () => {
 				'an OR write from a LaunchPad dashboard must name its target language',
 			).toBe('en')
 			const body = write.postDataJSON()
-			expect(typeof body.title, 'title must be a plain string, not a language map').toBe(
-				'string',
-			)
+			expect(
+				typeof body.title,
+				'title must be a plain string, not a language map',
+			).toBe('string')
 			expect(body.title).toBe(NEW_TITLE)
 		} finally {
 			await context.close()

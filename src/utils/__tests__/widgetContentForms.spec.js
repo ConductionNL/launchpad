@@ -8,7 +8,12 @@
 
 import { describe, expect, it } from 'vitest'
 import { contentForPeriod, isIcsAddress, periodOf } from '../calendarPeriod.js'
-import { describeImageFile, formatBytes, isUploadableImage, MAX_IMAGE_BYTES } from '../imageFile.js'
+import {
+	describeImageFile,
+	formatBytes,
+	isUploadableImage,
+	MAX_IMAGE_BYTES,
+} from '../imageFile.js'
 import {
 	knownColour,
 	previewValue,
@@ -42,8 +47,12 @@ describe('live tile refresh', () => {
 	})
 
 	it('offers the four choices and keeps a stored interval that is not one of them', () => {
-		expect(refreshOptions(300).map((o) => o.value)).toEqual([300, 900, 1800, 3600])
-		expect(refreshOptions(45).map((o) => o.value)).toEqual([45, 300, 900, 1800, 3600])
+		expect(refreshOptions(300).map((o) => o.value)).toEqual([
+			300, 900, 1800, 3600,
+		])
+		expect(refreshOptions(45).map((o) => o.value)).toEqual([
+			45, 300, 900, 1800, 3600,
+		])
 		expect(refreshOptions(0).map((o) => o.value)).toEqual([300, 900, 1800, 3600])
 	})
 })
@@ -59,16 +68,30 @@ describe('live tile colour and preview', () => {
 		const format = { prefix: '', suffix: ' minutes', thousands: false }
 		expect(previewValue({ value: 12 }, format)).toBe('12 minutes')
 		expect(previewValue(null, format)).toBe('— minutes')
-		expect(previewValue({ value: 'high' }, { prefix: '> ', suffix: '', thousands: false })).toBe('> high')
-		expect(previewValue({ value: 1234567 }, { prefix: '', suffix: '', thousands: true })).toBe((1234567).toLocaleString())
+		expect(
+			previewValue(
+				{ value: 'high' },
+				{ prefix: '> ', suffix: '', thousands: false },
+			),
+		).toBe('> high')
+		expect(
+			previewValue(
+				{ value: 1234567 },
+				{ prefix: '', suffix: '', thousands: true },
+			),
+		).toBe((1234567).toLocaleString())
 	})
 })
 
 describe('image file', () => {
 	it('takes images up to 5 MB', () => {
 		expect(isUploadableImage({ type: 'image/png', size: 1000 })).toBeNull()
-		expect(isUploadableImage({ type: 'image/png', size: MAX_IMAGE_BYTES })).toBeNull()
-		expect(isUploadableImage({ type: 'image/png', size: MAX_IMAGE_BYTES + 1 })).toBe('size')
+		expect(
+			isUploadableImage({ type: 'image/png', size: MAX_IMAGE_BYTES }),
+		).toBeNull()
+		expect(
+			isUploadableImage({ type: 'image/png', size: MAX_IMAGE_BYTES + 1 }),
+		).toBe('size')
 		expect(isUploadableImage({ type: 'application/pdf', size: 10 })).toBe('type')
 		expect(isUploadableImage(null)).toBe('type')
 	})
@@ -77,7 +100,9 @@ describe('image file', () => {
 		expect(formatBytes(512)).toBe('512 B')
 		expect(formatBytes(820 * 1024)).toBe('820 KB')
 		expect(formatBytes(1.5 * 1024 * 1024)).toBe('1.5 MB')
-		expect(describeImageFile({ size: 1.5 * 1024 * 1024, width: 1600, height: 900 })).toBe('1.5 MB · 1600 × 900')
+		expect(
+			describeImageFile({ size: 1.5 * 1024 * 1024, width: 1600, height: 900 }),
+		).toBe('1.5 MB · 1600 × 900')
 		expect(describeImageFile({ size: null, width: null, height: null })).toBe('')
 		expect(describeImageFile(null)).toBe('')
 	})
@@ -85,8 +110,14 @@ describe('image file', () => {
 
 describe('calendar period', () => {
 	it('maps 7 days to the agenda over seven days and Month to the month view', () => {
-		expect(contentForPeriod('week')).toEqual({ viewMode: 'agenda', daysAhead: 7 })
-		expect(contentForPeriod('month')).toEqual({ viewMode: 'month', daysAhead: 31 })
+		expect(contentForPeriod('week')).toEqual({
+			viewMode: 'agenda',
+			daysAhead: 7,
+		})
+		expect(contentForPeriod('month')).toEqual({
+			viewMode: 'month',
+			daysAhead: 31,
+		})
 		expect(periodOf({ viewMode: 'month' })).toBe('month')
 		expect(periodOf({ viewMode: 'week' })).toBe('week')
 		expect(periodOf(null)).toBe('week')

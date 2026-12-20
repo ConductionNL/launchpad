@@ -1,0 +1,1465 @@
+{
+  "info": {
+    "name": "launchpad-api-gallery-preview-depth",
+    "description": "Depth for the template gallery (audience filter by target group, row shape, category filter, sort order) and the admin preview-image upload (payload refusals, unknown template, PNG read back through the gallery and the resource URL, SVG script stripping, non-admin and anonymous refusals).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "adminUser",
+      "value": "admin"
+    },
+    {
+      "key": "adminPassword",
+      "value": "admin"
+    },
+    {
+      "key": "regularUser",
+      "value": "newman-regular"
+    },
+    {
+      "key": "regularPassword",
+      "value": "Newman-Regular-Pw-123"
+    }
+  ],
+  "item": [
+    {
+      "name": "create template A open",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"NewmanGal {{stamp}} A open\", \"targetGroups\": []}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set('stamp', String(Date.now()));"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+              "pm.test(\"answers the new template\", function () {\n  var b = pm.response.json();\n  pm.expect(b.type).to.equal('admin_template');\n  pm.expect(b.uuid).to.match(/^[0-9a-f-]{36}$/);\n  pm.collectionVariables.set(\"openUuid\", b.uuid);\n  pm.collectionVariables.set(\"openId\", b.id);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "create template B default",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"NewmanGal {{stamp}} B default\", \"targetGroups\": [\"default\"]}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+              "pm.test(\"answers the new template\", function () {\n  var b = pm.response.json();\n  pm.expect(b.type).to.equal('admin_template');\n  pm.expect(b.uuid).to.match(/^[0-9a-f-]{36}$/);\n  pm.collectionVariables.set(\"defaultUuid\", b.uuid);\n  pm.collectionVariables.set(\"defaultId\", b.id);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "create template C hidden",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"name\": \"NewmanGal {{stamp}} C hidden\", \"targetGroups\": [\"no-such-group-newman\"]}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 201\", function () {\n  pm.response.to.have.status(201);\n});",
+              "pm.test(\"answers the new template\", function () {\n  var b = pm.response.json();\n  pm.expect(b.type).to.equal('admin_template');\n  pm.expect(b.uuid).to.match(/^[0-9a-f-]{36}$/);\n  pm.collectionVariables.set(\"hiddenUuid\", b.uuid);\n  pm.collectionVariables.set(\"hiddenId\", b.id);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a user sees the open and the default-group template, not the hidden one",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"a user sees the open and the default-group template, not the hidden one\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  var names = rows.map(function (t) { return t.name.split(' ').pop(); });\n  pm.expect(names).to.include('open');\n  pm.expect(names).to.include('default');\n  pm.expect(names).to.not.include('hidden');\n  pm.expect(rows.length).to.equal(2);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the audience filter applies to admins as well",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"the audience filter applies to admins as well\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  var uuids = rows.map(function (t) { return t.uuid; });\n  pm.expect(uuids).to.not.include(pm.collectionVariables.get('hiddenUuid'));\n  pm.expect(rows.length).to.equal(2);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a gallery row carries the card fields",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"a gallery row carries the card fields\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  var row = rows[0];\n  ['uuid', 'name', 'description', 'category', 'previewImage', 'gridColumns', 'widgetCount', 'lastUpdatedAt'].forEach(function (k) { pm.expect(row).to.have.property(k); });\n  pm.expect(row.gridColumns).to.equal(12);\n  pm.expect(row.widgetCount).to.be.a('number');\n  pm.expect(row.previewImage).to.equal(null);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the default sort is by name",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery?sort=name",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"the default sort is by name\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  pm.expect(rows.map(function (t) { return t.name.split(' ').pop(); })).to.eql(['open', 'default']);\n  pm.expect(rows[0].name < rows[1].name).to.equal(true);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "an unknown category matches nothing",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery?category=no-such-category-newman",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"an unknown category matches nothing\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  pm.expect(pm.response.json().templates).to.eql([]);\n  pm.expect(pm.response.json().status).to.equal('success');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the gallery refuses anonymous callers",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 401\", function () {\n  pm.response.to.have.status(401);\n});",
+              "pm.test(\"answers a refusal and no dashboard\", function () {\n  var b = pm.response.json();\n  pm.expect(b.dashboard).to.equal(undefined);\n  pm.expect(b.translation).to.equal(undefined);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a missing base64 field is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+              "pm.test(\"names the cause\", function () {\n  var b = pm.response.json();\n  pm.expect(b.status).to.equal('error');\n  pm.expect(b.error).to.equal('invalid_payload');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "an empty base64 field is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+              "pm.test(\"names the cause\", function () {\n  pm.expect(pm.response.json().error).to.equal('invalid_payload');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "text that is not a data URL is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"nonsense\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+              "pm.test(\"names the cause\", function () {\n  var b = pm.response.json();\n  pm.expect(b.error).to.equal('invalid_image');\n  pm.expect(b.message).to.contain('base64 data URL');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a data URL that is not an image is refused",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"data:text/plain;base64,aGVsbG8=\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 400\", function () {\n  pm.response.to.have.status(400);\n});",
+              "pm.test(\"names the cause\", function () {\n  pm.expect(pm.response.json().error).to.equal('invalid_image');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "an unknown template is not found",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/00000000-0000-0000-0000-000000000000/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 404\", function () {\n  pm.response.to.have.status(404);\n});",
+              "pm.test(\"names the cause\", function () {\n  var b = pm.response.json();\n  pm.expect(b.error).to.equal('not_found');\n  pm.expect(b.message).to.equal('Template not found');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a non-admin cannot upload",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 403\", function () {\n  pm.response.to.have.status(403);\n});",
+              "pm.test(\"stores nothing\", function () {\n  pm.expect(pm.response.json().previewImage).to.equal(undefined);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "an anonymous caller cannot upload",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 401\", function () {\n  pm.response.to.have.status(401);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the refused uploads left the preview empty",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"the refused uploads left the preview empty\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  rows.forEach(function (t) { pm.expect(t.previewImage).to.equal(null); });\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a PNG upload answers the stored URL",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"answers the resource URL\", function () {\n  var b = pm.response.json();\n  pm.expect(b.status).to.equal('success');\n  pm.expect(b.previewImage).to.match(/^\\/apps\\/launchpad\\/resource\\/resource_[^\\/]+\\.png$/);\n  pm.collectionVariables.set(\"pngUrl\", b.previewImage);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the gallery shows the new preview on that template only",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"the gallery shows the new preview on that template only\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  var pngUrl = pm.collectionVariables.get('pngUrl');\n  var open = rows.filter(function (t) { return t.uuid === pm.collectionVariables.get('openUuid'); })[0];\n  pm.expect(open.previewImage).to.equal(pngUrl);\n  rows.filter(function (t) { return t !== open; }).forEach(function (t) { pm.expect(t.previewImage).to.equal(null); });\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "sorting by update time puts the freshly updated template first",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery?sort=updatedAt",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"sorting by update time puts the freshly updated template first\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  pm.expect(rows.length).to.equal(2);\n  pm.expect(rows[0].uuid).to.equal(pm.collectionVariables.get('openUuid'));\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the stored image is served to a signed-in user",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php{{pngUrl}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"is a PNG\", function () {\n  pm.expect(pm.response.headers.get('Content-Type')).to.contain('image/png');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the stored image is not served anonymously",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php{{pngUrl}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 401\", function () {\n  pm.response.to.have.status(401);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "an SVG upload is accepted as an svg resource",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openUuid}}/preview-image",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"base64\": \"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyIiBoZWlnaHQ9IjIiPjxzY3JpcHQ+YWxlcnQoMSk8L3NjcmlwdD48cmVjdCB3aWR0aD0iMiIgaGVpZ2h0PSIyIi8+PC9zdmc+\"}"
+        },
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"answers an svg URL\", function () {\n  var b = pm.response.json();\n  pm.expect(b.previewImage).to.match(/\\.svg$/);\n  pm.expect(b.previewImage).to.not.equal(pm.collectionVariables.get('pngUrl'));\n  pm.collectionVariables.set(\"svgUrl\", b.previewImage);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the stored SVG has its script removed",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php{{svgUrl}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"keeps the shape and drops the script\", function () {\n  var text = pm.response.text();\n  pm.expect(text).to.contain('<rect');\n  pm.expect(text.toLowerCase()).to.not.contain('<script');\n  pm.expect(text).to.not.contain('alert(1)');\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "a second upload replaces the preview",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"a second upload replaces the preview\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  var open = rows.filter(function (t) { return t.uuid === pm.collectionVariables.get('openUuid'); })[0];\n  pm.expect(open.previewImage).to.equal(pm.collectionVariables.get('svgUrl'));\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "clean up the open template",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{openId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "clean up the default-group template",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{defaultId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "clean up the hidden template",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/admin/templates/{{hiddenId}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{adminUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{adminPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    },
+    {
+      "name": "the gallery no longer lists them",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/index.php/apps/launchpad/api/templates/gallery",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{regularUser}}"
+            },
+            {
+              "key": "password",
+              "value": "{{regularPassword}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"answers 200\", function () {\n  pm.response.to.have.status(200);\n});",
+              "pm.test(\"the gallery no longer lists them\", function () {\n  var stamp = pm.collectionVariables.get('stamp');\n  var rows = pm.response.json().templates.filter(function (t) { return t.name.indexOf('NewmanGal ' + stamp) === 0; });\n  pm.expect(rows).to.eql([]);\n});"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      }
+    }
+  ]
+}

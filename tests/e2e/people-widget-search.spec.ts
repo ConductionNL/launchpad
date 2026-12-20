@@ -84,7 +84,13 @@ test.beforeAll(async () => {
 		['Carla Jansen', `carla-${STAMP}@other.test`],
 	]
 	for (const [displayName, email] of specs) {
-		people.push(await provisionPerson(admin, 'e2e-ppl-find', { displayName, email, groups: [group] }))
+		people.push(
+			await provisionPerson(admin, 'e2e-ppl-find', {
+				displayName,
+				email,
+				groups: [group],
+			}),
+		)
 	}
 })
 
@@ -108,10 +114,15 @@ test.afterEach(async () => {
  * @param placement the placement; a list of the file's group by default.
  * @return the widget root, with its people rendered.
  */
-async function openWidget(page: Page, placement?: PeoplePlacement): Promise<Locator> {
-	const seeded = await seedPeopleDashboard(admin, `E2E People search ${STAMP}-${dashboards.length}`, [
-		placement ?? { content: { layout: 'list', filters: groupFilter(group) } },
-	])
+async function openWidget(
+	page: Page,
+	placement?: PeoplePlacement,
+): Promise<Locator> {
+	const seeded = await seedPeopleDashboard(
+		admin,
+		`E2E People search ${STAMP}-${dashboards.length}`,
+		[placement ?? { content: { layout: 'list', filters: groupFilter(group) } }],
+	)
 	dashboards.push(seeded)
 	await gotoLaunchPad(page)
 	const widget = peopleWidget(page)
@@ -127,7 +138,9 @@ async function openWidget(page: Page, placement?: PeoplePlacement): Promise<Loca
  */
 async function shownNames(widget: Locator): Promise<string[]> {
 	const names = await personItems(widget).evaluateAll((items) =>
-		items.map((item) => (item.querySelector('strong')?.textContent ?? '').trim()),
+		items.map((item) =>
+			(item.querySelector('strong')?.textContent ?? '').trim(),
+		),
 	)
 	return names.sort()
 }
@@ -174,7 +187,9 @@ async function createAwayDashboard(name: string): Promise<SeededDashboard> {
 
 test.describe('REQ-PPL-011: in-widget search', () => {
 	// @e2e people-widget::search-filters-current-page
-	test('a search narrows the current page, and paging on is not affected by it', async ({ page }) => {
+	test('a search narrows the current page, and paging on is not affected by it', async ({
+		page,
+	}) => {
 		// A 60-person directory: 50 on page one (three of them "john"), 10 on page two.
 		const directory = Array.from({ length: 60 }, (_, i) => {
 			const n = String(i).padStart(2, '0')
@@ -182,7 +197,10 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 			return {
 				uid: `e2e-synthetic-${n}`,
 				displayName: john ?? `Persoon ${n}`,
-				email: i === 40 ? `t.john-${n}@example.com` : `persoon-${n}@example.com`,
+				email:
+					i === 40
+						? `t.john-${n}@example.com`
+						: `persoon-${n}@example.com`,
 				groups: [],
 			}
 		})
@@ -194,13 +212,19 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 			const offset = Number(url.searchParams.get('offset') ?? 0)
 			const limit = Number(url.searchParams.get('limit') ?? 50)
 			const pool = q
-				? directory.filter((u) => `${u.displayName} ${u.email}`.toLowerCase().includes(q))
+				? directory.filter((u) =>
+						`${u.displayName} ${u.email}`.toLowerCase().includes(q),
+					)
 				: directory
 			const users = pool.slice(offset, offset + limit)
 			return route.fulfill({
 				status: 200,
 				contentType: 'application/json',
-				body: JSON.stringify({ users, total: pool.length, hasMore: offset + users.length < pool.length }),
+				body: JSON.stringify({
+					users,
+					total: pool.length,
+					hasMore: offset + users.length < pool.length,
+				}),
 			})
 		}
 		await page.route('**/apps/launchpad/api/people**', answer)
@@ -209,9 +233,9 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 		await expect(personItems(widget)).toHaveCount(50, { timeout: 20_000 })
 
 		await searchBox(widget).fill('john')
-		await expect.poll(() => shownNames(widget), { timeout: 10_000 }).toEqual(
-			['John Smit', 'Johnny Bos', 'Persoon 40'].sort(),
-		)
+		await expect
+			.poll(() => shownNames(widget), { timeout: 10_000 })
+			.toEqual(['John Smit', 'Johnny Bos', 'Persoon 40'].sort())
 
 		// Clearing the search gives page one back, and page two still comes
 		// from offset 50: the search did not move the pagination.
@@ -219,7 +243,11 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 		await expect(personItems(widget)).toHaveCount(50, { timeout: 10_000 })
 		const loadMore = widget.getByRole('button', { name: /load more/i })
 		await expect(loadMore).toBeVisible()
-		const pageTwo = page.waitForRequest((req) => isPeopleRequest(req.url()) && new URL(req.url()).searchParams.get('offset') === '50')
+		const pageTwo = page.waitForRequest(
+			(req) =>
+				isPeopleRequest(req.url())
+				&& new URL(req.url()).searchParams.get('offset') === '50',
+		)
 		await loadMore.click()
 		const req = new URL((await pageTwo).url())
 		expect(req.searchParams.get('q') ?? '').toBe('')
@@ -231,19 +259,21 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 		const widget = await openWidget(page)
 		await expect(personItems(widget)).toHaveCount(5, { timeout: 20_000 })
 		await searchBox(widget).fill('ALICE')
-		await expect.poll(() => shownNames(widget), { timeout: 10_000 }).toEqual(
-			['Alice Johnson', 'alice smith'].sort(),
-		)
+		await expect
+			.poll(() => shownNames(widget), { timeout: 10_000 })
+			.toEqual(['Alice Johnson', 'alice smith'].sort())
 	})
 
 	// @e2e people-widget::search-on-email
-	test('"example.com" shows everyone with that in their email, and only them', async ({ page }) => {
+	test('"example.com" shows everyone with that in their email, and only them', async ({
+		page,
+	}) => {
 		const widget = await openWidget(page)
 		await expect(personItems(widget)).toHaveCount(5, { timeout: 20_000 })
 		await searchBox(widget).fill('example.com')
-		await expect.poll(() => shownNames(widget), { timeout: 10_000 }).toEqual(
-			['Alice Johnson', 'Bram de Vries', 'alice smith'].sort(),
-		)
+		await expect
+			.poll(() => shownNames(widget), { timeout: 10_000 })
+			.toEqual(['Alice Johnson', 'Bram de Vries', 'alice smith'].sort())
 	})
 
 	// @e2e people-widget::clear-search-restores-all-users
@@ -251,15 +281,27 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 		const widget = await openWidget(page)
 		await expect(personItems(widget)).toHaveCount(5, { timeout: 20_000 })
 		await searchBox(widget).fill('john')
-		await expect.poll(() => shownNames(widget), { timeout: 10_000 }).toEqual(['Alice Johnson', 'John Doe'])
+		await expect
+			.poll(() => shownNames(widget), { timeout: 10_000 })
+			.toEqual(['Alice Johnson', 'John Doe'])
 		await searchBox(widget).fill('')
-		await expect.poll(() => shownNames(widget), { timeout: 10_000 }).toEqual(
-			['Alice Johnson', 'Bram de Vries', 'Carla Jansen', 'John Doe', 'alice smith'].sort(),
-		)
+		await expect
+			.poll(() => shownNames(widget), { timeout: 10_000 })
+			.toEqual(
+				[
+					'Alice Johnson',
+					'Bram de Vries',
+					'Carla Jansen',
+					'John Doe',
+					'alice smith',
+				].sort(),
+			)
 	})
 
 	// @e2e people-widget::search-input-ui-affordance
-	test('a labelled search input with a name-or-email placeholder is visible', async ({ page }) => {
+	test('a labelled search input with a name-or-email placeholder is visible', async ({
+		page,
+	}) => {
 		const widget = await openWidget(page)
 		const box = searchBox(widget)
 		await expect(box).toBeVisible()
@@ -273,7 +315,9 @@ test.describe('REQ-PPL-011: in-widget search', () => {
 
 test.describe('REQ-PPL-012: client-side cache', () => {
 	// @e2e people-widget::results-cached-for-60-seconds
-	test('reopening the widget within 60 seconds makes no new request and shows the same people', async ({ page }) => {
+	test('reopening the widget within 60 seconds makes no new request and shows the same people', async ({
+		page,
+	}) => {
 		const away = await createAwayDashboard(`E2E People away ${STAMP}-a`)
 		const requests: string[] = []
 		page.on('request', (req) => {
@@ -289,7 +333,9 @@ test.describe('REQ-PPL-012: client-side cache', () => {
 		const home = dashboards[dashboards.length - 1]!.name
 
 		await leaveAndReturn(page, away.name, home)
-		await expect(personItems(peopleWidget(page))).toHaveCount(5, { timeout: 20_000 })
+		await expect(personItems(peopleWidget(page))).toHaveCount(5, {
+			timeout: 20_000,
+		})
 		expect(await shownNames(peopleWidget(page))).toEqual(before)
 		// Let any late request land before counting.
 		await page.waitForTimeout(2_000)
@@ -297,7 +343,9 @@ test.describe('REQ-PPL-012: client-side cache', () => {
 	})
 
 	// @e2e people-widget::cache-expires-after-60-seconds
-	test('reopening the widget after 61 seconds fetches afresh', async ({ page }) => {
+	test('reopening the widget after 61 seconds fetches afresh', async ({
+		page,
+	}) => {
 		await page.clock.install()
 		const away = await createAwayDashboard(`E2E People away ${STAMP}-b`)
 		const requests: string[] = []
@@ -311,9 +359,15 @@ test.describe('REQ-PPL-012: client-side cache', () => {
 		const fetched = requests.length
 		const home = dashboards[dashboards.length - 1]!.name
 
-		await leaveAndReturn(page, away.name, home, () => page.clock.fastForward(61_000))
-		await expect(personItems(peopleWidget(page))).toHaveCount(5, { timeout: 20_000 })
-		await expect.poll(() => requests.length, { timeout: 10_000 }).toBeGreaterThan(fetched)
+		await leaveAndReturn(page, away.name, home, () =>
+			page.clock.fastForward(61_000),
+		)
+		await expect(personItems(peopleWidget(page))).toHaveCount(5, {
+			timeout: 20_000,
+		})
+		await expect
+			.poll(() => requests.length, { timeout: 10_000 })
+			.toBeGreaterThan(fetched)
 	})
 
 	// @e2e people-widget::force-refresh-clears-cache
@@ -326,18 +380,33 @@ test.describe('REQ-PPL-012: client-side cache', () => {
 				displayName: `Voor ${STAMP}`,
 				groups: [own],
 			})
-			const widget = await openWidget(page, { content: { layout: 'list', filters: groupFilter(own) } })
-			await expect(personItem(widget, `Voor ${STAMP}`)).toBeVisible({ timeout: 20_000 })
+			const widget = await openWidget(page, {
+				content: { layout: 'list', filters: groupFilter(own) },
+			})
+			await expect(personItem(widget, `Voor ${STAMP}`)).toBeVisible({
+				timeout: 20_000,
+			})
 
-			await mustEditAccount(admin, renamed.username, 'displayname', `Na ${STAMP}`)
-			const refetch = page.waitForRequest((req) => isPeopleRequest(req.url()), { timeout: 5_000 })
+			await mustEditAccount(
+				admin,
+				renamed.username,
+				'displayname',
+				`Na ${STAMP}`,
+			)
+			const refetch = page.waitForRequest(
+				(req) => isPeopleRequest(req.url()),
+				{ timeout: 5_000 },
+			)
 			// The board look draws the search field without an inline refresh
-			// button; Refresh is an item in the card's Actions menu (REQ-PPL-012).
+			// button; Refresh is an item in the card's Actions menu (REQ-PPL-012),
+			// labelled 'Actions for {title}' since #4500.
 			const card = page.locator('.launchpad-widget').filter({ has: widget })
-			await card.getByRole('button', { name: /^actions$/i }).click()
+			await card.getByRole('button', { name: /^Actions for / }).click()
 			await page.getByRole('menuitem', { name: /^refresh$/i }).click()
 			await refetch
-			await expect(personItem(widget, `Na ${STAMP}`)).toBeVisible({ timeout: 10_000 })
+			await expect(personItem(widget, `Na ${STAMP}`)).toBeVisible({
+				timeout: 10_000,
+			})
 			await expect(personItem(widget, `Voor ${STAMP}`)).toHaveCount(0)
 		} finally {
 			await removePeople(admin, [renamed])

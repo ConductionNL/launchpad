@@ -151,7 +151,10 @@ async function deleteOwner(owner: Principal): Promise<void> {
 
 /** A dashboard owned by `owner`. */
 async function dashboardOf(owner: Principal, label: string): Promise<OwnDashboard> {
-	const dash = await createOwnDashboard(owner.api, `E2E deletion ${label} ${STAMP}`)
+	const dash = await createOwnDashboard(
+		owner.api,
+		`E2E deletion ${label} ${STAMP}`,
+	)
 	await publishForRecipients(owner.api, dash.id)
 	return dash
 }

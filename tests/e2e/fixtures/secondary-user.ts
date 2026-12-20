@@ -44,7 +44,11 @@ async function adminApi(): Promise<APIRequestContext> {
 		// default 'unauthorized' never sends it): a password login confirms
 		// the password on every call.
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: ADMIN.user, password: ADMIN.pass, send: 'always' },
+		httpCredentials: {
+			username: ADMIN.user,
+			password: ADMIN.pass,
+			send: 'always',
+		},
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 }
@@ -179,8 +183,14 @@ export async function loginAs(
 	if (options.tour !== true) {
 		await context.addInitScript(() => {
 			try {
-				window.localStorage.setItem('cn-walkthrough-seen:launchpad', '999.0.0')
-				window.localStorage.setItem('cn-walkthrough-seen:launchpad:admin-tour', '999.0.0')
+				window.localStorage.setItem(
+					'cn-walkthrough-seen:launchpad',
+					'999.0.0',
+				)
+				window.localStorage.setItem(
+					'cn-walkthrough-seen:launchpad:admin-tour',
+					'999.0.0',
+				)
 			} catch {
 				// No storage: the spec meets the tour.
 			}

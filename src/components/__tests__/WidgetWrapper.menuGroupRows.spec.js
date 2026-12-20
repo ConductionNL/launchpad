@@ -6,7 +6,7 @@
  * over indented links (REQ-MENU-015, board LpToday): the wrapper marks it
  * launchpad-widget--menu-group-rows. Without the option nothing changes.
  *
- * @spec openspec/changes/menu-group-rows/specs/menu-widget/spec.md#requirement-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links-req-menu-015
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-015-a-menu-placement-can-draw-its-groups-as-headings-over-indented-links
  */
 
 import { mount } from '@vue/test-utils'
@@ -17,10 +17,18 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
 	CnWidgetWrapper: { name: 'CnWidgetWrapper', template: '<div><slot /></div>' },
 	NcActions: { name: 'NcActions', template: '<div><slot /></div>' },
-	NcActionButton: { name: 'NcActionButton', template: '<button><slot /></button>' },
+	NcActionButton: {
+		name: 'NcActionButton',
+		template: '<button><slot /></button>',
+	},
 }))
 
-const stubs = { WidgetRenderer: true, AcknowledgementPrompt: true, WidgetEditMenu: true, LockOutline: true }
+const stubs = {
+	WidgetRenderer: true,
+	AcknowledgementPrompt: true,
+	WidgetEditMenu: true,
+	LockOutline: true,
+}
 const ROWS = 'launchpad-widget--menu-group-rows'
 
 /**
@@ -38,15 +46,39 @@ function mountPlacement(placement) {
 
 describe('a menu placement that draws its groups as headings (REQ-MENU-015)', () => {
 	it('marks a menu placement with groupRows true', () => {
-		expect(mountPlacement({ id: 1, widgetId: 'menu', content: { style: 'tree', groupRows: true } }).classes()).toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 1,
+				widgetId: 'menu',
+				content: { style: 'tree', groupRows: true },
+			}).classes(),
+		).toContain(ROWS)
 	})
 
 	it('keeps the flat list without the option, or with any other value', () => {
-		expect(mountPlacement({ id: 2, widgetId: 'menu', content: { style: 'tree' } }).classes()).not.toContain(ROWS)
-		expect(mountPlacement({ id: 3, widgetId: 'menu', content: { groupRows: 'yes' } }).classes()).not.toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 2,
+				widgetId: 'menu',
+				content: { style: 'tree' },
+			}).classes(),
+		).not.toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 3,
+				widgetId: 'menu',
+				content: { groupRows: 'yes' },
+			}).classes(),
+		).not.toContain(ROWS)
 	})
 
 	it('leaves other widgets alone', () => {
-		expect(mountPlacement({ id: 4, widgetId: 'text', content: { groupRows: true } }).classes()).not.toContain(ROWS)
+		expect(
+			mountPlacement({
+				id: 4,
+				widgetId: 'text',
+				content: { groupRows: true },
+			}).classes(),
+		).not.toContain(ROWS)
 	})
 })

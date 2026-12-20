@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace Unit\Database;
 
 use OCA\LaunchPad\Service\ConfluenceImportService;
+use OCA\LaunchPad\Db\WidgetPlacement;
 use OCP\Server;
 use ZipArchive;
 
@@ -63,8 +64,15 @@ class ConfluenceImportDatabaseTest extends RealDatabaseTestCase {
 		$this->assertCount(1, $dashboards, 'the dashboard row was not stored');
 		$this->assertSame('Architecture', $dashboards[0]['name']);
 
-		$placements = $this->storedRows('launchpad_widget_placements', 'dashboard_id', (int)$dashboards[0]['id']);
-		$this->assertCount(1, $placements, 'the placeholder widget was not stored');
+		$stored = $this->storedRows('launchpad_widget_placements', 'dashboard_id', (int)$dashboards[0]['id']);
+		// Next to the placeholder sits the compulsory title widget (dashboard-title-widget).
+		$widgetIds = array_column($stored, 'widget_id');
+		$this->assertSame(1, count(array_keys($widgetIds, WidgetPlacement::TITLE_WIDGET_ID, true)), 'the dashboard lacks its one title widget: ' . json_encode($widgetIds));
+		$placements = array_values(array_filter(
+			$stored,
+			static fn (array $row): bool => $row['widget_id'] !== WidgetPlacement::TITLE_WIDGET_ID
+		));
+		$this->assertCount(1, $placements, 'the placeholder widget was not stored: ' . json_encode($widgetIds));
 		$this->assertColumnsFilled(
 			row: $placements[0],
 			columns: ['dashboard_id', 'widget_id', 'created_at', 'updated_at']

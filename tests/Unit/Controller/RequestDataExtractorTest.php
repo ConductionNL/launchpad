@@ -52,7 +52,7 @@ class RequestDataExtractorTest extends TestCase {
 				'title' => 'New Tile',
 				'icon' => 'icon-link',
 				'iconType' => 'class',
-				'bgColor' => '#0082c9',
+				'bgColor' => '',
 				'txtColor' => '#ffffff',
 				'linkType' => 'app',
 				'linkVal' => '',

@@ -26,7 +26,7 @@ use RuntimeException;
 /**
  * An embed token was refused; the subclass says why.
  *
- * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-002--jwt-validation-on-every-embed-request
+ * @spec openspec/specs/embedded-analytics/spec.md#requirement-req-emb-002-public-render-route-validates-jwt-and-enforces-scope
  */
 class EmbedTokenException extends RuntimeException {
 }//end class

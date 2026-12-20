@@ -8,7 +8,12 @@
 		:name="t('launchpad', 'Export and import')"
 		class="launchpad-export-import">
 		<p class="launchpad-export-import__hint">
-			{{ t('launchpad', 'Move dashboards to another server, or put them back.') }}
+			{{
+				t(
+					'launchpad',
+					'Move dashboards to another server, or put them back.',
+				)
+			}}
 		</p>
 
 		<!-- Export controls -->
@@ -38,7 +43,12 @@
 		<div
 			class="launchpad-export-import__row launchpad-export-import__row--column">
 			<FileDropZone
-				:text="t('launchpad', 'Drop an export file here: a dashboard archive (.zip) from this or another Launchpad.')"
+				:text="
+					t(
+						'launchpad',
+						'Drop an export file here: a dashboard archive (.zip) from this or another Launchpad.',
+					)
+				"
 				accept=".zip,application/zip"
 				inputId="launchpad-import-file"
 				inputTest="import-file-input"
@@ -96,7 +106,11 @@
 </template>
 
 <script>
-import { CnSettingsSection, NcButton, NcCheckboxRadioSwitch } from '@conduction/nextcloud-vue'
+import {
+	CnSettingsSection,
+	NcButton,
+	NcCheckboxRadioSwitch,
+} from '@conduction/nextcloud-vue'
 import Download from 'vue-material-design-icons/Download.vue'
 import Upload from 'vue-material-design-icons/Upload.vue'
 import FileDropZone from './FileDropZone.vue'

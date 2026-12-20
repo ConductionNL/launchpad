@@ -242,7 +242,7 @@ Tile colors MUST be validated to ensure proper display and accessibility.
 #### Scenario: Default colors when not specified
 - GIVEN a tile creation request without `backgroundColor` or `textColor`
 - WHEN the tile is created
-- THEN `backgroundColor` MUST default to `'#0082c9'` (Nextcloud primary) and `textColor` MUST default to `'#ffffff'` (white)
+- THEN `backgroundColor` MUST default to an empty value, which the tile draws in the theme's primary colour, and `textColor` MUST default to `'#ffffff'` (white)
 
 ### Requirement: Tile Link Navigation (REQ-TILE-008)
 
@@ -813,7 +813,7 @@ action as the app-menu discovery.
 ### Current Implementation Status
 
 **Fully implemented:**
-- REQ-TILE-001 (Create Custom Tile): `TileService::createTile()` with defaults: `iconType: 'class'`, `backgroundColor: '#0082c9'`, `textColor: '#ffffff'`, `linkType: 'url'`, `linkValue: '#'`.
+- REQ-TILE-001 (Create Custom Tile): `TileService::createTile()` with defaults: `iconType: 'class'`, `backgroundColor: ''` (the theme's primary colour), `textColor: '#ffffff'`, `linkType: 'url'`, `linkValue: '#'`.
 - REQ-TILE-002 (List User Tiles): `TileService::getUserTiles()` via `TileMapper::findByUserId()`.
 - REQ-TILE-003 (Update Custom Tile): `TileService::updateTile()` with `findByIdAndUser()` ownership check.
 - REQ-TILE-004 (Delete Custom Tile): `TileService::deleteTile()` with `findByIdAndUser()`.

@@ -26,34 +26,138 @@
  * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-002-one-sentence-of-live-counts
  */
 export function summaryCounts(summary) {
-	if (!summary || typeof summary !== 'object' || typeof summary.text !== 'string' || summary.text === '') {
+	if (!hasSummaryText(summary)) {
 		return []
 	}
-	const raw = summary.counts
-	let list = []
+	return countList(summary.counts).filter(isReadableCount).map(normalCount)
+}
+
+/**
+ * Whether a summary is an object with a sentence.
+ *
+ * @param {unknown} summary The title's `content.summary`.
+ * @return {boolean}
+ */
+function hasSummaryText(summary) {
+	return (
+		Boolean(summary)
+		&& typeof summary === 'object'
+		&& typeof summary.text === 'string'
+		&& summary.text !== ''
+	)
+}
+
+/**
+ * Whether a value is a non-empty text.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isText(value) {
+	return typeof value === 'string' && value !== ''
+}
+
+/**
+ * Whether a value is an object (not null).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isObject(value) {
+	return Boolean(value) && typeof value === 'object'
+}
+
+/**
+ * A summary's counts as a list: the list as is, or an object's entries named by their key.
+ *
+ * @param {unknown} raw The summary's `counts`.
+ * @return {Array<unknown>}
+ */
+function countList(raw) {
 	if (Array.isArray(raw)) {
-		list = raw
-	} else if (raw && typeof raw === 'object') {
-		list = Object.entries(raw).map(([name, count]) => ({ ...(count && typeof count === 'object' ? count : {}), name }))
+		return raw
 	}
-	return list
-		.filter((c) => c && typeof c === 'object'
-			&& typeof c.name === 'string' && /^[A-Za-z0-9_]+$/.test(c.name)
-			&& (c.type === 'nc-widget'
-				? typeof c.widgetId === 'string' && c.widgetId !== ''
-				: typeof c.register === 'string' && c.register !== ''
-					&& typeof c.schema === 'string' && c.schema !== ''))
-		.map((c) => ({
-			name: c.name,
-			type: c.type === 'nc-widget' ? 'nc-widget' : 'register',
-			register: c.type === 'nc-widget' ? '' : c.register,
-			schema: c.type === 'nc-widget' ? '' : c.schema,
-			widgetId: c.type === 'nc-widget' ? c.widgetId : '',
-			limit: c.type === 'nc-widget' && Number.isInteger(c.limit) && c.limit > 0 ? c.limit : 0,
-			filter: c.filter && typeof c.filter === 'object' ? c.filter : {},
-			one: typeof c.one === 'string' ? c.one : '',
-			other: typeof c.other === 'string' ? c.other : '',
-		}))
+	if (!isObject(raw)) {
+		return []
+	}
+	return Object.entries(raw).map(([name, count]) => ({
+		...(isObject(count) ? count : {}),
+		name,
+	}))
+}
+
+/**
+ * Whether a value is a count name: letters, digits and underscores.
+ *
+ * @param {unknown} name The value.
+ * @return {boolean}
+ */
+function isCountName(name) {
+	return typeof name === 'string' && /^[A-Za-z0-9_]+$/.test(name)
+}
+
+/**
+ * Whether a count can be read: a name, and a widget id for an `nc-widget`
+ * count or a register and a schema for any other.
+ *
+ * @param {unknown} c The count.
+ * @return {boolean}
+ */
+function isReadableCount(c) {
+	if (!isObject(c) || !isCountName(c.name)) {
+		return false
+	}
+	return c.type === 'nc-widget'
+		? isText(c.widgetId)
+		: isText(c.register) && isText(c.schema)
+}
+
+/**
+ * A readable count with every field filled in.
+ *
+ * @param {object} c The count.
+ * @return {{name: string, type: string, register: string, schema: string, widgetId: string, limit: number, filter: object, one: string, other: string}}
+ */
+function normalCount(c) {
+	return {
+		name: c.name,
+		...(c.type === 'nc-widget' ? widgetCount(c) : registerCount(c)),
+		filter: isObject(c.filter) ? c.filter : {},
+		one: typeof c.one === 'string' ? c.one : '',
+		other: typeof c.other === 'string' ? c.other : '',
+	}
+}
+
+/**
+ * The source fields of an `nc-widget` count.
+ *
+ * @param {object} c The count.
+ * @return {object}
+ */
+function widgetCount(c) {
+	return {
+		type: 'nc-widget',
+		register: '',
+		schema: '',
+		widgetId: c.widgetId,
+		limit: Number.isInteger(c.limit) && c.limit > 0 ? c.limit : 0,
+	}
+}
+
+/**
+ * The source fields of a register count.
+ *
+ * @param {object} c The count.
+ * @return {object}
+ */
+function registerCount(c) {
+	return {
+		type: 'register',
+		register: c.register,
+		schema: c.schema,
+		widgetId: '',
+		limit: 0,
+	}
 }
 
 /**
@@ -65,8 +169,17 @@ export function summaryCounts(summary) {
  */
 export function countSource(count) {
 	return count.type === 'nc-widget'
-		? { type: 'nc-widget', widgetId: count.widgetId, ...(count.limit ? { limit: count.limit } : {}) }
-		: { type: 'register', register: count.register, schema: count.schema, filter: count.filter }
+		? {
+				type: 'nc-widget',
+				widgetId: count.widgetId,
+				...(count.limit ? { limit: count.limit } : {}),
+			}
+		: {
+				type: 'register',
+				register: count.register,
+				schema: count.schema,
+				filter: count.filter,
+			}
 }
 
 /**

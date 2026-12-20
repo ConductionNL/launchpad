@@ -101,7 +101,7 @@ each row's number in a pointy-top hex in its severity colour. Without it the car
 #### Scenario: The conduction template's light card
 - GIVEN the `conduction` template, whose hero has `card: "light"`
 - WHEN the card lists an urgent case and a meeting
-- THEN the card is white with dark text and a hairline
+- THEN the card is white with dark text and no frame, its rows parted by a hairline
 - AND the case's number sits in a 28 by 32 px pointy-top hex in the error colour, the meeting's in the primary colour
 - AND the per-record line is set in a monospace face
 

@@ -50,7 +50,9 @@ function makeHost() {
 	host.saveDraft = vi.fn(async () => ({ saved: true }))
 	// The mapped store action, replaced after binding.
 	host.switchDashboard = vi.fn()
-	host.presence = useDashboardPresence({ onRefused: () => host.onPresenceRefused() })
+	host.presence = useDashboardPresence({
+		onRefused: () => host.onPresenceRefused(),
+	})
 	return host
 }
 
@@ -61,7 +63,10 @@ beforeEach(async () => {
 
 describe('Views co-editing', () => {
 	it('a second editor edits instead of waiting, and sees the first one', async () => {
-		const marieke = { displayName: 'Marieke Jansen', since: '2026-11-14T10:42:00+01:00' }
+		const marieke = {
+			displayName: 'Marieke Jansen',
+			since: '2026-11-14T10:42:00+01:00',
+		}
 		api.joinPresence.mockResolvedValue({ data: { editors: [marieke] } })
 		const host = makeHost()
 		await host.toggleEditMode()

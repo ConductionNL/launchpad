@@ -68,7 +68,9 @@ async function addAppTiles(page: Page, count: number): Promise<void> {
  * @param before The rectangles before, by placement id.
  * @return The new ones.
  */
-async function newRects(before: Map<number, Rect>): Promise<Array<{ id: number } & Rect>> {
+async function newRects(
+	before: Map<number, Rect>,
+): Promise<Array<{ id: number } & Rect>> {
 	const after = await placementRects(own!.owner.api, own!.id)
 	return [...after.entries()]
 		.filter(([id]) => !before.has(id))
@@ -77,7 +79,9 @@ async function newRects(before: Map<number, Rect>): Promise<Array<{ id: number }
 }
 
 // @e2e grid-layout::several-tiles-each-take-the-next-free-spot
-test('three app tiles added in one go land at (0,2), (4,2) and (8,2), side by side', async ({ browser }) => {
+test('three app tiles added in one go land at (0,2), (4,2) and (8,2), side by side', async ({
+	browser,
+}) => {
 	own = await setUpOwnDashboard('e2e-grid-tiles', `E2E grid tiles ${Date.now()}`)
 	const start = await placementRects(own.owner.api, own.id)
 	expect(start.size, 'only the title is on the dashboard').toBe(0)
@@ -97,7 +101,12 @@ test('three app tiles added in one go land at (0,2), (4,2) and (8,2), side by si
 		await expect(page.locator(TOP_LEVEL_ITEMS)).toHaveCount(4)
 		const rendered = await renderedRects(page)
 		for (const tile of tiles) {
-			expect(rendered.get(tile.id)).toEqual({ x: tile.x, y: tile.y, w: tile.w, h: tile.h })
+			expect(rendered.get(tile.id)).toEqual({
+				x: tile.x,
+				y: tile.y,
+				w: tile.w,
+				h: tile.h,
+			})
 		}
 	} finally {
 		await context.close()
@@ -105,12 +114,19 @@ test('three app tiles added in one go land at (0,2), (4,2) and (8,2), side by si
 })
 
 // @e2e grid-layout::a-hole-left-by-a-removed-widget-is-filled
-test('a tile fills the 4-wide hole under the title, the next one goes below the lowest widget', async ({ browser }) => {
+test('a tile fills the 4-wide hole under the title, the next one goes below the lowest widget', async ({
+	browser,
+}) => {
 	own = await setUpOwnDashboard('e2e-grid-hole', `E2E grid hole ${Date.now()}`)
 	// y counts from under the title: (0,2) on the full grid is y 0 here.
 	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 0, w: 4, h: 4 }, 'Left')
 	await seedTextWidget(own.owner.api, own.id, { x: 8, y: 0, w: 4, h: 4 }, 'Right')
-	await seedTextWidget(own.owner.api, own.id, { x: 0, y: 4, w: 12, h: 5 }, 'Full width')
+	await seedTextWidget(
+		own.owner.api,
+		own.id,
+		{ x: 0, y: 4, w: 12, h: 5 },
+		'Full width',
+	)
 	const start = await placementRects(own.owner.api, own.id)
 	expect(start.size).toBe(3)
 
@@ -129,7 +145,12 @@ test('a tile fills the 4-wide hole under the title, the next one goes below the 
 		}
 		const rendered = await renderedRects(page)
 		for (const tile of tiles) {
-			expect(rendered.get(tile.id)).toEqual({ x: tile.x, y: tile.y, w: tile.w, h: tile.h })
+			expect(rendered.get(tile.id)).toEqual({
+				x: tile.x,
+				y: tile.y,
+				w: tile.w,
+				h: tile.h,
+			})
 		}
 	} finally {
 		await context.close()

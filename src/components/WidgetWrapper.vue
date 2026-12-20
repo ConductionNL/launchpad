@@ -19,12 +19,18 @@
 		class="launchpad-widget"
 		:class="{
 			'launchpad-widget--editing': editMode,
-			'launchpad-widget--announcement': asksForConfirmation || framedAsAnnouncement,
+			'launchpad-widget--announcement':
+				asksForConfirmation || framedAsAnnouncement,
 			'launchpad-widget--announcement-flat': framedAsAnnouncement,
 			'launchpad-widget--list-head': drawsListHead,
 			'launchpad-widget--banner': isBanner,
 			'launchpad-widget--banner-plain': isPlainBannerLook,
 			'launchpad-widget--ground': onGround,
+			'launchpad-widget--menu-titled': showHeader && menuTitle !== '',
+			'launchpad-widget--menu-title-unseen':
+				showHeader
+				&& menuTitle !== ''
+				&& placement.content?.style !== 'tree',
 			'launchpad-widget--menu-link-rows': drawsMenuLinkRows,
 			'launchpad-widget--menu-group-rows': drawsMenuGroupRows,
 			'launchpad-widget--people-hex': drawsPeopleHex,
@@ -54,6 +60,7 @@
 			:documentationUrl="widgetDocsUrl"
 			:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
 			:showActions="showActionsMenu"
+			:actionsMenuLabel="actionsMenuLabel"
 			:loading="!contentLoaded || holdContent"
 			:placeholder="placeholder"
 			titleIconPosition="left"
@@ -72,19 +79,39 @@
 			<!-- REQ-WDG-058: in a single-row card (`content.singleRow`) the note sits
 			     right after the title, before the body, instead of among the actions. -->
 			<template v-if="headerNoteText && !singleRow" #actions>
-				<span class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
+				<span
+					class="launchpad-widget__head-note"
+					data-testid="widget-head-note"
+					>{{ headerNoteText }}</span
+				>
 			</template>
 			<!-- REQ-WDG-059: the total a widget reports (`header` event `count`,
 			     the list's `content.headerCount: true`) right after the title. -->
-			<template v-if="headStatus.outage || headCount !== null || (singleRow && headerNoteText)" #title-meta>
+			<template
+				v-if="
+					headStatus.outage
+					|| headCount !== null
+					|| (singleRow && headerNoteText)
+				"
+				#title-meta>
 				<span
 					v-if="headCount !== null"
 					class="launchpad-widget__head-count"
-					data-testid="widget-head-count">{{ headCount }}</span>
-				<span v-if="headStatus.outage" class="launchpad-widget__outage-tag" data-testid="widget-outage-tag">
+					data-testid="widget-head-count"
+					>{{ headCount }}</span
+				>
+				<span
+					v-if="headStatus.outage"
+					class="launchpad-widget__outage-tag"
+					data-testid="widget-outage-tag">
 					{{ t('launchpad', 'Outage') }}
 				</span>
-				<span v-if="singleRow && headerNoteText" class="launchpad-widget__head-note" data-testid="widget-head-note">{{ headerNoteText }}</span>
+				<span
+					v-if="singleRow && headerNoteText"
+					class="launchpad-widget__head-note"
+					data-testid="widget-head-note"
+					>{{ headerNoteText }}</span
+				>
 			</template>
 			<!-- REQ-ACK-002: the read confirmation the reader still owes, as the
 			     card's foot row under its content (board LpIntranet). Not in
@@ -118,11 +145,12 @@
 						@header="onRendererHeader"
 						@editRequest="$emit('edit', placement)"
 						@addChild="(target) => $emit('addChild', placement, target)"
-						@childLayout="(content) => $emit('childLayout', placement, content)" />
+						@childLayout="
+							(content) => $emit('childLayout', placement, content)
+						" />
 				</WidgetErrorBoundary>
 			</LazyMount>
 		</CnWidgetWrapper>
-
 
 		<!-- One shared edit cog for every widget type (data, NC, chrome-less),
 		     shown in edit mode. Sits top-right over the wrapper's header area.
@@ -137,9 +165,13 @@
 		     offered for a compulsory widget (the server refuses it anyway). -->
 		<!-- REQ-WDG-050: in view mode the menu only holds actions for the
 		     reader; Create embed token lives in the edit menu below. -->
-		<div v-if="showHideForMe" class="launchpad-widget__cog launchpad-widget__cog--reader">
+		<div
+			v-if="showHideForMe"
+			class="launchpad-widget__cog launchpad-widget__cog--reader">
 			<NcActions
-				:aria-label="t('launchpad', 'Widget options')"
+				:aria-label="
+					t('launchpad', 'Actions for {name}', { name: menuName })
+				"
 				:forceMenu="true">
 				<NcActionButton
 					v-if="showHideForMe"
@@ -169,7 +201,12 @@
 		<span
 			v-if="showCompulsoryIndicator && isCompulsoryType"
 			class="launchpad-widget__fixed"
-			:title="t('launchpad', 'Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.')"
+			:title="
+				t(
+					'launchpad',
+					'Fixed widget: every dashboard has exactly one title. It cannot be removed or doubled.',
+				)
+			"
 			data-testid="widget-fixed-pill">
 			<LockOutline :size="12" />
 			{{ t('launchpad', 'Fixed') }}
@@ -194,7 +231,14 @@
 				:showMove="!isCompulsoryType"
 				:showReadConfirmation="!isCompulsoryType"
 				:hideDuplicate="isCompulsoryType"
-				:note="isCompulsoryType ? t('launchpad', 'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.') : ''"
+				:note="
+					isCompulsoryType
+						? t(
+								'launchpad',
+								'The title belongs to the dashboard. You can move and resize it, not remove or duplicate it.',
+							)
+						: ''
+				"
 				:embedHref="isCompulsoryType ? '' : embedHref"
 				:embedDisabled="embedDisabled"
 				:embedAsksFirst="embedAsksFirst"
@@ -216,6 +260,7 @@ import {
 	NcActionButton,
 	NcActions,
 } from '@conduction/nextcloud-vue'
+import { translate as t } from '@nextcloud/l10n'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
@@ -234,13 +279,18 @@ import {
 import { getWidgetTypeEntry } from '../constants/widgetRegistry.js'
 import { placementShowsTitle } from '../utils/calendarCardContent.js'
 import { isDraftPlacement } from '../utils/editDraft.js'
-import { inFirstViewport } from '../utils/firstViewport.js'
+import { inFirstReach } from '../utils/firstViewport.js'
+import { syncScrollRegions } from '../utils/focusableScrollRegion.js'
 import { withQuery } from '../utils/objectListExtras.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
-import { resolveWidgetTitle } from '../utils/widgetTitle.js'
+import {
+	menuTitle as placementMenuTitle,
+	resolveWidgetTitle,
+	visibleCardName,
+} from '../utils/widgetTitle.js'
 
 /**
  * A text as written: the identity translate.
@@ -274,7 +324,9 @@ export function sameDestination(a, b) {
  * @return {boolean}
  * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
  */
-export function isExportRender(location = typeof window !== 'undefined' ? window.location : null) {
+export function isExportRender(
+	location = typeof window !== 'undefined' ? window.location : null,
+) {
 	if (!location || typeof location.search !== 'string') {
 		return false
 	}
@@ -285,10 +337,16 @@ export function isExportRender(location = typeof window !== 'undefined' ? window
 const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
 
 /**
- * Where a widget's `content.headerLink` may sit: the card footer (the
- * default), the header right of the title, or under the title.
+ * Where a widget's `content.headerLink` may sit, and the name nextcloud-vue's
+ * CnWidgetWrapper gives that spot: the card footer (the default), the header
+ * right of the title (the library's `actions`, before the menu; it reads any
+ * other value as the footer), or under the title (REQ-WDG-054).
  */
-const HEADER_LINK_PLACEMENTS = ['footer', 'header', 'title']
+const HEADER_LINK_PLACEMENTS = {
+	footer: 'footer',
+	header: 'actions',
+	title: 'title',
+}
 
 export default {
 	name: 'WidgetWrapper',
@@ -366,7 +424,20 @@ export default {
 		embedAsksFirst: FLAG_PROP,
 	},
 
-	emits: ['remove', 'style', 'edit', 'move', 'whoSees', 'readConfirmation', 'duplicate', 'embed', 'acknowledged', 'hideForMe', 'addChild', 'childLayout'],
+	emits: [
+		'remove',
+		'style',
+		'edit',
+		'move',
+		'whoSees',
+		'readConfirmation',
+		'duplicate',
+		'embed',
+		'acknowledged',
+		'hideForMe',
+		'addChild',
+		'childLayout',
+	],
 
 	data() {
 		return {
@@ -430,10 +501,18 @@ export default {
 		 * and the rows do not drop when the renderer arrives (live 28 Nov:
 		 * 9 px on Agenda vandaag, first-paint-skeleton REQ-FPS-003).
 		 *
+		 * A placement may say otherwise with `content.listHead` (a boolean):
+		 * board conduction/LpToday rules off its task list under the title and
+		 * draws its news card without that rule.
+		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
 		 */
 		drawsListHead() {
+			const own = this.placement?.content?.listHead
+			if (typeof own === 'boolean') {
+				return own
+			}
 			return LIST_HEAD_TYPES.includes(this.placement?.widgetId)
 		},
 
@@ -458,20 +537,24 @@ export default {
 		 */
 		embedDisabled() {
 			const id = this.placement?.id
-			return id === undefined || id === null || isDraftPlacement(this.placement)
+			return (
+				id === undefined || id === null || isDraftPlacement(this.placement)
+			)
 		},
 
 		/**
 		 * Whether the content mounts at once instead of when it comes into
 		 * view: in edit mode, in the headless export render (`?export=1`),
-		 * which prints the whole dashboard, and on the first screen, where
-		 * waiting for the observer only delays the first paint by a frame.
+		 * which prints the whole dashboard, and within the observer's reach at
+		 * load (first screen and one viewport height below), where waiting
+		 * for the observer only starts the source read after the first render.
 		 *
 		 * @return {boolean}
 		 * @spec openspec/changes/archive/2026-11-25-widgets-below-the-fold-load-on-view/specs/widgets/spec.md#requirement-a-widget-below-the-fold-loads-when-it-comes-into-view-req-wdg-044
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 		 */
 		mountsAtOnce() {
-			return this.editMode || isExportRender() || inFirstViewport(this.placement)
+			return this.editMode || isExportRender() || inFirstReach(this.placement)
 		},
 
 		/**
@@ -538,7 +621,10 @@ export default {
 		 * @return {boolean}
 		 */
 		drawsMenuLinkRows() {
-			return this.placement?.widgetId === 'menu' && this.placement?.content?.linkRows === true
+			return (
+				this.placement?.widgetId === 'menu'
+				&& this.placement?.content?.linkRows === true
+			)
 		},
 
 		/**
@@ -551,7 +637,10 @@ export default {
 		 * @return {boolean}
 		 */
 		drawsMenuGroupRows() {
-			return this.placement?.widgetId === 'menu' && this.placement?.content?.groupRows === true
+			return (
+				this.placement?.widgetId === 'menu'
+				&& this.placement?.content?.groupRows === true
+			)
 		},
 
 		/**
@@ -560,9 +649,13 @@ export default {
 		 * conduction/LpToday "Team"). Any other value keeps the round badge.
 		 *
 		 * @return {boolean}
+		 * @spec openspec/specs/widgets/spec.md
 		 */
 		drawsPeopleHex() {
-			return this.placement?.widgetId === 'people' && this.placement?.content?.avatarShape === 'hex'
+			return (
+				this.placement?.widgetId === 'people'
+				&& this.placement?.content?.avatarShape === 'hex'
+			)
 		},
 
 		/**
@@ -597,33 +690,46 @@ export default {
 		 * @spec openspec/specs/widgets/spec.md
 		 */
 		isChromelessType() {
-			return ['label', 'section-heading', 'title', 'divider', 'header', 'tile', 'app-tile', 'today-first'].includes(
-				this.placement?.widgetId,
-			)
+			return [
+				'label',
+				'section-heading',
+				'title',
+				'divider',
+				'header',
+				'tile',
+				'app-tile',
+				'today-first',
+			].includes(this.placement?.widgetId)
 		},
 
 		/**
 		 * Types whose renderer paints its own header/title, so the wrapper must
 		 * keep the card frame but suppress its own header to avoid a double
-		 * title. The NC Dashboard widget (CnNcWidgetWidget) is one case; a
-		 * menu with a title of its own is the other, as `LpMenuWidget` draws
-		 * it: that title is the tree's heading, and a bar or mega menu carries
-		 * it for screen readers only. An untitled menu keeps the card title.
+		 * title: the NC Dashboard widget (CnNcWidgetWidget). A Menu's own title
+		 * goes in the card header instead, see `menuTitle`.
 		 *
 		 * @spec openspec/specs/widgets/spec.md
-		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
 		 * @return {boolean} true when the renderer owns the header.
 		 */
 		rendersOwnHeader() {
-			const widgetId = this.placement?.widgetId
-			if (widgetId === 'menu') {
-				const own = this.placement.content?.title
-				return typeof own === 'string' ? own.trim() !== '' : Boolean(own)
-			}
 			return (
-				widgetId === 'nc-widget'
+				this.placement?.widgetId === 'nc-widget'
 				&& this.placement?.content?.showHeader !== false
 			)
+		},
+
+		/**
+		 * A Menu's own title (`content.title`). With the card title shown, the
+		 * card heads the menu with it, so the Menu has the same title place and
+		 * Actions as other cards; a bar or mega menu keeps it for screen
+		 * readers only (#3498). With the card title off, the menu draws its
+		 * own heading as before.
+		 *
+		 * @return {string} The title, or '' for another widget or an untitled menu.
+		 * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
+		 */
+		menuTitle() {
+			return placementMenuTitle(this.placement || {})
 		},
 
 		/**
@@ -662,17 +768,29 @@ export default {
 		 */
 		headerActions() {
 			const content = this.placement?.content || {}
-			if (this.editMode || this.placement?.widgetId !== 'files' || content.layout !== 'compact' || content.allowUpload !== true) {
+			if (
+				this.editMode
+				|| this.placement?.widgetId !== 'files'
+				|| content.layout !== 'compact'
+				|| content.allowUpload !== true
+			) {
 				return []
 			}
 			const placementId = this.placement.id
-			return [{
-				key: 'upload',
-				label: this.t('launchpad', 'Upload'),
-				icon: 'Upload',
-				variant: 'secondary',
-				run: () => window.dispatchEvent(new CustomEvent('cn-files-widget:upload', { detail: { placementId } })),
-			}]
+			return [
+				{
+					key: 'upload',
+					label: this.t('launchpad', 'Upload'),
+					icon: 'Upload',
+					variant: 'secondary',
+					run: () =>
+						window.dispatchEvent(
+							new CustomEvent('cn-files-widget:upload', {
+								detail: { placementId },
+							}),
+						),
+				},
+			]
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */
@@ -724,6 +842,37 @@ export default {
 		},
 
 		/**
+		 * The name the card's action menu carries: the header title when the
+		 * card draws one, else the name its body shows (a stat card's label,
+		 * a heading's text), so the menu reads "Actions for Leads" and not
+		 * the widget type the reader never sees.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		menuName() {
+			if (this.showHeader) {
+				return this.widgetTitle
+			}
+			return visibleCardName(this.placement) || this.widgetTitle
+		},
+
+		/**
+		 * The menu trigger's label for CnWidgetWrapper: empty while the header
+		 * shows a title (the wrapper names the menu after it), else
+		 * "Actions for <name in the body>".
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 */
+		actionsMenuLabel() {
+			if (this.showHeader) {
+				return ''
+			}
+			return t('launchpad', 'Actions for {name}', { name: this.menuName })
+		},
+
+		/**
 		 * The placement's own title icon (`content.titleIcon`), following the
 		 * dashboard icon convention: a registry key, a URL or an SVG path.
 		 * Null when the placement names none.
@@ -741,7 +890,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-04-cards-own-height/specs/widgets/spec.md#requirement-a-card-head-can-show-its-texts-as-written
 		 */
 		headerTranslate() {
-			return this.placement?.content?.headerTextAsWritten === true ? asWritten : null
+			return this.placement?.content?.headerTextAsWritten === true
+				? asWritten
+				: null
 		},
 
 		titleIcon() {
@@ -810,21 +961,31 @@ export default {
 			return this.placement?.content?.singleRow === true
 		},
 
+		/**
+		 * @spec openspec/specs/widgets/spec.md
+		 */
 		headerLink() {
 			// The placement's own link wins; else the one the widget reports (REQ-WDG-060).
 			const link = this.placement?.content?.headerLink || this.headLink
 			const label = readerText(link?.label)
-			if (!link || label === '' || typeof link.href !== 'string' || link.href === '') {
+			if (
+				!link
+				|| label === ''
+				|| typeof link.href !== 'string'
+				|| link.href === ''
+			) {
 				return null
 			}
-			const placement = HEADER_LINK_PLACEMENTS.includes(link.placement)
-				? link.placement
+			const placement = Object.hasOwn(HEADER_LINK_PLACEMENTS, link.placement)
+				? HEADER_LINK_PLACEMENTS[link.placement]
 				: 'footer'
 			// headerLink.query: parameters appended to the href (REQ-WDG-078).
 			const href = withQuery(link.href, link.query)
 			// headerLink.lead: plain text before the link (nextcloud-vue CnWidgetWrapper).
 			const lead = readerText(link.lead)
-			return lead ? { label, href, placement, lead } : { label, href, placement }
+			return lead
+				? { label, href, placement, lead }
+				: { label, href, placement }
 		},
 
 		/** @spec openspec/specs/permissions/spec.md */
@@ -851,7 +1012,9 @@ export default {
 		 * @spec openspec/specs/permissions/spec.md
 		 */
 		showCompulsoryIndicator() {
-			return Boolean(this.editMode) && Number(this.placement?.isCompulsory) === 1
+			return (
+				Boolean(this.editMode) && Number(this.placement?.isCompulsory) === 1
+			)
 		},
 
 		/**
@@ -868,6 +1031,32 @@ export default {
 			// CnWidgetWrapper's Object-typed prop.
 			return this.placement.styleConfig || {}
 		},
+	},
+
+	/**
+	 * @spec openspec/specs/widgets/spec.md
+	 */
+	mounted() {
+		// The people list scrolls inside its card: keep it keyboard-reachable.
+		if (
+			this.placement?.widgetId !== 'people'
+			|| typeof ResizeObserver === 'undefined'
+		) {
+			return
+		}
+		const sync = () =>
+			syncScrollRegions(
+				this.$el,
+				'.cn-people-widget__items',
+				this.t('launchpad', 'People'),
+			)
+		this.scrollObserver = new ResizeObserver(sync)
+		this.scrollObserver.observe(this.$el)
+		this.$nextTick(sync)
+	},
+
+	beforeUnmount() {
+		this.scrollObserver?.disconnect()
 	},
 
 	methods: {
@@ -904,7 +1093,8 @@ export default {
 		onRendererHeader(header) {
 			this.headNote = typeof header?.note === 'string' ? header.note : ''
 			this.headCount = Number.isFinite(header?.count) ? header.count : null
-			this.headLink = header?.link && typeof header.link === 'object' ? header.link : null
+			this.headLink =
+				header?.link && typeof header.link === 'object' ? header.link : null
 		},
 
 		/**
@@ -917,7 +1107,9 @@ export default {
 		 */
 		onRendererStatus(status) {
 			this.headStatus = {
-				subtitle: typeof status?.subtitle === 'string' ? status.subtitle : '',
+				subtitle:
+					typeof status?.subtitle === 'string' ? status.subtitle : '',
+
 				outage: status?.outage === true,
 			}
 		},
@@ -989,7 +1181,8 @@ export default {
 	background: transparent;
 }
 
-.launchpad-widget--ground:not(.launchpad-widget--editing) :deep(.cn-widget-wrapper__header) {
+.launchpad-widget--ground:not(.launchpad-widget--editing)
+	:deep(.cn-widget-wrapper__header) {
 	padding-inline: 0;
 }
 
@@ -1004,12 +1197,26 @@ export default {
    (styleConfig.cssVars passes only --cn-* names). Left unset, both fall back
    to the library's own colours, so nothing changes.
    @spec openspec/changes/archive/2026-12-04-chart-over-norm-colours/specs/widget-style-config/spec.md */
-.launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-fill) {
-	background: var(--cn-chart-bar-over-norm-fill, var(--color-element-warning, var(--color-warning)));
+.launchpad-widget
+	:deep(
+		.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning
+			.cn-chart-widget__bar-fill
+	) {
+	background: var(
+		--cn-chart-bar-over-norm-fill,
+		var(--color-element-warning, var(--color-warning))
+	);
 }
 
-.launchpad-widget :deep(.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-value) {
-	color: var(--cn-chart-bar-over-norm-value-color, var(--color-warning-text, var(--color-warning)));
+.launchpad-widget
+	:deep(
+		.cn-chart-widget__bar-row--over-norm.cn-chart-widget__bar-row--warning
+			.cn-chart-widget__bar-value
+	) {
+	color: var(
+		--cn-chart-bar-over-norm-value-color,
+		var(--color-warning-text, var(--color-warning))
+	);
 }
 
 /* The drag grip sits at the top left of a widget in edit mode; the card's
@@ -1038,14 +1245,101 @@ export default {
 	padding-inline-start: 42px;
 }
 
-.launchpad-widget--editing:has(.tile-widget, .cn-app-tile-widget) .launchpad-widget__grip {
+.launchpad-widget--editing:has(
+		.tile-widget,
+		.cn-app-tile-widget,
+		.cn-dash-tile-widget
+	)
+	.launchpad-widget__grip {
 	top: 6px;
 	inset-inline-start: 6px;
 }
 
-/* A Menu that draws its own title: the title moves right of the grip (#3496). */
-.launchpad-widget--editing :deep(.cn-menu-widget__title) {
-	padding-inline-start: 32px;
+/* An app tile is a square in the middle of its placement: the grip and the
+   menu go to the square's own corners, not the placement's (#3496). */
+.launchpad-widget--editing:has(.cn-app-tile-widget) {
+	container-type: size;
+	--lp-app-tile-inset-x: calc((100cqw - min(100cqw, 100cqh)) / 2);
+	--lp-app-tile-inset-y: calc((100cqh - min(100cqw, 100cqh)) / 2);
+}
+
+.launchpad-widget--editing:has(.cn-app-tile-widget) .launchpad-widget__grip {
+	top: calc(var(--lp-app-tile-inset-y) + 6px);
+	inset-inline-start: calc(var(--lp-app-tile-inset-x) + 6px);
+}
+
+.launchpad-widget--editing:has(.cn-app-tile-widget) .launchpad-widget__cog {
+	top: calc(var(--lp-app-tile-inset-y) + 8px);
+	right: calc(var(--lp-app-tile-inset-x) + 8px);
+}
+
+/* A titled Menu is headed by the card (#3498): the menu's own heading would
+   say it twice. A bar or mega menu keeps the title for screen readers only,
+   as the menu drew it. The card lays out as a grid: the bar and its Actions
+   button share the first row, which takes all spare height, and a footer
+   keeps its own height below them. */
+.launchpad-widget--menu-titled :deep(.cn-menu-widget__title--card) {
+	display: none;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__header-left) {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper) {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	grid-template-rows: minmax(0, 1fr) auto auto;
+}
+
+/* Stronger than the board look's header padding in workspace.css. */
+.launchpad-widget.launchpad-widget--menu-title-unseen
+	:deep(.cn-widget-wrapper > .cn-widget-wrapper__header) {
+	grid-area: 1 / 2;
+	align-self: start;
+	padding-block: 0;
+	border-bottom: 0;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__content) {
+	grid-area: 1 / 1;
+	min-width: 0;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__link-footer) {
+	grid-area: 2 / 1 / auto / -1;
+}
+
+.launchpad-widget--menu-title-unseen :deep(.cn-widget-wrapper__footer) {
+	grid-area: 3 / 1 / auto / -1;
+}
+
+/* A Section heading draws its own title: it moves right of the grip (#3496). */
+.launchpad-widget--editing :deep(.lp-section-heading) {
+	padding-inline-start: 42px;
+}
+
+/* So does the label of a statistic tile without a card title (Statistic / KPI,
+   Statistic card, Comparison / delta, Gauge): it starts where a card's title
+   does (#3496). Only the top tile moves: the later tiles of a Figures grid and
+   the children of a Container or Tabs widget (below its header in edit mode)
+   are clear of the grip, and so is the number below. */
+.launchpad-widget--editing:not(
+		:has(.cn-widget-wrapper__header-left, .container-widget)
+	)
+	:deep(
+		.cn-kpi-card--board.cn-kpi-card--stacked:not(.cn-kpi-card ~ .cn-kpi-card)
+			.cn-kpi-card__title
+	) {
+	padding-inline-start: 24px;
 }
 
 /* REQ-PERM-004: the compulsory lock sits left of the menu in edit mode. */
@@ -1091,27 +1385,9 @@ export default {
 	z-index: 10;
 }
 
-/* REQ-WDG-050: in view mode the reader's menu (Hide for me) shows while the
-   pointer is on the widget or focus is inside it, so a dashboard at rest
-   carries no menus (the boards draw none). A touch screen keeps it shown. */
-@media (hover: hover) {
-	.launchpad-widget__cog--reader {
-		opacity: 0;
-		transition: opacity 120ms ease;
-	}
-
-	.launchpad-widget:hover > .launchpad-widget__cog--reader,
-	.launchpad-widget:focus-within > .launchpad-widget__cog--reader,
-	.launchpad-widget__cog--reader:has([aria-expanded='true']) {
-		opacity: 1;
-	}
-}
-
-@media (prefers-reduced-motion: reduce) {
-	.launchpad-widget__cog--reader {
-		transition: none;
-	}
-}
+/* REQ-WDG-050: in view mode the reader's menu (Hide for me) is drawn at rest,
+   like the board conduction/WidgetChrome draws every widget's menu trigger
+   (design-system#1571 section 1); it used to appear only on hover. */
 
 /* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board
    conduction/LpToday "Team"): the initials sit in a pointy-top hexagon, the

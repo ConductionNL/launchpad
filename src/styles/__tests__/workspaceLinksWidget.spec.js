@@ -12,13 +12,19 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
-const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8')
+const css = readFileSync(resolve(__dirname, '../workspace.css'), 'utf8').replace(
+	/\s+/g,
+	' ',
+)
 
 describe('workspace.css and the links widget', () => {
 	it('targets the links widget only inside the board look', () => {
-		const selectors = (css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g) ?? [])
-			.flatMap((list) => list.split(/,(?![^(]*\))/))
-		const linkRules = selectors.filter((selector) => selector.includes('.cn-links-widget'))
+		const selectors = (
+			css.replace(/\/\*[\s\S]*?\*\//g, '').match(/[^{}]+(?=\{)/g) ?? []
+		).flatMap((list) => list.split(/,(?![^(]*\))/))
+		const linkRules = selectors.filter((selector) =>
+			selector.includes('.cn-links-widget'),
+		)
 		for (const selector of linkRules) {
 			expect(selector.trim()).toMatch(/^\.cn-look-board /)
 		}

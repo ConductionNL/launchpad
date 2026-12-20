@@ -33,7 +33,13 @@ const stubs = { WidgetRenderer: true, AcknowledgementPrompt: true, EyeOff: true 
 function mountWidget(props) {
 	return mount(WidgetWrapper, {
 		props: { placement: { id: 5, widgetId: 'text', isCompulsory: 0 }, ...props },
-		global: { stubs, mocks: { t: (_a, s) => s } },
+		global: {
+			stubs,
+			mocks: {
+				t: (_a, s, vars) =>
+					s.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match),
+			},
+		},
 	})
 }
 
@@ -53,11 +59,28 @@ describe('WidgetWrapper hide for me', () => {
 		expect(actions.props('forceMenu')).toBe(true)
 	})
 
-	it('marks the view-mode menu as the reader menu, which shows on hover or focus only', () => {
-		const menu = mountWidget({ canHideForMe: true }).find('.launchpad-widget__cog')
+	it('marks the view-mode menu as the reader menu', () => {
+		const menu = mountWidget({ canHideForMe: true }).find(
+			'.launchpad-widget__cog',
+		)
 		expect(menu.classes()).toContain('launchpad-widget__cog--reader')
-		const editing = mountWidget({ editMode: true }).find('.launchpad-widget__cog')
+		const editing = mountWidget({ editMode: true }).find(
+			'.launchpad-widget__cog',
+		)
 		expect(editing.classes()).not.toContain('launchpad-widget__cog--reader')
+	})
+
+	it("names the reader menu after its widget (board conduction/WidgetChrome: 'Acties voor {title}')", () => {
+		const menu = mountWidget({
+			canHideForMe: true,
+			placement: {
+				id: 5,
+				widgetId: 'text',
+				isCompulsory: 0,
+				customTitle: 'Mijn taken',
+			},
+		}).find('.launchpad-widget__cog--reader .actions')
+		expect(menu.attributes('aria-label')).toBe('Actions for Mijn taken')
 	})
 
 	it('offers nothing for a compulsory widget, in edit mode, or when not allowed', () => {

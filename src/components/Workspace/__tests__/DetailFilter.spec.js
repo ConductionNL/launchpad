@@ -33,12 +33,19 @@ describe('DetailFilter', () => {
 	it('offers only select fields that have options', () => {
 		const wrapper = mount(DetailFilter, { props: { fields } })
 
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('options').map((f) => f.key)).toEqual(['team', 'tags'])
+		expect(
+			wrapper
+				.findComponent({ name: 'NcSelect' })
+				.props('options')
+				.map((f) => f.key),
+		).toEqual(['team', 'tags'])
 		expect(wrapper.findAllComponents({ name: 'NcSelect' })).toHaveLength(1)
 	})
 
 	it('renders nothing without a filterable field', () => {
-		const wrapper = mount(DetailFilter, { props: { fields: [fields[2], fields[3]] } })
+		const wrapper = mount(DetailFilter, {
+			props: { fields: [fields[2], fields[3]] },
+		})
 
 		expect(wrapper.find('[data-testid="detail-filter"]').exists()).toBe(false)
 	})
@@ -46,18 +53,32 @@ describe('DetailFilter', () => {
 	it('emits the filter once a field and a value are chosen, and null when either is cleared', async () => {
 		const wrapper = mount(DetailFilter, { props: { fields } })
 
-		await wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', fields[0])
+		await wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', fields[0])
 		const valueSelect = wrapper.findAllComponents({ name: 'NcSelect' })[1]
 		expect(valueSelect.props('inputLabel')).toBe('Team')
 		expect(valueSelect.props('options')).toEqual(['Red', 'Blue'])
 
 		await valueSelect.vm.$emit('update:modelValue', 'Blue')
-		await wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', fields[1])
+		await wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', fields[1])
 		expect(wrapper.vm.value).toBeNull()
 
-		await wrapper.findAllComponents({ name: 'NcSelect' })[1].vm.$emit('update:modelValue', 'a')
-		await wrapper.findAllComponents({ name: 'NcSelect' })[1].vm.$emit('update:modelValue', null)
+		await wrapper
+			.findAllComponents({ name: 'NcSelect' })[1]
+			.vm.$emit('update:modelValue', 'a')
+		await wrapper
+			.findAllComponents({ name: 'NcSelect' })[1]
+			.vm.$emit('update:modelValue', null)
 
-		expect(wrapper.emitted('change')).toEqual([[null], [{ team: 'Blue' }], [null], [{ tags: 'a' }], [null]])
+		expect(wrapper.emitted('change')).toEqual([
+			[null],
+			[{ team: 'Blue' }],
+			[null],
+			[{ tags: 'a' }],
+			[null],
+		])
 	})
 })

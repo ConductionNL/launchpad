@@ -15,7 +15,10 @@ import path from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { CELL_HEIGHT, GRID_MARGIN } from '../../composables/useGridManager.js'
 
-const source = readFileSync(path.resolve(__dirname, '../PublicDashboardGrid.vue'), 'utf8')
+const source = readFileSync(
+	path.resolve(__dirname, '../PublicDashboardGrid.vue'),
+	'utf8',
+)
 
 /**
  * The declarations of the one rule whose selector is exactly `selector`.
@@ -31,8 +34,12 @@ function rule(selector) {
 
 describe('PublicDashboardGrid row pitch', () => {
 	it('a kiosk screen draws the workspace card height: 52 px rows and a 16 px gap', () => {
-		const screen = rule('.public-dashboard-grid--screen .public-share-view__grid')
-		expect(screen).toContain(`grid-auto-rows: ${CELL_HEIGHT - 2 * GRID_MARGIN}px;`)
+		const screen = rule(
+			'.public-dashboard-grid--screen .public-share-view__grid',
+		)
+		expect(screen).toContain(
+			`grid-auto-rows: ${CELL_HEIGHT - 2 * GRID_MARGIN}px;`,
+		)
 		expect(screen).toContain(`gap: ${2 * GRID_MARGIN}px;`)
 		expect(CELL_HEIGHT - 2 * GRID_MARGIN).toBe(52)
 	})

@@ -84,7 +84,12 @@ const ORDERABLE = ['number', 'string', 'date', 'duration']
  * @return {boolean} True when it fits.
  */
 function fits(actual, allowed) {
-	return actual === 'any' || actual === 'null' || allowed.includes('*') || allowed.includes(actual)
+	return (
+		actual === 'any'
+		|| actual === 'null'
+		|| allowed.includes('*')
+		|| allowed.includes(actual)
+	)
 }
 
 /**
@@ -187,9 +192,14 @@ const STRING_FORMAT_TYPES = {
  * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-002-type-checking-at-save-time
  */
 export function typeOfProperty(property) {
-	const spec = typeof property === 'string' ? { type: property } : (property || {})
-	const type = Array.isArray(spec.type) ? spec.type.find((t) => t !== 'null') : spec.type
-	if (type === 'string') return Object.hasOwn(STRING_FORMAT_TYPES, spec.format) ? STRING_FORMAT_TYPES[spec.format] : 'string'
+	const spec = typeof property === 'string' ? { type: property } : property || {}
+	const type = Array.isArray(spec.type)
+		? spec.type.find((t) => t !== 'null')
+		: spec.type
+	if (type === 'string')
+		return Object.hasOwn(STRING_FORMAT_TYPES, spec.format)
+			? STRING_FORMAT_TYPES[spec.format]
+			: 'string'
 	return Object.hasOwn(PROPERTY_TYPES, type) ? PROPERTY_TYPES[type] : 'any'
 }
 
@@ -209,7 +219,9 @@ export function typeOfPath(schema, path) {
 	}
 	let node = schema
 	for (const part of path.split('.')) {
-		const next = node?.properties?.[part] ?? (node?.type === 'array' ? node.items?.properties?.[part] : undefined)
+		const next =
+			node?.properties?.[part]
+			?? (node?.type === 'array' ? node.items?.properties?.[part] : undefined)
 		if (!next) return 'any'
 		node = next
 	}
@@ -226,11 +238,12 @@ export function typeOfPath(schema, path) {
  * @throws {CalculatedFieldError} `typeError` naming both operands.
  */
 function binaryType(node, left, right) {
-	const refuse = () => new CalculatedFieldError({
-		error: 'typeError',
-		message: `Cannot apply '${node.op}' to ${describeNode(node.left)} (${left}) and ${describeNode(node.right)} (${right})`,
-		operands: [describeNode(node.left), describeNode(node.right)],
-	})
+	const refuse = () =>
+		new CalculatedFieldError({
+			error: 'typeError',
+			message: `Cannot apply '${node.op}' to ${describeNode(node.left)} (${left}) and ${describeNode(node.right)} (${right})`,
+			operands: [describeNode(node.left), describeNode(node.right)],
+		})
 	const known = [left, right].filter((type) => type !== 'any' && type !== 'null')
 	const result = operatorResult(node.op, known)
 	if (result === null) throw refuse()
@@ -247,9 +260,12 @@ function binaryType(node, left, right) {
  * @return {string|null} The result type, or null.
  */
 function operatorResult(op, known) {
-	if (ARITHMETIC.includes(op)) return known.every((type) => type === 'number') ? 'number' : null
-	if (op === 'and' || op === 'or') return known.every((type) => type === 'boolean') ? 'boolean' : null
-	if (ORDERING.includes(op) && known.some((type) => !ORDERABLE.includes(type))) return null
+	if (ARITHMETIC.includes(op))
+		return known.every((type) => type === 'number') ? 'number' : null
+	if (op === 'and' || op === 'or')
+		return known.every((type) => type === 'boolean') ? 'boolean' : null
+	if (ORDERING.includes(op) && known.some((type) => !ORDERABLE.includes(type)))
+		return null
 	return known.length === 2 && known[0] !== known[1] ? null : 'boolean'
 }
 
@@ -264,17 +280,24 @@ function operatorResult(op, known) {
 function callType(node, types) {
 	const signature = SIGNATURES[node.name]
 	if (!signature) {
-		throw new CalculatedFieldError({ error: 'unknownFunction', name: node.name, message: `Unknown function '${node.name}'` })
+		throw new CalculatedFieldError({
+			error: 'unknownFunction',
+			name: node.name,
+			message: `Unknown function '${node.name}'`,
+		})
 	}
 	types.forEach((type, i) => {
-		const allowed = i < signature.params.length ? signature.params[i] : signature.rest
+		const allowed =
+			i < signature.params.length ? signature.params[i] : signature.rest
 		if (allowed && !fits(type, allowed)) {
 			throw signatureError(node.name, i, node.args[i], type, allowed)
 		}
 	})
 	if (!signature.unify) return signature.returns
 	const picked = signature.unify(types, node.args)
-	return Array.isArray(picked) ? unify(picked, node.args) : unify(picked.types, picked.nodes)
+	return Array.isArray(picked)
+		? unify(picked, node.args)
+		: unify(picked.types, picked.nodes)
 }
 
 /**
@@ -316,7 +339,10 @@ function ifType(node, env) {
 			operands: [describeNode(node.cond)],
 		})
 	}
-	return unify([env.infer(node.then), env.infer(node.else)], [node.then, node.else])
+	return unify(
+		[env.infer(node.then), env.infer(node.else)],
+		[node.then, node.else],
+	)
 }
 
 /**
@@ -324,12 +350,17 @@ function ifType(node, env) {
  */
 const NODE_TYPES = {
 	literal: (node) => node.valueType,
-	fieldRef: (node, env) => (node.source === 'self'
-		? typeOfPath(env.fieldSchema, node.path)
-		: typeOfPath(env.widgetSchemas[node.source.slice('widget:'.length)], node.path)),
+	fieldRef: (node, env) =>
+		node.source === 'self'
+			? typeOfPath(env.fieldSchema, node.path)
+			: typeOfPath(
+					env.widgetSchemas[node.source.slice('widget:'.length)],
+					node.path,
+				),
 	calculatedRef: (node, env) => env.calculatedTypes[node.name] || 'any',
 	unary: unaryType,
-	binary: (node, env) => binaryType(node, env.infer(node.left), env.infer(node.right)),
+	binary: (node, env) =>
+		binaryType(node, env.infer(node.left), env.infer(node.right)),
 	if: ifType,
 	call: (node, env) => callType(node, node.args.map(env.infer)),
 }
@@ -353,7 +384,10 @@ export function inferType(ast, fieldSchema, options = {}) {
 	}
 	env.infer = (node) => {
 		if (!Object.hasOwn(NODE_TYPES, node.type)) {
-			throw new CalculatedFieldError({ error: 'typeError', message: `Unknown node '${node.type}'` })
+			throw new CalculatedFieldError({
+				error: 'typeError',
+				message: `Unknown node '${node.type}'`,
+			})
 		}
 		return NODE_TYPES[node.type](node, env)
 	}

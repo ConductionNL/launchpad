@@ -232,40 +232,98 @@ class TenantThemeService {
 		}
 
 		$variables = ($input['cssVariables'] ?? []);
-		if (is_array($variables) === false) {
-			return self::refusal(
-				error: 'invalid_cssVariables',
-				message: 'CSS variables are an object of --name: value.',
-				field: 'cssVariables',
-				code: 'invalid_cssVariables'
-			);
-		}
-
-		foreach ($variables as $name => $value) {
-			if (is_string($name) === false || preg_match('~^--[a-zA-Z0-9_-]+$~', $name) !== 1
-				|| is_scalar($value) === false || preg_match('~[;{}<>\\\\]~', (string)$value) === 1
-			) {
-				return self::refusal(
-					error: 'invalid_cssVariables',
-					message: 'A CSS variable is named --name and its value holds no ; { } < > or \\.',
-					field: 'cssVariables.' . (string)$name,
-					code: 'invalid_cssVariables'
-				);
-			}
-		}
-
-		$css = $this->validator->validateCss(customCss: (string)($input['customCss'] ?? ''));
-		if ($css !== null) {
-			return self::refusal(error: 'invalid_customCss', message: (string)$css['message'], field: 'customCss', code: 'non_root_selector');
-		}
-
-		$logo = ($input['logoUrl'] ?? null);
-		if ($logo !== null && $logo !== '' && (is_string($logo) === false || preg_match('~^https://[^\s"\'<>]+$~', $logo) !== 1)) {
-			return self::refusal(error: 'invalid_logoUrl', message: 'The logo is an https URL.', field: 'logoUrl', code: 'invalid_logoUrl');
+		$refusal   = self::variablesRefusal(variables: $variables)
+			?? $this->customCssRefusal(customCss: (string)($input['customCss'] ?? ''))
+			?? self::logoRefusal(logo: ($input['logoUrl'] ?? null));
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		return $this->contrastRefusal(variables: $variables);
 	}//end refusalFor()
+
+	/**
+	 * Why the CSS variables are refused, or null: an object of --name: value
+	 * whose values hold no ; { } < > or \.
+	 *
+	 * @param mixed $variables The theme's cssVariables.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function variablesRefusal(mixed $variables): ?array {
+		if (is_array($variables) === false) {
+			$message = 'CSS variables are an object of --name: value.';
+			return self::refusal(error: 'invalid_cssVariables', message: $message, field: 'cssVariables', code: 'invalid_cssVariables');
+		}
+
+		foreach ($variables as $name => $value) {
+			if (self::isBadVariable(name: $name, value: $value) === true) {
+				$message = 'A CSS variable is named --name and its value holds no ; { } < > or \\.';
+				return self::refusal(error: 'invalid_cssVariables', message: $message, field: 'cssVariables.' . (string)$name, code: 'invalid_cssVariables');
+			}
+		}
+
+		return null;
+	}//end variablesRefusal()
+
+	/**
+	 * Whether one CSS variable is not a --name with a plain scalar value.
+	 *
+	 * @param mixed $name  The variable name.
+	 * @param mixed $value The variable value.
+	 *
+	 * @return bool
+	 */
+	private static function isBadVariable(mixed $name, mixed $value): bool {
+		return is_string($name) === false || preg_match('~^--[a-zA-Z0-9_-]+$~', $name) !== 1
+			|| is_scalar($value) === false || preg_match('~[;{}<>\\\\]~', (string)$value) === 1;
+	}//end isBadVariable()
+
+	/**
+	 * Why the custom CSS is refused, or null.
+	 *
+	 * @param string $customCss The theme's custom CSS.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function customCssRefusal(string $customCss): ?array {
+		$css = $this->validator->validateCss(customCss: $customCss);
+		if ($css === null) {
+			return null;
+		}
+
+		return self::refusal(error: 'invalid_customCss', message: (string)$css['message'], field: 'customCss', code: 'non_root_selector');
+	}//end customCssRefusal()
+
+	/**
+	 * Why the logo is refused, or null: an https URL when given.
+	 *
+	 * @param mixed $logo The theme's logoUrl.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function logoRefusal(mixed $logo): ?array {
+		if (self::isBadLogo(logo: $logo) === true) {
+			return self::refusal(error: 'invalid_logoUrl', message: 'The logo is an https URL.', field: 'logoUrl', code: 'invalid_logoUrl');
+		}
+
+		return null;
+	}//end logoRefusal()
+
+	/**
+	 * Whether a given logo is not an https URL; no logo is fine.
+	 *
+	 * @param mixed $logo The theme's logoUrl.
+	 *
+	 * @return bool
+	 */
+	private static function isBadLogo(mixed $logo): bool {
+		if ($logo === null || $logo === '') {
+			return false;
+		}
+
+		return is_string($logo) === false || preg_match('~^https://[^\s"\'<>]+$~', $logo) !== 1;
+	}//end isBadLogo()
 
 	/**
 	 * Why the colours fail WCAG AA on the surface, or null.
@@ -292,7 +350,7 @@ class TenantThemeService {
 
 			return self::refusal(
 				error: 'insufficient_contrast',
-				message: sprintf('%s colour %s against surface %s has contrast ratio %s:1. WCAG AA requires 4.5:1 for text.', $label, $colour, $surface, $shown),
+				message: sprintf('%s color %s against surface %s has contrast ratio %s:1. WCAG AA requires 4.5:1 for text.', $label, $colour, $surface, $shown),
 				field: 'cssVariables.' . $name,
 				code: 'insufficient_contrast'
 			);

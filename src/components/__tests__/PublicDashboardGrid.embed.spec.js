@@ -16,7 +16,17 @@ import PublicDashboardGrid from '../PublicDashboardGrid.vue'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text) => text }))
 
-const placements = [{ id: 1, widgetId: 'tile-mail', tileType: 'app', gridX: 0, gridY: 0, tileTitle: 'Mail', tileLinkValue: '/apps/mail' }]
+const placements = [
+	{
+		id: 1,
+		widgetId: 'tile-mail',
+		tileType: 'app',
+		gridX: 0,
+		gridY: 0,
+		tileTitle: 'Mail',
+		tileLinkValue: '/apps/mail',
+	},
+]
 
 /**
  * The grid's root and its one tile.
@@ -25,8 +35,16 @@ const placements = [{ id: 1, widgetId: 'tile-mail', tileType: 'app', gridX: 0, g
  * @return {{root: object, tile: object}}
  */
 function render(embedContext) {
-	const wrapper = mount(PublicDashboardGrid, { props: { placements, ...(embedContext === undefined ? {} : { embedContext }) } })
-	return { root: wrapper.find('.public-dashboard-grid'), tile: wrapper.find('.public-share-view__tile') }
+	const wrapper = mount(PublicDashboardGrid, {
+		props: {
+			placements,
+			...(embedContext === undefined ? {} : { embedContext }),
+		},
+	})
+	return {
+		root: wrapper.find('.public-dashboard-grid'),
+		tile: wrapper.find('.public-share-view__tile'),
+	}
 }
 
 describe('PublicDashboardGrid in an embed', () => {
@@ -39,7 +57,10 @@ describe('PublicDashboardGrid in an embed', () => {
 	})
 
 	it('drops tile links under a read-only scope', () => {
-		const { root, tile } = render({ scope: { mode: 'read', allowedActions: ['interact'] }, filters: {} })
+		const { root, tile } = render({
+			scope: { mode: 'read', allowedActions: ['interact'] },
+			filters: {},
+		})
 		expect(root.classes()).toContain('public-dashboard-grid--embed')
 		expect(root.attributes('data-embed-mode')).toBe('read')
 		expect(tile.attributes('href')).toBeUndefined()
@@ -47,12 +68,16 @@ describe('PublicDashboardGrid in an embed', () => {
 	})
 
 	it('drops tile links when interactions leave out interact', () => {
-		const { tile } = render({ scope: { mode: 'read-with-interactions', allowedActions: ['export'] } })
+		const { tile } = render({
+			scope: { mode: 'read-with-interactions', allowedActions: ['export'] },
+		})
 		expect(tile.attributes('href')).toBeUndefined()
 	})
 
 	it('opens a tile link outside the embed when the scope allows interact', () => {
-		const { root, tile } = render({ scope: { mode: 'read-with-interactions', allowedActions: ['interact'] } })
+		const { root, tile } = render({
+			scope: { mode: 'read-with-interactions', allowedActions: ['interact'] },
+		})
 		expect(root.attributes('data-embed-mode')).toBe('read-with-interactions')
 		expect(tile.attributes('href')).toBe(render().tile.attributes('href'))
 		expect(tile.attributes('target')).toBe('_blank')

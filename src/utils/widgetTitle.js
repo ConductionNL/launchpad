@@ -52,7 +52,7 @@ import { readerText } from './readerLanguage.js'
  *
  * Order, most specific first:
  *  1. a launcher tile's own title
- *  2. the author's explicit per-placement override
+ *  2. the author's explicit per-placement override, else a Menu's own title
  *  3. the Nextcloud Dashboard widget the placement IS
  *  4. the Nextcloud Dashboard widget an `nc-widget` placement PROXIES
  *  5. the name of the placement's mode, where a type has one: a people
@@ -92,7 +92,52 @@ export function resolveWidgetTitle(placement, availableWidgets) {
  * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
  */
 function ownTitle(placement) {
-	return launcherTitle(placement) ?? (presetTitle(placement) || readerText(placement.customTitle) || null)
+	return (
+		launcherTitle(placement)
+		?? (presetTitle(placement)
+			|| readerText(placement.customTitle)
+			|| menuTitle(placement)
+			|| null)
+	)
+}
+
+/**
+ * A Menu's own title (`content.title`), which its card shows (#3498).
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The title, or '' for another widget or an untitled menu.
+ * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-001-widget-registration-and-default-structure
+ */
+export function menuTitle(placement) {
+	if (placement.widgetId !== 'menu') {
+		return ''
+	}
+	return String(readerText(placement.content?.title) || '').trim()
+}
+
+/**
+ * The name a card without a header row shows in its body: a stat card's
+ * label (`content.label`), a section heading's or menu's text
+ * (`content.title`), the Today-first card's title (`content.firstTitle`).
+ * The card's action menu is named after it ("Actions for Leads"), not after
+ * the widget type ("Actions for Statistic / KPI"), which the reader never sees.
+ *
+ * @param {object} placement The widget placement.
+ * @return {string} The visible name, or '' when the body names none.
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+ */
+export function visibleCardName(placement) {
+	const content = placement?.content
+	if (!content || typeof content !== 'object') {
+		return ''
+	}
+	for (const key of ['label', 'title', 'firstTitle']) {
+		const text = String(readerText(content[key]) || '').trim()
+		if (text !== '') {
+			return text
+		}
+	}
+	return ''
 }
 
 /**
@@ -159,7 +204,10 @@ function catalogTitle(placement, catalog) {
  * @spec openspec/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
  */
 function modeTitle(placement) {
-	if (placement.widgetId === 'people' && placement.content?.selectionMode === 'new') {
+	if (
+		placement.widgetId === 'people'
+		&& placement.content?.selectionMode === 'new'
+	) {
 		return t('launchpad', 'New colleagues')
 	}
 	return null

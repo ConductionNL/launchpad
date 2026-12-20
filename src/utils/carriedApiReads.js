@@ -72,8 +72,9 @@ function queryEntries(query, params) {
 	const given = Object.entries(params || {})
 		.filter(([, value]) => value !== undefined && value !== null)
 		.map(([name, value]) => [name, String(value)])
-	return [...new URLSearchParams(query).entries(), ...given]
-		.sort(([a], [b]) => a.localeCompare(b))
+	return [...new URLSearchParams(query).entries(), ...given].sort(([a], [b]) =>
+		a.localeCompare(b),
+	)
 }
 
 /**
@@ -97,11 +98,18 @@ function reads() {
  * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
  */
 function keyed(list) {
-	const usable = list.filter((entry) => typeof entry?.path === 'string' && Object.hasOwn(entry, 'data'))
-	return new Map(usable.map((entry) => [
-		requestKey(APP_SEGMENT + entry.path, entry.params || {}),
-		{ data: entry.data, status: Number.isInteger(entry.status) ? entry.status : 200 },
-	]))
+	const usable = list.filter(
+		(entry) => typeof entry?.path === 'string' && Object.hasOwn(entry, 'data'),
+	)
+	return new Map(
+		usable.map((entry) => [
+			requestKey(APP_SEGMENT + entry.path, entry.params || {}),
+			{
+				data: entry.data,
+				status: Number.isInteger(entry.status) ? entry.status : 200,
+			},
+		]),
+	)
 }
 
 /**
@@ -138,17 +146,22 @@ export function answerCarried(config) {
 	}
 	const hit = takeCarriedRead(config.url, config.params)
 	// A carried status the request would refuse (a 410 read by a client that wants 200) goes out instead.
-	if (hit === null || (typeof config.validateStatus === 'function' && !config.validateStatus(hit.status))) {
+	if (
+		hit === null
+		|| (typeof config.validateStatus === 'function'
+			&& !config.validateStatus(hit.status))
+	) {
 		return config[EARLY_FLAG] === true ? config : answerEarly(config)
 	}
-	config.adapter = () => Promise.resolve({
-		data: hit.data,
-		status: hit.status,
-		statusText: hit.status === 200 ? 'OK' : '',
-		headers: {},
-		config,
-		request: null,
-	})
+	config.adapter = () =>
+		Promise.resolve({
+			data: hit.data,
+			status: hit.status,
+			statusText: hit.status === 200 ? 'OK' : '',
+			headers: {},
+			config,
+			request: null,
+		})
 	return config
 }
 

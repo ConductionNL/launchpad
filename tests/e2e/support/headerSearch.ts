@@ -42,7 +42,7 @@ export async function searchFromHeader(page: Page, term: string): Promise<Locato
 	const control = headerSearchControl(page)
 	await expect(control).toBeVisible({ timeout: 20_000 })
 	const field = page.locator('#header input.unified-search-input__input')
-	if (await field.count() > 0) {
+	if ((await field.count()) > 0) {
 		await field.first().fill(term)
 		const popover = page.locator('.unified-search-modal-root')
 		await expect(popover).toBeVisible({ timeout: 15_000 })
@@ -50,8 +50,13 @@ export async function searchFromHeader(page: Page, term: string): Promise<Locato
 	}
 
 	await control.click()
-	const dialog = page.locator('.unified-search-modal').or(page.getByRole('dialog', { name: /search/i })).first()
-	const everywhere = page.locator('#header').getByRole('button', { name: /search everywhere/i })
+	const dialog = page
+		.locator('.unified-search-modal')
+		.or(page.getByRole('dialog', { name: /search/i }))
+		.first()
+	const everywhere = page
+		.locator('#header')
+		.getByRole('button', { name: /search everywhere/i })
 	await expect(dialog.or(everywhere).first()).toBeVisible({ timeout: 15_000 })
 	if (await everywhere.isVisible()) {
 		// thematiq's field label lies over the button while the local search is open.
@@ -60,4 +65,28 @@ export async function searchFromHeader(page: Page, term: string): Promise<Locato
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
 	await dialog.getByRole('textbox').first().fill(term)
 	return dialog
+}
+
+/**
+ * One result row in a provider group of the search results.
+ *
+ * Nextcloud 35 (stable35 since December 2026) draws each result as a listbox
+ * option whose anchor has no `href`: it opens `resourceUrl` from a click
+ * handler. Earlier builds put the URL on the anchor. The row is therefore found
+ * by its link where there is one, and otherwise by its visible text.
+ *
+ * @param section a provider group (`.result`) of the results.
+ * @param urlPart a fragment of the result's resourceUrl (a uuid, `widget=<id>`).
+ * @param text text the row shows, unique to the result (its title).
+ * @return the row, or its link on builds that render one.
+ */
+export function searchResultRow(
+	section: Locator,
+	urlPart: string,
+	text: string,
+): Locator {
+	return section
+		.locator(`a[href*="${urlPart}"]`)
+		.or(section.getByRole('option').filter({ hasText: text }))
+		.first()
 }

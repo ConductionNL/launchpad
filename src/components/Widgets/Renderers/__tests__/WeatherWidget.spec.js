@@ -15,7 +15,9 @@ import WeatherWidget from '../WeatherWidget.vue'
 import { fetchWeatherReading } from '../../../../services/weatherClient.js'
 
 const viewer = vi.hoisted(() => ({ isAdmin: false }))
-vi.mock('@nextcloud/auth', () => ({ getCurrentUser: () => ({ uid: 'u', isAdmin: viewer.isAdmin }) }))
+vi.mock('@nextcloud/auth', () => ({
+	getCurrentUser: () => ({ uid: 'u', isAdmin: viewer.isAdmin }),
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
 vi.mock('../../../../services/weatherClient.js', () => ({
@@ -211,8 +213,21 @@ describe('WeatherWidget — REQ-PSHR-011 a public screen passes its own reading 
 
 	// add-widget-dialog-with-miniatures REQ-WDG-048: the weather card's miniature.
 	it('draws its sample reading as a miniature and fetches nothing', async () => {
-		const sampleReading = { location: 'Utrecht', tempValue: 7, units: 'metric', conditionCode: 'rain', conditionText: 'Light rain', stale: false }
-		const wrapper = mount(WeatherWidget, { propsData: { content: { sampleReading }, placement: { id: 0 }, preview: true } })
+		const sampleReading = {
+			location: 'Utrecht',
+			tempValue: 7,
+			units: 'metric',
+			conditionCode: 'rain',
+			conditionText: 'Light rain',
+			stale: false,
+		}
+		const wrapper = mount(WeatherWidget, {
+			propsData: {
+				content: { sampleReading },
+				placement: { id: 0 },
+				preview: true,
+			},
+		})
 		await flushPromises()
 		expect(fetchWeatherReading).not.toHaveBeenCalled()
 		expect(wrapper.text()).toContain('Utrecht')
@@ -232,7 +247,9 @@ describe('WeatherWidget — no weather source set up', () => {
 		expect(wrapper.find('.weather-widget__state--empty').exists()).toBe(true)
 		expect(wrapper.find('.weather-widget__state--error').exists()).toBe(false)
 		expect(wrapper.find('.weather-widget__reading').exists()).toBe(false)
-		expect(wrapper.find('.weather-widget__hint').text()).toContain('weather status')
+		expect(wrapper.find('.weather-widget__hint').text()).toContain(
+			'weather status',
+		)
 	})
 
 	it('points at the admin when the widget has its own location', async () => {
@@ -241,26 +258,49 @@ describe('WeatherWidget — no weather source set up', () => {
 			propsData: { content: { location: 'Utrecht' }, placement: { id: 5 } },
 		})
 		await flushPromises()
-		expect(wrapper.find('.weather-widget__hint').text()).toContain('administrator')
+		expect(wrapper.find('.weather-widget__hint').text()).toContain(
+			'administrator',
+		)
 	})
 
 	it('says where the provider is set, and links an administrator there (#3790)', async () => {
 		fetchWeatherReading.mockResolvedValue({ configured: false })
 		viewer.isAdmin = false
-		const user = mount(WeatherWidget, { propsData: { content: { location: 'Amsterdam, NL' }, placement: { id: 5 } } })
+		const user = mount(WeatherWidget, {
+			propsData: {
+				content: { location: 'Amsterdam, NL' },
+				placement: { id: 5 },
+			},
+		})
 		await flushPromises()
 		expect(user.find('.weather-widget__hint').text()).toContain('Controls tab')
-		expect(user.find('[data-testid="weather-widget-provider-link"]').exists()).toBe(false)
+		expect(
+			user.find('[data-testid="weather-widget-provider-link"]').exists(),
+		).toBe(false)
 
 		viewer.isAdmin = true
-		const admin = mount(WeatherWidget, { propsData: { content: { location: 'Amsterdam, NL' }, placement: { id: 5 } } })
+		const admin = mount(WeatherWidget, {
+			propsData: {
+				content: { location: 'Amsterdam, NL' },
+				placement: { id: 5 },
+			},
+		})
 		await flushPromises()
-		expect(admin.find('[data-testid="weather-widget-provider-link"]').attributes('href'))
-			.toBe('/index.php/settings/admin/launchpad#controls/section-weather-provider')
+		expect(
+			admin
+				.find('[data-testid="weather-widget-provider-link"]')
+				.attributes('href'),
+		).toBe(
+			'/index.php/settings/admin/launchpad#controls/section-weather-provider',
+		)
 
-		const ownStatus = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 5 } } })
+		const ownStatus = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 5 } },
+		})
 		await flushPromises()
-		expect(ownStatus.find('[data-testid="weather-widget-provider-link"]').exists()).toBe(false)
+		expect(
+			ownStatus.find('[data-testid="weather-widget-provider-link"]').exists(),
+		).toBe(false)
 		viewer.isAdmin = false
 	})
 })
@@ -268,10 +308,14 @@ describe('WeatherWidget — no weather source set up', () => {
 describe('WeatherWidget while loading (skeletons-follow-the-loaded-layout)', () => {
 	it('waits as a counter, not a spinner, and keeps the words for assistive technology', async () => {
 		fetchWeatherReading.mockReturnValue(new Promise(() => {}))
-		const wrapper = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 42 } } })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 42 } },
+		})
 		await wrapper.vm.$nextTick()
 		const loading = wrapper.find('[data-testid="weather-widget-loading"]')
-		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe('counter')
+		expect(loading.find('.cn-widget-placeholder').attributes('data-shape')).toBe(
+			'counter',
+		)
 		expect(loading.find('.hidden-visually').exists()).toBe(true)
 		expect(wrapper.html()).not.toMatch(/loading-icon/i)
 	})
@@ -291,12 +335,16 @@ describe('WeatherWidget — content.layout row (board LpToday "Weer")', () => {
 
 	it('puts the icon first and the temperature and condition on one line under the place', async () => {
 		fetchWeatherReading.mockResolvedValue(reading)
-		const wrapper = mount(WeatherWidget, { propsData: { content: { layout: 'row' }, placement: { id: 7 } } })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: { layout: 'row' }, placement: { id: 7 } },
+		})
 		await flushPromises()
 		const row = wrapper.find('[data-testid="weather-widget-row"]')
 		expect(row.exists()).toBe(true)
 		expect(wrapper.classes()).toContain('weather-widget--row')
-		expect(row.element.firstElementChild.classList.contains('weather-widget__icon')).toBe(true)
+		expect(
+			row.element.firstElementChild.classList.contains('weather-widget__icon'),
+		).toBe(true)
 		expect(row.find('.weather-widget__location').text()).toBe('Zuiddrecht')
 		const line = row.find('.weather-widget__line')
 		expect(line.find('.weather-widget__temp').exists()).toBe(true)
@@ -305,9 +353,13 @@ describe('WeatherWidget — content.layout row (board LpToday "Weer")', () => {
 
 	it('keeps the centred column by default', async () => {
 		fetchWeatherReading.mockResolvedValue(reading)
-		const wrapper = mount(WeatherWidget, { propsData: { content: {}, placement: { id: 7 } } })
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 7 } },
+		})
 		await flushPromises()
-		expect(wrapper.find('[data-testid="weather-widget-row"]').exists()).toBe(false)
+		expect(wrapper.find('[data-testid="weather-widget-row"]').exists()).toBe(
+			false,
+		)
 		expect(wrapper.classes()).not.toContain('weather-widget--row')
 	})
 })

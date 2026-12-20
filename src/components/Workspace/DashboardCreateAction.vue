@@ -18,7 +18,9 @@
 		hidden
 		data-page-create
 		data-testid="dashboard-create-action"
-		:href="action.href">{{ action.label }}</a>
+		:href="action.href"
+		>{{ action.label }}</a
+	>
 </template>
 
 <script>
@@ -46,10 +48,17 @@ export default {
 		 * The action to declare, or null without a usable one.
 		 *
 		 * @return {{label: string, href: string}|null}
+		 *
+		 * @spec openspec/specs/dashboard-create-action/spec.md#requirement-req-dca-001-a-dashboard-may-name-one-create-action
 		 */
 		action() {
 			const stored = this.dashboard?.createAction
-			if (!stored || typeof stored.href !== 'string' || !stored.href.startsWith('/') || stored.href.startsWith('//')) {
+			if (
+				!stored
+				|| typeof stored.href !== 'string'
+				|| !stored.href.startsWith('/')
+				|| stored.href.startsWith('//')
+			) {
 				return null
 			}
 			const label = readerText(stored.label)

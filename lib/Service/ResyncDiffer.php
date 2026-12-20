@@ -153,30 +153,7 @@ class ResyncDiffer {
 			$templateById[$tp->getId()] = $tp;
 		}
 
-		$matchedTemplateIds = [];
-		$buckets = [
-			'toUpdate' => [],
-			'toRemove' => [],
-			'toPreserve' => [],
-		];
-
-		foreach ($copyPlacements as $cp) {
-			$originId = $cp->getTemplatePlacementId();
-			if ($originId !== null && isset($templateById[$originId]) === true) {
-				$matchedTemplateIds[$originId] = true;
-			}
-
-			[$bucket, $entry] = $this->classifyCopyPlacement(copy: $cp, templateById: $templateById);
-			if ($bucket === null) {
-				// No known origin — a genuinely user-added placement.
-				$bucket = 'toPreserve';
-				if ($this->strategy === TemplateResyncService::STRATEGY_OVERWRITE) {
-					$bucket = 'toRemove';
-				}
-			}
-
-			$buckets[$bucket][] = $entry;
-		}//end foreach
+		[$buckets, $matchedTemplateIds] = $this->bucketCopies(copyPlacements: $copyPlacements, templateById: $templateById);
 
 		$toAdd = $this->unmatchedTemplatePlacements(
 			templatePlacements: $templatePlacements,
@@ -197,6 +174,50 @@ class ResyncDiffer {
 			'toPreserve' => $buckets['toPreserve'],
 		];
 	}//end diff()
+
+	/**
+	 * Sort the copy's placements into update, remove and preserve, and note
+	 * which template placements they came from.
+	 *
+	 * @param WidgetPlacement[]                  $copyPlacements The copy's placements.
+	 * @param array<int|string, WidgetPlacement> $templateById   The template placements by id.
+	 *
+	 * @return array{0: array{toUpdate: list<mixed>, toRemove: list<mixed>, toPreserve: list<mixed>}, 1: array<int|string, true>}
+	 *         The buckets, and the matched template ids.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-007-merge-leaves-a-widget-where-the-person-put-it
+	 */
+	private function bucketCopies(array $copyPlacements, array $templateById): array {
+		$matchedTemplateIds = [];
+		$buckets            = ['toUpdate' => [], 'toRemove' => [], 'toPreserve' => []];
+		foreach ($copyPlacements as $cp) {
+			$originId = $cp->getTemplatePlacementId();
+			if ($originId !== null && isset($templateById[$originId]) === true) {
+				$matchedTemplateIds[$originId] = true;
+			}
+
+			[$bucket, $entry] = $this->classifyCopyPlacement(copy: $cp, templateById: $templateById);
+			$buckets[($bucket ?? $this->userAddedBucket())][] = $entry;
+		}
+
+		return [$buckets, $matchedTemplateIds];
+	}//end bucketCopies()
+
+	/**
+	 * Where a placement with no known origin (one the person added) goes:
+	 * removed on overwrite, kept otherwise.
+	 *
+	 * @return string The bucket name.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-007-merge-leaves-a-widget-where-the-person-put-it
+	 */
+	private function userAddedBucket(): string {
+		if ($this->strategy === TemplateResyncService::STRATEGY_OVERWRITE) {
+			return 'toRemove';
+		}
+
+		return 'toPreserve';
+	}//end userAddedBucket()
 
 	/**
 	 * The spot each added placement takes on a copy under `add_only`: its

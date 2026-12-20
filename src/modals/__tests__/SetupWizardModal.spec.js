@@ -21,7 +21,9 @@ import { api } from '../../services/api.js'
 // Finish run through CnWizardDialog as in the app.
 vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	...(await importOriginal()),
-	CnWizardDialog: (await import('@conduction/nextcloud-vue/src/components/CnWizardDialog/CnWizardDialog.vue')).default,
+	CnWizardDialog: (
+		await import('@conduction/nextcloud-vue/src/components/CnWizardDialog/CnWizardDialog.vue')
+	).default,
 }))
 
 vi.mock('../../services/api.js', () => ({
@@ -53,7 +55,8 @@ const ncButtonStub = {
 const cnDialogStub = {
 	name: 'CnDialog',
 	props: ['name', 'eyebrow'],
-	template: '<div class="cn-dialog-stub"><p data-testid="cn-dialog-eyebrow">{{ eyebrow }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><slot name="actions" /></div>',
+	template:
+		'<div class="cn-dialog-stub"><p data-testid="cn-dialog-eyebrow">{{ eyebrow }}</p><h2 data-testid="cn-dialog-title">{{ name }}</h2><slot /><slot name="actions" /></div>',
 }
 const STEPS = ['welcome', 'groups', 'samples', 'roles', 'done']
 const groupPriorityStub = {
@@ -74,8 +77,26 @@ beforeEach(() => {
 		.mockResolvedValue({ data: { complete: true } })
 	api.listDemoShowcases.mockReset().mockResolvedValue({
 		data: [
-			{ id: 'engineering', name: 'Engineering', language: 'en', description: '', wizardSample: true, dashboardCount: 1, widgetCount: 2, isInstalled: false },
-			{ id: 'sales', name: 'Sales', language: 'en', description: '', wizardSample: false, dashboardCount: 1, widgetCount: 3, isInstalled: true },
+			{
+				id: 'engineering',
+				name: 'Engineering',
+				language: 'en',
+				description: '',
+				wizardSample: true,
+				dashboardCount: 1,
+				widgetCount: 2,
+				isInstalled: false,
+			},
+			{
+				id: 'sales',
+				name: 'Sales',
+				language: 'en',
+				description: '',
+				wizardSample: false,
+				dashboardCount: 1,
+				widgetCount: 3,
+				isInstalled: true,
+			},
 		],
 	})
 	api.installDemoShowcase.mockReset().mockResolvedValue({ data: {} })
@@ -136,8 +157,12 @@ describe('SetupWizardModal', () => {
 		expect(currentStep(wrapper)).toBe(1)
 		// The Vue mixin's t() stub returns the bare key; we just assert the
 		// counter element is present and tied to the wizard's step state.
-		expect(wrapper.find('[data-testid="cn-dialog-eyebrow"]').text()).toBe('Set up Launchpad, step 1 of 5')
-		expect(wrapper.find('[data-testid="cn-dialog-title"]').text()).toBe('Welcome')
+		expect(wrapper.find('[data-testid="cn-dialog-eyebrow"]').text()).toBe(
+			'Set up Launchpad, step 1 of 5',
+		)
+		expect(wrapper.find('[data-testid="cn-dialog-title"]').text()).toBe(
+			'Welcome',
+		)
 		expect(wrapper.vm.steps).toHaveLength(5)
 	})
 
@@ -264,7 +289,15 @@ describe('SetupWizardModal', () => {
 		// The server now reports it installed; Back re-reads the list.
 		api.listDemoShowcases.mockResolvedValue({
 			data: [
-				{ id: 'engineering', name: 'Engineering', description: '', wizardSample: true, dashboardCount: 1, widgetCount: 2, isInstalled: true },
+				{
+					id: 'engineering',
+					name: 'Engineering',
+					description: '',
+					wizardSample: true,
+					dashboardCount: 1,
+					widgetCount: 2,
+					isInstalled: true,
+				},
 			],
 		})
 		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
@@ -272,7 +305,9 @@ describe('SetupWizardModal', () => {
 		await wrapper.find('[data-testid="cn-wizard-back"]').trigger('click')
 		await flush()
 		expect(currentStep(wrapper)).toBe(3)
-		expect(wrapper.find('[data-test="wizard-sample-loaded"]').exists()).toBe(true)
+		expect(wrapper.find('[data-test="wizard-sample-loaded"]').exists()).toBe(
+			true,
+		)
 		expect(api.installDemoShowcase).toHaveBeenCalledTimes(1)
 	})
 
@@ -282,7 +317,7 @@ describe('SetupWizardModal', () => {
 		await goTo(wrapper, 4)
 		expect(wrapper.vm.roleGroups).toEqual(['engineering', 'sales', 'marketing'])
 
-		wrapper.vm.roleGroup = 'sales'
+		wrapper.vm.roleSelection = ['sales']
 		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
 		await flush()
 		expect(api.assignAdminRoleToGroup).toHaveBeenCalledOnce()
@@ -301,34 +336,86 @@ describe('SetupWizardModal', () => {
 	})
 
 	it('REQ-WIZ-006: a group that already has the role still moves on', async () => {
-		api.assignAdminRoleToGroup.mockRejectedValueOnce({ response: { status: 409 } })
+		api.assignAdminRoleToGroup.mockRejectedValueOnce({
+			response: { status: 409 },
+		})
 		const wrapper = mountWizard()
 		await flush()
 		await goTo(wrapper, 4)
-		wrapper.vm.roleGroup = 'sales'
+		wrapper.vm.roleSelection = ['sales']
 		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
 		await flush()
 		expect(currentStep(wrapper)).toBe(5)
 	})
 
 	it('REQ-WIZ-006: a failed role assignment keeps Step 4 open and says so', async () => {
-		api.assignAdminRoleToGroup.mockRejectedValueOnce({ response: { status: 500 } })
+		api.assignAdminRoleToGroup.mockRejectedValueOnce({
+			response: { status: 500 },
+		})
 		const wrapper = mountWizard()
 		await flush()
 		await goTo(wrapper, 4)
-		wrapper.vm.roleGroup = 'sales'
+		wrapper.vm.roleSelection = ['sales']
 		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
 		await flush()
 		expect(currentStep(wrapper)).toBe(4)
-		expect(wrapper.text()).toContain('The admin role could not be given to this group. Try again.')
+		expect(wrapper.text()).toContain(
+			'The admin role could not be given to this group. Try again.',
+		)
 	})
 
 	it('#3460: Step 4 shows the group that already has the admin role', async () => {
-		api.listAdminRoles.mockResolvedValue({ data: [{ id: 3, groupId: 'sales', userId: null, role: 'admin' }] })
+		api.listAdminRoles.mockResolvedValue({
+			data: [{ id: 3, groupId: 'sales', userId: null, role: 'admin' }],
+		})
 		const wrapper = mountWizard()
 		await flush()
 		await goTo(wrapper, 4)
-		expect(wrapper.vm.roleGroup).toBe('sales')
+		expect(wrapper.vm.roleSelection).toEqual(['sales'])
+	})
+
+	it('Step 4 is a multi-select: every chosen group gets the admin role on Next', async () => {
+		const wrapper = mountWizard()
+		await flush()
+		await goTo(wrapper, 4)
+		wrapper.vm.roleSelection = ['sales', 'marketing']
+		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
+		await flush()
+		expect(api.assignAdminRoleToGroup).toHaveBeenCalledTimes(2)
+		expect(api.assignAdminRoleToGroup).toHaveBeenNthCalledWith(1, 'sales')
+		expect(api.assignAdminRoleToGroup).toHaveBeenNthCalledWith(2, 'marketing')
+		expect(wrapper.vm.roleAssigned).toEqual(['sales', 'marketing'])
+		expect(currentStep(wrapper)).toBe(5)
+	})
+
+	it('Step 4 preselects admin when no group holds the role yet', async () => {
+		api.getAdminGroups.mockResolvedValue({
+			data: { active: ['admin', 'sales'], inactive: [] },
+		})
+		api.listAdminRoles.mockResolvedValue({ data: [] })
+		const wrapper = mountWizard()
+		await flush()
+		await goTo(wrapper, 4)
+		expect(wrapper.vm.roleSelection).toEqual(['admin'])
+	})
+
+	it('Step 4 preselects every group that already holds the role, not admin', async () => {
+		api.getAdminGroups.mockResolvedValue({
+			data: { active: ['admin', 'sales', 'marketing'], inactive: [] },
+		})
+		api.listAdminRoles.mockResolvedValue({
+			data: [
+				{ id: 3, groupId: 'sales', userId: null, role: 'admin' },
+				{ id: 4, groupId: 'marketing', userId: null, role: 'admin' },
+			],
+		})
+		const wrapper = mountWizard()
+		await flush()
+		await goTo(wrapper, 4)
+		expect(wrapper.vm.roleSelection).toEqual(['sales', 'marketing'])
+		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
+		await flush()
+		expect(api.assignAdminRoleToGroup).not.toHaveBeenCalled()
 	})
 
 	it('#3460: a failed role read still offers the groups', async () => {
@@ -337,7 +424,7 @@ describe('SetupWizardModal', () => {
 		await flush()
 		await goTo(wrapper, 4)
 		expect(wrapper.vm.roleGroups).toEqual(['engineering', 'sales', 'marketing'])
-		expect(wrapper.vm.roleGroup).toBe(null)
+		expect(wrapper.vm.roleSelection).toEqual([])
 	})
 
 	it('#3460: the last step sums up what the setup did', async () => {
@@ -346,7 +433,7 @@ describe('SetupWizardModal', () => {
 		wrapper.vm.onSampleInstalled('engineering')
 		wrapper.vm.onSampleInstalled('engineering')
 		await goTo(wrapper, 4)
-		wrapper.vm.roleGroup = 'sales'
+		wrapper.vm.roleSelection = ['sales']
 		await wrapper.find('[data-testid="cn-wizard-next"]').trigger('click')
 		await flush()
 		expect(currentStep(wrapper)).toBe(5)
@@ -354,7 +441,7 @@ describe('SetupWizardModal', () => {
 		expect(summary).toContain('Group order: not changed.')
 		expect(summary).toContain('Samples loaded:')
 		expect(wrapper.vm.samplesLoaded).toEqual(['engineering'])
-		expect(wrapper.vm.roleAssigned).toBe('sales')
+		expect(wrapper.vm.roleAssigned).toEqual(['sales'])
 		expect(summary).not.toContain('no group given')
 	})
 })

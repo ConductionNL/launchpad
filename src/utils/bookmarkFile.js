@@ -103,8 +103,13 @@ export function parseBookmarks(html, Parser = globalThis.DOMParser) {
 		const heading = childrenNamed(entry, 'H3')[0]
 		if (heading) {
 			const list = listOf(entry)
-			const inner = list ? Array.from(list.querySelectorAll('a[href]')).map(bookmarkOf) : []
-			folders.push({ name: (heading.textContent || '').trim(), bookmarks: inner })
+			const inner = list
+				? Array.from(list.querySelectorAll('a[href]')).map(bookmarkOf)
+				: []
+			folders.push({
+				name: (heading.textContent || '').trim(),
+				bookmarks: inner,
+			})
 			continue
 		}
 		const anchor = childrenNamed(entry, 'A')[0]
@@ -113,7 +118,9 @@ export function parseBookmarks(html, Parser = globalThis.DOMParser) {
 		}
 	}
 
-	const total = bookmarks.length + folders.reduce((sum, folder) => sum + folder.bookmarks.length, 0)
+	const total =
+		bookmarks.length
+		+ folders.reduce((sum, folder) => sum + folder.bookmarks.length, 0)
 	return { folders, bookmarks, total }
 }
 
@@ -150,6 +157,8 @@ export async function readBookmarkFile(file, Parser = globalThis.DOMParser) {
 export function chosenBookmarks(parsed, folderIndexes, bookmarkIndexes) {
 	return {
 		folders: parsed.folders.filter((_folder, index) => folderIndexes.has(index)),
-		bookmarks: parsed.bookmarks.filter((_bookmark, index) => bookmarkIndexes.has(index)),
+		bookmarks: parsed.bookmarks.filter((_bookmark, index) =>
+			bookmarkIndexes.has(index),
+		),
 	}
 }

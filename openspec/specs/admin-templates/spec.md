@@ -994,6 +994,15 @@ LaunchPad does not know on the server which registers an instance has. So the li
 - WHEN Pieter enters edit mode
 - THEN the list MUST be on the page
 
+#### Scenario: The row closes up around a hidden widget
+- GIVEN the KPI cards "Omgevingen" (stackiq, `hideWhenUnavailable`) and "Leads" share a row side by side
+- AND OpenRegister answers 404 for stackiq's register
+- WHEN the page is shown outside edit mode
+- THEN "Leads" MUST widen to the row's full width instead of sitting beside an empty cell
+- AND the stored placements MUST NOT change
+
+@e2e exclude Layout arithmetic on the viewer's placements, pinned by ViewsHideUnavailableSource.spec.js and unavailableNcWidgets.spec.js (withoutClosingUp); the same close-up as REQ-WDG-074.
+
 ### Requirement: REQ-TMPL-022a The source question of the first dashboard is asked at boot
 
 The page SHALL ask whether each hideable source (REQ-TMPL-022) of the dashboard

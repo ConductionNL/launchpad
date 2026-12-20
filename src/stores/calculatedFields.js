@@ -110,7 +110,11 @@ export const useCalculatedFieldsStore = defineStore('calculatedFields', {
 		 * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-003-client-side-evaluator-reactive-to-filter-changes
 		 */
 		recompute(options = {}) {
-			const { values, errors } = evaluateDashboard(this.widgets, this.dataById, options)
+			const { values, errors } = evaluateDashboard(
+				this.widgets,
+				this.dataById,
+				options,
+			)
 			this.values = values
 			this.errors = errors
 		},

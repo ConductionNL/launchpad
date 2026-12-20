@@ -11,14 +11,25 @@
 		:name="t('launchpad', 'Program and sign-on tiles')"
 		data-testid="admin-tile-launch">
 		<p class="tile-launch-settings__hint">
-			{{ t('launchpad', 'Program tiles only work with the schemes you allow here. Single sign-on tiles open one of your sign-on templates; authors pick a template and enter the app id.') }}
+			{{
+				t(
+					'launchpad',
+					'Program tiles only work with the schemes you allow here. Single sign-on tiles open one of your sign-on templates; authors pick a template and enter the app id.',
+				)
+			}}
 		</p>
 
 		<h3 class="tile-launch-settings__heading">
 			{{ t('launchpad', 'Allowed program schemes') }}
 		</h3>
-		<ul v-if="schemes.length > 0" class="tile-launch-settings__list" data-testid="admin-tile-schemes">
-			<li v-for="scheme in schemes" :key="scheme" class="tile-launch-settings__item">
+		<ul
+			v-if="schemes.length > 0"
+			class="tile-launch-settings__list"
+			data-testid="admin-tile-schemes">
+			<li
+				v-for="scheme in schemes"
+				:key="scheme"
+				class="tile-launch-settings__item">
 				<code>{{ scheme }}</code>
 				<NcButton
 					variant="tertiary"
@@ -30,13 +41,23 @@
 			</li>
 		</ul>
 		<p v-else class="tile-launch-settings__hint">
-			{{ t('launchpad', 'No schemes allowed yet, so program tiles do nothing.') }}
+			{{
+				t(
+					'launchpad',
+					'No schemes allowed yet, so program tiles do nothing.',
+				)
+			}}
 		</p>
 		<form class="tile-launch-settings__add" @submit.prevent="addScheme">
 			<NcTextField
 				v-model="newScheme"
 				:label="t('launchpad', 'Scheme')"
-				:helperText="t('launchpad', 'Lower-case, such as ms-word or vscode. javascript, data, file, vbscript, about and blob are never allowed.')"
+				:helperText="
+					t(
+						'launchpad',
+						'Lower-case, such as ms-word or vscode. javascript, data, file, vbscript, about and blob are never allowed.',
+					)
+				"
 				data-testid="admin-tile-scheme-input" />
 			<NcButton
 				type="submit"
@@ -49,15 +70,25 @@
 		<h3 class="tile-launch-settings__heading">
 			{{ t('launchpad', 'Sign-on templates') }}
 		</h3>
-		<ul v-if="templates.length > 0" class="tile-launch-settings__list" data-testid="admin-sso-templates">
-			<li v-for="template in templates" :key="template.key" class="tile-launch-settings__item">
+		<ul
+			v-if="templates.length > 0"
+			class="tile-launch-settings__list"
+			data-testid="admin-sso-templates">
+			<li
+				v-for="template in templates"
+				:key="template.key"
+				class="tile-launch-settings__item">
 				<span>
 					<strong>{{ template.name }}</strong>
-					<code class="tile-launch-settings__address">{{ template.urlTemplate }}</code>
+					<code class="tile-launch-settings__address">{{
+						template.urlTemplate
+					}}</code>
 				</span>
 				<NcButton
 					variant="tertiary"
-					:aria-label="t('launchpad', 'Remove {name}', { name: template.name })"
+					:aria-label="
+						t('launchpad', 'Remove {name}', { name: template.name })
+					"
 					:disabled="saving"
 					@click="removeTemplate(template.key)">
 					{{ t('launchpad', 'Remove') }}
@@ -67,7 +98,9 @@
 		<p v-else class="tile-launch-settings__hint">
 			{{ t('launchpad', 'No sign-on templates yet.') }}
 		</p>
-		<form class="tile-launch-settings__add tile-launch-settings__add--template" @submit.prevent="addTemplate">
+		<form
+			class="tile-launch-settings__add tile-launch-settings__add--template"
+			@submit.prevent="addTemplate">
 			<div class="tile-launch-settings__add-fields">
 				<NcTextField
 					v-model="newTemplate.name"
@@ -76,14 +109,22 @@
 				<NcTextField
 					v-model="newTemplate.key"
 					:label="t('launchpad', 'Key')"
-					:helperText="t('launchpad', 'Lower-case letters, digits and hyphens.')"
+					:helperText="
+						t('launchpad', 'Lower-case letters, digits and hyphens.')
+					"
 					data-testid="admin-sso-key-input" />
 				<NcTextField
 					v-model="newTemplate.urlTemplate"
 					:label="t('launchpad', 'Sign-on address')"
-					:helperText="t('launchpad', 'An https address with {appId} where the app id goes.', { appId: '{appId}' })"
+					:helperText="
+						t(
+							'launchpad',
+							'An https address with {appId} where the app id goes.',
+							{ appId: '{appId}' },
+						)
+					"
 					class="tile-launch-settings__wide"
-				data-testid="admin-sso-url-input" />
+					data-testid="admin-sso-url-input" />
 			</div>
 			<NcButton
 				type="submit"
@@ -136,7 +177,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-6
 		 */
 		templateComplete() {
-			return ['name', 'key', 'urlTemplate'].every((field) => this.newTemplate[field].trim() !== '')
+			return ['name', 'key', 'urlTemplate'].every(
+				(field) => this.newTemplate[field].trim() !== '',
+			)
 		},
 	},
 
@@ -158,8 +201,12 @@ export default {
 			try {
 				const { data } = await api.getAdminSettings()
 				const settings = data?.data ?? data ?? {}
-				this.schemes = Array.isArray(settings.tileAllowedSchemes) ? settings.tileAllowedSchemes : []
-				this.templates = Array.isArray(settings.ssoLaunchTemplates) ? settings.ssoLaunchTemplates : []
+				this.schemes = Array.isArray(settings.tileAllowedSchemes)
+					? settings.tileAllowedSchemes
+					: []
+				this.templates = Array.isArray(settings.ssoLaunchTemplates)
+					? settings.ssoLaunchTemplates
+					: []
 			} catch (error) {
 				logger.error('Failed to load the tile launch settings:', error)
 			}
@@ -182,7 +229,9 @@ export default {
 				await this.load()
 				return true
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('launchpad', 'The setting could not be saved.')
+				this.error =
+					error?.response?.data?.error
+					|| t('launchpad', 'The setting could not be saved.')
 				logger.error('Failed to save the tile launch settings:', error)
 				return false
 			} finally {
@@ -192,7 +241,12 @@ export default {
 
 		/** @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-6 */
 		async addScheme() {
-			if (await this.save('tileAllowedSchemes', [...this.schemes, this.newScheme.trim()])) {
+			if (
+				await this.save('tileAllowedSchemes', [
+					...this.schemes,
+					this.newScheme.trim(),
+				])
+			) {
 				this.newScheme = ''
 			}
 		},
@@ -202,7 +256,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-6
 		 */
 		async removeScheme(scheme) {
-			await this.save('tileAllowedSchemes', this.schemes.filter((entry) => entry !== scheme))
+			await this.save(
+				'tileAllowedSchemes',
+				this.schemes.filter((entry) => entry !== scheme),
+			)
 		},
 
 		/** @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-6 */
@@ -212,7 +269,9 @@ export default {
 				name: this.newTemplate.name.trim(),
 				urlTemplate: this.newTemplate.urlTemplate.trim(),
 			}
-			if (await this.save('ssoLaunchTemplates', [...this.templates, template])) {
+			if (
+				await this.save('ssoLaunchTemplates', [...this.templates, template])
+			) {
 				this.newTemplate = { name: '', key: '', urlTemplate: '' }
 			}
 		},
@@ -222,7 +281,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-19-launcher-tile-launch-types/tasks.md#task-6
 		 */
 		async removeTemplate(key) {
-			await this.save('ssoLaunchTemplates', this.templates.filter((entry) => entry.key !== key))
+			await this.save(
+				'ssoLaunchTemplates',
+				this.templates.filter((entry) => entry.key !== key),
+			)
 		},
 	},
 }

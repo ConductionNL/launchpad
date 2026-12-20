@@ -16,18 +16,26 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const sfc = readFileSync(resolve(__dirname, '../TitleWidget.vue'), 'utf8')
-const style = (sfc.match(/<style[^>]*>([\s\S]*?)<\/style>/g) ?? []).join('\n').replace(/\/\*[\s\S]*?\*\//g, '')
+const style = (sfc.match(/<style[^>]*>([\s\S]*?)<\/style>/g) ?? [])
+	.join('\n')
+	.replace(/\/\*[\s\S]*?\*\//g, '')
 const blocks = style.match(/[^{}]*\{[^}]*\}/g) ?? []
-const oneLine = blocks.filter((block) => block.includes('.lp-title-widget--figure-lines-one-line'))
+const oneLine = blocks.filter((block) =>
+	block.includes('.lp-title-widget--figure-lines-one-line'),
+)
 
 describe('TitleWidget figure lines on one line', () => {
 	it('keeps each caption line from wrapping', () => {
-		const rule = oneLine.find((block) => block.includes('.cn-kpi-card__caption-line'))
+		const rule = oneLine.find((block) =>
+			block.includes('.cn-kpi-card__caption-line'),
+		)
 		expect(rule).toMatch(/white-space:\s*nowrap/)
 	})
 
 	it('lets the tile size to its lines: no inline-size containment on the tile', () => {
-		const rule = oneLine.find((block) => /:deep\(\.cn-kpi-card\)\s*\{/.test(block))
+		const rule = oneLine.find((block) =>
+			/:deep\(\.cn-kpi-card\)\s*\{/.test(block),
+		)
 		expect(rule).toBeDefined()
 		expect(rule).toMatch(/container-type:\s*normal/)
 		expect(rule).toContain('.lp-title-widget__figures')

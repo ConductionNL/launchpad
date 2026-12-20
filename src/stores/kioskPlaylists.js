@@ -95,12 +95,20 @@ export const useKioskPlaylistStore = defineStore('kioskPlaylists', {
 		 * @spec openspec/specs/dashboard-kiosk-mode/spec.md#req-kiosk-002
 		 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-2
 		 */
-		async updatePlaylist(id, { name, entries, refreshSeconds = 300, transition }) {
+		async updatePlaylist(
+			id,
+			{ name, entries, refreshSeconds = 300, transition },
+		) {
 			this.loading = true
 			try {
 				const { data } = await axios.put(
 					`${baseUrl}/api/kiosk/playlists/${encodeURIComponent(id)}`,
-					{ name, entries, refreshSeconds, ...(transition ? { transition } : {}) },
+					{
+						name,
+						entries,
+						refreshSeconds,
+						...(transition ? { transition } : {}),
+					},
 				)
 				const idx = this.playlists.findIndex((p) => p.id === id)
 				if (idx !== -1) {

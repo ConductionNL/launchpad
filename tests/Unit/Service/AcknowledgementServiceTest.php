@@ -308,45 +308,67 @@ class AcknowledgementServiceTest extends TestCase {
 	}
 
 	/**
+	 * The announcement keys getPending lists for alice when her own dashboard
+	 * 5 carries the placement and the receipt read answers $receipts, in turn.
+	 *
+	 * @param WidgetPlacement           $placement The placement on dashboard 5.
+	 * @param list<list<Acknowledgement>> $receipts  Per getPending call, alice's receipts.
+	 *
+	 * @return list<list<string>> Per call, the pending announcement keys.
+	 */
+	private function pendingKeysOfOwnPlacement(WidgetPlacement $placement, array $receipts): array {
+		$this->dashboards(specs: [5 => [Dashboard::TYPE_USER, 'alice', []]]);
+		$this->dashboardMapper->method('findByUserId')->with('alice')->willReturn([$this->dashboardMapper->find(id: 5)]);
+		$this->acknowledgeablePlacements(byDashboard: [5 => [$placement]]);
+		$this->placementMapper->method('findByAnnouncementKey')->willReturn([$placement]);
+		$this->ackMapper->method('findByUserForAnnouncement')->willReturnOnConsecutiveCalls(...$receipts);
+
+		$keys = [];
+		foreach ($receipts as $ignored) {
+			$keys[] = array_column($this->service->getPending(userId: 'alice')['items'], 'announcementKey');
+		}
+
+		return $keys;
+	}
+
+	/**
 	 * REQ-ACK-005: with reacknowledgeOnChange = 1, an item is outstanding
 	 * unless the user holds a receipt for the CURRENT version.
 	 *
 	 * @return void
 	 */
-	public function testIsOutstandingReackOnChangeChecksCurrentVersion(): void {
+	public function testPendingReackOnChangeChecksCurrentVersion(): void {
 		$placement = $this->makePlacement(key: 'ak-1', dashboardId: 5, version: 2, reack: 1);
 
 		// Only a receipt at version 1 → outstanding; one at version 2 → not.
-		$this->ackMapper->method('findByUserForAnnouncement')
-			->with('ak-1', 'alice')
-			->willReturnOnConsecutiveCalls(
-				[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1)],
-				[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 2)]
-			);
-
-		$this->assertTrue(
-			condition: $this->service->isOutstanding(placement: $placement, userId: 'alice')
-		);
-		$this->assertFalse(
-			condition: $this->service->isOutstanding(placement: $placement, userId: 'alice')
+		$this->assertSame(
+			expected: [['ak-1'], []],
+			actual: $this->pendingKeysOfOwnPlacement(
+				placement: $placement,
+				receipts: [
+					[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1)],
+					[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 2)],
+				]
+			)
 		);
 	}
 
 	/**
 	 * REQ-ACK-005: with reacknowledgeOnChange = 0, ANY prior receipt for the
-	 * announcement satisfies the requirement even after a version bump.
+	 * announcement satisfies the requirement even after a version bump; no
+	 * receipt at all leaves it outstanding.
 	 *
 	 * @return void
 	 */
-	public function testIsOutstandingNoReackAnyReceiptSatisfies(): void {
+	public function testPendingNoReackAnyReceiptSatisfies(): void {
 		$placement = $this->makePlacement(key: 'ak-1', dashboardId: 5, version: 2, reack: 0);
 
-		$this->ackMapper->method('findByUserForAnnouncement')
-			->with('ak-1', 'alice')
-			->willReturn([$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1)]);
-
-		$this->assertFalse(
-			condition: $this->service->isOutstanding(placement: $placement, userId: 'alice')
+		$this->assertSame(
+			expected: [[], ['ak-1']],
+			actual: $this->pendingKeysOfOwnPlacement(
+				placement: $placement,
+				receipts: [[$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1)], []]
+			)
 		);
 	}
 
@@ -356,15 +378,13 @@ class AcknowledgementServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testIsOutstandingFalseWhenRequirementOff(): void {
-		$placement = new WidgetPlacement();
+	public function testPendingSkipsAPlacementWithTheRequirementOff(): void {
+		$placement = $this->makePlacement(key: 'ak-1', dashboardId: 5);
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$placement->setRequiresAcknowledgement(0);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$this->assertFalse(
-			condition: $this->service->isOutstanding(placement: $placement, userId: 'alice')
-		);
+		$this->assertSame(expected: [[]], actual: $this->pendingKeysOfOwnPlacement(placement: $placement, receipts: [[]]));
 	}
 
 	/**
@@ -1115,11 +1135,10 @@ class AcknowledgementServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testIsOutstandingFalseWithoutAnAnnouncementKey(): void {
-		$placement = $this->makePlacement(key: '', dashboardId: 2);
-		$this->ackMapper->expects($this->never())->method('findByUserForAnnouncement');
+	public function testPendingSkipsAPlacementWithoutAnAnnouncementKey(): void {
+		$placement = $this->makePlacement(key: '', dashboardId: 5);
 
-		$this->assertFalse(condition: $this->service->isOutstanding(placement: $placement, userId: 'alice'));
+		$this->assertSame(expected: [[]], actual: $this->pendingKeysOfOwnPlacement(placement: $placement, receipts: [[]]));
 	}
 
 	/**

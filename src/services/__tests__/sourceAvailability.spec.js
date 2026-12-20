@@ -34,11 +34,36 @@ describe('sourceKey', () => {
 	})
 
 	it('reads a stat widget source under `source`', () => {
-		expect(sourceKey({ source: { register: 'pipelinq', schema: 'lead' } })).toBe('pipelinq/lead')
+		expect(sourceKey({ source: { register: 'pipelinq', schema: 'lead' } })).toBe(
+			'pipelinq/lead',
+		)
 	})
 
 	it('prefers a top-level register over `source`', () => {
-		expect(sourceKey({ register: 'a', schema: 'b', source: { register: 'c', schema: 'd' } })).toBe('a/b')
+		expect(
+			sourceKey({
+				register: 'a',
+				schema: 'b',
+				source: { register: 'c', schema: 'd' },
+			}),
+		).toBe('a/b')
+	})
+
+	it('reads a chart under `dataSource` and a summing gauge under its first segment', () => {
+		expect(
+			sourceKey({
+				chartKind: 'bar',
+				dataSource: { register: 'shillinq', schema: 'ARInvoice' },
+			}),
+		).toBe('shillinq/ARInvoice')
+		expect(
+			sourceKey({
+				segments: [
+					{ source: { register: 'shillinq', schema: 'ARInvoice' } },
+					{ source: { register: 'pipelinq', schema: 'lead' } },
+				],
+			}),
+		).toBe('shillinq/ARInvoice')
 	})
 
 	it('is empty when either half or the content is missing', () => {
@@ -54,7 +79,45 @@ describe('hidesWhenUnavailable', () => {
 
 	it('is true for an object-list or stat that asks to hide and names a source', () => {
 		expect(hidesWhenUnavailable({ widgetId: 'object-list', content })).toBe(true)
-		expect(hidesWhenUnavailable({ widgetId: 'stat', content: { source: { register: 'r', schema: 's' }, hideWhenUnavailable: true } })).toBe(true)
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'stat',
+				content: {
+					source: { register: 'r', schema: 's' },
+					hideWhenUnavailable: true,
+				},
+			}),
+		).toBe(true)
+	})
+
+	it('is true for a chart, gauge or object-table that asks to hide and names a source', () => {
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'chart',
+				content: {
+					dataSource: { register: 'r', schema: 's' },
+					hideWhenUnavailable: true,
+				},
+			}),
+		).toBe(true)
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'gauge',
+				content: {
+					source: { register: 'r', schema: 's' },
+					hideWhenUnavailable: true,
+				},
+			}),
+		).toBe(true)
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'object-table',
+				content: {
+					source: { register: 'r', schema: 's' },
+					hideWhenUnavailable: true,
+				},
+			}),
+		).toBe(true)
 	})
 
 	it('is false for another widget type', () => {
@@ -62,13 +125,28 @@ describe('hidesWhenUnavailable', () => {
 	})
 
 	it('is false unless the flag is exactly true', () => {
-		expect(hidesWhenUnavailable({ widgetId: 'object-list', content: { ...content, hideWhenUnavailable: 'yes' } })).toBe(false)
-		expect(hidesWhenUnavailable({ widgetId: 'object-list', content: { register: 'r', schema: 's' } })).toBe(false)
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'object-list',
+				content: { ...content, hideWhenUnavailable: 'yes' },
+			}),
+		).toBe(false)
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'object-list',
+				content: { register: 'r', schema: 's' },
+			}),
+		).toBe(false)
 	})
 
 	it('is false without content, a source, or a placement', () => {
 		expect(hidesWhenUnavailable({ widgetId: 'object-list' })).toBe(false)
-		expect(hidesWhenUnavailable({ widgetId: 'object-list', content: { hideWhenUnavailable: true } })).toBe(false)
+		expect(
+			hidesWhenUnavailable({
+				widgetId: 'object-list',
+				content: { hideWhenUnavailable: true },
+			}),
+		).toBe(false)
 		expect(hidesWhenUnavailable(null)).toBe(false)
 	})
 })
@@ -115,7 +193,10 @@ describe('isSourceAvailable', () => {
 })
 
 describe('probeFirstLoadSources', () => {
-	const list = (register, schema, extra = {}) => ({ widgetId: 'object-list', content: { register, schema, hideWhenUnavailable: true, ...extra } })
+	const list = (register, schema, extra = {}) => ({
+		widgetId: 'object-list',
+		content: { register, schema, hideWhenUnavailable: true, ...extra },
+	})
 
 	it('asks once per hideable source of the carried dashboard, at boot', async () => {
 		axios.get.mockResolvedValue({ data: {} })
@@ -124,8 +205,17 @@ describe('probeFirstLoadSources', () => {
 				placements: [
 					list('dossiq', 'case'),
 					list('dossiq', 'case', { _limit: 4 }),
-					{ widgetId: 'stat', content: { source: { register: 'pipelinq', schema: 'ticket' }, hideWhenUnavailable: true } },
-					{ widgetId: 'object-list', content: { register: 'x', schema: 'y' } },
+					{
+						widgetId: 'stat',
+						content: {
+							source: { register: 'pipelinq', schema: 'ticket' },
+							hideWhenUnavailable: true,
+						},
+					},
+					{
+						widgetId: 'object-list',
+						content: { register: 'x', schema: 'y' },
+					},
 					{ widgetId: 'news', content: {} },
 				],
 			},
@@ -137,7 +227,12 @@ describe('probeFirstLoadSources', () => {
 			'/index.php/apps/openregister/api/objects/pipelinq/ticket',
 		])
 		// Each leaves at once, outside nextcloud-vue's timer-flushed read batch.
-		expect(axios.get.mock.calls.every(([, config]) => config.cnObjectReadBatch === false && config.params._limit === 1)).toBe(true)
+		expect(
+			axios.get.mock.calls.every(
+				([, config]) =>
+					config.cnObjectReadBatch === false && config.params._limit === 1,
+			),
+		).toBe(true)
 	})
 
 	it('shares its answer with the view, which asks no second time', async () => {
@@ -150,7 +245,9 @@ describe('probeFirstLoadSources', () => {
 	it('asks nothing for a source the page answered as not here', async () => {
 		axios.get.mockResolvedValue({ data: {} })
 		const asked = probeFirstLoadSources({
-			active: { placements: [list('decidiq', 'decision'), list('dossiq', 'case')] },
+			active: {
+				placements: [list('decidiq', 'decision'), list('dossiq', 'case')],
+			},
 			sourceAnswers: { 'decidiq/decision': false },
 		})
 		expect(asked).toBe(1)
@@ -178,7 +275,7 @@ describe('probeFirstLoadSources', () => {
 		expect(axios.get).not.toHaveBeenCalled()
 	})
 
-	it('leaves the view\'s own question in the read batch', async () => {
+	it("leaves the view's own question in the read batch", async () => {
 		axios.get.mockResolvedValue({ data: {} })
 		await isSourceAvailable('dossiq', 'case')
 		expect(axios.get.mock.calls[0][1]).toEqual({ params: { _limit: 1 } })

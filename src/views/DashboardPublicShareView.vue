@@ -23,7 +23,9 @@ start page (`startPage`) it carries a bar with the organisation's name and a
 				:src="emblem"
 				:alt="organisationName" />
 			<span class="public-share-view__brand">
-				<span class="public-share-view__organisation">{{ organisationName }}</span>
+				<span class="public-share-view__organisation">{{
+					organisationName
+				}}</span>
 				<strong v-if="dashboard" class="public-share-view__brand-name">
 					{{ dashboard.name || dashboard.title }}
 				</strong>
@@ -68,7 +70,9 @@ start page (`startPage`) it carries a bar with the organisation's name and a
 						<EyeOutlineIcon :size="16" />
 						{{ t('launchpad', 'Read-only view') }}
 					</span>
-					<span v-if="dashboard.description && !titleInGrid" class="public-share-view__description">
+					<span
+						v-if="dashboard.description && !titleInGrid"
+						class="public-share-view__description">
 						{{ dashboard.description }}
 					</span>
 					<!-- REQ-WTL-003: the visitor's language has no text here at all. -->
@@ -81,7 +85,10 @@ start page (`startPage`) it carries a bar with the organisation's name and a
 				</p>
 			</header>
 
-			<PublicDashboardGrid :placements="placements" :dashboard="dashboard" :readWidget="readWidget" />
+			<PublicDashboardGrid
+				:placements="placements"
+				:dashboard="dashboard"
+				:readWidget="readWidget" />
 		</div>
 	</div>
 </template>
@@ -163,7 +170,9 @@ export default defineComponent({
 		// The password the link opened with: the live widgets' reads pass
 		// it too, behind the same gate (REQ-PSHR-011).
 		const sharePassword = ref(null)
-		const readWidget = computed(() => shareWidgetReader(props.token, sharePassword.value))
+		const readWidget = computed(() =>
+			shareWidgetReader(props.token, sharePassword.value),
+		)
 
 		const errorTitle = ref(t('launchpad', 'Not available'))
 		const errorDescription = ref(

@@ -42,7 +42,6 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Kernel\Contracts\ShippedTemplateServiceInterface;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
-use ZipArchive;
 
 /**
  * List and install the templates shipped in `data/templates`.
@@ -83,12 +82,18 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @param AdminTemplateService    $templateService Sets the groups and the default flag.
 	 * @param ShippedTemplateStore    $store The dashboard mapper and app config.
 	 * @param ShippedTemplatePlatform $platform The widget manager and group manager.
+	 * @param ShippedTemplateArchive  $archive The writer of the import archive.
+	 * @param ShippedTemplateTexts    $texts The reader of the shipped translations.
+	 * @param ShippedTemplateRegisters $registers Names the registers the widgets read.
 	 */
 	public function __construct(
 		private readonly ImportService $importService,
 		private readonly AdminTemplateService $templateService,
 		private readonly ShippedTemplateStore $store,
 		private readonly ShippedTemplatePlatform $platform,
+		private readonly ShippedTemplateArchive $archive=new ShippedTemplateArchive(),
+		private readonly ShippedTemplateTexts $texts=new ShippedTemplateTexts(),
+		private readonly ShippedTemplateRegisters $registers=new ShippedTemplateRegisters(),
 	) {
 	}//end __construct()
 
@@ -142,7 +147,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 				// REQ-TMPL-020: a newer version ships than the one installed.
 				'updateAvailable' => $installedUuid !== '' && $installedVersion < (int)$definition['templateVersion'],
 				'missingWidgets' => $this->findMissingWidgets(widgets: $dashboard['widgets']),
-				'registers' => $this->findRegisters(widgets: $dashboard['widgets']),
+				'registers' => $this->registers->find(widgets: $dashboard['widgets']),
 			];
 		}//end foreach
 
@@ -232,7 +237,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			'targetGroups' => $template->getTargetGroupsArray(),
 			'isDefault' => $template->getIsDefault() === 1,
 			'missingWidgets' => $this->findMissingWidgets(widgets: $definition['dashboard']['widgets']),
-			'registers' => $this->findRegisters(widgets: $definition['dashboard']['widgets']),
+			'registers' => $this->registers->find(widgets: $definition['dashboard']['widgets']),
 		];
 	}//end install()
 
@@ -275,8 +280,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			);
 		}
 
-		$dir = ($this->dataDirOverride ?? dirname(path: __DIR__, levels: 2) . '/data/templates');
-		$path = $dir . '/' . $templateId . '.json';
+		$path = $this->templateDir() . '/' . $templateId . '.json';
 
 		$decoded = null;
 		if (is_readable(filename: $path) === true) {
@@ -347,10 +351,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @return array<int, string> Widget ids nothing here registers.
 	 */
 	private function findMissingWidgets(array $widgets): array {
-		$registered = [];
-		foreach ($this->platform->dashboardMgr->getWidgets() as $widget) {
-			$registered[$widget->getId()] = true;
-		}
+		$registered = $this->platform->registeredWidgetIds();
 
 		$missing = [];
 		foreach ($widgets as $widget) {
@@ -368,41 +369,6 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	}//end findMissingWidgets()
 
 	/**
-	 * The registers the template's lists read, in the order they first
-	 * appear. LaunchPad does not know which of them are on this instance:
-	 * a list that asked to be hidden when its register is not here hides
-	 * itself on the page (REQ-TMPL-022). The administrator reads the
-	 * names and knows which apps the template expects.
-	 *
-	 * @param array<int, mixed> $widgets The definition's widgets.
-	 *
-	 * @return array<int, string> Register slugs, each once.
-	 *
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
-	 */
-	private function findRegisters(array $widgets): array {
-		$registers = [];
-		foreach ($widgets as $widget) {
-			if (is_array($widget) === false) {
-				continue;
-			}
-
-			// A list names its register at the top of its content, a number
-			// (the app tiles of Mijn werkdag 4) under `source`.
-			$content = (array)($widget['content'] ?? []);
-			if (($widget['widgetId'] ?? '') === 'object-list') {
-				$registers[] = (string)($content['register'] ?? '');
-			}
-
-			if (($widget['widgetId'] ?? '') === 'stat') {
-				$registers[] = (string)(((array)($content['source'] ?? []))['register'] ?? '');
-			}
-		}
-
-		return array_values(array: array_unique(array: array_filter($registers)));
-	}//end findRegisters()
-
-	/**
 	 * Wrap the definition in an export archive and import it.
 	 *
 	 * @param array<string, mixed> $definition The shipped definition.
@@ -413,7 +379,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @throws RuntimeException When the archive cannot be built or the import skips it.
 	 */
 	private function importDefinition(array $definition, string $userId): array {
-		$zipPath = $this->buildArchive(dashboard: $definition['dashboard']);
+		$zipPath = $this->archive->write(dashboard: $this->withLanguages(definition: $definition)['dashboard']);
 
 		try {
 			$result = $this->importService->import(
@@ -436,35 +402,25 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	}//end importDefinition()
 
 	/**
-	 * Write a one-dashboard `launchpad-export-v1` archive to a temp file.
+	 * The directory the shipped definitions are read from.
 	 *
-	 * @param array<string, mixed> $dashboard The dashboard payload.
-	 *
-	 * @return string Path of the archive.
-	 *
-	 * @throws RuntimeException When the archive cannot be written.
+	 * @return string The directory, without a trailing slash.
 	 */
-	private function buildArchive(array $dashboard): string {
-		$zipPath = tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-template-');
-		$zip = new ZipArchive();
-		if ($zipPath === false || $zip->open(filename: $zipPath, flags: ZipArchive::OVERWRITE) !== true) {
-			throw new RuntimeException(message: 'Could not write the template archive.');
-		}
+	private function templateDir(): string {
+		return ($this->dataDirOverride ?? dirname(path: __DIR__, levels: 2) . '/data/templates');
+	}//end templateDir()
 
-		$flags = (JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-		$zip->addFromString(
-			name: 'manifest.json',
-			content: (string)json_encode(
-				value: ['schemaVersion' => 1, 'scope' => 'dashboard', 'dashboardCount' => 1],
-				flags: $flags
-			)
-		);
-		$zip->addFromString(
-			name: 'dashboards/' . $dashboard['uuid'] . '.json',
-			content: (string)json_encode(value: $dashboard, flags: $flags)
-		);
-		$zip->close();
-
-		return $zipPath;
-	}//end buildArchive()
+	/**
+	 * The definition with every translatable text of its widgets as a
+	 * language map of the languages shipped beside it.
+	 *
+	 * @param array<string, mixed> $definition The shipped definition.
+	 *
+	 * @return array<string, mixed> The definition to import.
+	 *
+	 * @spec openspec/changes/template-texts-per-language/specs/admin-templates/spec.md#requirement-req-tmpl-030-a-shipped-template-installs-its-texts-in-every-language-it-ships
+	 */
+	public function withLanguages(array $definition): array {
+		return $this->texts->withLanguages(definition: $definition, dir: $this->templateDir());
+	}//end withLanguages()
 }//end class

@@ -27,7 +27,11 @@ import { loginAs } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
 import { installBundleOverride } from './support/bundleOverride.ts'
-import { headerSearchControl, searchFromHeader } from './support/headerSearch.ts'
+import {
+	headerSearchControl,
+	searchFromHeader,
+	searchResultRow,
+} from './support/headerSearch.ts'
 import { setUpOwnDashboard, tearDownOwnDashboard } from './support/ownDashboard.ts'
 
 const ADMIN = {
@@ -42,7 +46,7 @@ const DASHBOARDS = '/index.php/apps/launchpad/api/dashboard'
 const NAME = `Permits team ${Date.now()}`
 
 let api: APIRequestContext
-let dashboard: { id: number, uuid: string } | null = null
+let dashboard: { id: number; uuid: string } | null = null
 
 test.describe.configure({ mode: 'serial' })
 
@@ -86,7 +90,9 @@ async function fieldLook(page: Page): Promise<Record<string, unknown>> {
 		const box = el.getBoundingClientRect()
 		const icon = el.querySelector('svg, .material-design-icon, [class*="icon"]')
 		const iconBox = icon ? icon.getBoundingClientRect() : null
-		const label = [...el.querySelectorAll('span, p')].find((node) => node.textContent?.trim())
+		const label = [...el.querySelectorAll('span, p')].find((node) =>
+			node.textContent?.trim(),
+		)
 		const labelStyle = label ? getComputedStyle(label) : null
 		return {
 			width: Math.round(box.width),
@@ -95,8 +101,12 @@ async function fieldLook(page: Page): Promise<Record<string, unknown>> {
 			border: `${style.borderTopWidth} ${style.borderTopStyle} ${style.borderTopColor}`,
 			fill: style.backgroundColor,
 			display: style.display,
-			icon: iconBox ? `${Math.round(iconBox.width)}x${Math.round(iconBox.height)}` : null,
-			labelFont: labelStyle ? `${labelStyle.fontSize} ${labelStyle.fontWeight}` : null,
+			icon: iconBox
+				? `${Math.round(iconBox.width)}x${Math.round(iconBox.height)}`
+				: null,
+			labelFont: labelStyle
+				? `${labelStyle.fontSize} ${labelStyle.fontWeight}`
+				: null,
 			labelColour: labelStyle ? labelStyle.color : null,
 		}
 	})
@@ -109,14 +119,22 @@ async function fieldLook(page: Page): Promise<Record<string, unknown>> {
  * @return The matching result links.
  */
 function seededResult(dialog: Locator): Locator {
-	return dialog.locator('.result')
-		.filter({ has: dialog.page().locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }) })
-		.locator(`a[href*="${dashboard?.uuid}"]`)
+	return searchResultRow(
+		dialog.locator('.result').filter({
+			has: dialog
+				.page()
+				.locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }),
+		}),
+		String(dashboard?.uuid),
+		NAME,
+	)
 }
 
-test.describe('the top bar search field is Nextcloud\'s on every page (REQ-SRCH-014)', () => {
+test.describe("the top bar search field is Nextcloud's on every page (REQ-SRCH-014)", () => {
 	// @e2e nc-unified-search-integration::the-same-field-on-launchpad-and-on-deck
-	test('the field has the same box, icon and label on LaunchPad and on Deck', async ({ page }) => {
+	test('the field has the same box, icon and label on LaunchPad and on Deck', async ({
+		page,
+	}) => {
 		await page.goto(LAUNCHPAD)
 		const onLaunchPad = await fieldLook(page)
 		await expect(page.locator('.lp-header-search-field')).toHaveCount(0)
@@ -133,17 +151,22 @@ test.describe('the top bar search field is Nextcloud\'s on every page (REQ-SRCH-
 	})
 
 	// @e2e nc-unified-search-integration::typing-opens-nextclouds-search-dialog-on-launchpad
-	test('typing on LaunchPad opens Nextcloud\'s search dialog', async ({ page }) => {
+	test("typing on LaunchPad opens Nextcloud's search dialog", async ({ page }) => {
 		await page.goto(LAUNCHPAD)
 		const dialog = await searchFromHeader(page, 'team')
 		// Nextcloud 35 types into the top bar's own field; 34 into the dialog's text box.
-		const typed = page.locator('#header input.unified-search-input__input').or(dialog.getByRole('textbox')).first()
+		const typed = page
+			.locator('#header input.unified-search-input__input')
+			.or(dialog.getByRole('textbox'))
+			.first()
 		await expect(typed).toHaveValue('team')
-		await expect(page.locator('[data-testid="header-search-dropdown"]')).toHaveCount(0)
+		await expect(
+			page.locator('[data-testid="header-search-dropdown"]'),
+		).toHaveCount(0)
 	})
 })
 
-test.describe('dashboards are found through Nextcloud\'s search on every page (REQ-SRCH-015)', () => {
+test.describe("dashboards are found through Nextcloud's search on every page (REQ-SRCH-015)", () => {
 	// @e2e nc-unified-search-integration::a-dashboard-found-from-deck
 	test('a dashboard found from Deck opens in LaunchPad', async ({ page }) => {
 		await page.goto(DECK)
@@ -160,7 +183,9 @@ test.describe('dashboards are found through Nextcloud\'s search on every page (R
 		const titles = async (from: string): Promise<string[]> => {
 			await page.goto(from)
 			const dialog = await searchFromHeader(page, NAME)
-			await expect(seededResult(dialog).first()).toBeVisible({ timeout: 20_000 })
+			await expect(seededResult(dialog).first()).toBeVisible({
+				timeout: 20_000,
+			})
 			return seededResult(dialog).allInnerTexts()
 		}
 		const fromDeck = await titles(DECK)
@@ -173,7 +198,7 @@ test.describe('a dashboard someone may not see stays out of the search (REQ-SRCH
 	const STAMP = Date.now()
 	const HIDDEN = `Board minutes ${STAMP}`
 	const OWN = `Pieter minutes ${STAMP}`
-	let hidden: { id: number, uuid: string } | null = null
+	let hidden: { id: number; uuid: string } | null = null
 	let pieter: OwnDashboard | undefined
 
 	test.beforeAll(async () => {
@@ -201,32 +226,55 @@ test.describe('a dashboard someone may not see stays out of the search (REQ-SRCH
 	 *
 	 * @param dialog The search dialog.
 	 * @param uuid The dashboard's uuid.
+	 * @param name The dashboard's name, for builds whose rows carry no link.
 	 * @return The matching links.
 	 */
-	function dashboardResult(dialog: Locator, uuid: string): Locator {
-		return dialog.locator('.result')
-			.filter({ has: dialog.page().locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }) })
-			.locator(`a[href*="${uuid}"]`)
+	function dashboardResult(dialog: Locator, uuid: string, name: string): Locator {
+		return searchResultRow(
+			dialog.locator('.result').filter({
+				has: dialog
+					.page()
+					.locator('.result-title', { hasText: /^\s*Dashboards\s*$/ }),
+			}),
+			uuid,
+			name,
+		)
 	}
 
 	// @e2e nc-unified-search-integration::a-dashboard-someone-may-not-see-stays-out
-	test('Pieter searching "minutes" does not find the admin\'s Board minutes', async ({ browser, page }) => {
+	test('Pieter searching "minutes" does not find the admin\'s Board minutes', async ({
+		browser,
+		page,
+	}) => {
 		expect(hidden && pieter).toBeTruthy()
 
 		// The same search as the owner does find it: the term matches.
 		await page.goto(LAUNCHPAD)
 		const asOwner = await searchFromHeader(page, `minutes ${STAMP}`)
-		await expect(dashboardResult(asOwner, hidden!.uuid).first()).toBeVisible({ timeout: 20_000 })
+		await expect(
+			dashboardResult(asOwner, hidden!.uuid, HIDDEN).first(),
+		).toBeVisible({
+			timeout: 20_000,
+		})
 
-		const { context, page: his } = await loginAs(browser, pieter!.owner.username, pieter!.owner.password)
+		const { context, page: his } = await loginAs(
+			browser,
+			pieter!.owner.username,
+			pieter!.owner.password,
+		)
 		try {
 			// "From any page": LaunchPad and an app that is not LaunchPad.
 			for (const from of [LAUNCHPAD, FILES]) {
 				await his.goto(from)
 				const dialog = await searchFromHeader(his, `minutes ${STAMP}`)
-				await expect(dashboardResult(dialog, pieter!.uuid).first(), `his own dashboard is found on ${from}`)
-					.toBeVisible({ timeout: 20_000 })
-				await expect(dashboardResult(dialog, hidden!.uuid), `Board minutes stays out on ${from}`).toHaveCount(0)
+				await expect(
+					dashboardResult(dialog, pieter!.uuid, OWN).first(),
+					`his own dashboard is found on ${from}`,
+				).toBeVisible({ timeout: 20_000 })
+				await expect(
+					dashboardResult(dialog, hidden!.uuid, HIDDEN),
+					`Board minutes stays out on ${from}`,
+				).toHaveCount(0)
 				await expect(dialog).not.toContainText(HIDDEN)
 			}
 		} finally {

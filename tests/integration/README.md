@@ -117,7 +117,7 @@ remove with a `newman-fixture-*` grep on dashboard names.
 
 ## CI wiring
 
-`.github/workflows/code-quality.yml` already passes
+`.github/workflow-sync.yml` already passes
 `enable-newman: true` to the reusable quality workflow. Any
 `tests/integration/*.postman_collection.json` is picked up and run
 automatically.
@@ -284,3 +284,20 @@ dispatcher's range check throws `ParameterOutOfRangeException`, the middleware a
 Before, these requests got a 500 page. Affected routes include `work-packages`, `filter-event` reports,
 scheduled-export runs and news items. The collection asserts it on `work-packages` with `limit=1000` and `limit=abc`.
 
+
+## Group dashboard and translation depth
+
+`launchpad-api-group-translations-depth.postman_collection.json` (65 requests) covers the group dashboard routes
+(list, create, get, update, set default, delete) and the per-language dashboard translation routes: shape and
+read-back, the one-default-per-group swap, a default that cannot point at another group's dashboard, the
+only-dashboard-in-a-group rule, language conflicts, `copyFrom`, the primary and last-variant rules, and refusals for
+a non-admin, a non-owner and anonymous callers. It keeps one standing "keeper" dashboard in each of two made-up groups
+(`newman-depth-group`, `newman-other-group`) so the only-dashboard rule can be asserted on every run; everything else it
+creates it deletes.
+
+## Reactions while switched off
+
+`launchpad-api-reactions-disabled-depth.postman_collection.json` (15 requests) covers the dashboard reaction routes in
+their shipped state, reactions off: the empty read shape, refused writes whatever the body, idempotent delete, an empty
+users page, unknown dashboard, and refusals for a user without access and anonymous callers. The happy path needs the
+admin switch (`reactions_enabled_default`) which has no API route, so it belongs in a seeded run.

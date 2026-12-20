@@ -12,30 +12,44 @@
 			{{ t('launchpad', 'Show on a screen') }}
 		</label>
 		<p class="dashboard-config__hint">
-			{{ t('launchpad', 'A screen link opens this dashboard as a kiosk screen: no app frame, no account, read only, and it refreshes itself. For the screen in the canteen or at the desk.') }}
+			{{
+				t(
+					'launchpad',
+					'A screen link opens this dashboard as a kiosk screen: no app frame, no account, read only, and it refreshes itself. For the screen in the canteen or at the desk.',
+				)
+			}}
 		</p>
 
 		<!-- A screen on the wall goes dark, so Revoke asks first. -->
 		<CnConfirmDialog
 			v-if="confirmingRevoke"
 			:dialogTitle="t('launchpad', 'Revoke screen link')"
-			:message="t('launchpad', 'Revoke the screen link of {name}? A screen showing it stops showing this dashboard.', { name: dashboardName })"
+			:message="
+				t(
+					'launchpad',
+					'Revoke the screen link of {name}? A screen showing it stops showing this dashboard.',
+					{ name: dashboardName },
+				)
+			"
 			:confirmLabel="t('launchpad', 'Revoke')"
 			variant="error"
 			@confirm="revoke"
 			@close="confirmingRevoke = false" />
 
 		<NcLoadingIcon v-if="loading" />
-		<div v-else-if="link" class="sharing-screen__link" data-test="sharing-screen-link-row">
+		<div
+			v-else-if="link"
+			class="sharing-screen__link"
+			data-test="sharing-screen-link-row">
 			<div class="sharing-screen__row">
-			<input
-				class="dashboard-config__public-url"
-				type="text"
-				readonly
-				data-test="sharing-screen-link-url"
-				:aria-label="t('launchpad', 'Screen link')"
-				:value="link.url"
-				@focus="$event.target.select()">
+				<input
+					class="dashboard-config__public-url"
+					type="text"
+					readonly
+					data-test="sharing-screen-link-url"
+					:aria-label="t('launchpad', 'Screen link')"
+					:value="link.url"
+					@focus="$event.target.select()" />
 				<NcButton
 					variant="secondary"
 					data-test="sharing-screen-link-copy"
@@ -77,12 +91,21 @@
 			</NcButton>
 		</template>
 		<p class="dashboard-config__hint sharing-screen__note">
-			{{ t('launchpad', 'Revoke works within a minute on every screen that uses the link. Whoever has the link sees only this dashboard; a screen with several dashboards is set up by administration under Kiosk.') }}
+			{{
+				t(
+					'launchpad',
+					'Revoke works within a minute on every screen that uses the link. Whoever has the link sees only this dashboard; a screen with several dashboards is set up by administration under Kiosk.',
+				)
+			}}
 		</p>
 		<p class="hidden-visually" aria-live="polite">
 			{{ copied ? t('launchpad', 'Link copied') : '' }}
 		</p>
-		<p v-if="error !== ''" class="dashboard-config__hint" role="alert" data-test="sharing-screen-link-error">
+		<p
+			v-if="error !== ''"
+			class="dashboard-config__hint"
+			role="alert"
+			data-test="sharing-screen-link-error">
 			{{ error }}
 		</p>
 	</div>
@@ -148,7 +171,9 @@ export default {
 			if (!this.policy.mayShare || !this.dashboard?.uuid) {
 				return false
 			}
-			return this.policy.screenLinksAllowed || this.loading || this.link !== null
+			return (
+				this.policy.screenLinksAllowed || this.loading || this.link !== null
+			)
 		},
 
 		/**
@@ -159,13 +184,24 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-27-dashboard-show-on-a-screen/tasks.md#task-5
 		 */
 		metaLine() {
-			const minutes = Math.max(1, Math.round((this.link?.refreshSeconds ?? 300) / 60))
+			const minutes = Math.max(
+				1,
+				Math.round((this.link?.refreshSeconds ?? 300) / 60),
+			)
 			const created = this.link?.createdAt
-				? new Date(this.link.createdAt.replace(' ', 'T')).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+				? new Date(this.link.createdAt.replace(' ', 'T')).toLocaleString(
+						undefined,
+						{ dateStyle: 'medium', timeStyle: 'short' },
+					)
 				: ''
 			const parts = [
 				t('launchpad', 'Read only'),
-				n('launchpad', 'refreshes every minute', 'refreshes every %n minutes', minutes),
+				n(
+					'launchpad',
+					'refreshes every minute',
+					'refreshes every %n minutes',
+					minutes,
+				),
 			]
 			if (created !== '') {
 				parts.push(t('launchpad', 'created {date}', { date: created }))

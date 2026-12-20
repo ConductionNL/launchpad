@@ -6,14 +6,22 @@
 <template>
 	<div class="connections-widget-form">
 		<p class="connections-widget-form__hint">
-			{{ t('launchpad', 'Lists the outside connections the widgets on this dashboard use, with the state the Integrations app holds for each. Each person sees what OpenRegister lets them see.') }}
+			{{
+				t(
+					'launchpad',
+					'Lists the outside connections the widgets on this dashboard use, with the state the Integrations app holds for each. Each person sees what OpenRegister lets them see.',
+				)
+			}}
 		</p>
 	</div>
 </template>
 
 <script>
 import { t } from '@nextcloud/l10n'
-import { NULLABLE_OBJECT_PROP, objectProp } from '../../../constants/propDefinitions.js'
+import {
+	NULLABLE_OBJECT_PROP,
+	objectProp,
+} from '../../../constants/propDefinitions.js'
 
 /**
  * ConnectionsWidgetForm: the `connections` widget has no settings; the

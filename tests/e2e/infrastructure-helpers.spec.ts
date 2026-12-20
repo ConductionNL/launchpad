@@ -149,8 +149,18 @@ async function preview(rules: Rule[]): Promise<Preview> {
  * @param value the comparison value.
  * @return the rule.
  */
-function attributeRule(id: number, attribute: string, operator: string, value: string | null): Rule {
-	return { id, ruleType: 'attribute', ruleConfig: { attribute, operator, value }, isInclude: true }
+function attributeRule(
+	id: number,
+	attribute: string,
+	operator: string,
+	value: string | null,
+): Rule {
+	return {
+		id,
+		ruleType: 'attribute',
+		ruleConfig: { attribute, operator, value },
+		isInclude: true,
+	}
 }
 
 /**
@@ -161,9 +171,14 @@ function attributeRule(id: number, attribute: string, operator: string, value: s
  * @return the dashboard.
  */
 async function emptyDashboard(label: string): Promise<Dashboard> {
-	const dash = await createDashboard({ name: `E2E Infra ${label} ${RUN}`, parentUuid: parent.uuid })
+	const dash = await createDashboard({
+		name: `E2E Infra ${label} ${RUN}`,
+		parentUuid: parent.uuid,
+	})
 	// The title stays: every dashboard has it and no one removes it (REQ-TTL-003).
-	for (const placement of (await placementsOf(dash.id)).filter((p) => p.widgetId !== 'title')) {
+	for (const placement of (await placementsOf(dash.id)).filter(
+		(p) => p.widgetId !== 'title',
+	)) {
 		const res = await user!.api.delete(`${API}/widgets/${placement.id}`)
 		expect(res.status(), await res.text()).toBeLessThan(300)
 	}
@@ -173,7 +188,9 @@ async function emptyDashboard(label: string): Promise<Dashboard> {
 
 test.beforeAll(async () => {
 	admin = await adminContext()
-	const enable = await admin.put(`${API}/admin/settings`, { data: { allowUserDash: true } })
+	const enable = await admin.put(`${API}/admin/settings`, {
+		data: { allowUserDash: true },
+	})
 	expect(enable.status(), await enable.text()).toBeLessThan(300)
 	user = await createPrincipal(admin, 'e2e-infra')
 	await assertActingAs(user.api, user.username)
@@ -186,7 +203,9 @@ test.afterAll(async () => {
 		const listed = await user.api.get(`${API}/dashboards`)
 		if (listed.ok()) {
 			const body = await listed.json()
-			const rows = (Array.isArray(body) ? body : body.items ?? []) as Array<Record<string, unknown>>
+			const rows = (Array.isArray(body) ? body : (body.items ?? [])) as Array<
+				Record<string, unknown>
+			>
 			for (const row of rows.filter((r) => r.parentUuid === parent.uuid)) {
 				await user.api.delete(`${API}/dashboard/${row.id}`)
 			}
@@ -197,7 +216,8 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
-test.describe.serial('SlugGenerator, as the slug a new dashboard is stored with (REQ-INFRA-001)', () => {
+test.describe
+	.serial('SlugGenerator, as the slug a new dashboard is stored with (REQ-INFRA-001)', () => {
 	// @e2e infrastructure-helpers::multi-word-name-becomes-dashed-slug
 	test('a multi-word name becomes a dashed slug', async () => {
 		const dash = await childNamed('Q1 Campaigns')
@@ -246,7 +266,11 @@ test.describe.serial('SlugGenerator, as the slug a new dashboard is stored with 
 
 		// The same request with a lowercase slug is accepted, so the refusal
 		// above is the grammar check and not a broken endpoint.
-		const allowed = await createDashboard({ name, parentUuid: parent.uuid, slug: 'launchpadboard' })
+		const allowed = await createDashboard({
+			name,
+			parentUuid: parent.uuid,
+			slug: 'launchpadboard',
+		})
 		expect(allowed.slug).toBe('launchpadboard')
 	})
 
@@ -261,7 +285,8 @@ test.describe.serial('SlugGenerator, as the slug a new dashboard is stored with 
 	})
 })
 
-test.describe.serial('UserAttributeResolver, as the attribute rules a preview evaluates (REQ-INFRA-002)', () => {
+test.describe
+	.serial('UserAttributeResolver, as the attribute rules a preview evaluates (REQ-INFRA-002)', () => {
 	// @e2e infrastructure-helpers::resolve-locale-falls-back-to-en
 	test('a fresh account with no language preference resolves its locale to en', async () => {
 		// The account was just created and never chose a language, so it has
@@ -272,19 +297,35 @@ test.describe.serial('UserAttributeResolver, as the attribute rules a preview ev
 			{ ...attributeRule(2, 'locale', 'not_equals', 'en'), isInclude: false },
 			{ ...attributeRule(3, 'locale', 'equals', ''), isInclude: false },
 		])
-		expect(result).toEqual({ visible: true, matchedIncludeRuleIds: [1], matchedExcludeRuleIds: [] })
+		expect(result).toEqual({
+			visible: true,
+			matchedIncludeRuleIds: [1],
+			matchedExcludeRuleIds: [],
+		})
 	})
 
 	// @e2e infrastructure-helpers::unknown-attribute-returns-null
 	test('an unknown attribute resolves to null, so even not_equals does not match', async () => {
 		// Had the resolver answered any string for twitter_handle, not_equals
 		// against a value no account has would match.
-		const unknown = await preview([attributeRule(1, 'twitter_handle', 'not_equals', `nobody-${RUN}`)])
-		expect(unknown).toEqual({ visible: false, matchedIncludeRuleIds: [], matchedExcludeRuleIds: [] })
+		const unknown = await preview([
+			attributeRule(1, 'twitter_handle', 'not_equals', `nobody-${RUN}`),
+		])
+		expect(unknown).toEqual({
+			visible: false,
+			matchedIncludeRuleIds: [],
+			matchedExcludeRuleIds: [],
+		})
 
 		// Control: the same rule on a supported attribute does match.
-		const known = await preview([attributeRule(1, 'locale', 'not_equals', `nobody-${RUN}`)])
-		expect(known).toEqual({ visible: true, matchedIncludeRuleIds: [1], matchedExcludeRuleIds: [] })
+		const known = await preview([
+			attributeRule(1, 'locale', 'not_equals', `nobody-${RUN}`),
+		])
+		expect(known).toEqual({
+			visible: true,
+			matchedIncludeRuleIds: [1],
+			matchedExcludeRuleIds: [],
+		})
 	})
 
 	// @e2e infrastructure-helpers::operator-evaluation-equals-match
@@ -300,11 +341,23 @@ test.describe.serial('UserAttributeResolver, as the attribute rules a preview ev
 	// @e2e infrastructure-helpers::operator-evaluation-unknown-operator-returns-false
 	test('an unknown operator does not match and raises nothing', async () => {
 		// preview() asserts 200: an exception would answer 400 "Preview failed".
-		const result = await preview([attributeRule(1, 'locale', 'regex_match', '^en')])
-		expect(result).toEqual({ visible: false, matchedIncludeRuleIds: [], matchedExcludeRuleIds: [] })
+		const result = await preview([
+			attributeRule(1, 'locale', 'regex_match', '^en'),
+		])
+		expect(result).toEqual({
+			visible: false,
+			matchedIncludeRuleIds: [],
+			matchedExcludeRuleIds: [],
+		})
 
-		const control = await preview([attributeRule(1, 'locale', 'starts_with', 'e')])
-		expect(control).toEqual({ visible: true, matchedIncludeRuleIds: [1], matchedExcludeRuleIds: [] })
+		const control = await preview([
+			attributeRule(1, 'locale', 'starts_with', 'e'),
+		])
+		expect(control).toEqual({
+			visible: true,
+			matchedIncludeRuleIds: [1],
+			matchedExcludeRuleIds: [],
+		})
 	})
 
 	// @e2e infrastructure-helpers::operator-evaluation-null-comparison-value-treated-as-empty-string
@@ -318,18 +371,22 @@ test.describe.serial('UserAttributeResolver, as the attribute rules a preview ev
 	})
 })
 
-test.describe.serial('RequestDataExtractor, as what a tile and a placement update carry (REQ-INFRA-003)', () => {
+test.describe
+	.serial('RequestDataExtractor, as what a tile and a placement update carry (REQ-INFRA-003)', () => {
 	// @e2e infrastructure-helpers::extracttiledata-returns-defaults-for-missing-params
 	test('a tile created with no parameters carries every default', async () => {
 		const dash = await emptyDashboard('tile defaults')
-		const res = await user!.api.post(`${API}/dashboard/${dash.id}/tile`, { data: {} })
+		const res = await user!.api.post(`${API}/dashboard/${dash.id}/tile`, {
+			data: {},
+		})
 		expect(res.status(), await res.text()).toBe(201)
 		const tile = (await res.json()) as Placement
 		expect(tile).toMatchObject({
 			tileTitle: 'New Tile',
 			tileIcon: 'icon-link',
 			tileIconType: 'class',
-			tileBackgroundColor: '#0082c9',
+			// No colour: the tile draws on the theme's primary colour (#3487).
+			tileBackgroundColor: '',
 			tileTextColor: '#ffffff',
 			tileLinkType: 'app',
 			tileLinkValue: '',
@@ -340,7 +397,13 @@ test.describe.serial('RequestDataExtractor, as what a tile and a placement updat
 
 		// And that is what was stored, not only what was answered.
 		const stored = (await placementsOf(dash.id)).find((p) => p.id === tile.id)
-		expect(stored).toMatchObject({ tileTitle: 'New Tile', tileTextColor: '#ffffff', tileLinkValue: '', gridX: 0, gridY: 2 })
+		expect(stored).toMatchObject({
+			tileTitle: 'New Tile',
+			tileTextColor: '#ffffff',
+			tileLinkValue: '',
+			gridX: 0,
+			gridY: 2,
+		})
 	})
 
 	// @e2e infrastructure-helpers::extracttiledata-maps-textcolor-txtcolor-and-linkvalue-linkval
@@ -355,7 +418,10 @@ test.describe.serial('RequestDataExtractor, as what a tile and a placement updat
 		expect(tile.tileLinkValue).toBe('/foo')
 
 		const stored = (await placementsOf(dash.id)).find((p) => p.id === tile.id)
-		expect(stored).toMatchObject({ tileTextColor: '#000', tileLinkValue: '/foo' })
+		expect(stored).toMatchObject({
+			tileTextColor: '#000',
+			tileLinkValue: '/foo',
+		})
 	})
 
 	// @e2e infrastructure-helpers::extractplacementdata-filters-null-fields
@@ -378,13 +444,20 @@ test.describe.serial('RequestDataExtractor, as what a tile and a placement updat
 		const before = (await placementsOf(dash.id)).find((p) => p.id === tile.id)!
 		expect(before.acknowledgementPrompt).toBe(prompt)
 
-		const moved = await user!.api.put(`${API}/widgets/${tile.id}`, { data: { gridX: 2 } })
+		const moved = await user!.api.put(`${API}/widgets/${tile.id}`, {
+			data: { gridX: 2 },
+		})
 		expect(moved.status(), await moved.text()).toBe(200)
 
 		const after = (await placementsOf(dash.id)).find((p) => p.id === tile.id)!
 		expect(after.gridX).toBe(2)
 		const unchanged = (p: Placement) => {
-			const { gridX: _gridX, version: _version, updatedAt: _updatedAt, ...rest } = p
+			const {
+				gridX: _gridX,
+				version: _version,
+				updatedAt: _updatedAt,
+				...rest
+			} = p
 			return rest
 		}
 		expect(unchanged(after)).toEqual(unchanged(before))

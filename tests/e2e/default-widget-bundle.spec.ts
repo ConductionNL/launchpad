@@ -93,8 +93,9 @@ async function apiAs(who?: Account): Promise<APIRequestContext> {
  */
 function placements(): Placement[] {
 	// The bundle; the title the dashboard also gets (REQ-TTL-002) is left out.
-	const list = ((created.body.placements ?? []) as Placement[])
-		.filter((placement) => placement.widgetId !== 'title')
+	const list = ((created.body.placements ?? []) as Placement[]).filter(
+		(placement) => placement.widgetId !== 'title',
+	)
 	return [...list].sort(
 		(a, b) =>
 			Number(a.gridY) - Number(b.gridY) || Number(a.gridX) - Number(b.gridX),
@@ -220,8 +221,14 @@ test.describe.serial('default widget bundle (REQ-DWB-001, 002, 005, 006)', () =>
 		expect(String(tiles[0].tileIcon)).toMatch(/conduction-logo-white\.svg$/)
 		expect(String(tiles[1].tileIcon)).toMatch(/sendent-mark-white\.svg$/)
 		expect(String(tiles[2].tileIcon)).toMatch(/nextcloud-white\.svg$/)
-		expect(tiles.map((tile) => String(tile.tileBackgroundColor).toUpperCase())).toEqual(['#21468B', '#141B62', '#0082C9'])
-		expect(tiles.map((tile) => tile.tileTextColor)).toEqual(['#ffffff', '#ffffff', '#ffffff'])
+		expect(
+			tiles.map((tile) => String(tile.tileBackgroundColor).toUpperCase()),
+		).toEqual(['#21468B', '#141B62', '#0082C9'])
+		expect(tiles.map((tile) => tile.tileTextColor)).toEqual([
+			'#ffffff',
+			'#ffffff',
+			'#ffffff',
+		])
 		// The files widget is no tile: its tile columns stay empty.
 		expect(placements()[3].tileType ?? null).toBeNull()
 	})

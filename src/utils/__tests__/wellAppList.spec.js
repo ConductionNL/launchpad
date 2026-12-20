@@ -21,7 +21,10 @@ import {
 
 const state = vi.hoisted(() => ({ apps: null }))
 vi.mock('@nextcloud/initial-state', () => ({
-	loadState: (app, key, fallback) => (app === 'core' && key === 'apps' && state.apps !== null ? state.apps : fallback),
+	loadState: (app, key, fallback) =>
+		app === 'core' && key === 'apps' && state.apps !== null
+			? state.apps
+			: fallback,
 }))
 
 const menu = [
@@ -46,7 +49,12 @@ describe('viewerAppMenu', () => {
 			{ name: 'no id' },
 		]
 		expect(viewerAppMenu().map((app) => app.id)).toEqual(['launchpad', 'files'])
-		expect(viewerAppMenu()[1]).toEqual({ id: 'files', label: 'Files', href: '/f', icon: 'f.svg' })
+		expect(viewerAppMenu()[1]).toEqual({
+			id: 'files',
+			label: 'Files',
+			href: '/f',
+			icon: 'f.svg',
+		})
 	})
 })
 
@@ -60,7 +68,9 @@ describe('openableChildren (REQ-CONT-008)', () => {
 	]
 
 	it('leaves out app tiles for apps outside the menu and keeps everything else', () => {
-		expect(openableChildren(children, menu).map((child) => child.id)).toEqual([1, 4, 5])
+		expect(openableChildren(children, menu).map((child) => child.id)).toEqual([
+			1, 4, 5,
+		])
 	})
 
 	it('leaves everything when the page has no app menu', () => {
@@ -68,15 +78,27 @@ describe('openableChildren (REQ-CONT-008)', () => {
 	})
 
 	it('knows which children are app tiles', () => {
-		expect(children.map(childAppId)).toEqual(['files', 'deck-not-enabled', 'other', '', ''])
+		expect(children.map(childAppId)).toEqual([
+			'files',
+			'deck-not-enabled',
+			'other',
+			'',
+			'',
+		])
 	})
 })
 
 describe('listedApps (REQ-CONT-009)', () => {
 	it('puts the pinned apps first, leaves out excluded apps and Launchpad', () => {
-		const list = normaliseAppList({ pinned: ['zaaksysteem'], exclude: ['photos'] })
+		const list = normaliseAppList({
+			pinned: ['zaaksysteem'],
+			exclude: ['photos'],
+		})
 		expect(listedApps(menu, list).map((app) => [app.id, app.pinned])).toEqual([
-			['zaaksysteem', true], ['files', false], ['spreed', false], ['deck', false],
+			['zaaksysteem', true],
+			['files', false],
+			['spreed', false],
+			['deck', false],
 		])
 	})
 
@@ -88,25 +110,42 @@ describe('listedApps (REQ-CONT-009)', () => {
 
 	it('shows only the limit after the pinned ones, most used first', () => {
 		const list = normaliseAppList({ pinned: ['zaaksysteem'], mostUsedLimit: 2 })
-		const use = { [dynamicTileKey(7, 'deck')]: { count: 5 }, [dynamicTileKey(7, 'photos')]: { count: 2 } }
-		expect(listedApps(menu, list, { use, owner: 7 }).map((app) => app.id)).toEqual(['zaaksysteem', 'deck', 'photos'])
+		const use = {
+			[dynamicTileKey(7, 'deck')]: { count: 5 },
+			[dynamicTileKey(7, 'photos')]: { count: 2 },
+		}
+		expect(
+			listedApps(menu, list, { use, owner: 7 }).map((app) => app.id),
+		).toEqual(['zaaksysteem', 'deck', 'photos'])
 	})
 
 	it('searches every app, also beyond the limit', () => {
 		const list = normaliseAppList({ mostUsedLimit: 1, showFilter: true })
-		expect(listedApps(menu, list, { query: 'S' }).map((app) => app.id)).toEqual(['files', 'zaaksysteem', 'photos'])
+		expect(listedApps(menu, list, { query: 'S' }).map((app) => app.id)).toEqual([
+			'files',
+			'zaaksysteem',
+			'photos',
+		])
 	})
 
 	it('reads a stored list safely', () => {
 		expect(normaliseAppList(null)).toBeNull()
 		expect(normaliseAppList([])).toBeNull()
-		expect(normaliseAppList({ mostUsedLimit: -3, pinned: 'x' })).toEqual({ pinned: [], exclude: [], mostUsedLimit: 0, showFilter: false })
+		expect(normaliseAppList({ mostUsedLimit: -3, pinned: 'x' })).toEqual({
+			pinned: [],
+			exclude: [],
+			mostUsedLimit: 0,
+			showFilter: false,
+		})
 	})
 })
 
 describe('appTilePlacements', () => {
 	it('makes App or link tiles in app mode, keyed per app and well', () => {
-		const [tile] = appTilePlacements([{ id: 'files', label: 'Files', pinned: true }], 9)
+		const [tile] = appTilePlacements(
+			[{ id: 'files', label: 'Files', pinned: true }],
+			9,
+		)
 		expect(tile.type).toBe('tile')
 		expect(tile.uuid).toBe('9-app-files')
 		expect(tile.content.mode).toBe('app')

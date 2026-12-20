@@ -27,15 +27,26 @@ vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 
 const stubs = {
-	AdminCardSave: { name: 'AdminCardSave', emits: ['save'], template: '<button class="card-save" @click="$emit(\'save\')" />' },
-	CnSettingsSection: { name: 'CnSettingsSection', props: ['name'], template: '<section :data-name="name" v-bind="$attrs"><slot /></section>' },
+	AdminCardSave: {
+		name: 'AdminCardSave',
+		emits: ['save'],
+		template: '<button class="card-save" @click="$emit(\'save\')" />',
+	},
+	CnSettingsSection: {
+		name: 'CnSettingsSection',
+		props: ['name'],
+		template: '<section :data-name="name" v-bind="$attrs"><slot /></section>',
+	},
 	NcSelect: { template: '<div class="nc-select" />' },
-	NcSelectTags: { template: '<div class="nc-select-tags" :data-test="$attrs[\'data-test\']" />' },
+	NcSelectTags: {
+		template:
+			'<div class="nc-select-tags" :data-test="$attrs[\'data-test\']" />',
+	},
 	NcCheckboxRadioSwitch: {
 		props: ['modelValue', 'value', 'type'],
 		emits: ['update:modelValue'],
 		template:
-			'<label :data-test="$attrs[\'data-test\']" :data-checked="String(type === \'radio\' ? modelValue === value : modelValue)" @click="$emit(\'update:modelValue\', type === \'radio\' ? value : !modelValue)"><slot /></label>',
+			"<label :data-test=\"$attrs['data-test']\" :data-checked=\"String(type === 'radio' ? modelValue === value : modelValue)\" @click=\"$emit('update:modelValue', type === 'radio' ? value : !modelValue)\"><slot /></label>",
 	},
 }
 
@@ -62,20 +73,47 @@ async function mountPolicy(settings) {
 
 describe('DashboardSharingPolicy (REQ-SHARE-015)', () => {
 	it('offers Everyone, Only these groups and Nobody, with the stored choice selected', async () => {
-		const wrapper = await mountPolicy({ sharingAllowed: 'none', publicLinksAllowed: true })
+		const wrapper = await mountPolicy({
+			sharingAllowed: 'none',
+			publicLinksAllowed: true,
+		})
 
-		expect(wrapper.find('[data-test="sharing-policy-allowed"]').text()).toContain('Sharing allowed for')
-		expect(wrapper.find('[data-test="sharing-policy-allowed-choice-everyone"]').attributes('data-checked')).toBe('false')
-		expect(wrapper.find('[data-test="sharing-policy-allowed-choice-groups"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="sharing-policy-allowed-choice-none"]').attributes('data-checked')).toBe('true')
-		expect(wrapper.find('[data-test="sharing-policy-nobody-hint"]').exists()).toBe(true)
-		expect(wrapper.find('[data-test="sharing-policy-allowed-choice-groups"]').text()).toBe('Only these groups')
+		expect(
+			wrapper.find('[data-test="sharing-policy-allowed"]').text(),
+		).toContain('Sharing allowed for')
+		expect(
+			wrapper
+				.find('[data-test="sharing-policy-allowed-choice-everyone"]')
+				.attributes('data-checked'),
+		).toBe('false')
+		expect(
+			wrapper
+				.find('[data-test="sharing-policy-allowed-choice-groups"]')
+				.exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find('[data-test="sharing-policy-allowed-choice-none"]')
+				.attributes('data-checked'),
+		).toBe('true')
+		expect(
+			wrapper.find('[data-test="sharing-policy-nobody-hint"]').exists(),
+		).toBe(true)
+		expect(
+			wrapper
+				.find('[data-test="sharing-policy-allowed-choice-groups"]')
+				.text(),
+		).toBe('Only these groups')
 	})
 
 	it('reads an older server without the choice from the group list', async () => {
 		const withGroups = await mountPolicy({ sharingAllowedGroups: ['sales'] })
 		expect(withGroups.vm.sharingAllowed).toBe('groups')
-		expect(withGroups.find('.nc-select-tags[data-test="sharing-policy-allowed-groups"]').exists()).toBe(true)
+		expect(
+			withGroups
+				.find('.nc-select-tags[data-test="sharing-policy-allowed-groups"]')
+				.exists(),
+		).toBe(true)
 
 		const without = await mountPolicy({})
 		expect(without.vm.sharingAllowed).toBe('everyone')
@@ -83,18 +121,32 @@ describe('DashboardSharingPolicy (REQ-SHARE-015)', () => {
 	})
 
 	it('saves Nobody, keeps the stored groups and hides the group picker', async () => {
-		const wrapper = await mountPolicy({ sharingAllowed: 'groups', sharingAllowedGroups: ['sales'] })
+		const wrapper = await mountPolicy({
+			sharingAllowed: 'groups',
+			sharingAllowedGroups: ['sales'],
+		})
 
-		await wrapper.find('[data-test="sharing-policy-allowed-choice-none"]').trigger('click')
+		await wrapper
+			.find('[data-test="sharing-policy-allowed-choice-none"]')
+			.trigger('click')
 		await flushPromises()
 		// REQ-ADM-037: a choice alone stores nothing; the card's Save does.
 		expect(updateSharingPolicy).not.toHaveBeenCalled()
-		expect(wrapper.find('.nc-select-tags[data-test="sharing-policy-allowed-groups"]').exists()).toBe(false)
+		expect(
+			wrapper
+				.find('.nc-select-tags[data-test="sharing-policy-allowed-groups"]')
+				.exists(),
+		).toBe(false)
 
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
-		expect(updateSharingPolicy).toHaveBeenCalledWith({ sharingAllowed: 'none', publicLinksAllowed: true })
-		expect(updateAdminSettings).toHaveBeenCalledWith(expect.objectContaining({ sharingAllowedGroups: ['sales'] }))
+		expect(updateSharingPolicy).toHaveBeenCalledWith({
+			sharingAllowed: 'none',
+			publicLinksAllowed: true,
+		})
+		expect(updateAdminSettings).toHaveBeenCalledWith(
+			expect.objectContaining({ sharingAllowedGroups: ['sales'] }),
+		)
 	})
 
 	it('switches public links off and says a link always expires', async () => {
@@ -107,19 +159,30 @@ describe('DashboardSharingPolicy (REQ-SHARE-015)', () => {
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 
-		expect(updateSharingPolicy).toHaveBeenCalledWith(expect.objectContaining({ publicLinksAllowed: false }))
+		expect(updateSharingPolicy).toHaveBeenCalledWith(
+			expect.objectContaining({ publicLinksAllowed: false }),
+		)
 		expect(wrapper.vm.publicLinksAllowed).toBe(false)
 	})
 
 	it('choosing Everyone clears the group list, the setting that lets everyone share', async () => {
-		const wrapper = await mountPolicy({ sharingAllowed: 'groups', sharingAllowedGroups: ['sales'] })
+		const wrapper = await mountPolicy({
+			sharingAllowed: 'groups',
+			sharingAllowedGroups: ['sales'],
+		})
 
-		await wrapper.find('[data-test="sharing-policy-allowed-choice-everyone"]').trigger('click')
+		await wrapper
+			.find('[data-test="sharing-policy-allowed-choice-everyone"]')
+			.trigger('click')
 		await wrapper.find('.card-save').trigger('click')
 		await flushPromises()
 
-		expect(updateSharingPolicy).toHaveBeenCalledWith(expect.objectContaining({ sharingAllowed: 'everyone' }))
-		expect(updateAdminSettings).toHaveBeenCalledWith(expect.objectContaining({ sharingAllowedGroups: [] }))
+		expect(updateSharingPolicy).toHaveBeenCalledWith(
+			expect.objectContaining({ sharingAllowed: 'everyone' }),
+		)
+		expect(updateAdminSettings).toHaveBeenCalledWith(
+			expect.objectContaining({ sharingAllowedGroups: [] }),
+		)
 		expect(wrapper.vm.allowedGroups).toEqual([])
 	})
 })

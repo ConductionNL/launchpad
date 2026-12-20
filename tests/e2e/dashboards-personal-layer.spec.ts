@@ -202,8 +202,10 @@ test.describe('dashboards — hide widgets for yourself (REQ-PERSUI-001..002)', 
 		try {
 			const page = pieterSession.page
 			await expect(widget(page, weather)).toBeVisible()
+			// The reader menu, labelled 'Actions for {title}' since #4500.
 			await widget(page, weather)
-				.getByRole('button', { name: 'Widget options' })
+				.locator('.launchpad-widget__cog--reader')
+				.getByRole('button', { name: /^Actions for / })
 				.click()
 			const saved = page.waitForResponse(
 				(res) =>
@@ -267,7 +269,11 @@ test.describe('dashboards — hide widgets for yourself (REQ-PERSUI-001..002)', 
 			// wait until exactly one of the two is on the page before asking
 			// which one it is.
 			await expect
-				.poll(async () => (await widget(page, first).count()) + (await widget(page, second).count()))
+				.poll(
+					async () =>
+						(await widget(page, first).count())
+						+ (await widget(page, second).count()),
+				)
 				.toBe(1)
 			const back = (await widget(page, first).count()) > 0 ? first : second
 			const still = back === first ? second : first

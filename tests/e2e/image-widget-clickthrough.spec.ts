@@ -52,7 +52,10 @@ let restoreWidgetRestriction: (() => Promise<void>) | null = null
 test.beforeAll(async () => {
 	restoreWidgetRestriction = await ensureDefaultWidgetRestriction()
 	api = await apiAs()
-	dashboard = await seedActiveDashboard(api, `E2E Image click-through ${Date.now()}`)
+	dashboard = await seedActiveDashboard(
+		api,
+		`E2E Image click-through ${Date.now()}`,
+	)
 	await clearSeededWidgets(api, dashboard.id)
 })
 
@@ -84,7 +87,9 @@ test.describe('image widget — real popup click-through', () => {
 		await dialog
 			.getByLabel(/image url/i)
 			.fill(`${NEXTCLOUD_URL}/core/img/logo/logo.svg`)
-		await dialog.getByLabel(/text for who does not see the image/i).fill('Nextcloud logo')
+		await dialog
+			.getByLabel(/text for who does not see the image/i)
+			.fill('Nextcloud logo')
 		await dialog.getByLabel(/link \(optional\)/i).fill('https://example.com')
 
 		const addBtn = dialog.getByRole('button', { name: /^save$/i })

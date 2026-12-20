@@ -37,6 +37,7 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
+use OCP\IUser;
 
 /**
  * REST controller exposing the paginated People widget directory.
@@ -111,6 +112,34 @@ class PeopleWidgetController extends Controller {
 		?int $offset = 0,
 		?string $q = null,
 	): JSONResponse {
+		$user = $this->caller();
+		if ($user instanceof JSONResponse) {
+			return $user;
+		}
+
+		return $this->listFor(
+			user: $user,
+			params: [
+				'filters'         => $filters,
+				'excludeDisabled' => ($excludeDisabled ?? 1) === 1,
+				'showBirthdays'   => ($showBirthdays ?? 1) === 1,
+				'sortBy'          => ($sortBy ?? 'displayName'),
+				'limit'           => $limit,
+				'offset'          => ($offset ?? 0),
+				'q'               => $q,
+			]
+		);
+	}//end getUsers()
+
+	/**
+	 * The signed-in caller who may list people, or the refusal: 401 without a
+	 * user, 403 when the action matrix refuses `people-widget.get-users`.
+	 *
+	 * @return IUser|JSONResponse The caller, or the refusal.
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	private function caller(): IUser|JSONResponse {
 		if ($this->context->userId === null) {
 			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -126,36 +155,76 @@ class PeopleWidgetController extends Controller {
 			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
+		return $user;
+	}//end caller()
 
-		$pageSize = $this->parseLimit(raw: $limit);
+	/**
+	 * One page of people for the caller, or a 400 for a bad `limit`,
+	 * `filters` or request.
+	 *
+	 * @param IUser                $user   The caller.
+	 * @param array<string, mixed> $params `filters` (JSON or null), `excludeDisabled` and `showBirthdays` (bool),
+	 *                                     `sortBy`, `limit` (raw), `offset` (int) and `q` (search text or null).
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 * @spec openspec/specs/people-widget/spec.md#requirement-people-listings-honour-the-user-enumeration-settings-req-ppl-015
+	 */
+	private function listFor(IUser $user, array $params): JSONResponse {
+		$pageSize = $this->parseLimit(raw: $params['limit']);
 		if ($pageSize === null) {
 			return new JSONResponse(['error' => 'limit must be an integer'], Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
 			$parsedFilters = $this->enumeration->narrowFilters(
-				filters: $this->parseFilters(raw: $filters),
+				filters: $this->parseFilters(raw: $params['filters']),
 				viewerId: $user->getUID()
 			);
 		} catch (InvalidArgumentException $e) {
 			return $this->badRequest(exception: $e, message: 'Invalid filters parameter');
 		}
 
+		return $this->pageFor(user: $user, params: ['filters' => $parsedFilters, 'limit' => $pageSize] + $params);
+	}//end listFor()
+
+	/**
+	 * The people query of a checked request.
+	 *
+	 * @param array<string, mixed> $params The request values, `filters` narrowed and `limit` the page size.
+	 *
+	 * @return PeopleQuery
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	private static function query(array $params): PeopleQuery {
+		return new PeopleQuery(
+			filters: $params['filters'],
+			sortBy: $params['sortBy'],
+			search: $params['q'],
+			page: PeopleQuery::window(
+				excludeDisabled: $params['excludeDisabled'],
+				showBirthdays: $params['showBirthdays'],
+				limit: $params['limit'],
+				offset: $params['offset']
+			)
+		);
+	}//end query()
+
+	/**
+	 * The listing for a checked request, or a 400 when its window or the service refuses it.
+	 *
+	 * @param IUser                $user   The caller.
+	 * @param array<string, mixed> $params The request values, `filters` narrowed and `limit` the page size.
+	 *
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 */
+	private function pageFor(IUser $user, array $params): JSONResponse {
 		try {
-			$payload = $this->service->listUsers(
-				request: new PeopleQuery(
-					filters: $parsedFilters,
-					sortBy: ($sortBy ?? 'displayName'),
-					search: $q,
-					page: PeopleQuery::window(
-						excludeDisabled: ($excludeDisabled ?? 1) === 1,
-						showBirthdays: ($showBirthdays ?? 1) === 1,
-						limit: $pageSize,
-						offset: ($offset ?? 0)
-					)
-				),
-				viewerId: $user->getUID(),
-			);
+			$payload = $this->service->listUsers(request: self::query(params: $params), viewerId: $user->getUID());
 		} catch (InvalidPeopleRequestException $e) {
 			return new JSONResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (InvalidArgumentException $e) {
@@ -163,7 +232,7 @@ class PeopleWidgetController extends Controller {
 		}
 
 		return $this->context->responseHelper->success(data: $payload);
-	}//end getUsers()
+	}//end pageFor()
 
 	/**
 	 * The page size a `limit` parameter asks for: the default when absent,

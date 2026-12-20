@@ -75,6 +75,36 @@ class WalkthroughPreferencesFirstLoad {
 	}//end firstLoad()
 
 	/**
+	 * Every preference the caller stored, as nextcloud-vue reads them from the page; null without a user.
+	 *
+	 * `{values: {<stored key>: <value>}}`, each key as `GET /api/preferences/{key}`
+	 * stores it (`pref_` stripped); a key never set is absent and `values` is
+	 * always a JSON object, so the saved-view menu and list-column reads need
+	 * no request (REQ-INIT-015).
+	 *
+	 * @param string $userId The caller's uid.
+	 *
+	 * @return array{values: object}|null The carried preferences, or null.
+	 *
+	 * @spec openspec/specs/initial-state-contract/spec.md#REQ-INIT-015
+	 */
+	public function everyPreference(string $userId): ?array {
+		if ($userId === '') {
+			return null;
+		}
+
+		$values = [];
+		foreach ($this->config->getUserKeys(userId: $userId, appName: Application::APP_ID) as $stored) {
+			$value = $this->config->getUserValue(userId: $userId, appName: Application::APP_ID, key: $stored, default: '');
+			if (str_starts_with($stored, 'pref_') === true && $value !== '') {
+				$values[substr($stored, 5)] = $value;
+			}
+		}
+
+		return ['values' => (object)$values];
+	}//end everyPreference()
+
+	/**
 	 * One preference as `GET /api/preferences/{key}` reads it.
 	 *
 	 * @param string $userId The caller's uid.

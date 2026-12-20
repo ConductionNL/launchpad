@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\DashboardLimits;
+use OCA\LaunchPad\Service\PortalUserPolicy;
 use OCA\LaunchPad\Service\DashboardOutlets;
 use OCA\LaunchPad\Service\DashboardPlatform;
 use OCA\LaunchPad\Service\DashboardStructure;
@@ -64,6 +66,8 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 	private array $prefs = [];
 
 	private int $copiesMade = 0;
+
+	private bool $portalOnly = false;
 
 	private DashboardService $service;
 
@@ -142,6 +146,9 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 			}
 		);
 
+		$portal = $this->createMock(PortalUserPolicy::class);
+		$portal->method('isPortalOnly')->willReturnCallback(fn (): bool => $this->portalOnly);
+
 		$this->service = new DashboardService(
 			stores: new DashboardStores(
 				dashboardMapper: $dashboardMapper,
@@ -171,7 +178,8 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 			),
 			outlets: new DashboardOutlets(
 				logger: $this->createMock(LoggerInterface::class)
-			)
+			),
+			limits: new DashboardLimits(portalUsers: $portal)
 		);
 	}
 
@@ -329,5 +337,19 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 
 		self::assertSame('seeded-everyone', $first['page']);
 		self::assertSame('seeded-everyone', $first['api']);
+	}
+
+	/**
+	 * REQ-DASH-041: a portal-only user gets no dashboard and no organisation
+	 * default, from either chain.
+	 */
+	public function testAPortalOnlyUserGetsNoDashboard(): void {
+		$this->seedEveryoneDashboard();
+		$this->portalOnly = true;
+
+		$first = $this->openLaunchpad();
+
+		self::assertNull($first['page']);
+		self::assertNull($first['api']);
 	}
 }

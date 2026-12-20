@@ -519,6 +519,11 @@ class DashboardService {
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
 	public function getEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		// REQ-DASH-041: a portal-only user gets no dashboard.
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return null;
+		}
+
 		$result = $this->resolveEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result === null || isset($result['placements']) === false) {
 			return $result;
@@ -2123,6 +2128,11 @@ class DashboardService {
 		?string $primaryGroupId,
 		?array $visible=null,
 	): ?array {
+		// REQ-DASH-041: a portal-only user gets no dashboard and no default.
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return null;
+		}
+
 		// Normalise the sentinel so steps 2-5 can rely on it.
 		$groupId = $this->normalisedGroupId(primaryGroupId: $primaryGroupId);
 

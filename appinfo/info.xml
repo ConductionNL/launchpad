@@ -302,12 +302,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
 		</providers>
 	</activity>
 
-	<navigations>
-		<navigation>
-			<name>Launchpad</name>
-			<route>launchpad.page.index</route>
-			<icon>app.svg</icon>
-			<order>-5</order>
-		</navigation>
-	</navigations>
+	<!-- The app menu entry is added by Listener\NavigationEntryListener, so a
+	     portal-only user does not get it (REQ-DASH-041). -->
 </info>

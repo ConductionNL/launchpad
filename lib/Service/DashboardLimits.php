@@ -50,12 +50,15 @@ class DashboardLimits {
 	 *                                                           the fork naming + insert sequence per user so
 	 *                                                           concurrent forks cannot produce duplicate slugs
 	 *                                                           (REQ-DASH-020).
+	 * @param PortalUserPolicy|null             $portalUsers Optional: a portal-only user gets no dashboard
+	 *                                                       (REQ-DASH-041).
 	 */
 	public function __construct(
 		public readonly ?RoleFeaturePermissionService $roleFeaturePerm=null,
 		public readonly ?PublicShareContext $publicShareContext=null,
 		public readonly ?QuotaService $quotaService=null,
 		public readonly ?ILockingProvider $lockingProvider=null,
+		public readonly ?PortalUserPolicy $portalUsers=null,
 	) {
 	}//end __construct()
 }//end class

@@ -580,7 +580,12 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		foreach (['Mijn team', 'Vandaag'] as $page) {
 			$card = self::kvkCard(page: $page, title: 'Agenda');
 			$this->assertSame(expected: 'start', actual: $card['content']['agendaLayout'], message: $page);
-			$vars = $card['styleConfig']['cssVars'];
+			$vars  = $card['styleConfig']['cssVars'];
+			$start = array_filter(
+				$vars,
+				static fn (string $name): bool => str_starts_with($name, '--cn-calendar-start-') && $name !== '--cn-calendar-start-time-color',
+				ARRAY_FILTER_USE_KEY
+			);
 			$this->assertSame(
 				expected: [
 					'--cn-calendar-start-row-padding' => '12px 0',
@@ -591,13 +596,14 @@ class DemoSeedScenarioFactsTest extends TestCase {
 					'--cn-calendar-start-title-weight' => '500',
 					'--cn-calendar-start-text-gap'    => '2px',
 				],
-				actual: array_diff_key(
-					array_intersect_key($vars, array_flip(array_filter(array_keys($vars), static fn (string $name): bool => str_starts_with($name, '--cn-calendar-start-')))),
-					['--cn-calendar-start-time-color' => true]
-				),
+				actual: $start,
 				message: $page
 			);
-			$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-accent-1-color-default', string: $vars['--cn-calendar-start-time-color'], message: $page);
+			$this->assertStringStartsWith(
+				prefix: 'var(--kvk-basis-color-accent-1-color-default',
+				string: $vars['--cn-calendar-start-time-color'],
+				message: $page
+			);
 		}
 	}//end testTheKvkStartAgendasDrawTheBoardsRows()
 
@@ -665,7 +671,8 @@ class DemoSeedScenarioFactsTest extends TestCase {
 
 			foreach ($dashboard['widgets'] as $widget) {
 				$names = array_keys($widget['styleConfig']['cssVars'] ?? []);
-				$this->assertSame(expected: [], actual: array_values(array_filter($names, static fn (string $name): bool => str_starts_with($name, '--cn-chart-bar-'))));
+				$bars  = array_filter($names, static fn (string $name): bool => str_starts_with($name, '--cn-chart-bar-'));
+				$this->assertSame(expected: [], actual: array_values($bars));
 			}
 		}
 	}//end testTheKvkTeamLeadBarListsKeepTheBoardsRhythm()

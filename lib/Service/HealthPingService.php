@@ -505,17 +505,8 @@ class HealthPingService {
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
 	private function attemptPing(array $config): ?array {
-		$url = trim(string: (string)($config['healthUrl'] ?? ''));
-		if ($url === '' || HostAllowList::hasHttpScheme(url: $url) === false) {
-			return null;
-		}
-
-		if ($this->isHostAllowed(url: $url) === false) {
-			$this->settings->logger->warning(
-				message: 'HealthPingService: host not on healthping_allowed_hosts, refusing ping (fail-closed)',
-				context: ['app' => Application::APP_ID]
-			);
-			$this->connectionReporter?->reportAllowListRefusal(key: ConnectionReporter::KEY_HEALTH_PING);
+		$url = $this->pingableUrl(config: $config);
+		if ($url === null) {
 			return null;
 		}
 
@@ -550,12 +541,42 @@ class HealthPingService {
 			return ['state' => 'offline', 'latencyMs' => $latencyMs, 'failed' => true];
 		}
 
+		$state = 'online';
 		if ($latencyMs > $threshold) {
-			return ['state' => 'degraded', 'latencyMs' => $latencyMs, 'failed' => false];
+			$state = 'degraded';
 		}
 
-		return ['state' => 'online', 'latencyMs' => $latencyMs, 'failed' => false];
+		return ['state' => $state, 'latencyMs' => $latencyMs, 'failed' => false];
 	}//end attemptPing()
+
+	/**
+	 * The placement's health URL when it may be pinged: an http(s) URL whose
+	 * host is on the allow-list. A refused host is logged and reported, and
+	 * never contacted (fail-closed, REQ-HPING-002).
+	 *
+	 * @param array<string,mixed> $config The placement's health-ping config.
+	 *
+	 * @return string|null The URL, or null when it may not be pinged.
+	 *
+	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
+	 */
+	private function pingableUrl(array $config): ?string {
+		$url = trim(string: (string)($config['healthUrl'] ?? ''));
+		if ($url === '' || HostAllowList::hasHttpScheme(url: $url) === false) {
+			return null;
+		}
+
+		if ($this->isHostAllowed(url: $url) === false) {
+			$this->settings->logger->warning(
+				message: 'HealthPingService: host not on healthping_allowed_hosts, refusing ping (fail-closed)',
+				context: ['app' => Application::APP_ID]
+			);
+			$this->connectionReporter?->reportAllowListRefusal(key: ConnectionReporter::KEY_HEALTH_PING);
+			return null;
+		}
+
+		return $url;
+	}//end pingableUrl()
 
 	/**
 	 * Whether an HTTP status code satisfies the tile's expected status.

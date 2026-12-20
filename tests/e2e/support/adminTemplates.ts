@@ -326,6 +326,28 @@ export async function activeDashboard(
 	return { status: res.status(), ...body }
 }
 
+/**
+ * The principal uses a template from the gallery ("Use this template",
+ * REQ-TMPL-025): the template is forked into a normal personal dashboard of
+ * theirs. Answers that dashboard as its owner reads it.
+ */
+export async function useTemplate(
+	api: APIRequestContext,
+	template: Pick<TemplateRow, 'uuid'>,
+): Promise<ActiveDashboard> {
+	const res = await api.post(
+		`${API}/dashboards/${encodeURIComponent(template.uuid)}/fork`,
+		{ data: {} },
+	)
+	if (res.status() !== 201) {
+		throw new Error(`using the template answered ${res.status()}`)
+	}
+	const fork = (await res.json()).dashboard as TemplateRow
+	const read = await api.get(`${API}/dashboard/${fork.id}`)
+	const body = await read.json().catch(() => ({}))
+	return { status: read.status(), ...body }
+}
+
 /** The principal's visible dashboards (`GET /api/dashboards/visible`). */
 export async function visibleDashboards(
 	api: APIRequestContext,

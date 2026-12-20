@@ -705,6 +705,30 @@ class TemplateResyncServiceTest extends TestCase {
 	}
 
 	/**
+	 * A re-sync applied at once (not queued) keeps "Publish all copies".
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
+	 */
+	public function testAnInlineResyncKeepsPublishAllCopies(): void {
+		$copy        = $this->oneChangedCopy();
+		$version     = new DashboardVersion();
+		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions->method('captureSnapshot')->willReturn($version);
+		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
+
+		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->resync(
+			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, publishCopies: true),
+			dryRun: false,
+			actingAdminId: 'admin1'
+		);
+
+		$this->assertTrue($result['publishCopies']);
+	}
+
+	/**
 	 * A dry run publishes nothing, even when asked to publish all copies.
 	 *
 	 * @return void

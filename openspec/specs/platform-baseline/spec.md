@@ -15,6 +15,8 @@ LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, pas
 - **WHEN** he opens `/apps/launchpad/`
 - **THEN** his start page loads without a LaunchPad sign-in step
 
+@e2e exclude covered by SignedInOnceTest::testTheWorkspaceNeedsOnlyTheNextcloudSession and ::testTheAppRootIsTheWorkspaceAction (phpunit; the root is page#index, which needs only the Nextcloud session: no admin, password confirmation or strict cookie of its own) and PageControllerIndexTest::testASignedInUserGetsTheirWorkspace (phpunit)
+
 #### Scenario: Signed-out visitor goes to the Nextcloud login
 
 - **GIVEN** a browser without a Nextcloud session
@@ -63,6 +65,8 @@ LaunchPad styles MUST take colours, fonts and corner radii from Nextcloud's them
 - **WHEN** the dashboard renders
 - **THEN** the organisation theme still sets every value the dashboard look leaves open
 
+@e2e exclude covered by src/utils/__tests__/dashboardLook.spec.js 'leaves every value a look does not set to the organisation theme' and 'draws a look as scoped variables, and nothing for a dashboard that follows the theme' (vitest) and src/views/__tests__/Views.look.spec.js "draws the active dashboard's look, and nothing for one that follows the theme" (vitest; the look is scoped to the dashboard element)
+
 ### Requirement: Every string is translatable and follows the user's language (REQ-PLB-004)
 
 Every user-facing string in LaunchPad MUST go through the Nextcloud l10n domain `launchpad` (`t('launchpad', ...)` in the frontend, `IL10N` for the app id in PHP). LaunchPad MUST ship Dutch and English translations, and pages MUST show the language chosen in the user's Nextcloud personal settings.
@@ -72,6 +76,8 @@ Every user-facing string in LaunchPad MUST go through the Nextcloud l10n domain 
 - **GIVEN** Pieter set his Nextcloud language to Nederlands
 - **WHEN** he opens LaunchPad
 - **THEN** the menus, buttons and empty states are in Dutch
+
+@e2e exclude covered by src/__tests__/translationDomainDutch.spec.js (vitest; the shipped l10n/nl.js registered as the page registers it: the widget menu entry 'Wie ziet deze widget?', the button 'Opnieuw controleren' and the empty tabs widget 'Nog geen tabbladen. ...' render in Dutch) and tests/l10n/check-l10n-parity.js (npm run check:l10n-parity; nl carries every key of en)
 
 #### Scenario: No string in another app's domain
 

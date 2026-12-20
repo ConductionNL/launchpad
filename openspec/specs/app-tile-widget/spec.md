@@ -77,6 +77,8 @@ without payoff, with white text (REQ-DWB-007), and SHALL say so in one line.
 - **WHEN** he ticks Zaaksysteem, which shows 14 new items, and Agenda, and chooses Add widget
 - **THEN** two tiles are placed, Zaaksysteem with its count
 
+@e2e exclude covered by src/modals/__tests__/TileEditor.appLink.spec.js 'adds two apps at once with the appearance chosen' (vitest; Zaaksysteem and Agenda ticked, one save emits both with showCount on), src/components/__tests__/TileAppChooser.spec.js 'shows the count of new items where an app has one' ('14 new') and src/views/__tests__/ViewsAddTiles.spec.js 'places an app as an App or link tile in app mode and the rest as link tiles, in order' (vitest)
+
 #### Scenario: Add one app from the catalogue
 
 - **GIVEN** the administrator approved Case system in the app catalogue for Pieter's group

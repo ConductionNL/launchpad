@@ -241,6 +241,53 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 	}//end testStep1HonoursChosenStartDashboard()
 
 	/**
+	 * A user whose chosen start page is their team's dashboard opens on it,
+	 * although the default group has a dashboard with the slug `start` that is
+	 * its default: `/apps/launchpad/start` opens what the root opens
+	 * (REQ-PSP-004, REQ-DASH-018 step 1).
+	 *
+	 * @spec openspec/specs/dashboard-public-share/spec.md#requirement-a-signed-in-user-at-the-start-page-address-gets-their-own-start-page-req-psp-004
+	 *
+	 * @return void
+	 */
+	public function testAChosenTeamDashboardBeatsTheDefaultGroupStartPage(): void {
+		$team = $this->makeDashboard(
+			uuid: 'uuid-team',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: 'vergunningen'
+		);
+		$start = $this->makeDashboard(
+			uuid: 'uuid-start',
+			type: Dashboard::TYPE_GROUP_SHARED,
+			groupId: Dashboard::DEFAULT_GROUP_ID,
+			isDefault: 1
+		);
+		$start->setSlug('start');
+		$this->stubVisible('femke', [
+			['dashboard' => $start, 'source' => Dashboard::SOURCE_DEFAULT],
+			['dashboard' => $team, 'source' => Dashboard::SOURCE_GROUP],
+		]);
+
+		$this->config
+			->method('getUserValue')
+			->willReturnCallback(function ($uid, $app, $key, $default) {
+				if ($key === DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY) {
+					return 'uuid-team';
+				}
+				return $default;
+			});
+
+		$result = $this->service->resolveActiveDashboard(
+			userId: 'femke',
+			primaryGroupId: 'vergunningen'
+		);
+
+		$this->assertNotNull($result);
+		$this->assertSame('uuid-team', $result['dashboard']->getUuid());
+		$this->assertSame(Dashboard::SOURCE_GROUP, $result['source']);
+	}//end testAChosenTeamDashboardBeatsTheDefaultGroupStartPage()
+
+	/**
 	 * A visible list the caller has read is used as is: the resolver reads
 	 * no list of its own.
 	 *

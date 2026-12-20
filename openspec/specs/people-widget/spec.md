@@ -496,6 +496,8 @@ An administrator MUST be able to define up to 10 custom profile fields, each wit
 - **THEN** after Pieter next signs in, his people card shows "Kantoorlocatie: Stadhuis, 3e verdieping"
 - **AND** Pieter sees the field read-only on his LaunchPad personal settings
 
+@e2e exclude covered by ProfileFieldsListenerTest::testSignInSyncsLdapThenMirrorsStandardFields, ProfileFieldServiceTest::testLdapFieldsSyncForLdapAccountsOnly and ::testPieterAddsHisSubjectsAndLdapFieldsStayReadOnly (phpunit)
+
 ### Requirement: People list their own expertise (REQ-PEX-002)
 
 A person MUST be able to fill the fields sourced from themselves on their LaunchPad personal settings, including tags for expertise.

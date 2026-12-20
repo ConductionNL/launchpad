@@ -1006,4 +1006,143 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			$this->assertFalse(condition: $card['content']['showActions'], message: (string)$card['customTitle']);
 		}
 	}//end testTheKvkTeamLeadCardsCarryNoOverflowMenu()
+
+	/**
+	 * Both KCC lists draw stacked rows: a plain title, a meta line and no due column.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-page-lists-draw-the-boards-stacked-rows
+	 */
+	public function testTheKvkKccListsDrawStackedRows(): void {
+		foreach (['Mijn werk', 'Vragen van het KCC'] as $title) {
+			$card = self::kvkCard(page: 'Dashboard', title: $title);
+			$this->assertSame(expected: 'plain', actual: $card['content']['rowTitle'], message: $title);
+			$this->assertNotEmpty(actual: $card['content']['columns'][0]['secondary'], message: $title);
+			foreach ($card['content']['columns'] as $column) {
+				$this->assertStringNotContainsString(needle: 'deadline', haystack: strtolower($column['key']), message: $title);
+			}
+		}
+
+		$question = self::kvkCard(page: 'Dashboard', title: 'Vragen van het KCC');
+		$this->assertCount(expectedCount: 1, haystack: $question['content']['columns']);
+		$this->assertSame(expected: 'telefoon', actual: $question['content']['columns'][0]['secondaryLabels']['channel']['phone']);
+	}//end testTheKvkKccListsDrawStackedRows()
+
+	/**
+	 * The KCC Mail and Recente bestanden cards draw marked rows in a mark colour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-mail-and-recente-bestanden-cards-draw-marked-rows
+	 */
+	public function testTheKvkKccMailAndFilesDrawMarkedRows(): void {
+		foreach (['Mail', 'Recente bestanden'] as $title) {
+			$card = self::kvkCard(page: 'Dashboard', title: $title);
+			$this->assertSame(expected: 'marked', actual: $card['content']['itemLayout'], message: $title);
+			$this->assertArrayHasKey(key: '--cn-nc-widget-item-mark-color', array: $card['styleConfig']['cssVars'], message: $title);
+		}
+	}//end testTheKvkKccMailAndFilesDrawMarkedRows()
+
+	/**
+	 * Mijn werk extends each case with its case type, reads "case type, company" and ends in an action badge.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-mijn-werk-rows-name-the-case-type-the-company-and-the-action
+	 */
+	public function testTheKvkKccMijnWerkRowsNameCaseTypeCompanyAndAction(): void {
+		$content = self::kvkCard(page: 'Dashboard', title: 'Mijn werk')['content'];
+		$this->assertSame(expected: ['caseType'], actual: $content['extend']);
+		$this->assertSame(expected: '{caseType.title}, {initiatorDisplayName}', actual: $content['columns'][0]['template']);
+		$badge = $content['columns'][1];
+		$this->assertSame(expected: 'badge', actual: $badge['widget']);
+		$this->assertSame(
+			expected: ['Inschrijven', 'Uitschrijven', 'Wijzigen'],
+			actual: array_column(array: $badge['valueWhen'], column_key: 'value')
+		);
+	}//end testTheKvkKccMijnWerkRowsNameCaseTypeCompanyAndAction()
+
+	/**
+	 * The KCC news card lists every seeded announcement as compact rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-page-lists-the-seeded-announcements-as-its-news
+	 */
+	public function testTheKvkKccNewsListsEverySeededAnnouncement(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.json'), associative: true);
+		$news = self::kvkCard(page: 'Dashboard', title: 'Nieuws van KVK');
+		$this->assertSame(expected: 'announcements', actual: $news['widgetId']);
+		$this->assertSame(expected: 'compact', actual: $news['content']['display']);
+		$this->assertSame(expected: count($data['announcements']), actual: $news['content']['limit']);
+	}//end testTheKvkKccNewsListsEverySeededAnnouncement()
+
+	/**
+	 * The KCC row bars take the kvk negative and warning colours through placement variables only.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-dashboard-row-bars-follow-the-board
+	 */
+	public function testTheKvkKccRowBarsFollowTheBoard(): void {
+		$work = self::kvkCard(page: 'Dashboard', title: 'Mijn werk')['styleConfig']['cssVars'];
+		$this->assertStringContainsString(needle: '--kvk-basis-color-negative-bg-default', haystack: $work['--cn-row-mark-overdue']);
+		$this->assertStringContainsString(needle: '--kvk-basis-color-warning-bg-default', haystack: $work['--cn-row-mark-soon']);
+		$questions = self::kvkCard(page: 'Dashboard', title: 'Vragen van het KCC')['styleConfig']['cssVars'];
+		$this->assertStringContainsString(needle: '--kvk-basis-color-warning-bg-default', haystack: $questions['--cn-row-mark-overdue']);
+	}//end testTheKvkKccRowBarsFollowTheBoard()
+
+	/**
+	 * The KCC second-row cards open their body at the board's distance under the title.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-kvk-kcc-second-row-cards-open-their-body-at-the-boards-distance
+	 */
+	public function testTheKvkKccSecondRowCardsOpenAtTheBoardsDistance(): void {
+		$gaps = [];
+		foreach (['Nieuws van KVK', 'Mail', 'Recente bestanden'] as $title) {
+			$gaps[] = self::kvkCard(page: 'Dashboard', title: $title)['styleConfig']['cssVars']['--cn-widget-header-gap'];
+		}
+
+		$this->assertSame(expected: ['9px', '11px', '11px'], actual: $gaps);
+	}//end testTheKvkKccSecondRowCardsOpenAtTheBoardsDistance()
+
+	/**
+	 * A KCC case that waits on the company draws the muted bar.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-dashboard-marks-a-case-waiting-on-the-company-grey
+	 */
+	public function testTheKvkKccMarksACaseWaitingOnTheCompanyGrey(): void {
+		$mark = self::kvkCard(page: 'Dashboard', title: 'Mijn werk')['content']['rowMark'];
+		$this->assertSame(expected: ['field' => 'pauseWaitingOn', 'op' => 'notEmpty'], actual: $mark['mutedWhen']);
+	}//end testTheKvkKccMarksACaseWaitingOnTheCompanyGrey()
+
+	/**
+	 * The team lead band wraps its figures under the text and is four rows high.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-greeting-band-wraps-its-figures-under-the-text
+	 */
+	public function testTheKvkTeamLeadBandWrapsItsFigures(): void {
+		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0];
+		$this->assertSame(expected: 4, actual: $band['gridHeight']);
+		$this->assertTrue(condition: $band['content']['figuresWrap']);
+	}//end testTheKvkTeamLeadBandWrapsItsFigures()
+
+	/**
+	 * The registratie greeting sits 16px inside the band.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-greeting-sits-at-the-boards-inset
+	 */
+	public function testTheKvkRegistratieGreetingSitsAtTheBoardsInset(): void {
+		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag')[0];
+		$this->assertSame(expected: 16, actual: $band['content']['inlineInset']);
+	}//end testTheKvkRegistratieGreetingSitsAtTheBoardsInset()
 }//end class

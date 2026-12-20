@@ -63,6 +63,10 @@ class MapContentValidator {
 		}
 
 		$this->checkRegisterSource(source: $source);
+		if (isset($source['register']) === true && isset($markers['geoProperty']) === false) {
+			throw new InvalidArgumentException(message: 'A map on a register source needs a geoProperty');
+		}
+
 		if (isset($source['spatialFilter']) === true) {
 			$this->checkSpatialFilter(filter: $source['spatialFilter']);
 		}

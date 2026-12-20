@@ -154,8 +154,8 @@
 					"widgetId": "today-first",
 					"gridX": 0,
 					"gridY": 0,
-					"gridWidth": 12,
-					"gridHeight": 5,
+					"gridWidth": 8,
+					"gridHeight": 4,
 					"content": {
 						"showDate": true,
 						"hexWave": true,
@@ -300,9 +300,23 @@
 					"showTitle": 0
 				},
 				{
+					"widgetId": "weather",
+					"gridX": 8,
+					"gridY": 0,
+					"gridWidth": 2,
+					"gridHeight": 4,
+					"customTitle": "Weer",
+					"showTitle": 0,
+					"content": {
+						"location": "",
+						"unitsOverride": "metric",
+						"showActions": false
+					}
+				},
+				{
 					"widgetId": "stat",
 					"gridX": 0,
-					"gridY": 5,
+					"gridY": 4,
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
@@ -360,7 +374,7 @@
 				{
 					"widgetId": "stat",
 					"gridX": 3,
-					"gridY": 5,
+					"gridY": 4,
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
@@ -412,7 +426,7 @@
 				{
 					"widgetId": "stat",
 					"gridX": 6,
-					"gridY": 5,
+					"gridY": 4,
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
@@ -463,7 +477,7 @@
 				{
 					"widgetId": "stat",
 					"gridX": 9,
-					"gridY": 5,
+					"gridY": 4,
 					"gridWidth": 3,
 					"gridHeight": 2,
 					"content": {
@@ -515,7 +529,7 @@
 				{
 					"widgetId": "object-list",
 					"gridX": 0,
-					"gridY": 7,
+					"gridY": 6,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mijn taken",
@@ -595,7 +609,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 4,
-					"gridY": 7,
+					"gridY": 6,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Vandaag",
@@ -627,7 +641,7 @@
 				{
 					"widgetId": "nc-widget",
 					"gridX": 8,
-					"gridY": 7,
+					"gridY": 6,
 					"gridWidth": 4,
 					"gridHeight": 6,
 					"customTitle": "Mail",

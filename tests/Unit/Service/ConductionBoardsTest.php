@@ -95,9 +95,31 @@ class ConductionBoardsTest extends TestCase {
 			$hero = ($id === 'conduction') ? 0 : 1;
 			$this->assertSame(expected: ($id === 'conduction') ? ['today-first'] : ['title', 'today-first'], actual: array_slice(array_column(array: $widgets, column_key: 'widgetId'), 0, $hero + 1), message: $id);
 			$this->assertSame(expected: 1, actual: $widgets[$hero]['isCompulsory'], message: $id);
-			$this->assertSame(expected: 12, actual: $widgets[$hero]['gridWidth'], message: $id);
+			$this->assertSame(expected: ($id === 'conduction') ? 8 : 12, actual: $widgets[$hero]['gridWidth'], message: $id);
 		}
 	}//end testBothTemplatesShipAndOpenWithTheHero()
+
+	/**
+	 * Board conduction/LpToday's top row (Ruben, 20 Dec 2026): the hero takes 8 of 12 columns and 4 rows, and the
+	 * weather takes 2 columns next to it. The last 2 columns are left for the hours card (lane hours-kpi-1220).
+	 * The template and the seed's Vandaag agree.
+	 *
+	 * @return void
+	 */
+	public function testTheConductionTopRowIsHeroAndWeather(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$top = array_values(array_filter($widgets, static fn (array $w): bool => $w['gridY'] === 0));
+			$this->assertSame(
+				expected: [['today-first', 0, 8, 4], ['weather', 8, 2, 4]],
+				actual: array_map(static fn (array $w): array => [$w['widgetId'], $w['gridX'], $w['gridWidth'], $w['gridHeight']], $top),
+				message: $where
+			);
+			$this->assertSame(expected: 4, actual: min(array_map(static fn (array $w): int => $w['gridY'], array_slice($widgets, 2))), message: $where.': the KPI row starts under the top row');
+		}
+	}//end testTheConductionTopRowIsHeroAndWeather()
 
 	/**
 	 * The hero is configuration: at most one primary and one secondary action, each a path
@@ -153,7 +175,7 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['Mijn taken', 'Vandaag', 'Mail'],
+			expected: ['Weer', 'Mijn taken', 'Vandaag', 'Mail'],
 			actual: array_values($titles)
 		);
 	}//end testTheConductionPageFakesNoFigures()
@@ -195,7 +217,7 @@ class ConductionBoardsTest extends TestCase {
 			$cells[] = [$byTitle[$title]['gridX'], $byTitle[$title]['gridY'], $byTitle[$title]['gridWidth'], $byTitle[$title]['gridHeight']];
 		}
 
-		$this->assertSame(expected: [[0, 7, 4, 6], [4, 7, 4, 6], [8, 7, 4, 6]], actual: $cells);
+		$this->assertSame(expected: [[0, 6, 4, 6], [4, 6, 4, 6], [8, 6, 4, 6]], actual: $cells);
 		$mail = $byTitle['Mail'];
 		$this->assertSame(expected: ['nc-widget', 'mail-unread'], actual: [$mail['widgetId'], $mail['content']['widgetId']]);
 		$this->assertTrue(condition: $mail['content']['hideWhenUnavailable']);
@@ -486,7 +508,7 @@ class ConductionBoardsTest extends TestCase {
 			actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label')
 		);
 		$this->assertSame(
-			expected: [[0, 5, 3], [3, 5, 3], [6, 5, 3], [9, 5, 3]],
+			expected: [[0, 4, 3], [3, 4, 3], [6, 4, 3], [9, 4, 3]],
 			actual: array_map(static fn (array $t): array => [$t['gridX'], $t['gridY'], $t['gridWidth']], $tiles)
 		);
 		foreach ($tiles as $tile) {

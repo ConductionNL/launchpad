@@ -22,8 +22,8 @@
 				"widgetId": "today-first",
 				"gridX": 0,
 				"gridY": 0,
-				"gridWidth": 12,
-				"gridHeight": 5,
+				"gridWidth": 8,
+				"gridHeight": 4,
 				"isCompulsory": 1,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -174,9 +174,28 @@
 				"sortOrder": 0
 			},
 			{
+				"widgetId": "weather",
+				"gridX": 8,
+				"gridY": 0,
+				"gridWidth": 2,
+				"gridHeight": 4,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Weer",
+				"customIcon": null,
+				"showTitle": 0,
+				"sortOrder": 1,
+				"content": {
+					"location": "",
+					"unitsOverride": "metric",
+					"showActions": false
+				}
+			},
+			{
 				"widgetId": "stat",
 				"gridX": 0,
-				"gridY": 5,
+				"gridY": 4,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -235,12 +254,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 1
+				"sortOrder": 2
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 3,
-				"gridY": 5,
+				"gridY": 4,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -293,12 +312,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 2
+				"sortOrder": 3
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 6,
-				"gridY": 5,
+				"gridY": 4,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -350,12 +369,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 3
+				"sortOrder": 4
 			},
 			{
 				"widgetId": "stat",
 				"gridX": 9,
-				"gridY": 5,
+				"gridY": 4,
 				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
@@ -408,12 +427,12 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 4
+				"sortOrder": 5
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 7,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -493,12 +512,12 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 5
+				"sortOrder": 6
 			},
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 7,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -530,12 +549,12 @@
 					"attentionWithinMinutes": 30
 				},
 				"showTitle": 1,
-				"sortOrder": 6
+				"sortOrder": 7
 			},
 			{
 				"widgetId": "nc-widget",
 				"gridX": 8,
-				"gridY": 7,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -558,7 +577,7 @@
 					"attentionWhen": true
 				},
 				"showTitle": 1,
-				"sortOrder": 7
+				"sortOrder": 8
 			}
 		]
 	}

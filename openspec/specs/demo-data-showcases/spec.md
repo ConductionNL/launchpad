@@ -710,6 +710,8 @@ KCC"), so each list shows its first rows without a pager or more line, as board 
 - **WHEN** she opens her start page
 - **THEN** "Vragen van het KCC" shows its first rows and no pager
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkStartPageListsHaveNoPager (phpunit, the seeded lists)
+
 ### Requirement: REQ-DEMO-027 The team lead's lead time chart refuses quietly
 
 The kvk-boards seed SHALL set `endpointSource.refusedLabel` "Je hebt geen toegang tot deze cijfers." on the teamleider
@@ -1049,6 +1051,8 @@ The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWh
 - **WHEN** the kvk Dashboard renders Mijn werk
 - **THEN** that row draws the muted bar, not the warning bar
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccMarksACaseWaitingOnTheCompanyGrey (phpunit, the seeded rowMark)
+
 ### Requirement: A demo seed marks the current tour seen for its whole cast
 `launchpad:demo:load` SHALL mark the getting-started tour as seen for every user the seed lists and every member of every group the seed declares, except a first-run user, at the newer of the seed's `walkthroughSeenVersion` and `src/manifest.json`'s `walkthrough.version` (the manifest's alone when the seed names none). It SHALL NOT lower a version a user already has.
 
@@ -1126,10 +1130,14 @@ placement variables only.
 - WHEN the kvk Dashboard renders
 - THEN its Mijn werk bar is the kvk negative colour (#bc3f38)
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccRowBarsFollowTheBoard (phpunit, the seeded row-mark tokens)
+
 #### Scenario: an urgent KCC question
 - GIVEN Sanne has a ticket whose SLA deadline has passed
 - WHEN the kvk Dashboard renders
 - THEN its Vragen van het KCC bar is the kvk warning colour (#f56600)
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccRowBarsFollowTheBoard (phpunit, the seeded row-mark tokens)
 
 ### Requirement: The kvk KCC page is reachable for the registratie colleague its board shows
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST be a page of esmee.vos shared with group kvk-kcc (add_only) and
@@ -1165,6 +1173,8 @@ het KCC.
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens the KCC page
 - THEN neither list shows an Add button
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccListsDrawNoAddButton (phpunit, the seeded lists)
 
 ### Requirement: The kvk KCC page lists draw no column header
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.hideHeader: true` on its object lists, so the
@@ -1269,9 +1279,13 @@ The kvk `kcc` page's Mijn werk placement SHALL extend each case with its case ty
 - **GIVEN** the kvk example set seeded and a case of type "Inschrijving eenmanszaak" for "Bakkerij De Gouden Korst"
 - **THEN** its Mijn werk row reads "Inschrijving eenmanszaak, Bakkerij De Gouden Korst" with the badge "Inschrijven"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccMijnWerkRowsNameCaseTypeCompanyAndAction (phpunit, the seeded columns)
+
 #### Scenario: An uitschrijving case
 - **GIVEN** a case of type `kvk-uitschrijving-onderneming`
 - **THEN** its badge reads "Uitschrijven"
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccMijnWerkRowsNameCaseTypeCompanyAndAction (phpunit, the seeded badge values)
 
 ### Requirement: The kvk registratie Agenda shows start times
 The kvk-boards seed's registratie page MUST set the Agenda's `agendaLayout` to `start`, MUST NOT give Vandaag eerst a
@@ -1281,6 +1295,8 @@ second heading in its content, and MUST hide the team strip's overflow menu.
 - GIVEN the kvk-boards seed is loaded and sanne.verhoeven has a meeting today at 09:30
 - WHEN she opens her start page
 - THEN the Agenda row starts with "09:30" in the time column, without an end time
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkRegistratieAgendaShowsStartTimes (phpunit, the seeded agenda)
 
 ### Requirement: The kvk registratie start page counts the balie appointments of today
 The kvk-boards seed's `registratie` title widget (board kvk/LpStart) MUST show the figures "zaken op mijn naam",
@@ -1308,6 +1324,8 @@ The kvk-boards seed's `registratie` dashboard (board kvk/LpStart) MUST set `them
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN the page below the band is KVK grey (rgb 239), as on the KCC dashboard
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkRegistratiePageSitsOnKvkGrey (phpunit, the seeded page)
 
 ### Requirement: The kvk registratie work queue rows carry a due mark
 The kvk-boards seed's registratie page (board kvk/LpStart) MUST set `content.rowMark` on "Mijn werkvoorraad" to
@@ -1536,6 +1554,8 @@ their due column reads, with that column's variant rules.
 - GIVEN the kvk-boards seed is loaded and a ticket assigned to esmee.vos is past its callback time
 - WHEN she opens her start page
 - THEN its row in "Vragen van het KCC" starts with a bar in the error colour
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccListRowsCarryADueMark (phpunit, the seeded rowMark)
 
 ### Requirement: REQ-DEMO-024 The La Frankendesk Today page opens on a greeting band with figures
 

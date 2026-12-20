@@ -214,6 +214,8 @@ tile keeps saying the app is not available (app-tile-widget REQ-APPTILE-002).
 - **WHEN** the member opens the dashboard
 - **THEN** the well shows Files and Talk, side by side, and nothing for Deck
 
+@e2e exclude covered by ContainerWidget.appList.spec.js 'shows Files and Talk side by side and nothing for Deck' (vitest)
+
 ### Requirement: A well can fill itself with the viewer's apps (REQ-CONT-009)
 
 A well SHALL accept a dynamic app list (`content.appList` with `pinned`, `exclude`, `mostUsedLimit` and `showFilter`)

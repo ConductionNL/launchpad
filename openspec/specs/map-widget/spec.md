@@ -32,6 +32,8 @@ Saving a `map` widget SHALL be refused unless the configuration names `register`
 - WHEN they save it without choosing a geo property
 - THEN the save SHALL be refused with a message that names the missing field
 
+@e2e exclude covered by MapContentValidatorTest::testARegisterMapWithoutAGeoPropertyIsRefusedByName (phpunit, the save-time validator)
+
 ### Requirement: REQ-MAP-003 Clicking a feature opens its object
 
 Clicking a feature on the map SHALL open the underlying OpenRegister object through the deep-link registry.

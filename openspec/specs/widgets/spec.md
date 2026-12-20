@@ -1066,7 +1066,7 @@ A widget type the reader's role may not add (role feature permissions) SHALL be 
 
 ### Requirement: The assistant line (REQ-WDG-045)
 
-When the server has a text-to-text assistant for the reader (Nextcloud task processing, `core:text2text`), the picker SHALL show, above the search, a line "Describe what you need" with a field and an Ask button. Asking SHALL send the need and the cards the reader may add (key, name, what it does) and SHALL show the proposal as the proposed widget's name with one sentence why, and the button "Place it like this", which places that widget as Add widget does. The proposal SHALL always be one of the offered cards; any other answer SHALL be shown as "No widget fits; choose one below". Without an assistant the line SHALL NOT be shown. Nothing about the need SHALL be stored by Launchpad, and a proposal SHALL be rate limited per user.
+When the server has a text-to-text assistant for the reader (Nextcloud task processing, `core:text2text`), the picker SHALL show, above the search, a line "Describe what you need" with a field and an Ask button. Asking SHALL send the need and the cards the reader may add (key, name, what it does) and SHALL show the proposal as the proposed widget's name with one sentence why, and the button "Place it like this", which places that widget as Add widget does; a proposed app tile opens the App or link tile form (REQ-WDG-040) with its app ticked, as choosing the tile card does. The proposal SHALL always be one of the offered cards; any other answer SHALL be shown as "No widget fits; choose one below". Without an assistant the line SHALL NOT be shown. Nothing about the need SHALL be stored by Launchpad, and a proposal SHALL be rate limited per user.
 
 #### Scenario: Ask the assistant
 
@@ -1074,7 +1074,8 @@ When the server has a text-to-text assistant for the reader (Nextcloud task proc
 - **AND** Pieter opens Add widget on My workspace
 - **WHEN** he describes "where I handle my cases" and asks
 - **THEN** the line proposes the app tile Case system with one sentence why
-- **AND** Place it like this places a one-cell tile for Case system on My workspace
+- **AND** Place it like this opens the App or link tile form with Case system ticked
+- **AND** adding from that form places a one-cell tile for Case system on My workspace
 
 #### Scenario: No assistant
 
@@ -1538,7 +1539,8 @@ The assistant line (REQ-WDG-045) SHALL be launchpad's content in the picker's `#
 - **AND** Pieter opens Add widget on My workspace
 - **WHEN** he describes "where I handle my cases" and asks
 - **THEN** the line above the search proposes the app tile Case system with one sentence why
-- **AND** Place it like this places a one-cell tile for Case system in the draft
+- **AND** Place it like this opens the App or link tile form inside the window with Case system ticked
+- **AND** adding from that form places a one-cell tile for Case system in the draft
 
 #### Scenario: The tile form opens inside the window
 - **GIVEN** Add widget is open on Tiles and links

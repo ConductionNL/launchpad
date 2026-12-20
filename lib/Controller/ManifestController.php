@@ -559,6 +559,23 @@ class ManifestController extends Controller {
 			return null;
 		}
 
+		$grid = $this->bodyGrid(widget: $widget);
+		if ($grid === null) {
+			return null;
+		}
+
+		return array_merge(['widgetKey' => $key, 'slot' => 'body'], $grid, $this->objectProps(widget: $widget));
+	}//end widgetEntry()
+
+	/**
+	 * The widget's grid in the 12-column body slot, or NULL when a field is
+	 * missing or below its minimum.
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 *
+	 * @return array{gridX: int, gridY: int, gridWidth: int, gridHeight: int}|null
+	 */
+	private function bodyGrid(array $widget): ?array {
 		$grid = [];
 		foreach (['gridX' => 0, 'gridY' => 0, 'gridWidth' => 1, 'gridHeight' => 1] as $field => $minimum) {
 			$value = $widget[$field] ?? null;
@@ -573,13 +590,24 @@ class ManifestController extends Controller {
 		$grid['gridWidth'] = min($grid['gridWidth'], self::BODY_COLUMNS);
 		$grid['gridX']     = min($grid['gridX'], self::BODY_COLUMNS - $grid['gridWidth']);
 
-		$entry = array_merge(['widgetKey' => $key, 'slot' => 'body'], $grid);
-		if (is_array(value: $widget['props'] ?? null) === true && $widget['props'] !== [] && array_is_list(array: $widget['props']) === false) {
-			$entry['props'] = $widget['props'];
+		return $grid;
+	}//end bodyGrid()
+
+	/**
+	 * `['props' => …]` when the widget carries a non-empty props object, else [].
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectProps(array $widget): array {
+		$props = $widget['props'] ?? null;
+		if (is_array(value: $props) === false || $props === [] || array_is_list(array: $props) === true) {
+			return [];
 		}
 
-		return $entry;
-	}//end widgetEntry()
+		return ['props' => $props];
+	}//end objectProps()
 
 	/**
 	 * The caller guard: the 401/403 refusal for a caller who may not perform the action, or NULL.

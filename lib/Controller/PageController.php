@@ -31,6 +31,7 @@ use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
+use OCA\LaunchPad\Service\PortalUserPolicy;
 use OCA\LaunchPad\Support\FleetAppId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -61,12 +62,15 @@ class PageController extends Controller {
 	 * @param PageSources         $sources The initial state, widget, dashboard and admin template services.
 	 * @param IUserSession        $userSession Active user session.
 	 * @param PageSettingsSources $settings The role feature, tree and admin settings services and the logger.
+	 * @param PortalUserPolicy|null $portalUsers Whether the reader signs in to a portal only, who gets
+	 *                                          the not-available page (REQ-DASH-041).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PageSources $sources,
 		private readonly IUserSession $userSession,
 		private readonly PageSettingsSources $settings,
+		private readonly ?PortalUserPolicy $portalUsers=null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -130,7 +134,7 @@ class PageController extends Controller {
 		// REQ-DASH-041: a portal-only user who opens the app by its address gets
 		// one plain line, not the empty workspace with its create button and tour.
 		$userId = $this->resolveUserId();
-		if ($userId !== '' && $this->settings->portalUsers?->isPortalOnly(userId: $userId) === true) {
+		if ($userId !== '' && $this->portalUsers?->isPortalOnly(userId: $userId) === true) {
 			return new TemplateResponse(
 				appName: Application::APP_ID,
 				templateName: 'not-available',

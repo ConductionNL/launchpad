@@ -231,7 +231,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 		$this->placementMapper->expects($this->never())->method('update');
 		$this->placementMapper->expects($this->never())->method('delete');
 
-		$result = $this->service->applyResync(templateId: 1, strategy: 'add_only', actingAdminId: 'admin');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: 1, actual: $result['affectedCount']);
 		$this->assertCount(expectedCount: 1, haystack: $inserted);
@@ -262,7 +262,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			}
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'add_only', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: [4, 8], actual: [$inserted->getGridX(), $inserted->getGridY()]);
 	}
@@ -287,7 +287,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			$this->callback(callback: static fn (WidgetPlacement $placement): bool => $placement->getWidgetId() === 'rules')
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'add_only', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), actingAdminId: 'admin');
 	}
 
 	/**
@@ -315,7 +315,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			)
 		);
 
-		$result = $this->service->applyResync(templateId: 1, strategy: 'merge', actingAdminId: 'admin');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: 1, actual: $result['affectedCount']);
 	}
@@ -332,7 +332,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 
 		$this->placementMapper->expects($this->never())->method('update');
 
-		$result = $this->service->applyResync(templateId: 1, strategy: 'merge', actingAdminId: 'admin');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: 0, actual: $result['affectedCount']);
 	}
@@ -354,7 +354,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			)
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'merge', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), actingAdminId: 'admin');
 	}
 
 	/**
@@ -371,7 +371,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			$this->callback(callback: static fn (WidgetPlacement $placement): bool => $placement->getGridY() === 8)
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'overwrite', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'overwrite'), actingAdminId: 'admin');
 	}
 
 	/**

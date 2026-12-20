@@ -80,22 +80,15 @@ interface TemplateResyncServiceInterface {
 	 * Called both inline (small target groups, from {@see self::resync()})
 	 * and from {@see TemplateResyncJob::run()} (large target groups).
 	 *
-	 * @param int $templateId The admin template's dashboard ID.
-	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
+	 * @param TemplateResyncRequest $request The template, the strategy (`'overwrite'`, `'merge'` or
+	 *                                       `'add_only'`) and whether every changed copy publishes.
 	 * @param string $actingAdminId The acting admin's NC user ID.
-	 * @param bool $publishCopies Whether every changed copy publishes its new version.
 	 *
 	 * @return array<string, mixed> `{templateId, strategy, dryRun: false,
 	 *                              async: false, totalCopies,
 	 *                              affectedCount, copies: [...]}`.
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-005-re-sync-is-idempotent-audited-async-capable-and-notifies-users
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
-	public function applyResync(
-		int $templateId,
-		string $strategy,
-		string $actingAdminId,
-		bool $publishCopies=false,
-	): array;
+	public function applyResync(TemplateResyncRequest $request, string $actingAdminId): array;
 }//end interface

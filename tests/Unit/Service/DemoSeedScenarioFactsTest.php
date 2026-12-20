@@ -1397,7 +1397,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertTrue(condition: $band['content']['figuresBelow']);
 		$this->assertCount(expectedCount: 2, haystack: $band['content']['figures']);
 		foreach (array_slice(array: $widgets, offset: 1) as $other) {
-			$this->assertGreaterThanOrEqual(expected: $band['gridHeight'], actual: $other['gridY'], message: $other['widgetId']);
+			$this->assertGreaterThanOrEqual(expected: $band['gridHeight'], actual: $other['gridY'], message: (string)($other['widgetId'] ?? ''));
 		}
 	}//end testTheFrankendeskTodayOpensOnAGreetingBandWithFigures()
 }//end class

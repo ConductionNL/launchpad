@@ -233,6 +233,8 @@ attempt (Ruben, 21 Nov 2026).
 - WHEN an administrator saves the playlist with a new order
 - THEN within 60 seconds the screen has re-read the playlist and the next switch follows the new order
 
+@e2e exclude covered by src/views/__tests__/KioskPlayerView.spec.js 'REQ-KIOSK-002: a playlist saved with a new order is re-read and the next switch follows it' (vitest)
+
 #### Scenario: Refresh interval respects the clamp
 
 @e2e exclude the flag-based view re-reads every 300 seconds (KIOSK_REFRESH_MS in src/utils/kioskMode.js), and neither the spec nor the product names any way to configure a refresh value for it, so the clamp clause has no input a test could drive; the 300-second constant is used by src/views/Views.vue

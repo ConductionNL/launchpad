@@ -48,6 +48,22 @@ use Throwable;
  * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
  */
 class CatalogueService {
+	/**
+	 * What a link value must look like, per link type.
+	 */
+	private const LINK_PATTERNS = [
+		'url' => '#^https?://[^\s/$.?\#].[^\s]*$#i',
+		'app' => '/^[a-z0-9_-]+$/i',
+	];
+
+	/**
+	 * Why a link value is refused, per link type.
+	 */
+	private const LINK_REFUSALS = [
+		'url' => 'Give a web address that starts with http:// or https://.',
+		'app' => 'Give the id of a Nextcloud app.',
+	];
+
 
 	/**
 	 * Most open requests one user may have (REQ-ACAT-003).
@@ -517,20 +533,12 @@ class CatalogueService {
 	 * @return string|null
 	 */
 	private function linkRefusal(string $linkType, string $linkValue): ?string {
-		$patterns = [
-			'url' => '#^https?://[^\s/$.?\#].[^\s]*$#i',
-			'app' => '/^[a-z0-9_-]+$/i',
-		];
-		$messages = [
-			'url' => 'Give a web address that starts with http:// or https://.',
-			'app' => 'Give the id of a Nextcloud app.',
-		];
-		if (isset($patterns[$linkType]) === false) {
+		if (isset(self::LINK_PATTERNS[$linkType]) === false) {
 			return 'The address is a Nextcloud app or a web address.';
 		}
 
-		if (preg_match(pattern: $patterns[$linkType], subject: $linkValue) !== 1) {
-			return $messages[$linkType];
+		if (preg_match(pattern: self::LINK_PATTERNS[$linkType], subject: $linkValue) !== 1) {
+			return self::LINK_REFUSALS[$linkType];
 		}
 
 		return null;

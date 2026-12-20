@@ -159,12 +159,23 @@ class LiveTileListMapper {
 			return 'mapping_required';
 		}
 
-		if (count($mapping) > self::MAX_FIELDS || $this->allFieldsValid(mapping: $mapping) === false) {
+		if ($this->fitsMapping(mapping: $mapping) === false) {
 			return 'invalid_mapping';
 		}
 
 		return null;
 	}//end mappingError()
+
+	/**
+	 * Whether a filled mapping stays within the field cap and every field is valid.
+	 *
+	 * @param array<mixed> $mapping The configured mapping, not empty.
+	 *
+	 * @return bool
+	 */
+	private function fitsMapping(array $mapping): bool {
+		return count($mapping) <= self::MAX_FIELDS && $this->allFieldsValid(mapping: $mapping);
+	}//end fitsMapping()
 
 	/**
 	 * Map a source node onto the tile's display.

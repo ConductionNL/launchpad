@@ -486,6 +486,29 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 	}//end testUpdateGroupSavesWithItsVersion()
 
+	/**
+	 * An administrator sets a group dashboard's icon and look through the
+	 * group route (the owner route refuses them on a group dashboard), and
+	 * the fields the request leaves out stay out of the patch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-9
+	 */
+	public function testUpdateGroupPassesTheIconAndTheLook(): void {
+		$stored = $this->makeDashboard(uuid: 'dash-1', groupId: 'marketing', type: Dashboard::TYPE_GROUP_SHARED);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ['themeAccent' => '#0082c9'][$key] ?? $default
+		);
+		$this->dashboardService->expects($this->once())->method('updateGroupShared')
+			->with('admin', 'marketing', 'dash-1', ['icon' => 'mdi-sale', 'themeAccent' => '#0082c9'])
+			->willReturn($stored);
+
+		$response = $this->makeController(userId: 'admin')->updateGroup(groupId: 'marketing', uuid: 'dash-1', icon: 'mdi-sale');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+	}//end testUpdateGroupPassesTheIconAndTheLook()
+
 	// -------------------------------------------------------------------------
 	// REQ-DASH-014 — DELETE /api/dashboards/group/{groupId}/{uuid} (deleteGroup)
 	// -------------------------------------------------------------------------

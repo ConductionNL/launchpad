@@ -11,7 +11,7 @@
 		:description="
 			t(
 				'launchpad',
-				'Every Nextcloud group can have one or more group dashboards. When someone is in several groups, the order on the Sharing tab decides which dashboard opens first.',
+				'A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.',
 			)
 		"
 		class="group-dashboards-tab"
@@ -50,6 +50,7 @@
 				:columns="[
 					t('launchpad', 'Group'),
 					t('launchpad', 'Group dashboards'),
+					t('launchpad', 'Default'),
 				]"
 				data-test="group-dashboards-list">
 				<tr
@@ -61,6 +62,9 @@
 					</td>
 					<td :data-test="`group-dashboards-count-${group.id}`">
 						{{ countFor(group.id) }}
+					</td>
+					<td :data-test="`group-dashboards-default-${group.id}`">
+						{{ defaultNameFor(group.id) }}
 					</td>
 					<td class="group-dashboards-tab__row-actions">
 						<template v-if="countFor(group.id) > 0">
@@ -86,7 +90,7 @@
 					</td>
 				</tr>
 				<tr v-if="shownGroups.length === 0">
-					<td colspan="3" data-test="group-dashboards-filter-empty">
+					<td colspan="4" data-test="group-dashboards-filter-empty">
 						{{ t('launchpad', 'No group matches this search.') }}
 					</td>
 				</tr>
@@ -199,6 +203,24 @@ export default {
 	methods: {
 		countFor(groupId) {
 			return this.store.countFor(groupId)
+		},
+
+		/**
+		 * The name of the group's default dashboard: what opens first for its
+		 * members (the organisation default on the `default` row).
+		 *
+		 * @param {string} groupId NC group id (or the `default` sentinel).
+		 * @return {string} The default dashboard's name, or '' when none.
+		 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-6
+		 */
+		defaultNameFor(groupId) {
+			const row = this.store
+				.dashboardsFor(groupId)
+				.find(
+					(dash) =>
+						Number(dash.isDefault) === 1 || dash.isDefault === true,
+				)
+			return row ? row.name : ''
 		},
 
 		onView(group) {

@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Veza na ovaj sadržaj je istekla.",
     "The link to this content has been withdrawn." : "Veza na ovaj sadržaj je povučena.",
     "This content cannot be shown on this website." : "Ovaj sadržaj se ne može prikazati na ovoj web stranici.",
+    "Launchpad is not available for your account." : "Launchpad nije dostupan za vaš račun.",
     "The content could not be loaded." : "Sadržaj nije mogao biti učitan.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n zahtjev je stigao nakon opozivanja tokena.", "%n zahtjeva su stigla nakon opozivanja tokena.", "%n zahtjeva je stiglo nakon opozivanja tokena."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n token za ugradnju koristi ovu temu i prelazi na zadanu temu.", "%n tokena za ugradnju koriste ovu temu i prelaze na zadanu temu.", "%n tokena za ugradnju koristi ovu temu i prelazi na zadanu temu."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Koliko dugo se čuvaju napravljene datoteke i zapisi izvršavanja.",
     "When the export runs next." : "Kada se izvoz sljedeći put pokreće.",
     "When the export last ran." : "Kada je izvoz posljednji put pokrenut.",
-    "How the last run went." : "Kako je prošlo posljednje izvršavanje."
+    "How the last run went." : "Kako je prošlo posljednje izvršavanje.",
+    "New from a template" : "Novo iz predloška",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Odaberite polaznu tačku. Dobijate vlastitu kontrolnu ploču s njenim widgetima i možete sve promijeniti.",
+    "The templates could not be loaded." : "Predlošci se nisu mogli učitati.",
+    "There are no templates for you yet." : "Za vas još nema predložaka.",
+    "Use the template {name}" : "Koristi predložak {name}",
+    "Use this template" : "Koristi ovaj predložak",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grupna kontrolna ploča je obična kontrolna ploča podijeljena s grupom. Postavite jednu kao zadanu i otvorit će se prva za tu grupu. Zadana ploča cijele organizacije otvara se svima čije grupe je nemaju.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Predlošci su polazne tačke. Ko odabere predložak pod Novo iz predloška, dobija vlastitu kontrolnu ploču. Šta se otvara prvo, postavljate na kartici Grupne kontrolne ploče.",
+    "Whole organisation" : "Cijela organizacija",
+    "Give the tile a name." : "Dajte pločici naziv.",
+    "Enter the web address the tile opens." : "Unesite web adresu koju pločica otvara."
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

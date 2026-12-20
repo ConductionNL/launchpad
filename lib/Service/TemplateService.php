@@ -23,7 +23,6 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCP\IAppConfig;
 
 /**
  * Service for managing admin dashboard templates.
@@ -38,47 +37,14 @@ class TemplateService {
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
-	 * @param AdminTemplateService $adminTemplateService Routing resolver —
-	 *                                                   single source of truth
-	 *                                                   for
-	 *                                                   `IGroupManager::getUserGroupIds`
-	 *                                                   (REQ-TMPL-013).
-	 * @param IAppConfig $appConfig Says which template is the installed
-	 *                              copy of a shipped one (REQ-TMPL-021).
 	 * @param PlacementReader|null $reader Gives a copy the template's published version (REQ-PUB-003).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly AdminTemplateService $adminTemplateService,
-		private readonly IAppConfig $appConfig,
 		private readonly ?PlacementReader $reader=null,
 	) {
 	}//end __construct()
-
-	/**
-	 * Get the applicable admin template for a user.
-	 *
-	 * A template that targets one of the user's groups goes before the
-	 * default template. When several target the user's groups, one rule
-	 * picks, the same on every instance and every visit (REQ-TMPL-021):
-	 * the installed copy of a shipped template first, the newest shipped
-	 * version first among those, then the lowest id.
-	 *
-	 * @param string $userId The user ID.
-	 *
-	 * @return Dashboard|null The applicable template or null.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-7
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
-	 */
-	public function getApplicableTemplate(string $userId): ?Dashboard {
-		return (new ApplicableTemplatePicker(
-			dashboardMapper: $this->dashboardMapper,
-			adminTemplateService: $this->adminTemplateService,
-			appConfig: $this->appConfig
-		))->pick(userId: $userId);
-	}//end getApplicableTemplate()
 
 	/**
 	 * Create a user dashboard based on an admin template.
@@ -89,6 +55,7 @@ class TemplateService {
 	 * @return Dashboard The created dashboard.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-7
+	 * @orphaned-write-capability exclude No live caller since organisation-default-is-a-normal-dashboard removed the template rung; kept as the pre-change copy path the e2e re-sync and permission suites use to make legacy copies (design "Copies stay", tests/e2e/support/adminTemplates.ts).
 	 */
 	public function createDashboardFromTemplate(
 		string $userId,

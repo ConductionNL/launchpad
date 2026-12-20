@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Tá an nasc chuig an ábhar seo imithe in éag.",
     "The link to this content has been withdrawn." : "Tarraingíodh siar an nasc chuig an ábhar seo.",
     "This content cannot be shown on this website." : "Ní féidir an t-ábhar seo a thaispeáint ar an suíomh gréasáin seo.",
+    "Launchpad is not available for your account." : "Níl Launchpad ar fáil do do chuntas.",
     "The content could not be loaded." : "Níorbh fhéidir an t-ábhar a lódáil.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["Tháinig %n iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n n-iarratas tar éis an comhartha a chúlghairm.", "Tháinig %n iarratas tar éis an comhartha a chúlghairm."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["Úsáideann %n chomhartha leabaithe an téama seo agus titeann sé siar ar an téama réamhshocraithe.", "Úsáideann %n chomhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe.", "Úsáideann %n chomhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe.", "Úsáideann %n gcomhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe.", "Úsáideann %n comhartha leabaithe an téama seo agus titeann siad siar ar an téama réamhshocraithe."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Cé chomh fada a choinnítear comhaid a cruthaíodh agus taifid rite.",
     "When the export runs next." : "Cathain a ritheann an t-easpórtáil an chéad uair eile.",
     "When the export last ran." : "Cathain a rith an t-easpórtáil go deireanach.",
-    "How the last run went." : "Conas a d'éirigh leis an rith deireanach."
+    "How the last run went." : "Conas a d'éirigh leis an rith deireanach.",
+    "New from a template" : "Nua ó theimpléad",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Roghnaigh pointe tosaigh. Faigheann tú do dheais féin lena ghiuirléidí, agus is féidir leat gach rud a athrú.",
+    "The templates could not be loaded." : "Níorbh fhéidir na teimpléid a lódáil.",
+    "There are no templates for you yet." : "Níl aon teimpléid duit fós.",
+    "Use the template {name}" : "Úsáid an teimpléad {name}",
+    "Use this template" : "Úsáid an teimpléad seo",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Is deais gnáth é deais grúpa a roinntear le grúpa. Déan réamhshocrú de cheann acu agus osclóidh sé ar dtús don ghrúpa sin. Osclaíonn réamhshocrú na heagraíochta ar fad do dhuine ar bith nach bhfuil ceann ag a ghrúpaí.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Is pointí tosaigh iad teimpléid. An té a roghnaíonn ceann faoi Nua ó theimpléad, faigheann sé a dheais féin. Socraíonn tú cad a osclaíonn ar dtús ar an gcluaisín Deaiseanna grúpa.",
+    "Whole organisation" : "An eagraíocht ar fad",
+    "Give the tile a name." : "Tabhair ainm don tíl.",
+    "Enter the web address the tile opens." : "Cuir isteach an seoladh gréasáin a osclaíonn an tíl."
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

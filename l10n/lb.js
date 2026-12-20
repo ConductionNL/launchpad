@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "De Link op dësen Inhalt ass ofgelaf.",
     "The link to this content has been withdrawn." : "De Link op dësen Inhalt gouf zréckgezunn.",
     "This content cannot be shown on this website." : "Dësen Inhalt kann op dëser Websäit net ugewise ginn.",
+    "Launchpad is not available for your account." : "Launchpad ass fir Äre Kont net verfügbar.",
     "The content could not be loaded." : "Den Inhalt konnt net geluede ginn.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n Ufro ass ukomm, nodeems den Token zréckgezu gouf.", "%n Ufroe sinn ukomm, nodeems den Token zréckgezu gouf."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n Abett-Token benotzt dësen Theme a fällt op de Standard-Theme zréck.", "%n Abett-Tokene benotzen dësen Theme a falen op de Standard-Theme zréck."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Wéi laang erstallte Fichieren a Lafprotokoller gehale ginn.",
     "When the export runs next." : "Wéini den Export déi nächst Kéier leeft.",
     "When the export last ran." : "Wéini den Export fir d'lescht gelaf ass.",
-    "How the last run went." : "Wéi de leschte Laf gelaf ass."
+    "How the last run went." : "Wéi de leschte Laf gelaf ass.",
+    "New from a template" : "Nei aus enger Virlag",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Wiel e Startpunkt. Du kriss däin eegent Dashboard mat senge Widgets a kanns alles änneren.",
+    "The templates could not be loaded." : "D'Virlagen konnten net geluede ginn.",
+    "There are no templates for you yet." : "Et gëtt nach keng Virlage fir dech.",
+    "Use the template {name}" : "D'Virlag {name} benotzen",
+    "Use this template" : "Dës Virlag benotzen",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "E Grupp-Dashboard ass en normaalt Dashboard, dat mat enger Grupp gedeelt gëtt. Maacht een zum Standard, da geet et fir déi Grupp als éischt op. De Standard vun der ganzer Organisatioun geet fir jiddereen op, deem seng Gruppen keen hunn.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Virlagen sinn Ausgankspunkten. Wien eng ënner Nei aus enger Virlag auswielt, kritt säin eegent Dashboard. Wat als éischt opgeet, stellt Dir um Tab Grupp-Dashboards an.",
+    "Whole organisation" : "Ganz Organisatioun",
+    "Give the tile a name." : "Gitt der Kachel en Numm.",
+    "Enter the web address the tile opens." : "Gitt d'Webadress an, déi d'Kachel opmécht."
 },
 "nplurals=2; plural=(n != 1);"
 );

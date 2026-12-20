@@ -95,16 +95,24 @@ class WidgetApiSources {
 			return null;
 		}
 
-		$stored = json_decode(json: $this->appConfig->getValueString(app: Application::APP_ID, key: self::ALLOWED_FUNCTIONS_KEY), associative: true);
-		if (is_array($stored) === false || $stored === []) {
-			return null;
-		}
+		return self::functionNames(stored: $this->appConfig->getValueString(app: Application::APP_ID, key: self::ALLOWED_FUNCTIONS_KEY));
+	}//end allowedFunctions()
 
-		$names = array_values(array_filter($stored, static fn ($name): bool => is_string($name) === true && $name !== ''));
+	/**
+	 * The function names of a stored JSON list, or null when it names none.
+	 *
+	 * @param string $stored The stored app-config value.
+	 *
+	 * @return list<string>|null The names.
+	 */
+	private static function functionNames(string $stored): ?array {
+		$decoded = json_decode(json: $stored, associative: true);
+		$names   = array_values(array_filter((array) $decoded, static fn ($name): bool => is_string($name) === true && $name !== ''));
+
 		if ($names === []) {
 			return null;
 		}
 
 		return $names;
-	}//end allowedFunctions()
+	}//end functionNames()
 }//end class

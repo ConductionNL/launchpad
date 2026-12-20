@@ -62,15 +62,30 @@ class MapContentValidator {
 			return;
 		}
 
+		$this->checkSource(source: $source, geoProperty: ($markers['geoProperty'] ?? null));
+	}//end validate()
+
+	/**
+	 * A markers data source: a whole register source with its geo property, and a readable spatial filter.
+	 *
+	 * @param array $source      The `markers.dataSource` block.
+	 * @param mixed $geoProperty The `markers.geoProperty` value.
+	 *
+	 * @return void
+	 * @throws InvalidArgumentException When the source would draw a wrong map.
+	 *
+	 * @spec openspec/specs/map-widget/spec.md#requirement-req-map-002-a-map-widget-configuration-is-validated-on-save
+	 */
+	private function checkSource(array $source, mixed $geoProperty): void {
 		$this->checkRegisterSource(source: $source);
-		if (isset($source['register']) === true && isset($markers['geoProperty']) === false) {
+		if (isset($source['register']) === true && $geoProperty === null) {
 			throw new InvalidArgumentException(message: 'A map on a register source needs a geoProperty');
 		}
 
 		if (isset($source['spatialFilter']) === true) {
 			$this->checkSpatialFilter(filter: $source['spatialFilter']);
 		}
-	}//end validate()
+	}//end checkSource()
 
 	/**
 	 * A register source names both its register and its schema, and a

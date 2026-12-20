@@ -792,4 +792,115 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			$this->assertFalse(condition: $card['content']['pager'], message: $title);
 		}
 	}//end testTheKvkStartPageListsHaveNoPager()
+
+	/**
+	 * Neither KCC list draws an Add button.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-page-lists-draw-no-add-button
+	 */
+	public function testTheKvkKccListsDrawNoAddButton(): void {
+		foreach (['Mijn werk', 'Vragen van het KCC'] as $title) {
+			$card = self::kvkCard(page: 'Dashboard', title: $title);
+			$this->assertFalse(condition: $card['content']['allowCreate'], message: $title);
+		}
+	}//end testTheKvkKccListsDrawNoAddButton()
+
+	/**
+	 * Neither KCC list shows a visible column header row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-page-lists-draw-no-column-header
+	 */
+	public function testTheKvkKccListsDrawNoColumnHeader(): void {
+		foreach (['Mijn werk', 'Vragen van het KCC'] as $title) {
+			$card = self::kvkCard(page: 'Dashboard', title: $title);
+			$this->assertTrue(condition: $card['content']['hideHeader'], message: $title);
+		}
+	}//end testTheKvkKccListsDrawNoColumnHeader()
+
+	/**
+	 * Both KCC lists mark a row by its due date field, red when overdue and orange within a week.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-kcc-page-list-rows-carry-a-due-mark
+	 */
+	public function testTheKvkKccListRowsCarryADueMark(): void {
+		$fields = ['Mijn werk' => 'deadline', 'Vragen van het KCC' => 'slaDeadline'];
+		foreach ($fields as $title => $field) {
+			$mark = self::kvkCard(page: 'Dashboard', title: $title)['content']['rowMark'];
+			$this->assertSame(expected: $field, actual: $mark['field'], message: $title);
+			$this->assertSame(
+				expected: [['lt', 1, 'error'], ['lte', 7, 'warning']],
+				actual: array_map(
+					static fn (array $rule): array => [$rule['op'], $rule['value'], $rule['variant']],
+					$mark['variantWhen']
+				),
+				message: $title
+			);
+		}
+	}//end testTheKvkKccListRowsCarryADueMark()
+
+	/**
+	 * The registratie Agenda starts rows with the start time and the team strip hides its overflow menu.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-agenda-shows-start-times
+	 */
+	public function testTheKvkRegistratieAgendaShowsStartTimes(): void {
+		$agenda = self::kvkCard(page: 'Vandaag', title: 'Agenda');
+		$this->assertSame(expected: 'start', actual: $agenda['content']['agendaLayout']);
+		$team = self::kvkCard(page: 'Vandaag', title: 'Team registratie Utrecht');
+		$this->assertFalse(condition: $team['content']['showActions']);
+	}//end testTheKvkRegistratieAgendaShowsStartTimes()
+
+	/**
+	 * The registratie start page sits on the KVK grey ground.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-start-page-sits-on-the-kvk-grey-ground
+	 */
+	public function testTheKvkRegistratiePageSitsOnKvkGrey(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'kvk-boards.json'), associative: true);
+		$grounds = array_column(array: $data['dashboards'], column_key: 'themeBackgroundColor', index_key: 'key');
+		$this->assertSame(expected: '#efefef', actual: $grounds['registratie']);
+	}//end testTheKvkRegistratiePageSitsOnKvkGrey()
+
+	/**
+	 * The team lead's Agenda draws start-time rows without a per-calendar colour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-agenda-uses-the-start-page-agenda-rows
+	 */
+	public function testTheKvkTeamLeadAgendaDrawsStartPageRows(): void {
+		$agenda = self::kvkCard(page: 'Mijn team', title: 'Agenda');
+		$this->assertSame(expected: 'start', actual: $agenda['content']['agendaLayout']);
+		$this->assertFalse(condition: $agenda['content']['colorByCalendar']);
+	}//end testTheKvkTeamLeadAgendaDrawsStartPageRows()
+
+	/**
+	 * The team lead's lead-time figure reads the average in days with one decimal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-team-lead-figure-shows-the-processing-time-to-one-decimal
+	 */
+	public function testTheKvkTeamLeadFigureShowsProcessingTimeToOneDecimal(): void {
+		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0];
+		$figures = array_values(
+			array_filter(
+				$band['content']['figures'],
+				static fn (array $figure): bool => $figure['caption'] === 'werkdagen doorlooptijd'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $figures);
+		$this->assertSame(expected: 'summary.avgDaysDecimal', actual: $figures[0]['valueField']);
+		$this->assertSame(expected: 1, actual: $figures[0]['format']['decimals']);
+	}//end testTheKvkTeamLeadFigureShowsProcessingTimeToOneDecimal()
 }//end class

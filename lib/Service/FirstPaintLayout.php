@@ -354,11 +354,12 @@ class FirstPaintLayout {
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
 	private static function bestSpot(array $state, array $want): array {
-		$best = null;
+		// Width never exceeds the column count, so column 0 is always tried.
+		$best = ['x' => 0, 'y' => PHP_INT_MAX, 'distance' => PHP_INT_MAX];
 		for ($x = 0; ($x + $want['width']) <= $state['column']; $x++) {
 			$y        = max($want['floor'], max(array_slice($state['skyline'], $x, $want['width'])));
 			$distance = abs($x - $want['x']);
-			if ($best === null || [$y, $distance] < [$best['y'], $best['distance']]) {
+			if ([$y, $distance] < [$best['y'], $best['distance']]) {
 				$best = ['x' => $x, 'y' => $y, 'distance' => $distance];
 			}
 		}

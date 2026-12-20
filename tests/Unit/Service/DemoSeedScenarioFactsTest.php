@@ -1145,4 +1145,131 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag')[0];
 		$this->assertSame(expected: 16, actual: $band['content']['inlineInset']);
 	}//end testTheKvkRegistratieGreetingSitsAtTheBoardsInset()
+
+	/**
+	 * Recente bestanden shows at most three files and no "Show all" link.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-030-recente-bestanden-shows-the-boards-three-files
+	 */
+	public function testTheKvkRecentFilesShowThreeWithoutShowAll(): void {
+		$content = self::kvkCard(page: 'Dashboard', title: 'Recente bestanden')['content'];
+		$this->assertSame(expected: 3, actual: $content['limit']);
+		$this->assertFalse(condition: $content['showAll']);
+	}//end testTheKvkRecentFilesShowThreeWithoutShowAll()
+
+	/**
+	 * The registratie team strip holds the board's four spacing values.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-031-the-kvk-registratie-team-strip-starts-its-initials-after-the-presence-line
+	 */
+	public function testTheKvkRegistratieTeamStripHoldsTheBoardsSpacing(): void {
+		$vars = self::kvkCard(page: 'Vandaag', title: 'Team registratie Utrecht')['styleConfig']['cssVars'];
+		$this->assertSame(expected: '0', actual: $vars['--cn-widget-single-row-title-grow']);
+		$this->assertSame(expected: '-6px', actual: $vars['--cn-widget-single-row-body-offset']);
+		$this->assertSame(expected: '18px 22px', actual: $vars['--cn-widget-single-row-padding']);
+		$this->assertSame(expected: '14px', actual: $vars['--cn-widget-head-note-font-size']);
+	}//end testTheKvkRegistratieTeamStripHoldsTheBoardsSpacing()
+
+	/**
+	 * The registratie team strip words its presence line and prefixes its link with the team lead.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-038-the-kvk-registratie-team-strip-speaks-the-boards-words
+	 */
+	public function testTheKvkRegistratieTeamStripSpeaksTheBoardsWords(): void {
+		$content = self::kvkCard(page: 'Vandaag', title: 'Team registratie Utrecht')['content'];
+		$this->assertSame(expected: "{total} collega's, {present} aanwezig", actual: $content['presenceSummaryText']);
+		$this->assertSame(expected: 'weekstart om 09:30 in kamer 3.08', actual: $content['headerLink']['label']);
+		$this->assertSame(expected: "Ruud Hofstede is teamleider \u{00B7} ", actual: $content['headerLink']['lead']);
+	}//end testTheKvkRegistratieTeamStripSpeaksTheBoardsWords()
+
+	/**
+	 * The team lead's Behandelaar column shows a plain name without a picture.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-033-the-team-leads-behandelaar-column-shows-a-plain-name
+	 */
+	public function testTheKvkTeamLeadBehandelaarShowsAPlainName(): void {
+		$column = self::deadlinesColumn(key: 'assignee');
+		$this->assertFalse(condition: $column['widgetProps']['picture']);
+	}//end testTheKvkTeamLeadBehandelaarShowsAPlainName()
+
+	/**
+	 * The team lead's Team vandaag card marks presence with a coloured dot and no emoji.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-034-the-kvk-team-lead-team-card-marks-presence-with-a-coloured-dot
+	 */
+	public function testTheKvkTeamLeadTeamMarksPresenceWithADot(): void {
+		$content = self::kvkCard(page: 'Mijn team', title: 'Team vandaag')['content'];
+		$this->assertSame(expected: 'dot', actual: $content['statusMarker']);
+		$this->assertFalse(condition: $content['statusIcons']);
+		$this->assertSame(expected: ['Thuis' => 'info', 'away' => 'muted'], actual: $content['statusTones']);
+	}//end testTheKvkTeamLeadTeamMarksPresenceWithADot()
+
+	/**
+	 * The team lead's Termijn column leads with a dot and writes an upcoming term as a long date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-036-the-team-leads-termijn-column-reads-as-a-status-line
+	 */
+	public function testTheKvkTeamLeadTermijnReadsAsAStatusLine(): void {
+		$props = self::deadlinesColumn(key: 'deadline')['widgetProps'];
+		$this->assertSame(expected: 'dot', actual: $props['marker']);
+		$this->assertSame(expected: '{longdate}', actual: $props['due']['upcomingLabel']['other']);
+		$this->assertSame(expected: 'warning', actual: $props['variantWhen'][1]['variant']);
+	}//end testTheKvkTeamLeadTermijnReadsAsAStatusLine()
+
+	/**
+	 * The team lead's Termijnen in gevaar list does not mark unread rows.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-037-the-kvk-team-leads-termijnen-in-gevaar-rows-read-as-on-the-board
+	 */
+	public function testTheKvkTeamLeadDeadlinesDoNotMarkUnreadRows(): void {
+		$content = self::kvkCard(page: 'Mijn team', title: 'Termijnen in gevaar')['content'];
+		$this->assertFalse(condition: $content['showUnreadRows']);
+	}//end testTheKvkTeamLeadDeadlinesDoNotMarkUnreadRows()
+
+	/**
+	 * The lead time chart refuses quietly with a Dutch muted line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-027-the-team-leads-lead-time-chart-refuses-quietly
+	 */
+	public function testTheKvkTeamLeadLeadTimeChartRefusesQuietly(): void {
+		$chart = self::kvkCard(page: 'Mijn team', title: 'Doorlooptijd per zaaktype');
+		$this->assertSame(
+			expected: 'Je hebt geen toegang tot deze cijfers.',
+			actual: $chart['content']['endpointSource']['refusedLabel']
+		);
+	}//end testTheKvkTeamLeadLeadTimeChartRefusesQuietly()
+
+	/**
+	 * One column of the team lead's Termijnen in gevaar list.
+	 *
+	 * @param string $key The column key.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function deadlinesColumn(string $key): array {
+		$columns = self::kvkCard(page: 'Mijn team', title: 'Termijnen in gevaar')['content']['columns'];
+		foreach ($columns as $column) {
+			if ($column['key'] === $key) {
+				return $column;
+			}
+		}
+
+		self::fail(message: 'No column ' . $key);
+	}//end deadlinesColumn()
 }//end class

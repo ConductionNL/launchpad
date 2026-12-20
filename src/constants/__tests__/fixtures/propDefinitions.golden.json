@@ -3140,6 +3140,11 @@
 		"validator": false,
 		"default": null
 	},
+	"../../modals/TemplateGalleryModal.vue | open": {
+		"type": "Boolean",
+		"required": true,
+		"validator": false
+	},
 	"../../modals/TemplateResyncModal.vue | open": {
 		"type": "Boolean",
 		"required": false,

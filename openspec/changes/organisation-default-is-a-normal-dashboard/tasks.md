@@ -7,6 +7,13 @@
 - [x] 3. Resolution: drop the template rung from `resolveRoleLayoutOrDefaultGroupDashboard` and the page shell's
       `resolveTemplateOrGroupShared`; one order for both. Tests: the list and `/apps/launchpad` agree.
 - [ ] 4. Gallery: `admin_template` rows are offered as starting points only; "use template" creates a normal dashboard.
+  - [x] 4a. More → New from a template opens the gallery (`TemplateGalleryModal`); Use this template forks the template
+        into a normal personal dashboard named after it (REQ-TMPL-025). Vitest; strings in all 36 locales.
+  - [x] 4b. `template-reaches-member.spec.ts` drives the gallery route (no copy on open; member uses it; outsider is
+        not offered it and gets 404 on a fork by uuid). Not yet run in Playwright.
+  - [ ] 4c. Move the other first-visit e2e suites (`admin-templates-distribution`, `permissions`,
+        `admin-templates-resync*`, `role-feature-permissions`, `support/adminTemplates.ts`) to the gallery route or to
+        REMOVED requirements (REQ-TMPL-005 / -021 hand-out rules), and run them on Nextcloud 35.
 - [x] 5. Portal-only users: `portal_groups` config, no dashboard, no navigation entry.
 - [x] 7. The default badge sits on what `/apps/launchpad` opens (pin, else `startUuid`).
 - [ ] 6. Remove dead code: `adminTemplateAccessLevel`, `ApplicableTemplatePicker` as a server of live dashboards, the

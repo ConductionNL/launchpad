@@ -33,7 +33,9 @@ function widgets() {
 				{
 					name: 'ratio',
 					expression: EXPRESSION,
-					compiledExpression: parse(EXPRESSION, { calculatedNames: ['ratio'] }),
+					compiledExpression: parse(EXPRESSION, {
+						calculatedNames: ['ratio'],
+					}),
 				},
 			],
 		},

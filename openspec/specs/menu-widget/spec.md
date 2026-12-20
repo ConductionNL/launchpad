@@ -562,6 +562,8 @@ the flat link list.
 - THEN each link is a row of at least 34px with a chevron at its end
 - AND the first link's text starts 8px inside the card's 18px inset
 
+@e2e exclude covered by src/styles/__tests__/workspaceMenuLinkRows.spec.js 'draws each link as a row of at least 34px with a chevron at its end' and 'starts the first link\'s text 8px inside the card\'s 18px inset' (vitest; workspace.css read, jsdom has no layout) and src/components/__tests__/WidgetWrapper.menuLinkRows.spec.js 'marks a menu placement with linkRows true' (vitest)
+
 #### Scenario: The organisation menu keeps its look
 - GIVEN a menu placement without `linkRows`
 - WHEN the dashboard renders

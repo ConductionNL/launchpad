@@ -248,6 +248,8 @@ language as fallback, as it does for the summary sentence.
 - **WHEN** the frontend registry is loaded
 - **THEN** the `title` entry declares the same translatable paths
 
+@e2e exclude covered by src/constants/__tests__/widgetTextPaths.spec.js 'every type declares the paths the server knows' (vitest; `title` is one of the compared types)
+
 ### Requirement: The title widget chooses how the page's More button reads
 The title widget's `content.menuButton` SHALL choose the label and icon of the button that opens the page's More menu:
 `more` (default) shows dots and "More", `customize` shows a pencil and "Customize widgets". The menu it opens and its
@@ -407,6 +409,8 @@ The `title` widget SHALL resolve each figure's `note` and its `dateLineContext` 
 - **GIVEN** `lib/widget-text-paths.json` lists the `title` paths
 - **WHEN** the frontend registry is loaded
 - **THEN** the `title` entry declares the same translatable paths
+
+@e2e exclude covered by src/constants/__tests__/widgetTextPaths.spec.js 'every type declares the paths the server knows' (vitest; `title` is one of the compared types)
 
 ### Requirement: A title can size its figures' note lines
 

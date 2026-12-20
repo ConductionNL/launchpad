@@ -26,6 +26,8 @@ The widget SHALL say one sentence under the greeting, `content.summary`, shaped 
 - THEN the sentence reads "Je hebt 1 open taak en 12 ongelezen mails."
 - AND the mail count asks the dashboard items API for 30 items
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TodayFirstWidget.spec.js 'says one sentence of live counts, read from a register and from a dashboard widget' (vitest; the same sentence in English)
+
 #### Scenario: A count does not answer
 - GIVEN the same summary and an instance without Nextcloud Mail
 - WHEN the reader opens the page

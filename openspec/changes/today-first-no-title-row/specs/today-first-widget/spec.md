@@ -9,6 +9,8 @@ view SHALL leave out a title widget such a dashboard already stores, moving the 
 - WHEN the reader opens it
 - THEN no title row is drawn and the hero is at row 0
 
+@e2e exclude covered by src/views/__tests__/Views.templateWiring.coverage.spec.js 'leaves a stored title out above the today-first hero, and moves the widgets up' (vitest)
+
 #### Scenario: A template install
 - GIVEN the `conduction` template, whose first widget is the today-first hero
 - WHEN it is installed

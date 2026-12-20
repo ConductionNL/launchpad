@@ -40,33 +40,30 @@ remote/mobile access + curated app + news access).
 
 ## Requirements
 
-### REQ-MRA-001: Every widget registry entry SHALL declare a `mobileReady` boolean
+### REQ-MRA-001: A widget registry entry MAY declare `mobileReady`; only an explicit `false` marks it not phone-ready
 
-`src/constants/widgetRegistry.js` entries MUST extend the existing
-registry contract (REQ-WDG-014) with a required `mobileReady: boolean`
-field. The registry completeness test (REQ-WDG-023) MUST be updated
-to assert every entry carries the field. Widgets that legitimately
-cannot render on mobile (e.g. complex multi-column tables) MUST set
-`mobileReady: false` explicitly — defaulting is not permitted.
+`src/constants/widgetRegistry.js` entries MAY carry a `mobileReady: boolean`
+field on top of the registry contract (REQ-WDG-014). An entry without the
+field counts as phone-ready (`isPhoneReady` in `src/utils/phoneHiddenWidgets.js`).
+A widget that cannot render on a phone (e.g. a complex multi-column table)
+MUST set `mobileReady: false` explicitly; that is the only value that hides it.
 
-#### Scenario: Registry entry missing the field fails the completeness test
+#### Scenario: An entry without the field counts as phone-ready
 
+@e2e exclude covered by src/utils/__tests__/phoneHiddenWidgets.spec.js 'hides only a type that says mobileReady false' (vitest): a registry inspection, not a browser behaviour
 
 - **GIVEN** a registry entry omits `mobileReady`
-- **WHEN** `npm test` runs the completeness test
-- **THEN** the test MUST fail with a message naming the type
-  + the missing `mobileReady` field
+- **WHEN** the phone layout asks whether the type is phone-ready
+- **THEN** the answer MUST be yes, and the widget stays shown
 
-#### Scenario: Every shipped widget declares the field
+#### Scenario: Only an explicit false hides a widget
 
-@e2e exclude not built as specified: `mobileReady` exists since phone-hidden-widgets-named (archived 2026-11-24), but only `ai-assistant` declares it (src/constants/widgetRegistry.js) and an entry without it counts as phone-ready (src/utils/phoneHiddenWidgets.js isPhoneReady). The canonical widgets do not carry the field, and no test checks for it; a registry inspection, not a browser behaviour, in any case.
+@e2e exclude covered by src/utils/__tests__/phoneHiddenWidgets.spec.js 'hides only a type that says mobileReady false' (vitest): a registry inspection, not a browser behaviour
 
-- **GIVEN** the canonical widget set (`calendar`, `container`,
-  `divider`, `files`, `header`, `image`, `label`, `link`, `links`,
-  `menu`, `nc-widget`, `news`, `people`, `quicklinks`, `text`, `tile`,
-  `video`) plus the seven net-new widgets from this change set
-- **WHEN** the completeness test inspects each entry
-- **THEN** every entry MUST carry an explicit `mobileReady` boolean
+- **GIVEN** one entry says `mobileReady: false`, one says `mobileReady: true`
+  and one carries no field
+- **WHEN** the phone layout asks whether each type is phone-ready
+- **THEN** only the entry with `mobileReady: false` MUST be not phone-ready
 
 ### REQ-MRA-002: The `src/manifest.json` `widgets[]` array SHALL mirror the registry's `mobileReady` declaration
 

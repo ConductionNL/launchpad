@@ -75,37 +75,15 @@ class TemplateService {
 	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
 	 */
 	public function getApplicableTemplate(string $userId): ?Dashboard {
-		$templates = $this->dashboardMapper->findAdminTemplates();
-
 		// Group memberships are read through the routing resolver so the
 		// single-source-of-truth invariant (REQ-TMPL-013) holds. An empty
 		// result means either an unknown user OR a known user with no
 		// group memberships — in both cases no template can match and the
 		// default template lookup at the end decides.
-		$userGroups = $this->adminTemplateService->getUserGroupIdsFor(
-			userId: $userId
+		$best = $this->bestGroupTemplate(
+			templates: $this->dashboardMapper->findAdminTemplates(),
+			userGroups: $this->adminTemplateService->getUserGroupIdsFor(userId: $userId)
 		);
-
-		$shippedVersions = $this->shippedVersionsByUuid();
-		$best = null;
-		$bestVersion = 0;
-		foreach ($templates as $template) {
-			// A template without target groups is not group-targeted; only
-			// the default flag can hand it out.
-			if (empty(array_intersect($userGroups, $template->getTargetGroupsArray())) === true) {
-				continue;
-			}
-
-			$version = ($shippedVersions[(string)$template->getUuid()] ?? 0);
-			if ($best === null
-				|| $version > $bestVersion
-				|| ($version === $bestVersion && $template->getId() < $best->getId())
-			) {
-				$best = $template;
-				$bestVersion = $version;
-			}
-		}
-
 		if ($best !== null) {
 			return $best;
 		}
@@ -117,6 +95,34 @@ class TemplateService {
 			return null;
 		}
 	}//end getApplicableTemplate()
+
+	/**
+	 * The template that targets one of these groups and wins REQ-TMPL-021's
+	 * rule: the newest shipped version first (a hand-made template counts as
+	 * version 0), then the lowest id; null when none targets them. A
+	 * template without target groups is not group-targeted.
+	 *
+	 * @param array $templates  The admin templates.
+	 * @param array $userGroups The user's group ids.
+	 *
+	 * @return Dashboard|null The winning template, or null.
+	 *
+	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-021
+	 */
+	private function bestGroupTemplate(array $templates, array $userGroups): ?Dashboard {
+		$versions = $this->shippedVersionsByUuid();
+		$ranked   = [];
+		foreach ($templates as $template) {
+			if (array_intersect($userGroups, $template->getTargetGroupsArray()) !== []) {
+				$ranked[] = [-($versions[(string)$template->getUuid()] ?? 0), $template->getId(), $template];
+			}
+		}
+
+		// The sort is stable: of two equal templates the first listed stays first.
+		usort($ranked, static fn (array $one, array $other): int => [$one[0], $one[1]] <=> [$other[0], $other[1]]);
+
+		return ($ranked[0][2] ?? null);
+	}//end bestGroupTemplate()
 
 	/**
 	 * The shipped version each installed shipped template carries, by the

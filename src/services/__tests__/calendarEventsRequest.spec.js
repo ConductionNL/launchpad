@@ -12,6 +12,7 @@ import {
 	CALENDAR_EVENTS_TTL_MS,
 	readCalendarEvents,
 	resetCalendarEvents,
+	setCalendarEventsClock,
 } from '../calendarEventsRequest.js'
 import { fetchCalendarEvents } from '../widgetDataAdapters.js'
 
@@ -53,13 +54,13 @@ describe('readCalendarEvents', () => {
 
 	it('asks again once the answer is older than the shared window', async () => {
 		let clock = 1000
-		const now = () => clock
-		await readCalendarEvents(7, window, now)
+		setCalendarEventsClock(() => clock)
+		await readCalendarEvents(7, window)
 		clock += CALENDAR_EVENTS_TTL_MS - 1
-		await readCalendarEvents(7, window, now)
+		await readCalendarEvents(7, window)
 		expect(axios.get).toHaveBeenCalledTimes(1)
 		clock += 1
-		await readCalendarEvents(7, window, now)
+		await readCalendarEvents(7, window)
 		expect(axios.get).toHaveBeenCalledTimes(2)
 	})
 

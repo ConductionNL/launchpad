@@ -22,16 +22,58 @@ export const CALENDAR_EVENTS_TTL_MS = 30000
 /** @type {Map<string, {at: number, request: Promise<object>}>} */
 const requests = new Map()
 
+/** @type {() => number} */
+let clock = Date.now
+
+/**
+ * Use another clock (tests).
+ *
+ * @param {() => number} [now] The clock; none restores `Date.now`.
+ * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-003-events-endpoint
+ */
+export function setCalendarEventsClock(now) {
+	clock = now || Date.now
+}
+
 /**
  * The cache key of one read.
  *
- * @param {string|number} placementId The placement.
- * @param {string|undefined} from Window start.
- * @param {string|undefined} to Window end.
+ * @param {{placementId: string|number, from?: string, to?: string}} read The read.
  * @return {string} The key.
  */
-function keyOf(placementId, from, to) {
-	return `${placementId}|${from ?? ''}|${to ?? ''}`
+function keyOf(read) {
+	return `${read.placementId}|${read.from ?? ''}|${read.to ?? ''}`
+}
+
+/**
+ * The events URL of a placement.
+ *
+ * @param {string|number} placementId The placement.
+ * @return {string} The URL.
+ */
+function eventsUrl(placementId) {
+	return generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
+		placementId,
+	})
+}
+
+/**
+ * Send one read and remember it under its key until it fails.
+ *
+ * @param {{placementId: string|number, from?: string, to?: string}} read The read.
+ * @return {Promise<object>} The response body.
+ */
+function send(read) {
+	const key = keyOf(read)
+	const request = axios
+		.get(eventsUrl(read.placementId), {
+			params: { from: read.from, to: read.to },
+		})
+		.then((response) => response?.data || {})
+	const entry = { at: clock(), request }
+	requests.set(key, entry)
+	request.catch(() => requests.get(key) === entry && requests.delete(key))
+	return request
 }
 
 /**
@@ -39,36 +81,17 @@ function keyOf(placementId, from, to) {
  * or answered less than {@link CALENDAR_EVENTS_TTL_MS} ago.
  *
  * @param {string|number} placementId The placement.
- * @param {{from?: string, to?: string}} window The window.
- * @param {() => number} [now] Clock, for tests.
+ * @param {{from?: string, to?: string}} [window] The window.
  * @return {Promise<object>} The response body (`{ events, failures }`).
  * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-003-events-endpoint
  */
-export function readCalendarEvents(placementId, { from, to } = {}, now = Date.now) {
-	const key = keyOf(placementId, from, to)
-	const held = requests.get(key)
-	if (held && now() - held.at < CALENDAR_EVENTS_TTL_MS) {
+export function readCalendarEvents(placementId, window = {}) {
+	const read = { placementId, from: window.from, to: window.to }
+	const held = requests.get(keyOf(read))
+	if (held && clock() - held.at < CALENDAR_EVENTS_TTL_MS) {
 		return held.request
 	}
-	const request = axios
-		.get(
-			generateUrl(
-				'/apps/launchpad/api/widgets/calendar/{placementId}/events',
-				{
-					placementId,
-				},
-			),
-			{ params: { from, to } },
-		)
-		.then((response) => response?.data || {})
-	const entry = { at: now(), request }
-	requests.set(key, entry)
-	request.catch(() => {
-		if (requests.get(key) === entry) {
-			requests.delete(key)
-		}
-	})
-	return request
+	return send(read)
 }
 
 /**
@@ -78,4 +101,5 @@ export function readCalendarEvents(placementId, { from, to } = {}, now = Date.no
  */
 export function resetCalendarEvents() {
 	requests.clear()
+	clock = Date.now
 }

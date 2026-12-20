@@ -603,24 +603,12 @@ final class WidgetTexts {
 			return null;
 		}
 
-		if ($prefix !== '' && self::isMap(value: $node) === true
-			&& array_diff(array_keys($node), self::NOT_LANGUAGES) !== []
-		) {
-			if (in_array($prefix, $allowed, true) === true) {
-				return null;
-			}
-
-			return $prefix;
+		if (self::isLanguageMap(node: $node, prefix: $prefix) === true) {
+			return self::strayPath(prefix: $prefix, allowed: $allowed);
 		}
 
-		$isList = array_is_list($node);
-		foreach ($node as $key => $child) {
-			$childPath = $prefix;
-			if ($isList === false) {
-				$childPath = ltrim($prefix . '.' . $key, '.');
-			}
-
-			$found = self::findStray(node: $child, prefix: $childPath, allowed: $allowed);
+		foreach (self::childPaths(node: $node, prefix: $prefix) as $key => $childPath) {
+			$found = self::findStray(node: $node[$key], prefix: $childPath, allowed: $allowed);
 			if ($found !== null) {
 				return $found;
 			}
@@ -628,6 +616,58 @@ final class WidgetTexts {
 
 		return null;
 	}//end findStray()
+
+	/**
+	 * Whether a node below the root is a language map (keys beyond the
+	 * non-language ones).
+	 *
+	 * @param array<mixed> $node   The node.
+	 * @param string       $prefix The node's path.
+	 *
+	 * @return bool
+	 */
+	private static function isLanguageMap(array $node, string $prefix): bool {
+		return $prefix !== '' && self::isMap(value: $node) === true
+			&& array_diff(array_keys($node), self::NOT_LANGUAGES) !== [];
+	}//end isLanguageMap()
+
+	/**
+	 * The path of a language map when it is not an allowed one, else null.
+	 *
+	 * @param string       $prefix  The map's path.
+	 * @param list<string> $allowed The allowed paths without `[]`.
+	 *
+	 * @return string|null
+	 */
+	private static function strayPath(string $prefix, array $allowed): ?string {
+		if (in_array($prefix, $allowed, true) === true) {
+			return null;
+		}
+
+		return $prefix;
+	}//end strayPath()
+
+	/**
+	 * Each child's path: a list's items share the list's path, a map's
+	 * children add their key.
+	 *
+	 * @param array<mixed> $node   The node.
+	 * @param string       $prefix The node's path.
+	 *
+	 * @return array<array-key, string> The path per child key.
+	 */
+	private static function childPaths(array $node, string $prefix): array {
+		if (array_is_list($node) === true) {
+			return array_fill_keys(array_keys($node), $prefix);
+		}
+
+		$paths = [];
+		foreach (array_keys($node) as $key) {
+			$paths[$key] = ltrim($prefix.'.'.$key, '.');
+		}
+
+		return $paths;
+	}//end childPaths()
 
 	/**
 	 * Split a path into segments.

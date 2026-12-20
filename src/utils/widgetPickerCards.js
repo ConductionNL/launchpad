@@ -346,6 +346,23 @@ function card(fields, columns, t) {
 }
 
 /**
+ * Extra words a Launchpad type answers in the search, beside its title and
+ * line. The layout widgets that replaced the multi-tile (App or link tile,
+ * Container, Tabs) answer "tiles", so someone looking for the old widget
+ * finds what took its place.
+ *
+ * @param {string} type The registry key.
+ * @param {function(string, string): string} t The translate function.
+ * @return {Array<string>}
+ * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-multi-tile-widget-becomes-a-well-of-tiles-req-apptile-007
+ */
+export function typeSynonyms(type, t) {
+	return ['tile', 'container', 'tabs'].includes(type)
+		? [t('launchpad', 'Tiles')]
+		: []
+}
+
+/**
  * The cards under "Widgets from Launchpad": each Launchpad type.
  *
  * @param {object} input See {@link pickerCards}.
@@ -363,6 +380,7 @@ function launchpadCards(input, t) {
 				section: 'launchpad',
 				title: entry.title,
 				line: typeLine(entry.type, t),
+				synonyms: typeSynonyms(entry.type, t),
 				// Board LpChooseWidget: each widget shows its own icon (the registry's `icon`).
 				icon: { kind: 'type', name: entry.icon || '' },
 				miniature: { type: entry.type },
@@ -544,7 +562,7 @@ export function assistantOnlyCards(input, t) {
 }
 
 /**
- * The cards of one kind that match the search, by title or line.
+ * The cards of one kind that match the search, by title, line or synonym.
  *
  * @param {Array<object>} cards The cards.
  * @param {string} kind The chosen kind.
@@ -561,7 +579,10 @@ export function filterCards(cards, kind, query) {
 			(kind === 'all' || card.kind === kind)
 			&& (needle === ''
 				|| String(card.title).toLowerCase().includes(needle)
-				|| String(card.line).toLowerCase().includes(needle)),
+				|| String(card.line).toLowerCase().includes(needle)
+				|| (card.synonyms || []).some((word) =>
+					String(word).toLowerCase().includes(needle),
+				)),
 	)
 }
 

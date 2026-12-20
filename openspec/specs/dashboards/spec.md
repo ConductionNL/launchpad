@@ -1784,6 +1784,8 @@ nothing MUST be replaced silently.
 - **THEN** the server MUST answer 403, neither change MUST be stored, and the member MUST stay in edit mode with the
   draft
 
+@e2e exclude covered by DraftSaveServiceTest::testARefusedRemovalStoresNothing and DashboardApiControllerUpdateAccessTest::testARefusedOrConflictingDraftAnswers403Or409 (phpunit), src/stores/__tests__/dashboard.draft.spec.js 'keeps the draft when the save is refused or a colleague was first' (vitest)
+
 ### Requirement: Leaving with unsaved changes asks first (REQ-EDIT-003)
 
 When the person leaves edit mode or the dashboard while the draft has changes, by any way other than Save or Cancel

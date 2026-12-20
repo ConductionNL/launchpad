@@ -109,6 +109,8 @@ When a click publishes a clause for a dimension that is part of a `hierarchy_des
 - **WHEN** the click is processed
 - **THEN** the publication SHALL be rejected, the widget SHALL show a tooltip explaining "no access to this scope", and the bus SHALL NOT be mutated
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/chartAndStatsHosts.spec.js 'a pick the reader may not filter on is refused with a warning, and the bus is left as it was' (vitest; the explanation is a warning toast naming the level)
+
 ---
 
 ### Requirement: REQ-CWF-005 Filter conflict resolution is last-write-wins per dimension

@@ -339,7 +339,7 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 21, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 22, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
 		$this->assertSame(expected: 19, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
@@ -427,9 +427,9 @@ class ConductionBoardsTest extends TestCase {
 
 	/**
 	 * Board conduction/LpToday's one KPI row for Conduction staff under "Mijn werkplek" (20 Dec 2026):
-	 * Klanttickets, Leads, Omgevingen and Issues, a quarter each. Every
-	 * tile is counted, none has an icon, each is hidden where its app is not installed (REQ-TMPL-022).
-	 * The board's Uren geboekt, Strategie and Kwaliteit en veiligheid have no data source yet, so they
+	 * Uren deze week (a third, hours-kpi-1220), then Klanttickets, Leads, Omgevingen and Issues, a sixth
+	 * each. Every other tile is counted, none has an icon, each is hidden where its app is not installed
+	 * (REQ-TMPL-022). The board's Strategie and Kwaliteit en veiligheid have no data source yet, so they
 	 * are not placed with made-up numbers.
 	 *
 	 * @return void
@@ -445,13 +445,25 @@ class ConductionBoardsTest extends TestCase {
 
 		$tiles = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'stat'));
 		$this->assertSame(
-			expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'],
+			expected: ['Uren deze week', 'Klanttickets', 'Leads', 'Omgevingen', 'Issues'],
 			actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label')
 		);
 		$this->assertSame(
-			expected: [[0, 6, 3], [3, 6, 3], [6, 6, 3], [9, 6, 3]],
+			expected: [[0, 6, 4], [4, 6, 2], [6, 6, 2], [8, 6, 2], [10, 6, 2]],
 			actual: array_map(static fn (array $t): array => [$t['gridX'], $t['gridY'], $t['gridWidth']], $tiles)
 		);
+
+		// Uren deze week (hours-kpi-1220): the viewer's humaniq hours booked this ISO week, over what
+		// is left of their contract hours ("32 / 8"), 40 when no contract is on record. Configuration
+		// only: the week tokens and limitStyle "remaining" are generic stat options of nextcloud-vue.
+		$hours = array_shift($tiles)['content'];
+		$this->assertSame(
+			expected: ['register' => 'humaniq', 'schema' => 'TimeEntry', 'metric' => 'sum', 'field' => 'hours', 'filter' => ['userId' => '@me', 'date' => ['gte' => '@weekStart', 'lt' => '@nextWeekStart']]],
+			actual: $hours['source']
+		);
+		$this->assertSame(expected: ['humaniq', 'EmploymentContract', 'hoursPerWeek', '@me'], actual: [$hours['limitSource']['register'], $hours['limitSource']['schema'], $hours['limitSource']['field'], $hours['limitSource']['filter']['userId']]);
+		$this->assertSame(expected: [40, 'remaining', true], actual: [$hours['limit'], $hours['limitStyle'], $hours['hideWhenUnavailable']]);
+		$this->assertArrayNotHasKey(key: 'icon', array: $hours);
 		foreach ($tiles as $tile) {
 			$this->assertTrue(condition: $tile['content']['hideWhenUnavailable']);
 			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);

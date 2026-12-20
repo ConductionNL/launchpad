@@ -903,4 +903,107 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'summary.avgDaysDecimal', actual: $figures[0]['valueField']);
 		$this->assertSame(expected: 1, actual: $figures[0]['format']['decimals']);
 	}//end testTheKvkTeamLeadFigureShowsProcessingTimeToOneDecimal()
+
+	/**
+	 * The registratie team strip lists nine people in the board's order as 38px badges.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-team-strip-draws-the-boards-nine-badges
+	 */
+	public function testTheKvkRegistratieTeamStripDrawsNineBadges(): void {
+		$strip = self::kvkCard(page: 'Vandaag', title: 'Team registratie Utrecht');
+		$this->assertSame(
+			expected: [
+				'sanne.verhoeven',
+				'yusuf.demir',
+				'iris.brouwer',
+				'marco.hendriks',
+				'petra.kwakman',
+				'thomas.akkerman',
+				'noor.elidrissi',
+				'lotte.degraaf',
+				'ruud.hofstede',
+			],
+			actual: $strip['content']['order']
+		);
+		$this->assertSame(expected: 9, actual: $strip['content']['limit']);
+		$this->assertSame(expected: '38px', actual: $strip['styleConfig']['cssVars']['--cn-people-avatars-size']);
+	}//end testTheKvkRegistratieTeamStripDrawsNineBadges()
+
+	/**
+	 * The Werkinstructies descriptions use a normal line height.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-werkinstructies-descriptions-use-a-normal-line-height
+	 */
+	public function testTheKvkRegistratieWerkinstructiesUseANormalLineHeight(): void {
+		$card = self::kvkCard(page: 'Vandaag', title: 'Werkinstructies');
+		$this->assertSame(
+			expected: 'normal',
+			actual: $card['styleConfig']['cssVars']['--cn-links-widget-text-card-description-line-height']
+		);
+	}//end testTheKvkRegistratieWerkinstructiesUseANormalLineHeight()
+
+	/**
+	 * The "Snel naar" section heading reads the kvk accent-1 token before the Nextcloud colour.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-snel-naar-heading-uses-the-kvk-petrol-token
+	 */
+	public function testTheKvkRegistratieSnelNaarHeadingUsesThePetrolToken(): void {
+		$headings = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag'),
+				static fn (array $widget): bool => $widget['widgetId'] === 'section-heading'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $headings);
+		$this->assertSame(
+			expected: 'var(--kvk-basis-color-accent-1-color-default, var(--color-primary-element))',
+			actual: $headings[0]['styleConfig']['cssVars']['--cn-widget-section-heading-color']
+		);
+	}//end testTheKvkRegistratieSnelNaarHeadingUsesThePetrolToken()
+
+	/**
+	 * The registratie band shows its four figures in order and the summary names the balie appointments first.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-start-page-counts-the-balie-appointments-of-today
+	 */
+	public function testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst(): void {
+		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag')[0]['content'];
+		$this->assertSame(
+			expected: ['zaken op mijn naam', 'afspraak balie', 'termijnen deze week', 'vragen van het KCC'],
+			actual: array_column(array: $band['figures'], column_key: 'caption')
+		);
+		$this->assertStringStartsWith(prefix: 'Je hebt vandaag {appointments}', string: $band['summary']['text']);
+		$counts = array_column(array: $band['summary']['counts'], column_key: null, index_key: 'name');
+		$this->assertSame(expected: 'appointmentBooking', actual: $counts['appointments']['schema']);
+		$this->assertSame(expected: '@today', actual: $counts['appointments']['filter']['startAt[gte]']);
+		$this->assertSame(expected: '@today+1d', actual: $counts['appointments']['filter']['startAt[lt]']);
+	}//end testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst()
+
+	/**
+	 * Every card of the team lead page hides the overflow menu.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-cards-carry-no-overflow-menu
+	 */
+	public function testTheKvkTeamLeadCardsCarryNoOverflowMenu(): void {
+		$cards = array_values(
+			array_filter(
+				self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team'),
+				static fn (array $widget): bool => $widget['widgetId'] !== 'title'
+			)
+		);
+		$this->assertCount(expectedCount: 6, haystack: $cards);
+		foreach ($cards as $card) {
+			$this->assertFalse(condition: $card['content']['showActions'], message: (string)$card['customTitle']);
+		}
+	}//end testTheKvkTeamLeadCardsCarryNoOverflowMenu()
 }//end class

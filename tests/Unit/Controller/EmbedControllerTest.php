@@ -208,6 +208,35 @@ class EmbedControllerTest extends TestCase {
 		);
 	}//end testASpentBucketIsA429WithRetryAfter()
 
+	/**
+	 * A request refused for its spent bucket is still written as a usage
+	 * event, with status 429 and the event type the request would have been.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-74--rate-limited-request-logged-in-usage-events
+	 */
+	public function testARateLimitedRequestIsWrittenAsA429Event(): void {
+		$this->admit(token: self::token(policy: ['requestsPerMinute' => 60, 'burstSize' => 1]));
+		$this->renderer->method('page')->willReturn(new TemplateResponse('launchpad', 'embed'));
+		$events = [];
+		$this->telemetry->method('record')->willReturnCallback(function (...$args) use (&$events): void {
+			$events[] = [$args[0], $args[1], $args[6]];
+		});
+		$controller = $this->controller(request: $this->request());
+
+		$controller->render(subjectType: 'widget', subjectId: '42');
+		$page = $this->refusalOf(fn () => $controller->render(subjectType: 'widget', subjectId: '42'));
+		$data = $this->refusalOf(fn () => $controller->data(subjectType: 'widget', subjectId: '42'));
+
+		$this->assertSame(429, $page->status);
+		$this->assertSame(429, $data->status);
+		$this->assertSame(
+			[['token-1', 'pageView', 200], ['token-1', 'pageView', 429], ['token-1', 'widgetRendered', 429]],
+			$events
+		);
+	}//end testARateLimitedRequestIsWrittenAsA429Event()
+
 	public function testTheDataOfTheSubjectKeepsOnlyArrayFilters(): void {
 		$this->admit(token: self::token());
 		$this->renderer->expects($this->exactly(2))->method('render')

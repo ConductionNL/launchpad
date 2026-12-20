@@ -955,6 +955,8 @@ THEN an `embed_usage_event` row SHALL be written with:
   ```
   AND the admin can query: "This token hit rate limits 45 times on 2026-05-22 between 14:00 and 15:00"
 
+@e2e exclude covered by EmbedControllerTest::testARateLimitedRequestIsWrittenAsA429Event (the refused render and data requests are written with status 429) and UsageTelemetryServiceTest::testTheReportAggregatesOnly (the token report counts them as rateLimited) (phpunit)
+
 #### Scenario: 7.5 — Bucket refill and sliding window
 
 GIVEN a token with `requestsPerMinute: 60, burstSize: 10` (1 req/sec, burst 10)

@@ -149,8 +149,6 @@ class ShippedTemplateUpdateServiceTest extends TestCase {
 		$this->templateService = new TemplateService(
 			dashboardMapper: $this->dashboardMapper,
 			placementMapper: $this->placementMapper,
-			adminTemplateService: $adminTemplates,
-			appConfig: $appConfig,
 		);
 
 		$this->updates = new ShippedTemplateUpdateService(
@@ -401,16 +399,14 @@ class ShippedTemplateUpdateServiceTest extends TestCase {
 	}
 
 	/**
-	 * REQ-TMPL-020 with REQ-RESYNC-003 and -004: a member's copy, made the
-	 * way a first visit makes it, receives the new compulsory widget, loses
+	 * REQ-TMPL-020 with REQ-RESYNC-003 and -004: a member's copy, made by
+	 * Use this template (REQ-TMPL-025), receives the new compulsory widget, loses
 	 * the widget the template dropped and keeps the widget the member added.
 	 */
 	public function testAMembersCopyFollowsAndKeepsTheirOwnWidget(): void {
 		$this->ship(1, self::versionOne());
 		$installed = $this->shipped->install(templateId: 'mijn-werkdag', options: ['targetGroups' => ['medewerkers']]);
-		$template = $this->templateService->getApplicableTemplate(userId: 'pieter');
-		self::assertNotNull($template);
-		self::assertSame($installed['id'], $template->getId());
+		$template = $this->dashboardMapper->find(id: $installed['id']);
 		$copy = $this->templateService->createDashboardFromTemplate(userId: 'pieter', template: $template);
 
 		$own = new WidgetPlacement();

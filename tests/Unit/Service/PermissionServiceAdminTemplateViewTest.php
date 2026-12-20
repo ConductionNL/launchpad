@@ -3,12 +3,11 @@
 /**
  * PermissionServiceAdminTemplateViewTest
  *
- * An admin template the dashboard read shows as itself (personal dashboards
- * off, REQ-TMPL-019) must let its audience read its widgets' data: the live
- * start page answered 403 on every calendar-events, reactions and
- * view-event read because a template belongs to nobody and is never shared.
- * Read access follows the template the user is served (the same picker the
- * dashboard read uses), and never grants editing.
+ * An admin template is a starting point in the gallery, never a live
+ * dashboard (REQ-TMPL-025, REQ-DASH-040): nobody is served one, so only
+ * Nextcloud admins read its widgets, and reading never grants editing.
+ * Members of a targeted group use it through Use this template, which
+ * forks a normal dashboard without reading the template.
  *
  * @category  Test
  * @package   OCA\LaunchPad\Tests\Unit\Service
@@ -40,7 +39,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Who may read an admin template's widgets.
  *
- * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
+ * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-6
  */
 class PermissionServiceAdminTemplateViewTest extends TestCase {
 
@@ -100,33 +99,21 @@ class PermissionServiceAdminTemplateViewTest extends TestCase {
 		);
 	}//end setUp()
 
-	public function testAUserWithoutATargetedTemplateReadsTheDefaultOne(): void {
-		$this->assertTrue($this->service->canViewDashboard(userId: 'clerk', dashboardId: 1));
-		$this->assertTrue($this->service->canViewPlacement(userId: 'clerk', placementId: 10));
-		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $this->service->resolveAccessLevel(userId: 'clerk', dashboardId: 1));
-	}//end testAUserWithoutATargetedTemplateReadsTheDefaultOne()
+	public function testNoMemberReadsATemplateItTargets(): void {
+		foreach (['clerk' => [1, 10], 'seller' => [2, 20], 'deskworker' => [4, null], 'operator' => [5, null]] as $user => [$dashboardId, $placementId]) {
+			$this->assertFalse($this->service->canViewDashboard(userId: $user, dashboardId: $dashboardId), $user);
+			$this->assertNull($this->service->resolveAccessLevel(userId: $user, dashboardId: $dashboardId), $user);
+			if ($placementId !== null) {
+				$this->assertFalse($this->service->canViewPlacement(userId: $user, placementId: $placementId), $user);
+			}
+		}
+	}//end testNoMemberReadsATemplateItTargets()
 
-	public function testATargetedTemplateIsReadByItsGroupOnly(): void {
-		$this->assertTrue($this->service->canViewDashboard(userId: 'seller', dashboardId: 2));
-		$this->assertTrue($this->service->canViewPlacement(userId: 'seller', placementId: 20));
-		$this->assertFalse($this->service->canViewDashboard(userId: 'clerk', dashboardId: 2));
-		$this->assertFalse($this->service->canViewPlacement(userId: 'clerk', placementId: 20));
-		$this->assertNull($this->service->resolveAccessLevel(userId: 'clerk', dashboardId: 2));
-	}//end testATargetedTemplateIsReadByItsGroupOnly()
-
-	public function testOnlyTheServedTemplateIsReadable(): void {
-		// The seller is served template 2, so neither the losing "sales"
-		// template nor the default one is theirs to read.
-		$this->assertFalse($this->service->canViewDashboard(userId: 'seller', dashboardId: 3));
-		$this->assertFalse($this->service->canViewPlacement(userId: 'seller', placementId: 30));
-		$this->assertFalse($this->service->canViewDashboard(userId: 'seller', dashboardId: 1));
-		$this->assertFalse($this->service->canViewPlacement(userId: 'seller', placementId: 10));
-	}//end testOnlyTheServedTemplateIsReadable()
-
-	public function testTheServedLevelIsTheTemplatesOwnButNeverFull(): void {
-		$this->assertSame(Dashboard::PERMISSION_ADD_ONLY, $this->service->resolveAccessLevel(userId: 'deskworker', dashboardId: 4));
-		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $this->service->resolveAccessLevel(userId: 'operator', dashboardId: 5));
-	}//end testTheServedLevelIsTheTemplatesOwnButNeverFull()
+	public function testAnAdminReadsAtTheTemplatesOwnLevelButNeverFull(): void {
+		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $this->service->resolveAccessLevel(userId: 'ncadmin', dashboardId: 1));
+		$this->assertSame(Dashboard::PERMISSION_ADD_ONLY, $this->service->resolveAccessLevel(userId: 'ncadmin', dashboardId: 4));
+		$this->assertSame(Dashboard::PERMISSION_VIEW_ONLY, $this->service->resolveAccessLevel(userId: 'ncadmin', dashboardId: 5));
+	}//end testAnAdminReadsAtTheTemplatesOwnLevelButNeverFull()
 
 	public function testANextcloudAdminReadsEveryTemplate(): void {
 		$this->assertTrue($this->service->canViewDashboard(userId: 'ncadmin', dashboardId: 2));

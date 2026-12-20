@@ -115,7 +115,6 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 		);
 
 		$templateService = $this->createMock(TemplateService::class);
-		$templateService->method('getApplicableTemplate')->willReturnCallback(fn (): ?Dashboard => $this->template);
 		$templateService->method('createDashboardFromTemplate')->willReturnCallback(
 			function (string $userId, Dashboard $template): Dashboard {
 				$this->copiesMade++;

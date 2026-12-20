@@ -33,7 +33,8 @@ For every `admin_template` row:
 ## Resolution (task 3)
 `resolveRoleLayoutOrDefaultGroupDashboard` loses `resolveTemplateRung`; `resolveTemplateOrGroupShared` on the page
 shell likewise. The rungs become: explicit default preference, primary-group default, organisation default, own
-dashboards, first visible. `ApplicableTemplatePicker` stays only for "create from template" in the gallery.
+dashboards, first visible. `ApplicableTemplatePicker` goes too: the gallery and "Use this template" decide with
+`TemplateAudience` (REQ-TMPL-018), and an admin template's widgets are read by Nextcloud admins only.
 
 ## Portal-only users (task 5)
 App config `launchpad.portal_groups` (JSON list of group ids, empty by default). A user whose every group is in that

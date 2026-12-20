@@ -29,7 +29,6 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IAppConfig;
 use OCP\IGroupManager;
 
 /**
@@ -73,7 +72,6 @@ class PermissionService {
 	 *                                 layered on top of the
 	 *                                 permissions capability
 	 *                                 (REQ-ROLE-007, REQ-ROLE-008).
-	 * @param IAppConfig|null $appConfig Ranks shipped templates when picking the one a user is served (REQ-TMPL-021).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -83,7 +81,6 @@ class PermissionService {
 		private readonly IGroupManager $groupManager,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly RoleService $roleService,
-		private readonly ?IAppConfig $appConfig=null,
 	) {
 	}//end __construct()
 
@@ -107,34 +104,26 @@ class PermissionService {
 	}//end canViewDashboard()
 
 	/**
-	 * The access level on an admin template. The dashboard read shows a
-	 * template itself, view only, to the users it is served to when
-	 * personal dashboards are off (REQ-TMPL-019, REQ-ASET-003), so its
-	 * widgets' data reads (calendar events, reactions, the view event) must
-	 * pass for exactly those people: the user the template applies to, by
-	 * the same rule the read uses ({@see ApplicableTemplatePicker}), and
-	 * Nextcloud admins, who manage every template (REQ-PERM-011).
+	 * The access level on an admin template. A template is a starting point
+	 * in the gallery, never a live dashboard (REQ-TMPL-025, REQ-DASH-040):
+	 * nobody is served one, so only Nextcloud admins, who manage every
+	 * template (REQ-PERM-011), read its widgets. Members of its target
+	 * groups use it through "Use this template", which forks a normal
+	 * dashboard and needs no read of the template itself.
 	 *
-	 * An admin template belongs to nobody (its userId is null) and is never
-	 * shared, so the owner-or-share path answered NULL for every reader and
-	 * the live start page got a 403 for each of these reads (20 Dec 2026).
-	 *
-	 * The level is the template's own, capped at add_only: a reader never
-	 * gets more than the template grants and never full. Editing stays
+	 * The level is the template's own, capped at add_only. Editing stays
 	 * with Nextcloud admins through the template branches of the edit
 	 * checks, which return before this level is read.
 	 *
 	 * @param string    $userId   The user ID.
 	 * @param Dashboard $template The admin template.
 	 *
-	 * @return string|null The access level, or NULL when it is not served to the user.
+	 * @return string|null The access level, or NULL for anyone but a Nextcloud admin.
 	 *
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/admin-templates/spec.md#requirement-req-tmpl-025-use-this-template-makes-a-normal-dashboard
 	 */
 	private function adminTemplateAccessLevel(string $userId, Dashboard $template): ?string {
-		if ($this->groupManager->isAdmin(userId: $userId) === false
-			&& $this->isServedTemplate(userId: $userId, template: $template) === false
-		) {
+		if ($this->groupManager->isAdmin(userId: $userId) === false) {
 			return null;
 		}
 
@@ -144,24 +133,6 @@ class PermissionService {
 
 		return Dashboard::PERMISSION_VIEW_ONLY;
 	}//end adminTemplateAccessLevel()
-
-	/**
-	 * Whether this template is the one the dashboard read serves the user.
-	 *
-	 * @param string    $userId   The user ID.
-	 * @param Dashboard $template The admin template.
-	 *
-	 * @return bool TRUE when it applies to the user.
-	 */
-	private function isServedTemplate(string $userId, Dashboard $template): bool {
-		$served = (new ApplicableTemplatePicker(
-			dashboardMapper: $this->dashboardMapper,
-			adminTemplateService: $this->adminTemplateService,
-			appConfig: $this->appConfig
-		))->pick(userId: $userId);
-
-		return $served !== null && $served->getId() === $template->getId();
-	}//end isServedTemplate()
 
 	/**
 	 * Check if user can edit a dashboard (widgets, tiles, layout).
@@ -675,8 +646,8 @@ class PermissionService {
 
 		// Group-shared dashboards bypass the ownership-vs-share path:
 		// visibility is by group membership, not by per-row sharing
-		// (REQ-DASH-014). An admin template is read by the users it is
-		// served to.
+		// (REQ-DASH-014). An admin template is read by Nextcloud
+		// admins only: it is a starting point, never served.
 		return match ($dashboard->getType()) {
 			Dashboard::TYPE_GROUP_SHARED => $this->groupSharedAccessLevel(userId: $userId, dashboard: $dashboard),
 			Dashboard::TYPE_ADMIN_TEMPLATE => $this->adminTemplateAccessLevel(userId: $userId, template: $dashboard),

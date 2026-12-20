@@ -20,10 +20,8 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\PlacementReader;
 use OCA\LaunchPad\Service\TemplateService;
-use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -81,8 +79,6 @@ class TemplateServicePublishedCopyTest extends TestCase {
 		$service = new TemplateService(
 			dashboardMapper: $dashboards,
 			placementMapper: $placements,
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			reader: $reader,
 		);
 

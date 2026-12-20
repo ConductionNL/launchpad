@@ -588,7 +588,6 @@ class DashboardServiceLifecycleTest extends TestCase {
 	 */
 	public function testATemplateIsNeverCopiedOnARead(): void {
 		$template = $this->dashboard(id: 20, uuid: 'u-20', owner: null);
-		$this->templateService->method('getApplicableTemplate')->willReturn($template);
 		$this->templateService->expects($this->never())->method('createDashboardFromTemplate');
 		$this->dashResolver->expects($this->never())->method('handleTemplateResult');
 		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
@@ -614,7 +613,6 @@ class DashboardServiceLifecycleTest extends TestCase {
 	 * @return RoleFeaturePermissionService&MockObject
 	 */
 	private function provisioningRoles(int $seeded): RoleFeaturePermissionService {
-		$this->templateService->method('getApplicableTemplate')->willReturn(null);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
 		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
 		$this->dashboardMapper->method('findDueScheduled')->willReturn([]);

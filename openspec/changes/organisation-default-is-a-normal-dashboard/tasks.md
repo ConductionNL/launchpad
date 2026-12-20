@@ -19,4 +19,10 @@
 - [ ] 6. Remove dead code: `adminTemplateAccessLevel`, `ApplicableTemplatePicker` as a server of live dashboards, the
       admin-template UI in settings. Admin settings "Groepsdashboards" sets organisation and group defaults (board in
       design-system first).
+  - [x] 6a. Backend: `ApplicableTemplatePicker` and `TemplateService::getApplicableTemplate` removed (nothing served
+        live any more; the gallery and its fork use `TemplateAudience`). An admin template is read by Nextcloud admins
+        only, at its own level capped at add_only; members of its target groups fork it without reading it.
+        `TemplateService` loses its unused `AdminTemplateService` and `IAppConfig`, `PermissionService` its `IAppConfig`.
+  - [ ] 6b. Settings UI: admin-template targeting/default controls go; Groepsdashboards sets organisation and group
+        defaults (design-system board first).
 - [ ] 8. Verify live on Nextcloud 35: migration result, list and `/apps/launchpad` agree, portal-only user.

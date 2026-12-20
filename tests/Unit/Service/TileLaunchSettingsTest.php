@@ -124,6 +124,7 @@ class TileLaunchSettingsTest extends TestCase {
 			'other braces'     => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https://sso.example.nl/{appId}/{user}'], 'The launch template "portal" ' . $needs],
 			'not https'        => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'http://sso.example.nl/{appId}'], 'The launch template "portal" ' . $needs],
 			'credentials'      => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https://u:p@sso.example.nl/{appId}'], 'The launch template "portal" ' . $needs],
+			'user name only'   => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https://u@sso.example.nl/{appId}'], 'The launch template "portal" ' . $needs],
 			'no host'          => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https:///{appId}'], 'The launch template "portal" ' . $needs],
 		];
 	}//end refusedTemplates()

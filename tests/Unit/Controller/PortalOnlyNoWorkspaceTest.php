@@ -103,8 +103,8 @@ class PortalOnlyNoWorkspaceTest extends TestCase {
 				publicStartPage: $this->createMock(originalClassName: PublicStartPage::class),
 				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
 				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
-				portalUsers: $policy
-			)
+			),
+			portalUsers: $policy
 		) extends PageController {
 			/**
 			 * Nextcloud's asset registry is not loaded in a unit test.

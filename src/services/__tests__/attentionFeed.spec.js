@@ -739,6 +739,26 @@ describe('widget sources (content.sources)', () => {
 			await loadAttentionFeed({ now: ctx.now, sources: undefined }),
 		).toEqual({ items: [], failedApps: [], sourceCount: 0 })
 	})
+
+	// @spec openspec/specs/attention-feed/spec.md#requirement-the-attention-widget-can-carry-its-own-sources
+	it("counts the apps' declared sources only when the widget names none", async () => {
+		answerCounts({
+			__sources: { userId: 'pieter', sources: [pipelinq], invalid: [] },
+			dossiq: { total: 2, results: [{ id: 'a1', title: 'Bestuurswissel' }] },
+			pipelinq: { total: 5 },
+		})
+
+		const feed = await loadAttentionFeed({ now: ctx.now, perSource: 4 })
+
+		expect(feed.items.map((item) => item.key)).toEqual([
+			'pipelinq/' + pipelinq.id,
+		])
+		expect(feed.failedApps).toEqual([])
+		expect(feed.sourceCount).toBe(1)
+		expect(
+			get.mock.calls.some(([url]) => url.includes('/objects/dossiq/')),
+		).toBe(false)
+	})
 })
 
 describe('record titles and when fields (REQ-ATT-RECORD-TITLE-001, REQ-ATT-WHEN-SOURCE-001)', () => {

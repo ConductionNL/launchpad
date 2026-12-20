@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Tengillinn á þetta efni er útrunninn.",
     "The link to this content has been withdrawn." : "Tengillinn á þetta efni hefur verið dreginn til baka.",
     "This content cannot be shown on this website." : "Ekki er hægt að sýna þetta efni á þessu vefsvæði.",
+    "Launchpad is not available for your account." : "Launchpad er ekki í boði fyrir aðganginn þinn.",
     "The content could not be loaded." : "Ekki tókst að hlaða efninu.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n beiðni barst eftir að tókinn var afturkallaður.", "%n beiðnir bárust eftir að tókinn var afturkallaður."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n ívefjunartóki notar þetta þema og fellur aftur á sjálfgefna þemað.", "%n ívefjunartókar nota þetta þema og falla aftur á sjálfgefna þemað."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Hversu lengi skrár sem urðu til og keyrsluskrár eru geymdar.",
     "When the export runs next." : "Hvenær útflutningurinn keyrir næst.",
     "When the export last ran." : "Hvenær útflutningurinn keyrði síðast.",
-    "How the last run went." : "Hvernig síðasta keyrsla gekk."
+    "How the last run went." : "Hvernig síðasta keyrsla gekk.",
+    "New from a template" : "Nýtt úr sniðmáti",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Veldu upphafspunkt. Þú færð þitt eigið stjórnborð með græjum þess og getur breytt öllu.",
+    "The templates could not be loaded." : "Ekki tókst að hlaða inn sniðmátunum.",
+    "There are no templates for you yet." : "Það eru engin sniðmát fyrir þig enn.",
+    "Use the template {name}" : "Nota sniðmátið {name}",
+    "Use this template" : "Nota þetta sniðmát",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Hópmælaborð er venjulegt mælaborð sem er deilt með hópi. Gerðu eitt að sjálfgefnu og það opnast fyrst fyrir þann hóp. Sjálfgefið mælaborð allrar stofnunarinnar opnast fyrir þá sem hafa ekkert í sínum hópum.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Sniðmát eru upphafspunktar. Sá sem velur eitt undir Nýtt úr sniðmáti fær sitt eigið mælaborð. Hvað opnast fyrst stillir þú á flipanum Hópmælaborð.",
+    "Whole organisation" : "Öll stofnunin",
+    "Give the tile a name." : "Gefðu flísinni nafn.",
+    "Enter the web address the tile opens." : "Sláðu inn vefslóðina sem flísin opnar."
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

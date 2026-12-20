@@ -1,0 +1,26 @@
+{
+	"_comment": [
+		"English texts of the shipped template conduction-sales.json. At install every translatable text of a widget becomes a language map: the Dutch text and its English value here (ShippedTemplateService::withLanguages).",
+		"Each key is a Dutch text of conduction-sales.json; the same texts and values as data/demo-seed/conduction-boards.en.json."
+	],
+	"language": "en",
+	"strings": {
+		"Alle berichten": "All messages",
+		"Alle leads": "All leads",
+		"Fase": "Stage",
+		"Je leads en de pijplijn van Conduction in één scherm.": "Your leads and Conduction's pipeline on one screen.",
+		"Lead": "Lead",
+		"Leads": "Leads",
+		"Mijn leads": "My leads",
+		"Naar de leads": "To the leads",
+		"Open waarde per fase. De donkere balk is gewogen met de kans van de fase.": "Open value per stage. The dark bar is weighted by the stage's chance.",
+		"Open: {sum} · gewogen {weighted}": "Open: {sum} · weighted {weighted}",
+		"Pijplijn per fase": "Pipeline per stage",
+		"Van Conduction": "From Conduction",
+		"Volgende stap": "Next step",
+		"Waarde": "Value",
+		"gewogen {value}": "weighted {value}",
+		"open in de pijplijn": "open in the pipeline",
+		"{count} over de sluitdatum": "{count} past the close date"
+	}
+}

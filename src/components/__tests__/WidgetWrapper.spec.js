@@ -81,11 +81,13 @@ describe('WidgetWrapper — showHeader (showTitle round-trip)', () => {
 })
 
 describe('WidgetWrapper — edit cog', () => {
-	it('renders the shared cog only in edit mode', () => {
+	it('renders the shared edit cog only in edit mode, the reader menu otherwise', () => {
 		const placement = { id: 3, widgetId: 'data', styleConfig: {} }
-		expect(
-			mountWrapper(placement, false).find('.launchpad-widget__cog').exists(),
-		).toBe(false)
+		const reading = mountWrapper(placement, false)
+		expect(reading.find('.launchpad-widget__cog').exists()).toBe(true)
+		expect(reading.find('.launchpad-widget__cog').classes()).toContain(
+			'launchpad-widget__cog--reader',
+		)
 		expect(
 			mountWrapper(placement, true).find('.launchpad-widget__cog').exists(),
 		).toBe(true)
@@ -452,8 +454,8 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 		expect(unplaced.vm.mountsAtOnce).toBe(false)
 	})
 
-	// @spec openspec/changes/archive/2026-12-16-widgets-within-reach-mount-at-once/tasks.md#task-2
-	it('mounts a widget one screen below at once, where the observer would mount it on its first report', () => {
+	// @spec openspec/changes/widgets-below-first-screen-wait-for-view/tasks.md#task-2
+	it('leaves a widget one screen below to the observer, which mounts it only when it is in view', () => {
 		const rows = Math.floor((1.5 * window.innerHeight) / 68)
 		const near = mountWrapper({
 			id: 23,
@@ -461,14 +463,15 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 			gridY: rows,
 			styleConfig: {},
 		})
-		const far = mountWrapper({
+		const onScreen = mountWrapper({
 			id: 24,
 			widgetId: 'data',
-			gridY: Math.ceil((2 * window.innerHeight) / 68),
+			gridY: Math.floor((0.5 * window.innerHeight) / 68),
 			styleConfig: {},
 		})
-		expect(near.vm.mountsAtOnce).toBe(true)
-		expect(far.vm.mountsAtOnce).toBe(false)
+		expect(near.vm.mountsAtOnce).toBe(false)
+		expect(onScreen.vm.mountsAtOnce).toBe(true)
+		expect(near.vm.contentRootMargin).toBe('0px')
 	})
 })
 

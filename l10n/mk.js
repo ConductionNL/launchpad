@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Врската до оваа содржина истече.",
     "The link to this content has been withdrawn." : "Врската до оваа содржина е повлечена.",
     "This content cannot be shown on this website." : "Оваа содржина не може да се прикаже на оваа веб-страница.",
+    "Launchpad is not available for your account." : "Launchpad не е достапен за вашата сметка.",
     "The content could not be loaded." : "Содржината не можеше да се вчита.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n барање пристигна откако токенот беше отповикан.", "%n барања пристигнаа откако токенот беше отповикан."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n токен за вградување ја користи оваа тема и се враќа на стандардната тема.", "%n токени за вградување ја користат оваа тема и се враќаат на стандардната тема."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Колку долго се чуваат создадените датотеки и записите за извршувања.",
     "When the export runs next." : "Кога извозот ќе се изврши следниот пат.",
     "When the export last ran." : "Кога извозот последен пат се изврши.",
-    "How the last run went." : "Како помина последното извршување."
+    "How the last run went." : "Како помина последното извршување.",
+    "New from a template" : "Ново од шаблон",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Изберете почетна точка. Добивате своја контролна табла со нејзините виџети и можете сè да промените.",
+    "The templates could not be loaded." : "Шаблоните не можеа да се вчитаат.",
+    "There are no templates for you yet." : "Сè уште нема шаблони за вас.",
+    "Use the template {name}" : "Користи го шаблонот {name}",
+    "Use this template" : "Користи го овој шаблон",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Групната контролна табла е обична контролна табла споделена со група. Поставете една како стандардна и ќе се отвори прва за таа група. Стандардната табла на целата организација се отвора за сите чии групи немаат своја.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблоните се почетни точки. Кој ќе избере шаблон под Ново од шаблон, добива сопствена контролна табла. Што се отвора прво, поставувате во картичката Групни контролни табли.",
+    "Whole organisation" : "Целата организација",
+    "Give the tile a name." : "Дајте ѝ име на плочката.",
+    "Enter the web address the tile opens." : "Внесете ја веб-адресата што ја отвора плочката."
 },
 "nplurals=2; plural=(n%10==1 && n%100!=11 ? 0 : 1);"
 );

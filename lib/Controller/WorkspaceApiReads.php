@@ -94,7 +94,7 @@ class WorkspaceApiReads {
 	 * @return list<array{path: string, params: array<string, mixed>, data: mixed}>|null The reads, or null when none.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	public function firstLoad(string $userId, array $opening): ?array {
 		if ($userId === '' || ($opening['appPage'] ?? false) === true) {
@@ -124,7 +124,7 @@ class WorkspaceApiReads {
 				),
 				...$this->resolvedReads(dashboard: $dashboard, opening: $opening),
 				...$this->filesReads(layout: $layout),
-				...$this->widgetReads(layout: $layout),
+				...$this->widgetReads(userId: $userId, layout: $layout),
 			];
 		}
 
@@ -185,7 +185,7 @@ class WorkspaceApiReads {
 	 *
 	 * @return list<array|null> The read, or none.
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	private function resolvedReads(Dashboard $dashboard, array $opening): array {
 		$uuid = (string)$dashboard->getUuid();
@@ -285,7 +285,7 @@ class WorkspaceApiReads {
 	 *
 	 * @return list<array|null> The read, or none.
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	private function attentionReads(array $layout): array {
 		foreach ($layout as $placement) {
@@ -304,17 +304,56 @@ class WorkspaceApiReads {
 
 	/**
 	 * The reads the dashboard's widgets ask while they mount: the attention
-	 * sources and the weather readings.
+	 * sources, the weather readings and the first-screen calendar events.
 	 *
-	 * @param array $layout The dashboard's serialised placements.
+	 * @param string $userId The viewer.
+	 * @param array  $layout The dashboard's serialised placements.
 	 *
 	 * @return list<array|null> The reads, null where one was left out.
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
-	private function widgetReads(array $layout): array {
-		return [...$this->attentionReads(layout: $layout), ...$this->weatherReads(layout: $layout)];
+	private function widgetReads(string $userId, array $layout): array {
+		return [
+			...$this->attentionReads(layout: $layout),
+			...$this->weatherReads(layout: $layout),
+			...$this->calendarReads(userId: $userId, layout: $layout),
+		];
 	}//end widgetReads()
+
+	/**
+	 * GET /api/widgets/calendar/{placementId}/events of each visible agenda
+	 * calendar widget on the first screen, at most
+	 * {@see CalendarBootWindows::MAX_CALENDAR_WIDGETS}, with the very window CnCalendarWidget
+	 * asks: today 00:00 to the last millisecond of today + daysAhead, in the
+	 * user's time zone, written as UTC ISO strings. When the browser's zone
+	 * differs from the stored one the key does not match and the browser
+	 * simply asks itself.
+	 *
+	 * @param string $userId The viewer.
+	 * @param array  $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The reads, null where one was left out.
+	 *
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+	 */
+	private function calendarReads(string $userId, array $layout): array {
+		$windows = (new CalendarBootWindows(container: $this->container))->forLayout(userId: $userId, layout: $layout);
+		$reads = [];
+		foreach ($windows as $placementId => $params) {
+			$reads[] = $this->read(
+				request: ['path' => '/api/widgets/calendar/'.$placementId.'/events', 'params' => $params],
+				read: fn (): mixed => $this->container->get(WidgetApiController::class)->calendarEvents(
+					placementId: $placementId,
+					from: $params['from'],
+					to: $params['to']
+				)
+			);
+		}
+
+		return $reads;
+	}//end calendarReads()
+
 
 	/**
 	 * GET /api/weather/{placementId} of each visible weather widget on the

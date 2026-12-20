@@ -77,6 +77,8 @@ Every user-facing string in LaunchPad MUST go through the Nextcloud l10n domain 
 - **WHEN** every `t(` and `n(` call is listed
 - **THEN** each one names the domain `launchpad`
 
+@e2e exclude a source scan, not a browser behaviour: scripts/lint-translation-domain.js fails npm run lint (run in CI) on any t()/n() call in src/ whose domain is not 'launchpad'; it passes on this tree
+
 ### Requirement: Group dashboards follow the groups set at sign-in (REQ-PLB-005)
 
 LaunchPad MUST read a user's groups from Nextcloud (`IGroupManager`) at the moment it resolves a dashboard or a visibility rule, and MUST NOT keep its own copy of group membership. Groups an identity provider sends at sign-in (through user_oidc or user_saml group provisioning) therefore decide the group dashboards and group rules from that request on. Routing to a group dashboard follows the resolver in `admin-templates` (REQ-TMPL-013).
@@ -87,12 +89,14 @@ LaunchPad MUST read a user's groups from Nextcloud (`IGroupManager`) at the mome
 - **AND** a group dashboard is shared with "KCC"
 - **WHEN** Pieter opens LaunchPad after that sign-in
 - **THEN** the "KCC" dashboard is available to him without an administrator action in LaunchPad
+@e2e exclude covered by DashboardServiceLifecycleTest::testGroupAccessFollowsAMembershipThatChanges and RuleEvaluatorServiceTest::testAGroupRuleFollowsTheMembershipAtEveryEvaluation (phpunit): the groups are read at every call, so a group added at sign-in opens the group dashboard and its rules at once
 
 #### Scenario: Group removed
 
 - **GIVEN** the identity provider no longer sends "KCC" for Pieter
 - **WHEN** he signs in again and opens LaunchPad
 - **THEN** the "KCC" dashboard and widgets with a "KCC" visibility rule are no longer shown to him
+@e2e exclude covered by DashboardServiceLifecycleTest::testGroupAccessFollowsAMembershipThatChanges and RuleEvaluatorServiceTest::testAGroupRuleFollowsTheMembershipAtEveryEvaluation (phpunit): a group the identity provider stops sending no longer opens the dashboard or matches a rule
 
 ### Requirement: Pages install on a phone through Nextcloud's web app manifest (REQ-PLB-006)
 

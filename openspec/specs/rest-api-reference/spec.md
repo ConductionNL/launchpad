@@ -39,3 +39,5 @@ Every operation MUST carry `x-launchpad-stability` of `public` or `internal`. A 
 - **GIVEN** a developer adds a route to `appinfo/routes.php` and does not regenerate `openapi.json`
 - **WHEN** they run `composer check:strict`
 - **THEN** `lint:openapi` fails and names the undocumented route
+
+@e2e exclude covered by OpenApiRouteCoverageTest::testAnUndocumentedRouteFails (phpunit): lint:openapi (scripts/lint-openapi.php, in composer check:strict) fails on OpenApiRouteCoverage::problems(), which names the undocumented route

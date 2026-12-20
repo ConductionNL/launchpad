@@ -19,6 +19,7 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { readCalendarEvents } from './calendarEventsRequest.js'
 
 /** Most urgent first. */
 export const SEVERITIES = ['error', 'warning', 'info']
@@ -1034,12 +1035,7 @@ async function calendarEvents(source, ctx) {
 	}
 	const from = windowBound(source.from, ctx)
 	const to = windowBound(source.to, ctx)
-	const { data } = await axios.get(
-		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
-			placementId: ctx.placementId,
-		}),
-		{ params: { from, to } },
-	)
+	const data = await readCalendarEvents(ctx.placementId, { from, to })
 	const events = data?.events
 	if (!Array.isArray(events)) {
 		throw new Error('the answer has no events')
@@ -1250,6 +1246,7 @@ export function orderByWhen(items, fallback = '') {
 }
 
 const UNDATED_TIER = 1000
+const LATER_TIER = UNDATED_TIER - 1
 
 /**
  * The local midnight of a date, `days` later.
@@ -1281,7 +1278,8 @@ function createdAt(record) {
 
 /**
  * Where a record with a due date stands in the pick: overdue (tier 0), due
- * today (1), no due date (last, oldest first), due later (null).
+ * today (1), due on a later day (after the other sources, soonest first), no
+ * due date (last, oldest first).
  *
  * @param {{record: object, dueField: string}} item A feed item of a source with a `dueField`.
  * @param {Date} now Now.
@@ -1296,13 +1294,16 @@ function duePlace(item, now) {
 	if (at < midnight(now, 0)) {
 		return { tier: 0, at, overdue: true }
 	}
-	return at < midnight(now, 1) ? { tier: 1, at, overdue: false } : null
+	return at < midnight(now, 1)
+		? { tier: 1, at, overdue: false }
+		: { tier: LATER_TIER, at, overdue: false }
 }
 
 /**
  * Where an item stands in the pick, or null when it does not belong today.
  * A record of a source with a `dueField`: overdue (tier 0), due today (1),
- * no due date (last, oldest first), due later (left out). Every other item:
+ * due later (after the other sources, soonest first), no due date (last,
+ * oldest first). Every other item:
  * the tier of its source's declared position, after the due tiers.
  *
  * @param {object} item A feed item.
@@ -1326,10 +1327,9 @@ function firstPlace(item, now) {
 /**
  * The "Vandaag eerst" pick (`content.order: "first"`): overdue and due-today
  * records first, then the other sources in the order the widget declares them
- * (tickets waiting on you, today's agenda), earliest first within each; a
- * record without a due date only fills what is left, oldest first. A record
- * due on a later day is not for today and is left out. An overdue record is
- * marked urgent.
+ * (tickets waiting on you, today's agenda), earliest first within each; then
+ * records due on a later day, soonest first; a record without a due date only
+ * fills what is left, oldest first. An overdue record is marked urgent.
  *
  * @param {Array<object>} items The expanded feed items.
  * @param {Date} [now] Now.

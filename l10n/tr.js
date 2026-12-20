@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "Bu içeriğin bağlantısının süresi doldu.",
     "The link to this content has been withdrawn." : "Bu içeriğin bağlantısı geri çekildi.",
     "This content cannot be shown on this website." : "Bu içerik bu web sitesinde gösterilemez.",
+    "Launchpad is not available for your account." : "Launchpad hesabınız için kullanılamıyor.",
     "The content could not be loaded." : "İçerik yüklenemedi.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["Belirteç iptal edildikten sonra %n istek geldi.", "Belirteç iptal edildikten sonra %n istek geldi."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n yerleştirme belirteci bu temayı kullanıyor ve varsayılan temaya geri dönüyor.", "%n yerleştirme belirteci bu temayı kullanıyor ve varsayılan temaya geri dönüyor."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Oluşturulan dosyaların ve çalıştırma kayıtlarının ne kadar saklandığı.",
     "When the export runs next." : "Dışa aktarımın bir sonraki çalışma zamanı.",
     "When the export last ran." : "Dışa aktarımın en son çalıştığı zaman.",
-    "How the last run went." : "Son çalıştırmanın nasıl geçtiği."
+    "How the last run went." : "Son çalıştırmanın nasıl geçtiği.",
+    "New from a template" : "Şablondan yeni",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Bir başlangıç noktası seçin. Widget'larıyla birlikte kendi panonuzu alırsınız ve her şeyi değiştirebilirsiniz.",
+    "The templates could not be loaded." : "Şablonlar yüklenemedi.",
+    "There are no templates for you yet." : "Henüz sizin için şablon yok.",
+    "Use the template {name}" : "{name} şablonunu kullan",
+    "Use this template" : "Bu şablonu kullan",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Grup panosu, bir grupla paylaşılan normal bir panodur. Birini varsayılan yapın, o grup için ilk o açılır. Tüm kuruluşun varsayılanı, gruplarında varsayılan olmayan herkes için açılır.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Şablonlar başlangıç noktalarıdır. Şablondan yeni altında bir şablon seçen kişi kendi panosunu alır. İlk neyin açılacağını Grup panoları sekmesinde ayarlarsınız.",
+    "Whole organisation" : "Tüm kuruluş",
+    "Give the tile a name." : "Kutucuğa bir ad verin.",
+    "Enter the web address the tile opens." : "Kutucuğun açacağı web adresini girin."
 },
 "nplurals=2; plural=(n != 1);"
 );

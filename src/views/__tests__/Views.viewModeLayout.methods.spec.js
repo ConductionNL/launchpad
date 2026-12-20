@@ -30,6 +30,18 @@ describe('Views grid layout change', () => {
 		expect(Views.computed.gridListeners.call(host)).toEqual({})
 	})
 
+	it('hands what the grid reports in edit mode to the page editor, as before', () => {
+		const host = {
+			isEditMode: true,
+			onEditPageChange: vi.fn(),
+			onEditHistory: vi.fn(),
+			onEditCellContextMenu: vi.fn(),
+		}
+		const listeners = Views.computed.gridListeners.call(host)
+		expect(listeners.change).toBe(host.onEditPageChange)
+		expect(listeners.history).toBe(host.onEditHistory)
+	})
+
 	it('has no layout-change handler left: edit mode saves through the page editor', () => {
 		expect(Views.methods.onGridLayoutChange).toBeUndefined()
 		const source = readFileSync(join(__dirname, '../Views.vue'), 'utf8')

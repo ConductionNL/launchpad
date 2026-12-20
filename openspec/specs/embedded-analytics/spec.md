@@ -153,6 +153,8 @@ THEN the response SHALL be 401 with body:
     `WWW-Authenticate: Bearer error="invalid_token", error_description="The token has expired"`
   AND a `embed_usage_event` row SHALL be written with `responseStatusCode: 401`
 
+@e2e exclude covered by EmbedTokenMiddlewareTest::testARefusalOnTheRenderRouteIsAnsweredAndWrittenAsAPageView and EmbedGateTest::testAnExpiredTokenIsA401WithTheChallengeAndItsGenuineId (phpunit)
+
 #### Scenario: 2.4 — Revoked token returns 401 with constant-time comparison
 
 GIVEN a JWT whose `embed_token` row has `revokedAt` set (token was revoked 5 minutes ago)
@@ -166,6 +168,8 @@ THEN the response SHALL be 401 with body:
   ```
   AND the response latency SHALL be constant-time-comparable to a non-revoked rejection (to prevent timing oracle attacks)
   AND a `embed_usage_event` row SHALL be written with `responseStatusCode: 401`
+
+@e2e exclude covered by EmbedGateTest::testARevokedTokenIsA401, EmbedTokenMiddlewareTest::testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView (401 body and the event with 401) and EmbedTokenServiceTest::testRevocationIsDecidedOnlyAfterTheConstantTimeHashComparison (revocation is decided only after the hash_equals comparison every token passes) (phpunit)
 
 #### Scenario: 2.5 — Invalid JWT signature returns 401
 
@@ -198,6 +202,8 @@ WHEN the route is called with `GET /apps/launchpad/embed/widget/W` + header `Aut
 THEN the response SHALL be 200 with HTML body (same as Scenario 2.1)
   AND the response latency/rate-limit treatment SHALL be identical to query-parameter tokens
   AND the response CSP/cache headers SHALL be identical
+
+@e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (same render call and CSP, one shared bucket with the same limit headers) and EmbedGateTest::testTheBearerHeaderWinsAndTheQueryCountsOnlyWhereAllowed (phpunit)
 
 #### Scenario: 2.8 — Query-parameter tokens enforce stricter rate limits
 
@@ -277,12 +283,16 @@ WHEN the render route processes the request
 THEN the route SHALL respond 403 with body `{error: "origin_mismatch"}`
   AND a `embed_usage_event` SHALL be written with `responseStatusCode: 403`
 
+@e2e exclude covered by EmbedTokenMiddlewareTest::testABearerRequestFramedFromAnotherOriginIsA403WrittenAsAPageView and EmbedGateTest::testAFramingPageOutsideTheHostOriginsIsRefused (phpunit)
+
 #### Scenario: 3.7 — No Referer header (privacy-preserving browser configuration)
 
 GIVEN a request with no `Referer` header
   AND the `Sec-Fetch-Site` header indicates `same-site`
 THEN the route SHALL allow the request (assume same-origin; Referer is not available in privacy-preserving configurations)
   AND a `embed_usage_event` SHALL be written with `responseStatusCode: 200`
+
+@e2e exclude covered by EmbedControllerTest::testABearerRequestWithoutAReferrerOnASameSiteRequestRendersAndIsWritten (phpunit)
 
 #### Scenario: 3.8 — Admin UI displays CSP header preview
 
@@ -328,6 +338,8 @@ THEN the API SHALL respond 403 with body:
   ```
   AND NO state mutation occurs
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite, EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough and EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (phpunit): the refusal is thrown in beforeController, so the controller never runs
+
 #### Scenario: 4.3 — Read-mode token permits GET and HEAD
 
 GIVEN the same read-only token
@@ -335,6 +347,8 @@ WHEN the frontend invokes `GET /api/dashboards/D` (read operation)
 THEN the API SHALL respond 200 with the dashboard data
   AND read permission is determined by the subject-match (the token is scoped to dashboard D)
   AND no scope-mode check blocks the read
+
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (GET and HEAD pass), EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough and EmbedTokenMiddlewareTest::testAReadTokenMayStillRead (phpunit)
 
 #### Scenario: 4.4 — Read-with-interactions token permits scoped actions
 
@@ -358,6 +372,8 @@ THEN the API SHALL respond 403 with body:
   ```
   AND NO export is generated
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions and EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough (phpunit); the refusal comes from the middleware before the controller, so nothing is exported
+
 #### Scenario: 4.6 — All write operations checked, regardless of subject type
 
 GIVEN a read-only token for a widget W
@@ -367,6 +383,8 @@ WHEN any of the following write operations are attempted on the widget:
   - `PATCH /api/widgets/W` (partial update)
 THEN ALL SHALL respond 403 with the read-only error
   AND the API does NOT discriminate by operation type; ALL non-GET/HEAD are blocked
+
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (POST, PUT, PATCH and DELETE, independent of the path) and EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (phpunit)
 
 #### Scenario: 4.7 — Scope enforcement independent of frontend state
 
@@ -556,6 +574,8 @@ THEN the API SHALL compute the colour contrast ratio using the WCAG luminance fo
   ```
   AND the theme SHALL NOT be created
   (Admin can choose a darker primary or lighter surface and retry)
+
+@e2e exclude covered by TenantThemeServiceTest::testInsufficientContrastIsRefused (phpunit): the refusal body, the field error and nothing stored. The WCAG formula gives #0099CC on #FFFFFF 3.2:1, so the test expects 3.2 where this scenario's example says 3.8
 
 #### Scenario: 10.3 — Build-time axe-core checks
 
@@ -894,6 +914,8 @@ THEN the org-level default policy SHALL apply:
   ```
   AND the token operates under these defaults (high-throughput default for typical embeds)
 
+@e2e exclude covered by RateLimitServiceTest::testTheOrgDefaultApplies (phpunit)
+
 #### Scenario: 7.3 — 429 response format
 
 GIVEN a request that exceeds the rate limit
@@ -1044,6 +1066,8 @@ THEN an `embed_usage_event` row SHALL be written with:
   }
   ```
 
+@e2e exclude covered by UsageTelemetryServiceTest::testAPageViewFromAWideChromeIsStoredWithItsBuckets (phpunit)
+
 #### Scenario: 8.2 — Viewport size bucketing
 
 GIVEN viewport widths:
@@ -1076,6 +1100,8 @@ THEN the event row SHALL NOT include:
   - Any IP-based geolocation
 AND the only "location" data is the `hostOrigin` (domain, not geolocation)
 
+@e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData (phpunit): the stored event is exactly the listed fields, and record() takes no IP or forwarding header
+
 #### Scenario: 8.4 — User-agent family + major version only
 
 GIVEN user-agents:
@@ -1106,6 +1132,8 @@ THEN the event row SHALL NOT include:
   - Account name or subscription tier
 AND the only identifier is the `tokenId` (which widget/dashboard was embedded, not who viewed it)
 
+@e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData (phpunit): the stored event is exactly the listed fields, tokenId the only identifier
+
 #### Scenario: 8.6 — Host origin stored (not referrer, not full URL)
 
 GIVEN a request from `https://www.zeist.nl/woo/requests-2026-05/?sort=date&limit=50`
@@ -1118,6 +1146,8 @@ NOT:
   - The full URL (path+query stripped)
   - The Referer header (may be empty or stripped by proxies)
   - Derived from IP geolocation
+
+@e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData and testAPageViewFromAWideChromeIsStoredWithItsBuckets (phpunit)
 
 #### Scenario: 8.7 — Interaction events also captured
 
@@ -1318,6 +1348,7 @@ THEN an `embed_usage_event` SHALL be written with:
 AND the admin can query the usage report:
   "Token 'Gemeente Zeist WOO' was used 23 times AFTER revocation (2026-05-22 14:35–14:45)"
 AND this helps forensic review of potential security incidents
+@e2e exclude covered by EmbedTokenMiddlewareTest::testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView (phpunit): the 401 is refused in beforeController and the pageView event is recorded with status 401 for the token id; the report aggregation is UsageTelemetryServiceTest::testTheReportAggregatesOnly
 
 #### Scenario: 9.5 — Cache propagation guarantees
 

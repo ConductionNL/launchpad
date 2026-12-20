@@ -132,6 +132,64 @@ class EmbedControllerTest extends TestCase {
 		$this->assertSame('origin_mismatch', $refusal->body['error']);
 	}//end testAFramingPageOffTheHostOriginsIsRefused()
 
+	/**
+	 * A privacy-preserving browser sends no Referer: a Bearer request the
+	 * browser marks same-site renders, and its page view is written with 200.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-37--no-referer-header-privacy-preserving-browser-configuration
+	 */
+	public function testABearerRequestWithoutAReferrerOnASameSiteRequestRendersAndIsWritten(): void {
+		$this->context->admit(token: self::token(), form: 'bearer', startedAt: (microtime(true) * 1000));
+		$page = new TemplateResponse('launchpad', 'embed');
+		$this->renderer->expects($this->once())->method('page')->with('widget', '42', $this->context->token())->willReturn($page);
+		$this->telemetry->expects($this->once())->method('record')->with(
+			'token-1',
+			'pageView',
+			'',
+			'',
+			'Mozilla/5.0',
+			null,
+			200,
+			$this->greaterThanOrEqual(0)
+		);
+
+		$response = $this->controller(request: $this->request(
+			headers: ['Sec-Fetch-Site' => 'same-site', 'User-Agent' => 'Mozilla/5.0']
+		))->render(subjectType: 'widget', subjectId: '42');
+
+		$this->assertSame($page, $response);
+	}//end testABearerRequestWithoutAReferrerOnASameSiteRequestRendersAndIsWritten()
+
+	/**
+	 * The SDK's Bearer header renders the same page as the query token: the
+	 * renderer gets the same subject and token (it never sees the form), and
+	 * both forms spend from one bucket with the same limit headers.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-27--bearer-header-token-sdk-form-factor
+	 */
+	public function testABearerTokenRendersAndIsLimitedLikeAQueryToken(): void {
+		$token = self::token();
+		$this->renderer->expects($this->exactly(2))->method('page')->with('widget', '42', $token)
+			->willReturnCallback(static fn (): TemplateResponse => new TemplateResponse('launchpad', 'embed'));
+		$statuses = [];
+		$this->telemetry->method('record')->willReturnCallback(function (...$args) use (&$statuses): void {
+			$statuses[] = $args[6];
+		});
+		$controller = $this->controller(request: $this->request());
+
+		$this->context->admit(token: $token, form: 'query', startedAt: (microtime(true) * 1000));
+		$byQuery = $controller->render(subjectType: 'widget', subjectId: '42');
+		$this->context->admit(token: $token, form: 'bearer', startedAt: (microtime(true) * 1000));
+		$byBearer = $controller->render(subjectType: 'widget', subjectId: '42');
+
+		$this->assertSame([200, 200], $statuses);
+		$query  = self::headersOf($byQuery);
+		$bearer = self::headersOf($byBearer);
+		$this->assertSame($query['RateLimit-Limit'], $bearer['RateLimit-Limit']);
+		$this->assertSame((int)$query['RateLimit-Remaining'] - 1, (int)$bearer['RateLimit-Remaining']);
+		$this->assertSame($byQuery->getContentSecurityPolicy()->buildPolicy(), $byBearer->getContentSecurityPolicy()->buildPolicy());
+	}//end testABearerTokenRendersAndIsLimitedLikeAQueryToken()
+
 	public function testASpentBucketIsA429WithRetryAfter(): void {
 		$this->admit(token: self::token(policy: ['requestsPerMinute' => 60, 'burstSize' => 2]));
 		$this->renderer->method('page')->willReturn(new TemplateResponse('launchpad', 'embed'));

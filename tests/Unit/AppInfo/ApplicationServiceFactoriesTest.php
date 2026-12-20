@@ -25,6 +25,7 @@ namespace Unit\AppInfo;
 use OCA\LaunchPad\AppInfo\Registrations;
 use OCA\LaunchPad\Controller\HealthController;
 use OCA\LaunchPad\Controller\MetricsController;
+use OCA\LaunchPad\Listener\McpToolProvidersListener;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\StoreService;
@@ -178,4 +179,27 @@ class ApplicationServiceFactoriesTest extends TestCase {
 		$this->assertSame(expected: 'launchpad', actual: $response->getData()['app']);
 		$this->assertNull(self::property(object: $metrics, name: 'engine'));
 	}//end testHealthWithoutOpenRegisterIsUnavailable()
+
+	/**
+	 * The MCP tool provider is announced on OpenRegister's event by name only: registering it loads
+	 * no OpenRegister class, so the app boots where OpenRegister is not installed (mcp-tools REQ-MCP-001).
+	 *
+	 * @return void
+	 */
+	public function testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister(): void {
+		$event      = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
+		$registered = [];
+		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context->method('registerEventListener')->willReturnCallback(
+			function (string $event, string $listener) use (&$registered): void {
+				$registered[] = [$event, $listener];
+			}
+		);
+		$loaded = class_exists(class: $event, autoload: false);
+
+		(new ReflectionClass(Registrations::class))->getMethod('registerMcpToolProvider')->invoke(new Registrations(), $context);
+
+		$this->assertSame(expected: [[$event, McpToolProvidersListener::class]], actual: $registered);
+		$this->assertSame(expected: $loaded, actual: class_exists(class: $event, autoload: false), message: 'registering must not autoload the event');
+	}//end testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister()
 }//end class

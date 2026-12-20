@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\AppInfo;
 
+use OCA\LaunchPad\Listener\NavigationEntryListener;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCA\LaunchPad\Controller\HealthController;
 use OCA\LaunchPad\Dashboard\LinksWidget;
@@ -197,6 +199,12 @@ class Registrations {
 		$context->registerEventListener(
 			event: UserDeletedEvent::class,
 			listener: ProfileFieldsListener::class
+		);
+
+		// REQ-DASH-041: the app menu entry, left out for a portal-only user.
+		$context->registerEventListener(
+			event: LoadAdditionalEntriesEvent::class,
+			listener: NavigationEntryListener::class
 		);
 	}//end registerUserLifecycle()
 

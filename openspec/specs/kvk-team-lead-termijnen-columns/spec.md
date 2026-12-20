@@ -17,4 +17,4 @@ company names are not cut off at the default even split.
 - **GIVEN** the kvk-boards seed is loaded
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** the Zaak column is 240px wide and the Onderneming column 320px, as on board kvk/LpTeamLead
-- **AND** "Doorlooptijd per zaaktype" shows the grey note "werkdagen, afgesloten in de afgelopen maand" right of its title
+- **AND** "Doorlooptijd per zaaktype" shows the grey note "werkdagen, afgesloten in november" right of its title

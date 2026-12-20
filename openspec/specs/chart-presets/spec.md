@@ -57,8 +57,12 @@ placement SHALL hand nothing, so the bar list is unchanged.
 - **WHEN** the page renders the chart
 - **THEN** the chart widget receives `barListAvatars` true
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ChartPresets.spec.js 'hands content.barListAvatars through to the bar list' (vitest)
+
 #### Scenario: Default
 
 - **GIVEN** a bar-list placement without `barListAvatars`
 - **WHEN** the page renders the chart
 - **THEN** the chart widget receives no `barListAvatars`
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ChartPresets.spec.js 'hands content.barListAvatars through to the bar list' (vitest)

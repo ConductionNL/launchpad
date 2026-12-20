@@ -25,7 +25,7 @@
 			{{
 				t(
 					'launchpad',
-					'Create dashboard templates that will be applied to users based on their groups.',
+					'Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.',
 				)
 			}}
 		</p>
@@ -164,9 +164,6 @@
 				<div class="launchpad-admin__template-info">
 					<CnDashboardIcon :name="template.icon" :size="20" />
 					<strong>{{ template.name }}</strong>
-					<span v-if="template.isDefault" class="launchpad-admin__badge">
-						{{ t('launchpad', 'Default') }}
-					</span>
 					<span class="launchpad-admin__template-groups">
 						{{ formatTargetGroups(template.targetGroups) }}
 					</span>

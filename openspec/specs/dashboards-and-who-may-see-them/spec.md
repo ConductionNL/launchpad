@@ -34,6 +34,8 @@ xxllnc-zaken).
 - **WHEN** a user tries to hide it
 - **THEN** the request is refused and names the placement as compulsory
 
+@e2e exclude covered by PersonalLayerServiceTest::testACompulsoryPlacementCannotBeHiddenAndTheRefusalNamesIt (phpunit)
+
 ### Requirement: REQ-DWMS-002 One action puts the dashboard back
 
 A user with a personal layer MUST be able to remove it in one action. The
@@ -68,11 +70,15 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **WHEN** an administrator opens the report gallery and runs "Open cases by team"
 - **THEN** the report renders without anything being composed first
 
+@e2e exclude covered by tests/Unit/Service/Reporting/ReportLibraryTest.php::testAReportRunsOnAFreshInstanceWithItsFiltersAndCountsByHandler (phpunit)
+
 #### Scenario: A report whose schema is missing says so
 
 - **GIVEN** a report declaring a schema the instance has not installed
 - **WHEN** the gallery is opened
 - **THEN** the report is listed as unavailable and names the missing schema
+
+@e2e exclude covered by tests/Unit/Service/Reporting/ReportLibraryTest.php::testTheGalleryListsAReportWhoseSchemaIsMissingAsUnavailableNamingIt (phpunit)
 
 ### Requirement: REQ-DWMS-004 A dated status report with a health rating
 
@@ -111,6 +117,8 @@ plane for the first, forgejo, gitea and gitlab for the second.
 - **WHEN** an administrator opens a person's activity
 - **THEN** the screen says the capability is off and how to enable it
 
+@e2e exclude covered by ActivityReportingPolicyTest::testAFreshInstanceHasItOff, ActivityReportServiceTest::testWhileOffAnotherPersonsActivityIsRefusedSayingHowToTurnItOn and ActivityReportControllerTest::testARefusalAnswersItsStatusSentenceAndTheSwitch (phpunit)
+
 #### Scenario: Reading a colleague's activity is logged
 
 - **GIVEN** activity reporting enabled with the purpose "workload balancing"
@@ -118,11 +126,15 @@ plane for the first, forgejo, gitea and gitlab for the second.
 - **THEN** the purpose is shown on the screen
 - **AND** an audit entry records the reader, the subject and September
 
+@e2e exclude covered by ActivityReportServiceTest::testAnAdministratorReadsAColleaguesMonthWithThePurposeAndTheReadIsAudited (phpunit)
+
 #### Scenario: A person reads their own activity
 
 - **GIVEN** activity reporting disabled
 - **WHEN** a user opens their own activity
 - **THEN** it renders, and no audit entry is written
+
+@e2e exclude covered by ActivityReportServiceTest::testAPersonReadsTheirOwnWhileOffWithoutAnAuditEntry (phpunit)
 
 ### Requirement: REQ-DWMS-006 Activity as a figure and as a calendar
 
@@ -146,6 +158,8 @@ Candidates C-reporting-13 and C-reporting-19.
 - **WHEN** the administrator exports it
 - **THEN** the CSV totals equal the figures on screen
 
+@e2e exclude covered by ActivityReportServiceTest::testTheCsvCarriesTheSameNumbersAsTheScreen (phpunit)
+
 ### Requirement: REQ-DWMS-007 Recent colleague activity, filtered by what you may see
 
 The system MUST offer a widget listing recent activity by other users,
@@ -160,6 +174,8 @@ Candidate C-reporting-26, `could`, one driven passer (zammad).
 - **GIVEN** a user who cannot see dashboard A
 - **WHEN** a colleague edits dashboard A and the user opens the widget
 - **THEN** the edit is absent from the list and from its count
+
+@e2e exclude covered by ColleagueActivityServiceTest::testAnEditOnAHiddenDashboardIsAbsentFromTheListAndFromEveryCount (phpunit)
 
 ### Requirement: REQ-DWMS-008 Search inside a widget's results
 
@@ -212,8 +228,12 @@ documented (youtrack).
 - **THEN** each workspace carries a current figure and a twelve-month series
 - **AND** the removable total is named separately from the total in use
 
+@e2e exclude covered by StorageReportServiceTest::testEachWorkspaceCarriesItsMembersFilesAndTheTotalComesFromTheServices and StorageReportServiceTest::testTheReportCarriesTwelveMonthsAndNamesTheRemovableTotalApart (phpunit)
+
 #### Scenario: A non-administrator is refused
 
 - **GIVEN** an ordinary user
 - **WHEN** they request the storage report
 - **THEN** the request is refused with 403
+
+@e2e exclude covered by StorageReportServiceTest::testANonAdministratorIsRefusedWith403BeforeAnythingIsRead and StorageReportControllerTest::testAnybodyElseIsRefusedWith403OnTheReportAndTheExport (phpunit)

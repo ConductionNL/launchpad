@@ -2,8 +2,8 @@
 
 /**
  * Motion on a dashboard (design-system block 13 "Beweging"): the cards enter
- * once in reading order, a figure lifts on hover, a framed card darkens its
- * hairline and a list row fades its background in. Only opacity, transform
+ * once in reading order, every framed card (a figure too) darkens its
+ * hairline on hover and a list row fades its background in. Only opacity, transform
  * and colours move, never text. Everything stops under reduced motion.
  *
  * The tokens sit in :where(:root), so any theme rule on :root sets them.
@@ -44,21 +44,13 @@
 .launchpad-grid-item--motion
 	.launchpad-widget
 	> .cn-widget-wrapper:not(.cn-widget-wrapper--borderless) {
-	transition:
-		border-color var(--lp-motion-fast) var(--lp-motion-ease),
-		transform var(--lp-motion-fast) var(--lp-motion-ease);
+	transition: border-color var(--lp-motion-fast) var(--lp-motion-ease);
 }
 
 .launchpad-grid-item--motion
 	.launchpad-widget
 	> .cn-widget-wrapper:not(.cn-widget-wrapper--borderless):hover {
 	border-color: var(--lp-motion-hover-line);
-}
-
-.launchpad-grid-item--motion
-	.launchpad-widget[data-widget-id='stat']
-	> .cn-widget-wrapper:hover {
-	transform: translateY(calc(-1 * var(--lp-motion-lift)));
 }
 
 .launchpad-grid-item--motion .cn-table-row {
@@ -75,11 +67,5 @@
 		> .cn-widget-wrapper:not(.cn-widget-wrapper--borderless),
 	.launchpad-grid-item--motion .cn-table-row {
 		transition: none;
-	}
-
-	.launchpad-grid-item--motion
-		.launchpad-widget[data-widget-id='stat']
-		> .cn-widget-wrapper:hover {
-		transform: none;
 	}
 }

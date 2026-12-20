@@ -214,6 +214,8 @@ tile keeps saying the app is not available (app-tile-widget REQ-APPTILE-002).
 - **WHEN** the member opens the dashboard
 - **THEN** the well shows Files and Talk, side by side, and nothing for Deck
 
+@e2e exclude covered by ContainerWidget.appList.spec.js 'shows Files and Talk side by side and nothing for Deck' (vitest)
+
 ### Requirement: A well can fill itself with the viewer's apps (REQ-CONT-009)
 
 A well SHALL accept a dynamic app list (`content.appList` with `pinned`, `exclude`, `mostUsedLimit` and `showFilter`)
@@ -232,11 +234,15 @@ four under "Apps from the app menu" (board LpConfigureWell, design-system#1214).
 - **WHEN** each opens the dashboard
 - **THEN** Pieter's well shows Zaaksysteem (pinned), Files and Talk, and Sanne's shows Zaaksysteem (pinned) and Deck
 
+@e2e exclude covered by src/utils/__tests__/wellAppList.spec.js 'lists each viewer their own apps around the pinned one, without the excluded' (vitest)
+
 #### Scenario: Limit and filter
 
 - **GIVEN** a well whose app list has `mostUsedLimit: 3` and `showFilter: true`, for a viewer with eight apps
 - **WHEN** the viewer opens the dashboard and types "ag" in the well's search field
 - **THEN** the well first showed three apps, and now shows only the apps whose name contains "ag"
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ContainerWidget.appList.spec.js 'shows the limit, and the filter narrows by name across every app' (vitest)
 
 ### Requirement: REQ-CONT-010 Add widget here
 

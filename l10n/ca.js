@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "L'enllaç a aquest contingut ha caducat.",
     "The link to this content has been withdrawn." : "L'enllaç a aquest contingut s'ha retirat.",
     "This content cannot be shown on this website." : "Aquest contingut no es pot mostrar en aquest lloc web.",
+    "Launchpad is not available for your account." : "Launchpad no està disponible per al vostre compte.",
     "The content could not be loaded." : "No s'ha pogut carregar el contingut.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n sol·licitud ha arribat després de revocar el testimoni.", "%n sol·licituds han arribat després de revocar el testimoni."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n testimoni d'incrustació fa servir aquest tema i passa al tema per defecte.", "%n testimonis d'incrustació fan servir aquest tema i passen al tema per defecte."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Quant de temps es conserven els fitxers generats i els registres d'execució.",
     "When the export runs next." : "Quan s'executarà l'exportació la propera vegada.",
     "When the export last ran." : "Quan es va executar l'exportació per darrera vegada.",
-    "How the last run went." : "Com va anar la darrera execució."
+    "How the last run went." : "Com va anar la darrera execució.",
+    "New from a template" : "Nou a partir d'una plantilla",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Tria un punt de partida. Obtens el teu propi tauler amb els seus ginys i ho pots canviar tot.",
+    "The templates could not be loaded." : "No s'han pogut carregar les plantilles.",
+    "There are no templates for you yet." : "Encara no hi ha plantilles per a tu.",
+    "Use the template {name}" : "Utilitza la plantilla {name}",
+    "Use this template" : "Utilitza aquesta plantilla",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "Un tauler de grup és un tauler normal compartit amb un grup. Marca'n un com a predeterminat i s'obrirà primer per a aquest grup. El predeterminat de tota l'organització s'obre per a qui no en tingui cap als seus grups.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Les plantilles són punts de partida. Qui en tria una a Nou a partir d'una plantilla obté un tauler propi. El que s'obre primer es configura a la pestanya Taulers de grup.",
+    "Whole organisation" : "Tota l'organització",
+    "Give the tile a name." : "Posa un nom al mosaic.",
+    "Enter the web address the tile opens." : "Introdueix l'adreça web que obre el mosaic."
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -2952,6 +2952,7 @@ OC.L10N.register(
     "The link to this content has expired." : "A tartalomra mutató hivatkozás lejárt.",
     "The link to this content has been withdrawn." : "A tartalomra mutató hivatkozást visszavonták.",
     "This content cannot be shown on this website." : "Ez a tartalom nem jeleníthető meg ezen a webhelyen.",
+    "Launchpad is not available for your account." : "A Launchpad nem érhető el az Ön fiókjához.",
     "The content could not be loaded." : "A tartalmat nem sikerült betölteni.",
     "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._" : ["%n kérés érkezett a token visszavonása után.", "%n kérés érkezett a token visszavonása után."],
     "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._" : ["%n beágyazási token használja ezt a témát, és az alapértelmezett témára vált vissza.", "%n beágyazási token használja ezt a témát, és az alapértelmezett témára vált vissza."],
@@ -3736,7 +3737,18 @@ OC.L10N.register(
     "How long rendered files and run records are kept." : "Meddig őrzi meg a rendszer a létrehozott fájlokat és a futási rekordokat.",
     "When the export runs next." : "Mikor fut legközelebb az exportálás.",
     "When the export last ran." : "Mikor futott utoljára az exportálás.",
-    "How the last run went." : "Hogyan zajlott az utolsó futás."
+    "How the last run went." : "Hogyan zajlott az utolsó futás.",
+    "New from a template" : "Új sablonból",
+    "Pick a starting point. You get your own dashboard with its widgets, and you can change everything." : "Válassz kiindulópontot. Saját irányítópultot kapsz a widgetjeivel, és mindent módosíthatsz.",
+    "The templates could not be loaded." : "A sablonokat nem sikerült betölteni.",
+    "There are no templates for you yet." : "Még nincsenek sablonok számodra.",
+    "Use the template {name}" : "A(z) {name} sablon használata",
+    "Use this template" : "Sablon használata",
+    "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none." : "A csoportos irányítópult egy csoporttal megosztott, szokásos irányítópult. Állítson be egyet alapértelmezettnek, és az nyílik meg elsőként a csoportnak. Az egész szervezet alapértelmezettje mindenkinek megnyílik, akinek a csoportjaiban nincs ilyen.",
+    "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "A sablonok kiindulópontok. Aki az Új sablonból menüben választ egyet, saját irányítópultot kap. Hogy mi nyílik meg elsőként, a Csoportos irányítópultok lapon állíthatja be.",
+    "Whole organisation" : "Az egész szervezet",
+    "Give the tile a name." : "Adjon nevet a csempének.",
+    "Enter the web address the tile opens." : "Adja meg a webcímet, amelyet a csempe megnyit."
 },
 "nplurals=2; plural=(n != 1);"
 );

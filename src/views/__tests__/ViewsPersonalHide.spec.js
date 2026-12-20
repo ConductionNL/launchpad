@@ -47,6 +47,17 @@ describe('Views personal hide', () => {
 		expect(makeHost({ id: 1, isOwner: true }, {}).canHideForMe).toBe(false)
 	})
 
+	it('is not offered on an admin template shown as itself, which has no personal layer', () => {
+		expect(
+			makeHost({ id: 5, isOwner: false, type: 'admin_template' }, {})
+				.canHideForMe,
+		).toBe(false)
+		expect(
+			makeHost({ id: 5, isOwner: false, type: 'group_shared' }, {})
+				.canHideForMe,
+		).toBe(true)
+	})
+
 	it('REQ-PERSUI-001: hiding saves the layer and re-reads the dashboard', async () => {
 		const layer = { hide: vi.fn().mockResolvedValue() }
 		const host = makeHost({ id: 4, isOwner: false }, layer)

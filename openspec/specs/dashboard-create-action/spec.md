@@ -21,9 +21,13 @@ A dashboard SHALL store at most one create action `{label, href}`. The label SHA
 - **WHEN** Joost Hermans opens it
 - **THEN** the dashboard payload carries that `createAction`
 
+@e2e exclude covered by DashboardSerializeGoldenTest::testTheViewerViewCarriesTheCreateAction (phpunit)
+
 #### Scenario: Another host is refused
 - **WHEN** a create action names `https://example.com/new` or `//example.com/new`
 - **THEN** it is refused and nothing is stored
+
+@e2e exclude covered by DashboardCreateActionTest::testAMalformedActionIsRefused (phpunit, the `another host` and `a protocol-relative href` cases)
 
 ### Requirement: REQ-DCA-002 A demo seed names each start page's create action
 
@@ -33,6 +37,8 @@ A demo seed dashboard MAY carry `createAction`. Loading the seed SHALL validate 
 - **GIVEN** the zuidwaard seed is loaded without `--lang`
 - **WHEN** Femke Stam's start page "Financiën" is read
 - **THEN** its create action label is `{nl: "Nieuwe factuur", en: "New invoice"}`
+
+@e2e exclude covered by ZuidwaardBoardsTest::testTheStartPagesNameTheBoardsCreateButton (phpunit)
 
 ### Requirement: REQ-DCA-003 The start page declares its create action for the top bar
 
@@ -47,3 +53,5 @@ The start page SHALL declare the open dashboard's create action as one hidden li
 #### Scenario: The owner's page declares nothing
 - **GIVEN** Marloes Verbrugge's start page "Het bedrijf vandaag" without a create action
 - **THEN** the page holds no `[data-page-create]` link and the zuidwaard top bar draws no create button
+
+@e2e exclude covered by ZuidwaardBoardsTest::testTheStartPagesNameTheBoardsCreateButton (phpunit)

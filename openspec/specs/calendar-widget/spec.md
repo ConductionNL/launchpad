@@ -534,6 +534,7 @@ tab. An event without a `url` SHALL show no button.
 The calendar widget SHALL show the events of a subscribed calendar (a webcal subscription of the signed-in user) that the placement names by key, uri or name, the same as an own calendar. A calendar SHALL be searched once.
 
 #### Scenario: A pupil's timetable subscription on her start page
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testASubscribedCalendarIsSearchedToo (phpunit): vo-leerling-121's subscribed `Lesrooster`, named next to `personal`, lists the day's lesson with its room (location)
 
 - **GIVEN** `vo-leerling-121`'s Nextcloud Calendar subscribes to her learniq timetable feed as `Lesrooster`
 - **AND** her start page's calendar widget names `personal` and `Lesrooster`
@@ -545,6 +546,8 @@ The calendar widget SHALL show the events of a subscribed calendar (a webcal sub
 - **GIVEN** the same subscription
 - **WHEN** a calendar widget names only `personal`
 - **THEN** no lesson from `Lesrooster` is listed
+
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testASubscribedCalendarIsSearchedToo (phpunit)
 
 ### Requirement: REQ-CAL-022 The agenda can draw ruled two-line rows
 
@@ -560,11 +563,15 @@ placement without `agendaLayout: list` SHALL render the agenda as before.
 - **WHEN** the agenda renders
 - **THEN** no day header shows, the rows read "09:30 Weekstart / kamer 3.08" and "11:00 Afspraak / Work"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CalendarWidget.spec.js 'draws the list layout as ruled rows: time, title, location else calendar' (vitest)
+
 #### Scenario: Several days keep their headers
 
 - **GIVEN** a placement with `agendaLayout` `list` and events on two days
 - **WHEN** the agenda renders
 - **THEN** each day's rows sit under that day's header
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CalendarWidget.spec.js 'keeps day headers in the list layout when events span days' (vitest)
 
 #### Scenario: Default stays compact
 
@@ -586,3 +593,25 @@ matches were dropped.
 - **WHEN** the widget reads its events
 - **THEN** none of OpenRegister's calendars is searched
 - **AND** the widget lists the same events from `personal` as before
+
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testAPersonalOnlyWidgetSearchesNoRegisterCalendar (phpunit)
+
+### Requirement: REQ-CAL-030 The calendar can say an event starts soon
+
+With `content.attentionWithinMinutes` set to a positive number, the calendar widget SHALL emit `header` with
+`{ attention: true }` while one of its timed events starts after now and within that many minutes, and
+`{ attention: false }` otherwise; the card then draws its attention mark only while a meeting is about to start
+(widget-polish-1220). All-day events never count. The check follows the clock every minute. Without the option the
+widget SHALL emit no attention.
+
+#### Scenario: A meeting in twenty minutes
+
+- **GIVEN** a calendar placement with `attentionWithinMinutes: 30`
+- **WHEN** a timed event starts twenty minutes from now
+- **THEN** the widget emits `header` with `{ attention: true }`
+
+#### Scenario: Nothing soon
+
+- **GIVEN** the same placement
+- **WHEN** the next timed event starts in two hours, or has already started
+- **THEN** the widget emits `header` with `{ attention: false }`

@@ -621,11 +621,15 @@ A re-sync MUST write the change to each copy as a draft (publication-is-a-versio
 - THEN Pieter's copy MUST hold a new version 5 with the template's change
 - AND version 4 MUST stay published, so Jan still sees version 4
 
+@e2e exclude covered by TemplateResyncServiceTest::testAReSyncedCopyGetsAVersionByTheTemplate, TemplateResyncServiceTest::testAReSyncWritesADraftOnTheCopy and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
+
 #### Scenario: Publish all copies
 
 - GIVEN Pieter's copy of template 1 is shared with Jan and has version 4 published
 - WHEN the admin chooses "Publish all copies" and pushes the change
 - THEN version 5 MUST be published on Pieter's copy, so Jan sees the change
+
+@e2e exclude covered by TemplateResyncServiceTest::testPublishAllCopiesPublishesEachCopy and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
 
 #### Scenario: Non-admin cannot re-sync
 
@@ -794,6 +798,8 @@ The first shipped template is `mijn-werkdag`, a start page for a municipal emplo
 - THEN no widget MUST show "This widget can only be shown on the Nextcloud dashboard itself." or a raw widget id as its heading
 - AND the "Termijn" column of both case lists MUST show each case's deadline
 
+@e2e exclude covered by ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled (phpunit)
+
 #### Scenario: Every widget in the shipped template is one LaunchPad can place
 - GIVEN the shipped definition `data/templates/mijn-werkdag.json`
 - WHEN its widgets are read
@@ -857,6 +863,8 @@ before this rule lands on their group default or Vandaag until they choose Set a
 - **GIVEN** no group dashboard exists and the template targets Sanne's group
 - **WHEN** Sanne opens launchpad for the first time
 - **THEN** she MUST see the template's dashboard and MUST NOT see "No dashboards available"
+
+@e2e exclude needs an instance with no group dashboard at all, and the e2e instance is shared with other suites' fixtures; pinned by tests/Unit/Service/DashboardServiceTemplateRungTest.php::testWithNoOtherDashboardThePageStillShowsTheTemplate
 
 #### Scenario: The default template replaces the dashboard for everyone
 
@@ -1016,6 +1024,8 @@ and SHALL NOT ask a second time.
 - **WHEN** the page loads
 - **THEN** the question for dossiq/case leaves with the app's boot, the list still shows only after the answer, and no second question is sent
 
+@e2e exclude covered by src/services/__tests__/sourceAvailability.spec.js (asks once per hideable source of the carried dashboard, shares its answer with the view, which asks no second time) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (keeps a hideable list in its placeholder until OpenRegister answered) (vitest)
+
 ### Requirement: REQ-TMPL-022b A hideable widget reads beside the source question
 
 A widget that hides when its source is not here (REQ-TMPL-022) SHALL be
@@ -1055,6 +1065,8 @@ there, the page SHALL answer nothing and the browser asks.
 - **THEN** the page carries "not here" for decidiq/decision and the list on it is not shown
 - **AND** no request for decidiq/decision is sent
 - **AND** the question for dossiq/case is asked at boot as before
+
+@e2e exclude covered by HideableSourceAnswersTest::testAnAbsentRegisterIsAnsweredAndAPresentOneIsLeftToTheBrowser (phpunit), src/services/__tests__/sourceAvailability.spec.js (asks nothing for a source the page answered as not here, asks once per hideable source of the carried dashboard) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (leaves out the list OpenRegister answered 404 for) (vitest)
 
 ### Requirement: REQ-TMPL-023 A refused delete of a compulsory widget says why
 

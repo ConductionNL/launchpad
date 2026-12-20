@@ -167,6 +167,17 @@ describe('DashboardMoreMenu', () => {
 		expect(intranet).toMatchObject({ checked: false, meta: 'group' })
 	})
 
+	it('puts the default badge on the dashboard Launchpad opens when nothing is pinned (REQ-DASH-040)', async () => {
+		const { wrapper } = mountMenu({ defaultUuid: '', startUuid: 'u-3' })
+		wrapper.vm.toggleDashboardsExpanded()
+		await wrapper.vm.$nextTick()
+		const [today, , intranet] = wrapper
+			.findComponent({ name: 'LaunchpadMoreMenu' })
+			.props('dashboards')
+		expect(intranet).toMatchObject({ pill: { label: 'Default' } })
+		expect(today.pill).toBeFalsy()
+	})
+
 	it('switches dashboards, and More unfolds every dashboard with a star in place', async () => {
 		const { wrapper, menu } = mountMenu()
 		menu.props('dashboards').at(-1).onClick()

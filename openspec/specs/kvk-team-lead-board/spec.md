@@ -51,6 +51,8 @@ The kvk example set's teamleider "Termijnen in gevaar" placement SHALL draw its 
 - **WHEN** ruud.hofstede opens his start page
 - **THEN** its Termijn cell and dot are KVK orange (rgb 245, 102, 0)
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadWarningDeadlinesAreKvkOrange (phpunit, the seeded placement)
+
 ### Requirement: The kvk team lead workload footnote follows the board
 
 The kvk example set's teamleider Werkvoorraad per medewerker placement SHALL show the footnote "Balk: open zaken. Het
@@ -60,3 +62,5 @@ eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken 
 - **GIVEN** the kvk example set's teamleider dashboard
 - **WHEN** ruud.hofstede opens his start page
 - **THEN** the Werkvoorraad card ends with the board's two-clause footnote
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadWorkloadFootnoteFollowsTheBoard (phpunit, the seeded placement)

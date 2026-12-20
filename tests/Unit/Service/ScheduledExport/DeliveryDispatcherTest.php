@@ -123,6 +123,28 @@ class DeliveryDispatcherTest extends TestCase {
 	}//end testEmailGoesToAllAddressesWithTheAttachment()
 
 	/**
+	 * A delivery that failed twice and succeeds on the third attempt is a success after three attempts.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess(): void {
+		$message = $this->createMock(IMessage::class);
+		$this->mailer->method('createMessage')->willReturn($message);
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
+		$this->mailer->expects($this->once())->method('send')->with($message)->willReturn([]);
+
+		$delivery = $this->dispatcher->deliver(
+			delivery: ['recipientId' => 'r1', 'attemptCount' => 2, 'status' => 'retrying'],
+			recipient: ['channel' => 'email', 'channelConfig' => ['addresses' => ['a@gemeente.nl']], 'retryPolicy' => ['maxAttempts' => 5]],
+			context: $this->context
+		);
+
+		$this->assertSame('success', $delivery['status']);
+		$this->assertSame(3, $delivery['attemptCount']);
+	}//end testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess()
+
+	/**
 	 * An invalid address fails the attempt with the address, and it is scheduled for a retry.
 	 *
 	 * @return void

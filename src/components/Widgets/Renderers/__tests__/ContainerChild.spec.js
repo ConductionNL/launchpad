@@ -11,6 +11,7 @@
 
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetCalendarEvents } from '../../../../services/calendarEventsRequest.js'
 
 const axiosGet = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...a) => axiosGet(...a) } }))
@@ -34,6 +35,7 @@ registerDashboardWidget('stat', {
 })
 
 beforeEach(() => {
+	resetCalendarEvents()
 	globalThis.t = (_app, key, vars = {}) =>
 		key.replace(/\{(\w+)\}/g, (_m, k) => vars[k])
 	axiosGet.mockReset()

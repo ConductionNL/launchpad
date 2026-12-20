@@ -17,7 +17,11 @@ The kvk teamleider "Termijnen in gevaar" list MUST extend `caseType` and draw it
 - WHEN ruud.hofstede opens the start page
 - THEN its Zaak cell shows "Deponering jaarrekening" in bold with the case number muted under it, and the company stays in the Onderneming column
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadZaakCellNamesTheCaseType (phpunit, the seeded placement)
+
 #### Scenario: The case type is not inlined
 - GIVEN a row whose case type could not be extended
 - WHEN the list renders
 - THEN the Zaak cell shows the case title
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadZaakCellNamesTheCaseType (phpunit, the seeded placement: firstOf falls back to the case title)

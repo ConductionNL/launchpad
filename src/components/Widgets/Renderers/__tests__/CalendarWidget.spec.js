@@ -16,6 +16,7 @@ import axios from '@nextcloud/axios'
 import { flushPromises, mount } from '@vue/test-utils'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import CalendarWidget from '../CalendarWidget.vue'
+import { resetCalendarEvents } from '../../../../services/calendarEventsRequest.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({
@@ -54,6 +55,7 @@ function windowOf(n = 0) {
 }
 
 beforeEach(() => {
+	resetCalendarEvents()
 	vi.useFakeTimers({ toFake: ['Date'] })
 	vi.setSystemTime(TODAY)
 	globalThis.t = (_app, key) => key

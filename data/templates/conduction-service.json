@@ -58,7 +58,32 @@
 				"customIcon": null,
 				"content": {
 					"label": "Klanttickets",
-					"caption": "open op jouw naam",
+					"caption": "{count} over de SLA",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"metric": "count",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							],
+							"slaDeadline": {
+								"lt": "@now"
+							}
+						},
+						"zeroText": "open op jouw naam"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",

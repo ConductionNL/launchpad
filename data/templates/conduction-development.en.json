@@ -13,6 +13,7 @@
 		"Open issues": "Open issues",
 		"Prioriteit": "Priority",
 		"Van Conduction": "From Conduction",
-		"open issues": "open issues"
+		"open issues": "open issues",
+		"{count} over de deadline": "{count} past the deadline"
 	}
 }

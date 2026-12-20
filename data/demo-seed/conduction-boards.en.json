@@ -85,6 +85,9 @@
 		"Service": "Service",
 		"Development": "Development",
 		"{client.name}": "{client.name}",
-		"{identifier}": "{identifier}"
+		"{identifier}": "{identifier}",
+		"{count} over de SLA": "{count} past the SLA",
+		"{count} over de sluitdatum": "{count} past the close date",
+		"{count} over de deadline": "{count} past the deadline"
 	}
 }

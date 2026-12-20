@@ -684,6 +684,8 @@ stays in the entry.
 - WHEN launchpad shows a toast
 - THEN the toast library loads and the toast shows, in the order the calls were made
 
+@e2e exclude covered by src/utils/__tests__/lazyToasts.spec.js 'loads the package only at the first toast, then shows the toasts in the order they were called' (vitest)
+
 ### Requirement: The navigation on LaunchPad's app pages (REQ-SHELL-020)
 
 On every page of the app other than the dashboard canvas, LaunchPad MUST render `CnAppNav` from the manifest menu,

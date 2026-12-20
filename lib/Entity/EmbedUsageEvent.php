@@ -120,26 +120,66 @@ final class EmbedUsageEvent {
 	 */
 	public static function hostOrigin(?string $origin, ?string $referer): ?string {
 		foreach ([$origin, $referer] as $candidate) {
-			if ($candidate === null || $candidate === '' || $candidate === 'null') {
-				continue;
+			$found = self::webOrigin(candidate: (string) $candidate);
+			if ($found !== '') {
+				return $found;
 			}
-
-			$parts = parse_url($candidate);
-			$scheme = strtolower((string)($parts['scheme'] ?? ''));
-			if (in_array($scheme, ['http', 'https'], true) === false || (string)($parts['host'] ?? '') === '') {
-				continue;
-			}
-
-			$port = '';
-			if (isset($parts['port']) === true) {
-				$port = ':' . $parts['port'];
-			}
-
-			return $scheme . '://' . strtolower((string)$parts['host']) . $port;
 		}
 
 		return null;
 	}//end hostOrigin()
+
+	/**
+	 * One header as a web origin: scheme, lower-case host and port of an http
+	 * or https address; '' otherwise.
+	 *
+	 * @param string $candidate The Origin or Referer header ('' when missing).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
+	 */
+	private static function webOrigin(string $candidate): string {
+		if ($candidate === '' || $candidate === 'null') {
+			return '';
+		}
+
+		$parts  = parse_url($candidate);
+		$scheme = self::partOf(parts: $parts, key: 'scheme');
+		$host   = self::partOf(parts: $parts, key: 'host');
+		if (in_array($scheme, ['http', 'https'], true) === false || $host === '') {
+			return '';
+		}
+
+		return $scheme . '://' . $host . self::portSuffix(parts: $parts);
+	}//end webOrigin()
+
+	/**
+	 * One part of a parsed address in lower case, or ''.
+	 *
+	 * @param array<string, int|string>|false $parts The parsed address.
+	 * @param string                          $key   The part: scheme or host.
+	 *
+	 * @return string
+	 */
+	private static function partOf(array|false $parts, string $key): string {
+		return strtolower((string)($parts[$key] ?? ''));
+	}//end partOf()
+
+	/**
+	 * ':port' of a parsed address that names one, else ''.
+	 *
+	 * @param array<string, int|string>|false $parts The parsed address.
+	 *
+	 * @return string
+	 */
+	private static function portSuffix(array|false $parts): string {
+		if (isset($parts['port']) === false) {
+			return '';
+		}
+
+		return ':' . $parts['port'];
+	}//end portSuffix()
 
 	/**
 	 * Browser family and major version, e.g. "Firefox 125"; "Other" when unknown.

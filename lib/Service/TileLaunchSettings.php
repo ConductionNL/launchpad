@@ -186,22 +186,45 @@ class TileLaunchSettings {
 	 * @return bool
 	 */
 	private function isLaunchAddress(string $url): bool {
+		if (self::hasOnlyTheAppIdPlaceholder(url: $url) === false) {
+			return false;
+		}
+
+		$parts = parse_url(str_replace(self::APP_ID_PLACEHOLDER, 'app', $url));
+		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
+			return false;
+		}
+
+		return self::isPlainHost(parts: $parts);
+	}//end isLaunchAddress()
+
+	/**
+	 * Whether an address of at most 2048 characters carries `{appId}` exactly
+	 * once and no other placeholder.
+	 *
+	 * @param string $url The template address.
+	 *
+	 * @return bool
+	 */
+	private static function hasOnlyTheAppIdPlaceholder(string $url): bool {
 		if (substr_count($url, self::APP_ID_PLACEHOLDER) !== 1 || strlen($url) > 2048) {
 			return false;
 		}
 
 		$resolved = str_replace(self::APP_ID_PLACEHOLDER, 'app', $url);
-		if (str_contains($resolved, '{') === true || str_contains($resolved, '}') === true) {
-			return false;
-		}
+		return str_contains($resolved, '{') === false && str_contains($resolved, '}') === false;
+	}//end hasOnlyTheAppIdPlaceholder()
 
-		$parts = parse_url($resolved);
-		if (is_array($parts) === false || strtolower((string)($parts['scheme'] ?? '')) !== 'https') {
-			return false;
-		}
-
+	/**
+	 * Whether a parsed address names a valid host and no user or password.
+	 *
+	 * @param array<string, int|string> $parts The parsed address.
+	 *
+	 * @return bool
+	 */
+	private static function isPlainHost(array $parts): bool {
 		$host = (string)($parts['host'] ?? '');
 		return $host !== '' && isset($parts['user']) === false && isset($parts['pass']) === false
 			&& filter_var('https://' . $host, FILTER_VALIDATE_URL) !== false;
-	}//end isLaunchAddress()
+	}//end isPlainHost()
 }//end class

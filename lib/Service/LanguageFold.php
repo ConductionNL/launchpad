@@ -182,26 +182,49 @@ class LanguageFold {
 	 * @return WidgetPlacement|null
 	 */
 	private function match(array $copy, array $live, string $language): ?WidgetPlacement {
-		$id   = $copy['id'] ?? null;
-		$uuid = $copy['uuid'] ?? null;
+		$keys = ['id' => ($copy['id'] ?? null), 'uuid' => ($copy['uuid'] ?? null), 'language' => $language];
 		foreach ($live as $placement) {
-			if ($id !== null && (string)$placement->getId() === (string)$id) {
-				return $placement;
-			}
-
-			$content = $placement->getContentArray();
-			if ($uuid !== null && (string)($content['uuid'] ?? '') === (string)$uuid) {
-				return $placement;
-			}
-
-			$marker = $content[self::FOLDED_FROM] ?? null;
-			if (is_array($marker) === true && ($marker['language'] ?? null) === $language && (string)($marker['id'] ?? '') === (string)$id) {
+			if ($this->sameRecord(placement: $placement, keys: $keys) === true || $this->foldedFrom(placement: $placement, keys: $keys) === true) {
 				return $placement;
 			}
 		}
 
 		return null;
 	}//end match()
+
+	/**
+	 * Whether a live placement is the copied one: the same id, or the same uuid.
+	 *
+	 * @param WidgetPlacement                                    $placement The live placement.
+	 * @param array{id: mixed, uuid: mixed, language: string} $keys      The copy's id, uuid and language.
+	 *
+	 * @return bool
+	 */
+	private function sameRecord(WidgetPlacement $placement, array $keys): bool {
+		if ($keys['id'] !== null && (string)$placement->getId() === (string)$keys['id']) {
+			return true;
+		}
+
+		$content = $placement->getContentArray();
+		return $keys['uuid'] !== null && (string)($content['uuid'] ?? '') === (string)$keys['uuid'];
+	}//end sameRecord()
+
+	/**
+	 * Whether a live placement was appended by an earlier fold of the same copy.
+	 *
+	 * @param WidgetPlacement                                    $placement The live placement.
+	 * @param array{id: mixed, uuid: mixed, language: string} $keys      The copy's id, uuid and language.
+	 *
+	 * @return bool
+	 */
+	private function foldedFrom(WidgetPlacement $placement, array $keys): bool {
+		$marker = ($placement->getContentArray()[self::FOLDED_FROM] ?? null);
+		if (is_array($marker) === false) {
+			return false;
+		}
+
+		return ($marker['language'] ?? null) === $keys['language'] && (string)($marker['id'] ?? '') === (string)$keys['id'];
+	}//end foldedFrom()
 
 	/**
 	 * Set every copied text that differs from the live primary value as the

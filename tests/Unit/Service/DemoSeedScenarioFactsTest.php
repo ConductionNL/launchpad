@@ -203,6 +203,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'initials', actual: $placement['content']['listAvatar']);
 		$this->assertSame(expected: '9px 0', actual: $placement['styleConfig']['cssVars']['--cn-people-list-row-padding']);
 	}//end testTeamTodayDrawsInitialsRows()
+
 	/**
 	 * The one placement of a widget type on a seed's dashboard.
 	 *
@@ -265,6 +266,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 3, actual: $files[0]['content']['limit']);
 		$this->assertFalse(condition: $files[0]['content']['showAll']);
 	}//end testRecentFilesListsThree()
+
 	/**
 	 * Every placement of a seed whose title is the given one.
 	 *
@@ -374,6 +376,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertCount(expectedCount: 1, haystack: $headings);
 		$this->assertTrue(condition: $headings[0]['content']['clear']);
 	}//end testTheKvkTopBlocksKeepTheirContentHeight()
+
 	/**
 	 * The kvk team lead's placement with this title on "Mijn team".
 	 *
@@ -458,6 +461,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'initiatorDisplayName', actual: $columns['Onderneming']['key']);
 		$this->assertSame(expected: '/index.php/apps/dossiq/#/cases/{id}', actual: $columns['Actie']['widgetProps']['href']);
 	}//end testTheKvkTeamLeadZaakCellNamesTheCaseType()
+
 	/**
 	 * The kvk placement with this title on one page.
 	 *
@@ -569,6 +573,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertFalse(condition: $content['pager']);
 		$this->assertFalse(condition: $content['allowCreate']);
 	}//end testTheKvkWorkListDrawsPlainRows()
+
 	/**
 	 * The teamleider and registratie Agendas draw the board's start rows.
 	 *
@@ -692,6 +697,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 7, actual: $content['barMax']);
 		$this->assertSame(expected: ['value' => 5, 'mark' => false], actual: $content['barNorm']);
 	}//end testTheKvkTeamLeadLeadTimesReadFastToSlow()
+
 	/**
 	 * The zuiddrecht Permits team page opens with a two-row title in description mode whose chip
 	 * names it a department dashboard shared by Marieke Jansen, without the greeting.
@@ -714,6 +720,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertFalse(condition: $content['greeting']);
 		$this->assertSame(expected: 'Department dashboard · shared by Marieke Jansen', actual: $content['kindText']);
 	}//end testThePermitsTeamTitleNamesItsKind()
+
 	/**
 	 * Werkvoorraad per medewerker ends with the board's two-clause footnote.
 	 *
@@ -739,4 +746,20 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$vars = self::teamLeadCard(title: 'Termijnen in gevaar')['styleConfig']['cssVars'];
 		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-warning-color-default', string: $vars['--cn-cell-date-warning-color']);
 	}//end testTheKvkTeamLeadWarningDeadlinesAreKvkOrange()
+
+	/**
+	 * Doorlooptijd per zaaktype fills a bar past the norm with the KVK warning token and writes its value in the main text
+	 * colour (the seeded half; drawing a bar over the norm is nextcloud-vue's).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-style-config/spec.md
+	 */
+	public function testTheKvkTeamLeadOverNormBarsUseTheWarningToken(): void {
+		$card = self::teamLeadCard(title: 'Doorlooptijd per zaaktype');
+		$vars = $card['styleConfig']['cssVars'];
+		$this->assertSame(expected: 5, actual: $card['content']['barNorm']['value']);
+		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-warning-color-default', string: $vars['--cn-chart-bar-over-norm-fill']);
+		$this->assertSame(expected: 'var(--color-main-text)', actual: $vars['--cn-chart-bar-over-norm-value-color']);
+	}//end testTheKvkTeamLeadOverNormBarsUseTheWarningToken()
 }//end class

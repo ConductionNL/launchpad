@@ -22,6 +22,8 @@ LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, pas
 - **THEN** Nextcloud answers with its own login page (and from there the identity provider)
 - **AND** no LaunchPad page or dashboard data is sent before sign-in
 
+@e2e exclude covered by tests/Unit/Controller/SignedOutVisitorGoesToLoginTest.php (/ is page#index; page#index, page#deepLink and dashboardApi#list carry no PublicPage, so Nextcloud's middleware sends a session-less browser to its login before LaunchPad runs) (phpunit)
+
 #### Scenario: Only the visitor routes are public
 
 - **GIVEN** the LaunchPad controllers

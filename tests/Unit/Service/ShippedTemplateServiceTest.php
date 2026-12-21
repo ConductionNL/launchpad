@@ -711,7 +711,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(25, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the five figures (humaniq hours first) and the tasks list of Vandaag; the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads); Leads and Mijn leads of Sales; Klanttickets, Omgevingen and the tickets list of Service; Issues and the open issues of Development');
+		self::assertSame(25, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the hours card (humaniq), the four figures and the tasks list of Vandaag; the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads); Leads and Mijn leads of Sales; Klanttickets, Omgevingen and the tickets list of Service; Issues and the open issues of Development');
 	}
 
 	/**

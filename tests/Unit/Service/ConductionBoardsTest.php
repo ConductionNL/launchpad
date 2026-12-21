@@ -253,7 +253,7 @@ class ConductionBoardsTest extends TestCase {
 					$this->assertTrue(condition: $widget['content']['fitRows'], message: $where);
 				}
 
-				if (in_array(needle: $widget['customTitle'], haystack: ['Mijn taken', 'Vandaag', 'Mail'], strict: true) === true) {
+				if (in_array(needle: ($widget['customTitle'] ?? null), haystack: ['Mijn taken', 'Vandaag', 'Mail'], strict: true) === true) {
 					$filled++;
 					$this->assertArrayNotHasKey(key: 'sizeToContent', array: $widget['content'], message: $where.' '.$widget['customTitle']);
 					$this->assertArrayNotHasKey(key: 'fitRows', array: $widget['content'], message: $where.' '.$widget['customTitle']);

@@ -172,6 +172,32 @@ class ShellBootReadsTest extends TestCase {
 	}//end testTheWalkthroughPreferencesAreReadAsTheEndpointReadsThem()
 
 	/**
+	 * Every non-empty `pref_` value travels under its stored key; nothing stored is still an object; no user, nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/initial-state-contract/spec.md#REQ-INIT-015
+	 */
+	public function testEveryStoredPreferenceTravelsAsUserPreferences(): void {
+		$stored = [
+			'pref_cnsavedviewmenu' => '[{"id":"a"}]',
+			'pref_columnsapps'     => '["name"]',
+			'pref_emptyone'        => '',
+			'unrelated'            => 'x',
+		];
+		$config = $this->createMock(originalClassName: IConfig::class);
+		$config->method('getUserKeys')->willReturnMap([['marieke', 'launchpad', array_keys(array: $stored)], ['pieter', 'launchpad', []]]);
+		$config->method('getUserValue')
+			->willReturnCallback(static fn (string $userId, string $app, string $key, string $default): string => $stored[$key] ?? $default);
+		$reads = new WalkthroughPreferencesFirstLoad(config: $config, keys: new PreferenceKey());
+
+		$expected = ['values' => (object)['cnsavedviewmenu' => '[{"id":"a"}]', 'columnsapps' => '["name"]']];
+		$this->assertEquals(expected: $expected, actual: $reads->everyPreference(userId: 'marieke'));
+		$this->assertSame(expected: '{}', actual: json_encode(value: $reads->everyPreference(userId: 'pieter')['values']));
+		$this->assertNull(actual: $reads->everyPreference(userId: ''));
+	}//end testEveryStoredPreferenceTravelsAsUserPreferences()
+
+	/**
 	 * The stored key is the endpoint's: `pref_` plus the sanitised key.
 	 *
 	 * @return void
@@ -202,7 +228,13 @@ class ShellBootReadsTest extends TestCase {
 		$this->userGroups->method('getUserGroupIdsFor')->willReturn([]);
 		$this->delegations->method('anyGiven')->willReturn(false);
 
-		$unwired = ['runtimeManifest' => null, 'walkthrough_preferences' => null, 'favouriteDashboards' => null, 'announcementsAccess' => null];
+		$unwired = [
+			'runtimeManifest'         => null,
+			'walkthrough_preferences' => null,
+			'user_preferences'        => null,
+			'favouriteDashboards'     => null,
+			'announcementsAccess'     => null,
+		];
 		$this->assertEquals(
 			expected: ['setup_status' => ['forbidden' => true]] + $unwired,
 			actual: (new ShellBootReads(setupStatus: $this->setupStatus()))->firstLoad(userId: 'marieke')

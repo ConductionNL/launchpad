@@ -790,7 +790,8 @@ export default {
 		 * every reader, on any dashboard. A placement's `showActions: false`
 		 * no longer hides it (Ruben, 20 Dec 2026: "widgets are missing their
 		 * ⋯" for staff). In edit mode the widget's own three-dot menu takes
-		 * its place (LpEdit); a tile, the title and the export render have none.
+		 * its place (LpEdit); a tile, the title, the today-first hero (it holds
+		 * the page's More) and the export render have none.
 		 *
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 * @return {boolean}
@@ -801,6 +802,9 @@ export default {
 				&& !this.isTileWidget
 				// REQ-TTL-003: the title widget is the dashboard's heading, not a card.
 				&& !this.isCompulsoryType
+				// The today-first hero holds the page's More at its top right
+				// (headerActionsDock HERO_DOCK_CLASS); a card menu there sat under it.
+				&& this.placement?.widgetId !== 'today-first'
 				&& !isExportRender()
 			)
 		},

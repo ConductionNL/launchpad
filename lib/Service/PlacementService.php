@@ -212,7 +212,6 @@ class PlacementService {
 		// Task-7 of dashboard-public-share — bearer cannot mutate placements.
 		$this->publicShareContext?->requireMutable();
 		$placement = $this->placementMapper->find(id: $placementId);
-		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
 		if ($placement->isTitleWidget() === true) {
 			// REQ-TTL-003: the title widget is never hidden.
 			unset($data['isVisible']);
@@ -244,6 +243,10 @@ class PlacementService {
 			data: $data
 		);
 
+		// The version is claimed only once the change has been checked: a change
+		// the updaters refuse (HTTP 400) leaves the version as it was, so the
+		// corrected retry on that same version is not refused as stale.
+		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
 		$placement->setUpdatedAt(
 			(new DateTime())->format(format: 'Y-m-d H:i:s')
 		);

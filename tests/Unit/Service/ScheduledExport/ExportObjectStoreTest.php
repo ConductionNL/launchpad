@@ -44,10 +44,13 @@ class ExportObjectStoreTest extends TestCase {
 	 *
 	 * @return object
 	 */
-	private function objectService(): object {
-		return new class {
+	private function objectService(?SystemOperationContext $context=null): object {
+		return new class($context) {
 			/** @var list<array<string, mixed>> */
 			public array $calls = [];
+
+			public function __construct(private readonly ?SystemOperationContext $context) {
+			}
 
 			/** @var mixed */
 			public mixed $found = null;
@@ -67,7 +70,7 @@ class ExportObjectStoreTest extends TestCase {
 			}
 
 			public function saveObject(array $object, object $options, bool $_rbac = true): object {
-				$this->calls[] = ['save', $object, $options, $_rbac, SystemOperationContext::isActive()];
+				$this->calls[] = ['save', $object, $options, $_rbac, $this->context?->isActive() ?? false];
 				return new class($object, $options->uuid ?? 'new') implements \JsonSerializable {
 					public function __construct(private array $o, private string $id) {
 					}
@@ -92,12 +95,24 @@ class ExportObjectStoreTest extends TestCase {
 	 *
 	 * @return ExportObjectStore
 	 */
-	private function store(?object $service): ExportObjectStore {
+	private function store(?object $service, ?SystemOperationContext $context=null): ExportObjectStore {
 		$container = $this->createMock(ContainerInterface::class);
 		if ($service === null) {
 			$container->method('get')->willThrowException(new RuntimeException('no'));
 		} else {
-			$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($service);
+			$container->method('get')->willReturnCallback(
+				static function (string $id) use ($service, $context): object {
+					if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+						return $service;
+					}
+
+					if ($id === SystemOperationContext::class && $context !== null) {
+						return $context;
+					}
+
+					throw new RuntimeException('not registered: '.$id);
+				}
+			);
 		}
 
 		return new ExportObjectStore($container);
@@ -164,8 +179,9 @@ class ExportObjectStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testSaveAsSystemStampsInsideTheSystemScope(): void {
-		$service = $this->objectService();
-		$store   = $this->store($service);
+		$context = new SystemOperationContext();
+		$service = $this->objectService(context: $context);
+		$store   = $this->store(service: $service, context: $context);
 
 		$saved = $store->saveAsSystem(schema: 'scheduled_export', data: ['id' => 'u5', 'nextRunAt' => 'T']);
 		$store->save(schema: 'scheduled_export', data: ['id' => 'u5', 'name' => 'n']);
@@ -175,8 +191,22 @@ class ExportObjectStoreTest extends TestCase {
 		$this->assertFalse($service->calls[0][3]);
 		$this->assertSame(['nextRunAt' => 'T', 'id' => 'u5', 'owner' => 'alice'], $saved);
 		$this->assertFalse($service->calls[1][4], 'a plain save is not elevated');
-		$this->assertFalse(SystemOperationContext::isActive(), 'the scope ends with the save');
+		$this->assertFalse($context->isActive(), 'the scope ends with the save');
 	}//end testSaveAsSystemStampsInsideTheSystemScope()
+
+	/**
+	 * Without OpenRegister's system scope in the container, saveAsSystem is a plain save.
+	 *
+	 * @return void
+	 */
+	public function testSaveAsSystemWithoutTheScopeIsAPlainSave(): void {
+		$service = $this->objectService();
+		$saved   = $this->store(service: $service)->saveAsSystem(schema: 'scheduled_export', data: ['id' => 'u6', 'nextRunAt' => 'T']);
+
+		$this->assertSame(['nextRunAt' => 'T'], $service->calls[0][1]);
+		$this->assertFalse($service->calls[0][4]);
+		$this->assertSame(['nextRunAt' => 'T', 'id' => 'u6', 'owner' => 'alice'], $saved);
+	}//end testSaveAsSystemWithoutTheScopeIsAPlainSave()
 
 	/**
 	 * delete soft-deletes the uuid through OpenRegister.

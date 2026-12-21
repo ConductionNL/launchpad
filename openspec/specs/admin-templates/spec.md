@@ -1041,11 +1041,15 @@ hidden without ever having shown its content or its error.
 - **THEN** the list's own reads leave beside the source question, not after its answer
 - **AND** the list shows once its rows and the answer are in
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.spec.js (creates the widget while its source is being asked for, so it reads beside the question; keeps the placeholder until the answer is in) and src/views/__tests__/ViewsHideUnavailableSource.spec.js (shows the list once dossiq answers that it is here, with one question only) (vitest)
+
 #### Scenario: The source is not here
 
 - **GIVEN** the same board on an instance without dossiq
 - **WHEN** the page loads
 - **THEN** the list never shows its rows or its error line, and is hidden once the answer is in
+
+@e2e exclude covered by src/views/__tests__/ViewsHideUnavailableSource.spec.js (holds the list in its placeholder while dossiq is asked, then leaves it out on the 404) and src/components/__tests__/WidgetWrapper.spec.js (keeps the placeholder until the answer is in, even when the content has loaded) (vitest)
 
 ### Requirement: REQ-TMPL-022c The page answers a source whose register does not exist
 

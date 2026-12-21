@@ -366,6 +366,8 @@ the public start page, whether the public start page is on or off.
 - **WHEN** they open `/apps/launchpad/start`
 - **THEN** the workspace opens on their team's dashboard
 
+@e2e exclude covered by DashboardServiceActiveResolutionTest::testAChosenTeamDashboardBeatsTheDefaultGroupStartPage (phpunit; the chosen team dashboard wins over the default group's `start`) and PageControllerStartTest::testASignedInUserGetsTheWorkspaceOnTheirStartPage (phpunit; `/start` answers the workspace exactly as the root does)
+
 #### Scenario: A user without a chosen start page
 
 - **GIVEN** a signed-in user without a chosen start page

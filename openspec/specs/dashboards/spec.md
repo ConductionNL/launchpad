@@ -1508,6 +1508,8 @@ verifiable form per ADR-005's auth-attribute contract.
   reads the body or creates anything (REQ-DASH-014)
 - **AND** no dashboard MUST be created
 
+@e2e exclude covered by DashboardApiControllerGroupSharedTest::testCreateGroupReturns403WhenTheCallerMayNotCreateForTheGroup (phpunit)
+
 #### Scenario: Non-admin cannot update, delete, or set-default a group-shared dashboard
 
 - **GIVEN** an authenticated non-admin user "bob"

@@ -462,6 +462,32 @@ class WorkspaceApiReadsTest extends TestCase {
 	}//end testTheCalendarWindowIsWrittenAsTheBrowserWritesIt()
 
 	/**
+	 * A start board with language versions and a visible attention widget,
+	 * as the kvk boards: the page carries all three reads, the read state,
+	 * the resolved version and the attention sources, so the browser sends
+	 * none of them.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/workspace-api-reads/spec.md#requirement-the-workspace-carries-its-read-state-resolved-version-and-attention-sources
+	 */
+	public function testAKvkStartBoardCarriesAllThreeReads(): void {
+		$reads = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: [
+				'dashboard'   => self::dashboard(owner: 'pieter'),
+				'layout'      => [['id' => 2, 'widgetId' => 'attention', 'isVisible' => 1]],
+				'hasVariants' => true,
+			]
+		);
+
+		$paths = self::paths(reads: $reads);
+		foreach (['/api/announcements/read-state', '/api/dashboards/d-uuid/resolved', '/api/attention/sources'] as $path) {
+			$this->assertContains(needle: $path, haystack: $paths);
+		}
+	}//end testAKvkStartBoardCarriesAllThreeReads()
+
+	/**
 	 * Every workspace carries the announcements' read state.
 	 *
 	 * @return void

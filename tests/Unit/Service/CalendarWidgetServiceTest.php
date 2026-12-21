@@ -843,4 +843,76 @@ class CalendarWidgetServiceTest extends TestCase {
 		);
 		$this->assertSame(['Calendar widget URL not in allow-list: https://cal.example/a.ics'], $infos);
 	}//end testFetchExternalIcsEventsReportsUrlsOutsideTheAllowList()
+	/**
+	 * A feed that answers 302 to the server itself is not followed: the one
+	 * request is the feed's, nothing is cached and the widget is told the
+	 * target is blocked-private.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-redirect-to-a-private-address
+	 *
+	 * @return void
+	 */
+	public function testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate(): void {
+		$service = $this->serviceAnswering(status: 302, location: 'http://127.0.0.1:8080/');
+
+		$this->assertSame(
+			[
+				'events'   => [],
+				'failures' => ['external: redirect refused https://feeds.example.net/ics'],
+				'blocked'  => [['host' => '127.0.0.1', 'reason' => 'blocked-private']],
+			],
+			$service->fetchExternalIcsEvents(urls: ['https://feeds.example.net/ics'], from: '2026-05-01T00:00:00Z', to: '2026-05-31T23:59:59Z')
+		);
+	}//end testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate()
+
+	/**
+	 * A redirect to a public address is not followed either; it is a plain
+	 * fetch failure, without a blocked reason.
+	 *
+	 * @return void
+	 */
+	public function testARedirectToAPublicAddressIsNotFollowed(): void {
+		$service = $this->serviceAnswering(status: 301, location: '/elsewhere.ics');
+
+		$result = $service->fetchExternalIcsEvents(urls: ['https://feeds.example.net/ics'], from: '2026-05-01T00:00:00Z', to: '2026-05-31T23:59:59Z');
+
+		$this->assertSame(['events' => [], 'failures' => ['external: fetch failed https://feeds.example.net/ics']], $result);
+	}//end testARedirectToAPublicAddressIsNotFollowed()
+
+	/**
+	 * A service whose feed host answers one redirect, asked once, never cached.
+	 *
+	 * @param int    $status   The redirect status.
+	 * @param string $location The Location header.
+	 *
+	 * @return CalendarWidgetService
+	 */
+	private function serviceAnswering(int $status, string $location): CalendarWidgetService {
+		$validator = $this->createMock(UrlSafetyValidator::class);
+		$validator->method('isSafe')->willReturnCallback(
+			static fn (string $url): bool => str_starts_with($url, 'https://feeds.example.net/')
+		);
+		$validator->method('checkAllowList')->willReturn(true);
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn($status);
+		$response->method('getHeader')->willReturnMap([['Location', $location]]);
+		$response->method('getBody')->willReturn('<html>moved</html>');
+
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())
+			->method('get')
+			->with('https://feeds.example.net/ics', $this->callback(static fn (array $options): bool => $options['allow_redirects'] === false))
+			->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->expects($this->never())->method('set');
+
+		return new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $validator),
+			logger: $this->logger,
+			calendarMgr: null
+		);
+	}//end serviceAnswering()
 }

@@ -682,6 +682,8 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** Allow all is selected and no table or add form is shown
 - **AND** an author who places an embedded page from `https://app.powerbi.com/...` sees it render
 
+@e2e exclude covered by StartAllowedSitesOnAllowAllTest::testNewInstallStartsOnAllowAll (phpunit; the install step stores Allow all), src/components/admin/__tests__/AllowedSitesSettings.spec.js 'shows the list only in list mode and saves the mode with the kept list' (vitest; Allow all checked, no table and no add form) and AllowedSitesModeTest::testEmbeddedPageFollowsTheMode (phpunit; under Allow all any public https host is allowed and validates as an embedded page)
+
 #### Scenario: An upgraded install keeps its list
 
 - **GIVEN** before the upgrade the allowed websites held `kcc-api.zuiddrecht.nl` with Fetch and `app.powerbi.com` with Embed
@@ -1121,6 +1123,8 @@ fetched without redirects; every other server-side request stays guarded.
 - **GIVEN** the mode is Allow all and `https://feeds.example.net/ics` answers 302 to `http://127.0.0.1:8080/`
 - **WHEN** the calendar widget fetches the feed
 - **THEN** the redirect is not followed and the widget shows the blocked-private message
+
+@e2e exclude covered by CalendarWidgetServiceTest::testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate (phpunit), which asserts the 302 to 127.0.0.1:8080 is requested once, never cached, and answered to the widget as blocked-private
 
 #### Scenario: Services to discover reach the server itself
 

@@ -80,29 +80,42 @@ class RetentionJanitor {
 
 			$exportId             = (string)($run['exportId'] ?? '');
 			$exports[$exportId] ??= $this->store->find(schema: ExportObjectStore::SCHEMA_EXPORT, uuid: $exportId) ?? [];
-			$retention            = (array)($exports[$exportId]['retention'] ?? []);
-			$ageDays              = ($now - $started) / 86400;
-
-			$auditDays = $this->days(retention: $retention, key: 'keepAuditForDays', default: self::DEFAULT_AUDIT_DAYS);
-			if ($auditDays !== null && $ageDays > $auditDays) {
-				$this->deleteFiles(run: $run);
-				$deleted += (int)$this->log->delete(runId: (string)($run['id'] ?? ''));
-				continue;
-			}
-
-			$artefactDays = $this->days(retention: $retention, key: 'keepArtefactsForDays', default: self::DEFAULT_ARTEFACT_DAYS);
-			if ($artefactDays !== null && $ageDays > $artefactDays && $this->deleteFiles(run: $run) > 0) {
-				foreach (array_keys((array)$run['renderArtefacts']) as $i) {
-					$run['renderArtefacts'][$i]['storagePath'] = null;
-				}
-
-				$this->log->update(run: $run);
-				$purged++;
-			}
-		}//end foreach
+			$outcome              = $this->sweepRun(run: $run, retention: (array)($exports[$exportId]['retention'] ?? []), ageDays: ($now - $started) / 86400);
+			$deleted             += ($outcome === 'deleted') ? 1 : 0;
+			$purged              += ($outcome === 'purged') ? 1 : 0;
+		}
 
 		return ['artefactsPurged' => $purged, 'runsDeleted' => $deleted];
 	}//end sweep()
+
+	/**
+	 * Apply one run's retention: delete the run past its audit period, else purge its artefacts past theirs.
+	 *
+	 * @param array<string, mixed> $run       The run-row.
+	 * @param array<string, mixed> $retention The export's retention.
+	 * @param float                $ageDays   The run's age in days.
+	 *
+	 * @return string 'deleted' when the run-row was removed, 'purged' when its artefacts were, else 'kept'.
+	 */
+	private function sweepRun(array $run, array $retention, float $ageDays): string {
+		$auditDays = $this->days(retention: $retention, key: 'keepAuditForDays', default: self::DEFAULT_AUDIT_DAYS);
+		if ($auditDays !== null && $ageDays > $auditDays) {
+			$this->deleteFiles(run: $run);
+			return ($this->log->delete(runId: (string)($run['id'] ?? '')) === true) ? 'deleted' : 'kept';
+		}
+
+		$artefactDays = $this->days(retention: $retention, key: 'keepArtefactsForDays', default: self::DEFAULT_ARTEFACT_DAYS);
+		if ($artefactDays === null || $ageDays <= $artefactDays || $this->deleteFiles(run: $run) <= 0) {
+			return 'kept';
+		}
+
+		foreach (array_keys((array)$run['renderArtefacts']) as $i) {
+			$run['renderArtefacts'][$i]['storagePath'] = null;
+		}
+
+		$this->log->update(run: $run);
+		return 'purged';
+	}//end sweepRun()
 
 	/**
 	 * A retention period: the value when it is a positive integer, null when explicitly null (forever), else the default.

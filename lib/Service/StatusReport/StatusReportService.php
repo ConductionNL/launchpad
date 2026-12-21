@@ -377,21 +377,8 @@ class StatusReportService {
 			throw new StatusReportRefusedException(message: 'A status report needs the register and the schema of the body of work.');
 		}
 
-		$deadline = trim((string) ($input['deadline'] ?? ''));
-		if ($deadline === '') {
-			$deadline = null;
-		}
-
-		if ($deadline !== null && self::day(value: $deadline) === null) {
-			throw new StatusReportRefusedException(message: 'The deadline must be a day, as YYYY-MM-DD.');
-		}
-
-		$closed = array_values(
-			array_filter(array_map('strval', (array) ($input['closedValues'] ?? [])), static fn (string $value): bool => trim($value) !== '')
-		);
-		if ($closed === []) {
-			$closed = self::CLOSED_VALUES;
-		}
+		$deadline = self::deadlineOf(input: $input);
+		$closed   = self::closedValuesOf(input: $input);
 
 		$filters = $input['filters'] ?? [];
 		if (is_array($filters) === false) {
@@ -409,6 +396,46 @@ class StatusReportService {
 			'dueProperty'    => self::nameOr(value: $input['dueProperty'] ?? '', default: 'deadline'),
 		];
 	}//end subject()
+
+	/**
+	 * The deadline of a request: a day as YYYY-MM-DD, or null when it names none.
+	 *
+	 * @param array<string,mixed> $input The request.
+	 *
+	 * @return string|null The deadline.
+	 *
+	 * @throws StatusReportRefusedException When the deadline is not a day.
+	 */
+	private static function deadlineOf(array $input): ?string {
+		$deadline = trim((string) ($input['deadline'] ?? ''));
+		if ($deadline === '') {
+			return null;
+		}
+
+		if (self::day(value: $deadline) === null) {
+			throw new StatusReportRefusedException(message: 'The deadline must be a day, as YYYY-MM-DD.');
+		}
+
+		return $deadline;
+	}//end deadlineOf()
+
+	/**
+	 * The status values that count as closed: the request's non-blank ones, else the defaults.
+	 *
+	 * @param array<string,mixed> $input The request.
+	 *
+	 * @return list<string> The values.
+	 */
+	private static function closedValuesOf(array $input): array {
+		$closed = array_values(
+			array_filter(array_map('strval', (array) ($input['closedValues'] ?? [])), static fn (string $value): bool => trim($value) !== '')
+		);
+		if ($closed === []) {
+			return self::CLOSED_VALUES;
+		}
+
+		return $closed;
+	}//end closedValuesOf()
 
 	/**
 	 * A property name from the request, or the default when it names none.

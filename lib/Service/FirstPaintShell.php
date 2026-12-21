@@ -123,20 +123,7 @@ class FirstPaintShell {
 			$this->entries[(string) ($entry['id'] ?? '')] = $entry;
 		}
 
-		$hiddenIds = array_map('strval', (array) ($page['hidden'] ?? []));
-		$shown     = array_values(
-			array_filter(
-				$placements,
-				static fn (array $placement): bool => (int) ($placement['isVisible'] ?? 1) !== 0
-					&& in_array((string) ($placement['id'] ?? ''), $hiddenIds, true) === false
-			)
-		);
-		// An empty content blob is on the wire as `{}` (WidgetPlacement::wireObject):
-		// read every content as an array, so a key lookup never meets an object.
-		$shown = array_map(
-			static fn (array $placement): array => ['content' => (array) ($placement['content'] ?? [])] + $placement,
-			$shown
-		);
+		$shown = self::visiblePlacements(placements: $placements, hidden: (array) ($page['hidden'] ?? []));
 		// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
 		$shown = UnavailableNcWidgets::without(placements: $shown, catalogue: $catalogue);
 
@@ -147,17 +134,7 @@ class FirstPaintShell {
 		}
 
 		$positions = $this->layout->layout(
-			nodes: array_map(
-				static fn (array $placement): array => [
-					'id' => (string) ($placement['id'] ?? ''),
-					'x'  => (int) ($placement['gridX'] ?? 0),
-					'y'  => (int) ($placement['gridY'] ?? 0),
-					'w'  => (int) ($placement['gridWidth'] ?? 1),
-					'h'  => (int) ($placement['gridHeight'] ?? 1),
-					'minW' => self::minWidth(placement: $placement),
-				],
-				$shown
-			),
+			nodes: self::layoutNodes(placements: $shown),
 			columns: $columns,
 			firstId: $firstId
 		);
@@ -181,6 +158,52 @@ class FirstPaintShell {
 			'tracks'  => $tracks,
 		];
 	}//end build()
+
+	/**
+	 * The placements a reader sees: visible, not hidden by the personal layer, content read as an array.
+	 *
+	 * @param list<array<string, mixed>> $placements The placements as the page's layout carries them.
+	 * @param array<int, mixed>          $hidden     The placement ids the personal layer hides.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function visiblePlacements(array $placements, array $hidden): array {
+		$hiddenIds = array_map('strval', $hidden);
+		$shown     = array_values(
+			array_filter(
+				$placements,
+				static fn (array $placement): bool => (int) ($placement['isVisible'] ?? 1) !== 0
+					&& in_array((string) ($placement['id'] ?? ''), $hiddenIds, true) === false
+			)
+		);
+		// An empty content blob is on the wire as `{}` (WidgetPlacement::wireObject):
+		// read every content as an array, so a key lookup never meets an object.
+		return array_map(
+			static fn (array $placement): array => ['content' => (array) ($placement['content'] ?? [])] + $placement,
+			$shown
+		);
+	}//end visiblePlacements()
+
+	/**
+	 * The layout engine's nodes for the shown placements.
+	 *
+	 * @param list<array<string, mixed>> $placements The shown placements.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function layoutNodes(array $placements): array {
+		return array_map(
+			static fn (array $placement): array => [
+				'id' => (string) ($placement['id'] ?? ''),
+				'x'  => (int) ($placement['gridX'] ?? 0),
+				'y'  => (int) ($placement['gridY'] ?? 0),
+				'w'  => (int) ($placement['gridWidth'] ?? 1),
+				'h'  => (int) ($placement['gridHeight'] ?? 1),
+				'minW' => self::minWidth(placement: $placement),
+			],
+			$placements
+		);
+	}//end layoutNodes()
 
 	/**
 	 * The placeholder kind of a placement, in the order of REQ-FPS-009: the

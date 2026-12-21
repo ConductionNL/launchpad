@@ -148,6 +148,28 @@ class IframeServiceTest extends TestCase {
 		$this->assertSame(expected: 'blocked-private', actual: $result['reason']);
 	}//end testFramableFalseForAListedPrivateAddress_NoFetch()
 
+	public function testTheProbeNeverFollowsARedirectAndAsksForHeadersOnly(): void {
+		$this->allowHosts(['example.com']);
+		$response = $this->createMock(originalClassName: IResponse::class);
+		$response->method('getHeader')->willReturn('');
+		$seen = [];
+		$client = $this->createMock(originalClassName: IClient::class);
+		$client->method('get')->willReturnCallback(
+			static function (string $uri, array $options) use (&$seen, $response): IResponse {
+				$seen = $options;
+				return $response;
+			}
+		);
+		$this->clientService->method('newClient')->willReturn($client);
+
+		$this->service->checkFramable(url: 'https://example.com/');
+
+		$this->assertFalse($seen['allow_redirects'], 'a redirect could lead the probe off the allowed host');
+		$this->assertSame(8, $seen['timeout']);
+		$this->assertSame(5, $seen['connect_timeout']);
+		$this->assertSame(['Accept' => 'text/html'], $seen['headers']);
+	}//end testTheProbeNeverFollowsARedirectAndAsksForHeadersOnly()
+
 	public function testFramableFalseWhenTargetUnreachable(): void {
 		$this->allowHosts(['example.com']);
 		$client = $this->createMock(originalClassName: IClient::class);

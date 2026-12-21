@@ -219,6 +219,25 @@ class EmbedTokenServiceTest extends TestCase {
 	}//end testCreateReturnsTheJwtOnceAndStoresItsHash()
 
 	/**
+	 * The signed claims name the issuer, the stored id, the subject, the scope, the host origins and the time of issue.
+	 *
+	 * @return void
+	 */
+	public function testTheSignedClaimsCarryTheTokensIdentityAndLimits(): void {
+		$created = $this->service()->createToken(input: self::INPUT + ['tokenExpiresAt' => '2026-12-31T00:00:00Z'], userId: 'admin');
+
+		$claims = json_decode((string)base64_decode(strtr(explode('.', $created['jwt'])[1], '-_', '+/')), true);
+
+		$this->assertSame(EmbedTokenService::ISSUER, $claims['iss']);
+		$this->assertSame($created['id'], $claims['jti']);
+		$this->assertSame('widget:woo-widget-uuid', $claims['sub']);
+		$this->assertSame(self::INPUT['scope'], $claims['scope']);
+		$this->assertSame(self::INPUT['hostOrigins'], $claims['hostOrigins']);
+		$this->assertSame($this->now, $claims['iat']);
+		$this->assertSame(strtotime('2026-12-31T00:00:00Z'), $claims['exp']);
+	}
+
+	/**
 	 * Every write of a token carries a hash the schema accepts (64 hex
 	 * characters), the first one included, which is made before the JWT exists.
 	 *

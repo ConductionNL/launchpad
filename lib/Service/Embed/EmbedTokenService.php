@@ -377,18 +377,7 @@ class EmbedTokenService {
 			)
 		);
 
-		$claims = [
-			'iss'         => self::ISSUER,
-			'jti'         => $stored->id,
-			'sub'         => (string)($stored->subject['type'] ?? '') . ':' . (string)($stored->subject['id'] ?? ''),
-			'scope'       => $stored->scope,
-			'hostOrigins' => $stored->hostOrigins,
-			'iat'         => $this->time->getTime(),
-		];
-		if ($stored->tokenExpiresAt !== null) {
-			$claims['exp'] = (int)strtotime($stored->tokenExpiresAt);
-		}
-
+		$claims = $this->claimsFor(token: $stored);
 		$jwt = $this->jwt->sign(claims: $claims, keys: $keys);
 		$this->store->save(
 			schema: EmbedObjectStore::TOKENS,
@@ -403,6 +392,29 @@ class EmbedTokenService {
 			'createdAt' => $stored->createdAt,
 		];
 	}//end issue()
+
+	/**
+	 * The JWT claims of a stored token.
+	 *
+	 * @param EmbedToken $token The stored token, with its id.
+	 *
+	 * @return array<string, mixed> The claims.
+	 */
+	private function claimsFor(EmbedToken $token): array {
+		$claims = [
+			'iss'         => self::ISSUER,
+			'jti'         => $token->id,
+			'sub'         => (string)($token->subject['type'] ?? '') . ':' . (string)($token->subject['id'] ?? ''),
+			'scope'       => $token->scope,
+			'hostOrigins' => $token->hostOrigins,
+			'iat'         => $this->time->getTime(),
+		];
+		if ($token->tokenExpiresAt !== null) {
+			$claims['exp'] = (int)strtotime($token->tokenExpiresAt);
+		}
+
+		return $claims;
+	}//end claimsFor()
 
 	/**
 	 * Why a create payload is refused, or null when it is acceptable.

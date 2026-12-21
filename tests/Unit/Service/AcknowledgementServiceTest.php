@@ -1121,7 +1121,8 @@ class AcknowledgementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcknowledgeRethrowsAnyOtherDatabaseFailure(): void {
-		$this->ackMapper->method('findOneFor')->willReturn(null);
+		// Only the existing-receipt check reads; a failure that is not a lost race looks for no winner.
+		$this->ackMapper->expects($this->once())->method('findOneFor')->willReturn(null);
 		$failure = $this->createMock(originalClassName: DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_DRIVER);
 		$this->ackMapper->method('record')->willThrowException($failure);

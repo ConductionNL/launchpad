@@ -235,6 +235,18 @@ class StatusReportServiceTest extends TestCase {
 		$this->assertSame(1, $figures['overdue']);
 	}
 
+	public function testThePercentClosedRoundsDownAndAPassedDeadlineCountsNegativeDays(): void {
+		$today   = new DateTimeImmutable('2026-11-15', new DateTimeZone('UTC'));
+		$subject = StatusReportService::subject(['register' => 'r', 'schema' => 's', 'deadline' => '2026-11-12']);
+		$rows    = [['status' => 'done'], ['status' => 'open'], ['status' => 'open']];
+
+		$figures = StatusReportService::figures($rows, $subject, $today);
+
+		$this->assertSame(33, $figures['percentClosed'], 'one of three is 33 percent, not 34');
+		$this->assertSame(-3, $figures['daysToDeadline'], 'three days past the deadline');
+		$this->assertSame(0, StatusReportService::figures([], $subject, $today)['percentClosed']);
+	}
+
 	/**
 	 * Filters that are not a map are dropped; blank closed values fall back to the defaults.
 	 *

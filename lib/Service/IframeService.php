@@ -34,6 +34,7 @@ namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -127,23 +128,8 @@ class IframeService {
 			return ['framable' => false, 'reason' => $refusal];
 		}
 
-		try {
-			$response = $this->clientService->newClient()->get(
-				uri: $url,
-				options: [
-					'timeout' => 8,
-					'connect_timeout' => 5,
-					'allow_redirects' => false,
-					'nextcloud' => ['allow_local_address' => EgressGuard::mayReachPrivate(appConfig: $this->appConfig)],
-					// Never surface upstream bodies; we only need the headers.
-					'headers' => ['Accept' => 'text/html'],
-				]
-			);
-		} catch (Throwable $exception) {
-			$this->logger->info(
-				message: 'IframeService: framable check could not reach target, treating as un-framable',
-				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
-			);
+		$response = $this->probeResponse(url: $url);
+		if ($response === null) {
 			return ['framable' => false, 'reason' => 'unreachable'];
 		}
 
@@ -159,6 +145,35 @@ class IframeService {
 
 		return ['framable' => true, 'reason' => 'ok'];
 	}//end checkFramable()
+
+	/**
+	 * Request a URL for its headers only, or null when it cannot be reached.
+	 *
+	 * @param string $url The embed URL, already allowed.
+	 *
+	 * @return IResponse|null The response, or null when the request failed.
+	 */
+	private function probeResponse(string $url): ?IResponse {
+		try {
+			return $this->clientService->newClient()->get(
+				uri: $url,
+				options: [
+					'timeout' => 8,
+					'connect_timeout' => 5,
+					'allow_redirects' => false,
+					'nextcloud' => ['allow_local_address' => EgressGuard::mayReachPrivate(appConfig: $this->appConfig)],
+					// Never surface upstream bodies; we only need the headers.
+					'headers' => ['Accept' => 'text/html'],
+				]
+			);
+		} catch (Throwable $exception) {
+			$this->logger->info(
+				message: 'IframeService: framable check could not reach target, treating as un-framable',
+				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
+			);
+			return null;
+		}
+	}//end probeResponse()
 
 	/**
 	 * Why the framable probe may not request a URL, or null when it may: the

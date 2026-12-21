@@ -133,7 +133,11 @@ class ExportFireTest extends TestCase {
 			$after($out);
 			return $out;
 		});
-		$this->log->expects($this->exactly(2))->method('update');
+		$updates = [];
+		$this->log->expects($this->exactly(2))->method('update')->willReturnCallback(static function (array $row) use (&$updates): array {
+			$updates[] = [count($row['renderArtefacts']), count($row['deliveries'])];
+			return $row;
+		});
 		$this->exports->expects($this->once())->method('recordFire')->with($this->anything(), ['lastRunAt' => '2026-11-16T09:00:00+01:00', 'lastRunStatus' => 'success', 'nextRunAt' => '2026-11-23T09:00:00+01:00']);
 
 		$run = $this->fire->fire(export: $this->export(), trigger: FireTrigger::schedule());
@@ -143,6 +147,8 @@ class ExportFireTest extends TestCase {
 		$this->assertCount(2, $run['renderArtefacts']);
 		$this->assertSame([[0], [0], [1]], array_column($run['deliveries'], 'artefactIndexes'));
 		$this->assertSame('success', $run['status']);
+		// Each progress write carries what was rendered and delivered so far, the earlier group's deliveries included.
+		$this->assertSame([[1, 2], [2, 3]], $updates);
 	}//end testOneRenderPerDistinctFilterContext()
 
 	/**

@@ -240,10 +240,7 @@ class LiveTileService {
 	 * @spec openspec/changes/livetile-failure-remembered/specs/live-data-tile-widget/spec.md#requirement-req-livetile-003a-a-failed-fetch-is-remembered-for-a-short-backoff
 	 */
 	private function valueFor(int $placementId, array $config): array {
-		$blocked = new LiveTileBlockedSite(
-			allowList: $this->allowList(),
-			reasons: new BlockedSiteReason(appConfig: $this->settings->appConfig)
-		);
+		$blocked = $this->blockedSite();
 		$byList  = $blocked->byList(config: $config);
 		if ($byList !== null) {
 			$this->reportRefusedHost();
@@ -260,10 +257,8 @@ class LiveTileService {
 		$failures = new LiveTileFailures(cache: $cache);
 		$byGuard  = $failures->recall(cacheKey: $cacheKey);
 		if ($byGuard === null) {
-			$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
+			$fresh = $this->fetchAndStore(cache: $cache, cacheKey: $cacheKey, config: $config);
 			if ($fresh !== null) {
-				$fresh['fetchedAtTs'] = time();
-				$cache?->set(key: $cacheKey, value: json_encode($fresh), ttl: max(self::LAST_KNOWN_TTL_SECONDS, $this->refreshOf(config: $config)));
 				return $this->publicShape(reading: $fresh, config: $config, stale: false);
 			}
 
@@ -277,6 +272,39 @@ class LiveTileService {
 
 		return $this->staleOrEmpty(cached: $cached, config: $config);
 	}//end valueFor()
+
+	/**
+	 * The check that tells why a tile's website is not reached.
+	 *
+	 * @return LiveTileBlockedSite The check.
+	 */
+	private function blockedSite(): LiveTileBlockedSite {
+		return new LiveTileBlockedSite(
+			allowList: $this->allowList(),
+			reasons: new BlockedSiteReason(appConfig: $this->settings->appConfig)
+		);
+	}//end blockedSite()
+
+	/**
+	 * Fetch a reading, map it to the display and cache it, or null when the fetch failed or does not fit.
+	 *
+	 * @param ICache|null         $cache    The cache, or null when there is none.
+	 * @param string              $cacheKey The reading's cache key.
+	 * @param array<string,mixed> $config   The tile config.
+	 *
+	 * @return array<string,mixed>|null The stored reading, or null.
+	 */
+	private function fetchAndStore(?ICache $cache, string $cacheKey, array $config): ?array {
+		$fresh = $this->mapped(reading: $this->fetchFresh(config: $config), config: $config);
+		if ($fresh === null) {
+			return null;
+		}
+
+		$fresh['fetchedAtTs'] = time();
+		$cache?->set(key: $cacheKey, value: json_encode($fresh), ttl: max(self::LAST_KNOWN_TTL_SECONDS, $this->refreshOf(config: $config)));
+
+		return $fresh;
+	}//end fetchAndStore()
 
 	/**
 	 * A reading in the shape that is cached: for a list, table or key-value

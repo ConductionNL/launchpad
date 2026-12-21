@@ -600,55 +600,69 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $restoringUser,
 	): array {
-		$this->assertMayOpenVersions(
-			dashboard: $dashboard,
-			actorUserId: $restoringUser
-		);
-
+		$this->assertMayOpenVersions(dashboard: $dashboard, actorUserId: $restoringUser);
 		$this->assertVersioningAvailable(dashboard: $dashboard);
 
-		$uuid = (string)$dashboard->getUuid();
-
-		$target = $this->stores->versionMapper->findByDashboardAndVersion(
-			dashboardUuid: $uuid,
-			versionNumber: $versionNumber
-		);
-
-		$latest = $this->stores->versionMapper->findMaxVersionNumber(
-			dashboardUuid: $uuid
-		);
+		$uuid   = (string)$dashboard->getUuid();
+		$target = $this->stores->versionMapper->findByDashboardAndVersion(dashboardUuid: $uuid, versionNumber: $versionNumber);
+		$latest = $this->stores->versionMapper->findMaxVersionNumber(dashboardUuid: $uuid);
 
 		if ($latest === $versionNumber && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $target) === true) {
 			// REQ-VERS-005: restoring to the current version is a no-op.
-			return [
-				'snapshot' => (string)$target->getSnapshotJson(),
-				'version' => $target,
-			];
+			return ['snapshot' => (string)$target->getSnapshotJson(), 'version' => $target];
 		}
 
 		$snapshotJson = $this->inRestoreTransaction(
-			restore: function () use ($dashboard, $target, $restoringUser, $versionNumber): string {
-				// The working copy is kept first only when the newest version is not it (REQ-VERS-005 D3).
-				$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: (string)$dashboard->getUuid(), limit: 1)[0] ?? null;
-				if ($newest === null || $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === false) {
-					$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
-					$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
-				}
-
-				$snapshot = $this->applyVersion(dashboard: $dashboard, target: $target);
-				// REQ-TTL-002: a version from before the title widget gets one.
-				$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
-				$restored = ['note' => 'Restored version ' . $versionNumber, 'explicit' => true];
-				$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $restored);
-				return $snapshot;
-			}
+			restore: fn (): string => $this->applyRestore(
+				dashboard: $dashboard,
+				target: $target,
+				restoringUser: $restoringUser,
+				versionNumber: $versionNumber
+			)
 		);
 
-		return [
-			'snapshot' => $snapshotJson,
-			'version' => $target,
-		];
+		return ['snapshot' => $snapshotJson, 'version' => $target];
 	}//end restoreVersion()
+
+	/**
+	 * Keep the working copy, apply a version and record the restore, inside the restore transaction.
+	 *
+	 * @param Dashboard        $dashboard     The dashboard.
+	 * @param DashboardVersion $target        The version to restore.
+	 * @param string           $restoringUser The acting user ID.
+	 * @param int              $versionNumber The version number being restored.
+	 *
+	 * @return string The restored snapshot body.
+	 */
+	private function applyRestore(Dashboard $dashboard, DashboardVersion $target, string $restoringUser, int $versionNumber): string {
+		$this->keepWorkingCopy(dashboard: $dashboard, restoringUser: $restoringUser);
+
+		$snapshot = $this->applyVersion(dashboard: $dashboard, target: $target);
+		// REQ-TTL-002: a version from before the title widget gets one.
+		$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
+		$restored = ['note' => 'Restored version ' . $versionNumber, 'explicit' => true];
+		$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $restored);
+
+		return $snapshot;
+	}//end applyRestore()
+
+	/**
+	 * Snapshot the working copy first, unless the newest version already is it (REQ-VERS-005 D3).
+	 *
+	 * @param Dashboard $dashboard     The dashboard.
+	 * @param string    $restoringUser The acting user ID.
+	 *
+	 * @return void
+	 */
+	private function keepWorkingCopy(Dashboard $dashboard, string $restoringUser): void {
+		$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: (string)$dashboard->getUuid(), limit: 1)[0] ?? null;
+		if ($newest !== null && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === true) {
+			return;
+		}
+
+		$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
+		$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
+	}//end keepWorkingCopy()
 
 	/**
 	 * Whether a version holds the same placements as the dashboard now,

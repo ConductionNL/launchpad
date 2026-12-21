@@ -73,23 +73,7 @@ class ActivityPublisher {
 	 * @spec openspec/specs/activity-feed-integration/spec.md
 	 */
 	public function publish(ActivityRow $row, string $recipientUserId): bool {
-		if (in_array(needle: $row->type, haystack: Extension::ALL_EVENTS, strict: true) === false) {
-			$this->tools->logger->warning(
-				message: 'Unknown LaunchPad activity type rejected',
-				context: [
-					'type' => $row->type,
-					'dashboard' => $row->dashboard->uuid,
-				]
-			);
-			return false;
-		}
-
-		if ($row->type === Extension::EVENT_REACTED
-			&& $this->tools->debounce->allowReaction(
-				actorUserId: $row->actorUserId,
-				dashboardUuid: $row->dashboard->uuid
-			) === false
-		) {
+		if ($this->isSuppressed(row: $row) === true) {
 			return false;
 		}
 
@@ -110,6 +94,32 @@ class ActivityPublisher {
 
 		return true;
 	}//end publish()
+
+	/**
+	 * Whether a row is not published: an unknown type, or a reaction the per-actor debounce holds back.
+	 *
+	 * @param ActivityRow $row The activity.
+	 *
+	 * @return bool True when the row is dropped.
+	 */
+	private function isSuppressed(ActivityRow $row): bool {
+		if (in_array(needle: $row->type, haystack: Extension::ALL_EVENTS, strict: true) === false) {
+			$this->tools->logger->warning(
+				message: 'Unknown LaunchPad activity type rejected',
+				context: [
+					'type' => $row->type,
+					'dashboard' => $row->dashboard->uuid,
+				]
+			);
+			return true;
+		}
+
+		return $row->type === Extension::EVENT_REACTED
+			&& $this->tools->debounce->allowReaction(
+				actorUserId: $row->actorUserId,
+				dashboardUuid: $row->dashboard->uuid
+			) === false;
+	}//end isSuppressed()
 
 	/**
 	 * Emit one activity row per recipient in `$recipientUserIds`, plus

@@ -346,6 +346,35 @@ function card(fields, columns, t) {
 }
 
 /**
+ * Extra words a Launchpad type answers in the search, beside its title and
+ * line. The layout widgets that replaced the multi-tile (App or link tile,
+ * Container, Tabs) answer "tiles", so someone looking for the old widget
+ * finds what took its place.
+ *
+ * @param {string} type The registry key.
+ * @param {function(string, string): string} t The translate function.
+ * @return {Array<string>}
+ * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-multi-tile-widget-becomes-a-well-of-tiles-req-apptile-007
+ */
+export function typeSynonyms(type, t) {
+	return ['tile', 'container', 'tabs'].includes(type)
+		? [t('launchpad', 'Tiles')]
+		: []
+}
+
+/**
+ * A Launchpad type's line and its search synonyms, the text a card is found by.
+ *
+ * @param {string} type The registry key.
+ * @param {function(string, string): string} t The translate function.
+ * @return {{line: string, synonyms: Array<string>}}
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
+ */
+function typeSearchText(type, t) {
+	return { line: typeLine(type, t), synonyms: typeSynonyms(type, t) }
+}
+
+/**
  * The cards under "Widgets from Launchpad": each Launchpad type.
  *
  * @param {object} input See {@link pickerCards}.
@@ -362,7 +391,7 @@ function launchpadCards(input, t) {
 				kind: kindOfType(entry.type),
 				section: 'launchpad',
 				title: entry.title,
-				line: typeLine(entry.type, t),
+				...typeSearchText(entry.type, t),
 				// Board LpChooseWidget: each widget shows its own icon (the registry's `icon`).
 				icon: { kind: 'type', name: entry.icon || '' },
 				miniature: { type: entry.type },
@@ -544,7 +573,7 @@ export function assistantOnlyCards(input, t) {
 }
 
 /**
- * The cards of one kind that match the search, by title or line.
+ * The cards of one kind that match the search, by title, line or synonym.
  *
  * @param {Array<object>} cards The cards.
  * @param {string} kind The chosen kind.
@@ -560,8 +589,20 @@ export function filterCards(cards, kind, query) {
 		(card) =>
 			(kind === 'all' || card.kind === kind)
 			&& (needle === ''
-				|| String(card.title).toLowerCase().includes(needle)
-				|| String(card.line).toLowerCase().includes(needle)),
+				|| searchWords(card).some((word) => word.includes(needle))),
+	)
+}
+
+/**
+ * The lower-cased words a card is found by: its title, line and synonyms.
+ *
+ * @param {object} card A picker card.
+ * @return {Array<string>}
+ * @spec openspec/specs/widgets/spec.md#requirement-kinds-with-counts-req-wdg-041
+ */
+function searchWords(card) {
+	return [card.title, card.line, ...(card.synonyms || [])].map((word) =>
+		String(word).toLowerCase(),
 	)
 }
 

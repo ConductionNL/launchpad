@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Service\ScheduledExport\ExportCalculatedValues
  * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldEvaluator
  * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValues
+ * @uses \OCA\LaunchPad\Service\ScheduledExport\TabularWriter
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */

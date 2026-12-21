@@ -98,15 +98,7 @@ class DashboardHierarchies {
 				throw new InvalidArgumentException(message: 'hierarchies['.$index.'].id '.$hierarchy['id'].' is used twice');
 			}
 
-			foreach ($hierarchy['levels'] as $level) {
-				if (in_array($level['dimension'], $dimensions, true) === true) {
-					throw new InvalidArgumentException(
-						message: 'hierarchies['.$index.'] repeats dimension '.$level['dimension']
-					);
-				}
-
-				$dimensions[] = $level['dimension'];
-			}
+			self::claimDimensions(hierarchy: $hierarchy, index: $index, dimensions: $dimensions);
 
 			$ids[]    = $hierarchy['id'];
 			$result[] = $hierarchy;
@@ -114,6 +106,31 @@ class DashboardHierarchies {
 
 		return $result;
 	}//end validated()
+
+	/**
+	 * Record a hierarchy's dimensions, refusing one an earlier hierarchy or level already holds.
+	 *
+	 * @param array<string, mixed> $hierarchy  The normalised descriptor.
+	 * @param int                  $index      Its position, for the refusal message.
+	 * @param list<string>         $dimensions The dimensions taken so far, extended in place.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a dimension is repeated.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	private static function claimDimensions(array $hierarchy, int $index, array &$dimensions): void {
+		foreach ($hierarchy['levels'] as $level) {
+			if (in_array($level['dimension'], $dimensions, true) === true) {
+				throw new InvalidArgumentException(
+					message: 'hierarchies['.$index.'] repeats dimension '.$level['dimension']
+				);
+			}
+
+			$dimensions[] = $level['dimension'];
+		}
+	}//end claimDimensions()
 
 	/**
 	 * One descriptor, normalised.

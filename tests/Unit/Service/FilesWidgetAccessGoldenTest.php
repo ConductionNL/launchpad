@@ -48,6 +48,7 @@ namespace Unit\Service {
 	use OCP\Files\NotPermittedException;
 	use OCP\IPreview;
 	use OCP\IURLGenerator;
+	use PHPUnit\Framework\Attributes\DataProvider;
 	use PHPUnit\Framework\TestCase;
 	use RuntimeException;
 

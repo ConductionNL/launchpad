@@ -102,6 +102,7 @@ namespace Unit\Activity {
 
 	use OCA\LaunchPad\Activity\DebounceHelper;
 	use OCP\ICache;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**

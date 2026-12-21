@@ -17,7 +17,6 @@ use OCA\LaunchPad\Service\DemoSeedRename;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -107,7 +106,6 @@ class DemoSeedRenameTest extends TestCase {
 		];
 	}
 
-	#[DataProvider('refusedNames')]
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedNames')]
 	public function testItRefusesANameThatWouldBreakAStoredText(string $from, string $to): void {
 		$runs = [];

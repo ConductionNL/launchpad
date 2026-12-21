@@ -172,14 +172,51 @@ class DemoDataService implements DemoDataServiceInterface {
 			return null;
 		}
 
+		return $this->objectsIn(data: $data);
+
+	}//end shippedObjectCount()
+
+	/**
+	 * How many objects a decoded descriptor carries.
+	 *
+	 * @param array<string, mixed> $data The decoded descriptor.
+	 *
+	 * @return int The object count, 0 when the descriptor lists none.
+	 */
+	private function objectsIn(array $data): int {
 		$components = ($data['components'] ?? []);
 		if (is_array($components) === false || is_array(($components['objects'] ?? null)) === false) {
 			return 0;
 		}
 
 		return count($components['objects']);
+	}//end objectsIn()
 
-	}//end shippedObjectCount()
+	/**
+	 * Read and decode the shipped descriptor.
+	 *
+	 * @return array<string, mixed> The decoded descriptor.
+	 *
+	 * @throws RuntimeException When the file is missing, unreadable or not valid JSON.
+	 */
+	private function readDescriptor(): array {
+		$path = $this->descriptorPath();
+		if (is_file($path) === false) {
+			throw new RuntimeException('No demo dataset ships with this app (' . self::DESCRIPTOR . ' not found).');
+		}
+
+		$raw = file_get_contents($path);
+		if ($raw === false) {
+			throw new RuntimeException('The demo dataset could not be read: ' . $path);
+		}
+
+		$data = json_decode($raw, true);
+		if (is_array($data) === false) {
+			throw new RuntimeException('The demo dataset is not valid JSON: ' . $path);
+		}
+
+		return $data;
+	}//end readDescriptor()
 
 	/**
 	 * Import the demo dataset.
@@ -208,30 +245,13 @@ class DemoDataService implements DemoDataServiceInterface {
 			return $this->choices->install(dataset: $dataset);
 		}
 
-		$path = $this->descriptorPath();
-		if (is_file($path) === false) {
-			throw new RuntimeException('No demo dataset ships with this app (' . self::DESCRIPTOR . ' not found).');
-		}
-
-		$raw = file_get_contents($path);
-		if ($raw === false) {
-			throw new RuntimeException('The demo dataset could not be read: ' . $path);
-		}
-
-		$data = json_decode($raw, true);
-		if (is_array($data) === false) {
-			throw new RuntimeException('The demo dataset is not valid JSON: ' . $path);
-		}
+		$data = $this->readDescriptor();
 
 		// Counted from the FILE, not the importer's reply, so the number reported
 		// is the number ASKED FOR. An object whose schema does not resolve is
 		// SKIPPED rather than errored, so a discrepancy here is a real condition
 		// an operator should be able to see.
-		$objects = 0;
-		$components = ($data['components'] ?? []);
-		if (is_array($components) === true && is_array(($components['objects'] ?? null)) === true) {
-			$objects = count($components['objects']);
-		}
+		$objects = $this->objectsIn(data: $data);
 
 		$result = $this->configurationService()->importFromApp(
 			appId: self::CONFIG_APP_ID,
@@ -246,6 +266,18 @@ class DemoDataService implements DemoDataServiceInterface {
 		// Engagement-announcements: two news items and a maintenance notice, only when there are none.
 		$this->announcements?->seed();
 
+		return $this->reportImport(objects: $objects, result: $result);
+	}//end install()
+
+	/**
+	 * Count what an import brought in and log it.
+	 *
+	 * @param int                  $objects The objects the descriptor asked for.
+	 * @param array<string, mixed> $result  The importer's reply.
+	 *
+	 * @return array{objects: int, registers: int, schemas: int} What was imported.
+	 */
+	private function reportImport(int $objects, array $result): array {
 		$imported = [
 			'objects'   => $objects,
 			'registers' => count((array)($result['registers'] ?? [])),
@@ -261,7 +293,7 @@ class DemoDataService implements DemoDataServiceInterface {
 		);
 
 		return $imported;
-	}//end install()
+	}//end reportImport()
 
 	/**
 	 * Absolute path to the shipped descriptor.

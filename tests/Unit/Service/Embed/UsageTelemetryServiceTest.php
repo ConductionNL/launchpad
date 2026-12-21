@@ -275,4 +275,33 @@ class UsageTelemetryServiceTest extends TestCase {
 		$this->assertSame(['small' => 0, 'medium' => 0, 'large' => 0, 'unknown' => 2], $report['byViewport']);
 		$this->assertArrayNotHasKey('huge', $report['byViewport']);
 	}//end testAnUnbucketedViewportCountsAsUnknown()
+
+	/**
+	 * Origins and browsers come back by count, statuses by code, and the window edge day is included.
+	 *
+	 * @return void
+	 */
+	public function testTheReportSortsItsBreakdowns(): void {
+		$this->service();
+		$rows = [
+			['pageView', 'https://b.nl', 'Chrome 124', '2026-05-22T09:00:00Z', 401],
+			['pageView', 'https://a.nl', 'Firefox 125', '2026-05-22T09:01:00Z', 200],
+			['pageView', 'https://a.nl', 'Firefox 125', '2026-05-16T00:00:00Z', 200],
+			['pageView', 'https://old.nl', 'Safari 17', '2026-05-15T23:59:00Z', 200],
+		];
+		foreach ($rows as $i => [$type, $origin, $browser, $at, $status]) {
+			$this->objects->objects['launchpad/embed_usage_event']['s' . $i] = [
+				'tokenId' => 't-9', 'eventType' => $type, 'hostOrigin' => $origin, 'userAgent' => $browser,
+				'viewportSize' => 'small', 'timestamp' => $at, 'responseStatusCode' => $status,
+			];
+		}
+
+		$report = $this->service()->report(tokenId: 't-9');
+
+		$this->assertSame(['https://a.nl', 'https://b.nl'], array_column($report['byHostOrigin'], 'label'));
+		$this->assertSame(['Firefox 125', 'Chrome 124'], array_column($report['byBrowser'], 'label'));
+		$this->assertSame(['200' => 2, '401' => 1], $report['byStatus']);
+		$this->assertSame(3, $report['summary']['pageViews']);
+		$this->assertSame(7, $report['days']);
+	}//end testTheReportSortsItsBreakdowns()
 }//end class

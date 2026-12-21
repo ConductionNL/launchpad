@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 22,
+	"templateVersion": 23,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -16,7 +16,7 @@
 		"sortOrder": 0,
 		"publicationStatus": "published",
 		"templateCategory": "Werkplek",
-		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder één rij cijfers: je klanttickets, de open leads, de actieve omgevingen en de open issues. Dan je taken, je agenda en je ongelezen mail. Elk cijfer opent zijn eigen overzicht; tickets, leads en issues hebben hun eigen dashboard (Sales, Service, Development) en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest pipelinq, stackiq, dossiq, Taken, Agenda en Mail.",
+		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet, het weer en je uren deze week (geboekt en nog te boeken tot je contracturen). Daaronder één rij cijfers: je klanttickets, de open leads, de actieve omgevingen en de open issues. Dan je taken, je agenda en je ongelezen mail. Elk cijfer opent zijn eigen overzicht; tickets, leads en issues hebben hun eigen dashboard (Sales, Service, Development) en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest humaniq, pipelinq, stackiq, dossiq, Taken, Agenda en Mail.",
 		"widgets": [
 			{
 				"widgetId": "today-first",
@@ -194,6 +194,56 @@
 			},
 			{
 				"widgetId": "stat",
+				"gridX": 10,
+				"gridY": 0,
+				"gridWidth": 2,
+				"gridHeight": 4,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Uren deze week",
+					"caption": "geboekt / nog te boeken",
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 1
+					},
+					"variant": "primary",
+					"source": {
+						"register": "humaniq",
+						"schema": "TimeEntry",
+						"metric": "sum",
+						"field": "hours",
+						"filter": {
+							"userId": "@me",
+							"date[gte]": "@weekStart",
+							"date[lt]": "@nextWeekStart"
+						}
+					},
+					"limitSource": {
+						"register": "humaniq",
+						"schema": "EmploymentContract",
+						"metric": "max",
+						"field": "hoursPerWeek",
+						"filter": {
+							"userId": "@me",
+							"startDate[lte]": "@today"
+						}
+					},
+					"limit": 40,
+					"limitStyle": "remaining",
+					"link": "/index.php/apps/humaniq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 2
+			},
+			{
+				"widgetId": "stat",
 				"gridX": 0,
 				"gridY": 4,
 				"gridWidth": 3,
@@ -254,7 +304,7 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 2
+				"sortOrder": 3
 			},
 			{
 				"widgetId": "stat",
@@ -312,7 +362,7 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 3
+				"sortOrder": 4
 			},
 			{
 				"widgetId": "stat",
@@ -369,7 +419,7 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 4
+				"sortOrder": 5
 			},
 			{
 				"widgetId": "stat",
@@ -427,7 +477,7 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 5
+				"sortOrder": 6
 			},
 			{
 				"widgetId": "object-list",
@@ -512,7 +562,7 @@
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 6
+				"sortOrder": 7
 			},
 			{
 				"widgetId": "calendar",
@@ -549,7 +599,7 @@
 					"attentionWithinMinutes": 30
 				},
 				"showTitle": 1,
-				"sortOrder": 7
+				"sortOrder": 8
 			},
 			{
 				"widgetId": "nc-widget",
@@ -577,7 +627,7 @@
 					"attentionWhen": true
 				},
 				"showTitle": 1,
-				"sortOrder": 8
+				"sortOrder": 9
 			}
 		]
 	}

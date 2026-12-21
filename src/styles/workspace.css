@@ -167,6 +167,25 @@
 	white-space: nowrap;
 }
 
+/* The row check (`rowCheck`, Mijn taken) is a 44px button in a 44px column and
+   holds no text: it never clips with an ellipsis and keeps no padding. In the
+   board look nextcloud-vue pads every list cell (`.cn-look-board
+   .cn-table-container--board ... td`, 11px 12px), which outranks its own
+   check-cell reset; the button was squeezed again and the rule above drew a
+   stray "…" beside it (vandaag-cloud-polish-1221, cloud Vandaag beta.15).
+   This selector outranks both. */
+.launchpad-container
+	.cn-object-list-widget
+	table.cn-data-table
+	td.cn-table-col--check,
+.launchpad-container
+	.cn-object-list-widget
+	table.cn-data-table
+	th.cn-table-col--check {
+	padding: 0;
+	text-overflow: clip;
+}
+
 /* =========================================================
    A dashboard without a navigation panel (REQ-SHELL-009) runs from edge to
    edge, 28px in from the window: 20px here and the grid's own 8px item

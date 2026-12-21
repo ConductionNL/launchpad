@@ -680,11 +680,16 @@ export default {
 	/* Board conduction/TodayFirst (.cn-tf): the intro 1.3 parts, the card 1
 	   part and at least 360px wide. */
 	grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
-	gap: 32px;
+	/* One row, held to the banner's height: a compact header (Ruben, 21 Dec;
+	   cloud Vandaag is 4 grid rows, 218px at 1728 wide). Its content never
+	   grows the row past the cell, so nothing is cut off at the bottom edge;
+	   a longer list scrolls inside the card instead. */
+	grid-template-rows: minmax(0, 1fr);
+	gap: 24px;
 	align-items: center;
 	height: 100%;
 	box-sizing: border-box;
-	padding: 40px 32px;
+	padding: 20px 28px;
 	border-radius: var(--border-radius-container-large, 12px);
 	background: var(--today-first-ground);
 	color: var(--today-first-text);
@@ -803,8 +808,8 @@ export default {
 	align-items: center;
 	gap: 8px;
 	font-family: var(--today-first-mono, ui-monospace, monospace);
-	margin: 0 0 8px;
-	font-size: 13px;
+	margin: 0 0 4px;
+	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -813,31 +818,39 @@ export default {
 .today-first__greeting {
 	margin: 0;
 	font-family: var(--today-first-display, Figtree, var(--font-face, sans-serif));
-	font-size: 32px;
+	font-size: 26px;
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.15;
 	color: inherit;
 }
 
 .today-first__summary {
-	margin: 12px 0 0;
+	margin: 4px 0 0;
 	max-width: 60ch;
-	font-size: 16px;
-	line-height: 1.5;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+/* The intro sits in the row, vertically centred, and never taller than it. */
+.today-first__intro {
+	align-self: center;
+	min-height: 0;
 }
 
 .today-first__actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 20px;
+	gap: 8px;
+	margin-top: 12px;
 }
 
+/* 36px buttons, inline on one line: the compact header. Still above the
+   24px target size of WCAG 2.2 (2.5.8). */
 .today-first__action {
 	display: inline-flex;
 	align-items: center;
-	min-height: 44px;
-	padding: 0 16px;
+	min-height: 36px;
+	padding: 0 14px;
 	border-radius: var(--border-radius-element, 6px);
 	border: 1px solid var(--today-first-text);
 	font-weight: 600;
@@ -889,7 +902,13 @@ export default {
 }
 
 .today-first__card {
-	padding: 20px 16px 16px;
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	box-sizing: border-box;
+	max-height: 100%;
+	min-height: 0;
+	padding: 12px 16px;
 	border-radius: var(--border-radius-container, 10px);
 	background: var(--today-first-card);
 }
@@ -906,9 +925,11 @@ export default {
 .today-first__list {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 6px;
+	min-height: 0;
 	margin: 0;
 	padding: 0;
+	overflow-y: auto;
 	list-style: none;
 }
 
@@ -917,8 +938,9 @@ export default {
 	grid-template-columns: 24px minmax(0, 1fr) auto;
 	gap: 12px;
 	align-items: center;
-	min-height: 44px;
-	padding: 8px 12px;
+	min-height: 36px;
+	padding: 4px 12px;
+	box-sizing: border-box;
 	border-radius: var(--border-radius-element, 6px);
 	background: var(--today-first-row);
 	color: inherit;
@@ -1102,6 +1124,7 @@ export default {
 @media (max-width: 900px) {
 	.today-first {
 		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
 		padding: 24px 16px;
 		/* Stacked, the hero is as tall as its content (the grid cell follows). */
 		height: auto;
@@ -1131,8 +1154,12 @@ export default {
 	display: none;
 }
 
-.today-first:has(.today-first__controls:not(:empty)) {
-	padding-top: 56px;
+/* The docked menu (44px at 8px from the top) sits over the card's column
+   only, so only the card moves below it; padding the whole banner 56px on
+   top pushed the intro's buttons out of a 4-row header (cloud Vandaag). */
+.today-first:has(.today-first__controls:not(:empty)) .today-first__card {
+	align-self: end;
+	max-height: calc(100% - 36px);
 }
 
 .today-first__controls :deep(.button-vue),

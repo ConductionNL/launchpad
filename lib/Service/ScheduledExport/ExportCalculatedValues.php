@@ -83,22 +83,38 @@ class ExportCalculatedValues {
 				continue;
 			}
 
-			$outcome = $this->evaluator->evaluateField(
-				ast: (array) $field['compiledExpression'],
-				expression: (string) ($field['expression'] ?? ''),
-				context: [
-					'row'              => ($dataById[$widgetId] ?? []),
-					'calculated'       => $values[$widgetId],
-					'widgets'          => $dataById,
-					'widgetCalculated' => $values,
-				],
-				nowMs: $nowMs
-			);
-			$values[$widgetId][$name] = $outcome['value'];
-		}//end foreach
+			$values[$widgetId][$name] = $this->evaluateField(field: $field, widgetId: $widgetId, dataById: $dataById, values: $values, nowMs: $nowMs);
+		}
 
 		return $values;
 	}//end values()
+
+	/**
+	 * One calculated field's value, evaluated against the widget's row and the values computed so far.
+	 *
+	 * @param array<string, mixed>                $field    The compiled field.
+	 * @param string                              $widgetId The owning widget id.
+	 * @param array<string, array<string, mixed>> $dataById Each widget's data, by widget id.
+	 * @param array<string, array<string, mixed>> $values   The values computed so far, by widget id.
+	 * @param int|float|null                      $nowMs    The moment `now()` reads; the clock when null.
+	 *
+	 * @return mixed
+	 */
+	private function evaluateField(array $field, string $widgetId, array $dataById, array $values, int|float|null $nowMs): mixed {
+		$outcome = $this->evaluator->evaluateField(
+			ast: (array) $field['compiledExpression'],
+			expression: (string) ($field['expression'] ?? ''),
+			context: [
+				'row'              => ($dataById[$widgetId] ?? []),
+				'calculated'       => $values[$widgetId],
+				'widgets'          => $dataById,
+				'widgetCalculated' => $values,
+			],
+			nowMs: $nowMs
+		);
+
+		return $outcome['value'];
+	}//end evaluateField()
 
 	/**
 	 * The widgets with compiled calculated fields, by id, each with its fields by name.

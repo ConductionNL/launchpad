@@ -221,6 +221,17 @@ class TitlePlacementServiceTest extends TestCase {
 		$this->assertSame([6, 6], [$title->getGridX(), $title->getGridWidth()]);
 	}
 
+	public function testAnUpdateAppliesTheGridAndTheRuleMatchParts(): void {
+		$tile = self::placement(id: 12, widgetId: 'tile', gridY: 2);
+		$this->placements->method('find')->willReturn($tile);
+		$this->placements->method('update')->willReturnArgument(0);
+
+		$this->placementService()->updatePlacement(placementId: 12, data: ['gridX' => 5, 'ruleMatch' => 'all']);
+
+		$this->assertSame(5, $tile->getGridX());
+		$this->assertSame('all', $tile->getRuleMatch());
+	}
+
 	public function testOtherWidgetsAreStillHidden(): void {
 		$tile = self::placement(id: 11, widgetId: 'tile', gridY: 2);
 		$tile->setIsVisible(1);

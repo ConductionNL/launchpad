@@ -244,19 +244,56 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		// One read for the placements that ask for an acknowledgement on all of
 		// these dashboards, instead of every placement of each dashboard (this
-		// runs on every Workspace render). Grouped back per dashboard, each in its
-		// placement order, so the first dashboard to carry a key still names it.
-		$byDashboard = [];
-		$dashboardIds = array_map(static fn (Dashboard $dashboard): int => (int)$dashboard->getId(), $dashboards);
-		$keys = [];
-		foreach ($this->placementMapper->findAcknowledgeableByDashboardIds(dashboardIds: $dashboardIds) as $placement) {
-			$byDashboard[(int)$placement->getDashboardId()][] = $placement;
-			$keys[(string)$placement->getAnnouncementKey()] = true;
-		}
+		// runs on every Workspace render).
+		[$byDashboard, $keys] = $this->acknowledgeablePlacements(dashboards: $dashboards);
 
 		// The receipts of all these announcements in one read; the first
 		// outstanding placement of each announcement is the one it names.
-		$versions = $this->confirmedVersions(userId: $userId, keys: array_map('strval', array_keys($keys)));
+		$versions = $this->confirmedVersions(userId: $userId, keys: $keys);
+		$first    = $this->firstOutstanding(dashboards: $dashboards, byDashboard: $byDashboard, versions: $versions);
+
+		$addressed = $this->addressedKeys(keys: array_map('strval', array_keys($first)), userId: $userId);
+		foreach ($first as $key => [$dashboard, $placement]) {
+			if (($addressed[$key] ?? false) === true) {
+				$items[] = $this->pendingItem(dashboard: $dashboard, placement: $placement);
+			}
+		}
+
+		return [
+			'count' => count($items),
+			'items' => $items,
+		];
+	}//end getPending()
+
+	/**
+	 * The placements that ask for an acknowledgement, grouped per dashboard in placement order.
+	 *
+	 * @param array<int, Dashboard> $dashboards The dashboards.
+	 *
+	 * @return array{0: array<int, array<int, WidgetPlacement>>, 1: list<string>} The placements per dashboard id and the announcement keys.
+	 */
+	private function acknowledgeablePlacements(array $dashboards): array {
+		$byDashboard  = [];
+		$dashboardIds = array_map(static fn (Dashboard $dashboard): int => (int)$dashboard->getId(), $dashboards);
+		$keys         = [];
+		foreach ($this->placementMapper->findAcknowledgeableByDashboardIds(dashboardIds: $dashboardIds) as $placement) {
+			$byDashboard[(int)$placement->getDashboardId()][] = $placement;
+			$keys[(string)$placement->getAnnouncementKey()]   = true;
+		}
+
+		return [$byDashboard, array_map('strval', array_keys($keys))];
+	}//end acknowledgeablePlacements()
+
+	/**
+	 * The first outstanding placement of each announcement, so the first dashboard to carry a key still names it.
+	 *
+	 * @param array<int, Dashboard>                         $dashboards  The dashboards, in order.
+	 * @param array<int, array<int, WidgetPlacement>>    $byDashboard The placements per dashboard id.
+	 * @param array<string, array<int, int>>                $versions    The confirmed versions per key.
+	 *
+	 * @return array<string, array{0: Dashboard, 1: WidgetPlacement}> Per key, the dashboard and placement.
+	 */
+	private function firstOutstanding(array $dashboards, array $byDashboard, array $versions): array {
 		$first = [];
 		foreach ($dashboards as $dashboard) {
 			foreach (($byDashboard[(int)$dashboard->getId()] ?? []) as $placement) {
@@ -271,18 +308,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			}
 		}
 
-		$addressed = $this->addressedKeys(keys: array_map('strval', array_keys($first)), userId: $userId);
-		foreach ($first as $key => [$dashboard, $placement]) {
-			if (($addressed[$key] ?? false) === true) {
-				$items[] = $this->pendingItem(dashboard: $dashboard, placement: $placement);
-			}
-		}
-
-		return [
-			'count' => count($items),
-			'items' => $items,
-		];
-	}//end getPending()
+		return $first;
+	}//end firstOutstanding()
 
 	/**
 	 * Which of the announcements are addressed to the user, as

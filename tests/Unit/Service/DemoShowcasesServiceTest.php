@@ -904,6 +904,7 @@ class DemoShowcasesServiceTest extends TestCase {
 			array: $placed
 		);
 		$this->assertSame(expected: ['en' => 'dossiq · Cases', 'nl' => 'dossiq · Zaken'], actual: $contents[1]['label'] ?? null);
+		$this->assertSame(expected: 'Mijn zaken', actual: $contents[4]['title']['nl'] ?? null);
 		$this->assertSame(expected: 'Nieuwe zaak', actual: $contents[4]['addLabel']['nl'] ?? null);
 		$this->assertSame(expected: 'Termijn', actual: $contents[4]['columns'][3]['label']['nl'] ?? null);
 		$this->assertSame(expected: 'Agenda openen', actual: $contents[6]['headerLink']['label']['nl'] ?? null);

@@ -206,6 +206,8 @@ the reader's language. The five organisation showcases stay NL-only.
 - **THEN** the dashboard MUST have a translation row `en` "Case handler", primary, and a row `nl` "Zaakbehandelaar"
 - **AND** a reader whose Nextcloud language is Dutch MUST see "Zaakbehandelaar", "Mijn zaken", "Nieuwe zaak" and "Agenda openen"
 
+@e2e exclude covered by `tests/Unit/Service/DemoShowcasesServiceTest.php::testInstallWritesTheManifestTranslationsAsDashboardRows` (phpunit); the install writes the translation rows and the Dutch texts the widgets resolve by reader language
+
 #### Scenario: A role showcase installs as a read-only group dashboard
 - **GIVEN** showcase `case-handler`
 - **WHEN** an admin installs it

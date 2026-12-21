@@ -85,38 +85,46 @@ class MacroRenderer {
 	 * @return string The fragment with `<ac:image>` rewritten.
 	 */
 	private function renderImages(string $html): string {
-		$pattern = '/<ac:image\b[^>]*>(.*?)<\/ac:image>/is';
-		$callback = static function (array $match): string {
-			$body = (string)($match[1] ?? '');
-			if (preg_match(pattern: '/ri:filename\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
-				$name = htmlspecialchars(
-					string: $matches[1],
-					flags: (ENT_QUOTES | ENT_SUBSTITUTE),
-					encoding: 'UTF-8'
-				);
-				return '<img src="' . $name . '" alt="' . $name . '">';
-			}
-
-			if (preg_match(pattern: '/ri:value\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
-				$url = htmlspecialchars(
-					string: $matches[1],
-					flags: (ENT_QUOTES | ENT_SUBSTITUTE),
-					encoding: 'UTF-8'
-				);
-				return '<img src="' . $url . '" alt="">';
-			}
-
-			return '';
-		};
-
 		$result = preg_replace_callback(
-			pattern: $pattern,
-			callback: $callback,
+			pattern: '/<ac:image\b[^>]*>(.*?)<\/ac:image>/is',
+			callback: static fn (array $match): string => self::imageTag(body: (string)($match[1] ?? '')),
 			subject: $html
 		);
 
 		return ($result ?? $html);
 	}//end renderImages()
+
+	/**
+	 * Build the `<img>` for the body of one `<ac:image>`: an attachment
+	 * filename wins over an external URL, and neither gives nothing.
+	 *
+	 * @param string $body The inner markup of the `<ac:image>` element.
+	 *
+	 * @return string The `<img>` tag, or an empty string.
+	 */
+	private static function imageTag(string $body): string {
+		if (preg_match(pattern: '/ri:filename\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
+			$name = self::escapeAttribute(value: $matches[1]);
+			return '<img src="' . $name . '" alt="' . $name . '">';
+		}
+
+		if (preg_match(pattern: '/ri:value\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
+			return '<img src="' . self::escapeAttribute(value: $matches[1]) . '" alt="">';
+		}
+
+		return '';
+	}//end imageTag()
+
+	/**
+	 * Escape a value for use inside a double-quoted HTML attribute.
+	 *
+	 * @param string $value The raw value.
+	 *
+	 * @return string The escaped value.
+	 */
+	private static function escapeAttribute(string $value): string {
+		return htmlspecialchars(string: $value, flags: (ENT_QUOTES | ENT_SUBSTITUTE), encoding: 'UTF-8');
+	}//end escapeAttribute()
 
 	/**
 	 * Render `<ac:structured-macro ac:name="code">` as `<pre><code>…</code></pre>`.

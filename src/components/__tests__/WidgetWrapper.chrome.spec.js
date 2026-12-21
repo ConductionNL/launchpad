@@ -137,6 +137,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 			'calendar',
 			'announcements',
 			'status-report',
+			'nc-widget',
 		]) {
 			const wrapper = mountWrapper({ id: 1, widgetId })
 			expect(wrapper.classes(), widgetId).toContain(

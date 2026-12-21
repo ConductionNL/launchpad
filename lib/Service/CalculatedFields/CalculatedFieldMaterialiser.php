@@ -308,24 +308,7 @@ class CalculatedFieldMaterialiser {
 	 * @return array<string,array<string,mixed>>
 	 */
 	private function properties(string $widgetId, array $fields, array $candidates, array $expressions): array {
-		$ordered = [];
-		$visit   = function (string $name) use (&$visit, &$ordered, $fields, $candidates): void {
-			if (isset($ordered[$name]) === true || isset($candidates[$name]) === false) {
-				return;
-			}
-
-			$ordered[$name] = false;
-			foreach ($this->translator->calculatedNames(node: ($fields[$candidates[$name]]['compiledExpression'] ?? null)) as $dependency) {
-				$visit($dependency);
-			}
-
-			unset($ordered[$name]);
-			$ordered[$name] = true;
-		};
-		foreach (array_keys($candidates) as $name) {
-			$visit((string) $name);
-		}
-
+		$ordered = $this->dependencyOrder(fields: $fields, candidates: $candidates);
 		$properties = [];
 		foreach (array_keys($ordered) as $name) {
 			$field       = $fields[$candidates[$name]];
@@ -351,6 +334,36 @@ class CalculatedFieldMaterialiser {
 
 		return $properties;
 	}//end properties()
+
+	/**
+	 * The materialised field names with every field after the fields it depends on.
+	 *
+	 * @param array<int,array<string,mixed>> $fields     The fields.
+	 * @param array<string,int>              $candidates Materialised name => index.
+	 *
+	 * @return array<string,bool> The names as keys, in dependency order.
+	 */
+	private function dependencyOrder(array $fields, array $candidates): array {
+		$ordered = [];
+		$visit   = function (string $name) use (&$visit, &$ordered, $fields, $candidates): void {
+			if (isset($ordered[$name]) === true || isset($candidates[$name]) === false) {
+				return;
+			}
+
+			$ordered[$name] = false;
+			foreach ($this->translator->calculatedNames(node: ($fields[$candidates[$name]]['compiledExpression'] ?? null)) as $dependency) {
+				$visit($dependency);
+			}
+
+			unset($ordered[$name]);
+			$ordered[$name] = true;
+		};
+		foreach (array_keys($candidates) as $name) {
+			$visit((string) $name);
+		}
+
+		return $ordered;
+	}//end dependencyOrder()
 
 	/**
 	 * Field name => property key, for the given names.

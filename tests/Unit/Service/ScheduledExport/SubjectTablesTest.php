@@ -379,6 +379,24 @@ class SubjectTablesTest extends TestCase {
 
 		$this->assertSame(expected: ['title' => 'Bezwaren: calculated fields', 'headers' => ['Cases shown'], 'rows' => [[1]]], actual: $tables[1]);
 	}//end testCalculatedFieldsFollowTheirWidgetEvaluatedOverTheFilteredRows()
+
+	/**
+	 * A calculated field that never compiled has no value, so it gets no column, and a field without a label is headed by its name.
+	 *
+	 * @return void
+	 */
+	public function testAFieldWithoutAValueGetsNoColumnAndAnUnlabelledOneIsHeadedByItsName(): void {
+		$total     = ['type' => 'fieldRef', 'source' => 'self', 'path' => 'total'];
+		$placement = self::placement(id: 32, title: 'Bezwaren', content: ['rows' => [['gemeenteCode' => 'GM0355']]]);
+		$placement->setCalculatedFields((string)json_encode([['name' => 'cases', 'compiledExpression' => $total], ['name' => 'draft', 'label' => 'Draft']]));
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(32)->willReturn($placement);
+
+		$tables = $this->tables(type: 'widget', id: '32');
+
+		$this->assertSame(expected: ['title' => 'Bezwaren: calculated fields', 'headers' => ['cases'], 'rows' => [[1]]], actual: $tables[1]);
+	}//end testAFieldWithoutAValueGetsNoColumnAndAnUnlabelledOneIsHeadedByItsName()
+
 	/**
 	 * A chart widget exported as CSV gives the chart's own data as a table,
 	 * its series keys as headers and one row per point, never a picture.

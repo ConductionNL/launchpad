@@ -366,6 +366,18 @@ class DashboardService {
 			return null;
 		}
 
+		return $this->envelopeFor(entry: $entry, userId: $userId);
+	}//end getDashboardForUser()
+
+	/**
+	 * The `{dashboard, placements, permissionLevel, source}` envelope of one visible entry.
+	 *
+	 * @param array{dashboard: Dashboard, source: string} $entry  The visible entry.
+	 * @param string                                      $userId The viewing user.
+	 *
+	 * @return array The envelope.
+	 */
+	private function envelopeFor(array $entry, string $userId): array {
 		$dashboard = $entry['dashboard'];
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
@@ -402,7 +414,7 @@ class DashboardService {
 			result: $this->builders->dashResolver->buildResult(dashboard: $dashboard, placements: $layered),
 			userId: $userId
 		) + ['source' => (string)$entry['source']];
-	}//end getDashboardForUser()
+	}//end envelopeFor()
 
 	/**
 	 * The first visible entry for the dashboard ID.

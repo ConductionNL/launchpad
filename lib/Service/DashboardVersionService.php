@@ -984,25 +984,7 @@ class DashboardVersionService {
 		}
 
 		try {
-			$this->stores->placementMapper->deleteByDashboardId(
-				dashboardId: $dashboardId
-			);
-
-			foreach ($rawPlacements as $placementData) {
-				if (is_array($placementData) === false) {
-					continue;
-				}
-
-				$entity = $this->hydratePlacement(
-					placementData: $placementData,
-					dashboardId: $dashboardId
-				);
-				if ($entity === null) {
-					continue;
-				}
-
-				$this->stores->placementMapper->insert(entity: $entity);
-			}//end foreach
+			$this->replacePlacements(dashboardId: $dashboardId, rawPlacements: $rawPlacements);
 		} catch (Throwable $t) {
 			$this->logger->error(
 				message: 'launchpad: applySnapshotPayload failed for dashboard ' . $dashboardId,
@@ -1011,6 +993,38 @@ class DashboardVersionService {
 			throw $t;
 		}//end try
 	}//end applySnapshotPayload()
+
+	/**
+	 * Delete the dashboard's placements and insert the snapshot's, skipping entries that cannot be hydrated.
+	 *
+	 * @param int   $dashboardId   The dashboard being restored.
+	 * @param array $rawPlacements The snapshot's `placements` list.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When a mapper operation fails.
+	 */
+	private function replacePlacements(int $dashboardId, array $rawPlacements): void {
+		$this->stores->placementMapper->deleteByDashboardId(
+			dashboardId: $dashboardId
+		);
+
+		foreach ($rawPlacements as $placementData) {
+			if (is_array($placementData) === false) {
+				continue;
+			}
+
+			$entity = $this->hydratePlacement(
+				placementData: $placementData,
+				dashboardId: $dashboardId
+			);
+			if ($entity === null) {
+				continue;
+			}
+
+			$this->stores->placementMapper->insert(entity: $entity);
+		}
+	}//end replacePlacements()
 
 	/**
 	 * Build one WidgetPlacement from a snapshot entry.

@@ -116,13 +116,7 @@ class CalculatedFieldMaterialiser {
 	 * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-004-server-side-evaluation-via-openregister-computed-fields
 	 */
 	public function plan(string $widgetId, array $fields): array {
-		$candidates = [];
-		foreach ($fields as $index => $field) {
-			$mode = ($field['evaluationMode'] ?? 'client');
-			if (($mode === 'server' || $mode === 'both') && is_string($field['name'] ?? null) === true) {
-				$candidates[$field['name']] = $index;
-			}
-		}
+		$candidates = $this->serverCandidates(fields: $fields);
 
 		$warnings = [];
 		[$candidates, $expressions, $unsupported] = $this->materialisable(widgetId: $widgetId, fields: $fields, candidates: $candidates);
@@ -148,6 +142,25 @@ class CalculatedFieldMaterialiser {
 			'properties' => $this->properties(widgetId: $widgetId, fields: $fields, candidates: $candidates, expressions: $expressions),
 		];
 	}//end plan()
+
+	/**
+	 * The fields that ask for server evaluation, as name => index.
+	 *
+	 * @param list<array<string,mixed>> $fields The widget's calculated fields.
+	 *
+	 * @return array<string,int> The candidate indexes by field name.
+	 */
+	private function serverCandidates(array $fields): array {
+		$candidates = [];
+		foreach ($fields as $index => $field) {
+			$mode = ($field['evaluationMode'] ?? 'client');
+			if (($mode === 'server' || $mode === 'both') && is_string($field['name'] ?? null) === true) {
+				$candidates[$field['name']] = $index;
+			}
+		}
+
+		return $candidates;
+	}//end serverCandidates()
 
 	/**
 	 * Downgrade every materialised field of a plan to client mode, for when

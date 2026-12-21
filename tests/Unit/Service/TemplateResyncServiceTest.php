@@ -278,6 +278,9 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->assertSame(2, $result['totalCopies']);
 		// Both copies are missing the new "announcements" placement.
 		$this->assertSame(2, $result['affectedCount']);
+		// No copy holds the new template placement, so the rollout summary lists it as gained.
+		$this->assertCount(1, $result['gained']);
+		$this->assertSame([], $result['lost']);
 
 		$aliceReport = $this->findCopyReport($result['copies'], 100);
 		$this->assertSame(1, $aliceReport['toAdd']);

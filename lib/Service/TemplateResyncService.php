@@ -295,32 +295,10 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			templateId: $templateId
 		);
 
-		$copyReports = [];
-		$affectedCount = 0;
-		$copyLayouts = [];
-
-		foreach ($copies as $copy) {
-			$copyPlacements = $this->stores->placementMapper->findByDashboardId(
-				dashboardId: $copy->getId()
-			);
-			$copyLayouts[] = $copyPlacements;
-			$diff = $this->differ->bound(strategy: $strategy, columns: $this->columnsOf(copy: $copy))->diff(
-				templatePlacements: $templatePlacements,
-				copyPlacements: $copyPlacements
-			);
-
-			$hasChanges = $this->differ->hasChanges(diff: $diff);
-			if ($hasChanges === true) {
-				$affectedCount++;
-			}
-
-			$copyReports[] = $this->summarizeCopy(
-				copy: $copy,
-				diff: $diff,
-				applied: false,
-				error: null
-			);
-		}//end foreach
+		$preview       = $this->previewCopies(copies: $copies, templatePlacements: $templatePlacements, strategy: $strategy);
+		$copyReports   = $preview['reports'];
+		$affectedCount = $preview['affected'];
+		$copyLayouts   = $preview['layouts'];
 
 		return [
 			'templateId' => $templateId,
@@ -333,6 +311,50 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			copies: $copyLayouts
 		);
 	}//end planResync()
+
+	/**
+	 * Diff every copy against the template without applying anything.
+	 *
+	 * @param array<int, Dashboard> $copies             The copies based on the template.
+	 * @param array<int, mixed>     $templatePlacements The template's placements.
+	 * @param string                $strategy           The resync strategy.
+	 *
+	 * @return array{reports: array<int, mixed>, affected: int, layouts: array<int, mixed>} Per-copy reports, copies with changes, copy layouts.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
+	 */
+	private function previewCopies(array $copies, array $templatePlacements, string $strategy): array {
+		$reports  = [];
+		$affected = 0;
+		$layouts  = [];
+		foreach ($copies as $copy) {
+			$copyPlacements = $this->stores->placementMapper->findByDashboardId(
+				dashboardId: $copy->getId()
+			);
+			$layouts[] = $copyPlacements;
+			$diff = $this->differ->bound(strategy: $strategy, columns: $this->columnsOf(copy: $copy))->diff(
+				templatePlacements: $templatePlacements,
+				copyPlacements: $copyPlacements
+			);
+
+			if ($this->differ->hasChanges(diff: $diff) === true) {
+				$affected++;
+			}
+
+			$reports[] = $this->summarizeCopy(
+				copy: $copy,
+				diff: $diff,
+				applied: false,
+				error: null
+			);
+		}
+
+		return [
+			'reports' => $reports,
+			'affected' => $affected,
+			'layouts' => $layouts,
+		];
+	}//end previewCopies()
 
 	/**
 	 * The copy's grid column count; 12 when unset.
@@ -847,25 +869,9 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 */
 	private function emitAuditEvent(Dashboard $template, array $run): void {
 		$templateId    = $run['templateId'];
-		$templateName  = (string)$template->getName();
-		$strategy      = $run['strategy'];
-		$affectedCount = $run['affectedCount'];
 		$actingAdminId = $run['actingAdminId'];
 		try {
-			$row = new ActivityRow(
-				type: Extension::EVENT_UPDATED,
-				actorUserId: $actingAdminId,
-				dashboard: new ActivitySubject(
-					uuid: 'template-resync-' . $templateId,
-					name: 'Template resync: ' . $templateName . ' (' . $strategy . ', ' . $affectedCount . ' copies)'
-				),
-				extraParams: [
-					'templateResync' => true,
-					'templateId' => $templateId,
-					'strategy' => $strategy,
-					'affectedCount' => $affectedCount,
-				]
-			);
+			$row = $this->auditRow(template: $template, run: $run);
 			$this->activityPublisher->publish(row: $row, recipientUserId: $actingAdminId);
 		} catch (Throwable $t) {
 			$this->logger->warning(
@@ -877,6 +883,37 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			);
 		}//end try
 	}//end emitAuditEvent()
+
+	/**
+	 * The activity row that records a template resync run.
+	 *
+	 * @param Dashboard            $template The resynced template.
+	 * @param array<string, mixed> $run      The run: templateId, strategy, affectedCount, actingAdminId.
+	 *
+	 * @return ActivityRow The row to publish.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
+	 */
+	private function auditRow(Dashboard $template, array $run): ActivityRow {
+		$templateId    = $run['templateId'];
+		$strategy      = $run['strategy'];
+		$affectedCount = $run['affectedCount'];
+
+		return new ActivityRow(
+			type: Extension::EVENT_UPDATED,
+			actorUserId: $run['actingAdminId'],
+			dashboard: new ActivitySubject(
+				uuid: 'template-resync-' . $templateId,
+				name: 'Template resync: ' . (string)$template->getName() . ' (' . $strategy . ', ' . $affectedCount . ' copies)'
+			),
+			extraParams: [
+				'templateResync' => true,
+				'templateId' => $templateId,
+				'strategy' => $strategy,
+				'affectedCount' => $affectedCount,
+			]
+		);
+	}//end auditRow()
 
 	/**
 	 * Notify the copy's owner that an administrator updated their

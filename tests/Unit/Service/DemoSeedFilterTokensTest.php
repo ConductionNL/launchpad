@@ -23,7 +23,7 @@ class DemoSeedFilterTokensTest extends TestCase {
 	/**
 	 * The tokens nextcloud-vue's resolveFilterTokens knows, whole or as a prefix.
 	 */
-	private const RESOLVABLE = '/^@(me|myGroups|myTeam|now|today([+-]\d+d)?|monthStart|monthEnd|nextMonthStart|quarterStart|yearStart'
+	private const RESOLVABLE = '/^@(me|myGroups|myTeam|now|today([+-]\d+d)?|monthStart|monthEnd|nextMonthStart|weekStart|nextWeekStart|quarterStart|yearStart'
 		. '|currentFiscalYear|objectId)$|^@(range|object|workspace|config|context|resolved)\./';
 
 	/**

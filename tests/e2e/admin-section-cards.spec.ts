@@ -17,13 +17,19 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e admin-settings::controls-keeps-its-blocks-as-cards
+ *   @e2e admin-settings::sharing-looks-like-general
  *   @e2e admin-settings::demo-data-is-a-table-not-a-grid-of-pictures
  */
 
 import type { Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import {
+	readGroupOrder,
+	writeGroupOrder,
+} from './fixtures/role-feature-permissions.ts'
 import { adminTab } from './support/adminTab.ts'
+import { adminContext, createGroup, removeGroup } from './support/principals.ts'
 
 const ADMIN_PAGE = '/index.php/settings/admin/launchpad'
 
@@ -112,6 +118,101 @@ test.describe('REVIEW-LAUNCHPAD 53 the Sharing tab is drawn like the other admin
 			await expect(card, title).toBeVisible({ timeout: 60_000 })
 			expect(await cardLook(card), title).toEqual(expected)
 		}
+	})
+})
+
+test.describe('admin-settings: Sharing looks like General', () => {
+	const STAMP = `${Date.now()}`
+	const ORDERED = [`e2e-order-a-${STAMP}`, `e2e-order-b-${STAMP}`]
+	const INACTIVE = `e2e-order-off-${STAMP}`
+	let orderBefore: string[] | null = null
+
+	test.beforeAll(async () => {
+		const admin = await adminContext()
+		for (const group of [...ORDERED, INACTIVE]) {
+			await createGroup(admin, group)
+		}
+		orderBefore = await readGroupOrder(admin)
+		await writeGroupOrder(admin, ['admin', ...ORDERED])
+		await admin.dispose()
+	})
+
+	test.afterAll(async () => {
+		const admin = await adminContext()
+		if (orderBefore !== null) {
+			await writeGroupOrder(admin, orderBefore)
+		}
+		for (const group of [...ORDERED, INACTIVE]) {
+			await removeGroup(admin, group)
+		}
+		await admin.dispose()
+	})
+
+	test('Who may share ends in one Save at the right that alone stores; Order of groups is one numbered list with Up below the first row, one Save, and the inactive groups under a divider', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 1440, height: 900 })
+		await openTab(page, 'sharing')
+
+		// "Who may share, and with whom": one Save, at the right of the card.
+		const policy = page.locator('[data-test="dashboard-sharing-policy"]')
+		await expect(policy).toBeVisible({ timeout: 60_000 })
+		const policySave = policy.getByRole('button', { name: 'Save', exact: true })
+		await expect(policySave).toHaveCount(1)
+		const policyBox = (await policy.boundingBox())!
+		const saveBox = (await policySave.boundingBox())!
+		expect(
+			policyBox.x + policyBox.width - (saveBox.x + saveBox.width),
+			'Save sits at the right edge of the card',
+		).toBeLessThanOrEqual(48)
+
+		// Changing a choice stores nothing until Save is pressed.
+		const writes: string[] = []
+		page.on('request', (request) => {
+			if (
+				request.method() !== 'GET'
+				&& /\/api\/admin\/(settings|sharing)/.test(request.url())
+			) {
+				writes.push(`${request.method()} ${request.url()}`)
+			}
+		})
+		await policy.getByText('Nobody', { exact: true }).first().click()
+		await page.waitForTimeout(1500)
+		expect(writes, 'a choice alone stored the policy').toEqual([])
+
+		// "Order of groups": one numbered list, Up usable on every row but the
+		// first, one Save, and the inactive groups at the end of the same list.
+		const order = page.locator('[data-test="sharing-group-priority"]')
+		await expect(order).toBeVisible()
+		const active = order.locator('ol.group-priority__list--active')
+		await expect(active).toHaveCount(1)
+		const rows = active.locator(':scope > li')
+		await expect(rows).toHaveCount(3)
+		for (let index = 0; index < 3; index++) {
+			const up = rows.nth(index).getByRole('button', { name: /up$/ })
+			if (index === 0) {
+				await expect(up, 'the first row cannot move up').toBeDisabled()
+			} else {
+				await expect(up, `row ${index + 1} has Up`).toBeEnabled()
+			}
+		}
+		await expect(
+			order.getByRole('button', { name: 'Save', exact: true }),
+		).toHaveCount(1)
+
+		const inactive = order.locator('.group-priority__list--inactive')
+		await expect(inactive).toContainText(INACTIVE)
+		await expect(order.getByText('Inactive', { exact: true })).toBeVisible()
+		const activeBox = (await active.boundingBox())!
+		const inactiveBox = (await inactive.boundingBox())!
+		expect(
+			inactiveBox.y,
+			'the inactive groups follow the active list',
+		).toBeGreaterThan(activeBox.y + activeBox.height - 1)
+		expect(
+			Math.abs(inactiveBox.x - activeBox.x),
+			'the inactive groups are not a second column',
+		).toBeLessThanOrEqual(24)
 	})
 })
 

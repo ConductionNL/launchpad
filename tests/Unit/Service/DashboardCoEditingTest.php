@@ -26,6 +26,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Exception\StalePlacementException;
 use OCA\LaunchPad\Service\FreeSpotFinder;
 use OCA\LaunchPad\Service\PlacementService;
@@ -46,6 +47,8 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\TileLinkTarget
  * @uses   \OCA\LaunchPad\Service\TileLinkValidator
  * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Db\ContainerChildKeys
+ * @uses \OCA\LaunchPad\Service\VideoContent
  */
 class DashboardCoEditingTest extends TestCase {
 
@@ -108,6 +111,28 @@ class DashboardCoEditingTest extends TestCase {
 		// On top of Marieke's version, Sanne's change goes through.
 		$service->updatePlacement(placementId: 1, data: ['version' => 4, 'customTitle' => 'Kalender']);
 		$this->assertSame(['Kalender', 5], [$this->saved[1]->getCustomTitle(), $this->saved[1]->getVersion()]);
+	}
+
+	/**
+	 * A change the updaters refuse (HTTP 400) claims no version: the corrected retry on the
+	 * same version goes through instead of being refused as stale (cloud's Vandaag, 20 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testARefusedChangeLeavesTheVersionForTheRetry(): void {
+		$service = $this->service();
+
+		try {
+			$service->updatePlacement(placementId: 1, data: ['version' => 3, 'content' => ['url' => ['nl' => 'a', 'en' => 'b']]]);
+			$this->fail('A language map on a URL must be refused.');
+		} catch (InvalidWidgetContentException $e) {
+			$this->assertStringContainsString('content.url', $e->getMessage());
+		}
+
+		$this->assertSame(3, $this->saved[1]->getVersion());
+
+		$service->updatePlacement(placementId: 1, data: ['version' => 3, 'content' => ['url' => 'https://example.org']]);
+		$this->assertSame(4, $this->saved[1]->getVersion());
 	}
 
 	/**

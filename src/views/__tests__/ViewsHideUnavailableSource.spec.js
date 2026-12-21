@@ -192,6 +192,57 @@ describe('Views holds a hideable widget until its source is answered', () => {
 	})
 })
 
+describe('Views follows one hideable list from the first render to the answer', () => {
+	/**
+	 * @return {object} a promise whose answer the test hands in later.
+	 */
+	function deferred() {
+		let settle
+		const promise = new Promise((resolve, reject) => {
+			settle = { resolve, reject }
+		})
+		return { promise, ...settle }
+	}
+
+	// @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+	it('holds the list in its placeholder while dossiq is asked, then leaves it out on the 404', async () => {
+		const pending = deferred()
+		get.mockImplementation(() => pending.promise)
+		const host = makeHost([header, cases])
+
+		const probe = host.probeHideableSources()
+		// Before the answer: the list is on the page only as a placeholder,
+		// so neither its rows nor its error line can show.
+		expect(host.shownPlacements.map((p) => p.id)).toEqual([1, 2])
+		expect(host.awaitsSourceAnswer(cases)).toBe(true)
+
+		pending.reject({ response: { status: 404 } })
+		await probe
+
+		// Once the answer is in, the list is gone; the header stays.
+		expect(host.shownPlacements.map((p) => p.id)).toEqual([1])
+		expect(get).toHaveBeenCalledTimes(1)
+	})
+
+	// @spec openspec/specs/admin-templates/spec.md#req-tmpl-022
+	it('shows the list once dossiq answers that it is here, with one question only', async () => {
+		const pending = deferred()
+		get.mockImplementation(() => pending.promise)
+		const host = makeHost([header, cases])
+
+		const probe = host.probeHideableSources()
+		expect(host.awaitsSourceAnswer(cases)).toBe(true)
+
+		pending.resolve({ data: { results: [], total: 0 } })
+		await probe
+
+		expect(host.awaitsSourceAnswer(cases)).toBe(false)
+		expect(host.shownPlacements.map((p) => p.id)).toEqual([1, 2])
+		await host.probeHideableSources()
+		expect(get).toHaveBeenCalledTimes(1)
+	})
+})
+
 describe('Views hides an app tile whose register is not here', () => {
 	it('leaves out a stat that names its source under `source`, and keeps one whose source is here', async () => {
 		// Mijn werkdag 4: one number per app, each reading its own register.

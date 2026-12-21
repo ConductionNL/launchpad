@@ -88,6 +88,8 @@ A `work-packages` placement MAY set `content.badgePosition` (`end` or `below`) a
 - WHEN the work packages are listed
 - THEN each status pill sits under its title and a due date of today reads "today"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.rowLayout.spec.js 'puts each status pill under its title and writes a due date of today as "today"' (vitest, renders nextcloud-vue's real CnStatusList)
+
 #### Scenario: Defaults stay
 - GIVEN a placement without these options, or with a value the list does not know
 - WHEN the work packages are listed

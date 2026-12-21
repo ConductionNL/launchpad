@@ -317,6 +317,8 @@ source's `action.path` with `/apps/<appId>`. Without `content.sources` the widge
 - WHEN it loads
 - THEN it counts the apps' declared sources only, as before
 
+@e2e exclude covered by src/services/__tests__/attentionFeed.spec.js "counts the apps' declared sources only when the widget names none" (vitest)
+
 ### Requirement: REQ-ATT-CALENDAR-001 A widget source can list the reader's calendar events
 
 An attention widget's own source with `kind: "calendar"` SHALL count the
@@ -360,3 +362,5 @@ rows and no row filter. Without `layout: "rows"` the widget MUST draw as before.
 - GIVEN an attention widget with `layout: "columns"`
 - WHEN it renders
 - THEN no severity mark span is drawn and the columns layout is unchanged
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.spec.js 'draws no mark without the option' and 'takes 1 to 4 columns and falls back to 3' (vitest)

@@ -222,6 +222,15 @@ describe('WidgetWrapper — chrome and frame', () => {
 		).toBe(false)
 	})
 
+	it('gives the today-first hero no card menu, because the page More sits in its corner', () => {
+		expect(
+			mountWrapper({ id: 1, widgetId: 'today-first' }).vm.showReaderMenu,
+		).toBe(false)
+		expect(mountWrapper({ id: 1, widgetId: 'weather' }).vm.showReaderMenu).toBe(
+			true,
+		)
+	})
+
 	it('puts Upload in the title row of a compact Files card that allows uploads, and asks the widget', () => {
 		const files = {
 			id: 9,

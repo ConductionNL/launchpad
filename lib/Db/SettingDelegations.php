@@ -85,6 +85,20 @@ class SettingDelegations {
 			return $this->answers[$key];
 		}
 
+		$this->answers[$key] = $this->rowExists(groupIds: $groupIds, classes: $classes);
+
+		return $this->answers[$key];
+	}//end anyGiven()
+
+	/**
+	 * Ask the table whether a row names one of the groups and one of the classes.
+	 *
+	 * @param list<string> $groupIds The cleaned group ids.
+	 * @param list<string> $classes  The admin setting classes.
+	 *
+	 * @return bool True when such a row exists.
+	 */
+	private function rowExists(array $groupIds, array $classes): bool {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('id')
 			->from(self::TABLE)
@@ -94,11 +108,9 @@ class SettingDelegations {
 
 		$result = $qb->executeQuery();
 		try {
-			$this->answers[$key] = $result->fetch() !== false;
+			return $result->fetch() !== false;
 		} finally {
 			$result->closeCursor();
 		}
-
-		return $this->answers[$key];
-	}//end anyGiven()
+	}//end rowExists()
 }//end class

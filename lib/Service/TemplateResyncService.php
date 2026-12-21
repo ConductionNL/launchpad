@@ -588,25 +588,8 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		$this->stores->db->beginTransaction();
 
 		try {
-			foreach ($diff['toAdd'] as $index => $templatePlacement) {
-				$this->stores->placementMapper->insert(
-					entity: $this->placedClone(
-						clone: $this->cloneTemplatePlacementInto(template: $templatePlacement, dashboardId: $copy->getId()),
-						spot: ($diff['addSpots'][$index] ?? null)
-					)
-				);
-			}
-
-			foreach ($diff['toUpdate'] as $pair) {
-				$ownLayout = $this->layout->rectOf(placement: $pair['copy']);
-				$this->applyTemplateFields(copy: $pair['copy'], template: $pair['template']);
-				$this->layout->stamp(placement: $pair['copy']);
-				if ($pair['keepLayout'] === true) {
-					// REQ-RESYNC-007: the owner's position and size stay.
-					$this->layout->apply(placement: $pair['copy'], rect: $ownLayout);
-				}
-				$this->stores->placementMapper->update(entity: $pair['copy']);
-			}
+			$this->insertAdded(copy: $copy, diff: $diff);
+			$this->updatePairs(diff: $diff);
 
 			foreach ($diff['toRemove'] as $copyPlacement) {
 				$this->stores->placementMapper->delete(entity: $copyPlacement);
@@ -628,6 +611,46 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 
 		return null;
 	}//end applyDiffToCopy()
+
+	/**
+	 * Insert a clone of every template placement the copy lacks.
+	 *
+	 * @param Dashboard            $copy The copy.
+	 * @param array<string, mixed> $diff The resync diff.
+	 *
+	 * @return void
+	 */
+	private function insertAdded(Dashboard $copy, array $diff): void {
+		foreach ($diff['toAdd'] as $index => $templatePlacement) {
+			$this->stores->placementMapper->insert(
+				entity: $this->placedClone(
+					clone: $this->cloneTemplatePlacementInto(template: $templatePlacement, dashboardId: $copy->getId()),
+					spot: ($diff['addSpots'][$index] ?? null)
+				)
+			);
+		}
+	}//end insertAdded()
+
+	/**
+	 * Apply the template fields to every copy placement the diff updates.
+	 *
+	 * @param array<string, mixed> $diff The resync diff.
+	 *
+	 * @return void
+	 */
+	private function updatePairs(array $diff): void {
+		foreach ($diff['toUpdate'] as $pair) {
+			$ownLayout = $this->layout->rectOf(placement: $pair['copy']);
+			$this->applyTemplateFields(copy: $pair['copy'], template: $pair['template']);
+			$this->layout->stamp(placement: $pair['copy']);
+			if ($pair['keepLayout'] === true) {
+				// REQ-RESYNC-007: the owner's position and size stay.
+				$this->layout->apply(placement: $pair['copy'], rect: $ownLayout);
+			}
+
+			$this->stores->placementMapper->update(entity: $pair['copy']);
+		}
+	}//end updatePairs()
 
 
 	/**

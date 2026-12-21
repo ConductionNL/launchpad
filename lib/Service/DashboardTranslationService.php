@@ -422,18 +422,7 @@ class DashboardTranslationService {
 			languageCode: $languageCode
 		);
 
-		// REQ-DASH-042: the only variant is also the primary; it is refused
-		// as the only one.
-		$count = $this->translationMapper->countByDashboardUuid(
-			dashboardUuid: $dashboardUuid
-		);
-		if ($count <= 1) {
-			throw new Exception(message: self::ERR_LAST_VARIANT);
-		}
-
-		if ((int)$translation->getIsPrimary() === 1) {
-			throw new Exception(message: self::ERR_DELETE_PRIMARY);
-		}
+		$this->assertDeletable(translation: $translation, dashboardUuid: $dashboardUuid);
 
 		$this->db->beginTransaction();
 		try {
@@ -449,6 +438,31 @@ class DashboardTranslationService {
 			throw $t;
 		}
 	}//end deleteVariant()
+
+	/**
+	 * Refuse to delete the last variant or the primary one.
+	 *
+	 * @param DashboardTranslation $translation  The variant to delete.
+	 * @param string               $dashboardUuid The dashboard.
+	 *
+	 * @return void
+	 *
+	 * @throws Exception When it is the only variant or the primary.
+	 */
+	private function assertDeletable(DashboardTranslation $translation, string $dashboardUuid): void {
+		// REQ-DASH-042: the only variant is also the primary; it is refused
+		// as the only one.
+		$count = $this->translationMapper->countByDashboardUuid(
+			dashboardUuid: $dashboardUuid
+		);
+		if ($count <= 1) {
+			throw new Exception(message: self::ERR_LAST_VARIANT);
+		}
+
+		if ((int)$translation->getIsPrimary() === 1) {
+			throw new Exception(message: self::ERR_DELETE_PRIMARY);
+		}
+	}//end assertDeletable()
 
 	/**
 	 * Promote a non-primary variant to become the new primary,

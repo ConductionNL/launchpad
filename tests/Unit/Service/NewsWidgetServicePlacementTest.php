@@ -38,20 +38,20 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\NewsWidgetService
- * @uses   \OCA\LaunchPad\Service\FeedFetchTools
- * @uses   \OCA\LaunchPad\Service\FeedSource
- * @uses   \OCA\LaunchPad\Service\AllowedSitesService
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\NewsWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FeedFetchTools::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FeedSource::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[Small]
 class NewsWidgetServicePlacementTest extends TestCase {
 

@@ -34,21 +34,22 @@ use OCA\LaunchPad\Service\VisibilityChecker;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Preview as a person.
- *
- * @covers \OCA\LaunchPad\Controller\VisibilityPreviewController
- * @uses \OCA\LaunchPad\Db\ConditionalRule
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\ConditionalService
- * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
- * @uses \OCA\LaunchPad\Service\RuleSetContext
- * @uses \OCA\LaunchPad\Service\ViewAsGuard
- * @uses \OCA\LaunchPad\Service\VisibilityChecker
  */
+#[CoversClass(\OCA\LaunchPad\Controller\VisibilityPreviewController::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ConditionalService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleEvaluatorService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ViewAsGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
 class VisibilityPreviewControllerViewAsTest extends TestCase {
 
 	/**

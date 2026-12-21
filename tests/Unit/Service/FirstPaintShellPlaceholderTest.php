@@ -19,20 +19,22 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintShell;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the placeholder resolution of FirstPaintShell.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintShell
- * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
- * @uses \OCA\LaunchPad\Service\FirstPaintFill
- * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
- * @uses \OCA\LaunchPad\Service\FirstPaintLayout
- * @uses \OCA\LaunchPad\Service\FirstPaintProse
- * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
- * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 class FirstPaintShellPlaceholderTest extends TestCase {
 
 	/**
@@ -66,9 +68,8 @@ class FirstPaintShellPlaceholderTest extends TestCase {
 	 * @param array<string, mixed> $case The case.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testTheShellResolvesTheFixture(array $case): void {
 		$kind = (new FirstPaintShell())->kindOf(
 			widgetId: $case['widgetId'],

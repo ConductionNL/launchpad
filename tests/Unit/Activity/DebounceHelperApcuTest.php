@@ -168,9 +168,8 @@ namespace Unit\Activity {
 
 	/**
 	 * Tests for the APCu tier and its usability probe.
-	 *
-	 * @covers \OCA\LaunchPad\Activity\DebounceHelper
 	 */
+	#[CoversClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
 	class DebounceHelperApcuTest extends TestCase {
 
 		/**

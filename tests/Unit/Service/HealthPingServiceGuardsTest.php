@@ -35,22 +35,22 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\HealthPingService
- * @uses   \OCA\LaunchPad\Service\PingTransport
- * @uses   \OCA\LaunchPad\Service\PingSettings
- * @uses   \OCA\LaunchPad\Service\HostAllowList
- * @uses   \OCA\LaunchPad\Service\AllowedSitesService
- * @uses   \OCA\LaunchPad\Service\SiteRefusal
- * @uses   \OCA\LaunchPad\Service\PublicAddressGuard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- */
+#[CoversClass(\OCA\LaunchPad\Service\HealthPingService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PingTransport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PingSettings::class)]
+#[UsesClass(\OCA\LaunchPad\Service\HostAllowList::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PublicAddressGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[Small]
 class HealthPingServiceGuardsTest extends TestCase {
 

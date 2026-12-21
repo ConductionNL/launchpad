@@ -24,6 +24,7 @@ namespace OCA\LaunchPad\Tests\Unit\Scripts;
 use OCA\LaunchPad\Scripts\OpenApiDocument;
 use OCA\LaunchPad\Scripts\OpenApiDrift;
 use OCA\LaunchPad\Scripts\OpenApiGenerator;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 3).'/scripts/OpenApiDocument.php';
@@ -31,9 +32,8 @@ require_once dirname(__DIR__, 3).'/scripts/OpenApiDrift.php';
 
 /**
  * The committed document must be exactly what the generator writes.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiDriftTest extends TestCase {
 
 	/**

@@ -28,7 +28,11 @@ namespace Unit\Controller;
 use DateTimeImmutable;
 use Exception;
 use InvalidArgumentException;
+use OCA\LaunchPad\Controller\ActorResponses;
 use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
+use OCA\LaunchPad\Controller\WidgetApiAccess;
 use OCA\LaunchPad\Controller\WidgetApiController;
 use OCA\LaunchPad\Controller\WidgetApiPolicy;
 use OCA\LaunchPad\Controller\WidgetApiSources;
@@ -47,14 +51,11 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\UserResponses;
-use OCA\LaunchPad\Controller\WidgetApiAccess;
+use RuntimeException;
 
 /**
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors the controller constructor.
@@ -142,9 +143,7 @@ class WidgetApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider addWidgetRefusals
-	 */
+	#[DataProvider('addWidgetRefusals')]
 	public function testAddWidgetRefusal(?string $widgetId, bool $canAdd, bool $roleAllows, mixed $content, int $status): void {
 		$this->permissionService->method('canAddWidget')->willReturn($canAdd);
 		$this->roleFeaturePerm->method('isWidgetAllowed')->willReturn($roleAllows);
@@ -284,9 +283,7 @@ class WidgetApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider placementUpdates
-	 */
+	#[DataProvider('placementUpdates')]
 	public function testPlacementUpdate(bool $canStyle, array $params, bool $canAck, string $service, int $status): void {
 		$this->params = $params;
 		$this->permissionService->method('canStyleWidget')->willReturn($canStyle);
@@ -342,9 +339,7 @@ class WidgetApiControllerActionsGoldenTest extends TestCase {
 		return ['null' => [null, 10], 'zero' => [0, 'refused'], 'one' => [1, 1], 'fifty' => [50, 50], 'over' => [51, 'refused'], 'negative' => [-1, 'refused']];
 	}
 
-	/**
-	 * @dataProvider newsLimits
-	 */
+	#[DataProvider('newsLimits')]
 	public function testNewsLimit(?int $limit, int|string $expected): void {
 		$this->permissionService->method('canViewPlacement')->willReturn(true);
 		$this->newsService->method('getItemsForPlacement')->willReturnCallback(static fn (int $placementId, int $limit): array => ['limit' => $limit]);
@@ -377,9 +372,7 @@ class WidgetApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider calendarRanges
-	 */
+	#[DataProvider('calendarRanges')]
 	public function testCalendarRange(string $from, string $to, string $expected): void {
 		$this->widgetService->method('getPlacement')->willReturn($this->placement());
 		$this->permissionService->method('canViewPlacement')->willReturn(true);

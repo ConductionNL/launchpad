@@ -35,18 +35,19 @@ use OCA\LaunchPad\Settings\AdminPageSources;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AdminFormState.
- *
- * @covers \OCA\LaunchPad\Settings\AdminFormState
- * @covers \OCA\LaunchPad\Settings\AdminPageSources
- * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
- * @uses   \OCA\LaunchPad\Service\InitialState\Page
- * @uses \OCA\LaunchPad\Service\AdminPageStateBuilder
  */
+#[CoversClass(\OCA\LaunchPad\Settings\AdminFormState::class)]
+#[CoversClass(\OCA\LaunchPad\Settings\AdminPageSources::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialStateBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialState\Page::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminPageStateBuilder::class)]
 class AdminFormStateTest extends TestCase {
 
 	/** @var AdminSettingsService&MockObject */

@@ -27,14 +27,14 @@ use OCA\LaunchPad\Service\PlacementPairing;
 use OCA\LaunchPad\Service\ShippedTemplateStores;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PlacementPairing
- * @uses   \OCA\LaunchPad\Service\ShippedTemplateStores
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Db\ContainerChildKeys
- */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementPairing::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShippedTemplateStores::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 class PlacementPairingDescribeTest extends TestCase {
 
 	private static function placement(string $type, ?string $customTitle = null, array $content = []): WidgetPlacement {

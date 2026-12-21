@@ -30,6 +30,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ImportService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -142,9 +143,7 @@ class ImportBatchGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badArchives
-	 */
+	#[DataProvider('badArchives')]
 	public function testManifestRefusals(?string $manifest, string $message): void {
 		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-import-golden-');
 		$zip = new ZipArchive();

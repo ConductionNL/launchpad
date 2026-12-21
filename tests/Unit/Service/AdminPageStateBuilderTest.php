@@ -23,12 +23,12 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\AdminPageStateBuilder;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCP\AppFramework\Services\IInitialState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\AdminPageStateBuilder
- * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
- */
+#[CoversClass(\OCA\LaunchPad\Service\AdminPageStateBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialStateBuilder::class)]
 class AdminPageStateBuilderTest extends TestCase {
 
 	public function testTheAdminPageReceivesItsTabsVersionAndCounts(): void {

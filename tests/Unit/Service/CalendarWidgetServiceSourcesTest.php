@@ -21,6 +21,8 @@ use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -28,16 +30,14 @@ use RuntimeException;
 
 /**
  * Where the calendar widget's events come from, and how an ICS event is shaped.
- *
- * @covers \OCA\LaunchPad\Service\CalendarWidgetService
- *
- * @uses \OCA\LaunchPad\Service\FeedFetchTools
- * @uses \OCA\LaunchPad\Service\AllowedSitesService
- * @uses \OCA\LaunchPad\Service\BlockedSiteReason
- * @uses \OCA\LaunchPad\Service\SiteRefusal
- * @uses \OCA\LaunchPad\Service\CalendarScope
- * @uses \OCA\LaunchPad\Service\ExternalIcsRead
  */
+#[CoversClass(\OCA\LaunchPad\Service\CalendarWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FeedFetchTools::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalendarScope::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ExternalIcsRead::class)]
 class CalendarWidgetServiceSourcesTest extends TestCase {
 
 	/**

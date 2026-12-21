@@ -27,6 +27,7 @@ use DateTimeInterface;
 use ErrorException;
 use OCP\AppFramework\Db\Entity;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -37,9 +38,8 @@ use Throwable;
 
 /**
  * The queries of every mapper method, case by case.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class MapperQueryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/mapper-queries.json';

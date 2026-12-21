@@ -23,13 +23,13 @@ use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for Version002021Date20261124210000.
- *
- * @covers \OCA\LaunchPad\Migration\Version002021Date20261124210000
  */
+#[CoversClass(\OCA\LaunchPad\Migration\Version002021Date20261124210000::class)]
 class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 
 	/**

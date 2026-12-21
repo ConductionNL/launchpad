@@ -24,12 +24,11 @@ use DateTimeImmutable;
 use OCA\LaunchPad\BackgroundJob\SummaryMailJob;
 use OCA\LaunchPad\Service\SummaryMailService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\LaunchPad\BackgroundJob\SummaryMailJob
- */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\SummaryMailJob::class)]
 class SummaryMailJobTest extends TestCase {
 
 	/**

@@ -27,16 +27,16 @@ use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\SetupStatusDocument;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
-/**
- * @covers \OCA\LaunchPad\Command\DemoLoadCommand
- * @uses \OCA\LaunchPad\Service\DemoSeedFolder
- */
+#[CoversClass(\OCA\LaunchPad\Command\DemoLoadCommand::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedFolder::class)]
 class DemoLoadCommandTest extends TestCase {
 
 	/**

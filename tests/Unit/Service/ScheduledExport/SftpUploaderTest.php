@@ -26,14 +26,16 @@ namespace Unit\Service\ScheduledExport;
 use OCA\LaunchPad\Service\ScheduledExport\DeliveryException;
 use OCA\LaunchPad\Service\ScheduledExport\RenderResult;
 use OCA\LaunchPad\Service\ScheduledExport\SftpUploader;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\SftpUploader
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\SftpUploader::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
 class SftpUploaderTest extends TestCase {
 
 	/**

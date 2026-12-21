@@ -24,12 +24,11 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\WidgetTitleCache
- * @covers \OCA\LaunchPad\Service\WidgetFormatter
- */
+#[CoversClass(\OCA\LaunchPad\Service\WidgetTitleCache::class)]
+#[CoversClass(\OCA\LaunchPad\Service\WidgetFormatter::class)]
 class WidgetTitleCacheTest extends TestCase {
 	/** @var array<string, mixed> What the fake local cache holds. */
 	private array $store = [];

@@ -26,12 +26,12 @@ use OCA\LaunchPad\Service\DemoSeedPublishing;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedService
- * @uses   \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedService::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DemoSeedServiceRetireTest extends TestCase {
 
 	public function testOnlyInstalledBundledShowcasesAreRetired(): void {

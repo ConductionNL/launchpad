@@ -31,18 +31,18 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\DashboardVersionApiController
- * @uses   \OCA\LaunchPad\Controller\ActionCaller
- * @uses   \OCA\LaunchPad\Controller\VersionApiSources
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardVersion
- */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardVersionApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\VersionApiSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
 class DashboardVersionApiControllerRestoreTest extends TestCase {
 	private DashboardMapper&MockObject $mapper;
 	private DashboardVersionService&MockObject $versions;

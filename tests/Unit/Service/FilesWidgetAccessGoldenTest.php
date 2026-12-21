@@ -150,9 +150,7 @@ namespace Unit\Service {
 			];
 		}
 
-		/**
-		 * @dataProvider fileIds
-		 */
+		#[DataProvider('fileIds')]
 		public function testFileIdResolution(mixed $fileId, bool $byId): void {
 			$configured = $this->folder(id: 12);
 			$configured->method('getDirectoryListing')->willReturn([$this->file(5, 'byid.txt')]);
@@ -193,9 +191,7 @@ namespace Unit\Service {
 			return ['missing' => ['missing'], 'file' => ['file']];
 		}
 
-		/**
-		 * @dataProvider unresolvedPaths
-		 */
+		#[DataProvider('unresolvedPaths')]
 		public function testUnresolvedPathIsNotFound(string $case): void {
 			if ($case === 'missing') {
 				$this->userFolder->method('get')->willThrowException(new NotFoundException('x'));
@@ -246,9 +242,7 @@ namespace Unit\Service {
 			];
 		}
 
-		/**
-		 * @dataProvider refusedSubPaths
-		 */
+		#[DataProvider('refusedSubPaths')]
 		public function testRefusedSubPathIsNotFound(string $subPath): void {
 			$this->userFolder->method('get')->willReturnCallback(function (string $path) use ($subPath): Node {
 				$this->assertNotSame('a/../b', $subPath, 'a traversal must not be looked up');
@@ -309,9 +303,7 @@ namespace Unit\Service {
 			];
 		}
 
-		/**
-		 * @dataProvider sorts
-		 */
+		#[DataProvider('sorts')]
 		public function testListingOrderAndFilter(array $config, array $expected): void {
 			$folder = $this->folder(id: 50);
 			$folder->method('getSize')->willReturn(5);
@@ -345,9 +337,7 @@ namespace Unit\Service {
 			];
 		}
 
-		/**
-		 * @dataProvider pages
-		 */
+		#[DataProvider('pages')]
 		public function testPaging(array $page, array $names, ?string $cursor): void {
 			$this->userFolder->method('getDirectoryListing')->willReturn(array_map(
 				fn (string $name): File => $this->file(1, $name),
@@ -546,9 +536,7 @@ namespace Unit\Service {
 			];
 		}
 
-		/**
-		 * @dataProvider deletes
-		 */
+		#[DataProvider('deletes')]
 		public function testDelete(string $case, string $outcome): void {
 			$root = $this->folder(id: 40, path: '/alice/files/Shared');
 			$this->userFolder->method('get')->willReturn($root);

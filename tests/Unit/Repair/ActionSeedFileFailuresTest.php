@@ -29,13 +29,12 @@ use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\LaunchPad\Repair\ApplyActionBaseline
- * @covers \OCA\LaunchPad\Repair\InitializeActions
- */
+#[CoversClass(\OCA\LaunchPad\Repair\ApplyActionBaseline::class)]
+#[CoversClass(\OCA\LaunchPad\Repair\InitializeActions::class)]
 class ActionSeedFileFailuresTest extends TestCase {
 
 	/**

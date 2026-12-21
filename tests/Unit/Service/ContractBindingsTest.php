@@ -24,11 +24,10 @@ namespace OCA\LaunchPad\Tests\Unit\Service;
 
 use OCA\LaunchPad\Service\ContractBindings;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\ContractBindings
- */
+#[CoversClass(\OCA\LaunchPad\Service\ContractBindings::class)]
 final class ContractBindingsTest extends TestCase {
 
 	/**

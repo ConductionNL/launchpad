@@ -25,13 +25,12 @@ use OCA\LaunchPad\Repair\ImportLaunchpadRegister;
 use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Repair\ImportLaunchpadRegister
- */
+#[CoversClass(\OCA\LaunchPad\Repair\ImportLaunchpadRegister::class)]
 class ImportLaunchpadRegisterGlobFailureTest extends TestCase {
 
 	protected function tearDown(): void {

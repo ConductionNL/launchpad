@@ -8,6 +8,8 @@ When none of the calendars a placement names exists for the signed-in person, th
 - WHEN the widget loads today's events
 - THEN it MUST show the events of `agenda` and not those of `team`
 
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testAMissingNamedCalendarFallsBackToTheDefaultCalendar (phpunit; asserts the default calendar's events only and the logged fallback)
+
 ### Requirement: Reading events never fails the widget (REQ-CAL-041)
 An error while reading the calendar search results MUST be answered as a failure entry with the real error in the log, never as a failed request.
 
@@ -15,3 +17,5 @@ An error while reading the calendar search results MUST be answered as a failure
 - GIVEN one event in the person's calendar that cannot be read
 - WHEN the widget loads
 - THEN the other events MUST be shown and the error MUST be logged
+
+@e2e exclude covered by tests/Unit/Service/CalendarWidgetServiceTest.php::testOneUnreadableEventIsSkippedAndLogged (phpunit; one corrupt event of three, the other two listed, one warning logged)

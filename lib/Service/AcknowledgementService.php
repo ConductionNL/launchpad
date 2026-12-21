@@ -126,31 +126,47 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 				contentVersion: $contentVersion
 			);
 		} catch (DbException $exception) {
-			// Race with a concurrent identical write — the unique index
-			// enforced idempotency. Return the row that won the race and
-			// do NOT emit a second activity event.
-			if ($exception->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-				throw $exception;
-			}
-
-			$winner = $this->acknowledgementMapper->findOneFor(
-				announcementKey: $announcementKey,
-				userId: $userId,
-				contentVersion: $contentVersion
-			);
-			if ($winner !== null) {
-				return $winner;
-			}
-
-			// Extremely unlikely: the row vanished between the failed
-			// insert and this read. Re-raise the original exception.
-			throw $exception;
+			return $this->receiptThatWon(exception: $exception, announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		}//end try
 
 		$this->emitAcknowledgedActivity(receipt: $receipt);
 
 		return $receipt;
 	}//end acknowledge()
+
+	/**
+	 * The receipt that won a race with a concurrent identical write.
+	 *
+	 * The unique index enforced idempotency, so the row that won is returned
+	 * and NO second activity event is emitted. Any other database failure,
+	 * and a winner that vanished between the failed insert and this read
+	 * (extremely unlikely), re-raise the original exception.
+	 *
+	 * @param DbException $exception       The failed insert.
+	 * @param string      $announcementKey The announcement identity.
+	 * @param string      $userId          The acknowledging user ID.
+	 * @param int         $contentVersion  The content version being acknowledged.
+	 *
+	 * @return Acknowledgement The winning receipt.
+	 *
+	 * @throws DbException When the failure is not a lost race, or the winner is gone.
+	 */
+	private function receiptThatWon(DbException $exception, string $announcementKey, string $userId, int $contentVersion): Acknowledgement {
+		if ($exception->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+			throw $exception;
+		}
+
+		$winner = $this->acknowledgementMapper->findOneFor(
+			announcementKey: $announcementKey,
+			userId: $userId,
+			contentVersion: $contentVersion
+		);
+		if ($winner === null) {
+			throw $exception;
+		}
+
+		return $winner;
+	}//end receiptThatWon()
 
 	/**
 	 * Whether a user may acknowledge an announcement: only its live

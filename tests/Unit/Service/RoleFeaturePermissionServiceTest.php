@@ -403,12 +403,15 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$rld->setGridHeight(5);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$rld->setSortOrder(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setIsCompulsory(1);
 
 		$this->defaultMapper->method('findByGroupId')
 			->willReturn(value: [$rld]);
 
 		$this->placementMapper->expects($this->once())
-			->method('insert');
+			->method('insert')
+			->with($this->callback(static fn (WidgetPlacement $p): bool => $p->getIsCompulsory() === 1));
 
 		$created = $this->service->seedLayoutFromRoleDefaults(
 			userId: 'alice',

@@ -574,37 +574,17 @@ class RoleFeaturePermissionService {
 	 *                                                   sets, or null on no match.
 	 */
 	private function resolveGroupOrderWidgets(array $userGroups): ?array {
-		$groupOrder = $this->adminSettings->getGroupOrder();
-		$base = null;
-		$allowed = [];
-		$denied = [];
-
-		$byGid = $this->permissionsByGroupId(userGroups: $userGroups);
-
-		foreach ($groupOrder as $gid) {
-			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
-			if ($matchesUser === false || array_key_exists(key: $gid, array: $byGid) === false) {
-				continue;
-			}
-
-			$row = $byGid[$gid];
-			$rowAllow = $row->getAllowedWidgetsDecoded();
-			$rowDeny = $row->getDeniedWidgetsDecoded();
-			$isFirstMatch = ($base === null);
-			if ($isFirstMatch === true) {
-				$base = true;
-				$allowed = $rowAllow;
-			}
-
-			if ($isFirstMatch === false) {
-				$allowed = $this->mergeUnique(first: $allowed, second: $rowAllow);
-			}
-
-			$denied = $this->mergeUnique(first: $denied, second: $rowDeny);
-		}//end foreach
-
-		if ($base === null) {
+		$rows = $this->rowsInGroupOrder(userGroups: $userGroups);
+		if ($rows === []) {
 			return null;
+		}
+
+		// The first matching group sets the allow list; later ones extend it.
+		$allowed = $rows[0]->getAllowedWidgetsDecoded();
+		$denied  = $this->mergeUnique(first: [], second: $rows[0]->getDeniedWidgetsDecoded());
+		foreach (array_slice($rows, 1) as $row) {
+			$allowed = $this->mergeUnique(first: $allowed, second: $row->getAllowedWidgetsDecoded());
+			$denied  = $this->mergeUnique(first: $denied, second: $row->getDeniedWidgetsDecoded());
 		}
 
 		return [
@@ -612,6 +592,28 @@ class RoleFeaturePermissionService {
 			'denied' => $denied,
 		];
 	}//end resolveGroupOrderWidgets()
+
+	/**
+	 * The permission rows of the groups the user belongs to, in the admin's group order.
+	 *
+	 * @param array<int, string> $userGroups The user's group ids.
+	 *
+	 * @return list<RoleFeaturePermission> The matching rows, first match first.
+	 */
+	private function rowsInGroupOrder(array $userGroups): array {
+		$byGid = $this->permissionsByGroupId(userGroups: $userGroups);
+		$rows  = [];
+		foreach ($this->adminSettings->getGroupOrder() as $gid) {
+			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
+			if ($matchesUser === false || array_key_exists(key: $gid, array: $byGid) === false) {
+				continue;
+			}
+
+			$rows[] = $byGid[$gid];
+		}
+
+		return $rows;
+	}//end rowsInGroupOrder()
 
 	/**
 	 * Fetch the permission rows of the user's groups (one query), keyed by group ID.
@@ -781,13 +783,9 @@ class RoleFeaturePermissionService {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		$firstRow = 0;
-		foreach ($existing as $placement) {
-			if ($placement->isTitleWidget() === false) {
-				return 0;
-			}
-
-			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
+		$firstRow = $this->firstFreeRow(existing: $existing);
+		if ($firstRow === null) {
+			return 0;
 		}
 
 		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
@@ -798,9 +796,48 @@ class RoleFeaturePermissionService {
 		$created = 0;
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		foreach ($defaults as $default) {
+			$placement = $this->seededPlacement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
+			$this->placementMapper->insert(entity: $placement);
+			$created++;
+		}//end foreach
+
+		return $created;
+	}//end seedLayoutFromRoleDefaults()
+
+	/**
+	 * The first grid row below a dashboard's existing placements.
+	 *
+	 * @param array<int, WidgetPlacement> $existing The dashboard's placements.
+	 *
+	 * @return int|null The row, or null when the user already holds a placement besides the title.
+	 */
+	private function firstFreeRow(array $existing): ?int {
+		$firstRow = 0;
+		foreach ($existing as $placement) {
+			if ($placement->isTitleWidget() === false) {
+				return null;
+			}
+
+			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
+		}
+
+		return $firstRow;
+	}//end firstFreeRow()
+
+	/**
+	 * A user placement seeded from one role layout default, pushed down by the title rows.
+	 *
+	 * @param int             $dashboardId The dashboard being seeded.
+	 * @param RoleLayoutDefault $default     The role default.
+	 * @param int             $firstRow    The first free grid row.
+	 * @param string          $now         The creation time.
+	 *
+	 * @return WidgetPlacement The unsaved placement.
+	 */
+	private function seededPlacement(int $dashboardId, RoleLayoutDefault $default, int $firstRow, string $now): WidgetPlacement {
 			$placement = new WidgetPlacement();
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setDashboardId($dashboard->getId());
+			$placement->setDashboardId($dashboardId);
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setWidgetId($default->getWidgetId());
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -827,12 +864,8 @@ class RoleFeaturePermissionService {
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setUpdatedAt($now);
 
-			$this->placementMapper->insert(entity: $placement);
-			$created++;
-		}//end foreach
-
-		return $created;
-	}//end seedLayoutFromRoleDefaults()
+		return $placement;
+	}//end seededPlacement()
 
 	/**
 	 * Look up `default` RoleFeaturePermission row when no user-group match

@@ -15,10 +15,12 @@ declare(strict_types=1);
 namespace Unit\Repair;
 
 use OCA\LaunchPad\Repair\ImportLaunchpadRegister;
+use OCA\LaunchPad\Service\OpenRegisterAppImport;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use Opis\JsonSchema\Validator;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -28,6 +30,7 @@ use Psr\Log\LoggerInterface;
  * checks the spec's seed rows against the schemas it imports.
  */
 #[CoversClass(ImportLaunchpadRegister::class)]
+#[UsesClass(OpenRegisterAppImport::class)]
 class CrossWidgetFilterSchemasTest extends TestCase {
 
 	/**

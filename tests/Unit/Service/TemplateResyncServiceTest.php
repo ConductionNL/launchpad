@@ -278,6 +278,9 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->assertSame(2, $result['totalCopies']);
 		// Both copies are missing the new "announcements" placement.
 		$this->assertSame(2, $result['affectedCount']);
+		// No copy holds the new template placement, so the rollout summary lists it as gained.
+		$this->assertCount(1, $result['gained']);
+		$this->assertSame([], $result['lost']);
 
 		$aliceReport = $this->findCopyReport($result['copies'], 100);
 		$this->assertSame(1, $aliceReport['toAdd']);
@@ -335,6 +338,12 @@ class TemplateResyncServiceTest extends TestCase {
 			$this->makePlacement(id: 11, dashboardId: 1, widgetId: 'announcements'),
 		];
 
+		foreach ($templatePlacements as $templatePlacement) {
+			$templatePlacement->setTileTitle('Tile ' . $templatePlacement->getId());
+			$templatePlacement->setAnnouncementKey('key-' . $templatePlacement->getId());
+			$templatePlacement->setAcknowledgementPrompt('Please read ' . $templatePlacement->getId());
+		}
+
 		$copy = $this->makeCopy(id: 100, userId: 'alice');
 		$this->dashboardMapper->method('findByBasedOnTemplate')->willReturn([$copy]);
 
@@ -352,13 +361,19 @@ class TemplateResyncServiceTest extends TestCase {
 			->with($this->callback(function (WidgetPlacement $p) {
 				return $p->getWidgetId() === 'announcements'
 					&& $p->getDashboardId() === 100
-					&& $p->getTemplatePlacementId() === 11;
+					&& $p->getTemplatePlacementId() === 11
+					&& $p->getTileTitle() === 'Tile 11'
+					&& $p->getAnnouncementKey() === 'key-11'
+					&& $p->getAcknowledgementPrompt() === 'Please read 11';
 			}));
 
 		$this->placementMapper->expects($this->once())
 			->method('update')
 			->with($this->callback(function (WidgetPlacement $p) {
-				return $p->getId() === 200 && $p->getGridX() === 4;
+				return $p->getId() === 200 && $p->getGridX() === 4
+					&& $p->getTileTitle() === 'Tile 10'
+					&& $p->getAnnouncementKey() === 'key-10'
+					&& $p->getAcknowledgementPrompt() === 'Please read 10';
 			}));
 
 		// The user-added "notes" widget must never be deleted under merge.

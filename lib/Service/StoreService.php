@@ -312,25 +312,10 @@ class StoreService {
 			return $this->failure(message: 'That template could not be prepared for import.');
 		}
 
-		try {
-			$report = $this->importService->import(
-				zipPath: $archivePath,
-				preserveUuids: false,
-				currentUserId: $userId
-			);
-		} catch (Throwable $e) {
-			// Detail to the log, a plain sentence to the browser. A registry's
-			// malformed payload is not the administrator's business to debug.
-			$this->logger->error(
-				message: 'Store install failed for ' . $slug . ': ' . $e->getMessage(),
-				context: ['app' => Application::APP_ID]
-			);
+		$report = $this->importArchive(archivePath: $archivePath, slug: $slug, userId: $userId);
+		if ($report === null) {
 			return $this->failure(message: 'That template could not be installed.');
-		} finally {
-			// Runs on the throwing path too, so a failed install leaves nothing
-			// behind in the temp directory.
-			$this->discard(path: $archivePath);
-		}//end try
+		}
 
 		// REQ-STORE-011: what the install created, for the install record.
 		return $this->report(report: $report, dashboards: $dashboards) + [
@@ -339,6 +324,38 @@ class StoreService {
 			'created'      => array_values((array)($report['dashboards'] ?? [])),
 		];
 	}//end install()
+
+	/**
+	 * Import the built archive and remove it, whatever happens.
+	 *
+	 * Detail goes to the log and a plain sentence to the browser: a registry's
+	 * malformed payload is not the administrator's business to debug.
+	 *
+	 * @param string $archivePath The archive built for the install.
+	 * @param string $slug        The store item's slug.
+	 * @param string $userId      The installing user.
+	 *
+	 * @return array<string, mixed>|null The import report, or null when the import failed.
+	 */
+	private function importArchive(string $archivePath, string $slug, string $userId): ?array {
+		try {
+			return $this->importService->import(
+				zipPath: $archivePath,
+				preserveUuids: false,
+				currentUserId: $userId
+			);
+		} catch (Throwable $e) {
+			$this->logger->error(
+				message: 'Store install failed for ' . $slug . ': ' . $e->getMessage(),
+				context: ['app' => Application::APP_ID]
+			);
+			return null;
+		} finally {
+			// Runs on the throwing path too, so a failed install leaves nothing
+			// behind in the temp directory.
+			$this->discard(path: $archivePath);
+		}//end try
+	}//end importArchive()
 
 	/**
 	 * Resolve one register item to its version and dashboard payloads.

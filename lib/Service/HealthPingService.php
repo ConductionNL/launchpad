@@ -49,6 +49,7 @@ use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use Throwable;
@@ -293,6 +294,23 @@ class HealthPingService {
 			];
 		}
 
+		return $this->staleReading(previous: $previous, failures: $failures, firstFailedTs: $firstFailedTs, now: $now);
+	}//end nextReading()
+
+	/**
+	 * The reading kept while failures are still under the offline threshold: the last good values, flagged stale.
+	 *
+	 * @param array<string, mixed>|null $previous      The previous reading, if any.
+	 * @param int                       $failures      The consecutive failures so far.
+	 * @param int|null                  $firstFailedTs When the failing run began.
+	 * @param int                       $now           The current timestamp.
+	 *
+	 * @return array{state: string|null, latencyMs: int|null, checkedAtTs: int|null,
+	 *               attemptedAtTs: int, failures: int, firstFailedTs: int|null, stale: bool}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-an-outage-req-ict-003
+	 */
+	private function staleReading(?array $previous, int $failures, ?int $firstFailedTs, int $now): array {
 		$checkedAtTs = null;
 		if (isset($previous['checkedAtTs']) === true) {
 			$checkedAtTs = (int)$previous['checkedAtTs'];
@@ -312,7 +330,7 @@ class HealthPingService {
 			'firstFailedTs' => $firstFailedTs,
 			'stale' => true,
 		];
-	}//end nextReading()
+	}//end staleReading()
 
 	/**
 	 * When the current run of failed checks began: kept while checks keep
@@ -378,20 +396,7 @@ class HealthPingService {
 
 		foreach ($placements as $placement) {
 			try {
-				$config = $this->readPlacementConfig(placement: $placement);
-				if (($config['healthPingEnabled'] ?? false) !== true) {
-					continue;
-				}
-
-				if ($this->isDue(placementId: $placement->getId(), config: $config) === false) {
-					continue;
-				}
-
-				$result = $this->resolveForConfig(placementId: $placement->getId(), config: $config);
-				if ($result['stale'] === false) {
-					// Only a completed ping (fresh reading) counts as an
-					// actual refresh — an allow-list refusal falls back to
-					// `stale: true` without ever contacting the host.
+				if ($this->refreshIfDue(placement: $placement) === true) {
 					$refreshed++;
 				}
 			} catch (Throwable $exception) {
@@ -408,6 +413,30 @@ class HealthPingService {
 
 		return $refreshed;
 	}//end refreshDuePlacements()
+
+	/**
+	 * Ping one placement when it has health ping on and is due.
+	 *
+	 * @param WidgetPlacement $placement The placement.
+	 *
+	 * @return bool True when a completed ping refreshed the reading.
+	 */
+	private function refreshIfDue(WidgetPlacement $placement): bool {
+		$config = $this->readPlacementConfig(placement: $placement);
+		if (($config['healthPingEnabled'] ?? false) !== true) {
+			return false;
+		}
+
+		if ($this->isDue(placementId: $placement->getId(), config: $config) === false) {
+			return false;
+		}
+
+		// Only a completed ping (fresh reading) counts as an actual refresh;
+		// an allow-list refusal falls back to `stale: true` without contacting the host.
+		$result = $this->resolveForConfig(placementId: $placement->getId(), config: $config);
+
+		return $result['stale'] === false;
+	}//end refreshIfDue()
 
 	/**
 	 * Validate a candidate health-ping config at save time
@@ -511,18 +540,10 @@ class HealthPingService {
 		}
 
 		$expectedStatus = (int)($config['expectedStatus'] ?? 0);
-		$threshold = $this->latencyThreshold();
 		$startedAt = microtime(as_float: true);
 
 		try {
-			$client = $this->transport->clientService->newClient();
-			$response = (new NoRedirectGet(
-				connectTimeout: self::CONNECT_TIMEOUT,
-				timeout: self::REQUEST_TIMEOUT,
-				guard: new EgressGuard(),
-				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
-			))
-				->send(client: $client, url: $url);
+			$response = $this->sendPing(url: $url);
 		} catch (Throwable $exception) {
 			$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000.0);
 			$this->settings->logger->info(
@@ -537,17 +558,49 @@ class HealthPingService {
 		$status = (int)$response->getStatusCode();
 		$this->connectionReporter?->reportCall(key: ConnectionReporter::KEY_HEALTH_PING, url: $url, httpStatus: $status);
 
+		return $this->readingFor(status: $status, expectedStatus: $expectedStatus, latencyMs: $latencyMs);
+	}//end attemptPing()
+
+	/**
+	 * Send the ping without following redirects, through the egress guard.
+	 *
+	 * @param string $url The URL to ping.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws Throwable When the request fails.
+	 */
+	private function sendPing(string $url): IResponse {
+		return (new NoRedirectGet(
+			connectTimeout: self::CONNECT_TIMEOUT,
+			timeout: self::REQUEST_TIMEOUT,
+			guard: new EgressGuard(),
+			reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+		))
+			->send(client: $this->transport->clientService->newClient(), url: $url);
+	}//end sendPing()
+
+	/**
+	 * The reading for a completed request: offline on an unexpected status, degraded when slow, else online.
+	 *
+	 * @param int $status         The HTTP status.
+	 * @param int $expectedStatus The expected status, 0 for any 2xx.
+	 * @param int $latencyMs      The measured latency.
+	 *
+	 * @return array{state: string, latencyMs: int, failed: bool} The attempt.
+	 */
+	private function readingFor(int $status, int $expectedStatus, int $latencyMs): array {
 		if ($this->matchesExpectedStatus(status: $status, expectedStatus: $expectedStatus) === false) {
 			return ['state' => 'offline', 'latencyMs' => $latencyMs, 'failed' => true];
 		}
 
 		$state = 'online';
-		if ($latencyMs > $threshold) {
+		if ($latencyMs > $this->latencyThreshold()) {
 			$state = 'degraded';
 		}
 
 		return ['state' => $state, 'latencyMs' => $latencyMs, 'failed' => false];
-	}//end attemptPing()
+	}//end readingFor()
 
 	/**
 	 * The placement's health URL when it may be pinged: an http(s) URL whose

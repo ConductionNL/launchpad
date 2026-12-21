@@ -521,23 +521,33 @@ class AdminTemplateService {
 
 		$result = [];
 		foreach ($templates as $template) {
-			$id = (int)$template->getId();
-			$result[] = [
-				'uuid' => $template->getUuid(),
-				'name' => $template->getName(),
-				'description' => $template->getTemplateDescription() ?? $template->getDescription(),
-				'category' => $template->getTemplateCategory(),
-				'previewImage' => $template->getTemplatePreviewImage(),
-				'gridColumns' => $template->getGridColumns(),
-				'widgetCount' => $this->stores->placementMapper->countByDashboardId(
-					dashboardId: $id
-				),
-				'lastUpdatedAt' => $template->getUpdatedAt(),
-			];
+			$result[] = $this->galleryCard(template: $template);
 		}
 
 		return $result;
 	}//end getGallery()
+
+	/**
+	 * One gallery card for a template.
+	 *
+	 * @param Dashboard $template The template on offer.
+	 *
+	 * @return array<string, mixed> The card the gallery lists.
+	 */
+	private function galleryCard(Dashboard $template): array {
+		return [
+			'uuid' => $template->getUuid(),
+			'name' => $template->getName(),
+			'description' => $template->getTemplateDescription() ?? $template->getDescription(),
+			'category' => $template->getTemplateCategory(),
+			'previewImage' => $template->getTemplatePreviewImage(),
+			'gridColumns' => $template->getGridColumns(),
+			'widgetCount' => $this->stores->placementMapper->countByDashboardId(
+				dashboardId: (int)$template->getId()
+			),
+			'lastUpdatedAt' => $template->getUpdatedAt(),
+		];
+	}//end galleryCard()
 
 	/**
 	 * The admin template with this UUID when the gallery offers it to the

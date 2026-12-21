@@ -1876,14 +1876,32 @@ class DashboardService {
 			actorIsAdmin: $isAdmin
 		);
 
-		// REQ-SHARE-002: dashboards reached through an explicit share row
-		// are part of "visible to me" too; the mapper's union only covers
-		// ownership, group_shared membership and the `default` sentinel.
-		// They pass the same publication filter (REQ-DASH-036): a recipient
-		// sees a shared dashboard once it is published. Deduped by UUID so an
-		// owned or group-reached row keeps its stronger source tag.
+		$filtered = $this->withSharedEntries(
+			entries: $filtered,
+			userId: $userId,
+			userGroupIds: $userGroupIds,
+			isAdmin: $isAdmin
+		);
+
+		return $this->withoutSetAside(userId: $userId, entries: $filtered);
+	}//end getVisibleToUser()
+
+	/**
+	 * Add the dashboards reached through an explicit share row to the visible set.
+	 *
+	 * REQ-SHARE-002: they pass the same publication filter (REQ-DASH-036) and are
+	 * deduped by UUID so an owned or group-reached row keeps its stronger source tag.
+	 *
+	 * @param array<int, array<string, mixed>> $entries      The owned, group and default entries.
+	 * @param string                           $userId       The viewing user.
+	 * @param array<int, string>               $userGroupIds The user's group ids.
+	 * @param bool                             $isAdmin      Whether the user is an admin.
+	 *
+	 * @return array<int, array<string, mixed>> The entries plus the shared ones not yet present.
+	 */
+	private function withSharedEntries(array $entries, string $userId, array $userGroupIds, bool $isAdmin): array {
 		$seenUuids = [];
-		foreach ($filtered as $entry) {
+		foreach ($entries as $entry) {
 			$seenUuids[(string)$entry['dashboard']->getUuid()] = true;
 		}
 
@@ -1902,11 +1920,11 @@ class DashboardService {
 			}
 
 			$seenUuids[$uuid] = true;
-			$filtered[] = $sharedEntry;
+			$entries[] = $sharedEntry;
 		}
 
-		return $this->withoutSetAside(userId: $userId, entries: $filtered);
-	}//end getVisibleToUser()
+		return $entries;
+	}//end withSharedEntries()
 
 	/**
 	 * Drop the organisation-wide dashboards a user has set aside

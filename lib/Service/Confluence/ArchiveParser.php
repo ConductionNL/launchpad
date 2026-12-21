@@ -279,20 +279,11 @@ class ArchiveParser {
 		$lower = strtolower(string: $name);
 
 		if ($lower === 'index.html') {
-			return $this->collectIndexHtml(
-				zip: $zip,
-				index: $index,
-				entries: $entries
-			);
+			return $this->collectIndexHtml(zip: $zip, index: $index, entries: $entries);
 		}
 
 		if (str_ends_with(haystack: $lower, needle: '.html') === true) {
-			return $this->collectPageHtml(
-				zip: $zip,
-				index: $index,
-				name: $name,
-				entries: $entries
-			);
+			return $this->collectPageHtml(zip: $zip, index: $index, name: $name, entries: $entries);
 		}
 
 		if (str_starts_with(haystack: $lower, needle: 'attachments/') === true) {
@@ -302,7 +293,6 @@ class ArchiveParser {
 
 		if (str_starts_with(haystack: $lower, needle: 'images/') === true) {
 			$entries->collected['images'][] = $name;
-			return true;
 		}
 
 		return true;

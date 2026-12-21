@@ -303,14 +303,7 @@ class CalculatedFieldTypeChecker {
 	 * @throws CalculatedFieldValidationError `typeError` when two known types differ.
 	 */
 	private static function unify(array $types, array $nodes): string {
-		$known = [];
-		$names = [];
-		foreach ($types as $i => $type) {
-			if ($type !== 'null') {
-				$known[] = $type;
-				$names[] = self::describe(node: $nodes[$i]);
-			}
-		}
+		[$known, $names] = self::knownTypes(types: $types, nodes: $nodes);
 
 		if ($known === []) {
 			return 'null';
@@ -335,6 +328,27 @@ class CalculatedFieldTypeChecker {
 
 		return $first;
 	}//end unify()
+
+	/**
+	 * The non-null types and the names of the nodes they belong to.
+	 *
+	 * @param list<string>              $types The types.
+	 * @param list<array<string,mixed>> $nodes The nodes they belong to.
+	 *
+	 * @return array{0: list<string>, 1: list<string>}
+	 */
+	private static function knownTypes(array $types, array $nodes): array {
+		$known = [];
+		$names = [];
+		foreach ($types as $i => $type) {
+			if ($type !== 'null') {
+				$known[] = $type;
+				$names[] = self::describe(node: $nodes[$i]);
+			}
+		}
+
+		return [$known, $names];
+	}//end knownTypes()
 
 	/**
 	 * The `functionSignature` error of one argument.

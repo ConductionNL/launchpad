@@ -236,16 +236,8 @@ class StatusReportService {
 			}
 		}
 
-		$days = null;
-		if ($subject['deadline'] !== null) {
-			$deadline = self::day(value: $subject['deadline']);
-			$days     = (int) $today->diff($deadline)->format('%r%a');
-		}
-
-		$percent = 0;
-		if ($total > 0) {
-			$percent = (int) floor(($closed * 100) / $total);
-		}
+		$days    = self::daysToDeadline(subject: $subject, today: $today);
+		$percent = self::percentClosed(closed: $closed, total: $total);
 
 		return [
 			'total'          => $total,
@@ -256,6 +248,38 @@ class StatusReportService {
 			'daysToDeadline' => $days,
 		];
 	}//end figures()
+
+	/**
+	 * The days from today to the subject's deadline, negative once it passed, or null without one.
+	 *
+	 * @param array<string,mixed> $subject The normalised subject.
+	 * @param DateTimeImmutable   $today   Today, at midnight UTC.
+	 *
+	 * @return int|null The days.
+	 */
+	private static function daysToDeadline(array $subject, DateTimeImmutable $today): ?int {
+		if ($subject['deadline'] === null) {
+			return null;
+		}
+
+		return (int) $today->diff(self::day(value: $subject['deadline']))->format('%r%a');
+	}//end daysToDeadline()
+
+	/**
+	 * The share of the items that is closed, rounded down to a whole percent.
+	 *
+	 * @param int $closed The closed items.
+	 * @param int $total  All items.
+	 *
+	 * @return int The percent, 0 without items.
+	 */
+	private static function percentClosed(int $closed, int $total): int {
+		if ($total === 0) {
+			return 0;
+		}
+
+		return (int) floor(($closed * 100) / $total);
+	}//end percentClosed()
 
 	/**
 	 * The rating the figures give.

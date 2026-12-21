@@ -357,7 +357,13 @@ export function isExportRender(
 }
 
 /** Widget types whose card draws a hairline under its title on the board look. */
-const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
+const LIST_HEAD_TYPES = [
+	'files',
+	'calendar',
+	'announcements',
+	'status-report',
+	'nc-widget',
+]
 
 /**
  * Where a widget's `content.headerLink` may sit, and the name nextcloud-vue's

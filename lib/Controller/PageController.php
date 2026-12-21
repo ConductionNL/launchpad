@@ -156,16 +156,8 @@ class PageController extends Controller {
 
 		$routingGroup = $this->resolveRoutingGroup(userId: $userId);
 
-		$isAdmin = false;
-		$visible = [];
-		$active = null;
-		if ($userId !== '') {
-			$isAdmin = $this->sources->dashboards->dashboardService->isAdmin(userId: $userId);
-			$read = fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
-			$visible = $read();
-			$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id'], visible: $visible);
-			$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
-		}
+		$loaded = $this->loadDashboards(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id']);
+		['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active] = $loaded;
 
 		$descriptors = $this->splitDescriptors(visible: $visible);
 		$activeState = $this->describeActive(active: $active, userId: $userId);
@@ -222,6 +214,31 @@ class PageController extends Controller {
 
 		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
 	}//end index()
+
+	/**
+	 * The signed-in reader's admin flag, visible dashboards and active
+	 * dashboard; empty for an anonymous reader.
+	 *
+	 * @param string      $userId         The reader's id, '' when anonymous
+	 * @param string      $deepLink       The deep-link segment of the address
+	 * @param string      $primaryGroupId The reader's routing group id
+	 *
+	 * @return array{isAdmin: bool, visible: array, active: ?array}
+	 */
+	private function loadDashboards(string $userId, string $deepLink, string $primaryGroupId): array {
+		if ($userId === '') {
+			return ['isAdmin' => false, 'visible' => [], 'active' => null];
+		}
+
+		$service = $this->sources->dashboards->dashboardService;
+		$isAdmin = $service->isAdmin(userId: $userId);
+		$read = fn (): array => $service->getVisibleToUser(userId: $userId);
+		$visible = $read();
+		$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $primaryGroupId, visible: $visible);
+		$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
+
+		return ['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active];
+	}//end loadDashboards()
 
 	/**
 	 * The values the initial state and the first-paint shell share, read

@@ -49,6 +49,7 @@ use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use Throwable;
@@ -539,18 +540,10 @@ class HealthPingService {
 		}
 
 		$expectedStatus = (int)($config['expectedStatus'] ?? 0);
-		$threshold = $this->latencyThreshold();
 		$startedAt = microtime(as_float: true);
 
 		try {
-			$client = $this->transport->clientService->newClient();
-			$response = (new NoRedirectGet(
-				connectTimeout: self::CONNECT_TIMEOUT,
-				timeout: self::REQUEST_TIMEOUT,
-				guard: new EgressGuard(),
-				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
-			))
-				->send(client: $client, url: $url);
+			$response = $this->sendPing(url: $url);
 		} catch (Throwable $exception) {
 			$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000.0);
 			$this->settings->logger->info(
@@ -565,17 +558,49 @@ class HealthPingService {
 		$status = (int)$response->getStatusCode();
 		$this->connectionReporter?->reportCall(key: ConnectionReporter::KEY_HEALTH_PING, url: $url, httpStatus: $status);
 
+		return $this->readingFor(status: $status, expectedStatus: $expectedStatus, latencyMs: $latencyMs);
+	}//end attemptPing()
+
+	/**
+	 * Send the ping without following redirects, through the egress guard.
+	 *
+	 * @param string $url The URL to ping.
+	 *
+	 * @return IResponse The response.
+	 *
+	 * @throws Throwable When the request fails.
+	 */
+	private function sendPing(string $url): IResponse {
+		return (new NoRedirectGet(
+			connectTimeout: self::CONNECT_TIMEOUT,
+			timeout: self::REQUEST_TIMEOUT,
+			guard: new EgressGuard(),
+			reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+		))
+			->send(client: $this->transport->clientService->newClient(), url: $url);
+	}//end sendPing()
+
+	/**
+	 * The reading for a completed request: offline on an unexpected status, degraded when slow, else online.
+	 *
+	 * @param int $status         The HTTP status.
+	 * @param int $expectedStatus The expected status, 0 for any 2xx.
+	 * @param int $latencyMs      The measured latency.
+	 *
+	 * @return array{state: string, latencyMs: int, failed: bool} The attempt.
+	 */
+	private function readingFor(int $status, int $expectedStatus, int $latencyMs): array {
 		if ($this->matchesExpectedStatus(status: $status, expectedStatus: $expectedStatus) === false) {
 			return ['state' => 'offline', 'latencyMs' => $latencyMs, 'failed' => true];
 		}
 
 		$state = 'online';
-		if ($latencyMs > $threshold) {
+		if ($latencyMs > $this->latencyThreshold()) {
 			$state = 'degraded';
 		}
 
 		return ['state' => $state, 'latencyMs' => $latencyMs, 'failed' => false];
-	}//end attemptPing()
+	}//end readingFor()
 
 	/**
 	 * The placement's health URL when it may be pinged: an http(s) URL whose

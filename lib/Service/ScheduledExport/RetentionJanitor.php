@@ -81,8 +81,8 @@ class RetentionJanitor {
 			$exportId             = (string)($run['exportId'] ?? '');
 			$exports[$exportId] ??= $this->store->find(schema: ExportObjectStore::SCHEMA_EXPORT, uuid: $exportId) ?? [];
 			$outcome              = $this->sweepRun(run: $run, retention: (array)($exports[$exportId]['retention'] ?? []), ageDays: ($now - $started) / 86400);
-			$deleted             += ($outcome === 'deleted') ? 1 : 0;
-			$purged              += ($outcome === 'purged') ? 1 : 0;
+			$deleted             += (int)($outcome === 'deleted');
+			$purged              += (int)($outcome === 'purged');
 		}
 
 		return ['artefactsPurged' => $purged, 'runsDeleted' => $deleted];
@@ -101,7 +101,11 @@ class RetentionJanitor {
 		$auditDays = $this->days(retention: $retention, key: 'keepAuditForDays', default: self::DEFAULT_AUDIT_DAYS);
 		if ($auditDays !== null && $ageDays > $auditDays) {
 			$this->deleteFiles(run: $run);
-			return ($this->log->delete(runId: (string)($run['id'] ?? '')) === true) ? 'deleted' : 'kept';
+			if ($this->log->delete(runId: (string)($run['id'] ?? '')) === true) {
+				return 'deleted';
+			}
+
+			return 'kept';
 		}
 
 		$artefactDays = $this->days(retention: $retention, key: 'keepArtefactsForDays', default: self::DEFAULT_ARTEFACT_DAYS);

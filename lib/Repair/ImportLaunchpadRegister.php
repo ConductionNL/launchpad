@@ -167,12 +167,7 @@ class ImportLaunchpadRegister implements IRepairStep {
 
 			(new OpenRegisterAppImport())->run(
 				importer: $configurationService,
-				import: [
-					'appId'   => 'launchpad',
-					'data'    => $data,
-					'version' => self::REGISTER_VERSION,
-					'force'   => false,
-				]
+				import: ['appId' => 'launchpad', 'data' => $data, 'version' => self::REGISTER_VERSION, 'force' => false]
 			);
 
 			$output->info('LaunchPad register imported (launchpad register + dashboard schema)');

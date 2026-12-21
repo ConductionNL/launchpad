@@ -32,6 +32,12 @@ class MacroRendererTest extends TestCase {
 		$this->renderer = new MacroRenderer();
 	}
 
+	public function testCodeMacroLanguageKeepsHyphenAndUnderscoreAndDropsTheRest(): void {
+		$html = '<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">c-sharp_x!y</ac:parameter><ac:plain-text-body><![CDATA[x]]></ac:plain-text-body></ac:structured-macro>';
+		$result = $this->renderer->render(html: $html);
+		$this->assertStringContainsString(needle: '<code class="language-c-sharp_xy">', haystack: $result);
+	}
+
 	public function testCodeMacroBecomesPreCodeBlock(): void {
 		$html = '<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">java</ac:parameter><ac:plain-text-body><![CDATA[System.out.println("hi");]]></ac:plain-text-body></ac:structured-macro>';
 		$result = $this->renderer->render(html: $html);

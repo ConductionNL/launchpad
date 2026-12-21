@@ -132,31 +132,9 @@ class MacroRenderer {
 		$pattern = '/<ac:structured-macro\b[^>]*ac:name="code"[^>]*>(.*?)<\/ac:structured-macro>/is';
 
 		$callback = static function (array $match): string {
-			$inner = (string)($match[1] ?? '');
-
-			$language = '';
-			if (preg_match(
-				pattern: '/<ac:parameter\b[^>]*ac:name="language"[^>]*>([^<]+)<\/ac:parameter>/i',
-				subject: $inner,
-				matches: $langMatch
-			) === 1
-			) {
-				$language = preg_replace(
-					pattern: '/[^A-Za-z0-9_-]/',
-					replacement: '',
-					subject: (string)$langMatch[1]
-				) ?? '';
-			}
-
-			$body = '';
-			if (preg_match(
-				pattern: '/<ac:plain-text-body><!\[CDATA\[(.*?)\]\]><\/ac:plain-text-body>/is',
-				subject: $inner,
-				matches: $bodyMatch
-			) === 1
-			) {
-				$body = (string)$bodyMatch[1];
-			}
+			$inner    = (string)($match[1] ?? '');
+			$language = self::codeLanguage(inner: $inner);
+			$body     = self::codeBody(inner: $inner);
 
 			$escaped = htmlspecialchars(
 				string: $body,
@@ -179,6 +157,50 @@ class MacroRenderer {
 
 		return ($result ?? $html);
 	}//end renderCodeMacros()
+
+	/**
+	 * Read the sanitised language hint of a code macro.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string The language, limited to [A-Za-z0-9_-]; empty when absent.
+	 */
+	private static function codeLanguage(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:parameter\b[^>]*ac:name="language"[^>]*>([^<]+)<\/ac:parameter>/i',
+			subject: $inner,
+			matches: $langMatch
+		) !== 1
+		) {
+			return '';
+		}
+
+		return (preg_replace(
+			pattern: '/[^A-Za-z0-9_-]/',
+			replacement: '',
+			subject: (string)$langMatch[1]
+		) ?? '');
+	}//end codeLanguage()
+
+	/**
+	 * Read the raw CDATA body of a code macro.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string The body; empty when the macro has none.
+	 */
+	private static function codeBody(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:plain-text-body><!\[CDATA\[(.*?)\]\]><\/ac:plain-text-body>/is',
+			subject: $inner,
+			matches: $bodyMatch
+		) !== 1
+		) {
+			return '';
+		}
+
+		return (string)$bodyMatch[1];
+	}//end codeBody()
 
 	/**
 	 * Render Confluence panel-style macros (`info`, `note`, `warning`,

@@ -293,6 +293,23 @@ class HealthPingService {
 			];
 		}
 
+		return $this->staleReading(previous: $previous, failures: $failures, firstFailedTs: $firstFailedTs, now: $now);
+	}//end nextReading()
+
+	/**
+	 * The reading kept while failures are still under the offline threshold: the last good values, flagged stale.
+	 *
+	 * @param array<string, mixed>|null $previous      The previous reading, if any.
+	 * @param int                       $failures      The consecutive failures so far.
+	 * @param int|null                  $firstFailedTs When the failing run began.
+	 * @param int                       $now           The current timestamp.
+	 *
+	 * @return array{state: string|null, latencyMs: int|null, checkedAtTs: int|null,
+	 *               attemptedAtTs: int, failures: int, firstFailedTs: int|null, stale: bool}
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-an-outage-req-ict-003
+	 */
+	private function staleReading(?array $previous, int $failures, ?int $firstFailedTs, int $now): array {
 		$checkedAtTs = null;
 		if (isset($previous['checkedAtTs']) === true) {
 			$checkedAtTs = (int)$previous['checkedAtTs'];
@@ -312,7 +329,7 @@ class HealthPingService {
 			'firstFailedTs' => $firstFailedTs,
 			'stale' => true,
 		];
-	}//end nextReading()
+	}//end staleReading()
 
 	/**
 	 * When the current run of failed checks began: kept while checks keep
@@ -378,20 +395,7 @@ class HealthPingService {
 
 		foreach ($placements as $placement) {
 			try {
-				$config = $this->readPlacementConfig(placement: $placement);
-				if (($config['healthPingEnabled'] ?? false) !== true) {
-					continue;
-				}
-
-				if ($this->isDue(placementId: $placement->getId(), config: $config) === false) {
-					continue;
-				}
-
-				$result = $this->resolveForConfig(placementId: $placement->getId(), config: $config);
-				if ($result['stale'] === false) {
-					// Only a completed ping (fresh reading) counts as an
-					// actual refresh — an allow-list refusal falls back to
-					// `stale: true` without ever contacting the host.
+				if ($this->refreshIfDue(placement: $placement) === true) {
 					$refreshed++;
 				}
 			} catch (Throwable $exception) {
@@ -408,6 +412,30 @@ class HealthPingService {
 
 		return $refreshed;
 	}//end refreshDuePlacements()
+
+	/**
+	 * Ping one placement when it has health ping on and is due.
+	 *
+	 * @param WidgetPlacement $placement The placement.
+	 *
+	 * @return bool True when a completed ping refreshed the reading.
+	 */
+	private function refreshIfDue(WidgetPlacement $placement): bool {
+		$config = $this->readPlacementConfig(placement: $placement);
+		if (($config['healthPingEnabled'] ?? false) !== true) {
+			return false;
+		}
+
+		if ($this->isDue(placementId: $placement->getId(), config: $config) === false) {
+			return false;
+		}
+
+		// Only a completed ping (fresh reading) counts as an actual refresh;
+		// an allow-list refusal falls back to `stale: true` without contacting the host.
+		$result = $this->resolveForConfig(placementId: $placement->getId(), config: $config);
+
+		return $result['stale'] === false;
+	}//end refreshIfDue()
 
 	/**
 	 * Validate a candidate health-ping config at save time

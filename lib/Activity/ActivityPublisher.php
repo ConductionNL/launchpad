@@ -235,6 +235,17 @@ class ActivityPublisher {
 			return 0;
 		}
 
+		return $this->fanOutToUsers(row: $row);
+	}//end publishGlobal()
+
+	/**
+	 * Write the activity for every user (the actor only when the row tells them).
+	 *
+	 * @param ActivityRow $row The activity to write.
+	 *
+	 * @return int The number of rows successfully written.
+	 */
+	private function fanOutToUsers(ActivityRow $row): int {
 		$count = 0;
 		$this->userManager->callForAllUsers(
 			callback: function (IUser $user) use ($row, &$count): void {
@@ -250,7 +261,7 @@ class ActivityPublisher {
 		);
 
 		return $count;
-	}//end publishGlobal()
+	}//end fanOutToUsers()
 
 	/**
 	 * Build the canonical `IEvent` object for a single activity row.
@@ -267,14 +278,7 @@ class ActivityPublisher {
 	 * @return IEvent The fully populated event.
 	 */
 	private function buildEvent(ActivityRow $row, string $recipientUserId): IEvent {
-		$params = array_merge(
-			[
-				'self' => ($row->actorUserId === $recipientUserId),
-				'actor' => $row->actorUserId,
-				'dashboard' => $row->dashboard->name,
-			],
-			$row->extraParams
-		);
+		$params = $this->eventParams(row: $row, recipientUserId: $recipientUserId);
 
 		$event = $this->manager->generateEvent();
 		$event
@@ -298,4 +302,23 @@ class ActivityPublisher {
 
 		return $event;
 	}//end buildEvent()
+
+	/**
+	 * The subject parameters of an event: who acted, on which dashboard, plus the row's extras.
+	 *
+	 * @param ActivityRow $row             The activity to write.
+	 * @param string      $recipientUserId The recipient user ID.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function eventParams(ActivityRow $row, string $recipientUserId): array {
+		return array_merge(
+			[
+				'self' => ($row->actorUserId === $recipientUserId),
+				'actor' => $row->actorUserId,
+				'dashboard' => $row->dashboard->name,
+			],
+			$row->extraParams
+		);
+	}//end eventParams()
 }//end class

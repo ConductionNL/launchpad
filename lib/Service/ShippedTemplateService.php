@@ -121,38 +121,49 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	public function listTemplates(): array {
 		$result = [];
 		foreach (self::SHIPPED_IDS as $id) {
-			$definition = $this->readDefinition(templateId: $id);
-			$dashboard = $definition['dashboard'];
-			$installedUuid = $this->findInstalledUuid(templateId: $id);
-
-			$installedVersion = null;
-			if ($installedUuid !== '') {
-				$installedVersion = $this->store->appConfig->getValueInt(
-					Application::APP_ID,
-					self::CONFIG_VERSION_PREFIX . $id,
-					0
-				);
-			}
-
-			$result[] = [
-				'id' => $id,
-				'name' => (string)$dashboard['name'],
-				'description' => (string)($dashboard['description'] ?? ''),
-				'language' => (string)($definition['language'] ?? 'en'),
-				'version' => (int)$definition['templateVersion'],
-				'widgetCount' => count($dashboard['widgets']),
-				'isInstalled' => $installedUuid !== '',
-				'installedUuid' => $installedUuid,
-				'installedVersion' => $installedVersion,
-				// REQ-TMPL-020: a newer version ships than the one installed.
-				'updateAvailable' => $installedUuid !== '' && $installedVersion < (int)$definition['templateVersion'],
-				'missingWidgets' => $this->findMissingWidgets(widgets: $dashboard['widgets']),
-				'registers' => $this->registers->find(widgets: $dashboard['widgets']),
-			];
-		}//end foreach
+			$result[] = $this->describeTemplate(id: $id);
+		}
 
 		return $result;
 	}//end listTemplates()
+
+	/**
+	 * The descriptor of one shipped template, with its install state.
+	 *
+	 * @param string $id The shipped template id.
+	 *
+	 * @return array<string, mixed> The descriptor.
+	 */
+	private function describeTemplate(string $id): array {
+		$definition = $this->readDefinition(templateId: $id);
+		$dashboard = $definition['dashboard'];
+		$installedUuid = $this->findInstalledUuid(templateId: $id);
+
+		$installedVersion = null;
+		if ($installedUuid !== '') {
+			$installedVersion = $this->store->appConfig->getValueInt(
+				Application::APP_ID,
+				self::CONFIG_VERSION_PREFIX . $id,
+				0
+			);
+		}
+
+		return [
+			'id' => $id,
+			'name' => (string)$dashboard['name'],
+			'description' => (string)($dashboard['description'] ?? ''),
+			'language' => (string)($definition['language'] ?? 'en'),
+			'version' => (int)$definition['templateVersion'],
+			'widgetCount' => count($dashboard['widgets']),
+			'isInstalled' => $installedUuid !== '',
+			'installedUuid' => $installedUuid,
+			'installedVersion' => $installedVersion,
+			// REQ-TMPL-020: a newer version ships than the one installed.
+			'updateAvailable' => $installedUuid !== '' && $installedVersion < (int)$definition['templateVersion'],
+			'missingWidgets' => $this->findMissingWidgets(widgets: $dashboard['widgets']),
+			'registers' => $this->registers->find(widgets: $dashboard['widgets']),
+		];
+	}//end describeTemplate()
 
 	/**
 	 * Install a shipped template as an admin template.

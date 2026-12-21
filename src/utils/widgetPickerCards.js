@@ -363,6 +363,18 @@ export function typeSynonyms(type, t) {
 }
 
 /**
+ * A Launchpad type's line and its search synonyms, the text a card is found by.
+ *
+ * @param {string} type The registry key.
+ * @param {function(string, string): string} t The translate function.
+ * @return {{line: string, synonyms: Array<string>}}
+ * @spec openspec/specs/widgets/spec.md#requirement-the-widget-picker-as-lpchoosewidget-draws-it-req-wdg-040
+ */
+function typeSearchText(type, t) {
+	return { line: typeLine(type, t), synonyms: typeSynonyms(type, t) }
+}
+
+/**
  * The cards under "Widgets from Launchpad": each Launchpad type.
  *
  * @param {object} input See {@link pickerCards}.
@@ -379,8 +391,7 @@ function launchpadCards(input, t) {
 				kind: kindOfType(entry.type),
 				section: 'launchpad',
 				title: entry.title,
-				line: typeLine(entry.type, t),
-				synonyms: typeSynonyms(entry.type, t),
+				...typeSearchText(entry.type, t),
 				// Board LpChooseWidget: each widget shows its own icon (the registry's `icon`).
 				icon: { kind: 'type', name: entry.icon || '' },
 				miniature: { type: entry.type },
@@ -578,11 +589,20 @@ export function filterCards(cards, kind, query) {
 		(card) =>
 			(kind === 'all' || card.kind === kind)
 			&& (needle === ''
-				|| String(card.title).toLowerCase().includes(needle)
-				|| String(card.line).toLowerCase().includes(needle)
-				|| (card.synonyms || []).some((word) =>
-					String(word).toLowerCase().includes(needle),
-				)),
+				|| searchWords(card).some((word) => word.includes(needle))),
+	)
+}
+
+/**
+ * The lower-cased words a card is found by: its title, line and synonyms.
+ *
+ * @param {object} card A picker card.
+ * @return {Array<string>}
+ * @spec openspec/specs/widgets/spec.md#requirement-kinds-with-counts-req-wdg-041
+ */
+function searchWords(card) {
+	return [card.title, card.line, ...(card.synonyms || [])].map((word) =>
+		String(word).toLowerCase(),
 	)
 }
 

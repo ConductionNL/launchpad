@@ -478,6 +478,26 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
 		$rows = $this->reportRows(audience: $audience, ackMap: $ackMap);
+
+		return $this->reportPayload(
+			announcementKey: $announcementKey,
+			contentVersion: $contentVersion,
+			deadline: $deadline,
+			rows: $rows
+		);
+	}//end report()
+
+	/**
+	 * The report of one announcement, built from its audience rows.
+	 *
+	 * @param string      $announcementKey The announcement key.
+	 * @param mixed       $contentVersion  The content version of the blueprint placement.
+	 * @param string|null $deadline        The deadline, when one is set.
+	 * @param array       $rows            The per-user report rows.
+	 *
+	 * @return array The report.
+	 */
+	private function reportPayload(string $announcementKey, mixed $contentVersion, ?string $deadline, array $rows): array {
 		$acknowledged = $this->acknowledgedEntries(rows: $rows);
 		$pending = $this->pendingUserIds(rows: $rows);
 
@@ -492,7 +512,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			'acknowledged' => $acknowledged,
 			'rows' => $rows,
 		];
-	}//end report()
+	}//end reportPayload()
 
 	/**
 	 * The "Widgets that ask for confirmation" list (REQ-ACK-008): one row

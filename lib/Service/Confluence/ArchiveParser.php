@@ -154,22 +154,7 @@ class ArchiveParser {
 		}
 
 		$orderMap = $this->extractPageOrderFromIndex(html: $entries['indexHtml']);
-		$pages    = [];
-		$warnings = [];
-
-		foreach ($entries['htmlFiles'] as $relPath => $html) {
-			$page = $this->parsePage(
-				relPath: $relPath,
-				html: $html,
-				orderMap: $orderMap
-			);
-			if ($page === null) {
-				$warnings[] = 'Failed to parse ' . $relPath;
-				continue;
-			}
-
-			$pages[] = $page;
-		}
+		[$pages, $warnings] = $this->parsePages(htmlFiles: $entries['htmlFiles'], orderMap: $orderMap);
 
 		$this->applyDirectoryHierarchy(pages: $pages);
 
@@ -180,6 +165,30 @@ class ArchiveParser {
 			warnings: $warnings
 		);
 	}//end archiveOf()
+
+	/**
+	 * Parse every HTML entry, collecting a warning for each one that fails.
+	 *
+	 * @param array<string, string> $htmlFiles The HTML entries by relative path.
+	 * @param array<string, int>    $orderMap  The page order read from index.html.
+	 *
+	 * @return array{0: array, 1: string[]} The parsed pages and the warnings.
+	 */
+	private function parsePages(array $htmlFiles, array $orderMap): array {
+		$pages    = [];
+		$warnings = [];
+		foreach ($htmlFiles as $relPath => $html) {
+			$page = $this->parsePage(relPath: $relPath, html: $html, orderMap: $orderMap);
+			if ($page === null) {
+				$warnings[] = 'Failed to parse ' . $relPath;
+				continue;
+			}
+
+			$pages[] = $page;
+		}
+
+		return [$pages, $warnings];
+	}//end parsePages()
 
 	/**
 	 * Read every relevant entry out of the ZIP into memory.

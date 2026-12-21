@@ -496,6 +496,50 @@ class DemoShowcasesService {
 			sourceLanguage: $lang
 		);
 
+		$persisted = $this->persistShowcase(
+			showcaseId: $showcaseId,
+			dashboard: $dashboard,
+			valid: $valid,
+			lang: $lang
+		);
+
+		$installedUuid = (string)$persisted->getUuid();
+		$this->markInstalled(
+			showcaseId: $showcaseId,
+			dashboardUuid: $installedUuid
+		);
+		$this->seedCatalogue();
+
+		$this->logger->info(
+			message: 'Installed demo showcase',
+			context: [
+				'showcaseId' => $showcaseId,
+				'dashboardUuid' => $installedUuid,
+				'skippedWidgets' => $skipped,
+				'sourceLanguage' => $lang,
+			]
+		);
+
+		return [
+			'installedDashboardUuid' => $installedUuid,
+			'skippedWidgets' => $skipped,
+			'alreadyInstalled' => false,
+		];
+	}//end doInstallShowcase()
+
+	/**
+	 * Insert the dashboard, its placements, title and translations in one transaction.
+	 *
+	 * @param string               $showcaseId Showcase id.
+	 * @param Dashboard            $dashboard  The dashboard entity to insert.
+	 * @param array<int, mixed>    $valid      The widget payloads to place.
+	 * @param string               $lang       Source language.
+	 *
+	 * @return Dashboard The persisted dashboard.
+	 *
+	 * @throws RuntimeException When persisting fails; the transaction is rolled back.
+	 */
+	private function persistShowcase(string $showcaseId, Dashboard $dashboard, array $valid, string $lang): Dashboard {
 		$this->stores->db->beginTransaction();
 		try {
 			$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
@@ -527,29 +571,8 @@ class DemoShowcasesService {
 			);
 		}
 
-		$installedUuid = (string)$persisted->getUuid();
-		$this->markInstalled(
-			showcaseId: $showcaseId,
-			dashboardUuid: $installedUuid
-		);
-		$this->seedCatalogue();
-
-		$this->logger->info(
-			message: 'Installed demo showcase',
-			context: [
-				'showcaseId' => $showcaseId,
-				'dashboardUuid' => $installedUuid,
-				'skippedWidgets' => $skipped,
-				'sourceLanguage' => $lang,
-			]
-		);
-
-		return [
-			'installedDashboardUuid' => $installedUuid,
-			'skippedWidgets' => $skipped,
-			'alreadyInstalled' => false,
-		];
-	}//end doInstallShowcase()
+		return $persisted;
+	}//end persistShowcase()
 
 	/**
 	 * Give an empty app catalogue the demo entries a municipality would

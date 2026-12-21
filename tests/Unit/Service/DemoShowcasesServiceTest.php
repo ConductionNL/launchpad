@@ -278,6 +278,33 @@ class DemoShowcasesServiceTest extends TestCase {
 	}
 
 	/**
+	 * A failing placement insert rolls the transaction back and surfaces a
+	 * RuntimeException; nothing is committed.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testInstallRollsBackWhenPersistingFails(): void {
+		$this->writeFixtureZip(
+			showcaseId: 'de-bron',
+			manifest: ['schemaVersion' => 1, 'showcaseName' => 'De Bron', 'showcaseLanguage' => 'nl'],
+			dashboardPayload: $this->validDashboardPayload(uuid: 'src-uuid', widgets: []),
+		);
+		$this->dashboardManager->method('getWidgets')->willReturn([]);
+		$this->appConfig->method('getValueString')->willReturn('');
+		$this->dashboardMapper->method('insert')->willThrowException(new \Exception('boom'));
+
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+		$this->appConfig->expects($this->never())->method('setValueString');
+
+		$this->expectException(exception: \RuntimeException::class);
+		$this->expectExceptionMessage(message: 'Failed to persist showcase: boom');
+		$this->service->installShowcase(showcaseId: 'de-bron', lang: 'nl');
+	}
+
+	/**
 	 * An intranet archive that asks for reactions (board LpIntranet's
 	 * reaction bar) installs with reactions on; an archive without the flag
 	 * leaves the dashboard's own default.

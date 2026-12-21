@@ -579,12 +579,7 @@ class RoleFeaturePermissionService {
 		$allowed = [];
 		$denied = [];
 
-		// Pre-fetch all RoleFeaturePermission rows for the user's groups (one query).
-		$rows = $this->permissionMapper->findByGroupIds(groupIds: $userGroups);
-		$byGid = [];
-		foreach ($rows as $row) {
-			$byGid[$row->getGroupId()] = $row;
-		}
+		$byGid = $this->permissionsByGroupId(userGroups: $userGroups);
 
 		foreach ($groupOrder as $gid) {
 			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
@@ -602,14 +597,10 @@ class RoleFeaturePermissionService {
 			}
 
 			if ($isFirstMatch === false) {
-				$allowed = array_values(
-					array: array_unique(array: array_merge($allowed, $rowAllow))
-				);
+				$allowed = $this->mergeUnique(first: $allowed, second: $rowAllow);
 			}
 
-			$denied = array_values(
-				array: array_unique(array: array_merge($denied, $rowDeny))
-			);
+			$denied = $this->mergeUnique(first: $denied, second: $rowDeny);
 		}//end foreach
 
 		if ($base === null) {
@@ -621,6 +612,34 @@ class RoleFeaturePermissionService {
 			'denied' => $denied,
 		];
 	}//end resolveGroupOrderWidgets()
+
+	/**
+	 * Fetch the permission rows of the user's groups (one query), keyed by group ID.
+	 *
+	 * @param array $userGroups The user's group IDs.
+	 *
+	 * @return array The rows keyed by group ID.
+	 */
+	private function permissionsByGroupId(array $userGroups): array {
+		$byGid = [];
+		foreach ($this->permissionMapper->findByGroupIds(groupIds: $userGroups) as $row) {
+			$byGid[$row->getGroupId()] = $row;
+		}
+
+		return $byGid;
+	}//end permissionsByGroupId()
+
+	/**
+	 * Merge two lists into one list without duplicates.
+	 *
+	 * @param array $first  The first list.
+	 * @param array $second The second list.
+	 *
+	 * @return array The reindexed union.
+	 */
+	private function mergeUnique(array $first, array $second): array {
+		return array_values(array: array_unique(array: array_merge($first, $second)));
+	}//end mergeUnique()
 
 	/**
 	 * Check whether a specific widget is allowed for the given user.

@@ -238,6 +238,21 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertSame(expected: ['activity'], actual: $result);
 	}//end testDenyWinsOverAllow()
 
+	public function testDeniesAccumulateAcrossGroupsAndOverlappingAllowsCollapse(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees', 'managers', 'security']);
+		$this->adminSettings->method('getGroupOrder')
+			->willReturn(value: ['employees', 'managers', 'security']);
+		$this->permMapper->method('findByGroupIds')
+			->willReturn(value: [
+				$this->makePerm(groupId: 'employees', allowed: ['a', 'b'], denied: ['a']),
+				$this->makePerm(groupId: 'managers', allowed: ['b', 'c']),
+				$this->makePerm(groupId: 'security', allowed: [], denied: ['c']),
+			]);
+
+		$result = $this->service->getAllowedWidgetIds(userId: 'alice');
+		$this->assertSame(expected: ['b'], actual: $result);
+	}//end testDeniesAccumulateAcrossGroupsAndOverlappingAllowsCollapse()
+
 	public function testFallbackToDefaultGroupWhenNoGroupOrderMatch(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['unmapped']);
 		$this->adminSettings->method('getGroupOrder')

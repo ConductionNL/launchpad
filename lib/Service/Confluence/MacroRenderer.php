@@ -254,31 +254,7 @@ class MacroRenderer {
 		$callback = static function (array $match): string {
 			$inner = (string)($match[1] ?? '');
 
-			$title = 'Details';
-			if (preg_match(
-				pattern: '/<ac:parameter\b[^>]*ac:name="title"[^>]*>([^<]+)<\/ac:parameter>/i',
-				subject: $inner,
-				matches: $titleMatch
-			) === 1
-			) {
-				$title = htmlspecialchars(
-					string: (string)$titleMatch[1],
-					flags: (ENT_QUOTES | ENT_SUBSTITUTE),
-					encoding: 'UTF-8'
-				);
-			}
-
-			$body = $inner;
-			if (preg_match(
-				pattern: '/<ac:rich-text-body>(.*?)<\/ac:rich-text-body>/is',
-				subject: $inner,
-				matches: $rawBody
-			) === 1
-			) {
-				$body = (string)$rawBody[1];
-			}
-
-			return '<details><summary>' . $title . '</summary>' . $body . '</details>';
+			return '<details><summary>' . self::expandTitle(inner: $inner) . '</summary>' . self::expandBody(inner: $inner) . '</details>';
 		};
 
 		$result = preg_replace_callback(
@@ -289,6 +265,50 @@ class MacroRenderer {
 
 		return ($result ?? $html);
 	}//end renderExpandMacros()
+
+	/**
+	 * The escaped title parameter of an expand macro, "Details" when it has none.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string
+	 */
+	private static function expandTitle(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:parameter\b[^>]*ac:name="title"[^>]*>([^<]+)<\/ac:parameter>/i',
+			subject: $inner,
+			matches: $titleMatch
+		) !== 1
+		) {
+			return 'Details';
+		}
+
+		return htmlspecialchars(
+			string: (string)$titleMatch[1],
+			flags: (ENT_QUOTES | ENT_SUBSTITUTE),
+			encoding: 'UTF-8'
+		);
+	}//end expandTitle()
+
+	/**
+	 * The rich-text body of an expand macro, the whole inner markup when it has none.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string
+	 */
+	private static function expandBody(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:rich-text-body>(.*?)<\/ac:rich-text-body>/is',
+			subject: $inner,
+			matches: $rawBody
+		) === 1
+		) {
+			return (string)$rawBody[1];
+		}
+
+		return $inner;
+	}//end expandBody()
 
 	/**
 	 * Render any remaining `<ac:structured-macro>` as the

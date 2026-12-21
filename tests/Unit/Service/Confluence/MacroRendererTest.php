@@ -61,6 +61,27 @@ class MacroRendererTest extends TestCase {
 		$this->assertStringContainsString(needle: 'hidden', haystack: $result);
 	}
 
+	public function testExpandMacroWithoutTitleIsCalledDetails(): void {
+		$html = '<ac:structured-macro ac:name="expand"><ac:rich-text-body><p>x</p></ac:rich-text-body></ac:structured-macro>';
+		$this->assertSame(
+			expected: '<details><summary>Details</summary><p>x</p></details>',
+			actual: $this->renderer->render(html: $html)
+		);
+	}
+
+	public function testExpandMacroTitleIsEscapedIncludingQuotes(): void {
+		$html = '<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">a "b" & c</ac:parameter><ac:rich-text-body><p>x</p></ac:rich-text-body></ac:structured-macro>';
+		$result = $this->renderer->render(html: $html);
+		$this->assertStringContainsString(needle: '<summary>a &quot;b&quot; &amp; c</summary>', haystack: $result);
+	}
+
+	public function testExpandMacroWithoutRichTextBodyKeepsItsInnerMarkup(): void {
+		$html = '<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">T</ac:parameter>plain</ac:structured-macro>';
+		$result = $this->renderer->render(html: $html);
+		$this->assertStringContainsString(needle: '<summary>T</summary>', haystack: $result);
+		$this->assertStringContainsString(needle: 'plain</details>', haystack: $result);
+	}
+
 	public function testUnknownMacroFallsBackToUnsupportedPlaceholder(): void {
 		$html = '<ac:structured-macro ac:name="sql"><ac:plain-text-body><![CDATA[SELECT 1]]></ac:plain-text-body></ac:structured-macro>';
 		$result = $this->renderer->render(html: $html);

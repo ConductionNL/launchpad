@@ -253,11 +253,10 @@ class DemoDataService implements DemoDataServiceInterface {
 		// an operator should be able to see.
 		$objects = $this->objectsIn(data: $data);
 
-		$result = $this->configurationService()->importFromApp(
-			appId: self::CONFIG_APP_ID,
-			data: $data,
-			version: $this->appManager->getAppVersion(Application::APP_ID),
-			force: true
+		$importVersion = $this->appManager->getAppVersion(Application::APP_ID);
+		$result = (new OpenRegisterAppImport())->run(
+			importer: $this->configurationService(),
+			import: ['appId' => self::CONFIG_APP_ID, 'data' => $data, 'version' => $importVersion, 'force' => true]
 		);
 
 		// Widgets-people-expertise-and-fields: the demo profile fields

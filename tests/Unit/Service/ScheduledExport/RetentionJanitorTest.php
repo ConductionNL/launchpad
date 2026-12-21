@@ -115,4 +115,26 @@ class RetentionJanitorTest extends TestCase {
 		$this->assertNull($updated[0]['renderArtefacts'][0]['storagePath']);
 		$this->assertSame(str_repeat('a', 64), $updated[0]['renderArtefacts'][0]['sha256']);
 	}//end testSweep()
+
+	/**
+	 * A run-row whose delete is refused is not counted and its artefacts are not purged.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRunDeleteIsNotCounted(): void {
+		$store = $this->createMock(ExportObjectStore::class);
+		$store->method('find')->willReturn(['retention' => ['keepArtefactsForDays' => 14, 'keepAuditForDays' => 30]]);
+
+		$log = $this->createMock(AuditLog::class);
+		$log->method('allRuns')->willReturn([$this->runRow(id: 'z', exportId: 'short', daysAgo: 40, path: '/alice/files/z.pdf')]);
+		$log->expects($this->once())->method('delete')->with('z')->willReturn(false);
+		$log->expects($this->never())->method('update');
+
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('now')->willReturn(new DateTimeImmutable('2026-12-01T00:00:00+00:00'));
+
+		$result = (new RetentionJanitor($store, $log, $this->createMock(IRootFolder::class), $time))->sweep();
+
+		$this->assertSame(['artefactsPurged' => 0, 'runsDeleted' => 0], $result);
+	}//end testARefusedRunDeleteIsNotCounted()
 }//end class

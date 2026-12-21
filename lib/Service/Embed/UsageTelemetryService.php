@@ -163,6 +163,24 @@ class UsageTelemetryService {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	public function report(string $tokenId, ?string $revokedAt=null): array {
+		$tally = $this->tallyFor(tokenId: $tokenId, revokedAt: $revokedAt);
+
+		arsort($tally['origins']);
+		arsort($tally['browsers']);
+		ksort($tally['statuses']);
+
+		return $this->shapeReport(tokenId: $tokenId, tally: $tally);
+	}//end report()
+
+	/**
+	 * The tally of a token's events inside the report window.
+	 *
+	 * @param string      $tokenId   The embed token id.
+	 * @param string|null $revokedAt When the token was revoked, if it was.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tallyFor(string $tokenId, ?string $revokedAt): array {
 		$now   = $this->time->getTime();
 		$since = gmdate('Y-m-d', $now - ((self::REPORT_DAYS - 1) * 86400));
 		$tally = self::emptyTally(now: $now, revokedAt: $revokedAt);
@@ -174,10 +192,18 @@ class UsageTelemetryService {
 			}
 		}
 
-		arsort($tally['origins']);
-		arsort($tally['browsers']);
-		ksort($tally['statuses']);
+		return $tally;
+	}//end tallyFor()
 
+	/**
+	 * The report array of a sorted tally.
+	 *
+	 * @param string               $tokenId The embed token id.
+	 * @param array<string, mixed> $tally   The sorted tally.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shapeReport(string $tokenId, array $tally): array {
 		return [
 			'tokenId'          => $tokenId,
 			'days'             => self::REPORT_DAYS,
@@ -195,7 +221,7 @@ class UsageTelemetryService {
 			'rateLimited'      => $tally['rateLimited'],
 			'byStatus'         => $tally['statuses'],
 		];
-	}//end report()
+	}//end shapeReport()
 
 	/**
 	 * The counters of a report before any event is read.

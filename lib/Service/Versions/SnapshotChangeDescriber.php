@@ -79,10 +79,28 @@ class SnapshotChangeDescriber {
 			return null;
 		}
 
-		// Widget changes come first, then the dashboard's own name and
-		// columns: "Widget Inbox added and 2 more changes" when Inbox was
-		// added, Oud nieuws removed and the columns changed in one save.
-		$changes = array_merge(
+		$changes = $this->changesBetween(previous: $previous, current: $current);
+		if ($changes === []) {
+			return null;
+		}
+
+		return $this->shorten(line: $this->headline(changes: $changes));
+	}//end describe()
+
+	/**
+	 * Every change between two snapshots, widget changes first.
+	 *
+	 * Widget changes come first, then the dashboard's own name and columns:
+	 * "Widget Inbox added and 2 more changes" when Inbox was added, Oud nieuws
+	 * removed and the columns changed in one save.
+	 *
+	 * @param array<string, mixed> $previous The older snapshot.
+	 * @param array<string, mixed> $current  The newer snapshot.
+	 *
+	 * @return list<string> The descriptions.
+	 */
+	private function changesBetween(array $previous, array $current): array {
+		return array_merge(
 			$this->placementChanges(
 				previous: $this->placementsById(snapshot: $previous),
 				current: $this->placementsById(snapshot: $current)
@@ -92,24 +110,28 @@ class SnapshotChangeDescriber {
 				current: $this->section(snapshot: $current, key: 'dashboard')
 			)
 		);
+	}//end changesBetween()
 
-		if ($changes === []) {
-			return null;
-		}
-
-		$line = $changes[0];
+	/**
+	 * The first change, with a count of the others.
+	 *
+	 * @param list<string> $changes The descriptions, at least one.
+	 *
+	 * @return string The line.
+	 */
+	private function headline(array $changes): string {
 		$more = (count($changes) - 1);
-		if ($more > 0) {
-			$line = $this->plural(
-				singular: '%s and %n more change',
-				plural: '%s and %n more changes',
-				count: $more,
-				parameters: [$changes[0]]
-			);
+		if ($more === 0) {
+			return $changes[0];
 		}
 
-		return $this->shorten(line: $line);
-	}//end describe()
+		return $this->plural(
+			singular: '%s and %n more change',
+			plural: '%s and %n more changes',
+			count: $more,
+			parameters: [$changes[0]]
+		);
+	}//end headline()
 
 	/**
 	 * The changes to the dashboard itself: its name and its column count.

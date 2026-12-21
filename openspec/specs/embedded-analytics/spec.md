@@ -955,6 +955,8 @@ THEN an `embed_usage_event` row SHALL be written with:
   ```
   AND the admin can query: "This token hit rate limits 45 times on 2026-05-22 between 14:00 and 15:00"
 
+@e2e exclude covered by EmbedControllerTest::testARateLimitedRequestIsWrittenAsA429Event (the refused render and data requests are written with status 429) and UsageTelemetryServiceTest::testTheReportAggregatesOnly (the token report counts them as rateLimited) (phpunit)
+
 #### Scenario: 7.5 — Bucket refill and sliding window
 
 GIVEN a token with `requestsPerMinute: 60, burstSize: 10` (1 req/sec, burst 10)
@@ -1120,6 +1122,8 @@ THEN the `userAgent` field SHALL be truncated to family + major:
   ]
   ```
 AND the full user-agent string is hashed and stored separately in `userAgentHash` for analytics without fingerprinting
+
+@e2e exclude covered by UsageTelemetryServiceTest::testTheScenarioAgentsKeepFamilyAndMajorOnly (phpunit; the three agents of this scenario, the iPhone one without Version/ included, and the stored event's userAgent and userAgentHash)
 
 #### Scenario: 8.5 — NO end-user identifier in events
 
@@ -1362,6 +1366,8 @@ THEN:
   - At T=60 seconds, worker B's cache expires and it must query the database
   - Worker B then rejects the token starting at T=61 seconds
 AND the 60-second window bounds the maximum delay across all workers
+
+@e2e exclude covered by RevocationCacheTest::testTheSixtySecondWindowBoundsEveryWorker (phpunit; worker A refuses right after the revocation, worker B keeps its cached answer until T=59 and refuses at T=61, TTL 60)
 
 #### Scenario: 9.6 — Purge cache action for critical incidents
 

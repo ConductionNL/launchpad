@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 22,
+	"templateVersion": 23,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -16,14 +16,14 @@
 		"sortOrder": 0,
 		"publicationStatus": "published",
 		"templateCategory": "Werkplek",
-		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder één rij cijfers: je uren deze week (geboekt en nog te boeken tot je contracturen), je klanttickets, de open leads, de actieve omgevingen en de open issues. Dan je taken, je agenda en je ongelezen mail. Elk cijfer opent zijn eigen overzicht; tickets, leads en issues hebben hun eigen dashboard (Sales, Service, Development) en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest humaniq, pipelinq, stackiq, dossiq, Taken, Agenda en Mail.",
+		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet, het weer en je uren deze week (geboekt en nog te boeken tot je contracturen). Daaronder één rij cijfers: je klanttickets, de open leads, de actieve omgevingen en de open issues. Dan je taken, je agenda en je ongelezen mail. Elk cijfer opent zijn eigen overzicht; tickets, leads en issues hebben hun eigen dashboard (Sales, Service, Development) en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest humaniq, pipelinq, stackiq, dossiq, Taken, Agenda en Mail.",
 		"widgets": [
 			{
 				"widgetId": "today-first",
 				"gridX": 0,
 				"gridY": 0,
-				"gridWidth": 12,
-				"gridHeight": 5,
+				"gridWidth": 8,
+				"gridHeight": 4,
 				"isCompulsory": 1,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -166,37 +166,38 @@
 					],
 					"mesh": true,
 					"card": "light",
-					"accent": "#c64e0b"
+					"accent": "#c64e0b",
+					"fillHeight": true,
+					"fitRows": true
 				},
 				"showTitle": 0,
 				"sortOrder": 0
 			},
 			{
-				"widgetId": "section-heading",
-				"gridX": 0,
-				"gridY": 5,
-				"gridWidth": 12,
-				"gridHeight": 1,
+				"widgetId": "weather",
+				"gridX": 8,
+				"gridY": 0,
+				"gridWidth": 2,
+				"gridHeight": 4,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},
-				"customTitle": null,
+				"customTitle": "Weer",
 				"customIcon": null,
-				"content": {
-					"title": "Mijn werkplek",
-					"description": "",
-					"showRule": false,
-					"clear": true
-				},
 				"showTitle": 0,
-				"sortOrder": 1
+				"sortOrder": 1,
+				"content": {
+					"location": "",
+					"unitsOverride": "metric",
+					"showActions": false
+				}
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 0,
-				"gridY": 6,
-				"gridWidth": 4,
-				"gridHeight": 2,
+				"gridX": 10,
+				"gridY": 0,
+				"gridWidth": 2,
+				"gridHeight": 4,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -243,9 +244,9 @@
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 4,
-				"gridY": 6,
-				"gridWidth": 2,
+				"gridX": 0,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -307,9 +308,9 @@
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 6,
-				"gridY": 6,
-				"gridWidth": 2,
+				"gridX": 3,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -365,9 +366,9 @@
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 8,
-				"gridY": 6,
-				"gridWidth": 2,
+				"gridX": 6,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -422,9 +423,9 @@
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 10,
-				"gridY": 6,
-				"gridWidth": 2,
+				"gridX": 9,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -481,7 +482,7 @@
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 8,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -554,7 +555,6 @@
 					"hideWhenUnavailable": true,
 					"showActions": false,
 					"pager": false,
-					"sizeToContent": true,
 					"listHead": true,
 					"headerLink": {
 						"label": "Alle taken",
@@ -567,7 +567,7 @@
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 8,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -604,7 +604,7 @@
 			{
 				"widgetId": "nc-widget",
 				"gridX": 8,
-				"gridY": 8,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,

@@ -200,6 +200,7 @@ A live tile with `content.caption: true` MUST draw, for a card without a title r
 persist `caption` only when it is on, so a tile saved without it is stored as it was.
 
 #### Scenario: LpDemoKcc waiting time
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/LiveTileWidget.caption.spec.js::draws the title with a live mark, the number with its unit and the source line (vitest): the LpDemoKcc tile renders 'Wachttijd' with 'live', '4' with 'min' and 'kcc-api.zuiddrecht.nl · every 60 s'
 
 - **GIVEN** a live tile `{ label: "Wachttijd", url: "https://kcc-api.zuiddrecht.nl/wachttijd", refresh: 60, format: { suffix: " min" }, caption: true }` reading 4
 - **WHEN** the widget renders

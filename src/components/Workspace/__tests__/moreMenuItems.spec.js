@@ -181,6 +181,48 @@ describe('dashboardItems', () => {
 		expect(list.at(-1).meta).toBe('2 more dashboards')
 	})
 
+	// @spec openspec/specs/runtime-shell/spec.md#requirement-the-dashboards-column-lists-the-favourite-dashboards-req-shell-014
+	it("folded on Vandaag with four stars out of twelve: the four in order, Vandaag checked and default, '8 more dashboards'", () => {
+		const own = [
+			{ id: 1, uuid: 'u-1', name: 'Vandaag' },
+			{ id: 4, uuid: 'u-4', name: 'Mijn werkplek' },
+			...Array.from({ length: 8 }, (_v, i) => ({
+				id: 10 + i,
+				uuid: `x-${i}`,
+				name: `Board ${i}`,
+			})),
+		]
+		const list = dashboardItems({
+			...base,
+			userDashboards: own,
+			groupDashboards: base.groupDashboards,
+			activeId: 1,
+			favourites: ['u-1', 'u-4', 'u-2', 'u-3'],
+		})
+		expect(list.map((i) => i.label)).toEqual([
+			'Vandaag',
+			'Mijn werkplek',
+			'Team Vergunningen',
+			'Intranet Zuiddrecht',
+			'More',
+		])
+		expect(list.slice(0, -1).map((i) => i.favourite)).toEqual([
+			true,
+			true,
+			true,
+			true,
+		])
+		expect(list.slice(0, -1).map((i) => i.checked)).toEqual([
+			true,
+			false,
+			false,
+			false,
+		])
+		expect(list[0].pill?.label).toBe('Default')
+		expect(list.slice(1, -1).every((i) => i.pill === undefined)).toBe(true)
+		expect(list.at(-1).meta).toBe('8 more dashboards')
+	})
+
 	it('unfolded, lists the favourites first in starring order, then the others', () => {
 		const list = dashboardItems({
 			...base,

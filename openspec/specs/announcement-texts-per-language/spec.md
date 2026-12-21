@@ -125,6 +125,7 @@ and `isFallback`, and MUST NOT carry the other languages. The edit dialog MUST r
 - **THEN** she MUST see the Dutch title and the English text
 
 #### Scenario: A reminder in the reader's language
+@e2e exclude covered by tests/Unit/Service/AnnouncementTextsTest.php::testAReminderNamesTheAnnouncementInTheRecipientsLanguage (phpunit): the Notifier prepares the reminder with the shipped l10n/nl.json for a Dutch recipient ('Bevestig dat je dit hebt gelezen: Onderhoud') and English for an English one ('Please confirm you have read: Maintenance')
 
 - **GIVEN** Femke sends a reminder for an announcement with an English and a Dutch title
 - **THEN** Pieter, in Dutch, MUST get "Bevestig dat je dit hebt gelezen: <Dutch title>" and Jan, in English, "Please
@@ -187,6 +188,7 @@ hold the column's value; otherwise the column as written. Every place that shows
 of every language it ships, and an announcement saved through the editor MUST keep them.
 
 #### Scenario: kvk-boards in every language
+@e2e exclude covered by tests/Unit/Service/DemoSeedAnnouncementEndTest.php::testTheCategoryGetsItsNamesPerLanguage (phpunit): the seeded column keeps 'Handelsregister' (what following matches), an English reader's label is 'Trade register', and the shipped kvk-boards.json / kvk-boards.en.json carry that category and name
 
 - **GIVEN** `kvk-boards.json` with an announcement in category "Handelsregister" and `kvk-boards.en.json` mapping it to
   "Trade register"

@@ -68,6 +68,11 @@ class WidgetTextsTest extends TestCase {
 		$this->assertSame('url', WidgetTexts::strayMapPath(content: ['url' => ['nl' => 'a', 'en' => 'b']], paths: ['label']));
 		$this->assertNull(WidgetTexts::strayMapPath(content: ['links' => [['label' => ['nl' => 'a', 'en' => 'b']]]], paths: ['links[].label']));
 		$this->assertNull(WidgetTexts::strayMapPath(content: ['route' => ['id' => 'x'], 'format' => ['style' => 'number']], paths: []));
+		// A filter's comparison operators are no language codes: `lt` is not Lithuanian here.
+		$filter = ['captionSource' => ['filter' => ['slaDeadline' => ['lt' => '@now'], 'dueDate' => ['gt' => '@now', 'ne' => '']]]];
+		$this->assertNull(WidgetTexts::strayMapPath(content: $filter, paths: []));
+		// A map that carries a real language beside an operator key is still a stray map.
+		$this->assertSame('filter.slaDeadline', WidgetTexts::strayMapPath(content: ['filter' => ['slaDeadline' => ['lt' => 'a', 'nl' => 'b']]], paths: []));
 	}//end testStrayMapPath()
 
 	/**

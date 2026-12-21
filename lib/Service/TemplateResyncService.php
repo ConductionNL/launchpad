@@ -647,6 +647,23 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		WidgetPlacement $copy,
 		WidgetPlacement $template,
 	): void {
+		$this->copyLayoutFields(copy: $copy, template: $template);
+		$this->copyTileFields(copy: $copy, template: $template);
+		$this->copyAcknowledgementFields(copy: $copy, template: $template);
+		$copy->setUpdatedAt(
+			(new DateTime())->format(format: 'Y-m-d H:i:s')
+		);
+	}//end applyTemplateFields()
+
+	/**
+	 * Copy the layout, title and content fields of a template placement.
+	 *
+	 * @param WidgetPlacement $copy     The placement written to.
+	 * @param WidgetPlacement $template The template placement read from.
+	 *
+	 * @return void
+	 */
+	private function copyLayoutFields(WidgetPlacement $copy, WidgetPlacement $template): void {
 		$copy->setWidgetId($template->getWidgetId());
 		$copy->setGridX($template->getGridX());
 		$copy->setGridY($template->getGridY());
@@ -661,6 +678,18 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		$copy->setShowTitle($template->getShowTitle());
 		$copy->setSortOrder($template->getSortOrder());
 		$copy->setContent($template->getContent());
+		$copy->setRuleMatch($template->getRuleMatch());
+	}//end copyLayoutFields()
+
+	/**
+	 * Copy the tile fields of a template placement.
+	 *
+	 * @param WidgetPlacement $copy     The placement written to.
+	 * @param WidgetPlacement $template The template placement read from.
+	 *
+	 * @return void
+	 */
+	private function copyTileFields(WidgetPlacement $copy, WidgetPlacement $template): void {
 		$copy->setTileType($template->getTileType());
 		$copy->setTileTitle($template->getTileTitle());
 		$copy->setTileIcon($template->getTileIcon());
@@ -669,17 +698,24 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		$copy->setTileTextColor($template->getTileTextColor());
 		$copy->setTileLinkType($template->getTileLinkType());
 		$copy->setTileLinkValue($template->getTileLinkValue());
+	}//end copyTileFields()
+
+	/**
+	 * Copy the acknowledgement fields of a template placement.
+	 *
+	 * @param WidgetPlacement $copy     The placement written to.
+	 * @param WidgetPlacement $template The template placement read from.
+	 *
+	 * @return void
+	 */
+	private function copyAcknowledgementFields(WidgetPlacement $copy, WidgetPlacement $template): void {
 		$copy->setRequiresAcknowledgement($template->getRequiresAcknowledgement());
 		$copy->setAcknowledgementPrompt($template->getAcknowledgementPrompt());
 		$copy->setAcknowledgementDeadline($template->getAcknowledgementDeadline());
 		$copy->setReacknowledgeOnChange($template->getReacknowledgeOnChange());
 		$copy->setAcknowledgementContentVersion($template->getAcknowledgementContentVersion());
 		$copy->setAnnouncementKey($template->getAnnouncementKey());
-		$copy->setRuleMatch($template->getRuleMatch());
-		$copy->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
-		);
-	}//end applyTemplateFields()
+	}//end copyAcknowledgementFields()
 
 	/**
 	 * Build a fresh placement for `$dashboardId` cloned from a template
@@ -699,35 +735,9 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	): WidgetPlacement {
 		$clone = new WidgetPlacement();
 		$clone->setDashboardId($dashboardId);
-		$clone->setWidgetId($template->getWidgetId());
-		$clone->setGridX($template->getGridX());
-		$clone->setGridY($template->getGridY());
-		$clone->setGridWidth($template->getGridWidth());
-		$clone->setGridHeight($template->getGridHeight());
-		$clone->setIsCompulsory($template->getIsCompulsory());
-		$clone->setIsVisible($template->getIsVisible());
-		$clone->setStyleConfig($template->getStyleConfig());
-		$clone->setCustomTitle($template->getCustomTitle());
-		$clone->setTextTranslations($template->getTextTranslations());
-		$clone->setCustomIcon($template->getCustomIcon());
-		$clone->setShowTitle($template->getShowTitle());
-		$clone->setSortOrder($template->getSortOrder());
-		$clone->setContent($template->getContent());
-		$clone->setTileType($template->getTileType());
-		$clone->setTileTitle($template->getTileTitle());
-		$clone->setTileIcon($template->getTileIcon());
-		$clone->setTileIconType($template->getTileIconType());
-		$clone->setTileBackgroundColor($template->getTileBackgroundColor());
-		$clone->setTileTextColor($template->getTileTextColor());
-		$clone->setTileLinkType($template->getTileLinkType());
-		$clone->setTileLinkValue($template->getTileLinkValue());
-		$clone->setRequiresAcknowledgement($template->getRequiresAcknowledgement());
-		$clone->setAcknowledgementPrompt($template->getAcknowledgementPrompt());
-		$clone->setAcknowledgementDeadline($template->getAcknowledgementDeadline());
-		$clone->setReacknowledgeOnChange($template->getReacknowledgeOnChange());
-		$clone->setAcknowledgementContentVersion($template->getAcknowledgementContentVersion());
-		$clone->setAnnouncementKey($template->getAnnouncementKey());
-		$clone->setRuleMatch($template->getRuleMatch());
+		$this->copyLayoutFields(copy: $clone, template: $template);
+		$this->copyTileFields(copy: $clone, template: $template);
+		$this->copyAcknowledgementFields(copy: $clone, template: $template);
 		$clone->setTemplatePlacementId($template->getId());
 		$this->layout->stamp(placement: $clone);
 

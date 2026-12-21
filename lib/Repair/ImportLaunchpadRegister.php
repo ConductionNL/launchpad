@@ -54,6 +54,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Repair;
 
+use OCA\LaunchPad\Service\OpenRegisterAppImport;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -164,11 +165,14 @@ class ImportLaunchpadRegister implements IRepairStep {
 				return;
 			}
 
-			$configurationService->importFromApp(
-				appId: 'launchpad',
-				data: $data,
-				version: self::REGISTER_VERSION,
-				force: false
+			(new OpenRegisterAppImport())->run(
+				importer: $configurationService,
+				import: [
+					'appId'   => 'launchpad',
+					'data'    => $data,
+					'version' => self::REGISTER_VERSION,
+					'force'   => false,
+				]
 			);
 
 			$output->info('LaunchPad register imported (launchpad register + dashboard schema)');

@@ -101,7 +101,7 @@ class ConductionBoardsTest extends TestCase {
 
 	/**
 	 * Board conduction/LpToday's top row (Ruben, 20 Dec 2026): the hero takes 8 of 12 columns and 4 rows, and the
-	 * weather takes 2 columns next to it. The last 2 columns are left for the hours card (lane hours-kpi-1220).
+	 * weather takes 2 columns next to it, and the hours card "Uren deze week" the last 2 (lane hours-kpi-1220).
 	 * The template and the seed's Vandaag agree.
 	 *
 	 * @return void
@@ -113,11 +113,11 @@ class ConductionBoardsTest extends TestCase {
 		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
 			$top = array_values(array_filter($widgets, static fn (array $w): bool => $w['gridY'] === 0));
 			$this->assertSame(
-				expected: [['today-first', 0, 8, 4], ['weather', 8, 2, 4]],
+				expected: [['today-first', 0, 8, 4], ['weather', 8, 2, 4], ['stat', 10, 2, 4]],
 				actual: array_map(static fn (array $w): array => [$w['widgetId'], $w['gridX'], $w['gridWidth'], $w['gridHeight']], $top),
 				message: $where
 			);
-			$this->assertSame(expected: 4, actual: min(array_map(static fn (array $w): int => $w['gridY'], array_slice($widgets, 2))), message: $where.': the KPI row starts under the top row');
+			$this->assertSame(expected: 4, actual: min(array_map(static fn (array $w): int => $w['gridY'], array_slice($widgets, 3))), message: $where.': the KPI row starts under the top row');
 		}
 	}//end testTheConductionTopRowIsHeroAndWeather()
 
@@ -253,7 +253,7 @@ class ConductionBoardsTest extends TestCase {
 					$this->assertTrue(condition: $widget['content']['fitRows'], message: $where);
 				}
 
-				if (in_array(needle: $widget['customTitle'], haystack: ['Mijn taken', 'Vandaag', 'Mail'], strict: true) === true) {
+				if (in_array(needle: ($widget['customTitle'] ?? null), haystack: ['Mijn taken', 'Vandaag', 'Mail'], strict: true) === true) {
 					$filled++;
 					$this->assertArrayNotHasKey(key: 'sizeToContent', array: $widget['content'], message: $where.' '.$widget['customTitle']);
 					$this->assertArrayNotHasKey(key: 'fitRows', array: $widget['content'], message: $where.' '.$widget['customTitle']);
@@ -401,8 +401,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 22, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 20, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 23, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 21, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**
@@ -488,11 +488,39 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionHeroDrawsTheHexWave()
 
 	/**
+	 * Uren deze week (hours-kpi-1220, board conduction/LpToday top right): the viewer's humaniq hours booked
+	 * this ISO week over what is left of their contract hours ("32 / 8"), 40 when no contract is on record.
+	 * Configuration only: the week tokens and limitStyle "remaining" are generic stat options of
+	 * nextcloud-vue. The template and the seed's Vandaag carry the same card.
+	 *
+	 * @return void
+	 */
+	public function testTheHoursCardSumsThisWeeksHumaniqHours(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$cards = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Uren deze week'));
+			$this->assertCount(expectedCount: 1, haystack: $cards, message: $where);
+			$this->assertSame(expected: ['stat', 10, 0, 2, 4], actual: [$cards[0]['widgetId'], $cards[0]['gridX'], $cards[0]['gridY'], $cards[0]['gridWidth'], $cards[0]['gridHeight']], message: $where);
+			$hours = $cards[0]['content'];
+			$this->assertSame(
+				expected: ['register' => 'humaniq', 'schema' => 'TimeEntry', 'metric' => 'sum', 'field' => 'hours', 'filter' => ['userId' => '@me', 'date[gte]' => '@weekStart', 'date[lt]' => '@nextWeekStart']],
+				actual: $hours['source'],
+				message: $where
+			);
+			$this->assertSame(expected: ['humaniq', 'EmploymentContract', 'max', 'hoursPerWeek', '@me'], actual: [$hours['limitSource']['register'], $hours['limitSource']['schema'], $hours['limitSource']['metric'], $hours['limitSource']['field'], $hours['limitSource']['filter']['userId']], message: $where);
+			$this->assertSame(expected: [40, 'remaining', true], actual: [$hours['limit'], $hours['limitStyle'], $hours['hideWhenUnavailable']], message: $where);
+			$this->assertArrayNotHasKey(key: 'icon', array: $hours, message: $where);
+		}
+	}//end testTheHoursCardSumsThisWeeksHumaniqHours()
+
+	/**
 	 * Board conduction/LpToday's one KPI row for Conduction staff, straight under the hero (20 Dec 2026):
 	 * Klanttickets, Leads, Omgevingen and Issues, a quarter each. Every
 	 * tile is counted, none has an icon, each is hidden where its app is not installed (REQ-TMPL-022).
-	 * The board's Uren geboekt, Strategie and Kwaliteit en veiligheid have no data source yet, so they
-	 * are not placed with made-up numbers.
+	 * The hours card sits in the top row instead (testTheHoursCardSumsThisWeeksHumaniqHours). The board's
+	 * Strategie and Kwaliteit en veiligheid have no data source yet, so they are not placed with made-up numbers.
 	 *
 	 * @return void
 	 */
@@ -502,7 +530,7 @@ class ConductionBoardsTest extends TestCase {
 		$headings = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'section-heading'));
 		$this->assertSame(expected: [], actual: $headings);
 
-		$tiles = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'stat'));
+		$tiles = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'stat' && $w['gridY'] === 4));
 		$this->assertSame(
 			expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'],
 			actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label')

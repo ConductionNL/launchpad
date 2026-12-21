@@ -1,0 +1,37 @@
+{
+	"_comment": [
+		"Property names of humaniq's `TimeEntry` schema (lib/Settings/register.d/hr-timesheet.json),",
+		"copied from ConductionNL/humaniq at 971b9ff on 2026-12-20. ShippedTemplateServiceTest holds every",
+		"field a shipped template's list names on register `humaniq`, schema `TimeEntry`, against this list. It is a COPY: refresh it when the template changes."
+	],
+	"register": "humaniq",
+	"schema": "TimeEntry",
+	"enums": {},
+	"properties": [
+		"activityCode",
+		"administrationId",
+		"allocationKey",
+		"approvalState",
+		"approvedAt",
+		"billable",
+		"breakMinutes",
+		"costCenter",
+		"date",
+		"description",
+		"domainObjectRef",
+		"domainObjectType",
+		"employeeId",
+		"endedAt",
+		"hourlyRate",
+		"hours",
+		"origin",
+		"overtime",
+		"overtimeCompensation",
+		"projectId",
+		"role",
+		"sourceStatus",
+		"startedAt",
+		"timesheetId",
+		"userId"
+	]
+}

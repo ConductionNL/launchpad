@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Socraigh suíomh",
     "check and x both count as read" : "comhairtear an tic agus an chros araon mar léite",
     "{confirmed} of {audience} colleagues confirmed" : "Dheimhnigh {confirmed} as {audience} comhghleacaí",
     "Read, do not show again" : "Léite, ná taispeáin arís",

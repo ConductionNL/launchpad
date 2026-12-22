@@ -191,7 +191,14 @@ describe('every widget type as a miniature', () => {
 				await import('../../constants/widgetRegistry.js')
 			const { miniatureProps } =
 				await import('../../utils/widgetMiniatureProps.js')
-			const { CnWidgetMiniature } = await import('@conduction/nextcloud-vue')
+			const { CnWidgetMiniature, loadLazyComponent } =
+				await import('@conduction/nextcloud-vue')
+			// Load the renderer chunk before mounting: the miniature shows its icon
+			// when the chunk takes over 10 s, which a loaded machine can exceed.
+			const renderer = getWidgetTypeEntry(type)?.renderer
+			if (renderer) {
+				expect(await loadLazyComponent(renderer)).toBeTruthy()
+			}
 			const card = { icon: 'Widgets', launchpadMiniature: { type } }
 			const wrapper = mount(CnWidgetMiniature, {
 				props: miniatureProps(card, getWidgetTypeEntry),

@@ -15,9 +15,11 @@ declare(strict_types=1);
 namespace Unit\Repair;
 
 use OCA\LaunchPad\Repair\ImportLaunchpadRegister;
+use OCA\LaunchPad\Service\OpenRegisterAppImport;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -26,6 +28,7 @@ use Psr\Log\NullLogger;
  * Runs the real repair step over the shipped descriptor and fragments.
  */
 #[CoversClass(ImportLaunchpadRegister::class)]
+#[UsesClass(OpenRegisterAppImport::class)]
 class DashboardMcpOverlayTest extends TestCase {
 
 	/**

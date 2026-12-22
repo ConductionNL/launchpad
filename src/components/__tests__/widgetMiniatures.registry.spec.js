@@ -15,7 +15,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const TYPES = JSON.parse(
 	fs.readFileSync(
@@ -51,6 +51,14 @@ const SAMPLE_TEXT = {
 const NOT_SAFE = []
 
 let requests
+
+// Import the modules the cases load lazily once, up front, so a loaded machine
+// spends its time here (long hook timeout) and not inside a case's wait.
+beforeAll(async () => {
+	await import('../../constants/widgetRegistry.js')
+	await import('../../utils/widgetMiniatureProps.js')
+	await import('@conduction/nextcloud-vue')
+}, 120000)
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key
@@ -183,7 +191,14 @@ describe('every widget type as a miniature', () => {
 				await import('../../constants/widgetRegistry.js')
 			const { miniatureProps } =
 				await import('../../utils/widgetMiniatureProps.js')
-			const { CnWidgetMiniature } = await import('@conduction/nextcloud-vue')
+			const { CnWidgetMiniature, loadLazyComponent } =
+				await import('@conduction/nextcloud-vue')
+			// Load the renderer chunk before mounting: the miniature shows its icon
+			// when the chunk takes over 10 s, which a loaded machine can exceed.
+			const renderer = getWidgetTypeEntry(type)?.renderer
+			if (renderer) {
+				expect(await loadLazyComponent(renderer)).toBeTruthy()
+			}
 			const card = { icon: 'Widgets', launchpadMiniature: { type } }
 			const wrapper = mount(CnWidgetMiniature, {
 				props: miniatureProps(card, getWidgetTypeEntry),

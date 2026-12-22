@@ -132,4 +132,37 @@ describe('withoutClosingUp', () => {
 		const list = [heading]
 		expect(withoutClosingUp(list, new Set())).toBe(list)
 	})
+
+	it('leaves the card above a hidden card its own rows (Vandaag: weather over the hours card)', () => {
+		// cloud Vandaag, 21 Dec: banner 0,2 10x4; weather 10,2 2x2; hours 10,4 2x2
+		// (hidden: humaniq not installed). The weather card keeps 2 rows.
+		const banner = {
+			id: 'b',
+			widgetId: 'today-first',
+			gridX: 0,
+			gridY: 2,
+			gridWidth: 10,
+			gridHeight: 4,
+		}
+		const weather = {
+			id: 'w',
+			widgetId: 'weather',
+			gridX: 10,
+			gridY: 2,
+			gridWidth: 2,
+			gridHeight: 2,
+		}
+		const hours = {
+			id: 'h',
+			widgetId: 'stat',
+			gridX: 10,
+			gridY: 4,
+			gridWidth: 2,
+			gridHeight: 2,
+		}
+		const shown = withoutClosingUp([banner, weather, hours], new Set([hours]))
+		expect(shown).toEqual([banner, weather])
+		expect(shown[1]).toBe(weather)
+		expect(shown[0]).toBe(banner)
+	})
 })

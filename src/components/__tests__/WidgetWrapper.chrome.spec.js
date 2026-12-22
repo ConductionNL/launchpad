@@ -137,6 +137,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 			'calendar',
 			'announcements',
 			'status-report',
+			'nc-widget',
 		]) {
 			const wrapper = mountWrapper({ id: 1, widgetId })
 			expect(wrapper.classes(), widgetId).toContain(
@@ -220,6 +221,15 @@ describe('WidgetWrapper — chrome and frame', () => {
 			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm
 				.showReaderMenu,
 		).toBe(false)
+	})
+
+	it('gives the today-first hero no card menu, because the page More sits in its corner', () => {
+		expect(
+			mountWrapper({ id: 1, widgetId: 'today-first' }).vm.showReaderMenu,
+		).toBe(false)
+		expect(mountWrapper({ id: 1, widgetId: 'weather' }).vm.showReaderMenu).toBe(
+			true,
+		)
 	})
 
 	it('puts Upload in the title row of a compact Files card that allows uploads, and asks the widget', () => {
@@ -418,5 +428,36 @@ describe('WidgetWrapper — the action menu names the card the reader sees', () 
 		expect(titled.vm.showHeader).toBe(true)
 		expect(titled.vm.actionsMenuLabel).toBe('')
 		expect(titled.vm.menuName).toBe('Mijn taken')
+	})
+})
+
+describe('WidgetWrapper — the region name of a headerless card', () => {
+	it('names a stat card region after its label, not the widget type', () => {
+		const titles = ['Omgevingen', 'Uren deze week'].map((label) => {
+			const wrapper = mountWrapper({
+				id: 1,
+				widgetId: 'stat',
+				showTitle: false,
+				content: { label },
+			})
+			return wrapper.vm.wrapperTitle
+		})
+		expect(titles).toEqual(['Omgevingen', 'Uren deze week'])
+	})
+
+	it('keeps the header text as the title while the header shows', () => {
+		const wrapper = mountWrapper({
+			id: 1,
+			widgetId: 'data',
+			customTitle: 'Leads',
+			showTitle: true,
+			content: { label: 'Body label' },
+		})
+		expect(wrapper.vm.wrapperTitle).toBe('Leads')
+	})
+
+	it('falls back to the widget type when a headerless card names nothing', () => {
+		const wrapper = mountWrapper({ id: 1, widgetId: 'data', showTitle: false })
+		expect(wrapper.vm.wrapperTitle).toBe(wrapper.vm.widgetTitle)
 	})
 })

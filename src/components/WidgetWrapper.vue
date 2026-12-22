@@ -42,7 +42,7 @@
 		:data-widget-id="placement?.widgetId">
 		<CnWidgetWrapper
 			class="launchpad-widget__wrapper"
-			:title="widgetTitle"
+			:title="wrapperTitle"
 			:translate="headerTranslate"
 			:showTitle="showHeader"
 			:chrome="wrapperChrome"
@@ -305,6 +305,7 @@ import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import {
 	menuTitle as placementMenuTitle,
+	readerCardName,
 	resolveWidgetTitle,
 	visibleCardName,
 } from '../utils/widgetTitle.js'
@@ -357,7 +358,13 @@ export function isExportRender(
 }
 
 /** Widget types whose card draws a hairline under its title on the board look. */
-const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
+const LIST_HEAD_TYPES = [
+	'files',
+	'calendar',
+	'announcements',
+	'status-report',
+	'nc-widget',
+]
 
 /**
  * Where a widget's `content.headerLink` may sit, and the name nextcloud-vue's
@@ -790,7 +797,8 @@ export default {
 		 * every reader, on any dashboard. A placement's `showActions: false`
 		 * no longer hides it (Ruben, 20 Dec 2026: "widgets are missing their
 		 * ⋯" for staff). In edit mode the widget's own three-dot menu takes
-		 * its place (LpEdit); a tile, the title and the export render have none.
+		 * its place (LpEdit); a tile, the title, the today-first hero (it holds
+		 * the page's More) and the export render have none.
 		 *
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 * @return {boolean}
@@ -801,6 +809,9 @@ export default {
 				&& !this.isTileWidget
 				// REQ-TTL-003: the title widget is the dashboard's heading, not a card.
 				&& !this.isCompulsoryType
+				// The today-first hero holds the page's More at its top right
+				// (headerActionsDock HERO_DOCK_CLASS); a card menu there sat under it.
+				&& this.placement?.widgetId !== 'today-first'
 				&& !isExportRender()
 			)
 		},
@@ -899,6 +910,22 @@ export default {
 		 */
 		widgetTitle() {
 			return resolveWidgetTitle(this.placement, this.availableWidgets)
+		},
+
+		/**
+		 * The title handed to CnWidgetWrapper. With a header row it is the
+		 * header's text; without one it only names the card's content region,
+		 * so it is the card's own name ("Omgevingen"), not the widget type
+		 * ("Statistic / KPI") five KPI cards would otherwise all share.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/grid-layout/spec.md#req-grid-008
+		 */
+		wrapperTitle() {
+			if (this.showHeader) {
+				return this.widgetTitle
+			}
+			return readerCardName(this.placement, this.availableWidgets)
 		},
 
 		/**

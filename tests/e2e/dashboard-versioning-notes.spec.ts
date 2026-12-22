@@ -45,7 +45,7 @@ import {
 	addTitledTextWidget,
 	deleteTemplates,
 	importTemplate,
-	legacyCopy,
+	openedLegacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	setAllowUserDashboards,
@@ -289,7 +289,7 @@ test.describe('REQ-VERSUI-005 a template update is noted as such', () => {
 			await assertActingAs(member.api, member.username)
 			await quietFirstVisit(member.api)
 			await addToGroup(admin, member.username, group)
-			const first = await legacyCopy(member.api, member.username, template.id)
+			const first = await openedLegacyCopy(member, template.id)
 			expect(first.status).toBe(200)
 			expect(first.dashboard.basedOnTemplate, 'the member holds a copy').toBe(
 				templateId,

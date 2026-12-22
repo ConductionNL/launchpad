@@ -183,15 +183,20 @@ describe('every widget type as a miniature', () => {
 				await import('../../constants/widgetRegistry.js')
 			const { miniatureProps } =
 				await import('../../utils/widgetMiniatureProps.js')
-			const { CnWidgetMiniature } = await import('@conduction/nextcloud-vue')
+			const { CnWidgetMiniature, loadLazyComponent } =
+				await import('@conduction/nextcloud-vue')
 			const card = { icon: 'Widgets', launchpadMiniature: { type } }
+			const props = miniatureProps(card, getWidgetTypeEntry)
+			// The miniature races its renderer's import against a 10 s timer and draws the icon
+			// when the import loses. On a loaded machine a first import can take that long, so
+			// the renderer is imported first: the race then only measures the miniature.
+			await loadLazyComponent(props.entry?.renderer)
 			const wrapper = mount(CnWidgetMiniature, {
-				props: miniatureProps(card, getWidgetTypeEntry),
+				props,
 				attachTo: document.body,
 			})
 			const state = () =>
 				wrapper.find('.cn-widget-miniature').attributes('data-state')
-			// Some renderer chunks (the assistant) take seconds to import here.
 			await vi.waitFor(() => expect(state()).not.toBe('loading'), {
 				timeout: 12000,
 				interval: 50,

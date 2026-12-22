@@ -312,6 +312,7 @@ export default {
 		 * Nextcloud's weather status, on the Nextcloud dashboard. Null when
 		 * the card carries its own location.
 		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
 		 * @return {string|null}
 		 */
 		weatherStatusUrl() {

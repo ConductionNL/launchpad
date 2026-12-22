@@ -1947,9 +1947,10 @@ export default {
 
 		/**
 		 * Whether the grid packs its cards upward: in view mode, on a dashboard
-		 * with a card that keeps its content's height (`content.sizeToContent`).
-		 * Such a card is shorter than its authored rows; without packing the
-		 * cards under it keep their row and a band of empty space stays. Every
+		 * with a card that keeps its content's height (`content.sizeToContent`),
+		 * unless the dashboard fills the screen (`fillsHeight`). Such a card is
+		 * shorter than its authored rows; without packing the cards under it
+		 * keep their row and a band of empty space stays. Every
 		 * other dashboard, and every dashboard in edit mode, keeps its cards on
 		 * their rows as before.
 		 *
@@ -1960,9 +1961,10 @@ export default {
 			return (
 				!this.isEditMode
 				&& (this.phoneNoticesInTitle
-					|| this.shownPlacements.some(
-						(p) => p?.content?.sizeToContent === true,
-					))
+					|| (!this.fillsHeight
+						&& this.shownPlacements.some(
+							(p) => p?.content?.sizeToContent === true,
+						)))
 			)
 		},
 
@@ -2122,8 +2124,12 @@ export default {
 					item = { ...item, fitRows: true }
 				}
 				// A card that keeps its own height: the grid sizes the cell to its content.
+				// Not on a dashboard that fills the screen: there every card in a row
+				// shares the row's height and long content scrolls inside its card, so
+				// a stored sizeToContent (Mijn taken on boards seeded before
+				// launchpad#4561) would leave that one card short of its neighbours.
 				if (
-					p?.content?.sizeToContent === true
+					(p?.content?.sizeToContent === true && !this.fillsHeight)
 					|| (this.phoneNoticesInTitle && isTitlePlacement(p))
 					// The today-first hero stacks its card under the greeting on a
 					// phone: its cell grows with it so the priorities stay visible.

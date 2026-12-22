@@ -42,7 +42,7 @@
 		:data-widget-id="placement?.widgetId">
 		<CnWidgetWrapper
 			class="launchpad-widget__wrapper"
-			:title="widgetTitle"
+			:title="wrapperTitle"
 			:translate="headerTranslate"
 			:showTitle="showHeader"
 			:chrome="wrapperChrome"
@@ -305,6 +305,7 @@ import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
 import {
 	menuTitle as placementMenuTitle,
+	readerCardName,
 	resolveWidgetTitle,
 	visibleCardName,
 } from '../utils/widgetTitle.js'
@@ -357,7 +358,13 @@ export function isExportRender(
 }
 
 /** Widget types whose card draws a hairline under its title on the board look. */
-const LIST_HEAD_TYPES = ['files', 'calendar', 'announcements', 'status-report']
+const LIST_HEAD_TYPES = [
+	'files',
+	'calendar',
+	'announcements',
+	'status-report',
+	'nc-widget',
+]
 
 /**
  * Where a widget's `content.headerLink` may sit, and the name nextcloud-vue's
@@ -903,6 +910,22 @@ export default {
 		 */
 		widgetTitle() {
 			return resolveWidgetTitle(this.placement, this.availableWidgets)
+		},
+
+		/**
+		 * The title handed to CnWidgetWrapper. With a header row it is the
+		 * header's text; without one it only names the card's content region,
+		 * so it is the card's own name ("Omgevingen"), not the widget type
+		 * ("Statistic / KPI") five KPI cards would otherwise all share.
+		 *
+		 * @return {string}
+		 * @spec openspec/specs/grid-layout/spec.md#req-grid-008
+		 */
+		wrapperTitle() {
+			if (this.showHeader) {
+				return this.widgetTitle
+			}
+			return readerCardName(this.placement, this.availableWidgets)
 		},
 
 		/**

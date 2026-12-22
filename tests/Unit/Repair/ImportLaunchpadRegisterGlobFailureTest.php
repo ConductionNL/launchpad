@@ -31,7 +31,7 @@ use Psr\Log\NullLogger;
 
 /**
  * @covers \OCA\LaunchPad\Repair\ImportLaunchpadRegister
- * @uses \OCA\LaunchPad\Service\OpenRegisterAppImport
+ * @uses   \OCA\LaunchPad\Service\OpenRegisterAppImport
  */
 class ImportLaunchpadRegisterGlobFailureTest extends TestCase {
 

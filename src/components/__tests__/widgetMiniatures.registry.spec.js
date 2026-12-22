@@ -15,7 +15,7 @@ import { flushPromises, mount } from '@vue/test-utils'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createPinia, setActivePinia } from 'pinia'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const TYPES = JSON.parse(
 	fs.readFileSync(
@@ -51,6 +51,14 @@ const SAMPLE_TEXT = {
 const NOT_SAFE = []
 
 let requests
+
+// Import the modules the cases load lazily once, up front, so a loaded machine
+// spends its time here (long hook timeout) and not inside a case's wait.
+beforeAll(async () => {
+	await import('../../constants/widgetRegistry.js')
+	await import('../../utils/widgetMiniatureProps.js')
+	await import('@conduction/nextcloud-vue')
+}, 120000)
 
 beforeEach(() => {
 	globalThis.t = (_app, key) => key

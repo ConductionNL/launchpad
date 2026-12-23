@@ -61,6 +61,18 @@ export function changeMatches(change, source) {
 }
 
 /**
+ * Whether a change concerns any source the widget reads now.
+ *
+ * @param {function(): Array<object>} sources The pairs the widget reads now.
+ * @param {object} change The event's detail.
+ * @return {boolean}
+ */
+function readsAny(sources, change) {
+	const read = typeof sources === 'function' ? sources() : []
+	return Array.isArray(read) && read.some((s) => changeMatches(change, s))
+}
+
+/**
  * Subscribe to changes of the sources a widget reads.
  *
  * `sources` is called on every change, so a widget can hand in what it
@@ -95,8 +107,7 @@ export function subscribeToSources(sources, listener) {
 	}
 	const onChange = (event) => {
 		const change = event?.detail || {}
-		const read = typeof sources === 'function' ? sources() : []
-		if (!Array.isArray(read) || !read.some((s) => changeMatches(change, s))) {
+		if (!readsAny(sources, change)) {
 			return
 		}
 		forgetTileCounts(change)

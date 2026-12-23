@@ -1125,24 +1125,45 @@ export async function loadAttentionFeed(ctx = {}) {
 		sources.map((source) => checkSource(source, context)),
 	)
 
-	const failedApps = [
-		...entries.filter((entry) => entry.failed).map((entry) => entry.appName),
-		...invalid.map((entry) => entry.appName || entry.appId),
-	]
-
 	return {
 		items: rank(entries.filter((entry) => !entry.failed && entry.attention)),
-		failedApps: [...new Set(failedApps)].sort((a, b) => a.localeCompare(b)),
+		failedApps: failedNames(entries, invalid),
 		sourceCount: sources.length + invalid.length,
 		// The register and schema pairs read, so a widget can follow them
 		// (widget-subscriptions).
-		read: sources
-			.filter((source) => source?.source?.schema)
-			.map((source) => ({
-				register: source.source.register,
-				schema: source.source.schema,
-			})),
+		read: readPairs(sources),
 	}
+}
+
+/**
+ * The names of the apps whose count failed or whose declaration is invalid,
+ * each once, sorted.
+ *
+ * @param {Array<object>} entries The checked entries.
+ * @param {Array<object>} invalid The invalid declarations.
+ * @return {Array<string>} The names.
+ */
+function failedNames(entries, invalid) {
+	const names = [
+		...entries.filter((entry) => entry.failed).map((entry) => entry.appName),
+		...invalid.map((entry) => entry.appName || entry.appId),
+	]
+	return [...new Set(names)].sort((a, b) => a.localeCompare(b))
+}
+
+/**
+ * The register and schema pairs a list of sources reads.
+ *
+ * @param {Array<object>} sources The checked sources.
+ * @return {Array<{register: string, schema: string}>} The pairs.
+ */
+function readPairs(sources) {
+	return sources
+		.filter((source) => source?.source?.schema)
+		.map((source) => ({
+			register: source.source.register,
+			schema: source.source.schema,
+		}))
 }
 
 /**

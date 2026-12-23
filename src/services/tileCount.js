@@ -226,20 +226,29 @@ export function clearTileCounts() {
  * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
  */
 export function forgetTileCounts(change = {}) {
-	const register = change?.register ? String(change.register) : ''
-	const schema = change?.schema ? String(change.schema) : ''
 	for (const key of [...cache.keys()]) {
-		const source = keySource(key)
-		if (sourceType(source) !== 'register') {
-			continue
-		}
-		if (
-			(register === '' || String(source.register) === register)
-			&& (schema === '' || String(source.schema) === schema)
-		) {
+		if (changeNames(change, keySource(key))) {
 			cache.delete(key)
 		}
 	}
+}
+
+/**
+ * Whether a change names a register source; a part the change leaves out
+ * matches.
+ *
+ * @param {{register?: string|null, schema?: string|null}|null} change What changed.
+ * @param {object|null} source A cached count's source.
+ * @return {boolean}
+ */
+function changeNames(change, source) {
+	if (sourceType(source) !== 'register') {
+		return false
+	}
+	const asked = (field) => (change?.[field] ? String(change[field]) : '')
+	const matches = (field) =>
+		asked(field) === '' || String(source[field]) === asked(field)
+	return matches('register') && matches('schema')
 }
 
 /**

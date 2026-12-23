@@ -127,6 +127,8 @@ class CountOpenTicketsInSeededTodaySummary implements IRepairStep {
 	 * @param WidgetPlacement $placement A today-first placement.
 	 *
 	 * @return int
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-the-banner-and-a-figure-beside-it-count-the-same-tickets
 	 */
 	private function repair(WidgetPlacement $placement): int {
 		$content = $placement->getContentArray();
@@ -135,35 +137,58 @@ class CountOpenTicketsInSeededTodaySummary implements IRepairStep {
 			return 0;
 		}
 
-		$changed = false;
-		foreach ($counts as $key => $count) {
-			if ($this->isShippedTicketCount(count: $count) === false) {
-				continue;
-			}
-
-			$count['filter']['status'] = self::OPEN_STATUSES;
-			foreach (['one', 'other'] as $form) {
-				$words = $count[$form] ?? null;
-				if (is_string($words) === true && isset(self::WORDS[$words]) === true) {
-					$count[$form] = self::WORDS[$words];
-				}
-			}
-
-			$counts[$key] = $count;
-			$changed      = true;
-		}
-
-		if ($changed === false) {
+		$repaired = array_map(fn ($count) => $this->repairCount(count: $count), $counts);
+		if ($repaired === $counts) {
 			return 0;
 		}
 
-		$content['summary']['counts'] = $counts;
-		$placement->setContentArray(content: $content);
-		$placement->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
-		$this->placements->update(entity: $placement);
+		$content['summary']['counts'] = $repaired;
+		$this->save(placement: $placement, content: $content);
 
 		return 1;
 	}//end repair()
+
+	/**
+	 * Store a banner's repaired content.
+	 *
+	 * @param WidgetPlacement $placement The placement.
+	 * @param array           $content   Its repaired content.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-the-banner-and-a-figure-beside-it-count-the-same-tickets
+	 */
+	private function save(WidgetPlacement $placement, array $content): void {
+		$placement->setContentArray(content: $content);
+		$placement->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+		$this->placements->update(entity: $placement);
+	}//end save()
+
+	/**
+	 * One summary count with the open statuses and their words, when it is the
+	 * shipped ticket count; any other count unchanged.
+	 *
+	 * @param mixed $count A summary count.
+	 *
+	 * @return mixed
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-the-banner-and-a-figure-beside-it-count-the-same-tickets
+	 */
+	private function repairCount(mixed $count): mixed {
+		if ($this->isShippedTicketCount(count: $count) === false) {
+			return $count;
+		}
+
+		$count['filter']['status'] = self::OPEN_STATUSES;
+		foreach (['one', 'other'] as $form) {
+			$words = $count[$form] ?? null;
+			if (is_string($words) === true && isset(self::WORDS[$words]) === true) {
+				$count[$form] = self::WORDS[$words];
+			}
+		}
+
+		return $count;
+	}//end repairCount()
 
 	/**
 	 * Whether a summary count is the shipped ticket count: pipelinq tickets on
@@ -172,6 +197,8 @@ class CountOpenTicketsInSeededTodaySummary implements IRepairStep {
 	 * @param mixed $count A summary count.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-the-banner-and-a-figure-beside-it-count-the-same-tickets
 	 */
 	private function isShippedTicketCount(mixed $count): bool {
 		return is_array($count) === true

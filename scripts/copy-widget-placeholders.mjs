@@ -1,4 +1,4 @@
-/**
+/*!
  * Copies nextcloud-vue's widget-placeholders.json and css/widget-placeholder.css
  * to lib/Service/ so the PHP first-paint shell reads the registry's placeholder
  * declarations (widget-declared-placeholders D3) and inlines the library's
@@ -12,6 +12,7 @@
  * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-2
  * @spec openspec/changes/archive/2026-11-28-widget-declared-placeholders/tasks.md#task-4
  */
+
 import { copyFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'

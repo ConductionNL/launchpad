@@ -368,6 +368,11 @@ class FirstPaintShell {
 			$text  = trim((string) ($content['description'] ?? ''));
 		}
 
+		$banner = null;
+		if ((new FirstPaintBanner())->applies(widgetId: $widgetId, content: $content) === true) {
+			$banner = $content;
+		}
+
 		return [
 			'id'           => $id,
 			'widgetId'     => $widgetId,
@@ -377,6 +382,8 @@ class FirstPaintShell {
 			'prose'        => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
 			// The first announcement of an announcement frame, as text (REQ-FPS-012).
 			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
+			// A welcome banner's content: the template writes its kicker, greeting and line as text.
+			'banner'       => $banner,
 			'positions'    => $byColumns,
 			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
 			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).

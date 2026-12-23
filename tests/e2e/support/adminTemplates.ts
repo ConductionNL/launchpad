@@ -22,7 +22,7 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { randomUUID } from 'crypto'
 import { instancePhp } from './instanceDb.ts'
-import { API } from './principals.ts'
+import { API, contextFor } from './principals.ts'
 import { buildZip, manifest } from './zipArchive.ts'
 
 /** A template row as `GET /api/admin/templates` returns it. */
@@ -383,6 +383,46 @@ $out = (int)$copy->getId();
 	const read = await api.get(`${API}/dashboard/${id}`)
 	const body = await read.json().catch(() => ({}))
 	return { status: read.status(), ...body }
+}
+
+/**
+ * A {@link legacyCopy} that is also what LaunchPad opens for the member.
+ *
+ * Since organisation-default-is-a-normal-dashboard a personal dashboard comes
+ * after the organisation default (REQ-DASH-040), so a suite that reads the
+ * copy in the browser makes it the member's chosen start dashboard, the way a
+ * member picks one: the legacy `is_active` row and the per-user preference
+ * (support/filesWidget.ts `activate`).
+ *
+ * @param member the member's account.
+ * @param member.username the member's user id.
+ * @param member.password the member's password.
+ * @param templateId the template the copy is made from.
+ * @return the copy as its owner reads it.
+ */
+export async function openedLegacyCopy(
+	member: { username: string; password: string },
+	templateId: number,
+): Promise<ActiveDashboard> {
+	const api = await contextFor(member.username, member.password)
+	try {
+		const copy = await legacyCopy(api, member.username, templateId)
+		const legacy = await api.post(
+			`${API}/dashboard/${copy.dashboard.id}/activate`,
+		)
+		if (legacy.status() >= 300) {
+			throw new Error(`activating the copy answered ${legacy.status()}`)
+		}
+		const start = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: copy.dashboard.uuid },
+		})
+		if (start.status() >= 300) {
+			throw new Error(`choosing the copy as start answered ${start.status()}`)
+		}
+		return copy
+	} finally {
+		await api.dispose()
+	}
 }
 
 /** The principal's visible dashboards (`GET /api/dashboards/visible`). */

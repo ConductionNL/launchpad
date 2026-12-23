@@ -18,11 +18,14 @@
 			}}</span>
 		</div>
 
+		<!-- The error and not-set-up states are one short line plus one
+		     action, so they fit a 2x2 card (weather-card-location-1222). -->
 		<div
 			v-else-if="errorMessage"
 			class="weather-widget__state weather-widget__state--error">
-			<AlertCircleOutline :size="32" />
-			<span>{{ errorMessage }}</span>
+			<span class="weather-widget__state-line" :title="errorMessage">{{
+				errorMessage
+			}}</span>
 			<button type="button" class="weather-widget__retry" @click="load">
 				{{ t('launchpad', 'Retry') }}
 			</button>
@@ -31,9 +34,12 @@
 		<div
 			v-else-if="notConfigured"
 			class="weather-widget__state weather-widget__state--empty">
-			<WeatherPartlyCloudy :size="32" />
-			<span>{{ t('launchpad', 'Weather is not set up') }}</span>
-			<span class="weather-widget__hint">{{ notConfiguredHint }}</span>
+			<span class="weather-widget__state-line" :title="notConfiguredHint">{{
+				t('launchpad', 'Weather is not set up')
+			}}</span>
+			<span class="weather-widget__hint hidden-visually">{{
+				notConfiguredHint
+			}}</span>
 			<!-- #3790: an administrator goes straight to the setting. -->
 			<a
 				v-if="providerSettingsUrl"
@@ -41,6 +47,15 @@
 				:href="providerSettingsUrl"
 				data-testid="weather-widget-provider-link">
 				{{ t('launchpad', 'Open settings') }}
+			</a>
+			<!-- Without its own location the card reads the viewer's weather
+			     status, which Nextcloud shows on its dashboard. -->
+			<a
+				v-else-if="weatherStatusUrl"
+				class="weather-widget__settings-link"
+				:href="weatherStatusUrl"
+				data-testid="weather-widget-location-link">
+				{{ t('launchpad', 'Set location') }}
 			</a>
 		</div>
 
@@ -117,7 +132,6 @@ import { CnWidgetPlaceholder } from '@conduction/nextcloud-vue'
 import { getCurrentUser } from '@nextcloud/auth'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import WeatherCloudy from 'vue-material-design-icons/WeatherCloudy.vue'
 import WeatherFog from 'vue-material-design-icons/WeatherFog.vue'
 import WeatherLightning from 'vue-material-design-icons/WeatherLightning.vue'
@@ -175,7 +189,6 @@ export default {
 
 	components: {
 		CnWidgetPlaceholder,
-		AlertCircleOutline,
 		WeatherPartlyCloudy,
 	},
 
@@ -295,6 +308,21 @@ export default {
 		},
 
 		/**
+		 * Where the viewer sets their own location when the card has none:
+		 * Nextcloud's weather status, on the Nextcloud dashboard. Null when
+		 * the card carries its own location.
+		 *
+		 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
+		 * @return {string|null}
+		 */
+		weatherStatusUrl() {
+			if ((this.content?.location || '').trim() !== '') {
+				return null
+			}
+			return generateUrl('/apps/dashboard/')
+		},
+
+		/**
 		 * Icon component for the current reading's condition code. The icon
 		 * is only ever half of the signal — the template renders
 		 * `conditionText` beside it, because REQ-WEATHER-003 forbids
@@ -406,6 +434,28 @@ export default {
 .weather-widget__settings-link {
 	color: var(--color-primary-element);
 	text-decoration: underline;
+}
+
+/* The error and not-set-up states fit any card, also a 2x2 one: one
+   line of text (two at most) and one action. */
+.weather-widget__state--error,
+.weather-widget__state--empty {
+	box-sizing: border-box;
+	max-width: 100%;
+	max-height: 100%;
+	overflow: hidden;
+	padding: 4px 8px;
+	gap: 4px;
+}
+
+.weather-widget__state-line {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	line-clamp: 2;
+	line-height: 1.25;
+	overflow-wrap: anywhere;
 }
 
 .weather-widget__location {

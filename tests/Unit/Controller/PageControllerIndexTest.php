@@ -84,6 +84,7 @@ use Psr\Log\NullLogger;
  * @uses \OCA\LaunchPad\Controller\ShellBootReads
  * @uses \OCA\LaunchPad\Controller\VisibleDashboards
  * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
+ * @uses \OCA\LaunchPad\Service\FirstPaintBanner
  * @uses \OCA\LaunchPad\Service\FirstPaintFill
  * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
  * @uses \OCA\LaunchPad\Service\FirstPaintLayout

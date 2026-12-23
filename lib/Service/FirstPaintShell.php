@@ -399,7 +399,8 @@ class FirstPaintShell {
 			'kind'         => $kind,
 			'prose'        => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
 			// The first announcement of an announcement frame, as text (REQ-FPS-012).
-			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
+			// An announcement frame's first card (REQ-FPS-012) and a welcome banner's content, as text.
+			...$this->textCards(widgetId: $widgetId, content: $content),
 			'positions'    => $byColumns,
 			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
 			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).
@@ -416,6 +417,30 @@ class FirstPaintShell {
 			'fitRows'      => ($content['fitRows'] ?? false) === true,
 		];
 	}//end frame()
+
+	/**
+	 * The text cards a frame carries: the first announcement of an announcement
+	 * frame (REQ-FPS-012) and a welcome banner's content, each null when the
+	 * placement is not one.
+	 *
+	 * @param string               $widgetId The placement's widget type.
+	 * @param array<string, mixed> $content  The placement's content.
+	 *
+	 * @return array{announcement: array{category: string, title: string, body: string}|null, banner: array<string, mixed>|null}
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	private function textCards(string $widgetId, array $content): array {
+		$banner = null;
+		if ((new FirstPaintBanner())->applies(widgetId: $widgetId, content: $content) === true) {
+			$banner = $content;
+		}
+
+		return [
+			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
+			'banner'       => $banner,
+		];
+	}//end textCards()
 
 	/**
 	 * The page header: the title widget when the dashboard has one

@@ -123,12 +123,10 @@ Each line MUST show the title, the reason with the count filled in, the app's na
 - THEN the lines MUST be pipelinq, dossiq, decidiq, in that order
 - AND the dossiq line MUST read "3 of your cases are past their deadline or end today." and link to dossiq
 
-
 #### Scenario: A source that does not need attention is left out
 - GIVEN learniq's count is 0 and its item says `op: "gt"`, `value: 0`
 - WHEN the widget renders
 - THEN no learniq line MUST be shown
-
 
 ### Requirement: REQ-ATT-005 A failure is shown as a failure
 
@@ -146,25 +144,21 @@ One failing source MUST NOT stop the other sources from being shown.
 - THEN it MUST show "Could not check: dossiq"
 - AND it MUST NOT show "Nothing needs your attention right now."
 
-
 #### Scenario: One app fails and another needs attention
 - GIVEN dossiq's count fails and pipelinq's count is 5
 - WHEN the widget renders
 - THEN the pipelinq line MUST be shown
 - AND "Could not check: dossiq" MUST be shown under it
 
-
 #### Scenario: Everything checked, nothing to do
 - GIVEN two sources, both checked, both with count 0
 - WHEN the widget renders
 - THEN it MUST show "Nothing needs your attention right now."
 
-
 #### Scenario: No app declares anything
 - GIVEN the sources endpoint answers with no sources and no invalid declarations
 - WHEN the widget renders
 - THEN it MUST show "None of your apps reports attention items yet."
-
 
 ### Requirement: REQ-ATT-006 The widget type
 

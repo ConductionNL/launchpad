@@ -53,7 +53,6 @@ Users who can VIEW a dashboard MUST be able to add an emoji reaction to that das
 - THEN the system MUST return HTTP 403 (permission denied)
 - AND no reaction row MUST be created
 
-
 #### Scenario: User attempts to react with non-whitelisted emoji
 - GIVEN user "alice" can view dashboard `dash-123`
 - AND the allowed emoji list is `["👍","❤️","🎉","😂","🤔","😢"]`

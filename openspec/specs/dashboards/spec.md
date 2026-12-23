@@ -372,7 +372,6 @@ The system MUST support a third dashboard type `group_shared` in addition to `us
 - WHEN she sends `POST /api/dashboards/group/marketing` with any body
 - THEN the system MUST return HTTP 403
 
-
 #### Scenario: Group-shared dashboard appears for every group member
 
 - GIVEN admin has created a group-shared dashboard `D1` with `groupId = 'marketing'`
@@ -712,7 +711,6 @@ order.
 - **WHEN** any user opens the workspace page
 - **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
   the empty state
-
 
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
@@ -1996,13 +1994,11 @@ No version, placement or translation MUST be deleted.
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
 
-
 #### Scenario: A dashboard that never had a version
 
 - **GIVEN** a `draft` dashboard with no version rows
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
-
 
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)

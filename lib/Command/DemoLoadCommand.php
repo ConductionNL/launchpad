@@ -25,11 +25,10 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Command;
 
-use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Kernel\Contracts\SetupWizardServiceInterface;
 use OCA\LaunchPad\Service\DemoSeedFolder;
+use OCA\LaunchPad\Service\DemoSeedHook;
 use OCA\LaunchPad\Service\DemoSeedService;
-use OCA\LaunchPad\Service\SetupStatusDocument;
 use OCP\IAppConfig;
 use OCP\IConfig;
 use Symfony\Component\Console\Command\Command;
@@ -127,7 +126,7 @@ class DemoLoadCommand extends Command {
 				$output->writeln(messages: 'Showcases uninstalled: ' . self::listOrNone(items: $retired) . '.');
 			}
 
-			$report = $this->loadSeed(
+			$report = $this->hook()->load(
 				seedId: $seedId,
 				password: (string)($input->getOption(name: 'password') ?? ''),
 				requested: (string)($input->getOption(name: 'lang') ?? '')
@@ -141,17 +140,12 @@ class DemoLoadCommand extends Command {
 			$output->writeln(messages: $line);
 		}
 
-		// A loaded demo is set up: the five-step setup wizard must not open over Admin settings > Launchpad.
-		if ($this->setupWizard !== null) {
-			$this->setupWizard->markWizardComplete();
+		$marked = $this->hook()->markSetUp();
+		if (in_array('wizard', $marked, true) === true) {
 			$output->writeln(messages: 'Setup wizard marked complete.');
 		}
 
-		// The app shell's setup (manifest.setup) opens over every page while its demo-data step is unanswered.
-		if ($this->appConfig !== null
-			&& $this->appConfig->getValueString(Application::APP_ID, SetupStatusDocument::DEMO_DECIDED_KEY, '') === ''
-		) {
-			$this->appConfig->setValueString(Application::APP_ID, SetupStatusDocument::DEMO_DECIDED_KEY, 'installed');
+		if (in_array('demoDecided', $marked, true) === true) {
 			$output->writeln(messages: 'Setup demo-data step marked answered.');
 		}
 
@@ -159,48 +153,13 @@ class DemoLoadCommand extends Command {
 	}//end execute()
 
 	/**
-	 * Load the seed in the one language asked for, or in every language it
-	 * ships when none was (REQ-DEMO-013).
+	 * The seed hook this command loads through, the same one an example set calls.
 	 *
-	 * @param string $seedId    The seed id.
-	 * @param string $password  The --password option, '' when not given.
-	 * @param string $requested The --lang option, '' when not given.
-	 *
-	 * @return array<string, mixed> The run report.
+	 * @return DemoSeedHook
 	 */
-	private function loadSeed(string $seedId, string $password, string $requested): array {
-		$language = $this->language(seedId: $seedId, requested: $requested);
-		if ($requested !== '') {
-			return $this->seeds->load(seedId: $seedId, password: $password, language: $language);
-		}
-
-		return $this->seeds->loadEveryLanguage(seedId: $seedId, password: $password, language: $language);
-	}//end loadSeed()
-
-	/**
-	 * The language to load the seed in: the one asked for, else the language
-	 * of the seed's first user, else the server's default language.
-	 *
-	 * @param string $seedId    The seed id.
-	 * @param string $requested The --lang option, '' when not given.
-	 *
-	 * @return string The language, '' for the seed as written.
-	 */
-	private function language(string $seedId, string $requested): string {
-		if ($requested !== '') {
-			return $requested;
-		}
-
-		$firstUser = (string)($this->seeds->definition(seedId: $seedId)['users'][0]['id'] ?? '');
-		if ($firstUser !== '') {
-			$userLanguage = $this->config->getUserValue(userId: $firstUser, appName: 'core', key: 'lang', default: '');
-			if ($userLanguage !== '') {
-				return $userLanguage;
-			}
-		}
-
-		return (string)$this->config->getSystemValueString(key: 'default_language', default: '');
-	}//end language()
+	private function hook(): DemoSeedHook {
+		return new DemoSeedHook(seeds: $this->seeds, config: $this->config, setupWizard: $this->setupWizard, appConfig: $this->appConfig);
+	}//end hook()
 
 	/**
 	 * The lines that summarise a run.

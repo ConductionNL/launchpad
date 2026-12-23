@@ -32,6 +32,8 @@ import {
 	failures,
 	FIRST_PAINT_RECORDER,
 	firstPaintEntries,
+	largestPaintLines,
+	readLargestPaints,
 	summarise,
 	summaryLine,
 } from './support/firstPaintBudget.ts'
@@ -129,6 +131,8 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 				})
 				samples.push({ ...paints, totalMs: load.usableMs })
 			}
+			// The last load is still on the page: name what its largest paints were.
+			const largest = largestPaintLines(await page.evaluate(readLargestPaints))
 
 			const result = summarise(
 				entry,
@@ -142,12 +146,14 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 				description: summaryLine(result),
 			})
 			await testInfo.attach(`first-paint-${entry.name}.json`, {
-				body: JSON.stringify({ ...result, floor }, null, 2),
+				body: JSON.stringify({ ...result, floor, largest }, null, 2),
 				contentType: 'application/json',
 			})
 			const over = failures(result)
 			if (over.length > 0) {
-				throw new Error(`${summaryLine(result)}\n${over.join('\n')}`)
+				throw new Error(
+					[summaryLine(result), ...over, ...largest].join('\n'),
+				)
 			}
 		})
 	}

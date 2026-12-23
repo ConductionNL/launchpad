@@ -34,3 +34,23 @@ listening when it unmounts. A widget whose source sends no such event keeps its 
 - THEN the next read of that count asks the server, and other counts stay cached
 
 @e2e exclude covered by src/services/__tests__/widgetSubscriptions.spec.js 'forgets the cached count of the changed pair, so the reread asks the server' (vitest)
+
+### Requirement: The banner and a figure beside it count the same tickets
+The Vandaag board's banner sentence and the Klanttickets figure beside it SHALL count the same pipelinq tickets: assigned
+to the reader and `new`, `in_progress` or `awaiting_customer`. The banner SHALL say "open op jouw naam" for that count,
+not "wacht op jou". Boards installed from an earlier template or seed SHALL get the same count on upgrade, with words a
+user wrote kept.
+
+#### Scenario: One open ticket waits on the customer
+- GIVEN one ticket assigned to the reader with status `awaiting_customer`
+- WHEN the Vandaag board loads
+- THEN the banner says "1 open klantticket op jouw naam" and the Klanttickets figure shows 1
+
+@e2e exclude covered by tests/Unit/Service/ConductionBoardsTest.php 'testTheBannerAndTheTicketFigureCountTheSameTickets' (phpunit; both read one tileCount source shape)
+
+#### Scenario: A board installed before the fix
+- GIVEN a Vandaag banner installed with the old ticket count (`new`, `in_progress`, "wacht op jou")
+- WHEN launchpad upgrades
+- THEN the count reads the figure's statuses and the shipped words become "open op jouw naam"
+
+@e2e exclude covered by tests/Unit/Repair/CountOpenTicketsInSeededTodaySummaryTest.php 'testShippedCountIsRepaired' (phpunit)

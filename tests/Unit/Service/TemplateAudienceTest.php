@@ -42,6 +42,7 @@ class TemplateAudienceTest extends TestCase {
 			'one of the user\'s groups' => [['finance', 'sales'], ['sales'], true],
 			'none of the user\'s groups' => [['finance'], ['sales'], false],
 			'a user without groups' => [['finance'], [], false],
+			'a group nobody is in: no user' => [['nonexistent-group'], ['sales', 'finance'], false],
 		];
 	}//end audiences()
 

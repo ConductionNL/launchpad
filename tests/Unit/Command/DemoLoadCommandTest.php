@@ -35,6 +35,7 @@ use RuntimeException;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedHook::class)]
 #[CoversClass(\OCA\LaunchPad\Command\DemoLoadCommand::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DemoSeedFolder::class)]
 class DemoLoadCommandTest extends TestCase {

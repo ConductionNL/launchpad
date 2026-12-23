@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the placeholder resolution of FirstPaintShell.
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]

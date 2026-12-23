@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for UnavailableNcWidgets.
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[CoversClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]

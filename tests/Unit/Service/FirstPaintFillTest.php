@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for the fill-height part of FirstPaintShell.
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]

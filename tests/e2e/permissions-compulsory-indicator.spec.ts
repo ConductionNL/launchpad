@@ -52,6 +52,7 @@ import {
 	restoreSettings,
 	writeSettings,
 } from './support/adminSettings.ts'
+import { openedLegacyCopy } from './support/adminTemplates.ts'
 import { enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
 import {
 	addToGroup,
@@ -168,7 +169,10 @@ test.afterAll(async () => {
 test('in edit mode a compulsory widget carries a lock or Required marker, and in view mode it does not', async ({
 	browser,
 }) => {
-	// GIVEN a dashboard with both compulsory and non-compulsory widgets.
+	// GIVEN a dashboard with both compulsory and non-compulsory widgets: the
+	// member's copy of the template, from before opening LaunchPad stopped
+	// handing one out (#4547), chosen as the dashboard LaunchPad opens.
+	await openedLegacyCopy(member!, template!)
 	const res = await member!.api.get(`${API}/dashboard`)
 	expect(res.status(), await res.text()).toBe(200)
 	const copy = (await res.json()) as Envelope

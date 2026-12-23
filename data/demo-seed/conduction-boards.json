@@ -308,7 +308,7 @@
 					"customTitle": "Weer",
 					"showTitle": 0,
 					"content": {
-						"location": "",
+						"location": "Amsterdam",
 						"unitsOverride": "metric",
 						"showActions": false
 					}

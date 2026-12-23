@@ -362,6 +362,31 @@ class WorkspaceApiReadsTest extends TestCase {
 	}//end testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget()
 
 	/**
+	 * The Today hero loads the attention feed for its "First thing today"
+	 * card, so a visible hero carries the attention sources too, and a hidden
+	 * one does not.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+	 */
+	public function testTheAttentionSourcesAreCarriedForTheTodayHero(): void {
+		$with = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 3, 'widgetId' => 'today-first', 'isVisible' => 1]]]
+		);
+		$this->assertContains(needle: '/api/attention/sources', haystack: self::paths(reads: $with));
+
+		$this->built = [];
+		$hidden = $this->reads()->firstLoad(
+			userId: 'pieter',
+			opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => [['id' => 3, 'widgetId' => 'today-first', 'isVisible' => 0]]]
+		);
+		$this->assertNotContains(needle: '/api/attention/sources', haystack: self::paths(reads: $hidden));
+		$this->assertNotContains(needle: AttentionController::class, haystack: $this->built);
+	}//end testTheAttentionSourcesAreCarriedForTheTodayHero()
+
+	/**
 	 * Each visible weather widget's reading is carried under the path the
 	 * browser asks (no query), at most two; a hidden one is not.
 	 *

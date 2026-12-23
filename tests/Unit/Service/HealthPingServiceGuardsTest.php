@@ -26,6 +26,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AllowedSitesService;
+use OCA\LaunchPad\Service\EgressGuard;
 use OCA\LaunchPad\Service\HealthPingService;
 use OCA\LaunchPad\Service\PingSettings;
 use OCA\LaunchPad\Service\PingTransport;
@@ -264,4 +265,63 @@ class HealthPingServiceGuardsTest extends TestCase {
 		$this->assertSame(expected: 'online', actual: $result['state']);
 		$this->assertFalse($result['stale']);
 	}//end testCacheSubsystemFailureFallsBackToADirectPing()
+
+	/**
+	 * Answer the app config with an allow-list holding a private literal host and the given escape hatch.
+	 *
+	 * @param string $hatch The `allowed_sites_reach_private` value.
+	 *
+	 * @return void
+	 */
+	private function allowingPrivateHost(string $hatch): void {
+		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = '') => match ($key) {
+				HealthPingService::CONFIG_KEY_ALLOWED_HOSTS => json_encode(value: ['10.0.0.5']),
+				EgressGuard::CONFIG_REACH_PRIVATE => $hatch,
+				default => $default,
+			}
+		);
+		$this->appConfig->method('getValueInt')->willReturnCallback(
+			static fn (string $app, string $key, int $default = 0): int => $default
+		);
+	}//end allowingPrivateHost()
+
+	/**
+	 * The escape hatch decides whether a listed private host is pinged.
+	 *
+	 * @return void
+	 */
+	public function testAPrivateHostIsPingedOnlyWhenTheEscapeHatchIsOn(): void {
+		$this->allowingPrivateHost(hatch: 'yes');
+		$this->placementMapper->method('find')->willReturn($this->placement(
+			id: 11,
+			config: $this->config(overrides: ['healthUrl' => 'https://10.0.0.5/health'])
+		));
+		$this->cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$client = $this->clientAnswering(statuses: [200]);
+		$client->expects($this->once())->method('get');
+
+		$result = $this->service()->resolveForPlacement(placementId: 11);
+		$this->assertSame(expected: 'online', actual: $result['state']);
+	}//end testAPrivateHostIsPingedOnlyWhenTheEscapeHatchIsOn()
+
+	/**
+	 * Without the escape hatch a listed private host is never reached.
+	 *
+	 * @return void
+	 */
+	public function testAPrivateHostIsNeverReachedWithoutTheEscapeHatch(): void {
+		$this->allowingPrivateHost(hatch: '');
+		$this->placementMapper->method('find')->willReturn($this->placement(
+			id: 12,
+			config: $this->config(overrides: ['healthUrl' => 'https://10.0.0.5/health'])
+		));
+		$this->cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$client = $this->clientAnswering(statuses: [200]);
+		$client->expects($this->never())->method('get');
+
+		$result = $this->service()->resolveForPlacement(placementId: 12);
+		$this->assertNotSame(expected: 'online', actual: $result['state']);
+	}//end testAPrivateHostIsNeverReachedWithoutTheEscapeHatch()
 }//end class

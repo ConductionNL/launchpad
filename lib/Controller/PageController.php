@@ -916,12 +916,18 @@ class PageController extends Controller {
 		foreach (self::stylesFor(script: $script) as $style) {
 			Util::addStyle(application: Application::APP_ID, file: $style);
 		}
+
+		$preloads = new WorkspaceStylesheets(urlGenerator: $this->settings->urlGenerator, appManager: $this->settings->appManager);
+		foreach ($preloads->preloads(script: $script) as $link) {
+			Util::addHeader(tag: 'link', attributes: $link);
+		}
 	}//end addAssets()
 
 	/**
 	 * The app stylesheets a page with this script links, in order.
 	 *
-	 * The workspace, the public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
+	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
+	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
 	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
 	 * as text from JavaScript: the browser keeps a linked sheet parsed between
 	 * page loads, which took ~30-100 ms off every warm Workspace load. The
@@ -935,7 +941,11 @@ class PageController extends Controller {
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	public static function stylesFor(string $script): array {
-		if (in_array(needle: $script, haystack: ['launchpad-main', 'launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
+		if ($script === 'launchpad-main') {
+			return ['launchpad'];
+		}
+
+		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
 			return ['nextcloud-vue', 'launchpad', $script];
 		}
 

@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\AllowedWidgetFilter::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]

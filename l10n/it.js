@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Imposta posizione",
     "check and x both count as read" : "la spunta e la croce contano entrambe come letto",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} colleghi su {audience} hanno confermato",
     "Read, do not show again" : "Letto, non mostrare più",

@@ -31,6 +31,7 @@ require_once __DIR__.'/fixtures/template-functions.php';
 /**
  * Tests for the shell's look, custom CSS and fill height.
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\FirstPaintPage::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FirstPaintLook::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
@@ -329,6 +330,49 @@ class FirstPaintTemplateTest extends TestCase {
 		$this->assertStringNotContainsString(needle: '.lp-fp__ghh{', haystack: $html);
 		$this->assertStringContainsString(needle: '>Dashboard</h1>', haystack: $html);
 	}//end testAGreetingHeadingIsPrintedAsTheMountedTitleWidget()
+
+	/**
+	 * A welcome banner is printed as text in its frame: the kicker, the
+	 * greeting as an h2 that wraps and the date line, with its rules only on
+	 * such a page; the plain look gets its own class.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	public function testAWelcomeBannerIsPrintedAsText(): void {
+		$banner  = ['id' => 7, 'widgetId' => 'header', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 3, 'isVisible' => 1,
+			'content' => ['title' => 'Today', 'banner' => true, 'greeting' => true, 'showDate' => true, 'showWeek' => true, 'kicker' => 'Intranet']];
+		$context = ['user' => null, 'timezone' => 'Europe/Amsterdam'];
+
+		$html  = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Vandaag'], placements: [$banner]), context: $context)
+		);
+		$frame = substr($html, (int) strpos($html, 'lp-fp__f lp-fp__f--'));
+
+		$this->assertMatchesRegularExpression(pattern: '#^lp-fp__f [^"]*lp-fp__f--bn"#', string: $frame);
+		$this->assertMatchesRegularExpression(
+			pattern: '#<p class="lp-fp__bk">Intranet</p>\s*<h2 class="lp-fp__bh">Good (morning|afternoon|evening)</h2>\s*'
+				.'<p class="lp-fp__bs">[^<]+ · week \d+</p>#',
+			string: $frame
+		);
+		$this->assertStringNotContainsString(needle: 'class="lp-fp__ft"', haystack: $frame);
+		$this->assertMatchesRegularExpression(pattern: '#\.lp-fp__bh\{margin:0;font-size:30px;#', string: $html);
+
+		$banner['content']['bannerLook'] = 'plain';
+		$html = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Vandaag'], placements: [$banner]), context: $context)
+		);
+		$this->assertStringContainsString(needle: 'lp-fp__f--bn lp-fp__f--bnp', haystack: $html);
+
+		// A header without the banner flag prints no banner rules and keeps its skeleton.
+		unset($banner['content']['banner']);
+		$html = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Vandaag'], placements: [$banner]), context: $context)
+		);
+		$this->assertStringNotContainsString(needle: '.lp-fp__bh{', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'lp-fp__f--bn', haystack: $html);
+	}//end testAWelcomeBannerIsPrintedAsText()
 
 	/**
 	 * Render a dashboard of this name with one title placement.

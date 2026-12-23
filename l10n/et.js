@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Määra asukoht",
     "check and x both count as read" : "linnuke ja rist loevad mõlemad loetuks",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} kolleegi {audience}-st kinnitasid",
     "Read, do not show again" : "Loetud, ära enam näita",

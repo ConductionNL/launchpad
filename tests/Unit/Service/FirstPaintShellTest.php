@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for FirstPaintShell.
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]

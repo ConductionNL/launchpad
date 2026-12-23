@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Standort festlegen",
     "check and x both count as read" : "Haken und Kreuz zählen beide als gelesen",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} von {audience} Kolleginnen und Kollegen haben bestätigt",
     "Read, do not show again" : "Gelesen, nicht mehr anzeigen",

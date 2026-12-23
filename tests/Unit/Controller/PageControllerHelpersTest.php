@@ -55,6 +55,7 @@ use RuntimeException;
  * @uses \OCA\LaunchPad\Controller\ShellBootReads
  * @uses \OCA\LaunchPad\Controller\VisibleDashboards
  * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Controller\WorkspaceStylesheets
  */
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;

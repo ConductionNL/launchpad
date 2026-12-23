@@ -159,6 +159,7 @@ import {
 	whenDate,
 } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
+import { subscribeToSources } from '../../../services/widgetSubscriptions.js'
 import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { logger } from '../../../utils/logger.js'
 import { meshHexPath } from '../../../utils/meshHexes.js'
@@ -509,6 +510,7 @@ export default {
 			})
 			return
 		}
+		this.followSources()
 		await Promise.all([this.loadSummary(), this.loadItems()])
 	},
 
@@ -531,12 +533,41 @@ export default {
 		}
 	},
 
+	/**
+	 * Stop following the narrow layout and the sources the card shows.
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+	 */
 	beforeUnmount() {
 		this.narrowQuery?.removeEventListener?.('change', this.onNarrow)
+		this.stopFollowing?.()
+		this.stopFollowing = null
 	},
 
 	methods: {
 		t,
+
+		/**
+		 * Read the counts and rows again when a source the card shows changes
+		 * elsewhere on the board: a task ticked in a list leaves the rows and
+		 * the sentence recounts, without a page reload.
+		 *
+		 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+		 */
+		followSources() {
+			this.stopFollowing = subscribeToSources(
+				() => [
+					...summaryCounts(this.content?.summary).filter(
+						(count) => count.type !== 'nc-widget',
+					),
+					...(Array.isArray(this.content?.sources)
+						? this.content.sources.map((s) => s?.source ?? s)
+						: []),
+					...(this.readSources ?? []),
+				],
+				() => Promise.all([this.loadSummary(), this.loadItems(true)]),
+			)
+		},
 
 		/**
 		 * Read every count the summary names.
@@ -567,11 +598,14 @@ export default {
 		 * Read the card's rows: one per record of each source, earliest first
 		 * when `order` is `when`, else as the sources rank them.
 		 *
+		 * @param {boolean} [quiet] Keep the rows shown while reading (a reread after a change).
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
 		 */
-		async loadItems() {
-			this.loading = true
+		async loadItems(quiet = false) {
+			// A reread after a change keeps the rows on screen until the
+			// new ones arrive, so the card does not flash its loading state.
+			this.loading = !quiet
 			this.loadFailed = false
 			try {
 				const feed = await loadAttentionFeed({
@@ -580,6 +614,7 @@ export default {
 					placementId: this.placement?.id,
 					appSources: this.content?.appSources === true,
 				})
+				this.readSources = feed.read ?? []
 				const items = expandToRecords(feed.items, () =>
 					t('launchpad', 'Open'),
 				)

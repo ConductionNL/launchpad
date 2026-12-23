@@ -105,7 +105,6 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - THEN a `computed-fields` entry SHALL be created on the source schema with the same expression
 - AND `serverComputedFieldId` SHALL be populated with the OpenRegister entry's ID
 
-@e2e exclude covered by WidgetApiControllerServerFieldsTest::testAnUpdateMaterialisesTheServerField (phpunit)
 
 #### Scenario: Update server-mode entry on expression change
 
@@ -123,7 +122,6 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - THEN the linked `computed-fields` entry SHALL be removed from the schema
 - AND no orphaned OpenRegister entries shall remain
 
-@e2e exclude covered by WidgetApiControllerServerFieldsTest::testARemovalCleansUpTheSchema (phpunit)
 
 ### Requirement: REQ-CALC-005 Identical results between evaluators
 

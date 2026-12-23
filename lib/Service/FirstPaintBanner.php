@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTimeImmutable;
+use LogicException;
 use OCP\IL10N;
 
 /**
@@ -39,6 +40,27 @@ use OCP\IL10N;
  * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
  */
 class FirstPaintBanner {
+
+	/**
+	 * The app's translations, in the reader's language (set by texts()).
+	 *
+	 * @var IL10N|null
+	 */
+	private ?IL10N $l = null;
+
+	/**
+	 * The moment of the request in the reader's zone (set by texts()).
+	 *
+	 * @var DateTimeImmutable|null
+	 */
+	private ?DateTimeImmutable $local = null;
+
+	/**
+	 * The reader's locale (set by texts()).
+	 *
+	 * @var string
+	 */
+	private string $locale = '';
 
 	/**
 	 * Whether a placement is a welcome banner (isWelcomeBanner in welcomeBanner.js).
@@ -71,12 +93,14 @@ class FirstPaintBanner {
 			return null;
 		}
 
-		$local = $this->localNow(input: $input);
+		$this->l      = $l;
+		$this->local  = $this->localNow(input: $input);
+		$this->locale = (string) ($input['locale'] ?? '');
 
 		return [
 			'kicker'  => $this->kicker(content: $content, organisation: (string) ($input['organisation'] ?? '')),
-			'heading' => $this->heading(l: $l, content: $content, name: (string) ($input['name'] ?? ''), local: $local),
-			'line'    => $this->line(l: $l, content: $content, local: $local, locale: (string) ($input['locale'] ?? '')),
+			'heading' => $this->heading(content: $content, name: (string) ($input['name'] ?? '')),
+			'line'    => $this->line(content: $content),
 			'plain'   => ($content['bannerLook'] ?? '') === 'plain',
 		];
 	}//end texts()
@@ -117,16 +141,14 @@ class FirstPaintBanner {
 	/**
 	 * The heading: the greeting by the reader's hour, else `content.title`.
 	 *
-	 * @param IL10N                $l       The translations.
 	 * @param array<string, mixed> $content The banner content.
 	 * @param string               $name    The reader's display name.
-	 * @param DateTimeImmutable    $local   The moment, in the reader's zone.
 	 *
 	 * @return string
 	 */
-	private function heading(IL10N $l, array $content, string $name, DateTimeImmutable $local): string {
-		$input   = ['content' => $content, 'name' => $name, 'hour' => (int) $local->format('G')];
-		$heading = (new FirstPaintGreeting())->greeting(l: $l, input: $input);
+	private function heading(array $content, string $name): string {
+		$input   = ['content' => $content, 'name' => $name, 'hour' => (int) $this->moment()->format('G')];
+		$heading = (new FirstPaintGreeting())->greeting(l: $this->translations(), input: $input);
 		if ($heading === '') {
 			return trim((string) ($content['title'] ?? ''));
 		}
@@ -137,40 +159,36 @@ class FirstPaintBanner {
 	/**
 	 * The line under the heading: `content.subtitle`, else the date line.
 	 *
-	 * @param IL10N                $l       The translations.
 	 * @param array<string, mixed> $content The banner content.
-	 * @param DateTimeImmutable    $local   The moment, in the reader's zone.
-	 * @param string               $locale  The reader's locale.
 	 *
 	 * @return string
 	 */
-	private function line(IL10N $l, array $content, DateTimeImmutable $local, string $locale): string {
+	private function line(array $content): string {
 		$line = (string) ($content['subtitle'] ?? '');
 		if (trim($line) !== '') {
 			return $line;
 		}
 
-		return $this->dateLine(l: $l, content: $content, local: $local, locale: $locale);
+		return $this->dateLine(content: $content);
 	}//end line()
 
 	/**
 	 * The date written out and the week, each when the content asks for it,
 	 * joined by " · " (dateLine in welcomeBanner.js).
 	 *
-	 * @param IL10N                $l       The translations.
 	 * @param array<string, mixed> $content The banner content (showDate, showWeek).
-	 * @param DateTimeImmutable    $local   The moment, in the reader's zone.
-	 * @param string               $locale  The reader's locale.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
-	private function dateLine(IL10N $l, array $content, DateTimeImmutable $local, string $locale): string {
-		$week = ($content['showWeek'] ?? false) === true;
+	private function dateLine(array $content): string {
+		$l     = $this->translations();
+		$local = $this->moment();
+		$week  = ($content['showWeek'] ?? false) === true;
 		if (($content['showDate'] ?? false) === true) {
 			$zone  = $local->getTimezone()->getName();
-			$input = ['content' => ['showDate' => true, 'dateLineWeek' => $week], 'now' => $local, 'timezone' => $zone, 'locale' => $locale];
+			$input = ['content' => ['showDate' => true, 'dateLineWeek' => $week], 'now' => $local, 'timezone' => $zone, 'locale' => $this->locale];
 			return (new FirstPaintGreeting())->heading(l: $l, input: $input)['date'];
 		}
 
@@ -180,4 +198,26 @@ class FirstPaintBanner {
 
 		return '';
 	}//end dateLine()
+
+	/**
+	 * The translations texts() was given.
+	 *
+	 * @return IL10N
+	 */
+	private function translations(): IL10N {
+		if ($this->l === null) {
+			throw new LogicException('FirstPaintBanner: texts() sets the translations first.');
+		}
+
+		return $this->l;
+	}//end translations()
+
+	/**
+	 * The moment texts() works out, the current time before it.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function moment(): DateTimeImmutable {
+		return $this->local ?? new DateTimeImmutable();
+	}//end moment()
 }//end class

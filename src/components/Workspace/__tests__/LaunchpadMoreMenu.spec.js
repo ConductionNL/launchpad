@@ -72,6 +72,14 @@ async function openMenu(props = {}) {
 	})
 	wrapper.vm.open = true
 	await flushPromises()
+	// The footer is an async component: its import can outlast one flush on a loaded machine.
+	if (!props.hideFooter) {
+		await vi.waitFor(() =>
+			expect(wrapper.find('[data-testid="more-menu-footer"]').exists()).toBe(
+				true,
+			),
+		)
+	}
 	return wrapper
 }
 

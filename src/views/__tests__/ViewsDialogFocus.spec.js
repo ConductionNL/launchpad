@@ -8,10 +8,9 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-
-let Views
 
 /**
  * A host with the real Views methods.
@@ -41,17 +40,18 @@ function moreMenuButton() {
 }
 
 /**
- * Let the restore's task run.
+ * Wait until the restore's task has put focus on the element. A fixed wait
+ * lost the race on a loaded machine.
  *
+ * @param {HTMLElement} element The element focus should land on.
  * @return {Promise<void>}
  */
-function settle() {
-	return new Promise((resolve) => setTimeout(resolve, 5))
+function focusLandsOn(element) {
+	return vi.waitFor(() => expect(document.activeElement).toBe(element))
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	setActivePinia(createPinia())
-	Views = (await import('../Views.vue')).default
 })
 
 afterEach(() => {
@@ -70,10 +70,9 @@ describe('Views widget dialog focus', () => {
 		pickerItem.remove()
 
 		host.closeCustomWidgetModal()
-		await settle()
+		await focusLandsOn(button)
 
 		expect(host.isCustomWidgetModalOpen).toBe(false)
-		expect(document.activeElement).toBe(button)
 	})
 
 	it('a dismissed widget picker gives focus back to the More menu button', async () => {
@@ -83,9 +82,8 @@ describe('Views widget dialog focus', () => {
 		host.isWidgetModalOpen = true
 
 		host.onWidgetPickerClose()
-		await settle()
+		await focusLandsOn(button)
 
 		expect(host.isWidgetModalOpen).toBe(false)
-		expect(document.activeElement).toBe(button)
 	})
 })

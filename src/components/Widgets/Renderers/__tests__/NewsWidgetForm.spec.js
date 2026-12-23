@@ -13,12 +13,10 @@
 
 import { mount } from '@vue/test-utils'
 import { beforeEach, describe, expect, it } from 'vitest'
+import NewsWidgetForm from '../NewsWidgetForm.vue'
 
-let NewsWidgetForm
-
-beforeEach(async () => {
+beforeEach(() => {
 	globalThis.t = (_app, key) => key
-	NewsWidgetForm = (await import('../NewsWidgetForm.vue')).default
 })
 
 /** @return {object} a mounted form in create mode. */

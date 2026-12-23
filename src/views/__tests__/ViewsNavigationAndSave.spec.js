@@ -11,6 +11,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 import { api } from '../../services/api.js'
 import { useTileSearchStore } from '../../stores/tileSearch.js'
 import { logger } from '../../utils/logger.js'
@@ -36,8 +37,6 @@ vi.mock('../../stores/tileSearch.js', () => ({
 vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
-
-let Views
 
 /**
  * A host carrying the real Views methods.
@@ -66,10 +65,9 @@ function at(path) {
 	window.history.replaceState(null, '', path)
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	vi.clearAllMocks()
 	at('/index.php/apps/launchpad')
-	Views = (await import('../Views.vue')).default
 })
 
 afterEach(() => {

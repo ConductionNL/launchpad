@@ -11,21 +11,16 @@
  * @spec openspec/specs/dashboards/spec.md
  */
 
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 
 vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 
-let Views
-
 // The cards' function refs fill this map in the real component; the stand-in
 // hosts share it so a card drawn by gridItem() is known to them.
 const cards = new WeakMap()
-
-beforeAll(async () => {
-	Views = (await import('../Views.vue')).default
-})
 
 /**
  * One grid item as the page editor draws it: grid item > content > editor

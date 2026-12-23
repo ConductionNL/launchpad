@@ -47,6 +47,8 @@ final class WorkspaceStylesheets
 	 *
 	 * @param IURLGenerator    $urlGenerator Builds the app's css/ addresses.
 	 * @param IAppManager|null $appManager   Gives the app version for the address's version query.
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,

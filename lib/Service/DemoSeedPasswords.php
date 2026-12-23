@@ -64,16 +64,28 @@ class DemoSeedPasswords {
 		$changed = [];
 		foreach ((array)($seed['users'] ?? []) as $definition) {
 			$userId = (string)($definition['id'] ?? '');
-			$user   = $this->users->get(uid: $userId);
-			if ($user === null || $this->users->checkPassword(loginName: $userId, password: $password) !== false) {
-				continue;
-			}
-
-			if ($user->setPassword(password: $password) === true) {
+			if ($this->update(userId: $userId, password: $password) === true) {
 				$changed[] = $userId;
 			}
 		}
 
 		return $changed;
 	}//end follow()
+
+	/**
+	 * Set one existing user's password when it differs.
+	 *
+	 * @param string $userId   The user id.
+	 * @param string $password The password.
+	 *
+	 * @return bool Whether the password changed.
+	 */
+	private function update(string $userId, string $password): bool {
+		$user = $this->users->get(uid: $userId);
+		if ($user === null || $this->users->checkPassword(loginName: $userId, password: $password) !== false) {
+			return false;
+		}
+
+		return $user->setPassword(password: $password);
+	}//end update()
 }//end class

@@ -392,7 +392,8 @@ class DashboardService {
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $dashboard,
-			placements: $layered
+			placements: $layered,
+			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
 
@@ -629,7 +630,7 @@ class DashboardService {
 	 * @return array The built result.
 	 */
 	private function preferredResult(array $entry, string $userId): array {
-		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard']);
+		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard'], userId: $userId);
 		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
 			$result['permissionLevel'] = ($this->sharedPermissionLevel(dashboard: $entry['dashboard'], userId: $userId) ?? $result['permissionLevel']);
 		}
@@ -641,16 +642,18 @@ class DashboardService {
 	 * The resolver result for a dashboard with its placements loaded.
 	 *
 	 * @param Dashboard $dashboard The resolved dashboard.
+	 * @param string    $userId    The user the level is resolved for.
 	 *
 	 * @return array The built result.
 	 */
-	private function buildResultWithPlacements(Dashboard $dashboard): array {
+	private function buildResultWithPlacements(Dashboard $dashboard, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $dashboard,
-			placements: $placements
+			placements: $placements,
+			userId: $userId
 		);
 	}//end buildResultWithPlacements()
 
@@ -674,7 +677,7 @@ class DashboardService {
 			source: Dashboard::SOURCE_USER
 		);
 		if ($personal !== null) {
-			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard'], userId: $userId);
 		}
 
 		return $this->builders->dashResolver->tryActivateExistingDashboard(
@@ -729,7 +732,7 @@ class DashboardService {
 		// the same rung at the same place (resolveTemplateOrGroupShared).
 		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
 		if ($fromTemplate !== null) {
-			return $this->describeTemplateRung(rung: $fromTemplate);
+			return $this->describeTemplateRung(rung: $fromTemplate, userId: $userId);
 		}
 
 		// 🔴 ROLE DEFAULTS MUST BEAT THE INSTANCE-WIDE DEFAULT DASHBOARD.
@@ -794,7 +797,7 @@ class DashboardService {
 			return null;
 		}
 
-		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard'], userId: $userId);
 	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**
@@ -2389,11 +2392,12 @@ class DashboardService {
 	/**
 	 * Shape the template rung's answer for `GET /api/dashboard`.
 	 *
-	 * @param array{dashboard: Dashboard, viewOnly: bool} $rung The rung's answer.
+	 * @param array{dashboard: Dashboard, viewOnly: bool} $rung   The rung's answer.
+	 * @param string                                      $userId The user the level is resolved for.
 	 *
 	 * @return array The dashboard result.
 	 */
-	private function describeTemplateRung(array $rung): array {
+	private function describeTemplateRung(array $rung, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $rung['dashboard']->getId()
 		);
@@ -2408,7 +2412,8 @@ class DashboardService {
 
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $rung['dashboard'],
-			placements: $placements
+			placements: $placements,
+			userId: $userId
 		);
 	}//end describeTemplateRung()
 

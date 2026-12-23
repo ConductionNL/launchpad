@@ -9,22 +9,25 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\DashboardOutlets;
-use OCA\LaunchPad\Service\DashboardPlatform;
-use OCA\LaunchPad\Service\DashboardStructure;
-use OCA\LaunchPad\Service\DashboardBuilders;
-use OCA\LaunchPad\Service\DashboardStores;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminTemplateService;
+use OCA\LaunchPad\Service\DashboardBuilders;
 use OCA\LaunchPad\Service\DashboardFactory;
+use OCA\LaunchPad\Service\DashboardOutlets;
+use OCA\LaunchPad\Service\DashboardPlatform;
 use OCA\LaunchPad\Service\DashboardResolver;
 use OCA\LaunchPad\Service\DashboardService;
+use OCA\LaunchPad\Service\DashboardShareService;
+use OCA\LaunchPad\Service\DashboardStores;
+use OCA\LaunchPad\Service\DashboardStructure;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\FooterService;
+use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\PersonalLayerService;
+use OCA\LaunchPad\Service\RoleService;
 use OCA\LaunchPad\Service\TemplateService;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -157,6 +160,15 @@ class DashboardServiceTemplateRungTest extends TestCase {
 					dashboardMapper: $dashboardMapper,
 					placementMapper: $placementMapper,
 					templateService: $templateService,
+					permissions: new PermissionService(
+						dashboardMapper: $dashboardMapper,
+						placementMapper: $placementMapper,
+						settingMapper: $settingMapper,
+						shareService: $this->createMock(DashboardShareService::class),
+						groupManager: $this->createMock(IGroupManager::class),
+						adminTemplateService: $adminTemplateService,
+						roleService: $this->createMock(RoleService::class),
+					),
 				),
 				adminTemplateService: $adminTemplateService
 			),

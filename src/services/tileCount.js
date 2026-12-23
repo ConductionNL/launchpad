@@ -217,3 +217,41 @@ export function countLabel(count) {
 export function clearTileCounts() {
 	cache.clear()
 }
+
+/**
+ * Forget the cached counts of register sources a change names (a part the
+ * change leaves out matches every source), so the next read asks the server.
+ *
+ * @param {{register?: string|null, schema?: string|null}} [change] What changed.
+ * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+ */
+export function forgetTileCounts(change = {}) {
+	const register = change?.register ? String(change.register) : ''
+	const schema = change?.schema ? String(change.schema) : ''
+	for (const key of [...cache.keys()]) {
+		const source = keySource(key)
+		if (sourceType(source) !== 'register') {
+			continue
+		}
+		if (
+			(register === '' || String(source.register) === register)
+			&& (schema === '' || String(source.schema) === schema)
+		) {
+			cache.delete(key)
+		}
+	}
+}
+
+/**
+ * The source a cache key was made for, or null for a key that does not parse.
+ *
+ * @param {string} key The cache key.
+ * @return {object|null} The source.
+ */
+function keySource(key) {
+	try {
+		return JSON.parse(key)[1] ?? null
+	} catch {
+		return null
+	}
+}

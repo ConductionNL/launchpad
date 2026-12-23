@@ -902,23 +902,36 @@
    1024 px up. A browser without relative colours gets the plain gradient. */
 .launchpad-container .launchpad-widget--banner .cn-header-widget {
 	--lp-band-angle: 60deg;
-	--lp-band-skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E");
+	--lp-band-skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E");
 	border-radius: 12px;
 	background-color: var(--color-primary-element) !important;
-	background-image:
-		var(--lp-band-skyline),
-		linear-gradient(
-			var(--lp-band-angle),
-			var(--color-primary-element) 70%,
-			var(--color-primary-element-light) 140%
-		) !important;
+	background-image: linear-gradient(
+		var(--lp-band-angle),
+		var(--color-primary-element) 70%,
+		var(--color-primary-element-light) 140%
+	) !important;
 	background-repeat: no-repeat !important;
-	background-position:
-		left bottom,
-		center !important;
-	background-size:
-		100% 60%,
-		cover !important;
+	background-position: center !important;
+	background-size: cover !important;
+}
+
+/* The skyline along the banner's foot, 8% white. A mask, not a background
+   image: Chrome reports a background image as a largest-contentful-paint
+   candidate, and the banner's skyline (about 400 x 110 px) outgrew every text
+   of the first-paint shell, so the Workspace's first useful content read as
+   the moment the grid mounted instead of the shell's paint. A mask paints the
+   same and is no candidate. */
+.launchpad-container .launchpad-widget--banner .cn-header-widget::before {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 0;
+	height: 60%;
+	background: rgb(255 255 255 / 8%);
+	pointer-events: none;
+	-webkit-mask: var(--lp-band-skyline) left bottom / 100% 100% no-repeat;
+	mask: var(--lp-band-skyline) left bottom / 100% 100% no-repeat;
 }
 
 /* The text sits on the right in a right-to-left language. */
@@ -928,22 +941,20 @@
 
 @supports (color: rgb(from red r g b)) {
 	.launchpad-container .launchpad-widget--banner .cn-header-widget {
-		background-image:
-			var(--lp-band-skyline),
-			linear-gradient(
-				var(--lp-band-angle),
-				color-mix(
-						in srgb,
-						var(--color-primary-element) 65%,
-						rgb(
-							from var(--color-primary-element-text) calc(255 - r)
-								calc(255 - g) calc(255 - b)
-						)
+		background-image: linear-gradient(
+			var(--lp-band-angle),
+			color-mix(
+					in srgb,
+					var(--color-primary-element) 65%,
+					rgb(
+						from var(--color-primary-element-text) calc(255 - r)
+							calc(255 - g) calc(255 - b)
 					)
-					0%,
-				var(--color-primary-element) 70%,
-				var(--color-primary-element-light) 140%
-			) !important;
+				)
+				0%,
+			var(--color-primary-element) 70%,
+			var(--color-primary-element-light) 140%
+		) !important;
 	}
 }
 
@@ -1005,6 +1016,10 @@
 		var(--nldesign-color-primary-hover, var(--color-primary-element))
 	) !important;
 	background-image: none !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget::before {
+	content: none;
 }
 
 .launchpad-container .launchpad-widget--banner-plain .cn-header-widget__content {

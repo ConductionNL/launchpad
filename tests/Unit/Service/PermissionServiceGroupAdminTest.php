@@ -271,7 +271,7 @@ class PermissionServiceGroupAdminTest extends TestCase {
 		$team = $this->dashboards->find(id: self::TEAM_DASHBOARD);
 
 		foreach (['sysadmin' => true, 'teamlead' => true, 'member' => false] as $userId => $mayEdit) {
-			$level = $resolver->buildResult(dashboard: $team, placements: [], userId: $userId)['permissionLevel'];
+			$level = $resolver->forUser(userId: $userId)->buildResult(dashboard: $team, placements: [])['permissionLevel'];
 
 			$this->assertSame(
 				expected: $mayEdit,

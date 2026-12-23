@@ -589,12 +589,7 @@ class PermissionService {
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	private function groupSharedPermissionLevel(Dashboard $dashboard, ?string $userId): string {
-		if ($userId !== null
-			&& ($this->groupManager->isAdmin(userId: $userId) === true
-			|| $this->roleService->isAdmin(userId: $userId) === true
-			|| $this->roleService->isEditorOrHigher(userId: $userId) === true
-			|| $this->managesDashboardGroup(userId: $userId, dashboard: $dashboard) === true)
-		) {
+		if ($userId !== null && $this->editsGroupDashboard(userId: $userId, dashboard: $dashboard) === true) {
 			return Dashboard::PERMISSION_FULL;
 		}
 
@@ -604,6 +599,22 @@ class PermissionService {
 
 		return Dashboard::PERMISSION_VIEW_ONLY;
 	}//end groupSharedPermissionLevel()
+
+	/**
+	 * Whether the user edits a group-shared dashboard in full: a Nextcloud
+	 * admin, a LaunchPad Admin or Editor, or a group admin of its group.
+	 *
+	 * @param string    $userId    The user ID.
+	 * @param Dashboard $dashboard The group-shared dashboard.
+	 *
+	 * @return bool TRUE for full editing.
+	 */
+	private function editsGroupDashboard(string $userId, Dashboard $dashboard): bool {
+		return $this->groupManager->isAdmin(userId: $userId) === true
+			|| $this->roleService->isAdmin(userId: $userId) === true
+			|| $this->roleService->isEditorOrHigher(userId: $userId) === true
+			|| $this->managesDashboardGroup(userId: $userId, dashboard: $dashboard) === true;
+	}//end editsGroupDashboard()
 
 	/**
 	 * Whether the user is a Nextcloud group admin (subadmin) of the group a

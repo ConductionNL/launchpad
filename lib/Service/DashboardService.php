@@ -399,7 +399,7 @@ class DashboardService {
 
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->withStartPageEditor(
-			result: $this->builders->dashResolver->buildResult(dashboard: $dashboard, placements: $layered, userId: $userId),
+			result: $this->builders->dashResolver->forUser(userId: $userId)->buildResult(dashboard: $dashboard, placements: $layered),
 			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
@@ -703,10 +703,9 @@ class DashboardService {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		return $this->builders->dashResolver->buildResult(
+		return $this->builders->dashResolver->forUser(userId: $userId)->buildResult(
 			dashboard: $dashboard,
-			placements: $placements,
-			userId: $userId
+			placements: $placements
 		);
 	}//end buildResultWithPlacements()
 

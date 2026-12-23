@@ -28,6 +28,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
  */
 class DashboardResolver {
 	/**
+	 * The user whose permission level buildResult() reports; NULL for none.
+	 *
+	 * @var string|null
+	 */
+	private ?string $userId = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
@@ -196,14 +203,30 @@ class DashboardResolver {
 	}//end sharedDashboard()
 
 	/**
-	 * Build a standard dashboard result array. The permission level is the
-	 * one the acting user holds, so a group dashboard reads `full` for a
-	 * Nextcloud admin, a LaunchPad Admin or Editor and the group's admins
-	 * (REQ-DASH-014), the same answer the write checks give.
+	 * A copy of this resolver whose results report the permission level the
+	 * given user holds. The resolver itself is left as it was.
 	 *
-	 * @param Dashboard   $dashboard  The dashboard.
-	 * @param array       $placements The placements.
-	 * @param string|null $userId     The acting user, or NULL for none.
+	 * @param string $userId The acting user.
+	 *
+	 * @return static The copy bound to the user.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	public function forUser(string $userId): static {
+		$bound         = clone $this;
+		$bound->userId = $userId;
+
+		return $bound;
+	}//end forUser()
+
+	/**
+	 * Build a standard dashboard result array. The permission level is the
+	 * one the bound user holds (see forUser()), so a group dashboard reads
+	 * `full` for a Nextcloud admin, a LaunchPad Admin or Editor and the
+	 * group's admins (REQ-PERM-012), the same answer the write checks give.
+	 *
+	 * @param Dashboard $dashboard  The dashboard.
+	 * @param array     $placements The placements.
 	 *
 	 * @return array The result array.
 	 *
@@ -212,11 +235,10 @@ class DashboardResolver {
 	public function buildResult(
 		Dashboard $dashboard,
 		array $placements,
-		?string $userId=null,
 	): array {
 		$permissionLevel = $this->permissions->getEffectivePermissionLevel(
 			dashboard: $dashboard,
-			userId: $userId
+			userId: $this->userId
 		);
 
 		return [
@@ -236,10 +258,9 @@ class DashboardResolver {
 	 * @return array{dashboard: Dashboard, placements: array, permissionLevel: string}
 	 */
 	private function resultWithPlacements(Dashboard $dashboard, string $userId): array {
-		return $this->buildResult(
+		return $this->forUser(userId: $userId)->buildResult(
 			dashboard: $dashboard,
-			placements: $this->placementsOf(dashboard: $dashboard),
-			userId: $userId
+			placements: $this->placementsOf(dashboard: $dashboard)
 		);
 	}//end resultWithPlacements()
 

@@ -17,6 +17,7 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 import { api } from '../../services/api.js'
 import { uploadDataUrl, uploadFile } from '../../services/resourceService.js'
 import { logger } from '../../utils/logger.js'
@@ -35,8 +36,6 @@ vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-
-let Views
 
 /**
  * A host carrying the given state, with every Views method bound to it
@@ -75,10 +74,9 @@ function makeHost(state = {}) {
 	return host
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	setActivePinia(createPinia())
 	vi.clearAllMocks()
-	Views = (await import('../Views.vue')).default
 })
 
 describe('Views config modal openers', () => {

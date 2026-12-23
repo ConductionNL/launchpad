@@ -8,10 +8,9 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-
-let Views
 
 /**
  * A host with the real Views methods.
@@ -51,9 +50,8 @@ function focusLandsOn(element) {
 	return vi.waitFor(() => expect(document.activeElement).toBe(element))
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	setActivePinia(createPinia())
-	Views = (await import('../Views.vue')).default
 })
 
 afterEach(() => {

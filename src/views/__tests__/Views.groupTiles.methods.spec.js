@@ -13,13 +13,12 @@
 
 import { showError } from '@nextcloud/dialogs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
-
-let Views
 
 const bookmark = {
 	type: 'link',
@@ -89,9 +88,8 @@ function makeHost(state = {}) {
 	return Object.assign(host, state)
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	vi.clearAllMocks()
-	Views = (await import('../Views.vue')).default
 })
 
 describe('Views — a tile in a group', () => {

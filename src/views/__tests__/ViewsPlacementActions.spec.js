@@ -15,6 +15,8 @@
 
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
+import { useDashboardStore } from '../../stores/dashboard.js'
 
 const logged = []
 vi.mock('../../utils/logger.js', () => ({
@@ -31,9 +33,6 @@ vi.mock('../../constants/widgetRegistry.js', async (importOriginal) => ({
 	getWidgetTypeEntry: (type) => registry[type],
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-
-let Views
-let useDashboardStore
 
 /**
  * A host carrying the given state, with every Views method bound to it.
@@ -61,15 +60,13 @@ function makeHost(state = {}) {
 	return host
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	setActivePinia(createPinia())
 	vi.clearAllMocks()
 	logged.length = 0
 	for (const key of Object.keys(registry)) {
 		delete registry[key]
 	}
-	Views = (await import('../Views.vue')).default
-	;({ useDashboardStore } = await import('../../stores/dashboard.js'))
 })
 
 describe('Views placements', () => {

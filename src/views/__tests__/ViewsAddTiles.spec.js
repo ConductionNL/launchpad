@@ -11,6 +11,7 @@
  */
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import Views from '../Views.vue'
 import { api } from '../../services/api.js'
 import { logger } from '../../utils/logger.js'
 
@@ -26,8 +27,6 @@ vi.mock('../../utils/logger.js', () => ({
 	logger: { debug: vi.fn(), info: vi.fn(), warn: vi.fn(), error: vi.fn() },
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-
-let Views
 
 function makeHost(state = {}) {
 	const host = {
@@ -50,10 +49,9 @@ function makeHost(state = {}) {
 	return host
 }
 
-beforeEach(async () => {
+beforeEach(() => {
 	setActivePinia(createPinia())
 	vi.clearAllMocks()
-	Views = (await import('../Views.vue')).default
 })
 
 describe('Views Add tiles', () => {

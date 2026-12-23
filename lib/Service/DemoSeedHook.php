@@ -48,6 +48,7 @@ class DemoSeedHook {
 	 * @param IAppConfig|null                  $appConfig   The setup's demo-data answer.
 	 * @param DashboardMapper|null             $dashboards  Finds a created dashboard on revert.
 	 * @param DashboardTreeService|null        $tree        Deletes it with its children and placements.
+	 * @param DemoSeedPasswords|null           $passwords   Brings the seed's existing users to the run password.
 	 *
 	 * @return void
 	 */
@@ -58,6 +59,7 @@ class DemoSeedHook {
 		private readonly ?IAppConfig $appConfig=null,
 		private readonly ?DashboardMapper $dashboards=null,
 		private readonly ?DashboardTreeService $tree=null,
+		private readonly ?DemoSeedPasswords $passwords=null,
 	) {
 	}//end __construct()
 
@@ -68,7 +70,8 @@ class DemoSeedHook {
 	 * @param array<string, mixed> $options `lang` (one language, else every language the seed ships),
 	 *                                      `retireShowcases`, `password` for the users the seed creates,
 	 *                                      `preferences`: LaunchPad preferences (`user`, `key`, `value`) written
-	 *                                      once the seed's users exist, and `accounts` (the set's people, unused).
+	 *                                      once the seed's users exist, `followPassword`: also give the seed's
+	 *                                      existing users the run password, and `accounts` (the set's people, unused).
 	 *
 	 * @return array<string, mixed> `dashboards`: the UUIDs this call created, or [] when it created none.
 	 *
@@ -80,6 +83,10 @@ class DemoSeedHook {
 		}
 
 		$report = $this->load(seedId: $seed, options: $options);
+		if (($options['followPassword'] ?? false) === true && $this->passwords !== null) {
+			$this->passwords->follow(seed: $this->seeds->definition(seedId: $seed), password: (string)($options['password'] ?? ''));
+		}
+
 		$this->markSetUp();
 		$this->writePreferences(preferences: (array)($options['preferences'] ?? []));
 		return self::createdBoards(report: $report);

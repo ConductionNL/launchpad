@@ -533,6 +533,11 @@ export default {
 		}
 	},
 
+	/**
+	 * Stop following the narrow layout and the sources the card shows.
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+	 */
 	beforeUnmount() {
 		this.narrowQuery?.removeEventListener?.('change', this.onNarrow)
 		this.stopFollowing?.()

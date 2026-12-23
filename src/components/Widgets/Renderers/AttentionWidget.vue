@@ -406,6 +406,11 @@ export default {
 		await this.load()
 	},
 
+	/**
+	 * Stop following the sources the feed counts.
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+	 */
 	beforeUnmount() {
 		this.stopFollowing?.()
 		this.stopFollowing = null

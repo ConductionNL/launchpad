@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\AccessPolicies;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardResolver;
 use OCA\LaunchPad\Service\DashboardShareService;
@@ -136,10 +137,12 @@ class PermissionServiceGroupAdminTest extends TestCase {
 			groupManager: $groups,
 			adminTemplateService: $templates,
 			roleService: $roles,
-			groupAdmins: new GroupAdminPolicy(
-				userManager: $users,
-				groupManager: $groups,
-				subAdmin: $subAdmin,
+			policies: new AccessPolicies(
+				groupAdmins: new GroupAdminPolicy(
+					userManager: $users,
+					groupManager: $groups,
+					subAdmin: $subAdmin,
+				),
 			),
 		);
 	}//end withLevel()

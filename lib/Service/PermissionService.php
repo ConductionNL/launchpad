@@ -72,10 +72,8 @@ class PermissionService {
 	 *                                 layered on top of the
 	 *                                 permissions capability
 	 *                                 (REQ-ROLE-007, REQ-ROLE-008).
-	 * @param PortalUserPolicy|null $portalUsers Whether a user signs in to a portal only,
-	 *                                           who may create no dashboard (REQ-DASH-041).
-	 * @param GroupAdminPolicy|null $groupAdmins Whether a user is a Nextcloud group
-	 *                                           admin of a group (REQ-PERM-012).
+	 * @param AccessPolicies|null $policies Portal-only and group-admin answers
+	 *                                     (REQ-DASH-041, REQ-PERM-012).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -85,8 +83,7 @@ class PermissionService {
 		private readonly IGroupManager $groupManager,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly RoleService $roleService,
-		private readonly ?PortalUserPolicy $portalUsers=null,
-		private readonly ?GroupAdminPolicy $groupAdmins=null,
+		private readonly ?AccessPolicies $policies=null,
 	) {
 	}//end __construct()
 
@@ -472,7 +469,7 @@ class PermissionService {
 	 */
 	public function canCreateDashboard(string $userId): bool {
 		// REQ-DASH-041: a portal-only user gets no Launchpad dashboard, own ones included.
-		if ($this->portalUsers?->isPortalOnly(userId: $userId) === true) {
+		if ($this->policies?->portalUsers?->isPortalOnly(userId: $userId) === true) {
 			return false;
 		}
 
@@ -627,7 +624,7 @@ class PermissionService {
 			return false;
 		}
 
-		return $this->groupAdmins?->isGroupAdminOf(userId: $userId, groupId: $groupId) === true;
+		return $this->policies?->groupAdmins?->isGroupAdminOf(userId: $userId, groupId: $groupId) === true;
 	}//end managesDashboardGroup()
 
 	/**

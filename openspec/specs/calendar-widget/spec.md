@@ -610,8 +610,12 @@ widget SHALL emit no attention.
 - **WHEN** a timed event starts twenty minutes from now
 - **THEN** the widget emits `header` with `{ attention: true }`
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CalendarWidget.spec.js 'needs action while a timed event starts within the minutes' (vitest; the emitted header payload is the unit, a browser adds only the card's attention mark)
+
 #### Scenario: Nothing soon
 
 - **GIVEN** the same placement
 - **WHEN** the next timed event starts in two hours, or has already started
 - **THEN** the widget emits `header` with `{ attention: false }`
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CalendarWidget.spec.js 'needs no action for a later, a started or an all-day event' (vitest; the emitted header payload is the unit)

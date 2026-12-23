@@ -551,7 +551,71 @@ class CalendarWidgetServiceTest extends TestCase {
 			['calendar-key' => '13', 'objects' => [$event('Teamoverleg')]],
 		]);
 		$warnings = [];
+		$infos    = [];
 		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		$logger->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $logger,
+			calendarMgr: $calendars
+		);
+
+		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-14', to: '2026-12-15');
+
+		$this->assertSame(expected: [], actual: $result['failures']);
+		$this->assertSame(expected: ['Klantgesprek'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertSame(expected: [], actual: $warnings);
+		$this->assertCount(expectedCount: 1, haystack: $infos);
+		$this->assertStringContainsString(needle: 'default calendar', haystack: $infos[0]);
+	}//end testAMissingNamedCalendarFallsBackToTheDefaultCalendar()
+
+	/**
+	 * One event that cannot be read is skipped and logged; the other events
+	 * of the same search are still listed and nothing is reported as a failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/conduction-cloud-r1-calendar/specs/calendar-widget/spec.md
+	 */
+	public function testOneUnreadableEventIsSkippedAndLogged(): void {
+		$own = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$own->method('getKey')->willReturn('12');
+		$own->method('getUri')->willReturn('personal');
+		$own->method('getDisplayName')->willReturn('Personal');
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-14T09:30:00+01:00'), []],
+		];
+		$unreadable = new class {
+			/**
+			 * The summary cannot be turned into text.
+			 *
+			 * @return string
+			 */
+			public function __toString(): string {
+				throw new \RuntimeException('corrupt SUMMARY');
+			}//end __toString()
+		};
+		$broken = $event('Kapot');
+		$broken['SUMMARY'] = [$unreadable, []];
+		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$own]);
+		$calendars->method('search')->willReturn([
+			['calendar-key' => '12', 'objects' => [$event('Eerste'), $broken, $event('Derde')]],
+		]);
+		$warnings = [];
+		$logger   = $this->createMock(originalClassName: LoggerInterface::class);
 		$logger->method('warning')->willReturnCallback(
 			function (string $message) use (&$warnings): void {
 				$warnings[] = $message;
@@ -567,9 +631,10 @@ class CalendarWidgetServiceTest extends TestCase {
 		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-14', to: '2026-12-15');
 
 		$this->assertSame(expected: [], actual: $result['failures']);
-		$this->assertSame(expected: ['Klantgesprek'], actual: array_column(array: $result['events'], column_key: 'title'));
-		$this->assertSame(expected: [], actual: $warnings);
-	}//end testAMissingNamedCalendarFallsBackToTheDefaultCalendar()
+		$this->assertSame(expected: ['Eerste', 'Derde'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertCount(expectedCount: 1, haystack: $warnings);
+		$this->assertStringContainsString(needle: 'corrupt SUMMARY', haystack: $warnings[0]);
+	}//end testOneUnreadableEventIsSkippedAndLogged()
 
 	/**
 	 * A subscribed calendar of the signed-in user, which IManager::search()

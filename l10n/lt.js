@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Nustatyti vietą",
     "check and x both count as read" : "varnelė ir kryžiukas abu laikomi perskaitytu",
     "{confirmed} of {audience} colleagues confirmed" : "Patvirtino {confirmed} iš {audience} kolegų",
     "Read, do not show again" : "Perskaityta, daugiau nerodyti",

@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Nastavit polohu",
     "check and x both count as read" : "zaškrtnutí i křížek se počítají jako přečteno",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} z {audience} kolegů potvrdilo",
     "Read, do not show again" : "Přečteno, už nezobrazovat",

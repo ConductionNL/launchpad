@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\LaunchPad\Service\FirstPaintShell
  * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
+ * @uses \OCA\LaunchPad\Service\FirstPaintBanner
  * @uses \OCA\LaunchPad\Service\FirstPaintFill
  * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
  * @uses \OCA\LaunchPad\Service\FirstPaintLayout

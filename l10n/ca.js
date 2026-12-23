@@ -1,6 +1,7 @@
 OC.L10N.register(
     "launchpad",
     {
+    "Set location" : "Defineix la ubicació",
     "check and x both count as read" : "la marca i la creu compten totes dues com a llegit",
     "{confirmed} of {audience} colleagues confirmed" : "{confirmed} de {audience} companys ho han confirmat",
     "Read, do not show again" : "Llegit, no ho tornis a mostrar",

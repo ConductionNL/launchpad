@@ -9,7 +9,6 @@
  *
  * The launch templates are put back to what they were afterwards.
  *
- * @e2e openspec/specs/tiles/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

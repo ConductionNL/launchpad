@@ -53,7 +53,6 @@ Users who can VIEW a dashboard MUST be able to add an emoji reaction to that das
 - THEN the system MUST return HTTP 403 (permission denied)
 - AND no reaction row MUST be created
 
-@e2e exclude covered by ReactionServiceTest::testAddReactionPermissionDenied (refused, no reaction written) and DashboardReactionApiControllerTest::testFailureAnswersOfEveryEndpoint (the refusal answers 403) (phpunit)
 
 #### Scenario: User attempts to react with non-whitelisted emoji
 - GIVEN user "alice" can view dashboard `dash-123`

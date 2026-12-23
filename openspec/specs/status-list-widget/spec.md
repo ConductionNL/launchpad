@@ -46,4 +46,3 @@ them.
 - **WHEN** the owner adds a row, leaves it empty and removes the first row
 - **THEN** the stored content holds the second row only
 
-@e2e exclude the settings form's row editing is asserted by src/components/Widgets/Renderers/__tests__/StatusListWidget.spec.js (StatusListWidgetForm)

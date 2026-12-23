@@ -372,7 +372,6 @@ The system MUST support a third dashboard type `group_shared` in addition to `us
 - WHEN she sends `POST /api/dashboards/group/marketing` with any body
 - THEN the system MUST return HTTP 403
 
-@e2e exclude covered by DashboardApiControllerGroupSharedTest::testCreateGroupReturns403WhenTheCallerMayNotCreateForTheGroup (phpunit)
 
 #### Scenario: Group-shared dashboard appears for every group member
 
@@ -714,7 +713,6 @@ order.
 - **THEN** the resolver MUST return `null`, the initial state MUST carry `activeDashboardId: ''` and the page MUST render
   the empty state
 
-@e2e exclude needs a brand-new install with no dashboard of any type, which would empty the shared instance; pinned by tests/Unit/Service/DashboardServiceActiveResolutionTest.php::testStep7EmptyStateReturnsNull
 
 ### Requirement: REQ-DASH-019 Persist active-dashboard preference
 
@@ -1997,7 +1995,6 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** its newest version MUST be the published version and Jan MUST see exactly what he saw before the upgrade
 
-@e2e exclude runs once in the upgrade; pinned by tests/Unit/Repair/MapPublicationOntoVersionsTest.php::testAPublishedDashboardPointsAtItsWorkingCopy
 
 
 #### Scenario: A dashboard that never had a version
@@ -2006,7 +2003,6 @@ No version, placement or translation MUST be deleted.
 - **WHEN** the migration runs
 - **THEN** it MUST have one version "Saved at upgrade", no published version, and its owner MUST see the draft bar
 
-@e2e exclude runs once in the upgrade; pinned by tests/Unit/Repair/MapPublicationOntoVersionsTest.php::testDraftsGetAVersionOnlyWhenTheyHaveNone
 
 
 ### Requirement: The draft bar says what colleagues see (REQ-PUB-007)

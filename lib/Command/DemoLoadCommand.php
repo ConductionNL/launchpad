@@ -128,8 +128,10 @@ class DemoLoadCommand extends Command {
 
 			$report = $this->hook()->load(
 				seedId: $seedId,
-				password: (string)($input->getOption(name: 'password') ?? ''),
-				requested: (string)($input->getOption(name: 'lang') ?? '')
+				options: [
+					'password' => (string)($input->getOption(name: 'password') ?? ''),
+					'lang'     => (string)($input->getOption(name: 'lang') ?? ''),
+				]
 			);
 		} catch (Throwable $e) {
 			$output->writeln(messages: '<error>Demo seed failed: ' . $e->getMessage() . '</error>');

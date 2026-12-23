@@ -2,7 +2,7 @@
 
 ### Requirement: An example set loads a demo seed through the seed hook
 
-LaunchPad SHALL load a demo seed through one route, `DemoSeedHook`, which `occ launchpad:demo:load` and an OpenRegister example set both call. `apply(seed, options, accounts)` SHALL load the seed, give `options.password` to the users the seed creates (existing users keep theirs), write the LaunchPad preferences in `options.preferences`, mark the setup done, and return the UUIDs of the boards it created, or nothing when it created none. `revert(seed, record)` SHALL delete those boards with their children and placements and SHALL skip a board that is already gone.
+LaunchPad SHALL load a demo seed through one route, `DemoSeedHook`, which `occ launchpad:demo:load` and an OpenRegister example set both call. `apply(seed, options)` SHALL load the seed, give `options.password` to the users the seed creates (existing users keep theirs), write the LaunchPad preferences in `options.preferences`, mark the setup done, and return the UUIDs of the boards it created, or nothing when it created none. `revert(seed, record)` SHALL delete those boards with their children and placements and SHALL skip a board that is already gone.
 
 #### Scenario: the Zuiddrecht set brings the boards
 

@@ -64,27 +64,36 @@ class DemoSeedHook {
 	/**
 	 * Load a seed for an example set. Idempotent: a second call writes the same state.
 	 *
-	 * @param string                $seed     The seed id.
-	 * @param array<string, mixed>  $options  `lang` (one language, else every language the seed ships),
-	 *                                        `retireShowcases`, `password` for the users the seed creates, and
-	 *                                        `preferences`: LaunchPad preferences (`user`, `key`, `value`) written
-	 *                                        once the seed's users exist.
-	 * @param array<string, string> $accounts The set's people (unused: the seed names its own users).
+	 * @param string               $seed    The seed id.
+	 * @param array<string, mixed> $options `lang` (one language, else every language the seed ships),
+	 *                                      `retireShowcases`, `password` for the users the seed creates,
+	 *                                      `preferences`: LaunchPad preferences (`user`, `key`, `value`) written
+	 *                                      once the seed's users exist, and `accounts` (the set's people, unused).
 	 *
 	 * @return array<string, mixed> `dashboards`: the UUIDs this call created, or [] when it created none.
 	 *
 	 * @spec openspec/changes/demo-seed-hook/specs/demo-data-showcases/spec.md#requirement-an-example-set-loads-a-demo-seed-through-the-seed-hook
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The hook's shape is fixed by the example-set runner.
 	 */
-	public function apply(string $seed, array $options, array $accounts): array {
+	public function apply(string $seed, array $options): array {
 		if (($options['retireShowcases'] ?? false) === true) {
 			$this->seeds->retireShowcases();
 		}
 
-		$report = $this->load(seedId: $seed, password: (string)($options['password'] ?? ''), requested: (string)($options['lang'] ?? ''));
+		$report = $this->load(seedId: $seed, options: $options);
 		$this->markSetUp();
-		foreach ((array)($options['preferences'] ?? []) as $preference) {
+		$this->writePreferences(preferences: (array)($options['preferences'] ?? []));
+		return self::createdBoards(report: $report);
+	}//end apply()
+
+	/**
+	 * Write LaunchPad preferences for users the seed made.
+	 *
+	 * @param array<int, array<string, mixed>> $preferences Each `user`, `key`, `value`.
+	 *
+	 * @return void
+	 */
+	private function writePreferences(array $preferences): void {
+		foreach ($preferences as $preference) {
 			$this->config->setUserValue(
 				userId: (string)$preference['user'],
 				appName: Application::APP_ID,
@@ -92,7 +101,16 @@ class DemoSeedHook {
 				value: (string)$preference['value']
 			);
 		}
+	}//end writePreferences()
 
+	/**
+	 * The record of a load: the boards it created, or [] when it created none.
+	 *
+	 * @param array<string, mixed> $report What the load did.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function createdBoards(array $report): array {
 		$created = [];
 		foreach ((array)($report['dashboards'] ?? []) as $dashboard) {
 			if (($dashboard['created'] ?? false) === true) {
@@ -105,7 +123,7 @@ class DemoSeedHook {
 		}
 
 		return ['dashboards' => $created];
-	}//end apply()
+	}//end createdBoards()
 
 	/**
 	 * Delete the dashboards one apply() created, each with its children and placements.
@@ -136,16 +154,18 @@ class DemoSeedHook {
 	/**
 	 * Load a seed: in one language when asked, else in every language it ships.
 	 *
-	 * @param string $seedId    The seed id.
-	 * @param string $password  The password for users this run creates, '' for the seed's default.
-	 * @param string $requested The language asked for, '' for every language.
+	 * @param string               $seedId  The seed id.
+	 * @param array<string, mixed> $options `password` for the users this run creates ('' for the seed's default)
+	 *                                      and `lang` ('' or absent for every language).
 	 *
 	 * @return array<string, mixed> What the load did, as DemoSeedService reports it.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
-	public function load(string $seedId, string $password, string $requested): array {
-		$language = $this->language(seedId: $seedId, requested: $requested);
+	public function load(string $seedId, array $options): array {
+		$password  = (string)($options['password'] ?? '');
+		$requested = (string)($options['lang'] ?? '');
+		$language  = $this->language(seedId: $seedId, requested: $requested);
 		if ($requested !== '') {
 			return $this->seeds->load(seedId: $seedId, password: $password, language: $language);
 		}

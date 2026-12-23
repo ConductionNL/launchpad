@@ -36,6 +36,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 /**
  * @covers \OCA\LaunchPad\Command\DemoLoadCommand
  * @uses \OCA\LaunchPad\Service\DemoSeedFolder
+ * @uses \OCA\LaunchPad\Service\DemoSeedHook
  */
 class DemoLoadCommandTest extends TestCase {
 

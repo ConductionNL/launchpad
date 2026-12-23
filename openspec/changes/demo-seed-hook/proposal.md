@@ -7,7 +7,7 @@ A demo environment gets its content through one route: the setup wizards' exampl
 ## What changes
 
 - `DemoSeedHook` is the one route that loads a demo seed. `occ launchpad:demo:load` calls it, and so does OpenRegister when an example set's LaunchPad fragment names it as its seed hook.
-- The hook's `apply(seed, options, accounts)` loads the seed (every language it ships, or `options.lang`), retires the showcases when asked, gives the run password to the users the seed creates, writes the LaunchPad preferences the options list, and marks the setup wizard and the setup's demo-data step done. It returns the UUIDs of the boards it created.
+- The hook's `apply(seed, options)` loads the seed (every language it ships, or `options.lang`), retires the showcases when asked, gives the run password to the users the seed creates, writes the LaunchPad preferences the options list, and marks the setup wizard and the setup's demo-data step done. It returns the UUIDs of the boards it created.
 - `revert(seed, record)` deletes those boards with their children and placements.
 - LaunchPad ships `lib/Settings/example-sets/zuiddrecht.json`, naming the hook with seed `zuiddrecht-boards` and hanneke's closed maintenance notice.
 

@@ -75,8 +75,8 @@ class DemoSeedHookTest extends TestCase {
 				'retireShowcases' => true,
 				'password'        => 'demo-pass',
 				'preferences'     => [['user' => 'hanneke', 'key' => 'pref_dismissed-notices', 'value' => '["n-1"]']],
-			],
-			accounts: ['pieter' => 'pieter']
+				'accounts'        => ['pieter' => 'pieter'],
+			]
 		);
 
 		$this->assertSame(['dashboards' => ['u-1']], $made);
@@ -90,7 +90,7 @@ class DemoSeedHookTest extends TestCase {
 			->willReturn(['dashboards' => [['uuid' => 'u-1', 'created' => false]]]);
 
 		$hook = new DemoSeedHook(seeds: $seeds, config: $this->createMock(originalClassName: IConfig::class));
-		$this->assertSame([], $hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en'], accounts: []));
+		$this->assertSame([], $hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en']));
 	}//end testARefreshThatCreatesNothingRecordsNothingAndALanguageOptionLoadsThatOne()
 
 	public function testRevertDeletesTheCreatedBoardsAndSkipsOnesAlreadyGone(): void {

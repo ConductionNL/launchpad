@@ -371,6 +371,7 @@ Template distribution MUST use Nextcloud's `IGroupManager` API to resolve user g
 - AND the copy MUST NOT be deleted or revoked
 
 #### Scenario: Template targets non-existent group
+@e2e exclude covered by tests/Unit/Service/TemplateAudienceTest.php::testOffers (a group nobody is in) and tests/Unit/Service/AdminTemplateServiceTest.php::testResolvePrimaryGroupToleratesStaleGroupIds (phpunit)
 - GIVEN template "Test Dashboard" targets groups ["nonexistent-group"]
 - WHEN any user opens LaunchPad
 - THEN the template MUST NOT match any user (no user is in a non-existent group)

@@ -21,6 +21,7 @@ const ANCHOR = 'link[rel="stylesheet"][href*="/launchpad/css/launchpad.css"]'
  *
  * @param {Document} doc The page.
  * @return {Promise<void>} Settles once every sheet loaded or failed to load.
+ * @spec openspec/specs/first-paint-shell/spec.md
  */
 export function linkDeferredStyles(doc = document) {
 	let anchor = doc.querySelector(ANCHOR)

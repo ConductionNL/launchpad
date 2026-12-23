@@ -142,8 +142,30 @@ The system MUST resolve the weather reading via the Nextcloud `weather_status` p
 - THEN the endpoint MUST return the last-known reading with `stale = true`
 - AND WHEN no cached reading exists THEN it MUST return an error shape and the widget MUST render an error state, never crash
 
+#### Scenario: A placement location works without an admin provider
+@e2e exclude the reading comes from Nominatim and met.no, external services the CI fixture cannot reach; pinned by tests/Unit/Service/WeatherPlaceLocationTest.php and tests/Unit/Service/MetNoPlaceForecastTest.php
+- GIVEN a weather placement with location `Amsterdam`, no admin-configured provider URL, and a viewer without a location in `weather_status`
+- WHEN `WeatherService` resolves the placement
+- THEN it MUST geocode the location through OpenStreetMap Nominatim and fetch the met.no forecast for it, the same free sources `weather_status` uses, caching the coordinates
+- AND the reading MUST be labelled with the location as the author wrote it
+- AND an admin-configured provider URL, when set, MUST still be used instead for a placement location
+
+#### Scenario: The viewer's own weather status location wins
+@e2e exclude the weather_status path fetches from met.no, which the CI fixture cannot reach; pinned by tests/Unit/Service/WeatherPlaceLocationTest.php (testViewerStatusLocationWinsOverPlacementLocation, testViewersWithOwnLocationsNeverShareACachedReading)
+- GIVEN a weather placement with a location and a viewer who set a location in `weather_status`
+- WHEN `WeatherService` resolves the placement for that viewer
+- THEN it MUST read the viewer's `weather_status` location, not the placement location
+- AND the cached reading MUST be keyed on the viewer's coordinates, so two viewers with their own locations never share a reading
+
+#### Scenario: The empty and error states fit a 2x2 card
+@e2e exclude the states need a placement answering `{configured: false}` or failing, which the CI fixture's weather source does not give on demand; pinned by src/components/Widgets/Renderers/__tests__/WeatherWidget.spec.js (compact states fit a 2x2 card) and the style golden in placementReading.golden.json
+- GIVEN a weather card of 2x2 grid cells that is not set up or whose reading failed
+- WHEN the widget renders
+- THEN it MUST show one short line (two lines at most, the full hint kept for assistive technology) and one action, with nothing clipped
+- AND without a placement location the action MUST be "Set location", leading to the viewer's weather status on the Nextcloud dashboard
+
 #### Scenario: No weather source is not an upstream failure
-- GIVEN a weather placement with an author location and no admin-configured provider URL, or without a location while the viewer has no location in `weather_status`
+- GIVEN a weather placement without a location while the viewer has no location in `weather_status`
 - WHEN the widget calls `GET /api/weather/{placementId}` and no fresh cached reading exists
 - THEN the endpoint MUST answer 200 with `{ configured: false }` and MUST NOT perform a fetch
 - AND the widget MUST render its empty state saying what to set up, not the error state, so the browser console shows no failed request

@@ -260,3 +260,62 @@ export function summaryLine(result: FirstPaintResult): string {
 		+ `layout shift ${result.layoutShift ?? 'n/a'} (limit ${result.limits.layoutShift})`
 	)
 }
+
+/** One largest-contentful-paint candidate of a measured load, described. */
+export interface LargestPaint {
+	/** When the browser painted it, in ms from navigation start. */
+	ms: number
+	/** The element: tag, the nearest data-testid and its first class. */
+	element: string
+	/** Its painted box, `width x height` in CSS px. */
+	box: string
+	/** The length of its text, 0 for an image or an empty box. */
+	textLength: number
+}
+
+/**
+ * In the page: every largest-contentful-paint candidate the library's paint
+ * recorder (`window.__cnPerfPaint`) kept for the loaded document, oldest
+ * first, so a red first useful content names the element it waited on.
+ * Self-contained, because Playwright runs its source in the page.
+ *
+ * @return The candidates, empty without the recorder.
+ */
+export function readLargestPaints(): LargestPaint[] {
+	const store = (
+		window as unknown as {
+			__cnPerfPaint?: { lcp: Array<{ t: number; el: Element | null }> }
+		}
+	).__cnPerfPaint
+	const describe = (el: Element | null): string => {
+		if (!el) {
+			return 'removed'
+		}
+		const owner = el.closest('[data-testid]')
+		const testId = owner ? owner.getAttribute('data-testid') : 'none'
+		const firstClass = (el.getAttribute('class') ?? '').split(' ')[0]
+		return `${el.tagName.toLowerCase()}${firstClass ? '.' + firstClass : ''} in [data-testid=${testId}]`
+	}
+	return (store?.lcp ?? []).map((entry) => {
+		const box = entry.el ? entry.el.getBoundingClientRect() : null
+		return {
+			ms: Math.round(entry.t),
+			element: describe(entry.el),
+			box: box ? `${Math.round(box.width)}x${Math.round(box.height)}` : 'n/a',
+			textLength: (entry.el?.textContent ?? '').trim().length,
+		}
+	})
+}
+
+/**
+ * One line per candidate, for the log of a red run.
+ *
+ * @param paints The candidates of one load.
+ * @return The lines, prefixed so they are easy to find in a CI log.
+ */
+export function largestPaintLines(paints: LargestPaint[]): string[] {
+	return paints.map(
+		(p) =>
+			`largest paint candidate ${p.ms} ms: ${p.element} (${p.box}, text ${p.textLength})`,
+	)
+}

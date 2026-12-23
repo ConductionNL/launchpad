@@ -519,6 +519,28 @@
 				"text-align": "center"
 			}
 		},
+		".weather-widget__state--empty": {
+			"scoped": true,
+			"props": {
+				"box-sizing": "border-box",
+				"max-width": "100%",
+				"max-height": "100%",
+				"overflow": "hidden",
+				"padding": "4px 8px",
+				"gap": "4px"
+			}
+		},
+		".weather-widget__state--error": {
+			"scoped": true,
+			"props": {
+				"box-sizing": "border-box",
+				"max-width": "100%",
+				"max-height": "100%",
+				"overflow": "hidden",
+				"padding": "4px 8px",
+				"gap": "4px"
+			}
+		},
 		".weather-widget__state--loading .cn-widget-placeholder": {
 			"scoped": true,
 			"props": {
@@ -531,6 +553,18 @@
 				"align-self": "stretch",
 				"align-items": "stretch",
 				"justify-content": "center"
+			}
+		},
+		".weather-widget__state-line": {
+			"scoped": true,
+			"props": {
+				"display": "-webkit-box",
+				"overflow": "hidden",
+				"-webkit-box-orient": "vertical",
+				"-webkit-line-clamp": "2",
+				"line-clamp": "2",
+				"line-height": "1.25",
+				"overflow-wrap": "anywhere"
 			}
 		},
 		".weather-widget__temp": {

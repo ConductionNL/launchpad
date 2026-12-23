@@ -17,7 +17,9 @@ import {
 	failures,
 	FIRST_PAINT_RECORDER,
 	firstPaintEntries,
+	largestPaintLines,
 	medianOf,
+	readLargestPaints,
 	summarise,
 	summaryLine,
 } from '../e2e/support/firstPaintBudget.ts'
@@ -156,5 +158,40 @@ describe('FIRST_PAINT_RECORDER', () => {
 		).__lpFirstPaint
 		expect(store.source).toBe('shell')
 		expect(typeof store.content).toBe('number')
+	})
+})
+
+describe('readLargestPaints', () => {
+	it('names each recorded candidate by tag, class and nearest data-testid, oldest first', () => {
+		document.body.innerHTML =
+			'<section data-testid="today-first-widget"><h2 class="today-first__greeting extra">Good morning</h2></section>'
+		const heading = document.querySelector('h2')
+		;(window as unknown as { __cnPerfPaint?: unknown }).__cnPerfPaint = {
+			lcp: [
+				{ t: 340.4, el: heading },
+				{ t: 1176.6, el: null },
+			],
+		}
+
+		const paints = readLargestPaints()
+
+		expect(paints.map((p) => [p.ms, p.element, p.textLength])).toEqual([
+			[
+				340,
+				'h2.today-first__greeting in [data-testid=today-first-widget]',
+				12,
+			],
+			[1177, 'removed', 0],
+		])
+		expect(largestPaintLines(paints)[0]).toBe(
+			'largest paint candidate 340 ms: h2.today-first__greeting in [data-testid=today-first-widget] ('
+				+ paints[0].box
+				+ ', text 12)',
+		)
+	})
+
+	it('is empty without the library recorder', () => {
+		delete (window as unknown as { __cnPerfPaint?: unknown }).__cnPerfPaint
+		expect(readLargestPaints()).toEqual([])
 	})
 })

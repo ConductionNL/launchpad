@@ -41,12 +41,12 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import {
-	activeDashboard,
 	addTitledTextWidget,
 	createTemplate,
 	deleteTemplates,
 	getTemplate,
 	importTemplate,
+	legacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	setAllowUserDashboards,
@@ -186,7 +186,7 @@ test.describe("the admin edits a template's widgets (REQ-TMPL-007)", () => {
 			[g],
 		)
 		const alice = await member('remove', [g])
-		const copy = await activeDashboard(alice.api)
+		const copy = await legacyCopy(alice.api, alice.username, tpl.id)
 		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
 		const copyBefore = sortedLayout(copy.placements)
 		const target = byTitle((await getTemplate(admin, tpl.id)).placements, gone)
@@ -221,7 +221,7 @@ test.describe('changing a template after distribution (REQ-TMPL-003, -006)', () 
 			withoutTitle((await getTemplate(admin, tpl.id)).placements),
 		).toHaveLength(4)
 		const alice = await member('layout', [g])
-		const copy = await activeDashboard(alice.api)
+		const copy = await legacyCopy(alice.api, alice.username, tpl.id)
 		expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
 		const copyBefore = sortedLayout(copy.placements)
 
@@ -253,7 +253,7 @@ test.describe('changing a template after distribution (REQ-TMPL-003, -006)', () 
 			[g],
 		)
 		const early = await member('later-early', [g])
-		const earlyCopy = await activeDashboard(early.api)
+		const earlyCopy = await legacyCopy(early.api, early.username, tpl.id)
 		expect(earlyCopy.dashboard.basedOnTemplate).toBe(tpl.id)
 
 		const added = `${STAMP} later new`
@@ -261,7 +261,7 @@ test.describe('changing a template after distribution (REQ-TMPL-003, -006)', () 
 
 		expect(await titlesOn(early, earlyCopy.dashboard.id)).not.toContain(added)
 		const late = await member('later-late', [g])
-		const lateCopy = await activeDashboard(late.api)
+		const lateCopy = await legacyCopy(late.api, late.username, tpl.id)
 		expect(lateCopy.dashboard.basedOnTemplate).toBe(tpl.id)
 		expect(lateCopy.placements.map((p) => p.customTitle)).toContain(added)
 	})
@@ -284,7 +284,7 @@ test.describe('re-sync after the admin deleted a template widget (REQ-RESYNC-003
 			[]
 		for (const tag of ['resync-a', 'resync-b']) {
 			const who = await member(tag, [g])
-			const copy = await activeDashboard(who.api)
+			const copy = await legacyCopy(who.api, who.username, tpl.id)
 			expect(copy.dashboard.basedOnTemplate).toBe(tpl.id)
 			expect(copy.placements.map((p) => p.customTitle)).toContain(links)
 			const own = `${STAMP} own ${who.username}`

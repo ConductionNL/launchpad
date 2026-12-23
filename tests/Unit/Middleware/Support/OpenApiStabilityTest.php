@@ -92,4 +92,30 @@ class OpenApiStabilityTest extends TestCase {
 		$this->assertSame(self::PUBLIC, $public);
 
 	}//end testEveryOperationIsPublicOrInternal()
+
+	/**
+	 * The admin page's own visibility preview route is internal and the dashboard list is public.
+	 *
+	 * @return void
+	 */
+	public function testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic(): void {
+		$document = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/openapi.json'), true);
+
+		$this->assertSame('internal', $document['paths']['/visibility/preview']['post']['x-launchpad-stability']);
+		$this->assertSame('public', $document['paths']['/dashboards']['get']['x-launchpad-stability']);
+	}//end testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic()
+
+	/**
+	 * The reference lists the dashboard list under the versioned base URL and accepts an app password.
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword(): void {
+		$document = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/openapi.json'), true);
+
+		$this->assertSame('https://{host}/index.php/apps/launchpad/api/v1', $document['servers'][0]['url']);
+		$this->assertArrayHasKey('get', $document['paths']['/dashboards']);
+		$this->assertStringContainsString('Needs a signed-in Nextcloud user', $document['paths']['/dashboards']['get']['description']);
+		$this->assertSame('A Nextcloud user name with an app password.', $document['components']['securitySchemes']['basic_auth']['description']);
+	}//end testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword()
 }//end class

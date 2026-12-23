@@ -101,8 +101,8 @@ class OpenApiStabilityTest extends TestCase {
 	public function testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic(): void {
 		$document = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/openapi.json'), true);
 
-		$this->assertSame('internal', $document['paths']['/visibility/preview']['post']['x-launchpad-stability']);
-		$this->assertSame('public', $document['paths']['/dashboards']['get']['x-launchpad-stability']);
+		$this->assertSame(expected: 'internal', actual: $document['paths']['/visibility/preview']['post']['x-launchpad-stability']);
+		$this->assertSame(expected: 'public', actual: $document['paths']['/dashboards']['get']['x-launchpad-stability']);
 	}//end testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic()
 
 	/**
@@ -113,9 +113,10 @@ class OpenApiStabilityTest extends TestCase {
 	public function testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword(): void {
 		$document = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/openapi.json'), true);
 
-		$this->assertSame('https://{host}/index.php/apps/launchpad/api/v1', $document['servers'][0]['url']);
-		$this->assertArrayHasKey('get', $document['paths']['/dashboards']);
-		$this->assertStringContainsString('Needs a signed-in Nextcloud user', $document['paths']['/dashboards']['get']['description']);
-		$this->assertSame('A Nextcloud user name with an app password.', $document['components']['securitySchemes']['basic_auth']['description']);
+		$this->assertSame(expected: 'https://{host}/index.php/apps/launchpad/api/v1', actual: $document['servers'][0]['url']);
+		$this->assertArrayHasKey(key: 'get', array: $document['paths']['/dashboards']);
+		$this->assertStringContainsString(needle: 'Needs a signed-in Nextcloud user', haystack: $document['paths']['/dashboards']['get']['description']);
+		$scheme = $document['components']['securitySchemes']['basic_auth'];
+		$this->assertSame(expected: 'A Nextcloud user name with an app password.', actual: $scheme['description']);
 	}//end testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword()
 }//end class

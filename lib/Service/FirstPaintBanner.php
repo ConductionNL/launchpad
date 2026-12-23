@@ -71,38 +71,87 @@ class FirstPaintBanner {
 			return null;
 		}
 
-		$kicker = (string) ($content['kicker'] ?? '');
-		if ($kicker === '') {
-			$kicker = trim((string) ($input['organisation'] ?? ''));
-		}
+		$local = $this->localNow(input: $input);
 
+		return [
+			'kicker'  => $this->kicker(content: $content, organisation: (string) ($input['organisation'] ?? '')),
+			'heading' => $this->heading(l: $l, content: $content, name: (string) ($input['name'] ?? ''), local: $local),
+			'line'    => $this->line(l: $l, content: $content, local: $local, locale: (string) ($input['locale'] ?? '')),
+			'plain'   => ($content['bannerLook'] ?? '') === 'plain',
+		];
+	}//end texts()
+
+	/**
+	 * The moment of the request (`now`, else the current time) in the reader's zone (`timezone`).
+	 *
+	 * @param array<string, mixed> $input With `now` and `timezone`.
+	 *
+	 * @return DateTimeImmutable
+	 */
+	private function localNow(array $input): DateTimeImmutable {
 		$now = $input['now'] ?? null;
 		if (($now instanceof DateTimeImmutable) === false) {
 			$now = new DateTimeImmutable();
 		}
 
-		$words   = new FirstPaintGreeting();
-		$local   = $now->setTimezone($words->zone(timezone: (string) ($input['timezone'] ?? '')));
-		$heading = $words->greeting(
-			l: $l,
-			input: ['content' => $content, 'name' => (string) ($input['name'] ?? ''), 'hour' => (int) $local->format('G')]
-		);
+		return $now->setTimezone((new FirstPaintGreeting())->zone(timezone: (string) ($input['timezone'] ?? '')));
+	}//end localNow()
+
+	/**
+	 * The kicker: `content.kicker`, else the organisation's name.
+	 *
+	 * @param array<string, mixed> $content      The banner content.
+	 * @param string               $organisation The theme's name.
+	 *
+	 * @return string
+	 */
+	private function kicker(array $content, string $organisation): string {
+		$kicker = (string) ($content['kicker'] ?? '');
+		if ($kicker === '') {
+			return trim($organisation);
+		}
+
+		return $kicker;
+	}//end kicker()
+
+	/**
+	 * The heading: the greeting by the reader's hour, else `content.title`.
+	 *
+	 * @param IL10N                $l       The translations.
+	 * @param array<string, mixed> $content The banner content.
+	 * @param string               $name    The reader's display name.
+	 * @param DateTimeImmutable    $local   The moment, in the reader's zone.
+	 *
+	 * @return string
+	 */
+	private function heading(IL10N $l, array $content, string $name, DateTimeImmutable $local): string {
+		$input   = ['content' => $content, 'name' => $name, 'hour' => (int) $local->format('G')];
+		$heading = (new FirstPaintGreeting())->greeting(l: $l, input: $input);
 		if ($heading === '') {
-			$heading = trim((string) ($content['title'] ?? ''));
+			return trim((string) ($content['title'] ?? ''));
 		}
 
+		return $heading;
+	}//end heading()
+
+	/**
+	 * The line under the heading: `content.subtitle`, else the date line.
+	 *
+	 * @param IL10N                $l       The translations.
+	 * @param array<string, mixed> $content The banner content.
+	 * @param DateTimeImmutable    $local   The moment, in the reader's zone.
+	 * @param string               $locale  The reader's locale.
+	 *
+	 * @return string
+	 */
+	private function line(IL10N $l, array $content, DateTimeImmutable $local, string $locale): string {
 		$line = (string) ($content['subtitle'] ?? '');
-		if (trim($line) === '') {
-			$line = $this->dateLine(l: $l, content: $content, input: ['now' => $local, 'locale' => (string) ($input['locale'] ?? '')]);
+		if (trim($line) !== '') {
+			return $line;
 		}
 
-		return [
-			'kicker'  => $kicker,
-			'heading' => $heading,
-			'line'    => $line,
-			'plain'   => ($content['bannerLook'] ?? '') === 'plain',
-		];
-	}//end texts()
+		return $this->dateLine(l: $l, content: $content, local: $local, locale: $locale);
+	}//end line()
 
 	/**
 	 * The date written out and the week, each when the content asks for it,
@@ -110,28 +159,23 @@ class FirstPaintBanner {
 	 *
 	 * @param IL10N                $l       The translations.
 	 * @param array<string, mixed> $content The banner content (showDate, showWeek).
-	 * @param array<string, mixed> $input   `now` (in the reader's zone) and `locale`.
+	 * @param DateTimeImmutable    $local   The moment, in the reader's zone.
+	 * @param string               $locale  The reader's locale.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
 	 */
-	private function dateLine(IL10N $l, array $content, array $input): string {
+	private function dateLine(IL10N $l, array $content, DateTimeImmutable $local, string $locale): string {
 		$week = ($content['showWeek'] ?? false) === true;
 		if (($content['showDate'] ?? false) === true) {
-			return (new FirstPaintGreeting())->heading(
-				l: $l,
-				input: [
-					'content'  => ['showDate' => true, 'dateLineWeek' => $week],
-					'now'      => $input['now'],
-					'timezone' => $input['now']->getTimezone()->getName(),
-					'locale'   => $input['locale'],
-				]
-			)['date'];
+			$zone  = $local->getTimezone()->getName();
+			$input = ['content' => ['showDate' => true, 'dateLineWeek' => $week], 'now' => $local, 'timezone' => $zone, 'locale' => $locale];
+			return (new FirstPaintGreeting())->heading(l: $l, input: $input)['date'];
 		}
 
 		if ($week === true) {
-			return strtr($l->t('week {number}'), ['{number}' => (string) (int) $input['now']->format('W')]);
+			return strtr($l->t('week {number}'), ['{number}' => (string) (int) $local->format('W')]);
 		}
 
 		return '';

@@ -441,19 +441,27 @@ class PageControllerHelpersTest extends TestCase {
 		}
 	}
 	/**
-	 * The workspace, the public page and the kiosk screen link nextcloud-vue's
-	 * stylesheet ahead of the app's own, then the script's extracted component
-	 * styles; any other script keeps the app stylesheet only.
+	 * The public page and the kiosk screen link nextcloud-vue's stylesheet
+	 * ahead of the app's own, then the script's extracted component styles; the
+	 * Workspace links the app stylesheet only and preloads the other two in that
+	 * order, so they do not hold back the first-paint shell (REQ-FPS-007); any
+	 * other script keeps the app stylesheet only.
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
+	 * @spec openspec/specs/first-paint-shell/spec.md
 	 *
 	 * @return void
 	 */
 	public function testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst(): void {
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-main'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-main'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: PageController::stylesFor(script: 'launchpad-public'));
+		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-public'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
+		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-kiosk'));
 		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-embed'));
+		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
+
 
 }

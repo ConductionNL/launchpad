@@ -105,6 +105,8 @@ class DashboardServiceActiveResolutionTest extends TestCase {
 		$this->settingMapper = $this->createMock(AdminSettingMapper::class);
 		$this->templateService = $this->createMock(TemplateService::class);
 		$this->dashResolver = $this->createMock(DashboardResolver::class);
+		// The resolver bound to a user is the same double (DashboardResolver::forUser).
+		$this->dashResolver->method('forUser')->willReturnSelf();
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 		$this->db = $this->createMock(IDBConnection::class);

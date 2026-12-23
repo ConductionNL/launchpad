@@ -464,5 +464,37 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
 
+	/**
+	 * The Workspace page carries a preload link for each deferred stylesheet,
+	 * in order; the public page carries none (REQ-FPS-007).
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheWorkspacePageCarriesAPreloadLinkPerDeferredSheet(): void {
+		$addAssets = new ReflectionMethod(PageController::class, 'addAssets');
+		$before    = \OC_Util::$headers;
+		try {
+			\OC_Util::$headers = [];
+			$addAssets->invoke($this->controller, 'launchpad-public');
+			$this->assertSame(expected: [], actual: \OC_Util::$headers);
+
+			$addAssets->invoke($this->controller, 'launchpad-main');
+			$styles = array_map(
+				static fn (array $header): string => (string) ($header['attributes']['data-launchpad-style'] ?? ''),
+				\OC_Util::$headers
+			);
+			$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: $styles);
+			foreach (\OC_Util::$headers as $header) {
+				$this->assertSame(expected: 'link', actual: $header['tag']);
+				$this->assertSame(expected: 'preload', actual: $header['attributes']['rel']);
+				$this->assertSame(expected: 'style', actual: $header['attributes']['as']);
+			}
+		} finally {
+			\OC_Util::$headers = $before;
+		}
+	}//end testTheWorkspacePageCarriesAPreloadLinkPerDeferredSheet()
+
 
 }

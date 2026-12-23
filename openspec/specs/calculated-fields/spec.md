@@ -20,10 +20,12 @@ The system SHALL parse a calculated-field expression into a canonical AST at sav
 
 #### Scenario: Parse error on mismatched parentheses
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'reports a parse error with its column' (vitest) and tests/Unit/Controller/WidgetApiControllerCalculatedFieldsTest.php::testAMistypedFieldAnswers400AndSavesNothing (phpunit)
+
 - GIVEN an expression with mismatched parentheses `(revenue - refunds`
-- WHEN the widget is saved
-- THEN the API SHALL respond 400 with a parse error that includes the column position (column 19)
-- AND SHALL NOT persist the widget
+- WHEN the editor compiles the expression
+- THEN the parser SHALL refuse it with a parse error that includes the column position (column 19), so no compiled expression is produced
+- AND the API SHALL respond 400 and SHALL NOT persist the widget when a field it receives does not check
 
 #### Scenario: Whitespace normalization in AST
 

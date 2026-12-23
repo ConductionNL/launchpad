@@ -45,4 +45,3 @@ them.
 - **GIVEN** the settings of a status list with two rows
 - **WHEN** the owner adds a row, leaves it empty and removes the first row
 - **THEN** the stored content holds the second row only
-

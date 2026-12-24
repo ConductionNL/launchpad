@@ -603,6 +603,8 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 			->update(7, placements: [['id' => 5, 'gridY' => 1, 'version' => 1]]);
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 		$this->assertSame(expected: 5, actual: $response->getData()['placements'][0]['id']);
+		$this->assertSame(expected: 'stale', actual: $response->getData()['error']);
+		$this->assertSame(expected: 'error', actual: $response->getData()['status']);
 	}//end testARefusedOrConflictingDraftAnswers403Or409()
 
 	/**

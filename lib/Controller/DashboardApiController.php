@@ -894,15 +894,7 @@ class DashboardApiController extends Controller {
 				)
 			);
 		} catch (DraftConflictException $e) {
-			return new JSONResponse(
-				data: [
-					'status'     => 'error',
-					'error'      => 'stale',
-					'message'    => $e->getMessage(),
-					'placements' => array_map(static fn ($placement): array => $placement->jsonSerialize(), $e->getCurrent()),
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->staleDraftResponse(conflict: $e);
 		} catch (ForbiddenException $e) {
 			return $this->context->responseHelper->forbidden(message: $e->getMessage());
 		} catch (InvalidArgumentException $e) {
@@ -911,8 +903,38 @@ class DashboardApiController extends Controller {
 			return $this->context->responseHelper->error(exception: $e);
 		}//end try
 
+		return $this->savedDraftResponse(saved: $saved);
+	}//end saveDraft()
+
+	/**
+	 * The 409 answer for a draft a colleague's newer widget outdated.
+	 *
+	 * @param DraftConflictException $conflict The conflict, carrying the placements as saved now.
+	 *
+	 * @return JSONResponse The refusal with those placements.
+	 */
+	private function staleDraftResponse(DraftConflictException $conflict): JSONResponse {
+		return new JSONResponse(
+			data: [
+				'status'     => 'error',
+				'error'      => 'stale',
+				'message'    => $conflict->getMessage(),
+				'placements' => array_map(static fn ($placement): array => $placement->jsonSerialize(), $conflict->getCurrent()),
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end staleDraftResponse()
+
+	/**
+	 * The success answer of a stored draft: dashboard, placements and cleanup warnings.
+	 *
+	 * @param array<string, mixed> $saved The draft save result.
+	 *
+	 * @return JSONResponse The stored dashboard and placements.
+	 */
+	private function savedDraftResponse(array $saved): JSONResponse {
 		$body = [
-			'dashboard'  => $this->payloads()->dashboardJson(dashboard: $saved['dashboard'], userId: $this->context->userId),
+			'dashboard'  => $this->payloads()->dashboardJson(dashboard: $saved['dashboard'], userId: (string)$this->context->userId),
 			'placements' => array_map(static fn ($placement): array => $placement->jsonSerialize(), $saved['placements']),
 		];
 		$warnings = $this->cleanupRemovedFields(removed: $saved['removed'] ?? []);
@@ -921,7 +943,7 @@ class DashboardApiController extends Controller {
 		}
 
 		return $this->context->responseHelper->success(data: $body);
-	}//end saveDraft()
+	}//end savedDraftResponse()
 
 	/**
 	 * The step a save runs after writing its version: publish it when asked

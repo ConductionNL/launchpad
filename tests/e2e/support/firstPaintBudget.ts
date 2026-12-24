@@ -56,6 +56,34 @@ export interface FirstPaintResult {
 	samples: FirstPaintSample[]
 }
 
+/**
+ * The first useful content limit on a GitHub-hosted runner, in ms (Ruben,
+ * 24 Dec 2026). Plain Nextcloud alone, with launchpad's bundles blocked, paints
+ * first content at about 334 ms there, so the reference 300 ms of the budget
+ * entry cannot pass whatever launchpad does. Local and other runs keep the
+ * entry's own limit.
+ */
+export const FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS = 400
+
+/**
+ * The first useful content limit in force for a run, before the run factor:
+ * the budget entry's own, or FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS when the run
+ * is on GitHub Actions (`GITHUB_ACTIONS` set) and the entry asks for less.
+ *
+ * @param entry The budget entry.
+ * @param env The environment of the run (process.env).
+ * @return The limit in ms.
+ */
+export function firstContentLimitMs(
+	entry: FirstPaintEntry,
+	env: Record<string, string | undefined>,
+): number {
+	const onGitHubRunner = String(env.GITHUB_ACTIONS ?? '').trim() !== ''
+	return onGitHubRunner
+		? Math.max(entry.firstContentMs, FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS)
+		: entry.firstContentMs
+}
+
 /** The page whose content counts for the layout shift: the shell and the mounted page. */
 export const FIRST_PAINT_REGION = '#launchpad-first-paint, #workspace-vue'
 

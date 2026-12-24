@@ -15,7 +15,9 @@ import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 import {
 	failures,
+	FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS,
 	FIRST_PAINT_RECORDER,
+	firstContentLimitMs,
 	firstPaintEntries,
 	largestPaintLines,
 	medianOf,
@@ -129,6 +131,32 @@ describe('summarise and failures', () => {
 			'the page never became usable (a request or a loading indicator stayed up)',
 		])
 		expect(summaryLine(result)).toContain('first useful content n/a')
+	})
+})
+
+describe('firstContentLimitMs', () => {
+	it('keeps the entry limit outside GitHub Actions', () => {
+		expect(firstContentLimitMs(ENTRY, {})).toBe(300)
+		expect(firstContentLimitMs(ENTRY, { GITHUB_ACTIONS: '' })).toBe(300)
+	})
+
+	it('is 400 ms on a GitHub runner, and names it in the failure line', () => {
+		expect(FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS).toBe(400)
+		const limit = firstContentLimitMs(ENTRY, { GITHUB_ACTIONS: 'true' })
+		expect(limit).toBe(400)
+		const result = summarise({ ...ENTRY, firstContentMs: limit }, '/', 450, 1, [
+			sample({ firstContentMs: 410 }),
+		])
+		expect(failures(result)).toEqual(['first useful content 410 ms > 400 ms'])
+	})
+
+	it('never lowers an entry that already allows more', () => {
+		expect(
+			firstContentLimitMs(
+				{ ...ENTRY, firstContentMs: 500 },
+				{ GITHUB_ACTIONS: 'true' },
+			),
+		).toBe(500)
 	})
 })
 

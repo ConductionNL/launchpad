@@ -31,6 +31,7 @@ import { test } from '@playwright/test'
 import {
 	failures,
 	FIRST_PAINT_RECORDER,
+	firstContentLimitMs,
 	firstPaintEntries,
 	largestPaintLines,
 	readLargestPaints,
@@ -134,8 +135,12 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 			// The last load is still on the page: name what its largest paints were.
 			const largest = largestPaintLines(await page.evaluate(readLargestPaints))
 
+			// 400 ms on a GitHub runner, the entry's own 300 ms elsewhere (REQ-FPS-007).
 			const result = summarise(
-				entry,
+				{
+					...entry,
+					firstContentMs: firstContentLimitMs(entry, process.env),
+				},
 				target.path,
 				floor.medianMs,
 				factor,

@@ -259,27 +259,32 @@ class TenantThemeService {
 	 */
 	private function variablesRefusal(mixed $variables): ?array {
 		if (is_array($variables) === false) {
-			return self::refusal(
-				error: 'invalid_cssVariables',
-				message: 'CSS variables are an object of --name: value.',
-				field: 'cssVariables',
-				code: 'invalid_cssVariables'
-			);
+			return self::variableRefusal(field: 'cssVariables', message: 'CSS variables are an object of --name: value.');
 		}
 
 		foreach ($variables as $name => $value) {
 			if (self::variableIsBad(name: $name, value: $value) === true) {
-				return self::refusal(
-					error: 'invalid_cssVariables',
-					message: 'A CSS variable is named --name and its value holds no ; { } < > or \\.',
+				return self::variableRefusal(
 					field: 'cssVariables.' . (string)$name,
-					code: 'invalid_cssVariables'
+					message: 'A CSS variable is named --name and its value holds no ; { } < > or \\.'
 				);
 			}
 		}
 
 		return null;
 	}//end variablesRefusal()
+
+	/**
+	 * The refusal of a CSS variables field.
+	 *
+	 * @param string $field   The field path.
+	 * @param string $message What is wrong.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function variableRefusal(string $field, string $message): array {
+		return self::refusal(error: 'invalid_cssVariables', message: $message, field: $field, code: 'invalid_cssVariables');
+	}//end variableRefusal()
 
 	/**
 	 * Whether a CSS variable has a bad name or a value holding ; { } < > or a backslash.

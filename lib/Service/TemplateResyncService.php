@@ -113,6 +113,13 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	private readonly PlacementLayout $layout;
 
 	/**
+	 * Copies a template placement's fields onto copies and clones.
+	 *
+	 * @var TemplatePlacementFields
+	 */
+	private readonly TemplatePlacementFields $fields;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ResyncStores         $stores The dashboard and placement mappers, the database and the job list.
@@ -138,6 +145,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		private readonly ResyncFollowUps $followUps,
 	) {
 		$this->layout = new PlacementLayout();
+		$this->fields = new TemplatePlacementFields(layout: $this->layout);
 		$this->differ = new ResyncDiffer(layout: $this->layout);
 	}//end __construct()
 
@@ -623,8 +631,8 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	private function insertAdded(Dashboard $copy, array $diff): void {
 		foreach ($diff['toAdd'] as $index => $templatePlacement) {
 			$this->stores->placementMapper->insert(
-				entity: $this->placedClone(
-					clone: $this->cloneTemplatePlacementInto(template: $templatePlacement, dashboardId: $copy->getId()),
+				entity: $this->fields->placed(
+					clone: $this->fields->cloneInto(template: $templatePlacement, dashboardId: $copy->getId()),
 					spot: ($diff['addSpots'][$index] ?? null)
 				)
 			);
@@ -641,7 +649,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	private function updatePairs(array $diff): void {
 		foreach ($diff['toUpdate'] as $pair) {
 			$ownLayout = $this->layout->rectOf(placement: $pair['copy']);
-			$this->applyTemplateFields(copy: $pair['copy'], template: $pair['template']);
+			$this->fields->apply(copy: $pair['copy'], template: $pair['template']);
 			$this->layout->stamp(placement: $pair['copy']);
 			if ($pair['keepLayout'] === true) {
 				// REQ-RESYNC-007: the owner's position and size stay.
@@ -652,144 +660,6 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		}
 	}//end updatePairs()
 
-
-	/**
-	 * Mutate a copy placement in place so its reconcilable fields match
-	 * the template placement's current fields (REQ-RESYNC-004 "position
-	 * and flags aligned").
-	 *
-	 * @param WidgetPlacement $copy The copy's placement (mutated).
-	 * @param WidgetPlacement $template The template placement to copy
-	 *                                  from.
-	 *
-	 * @return void
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-007-merge-leaves-a-widget-where-the-person-put-it
-	 */
-	private function applyTemplateFields(
-		WidgetPlacement $copy,
-		WidgetPlacement $template,
-	): void {
-		$this->copyLayoutFields(copy: $copy, template: $template);
-		$this->copyTileFields(copy: $copy, template: $template);
-		$this->copyAcknowledgementFields(copy: $copy, template: $template);
-		$copy->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
-		);
-	}//end applyTemplateFields()
-
-	/**
-	 * Copy the layout, title and content fields of a template placement.
-	 *
-	 * @param WidgetPlacement $copy     The placement written to.
-	 * @param WidgetPlacement $template The template placement read from.
-	 *
-	 * @return void
-	 */
-	private function copyLayoutFields(WidgetPlacement $copy, WidgetPlacement $template): void {
-		$copy->setWidgetId($template->getWidgetId());
-		$copy->setGridX($template->getGridX());
-		$copy->setGridY($template->getGridY());
-		$copy->setGridWidth($template->getGridWidth());
-		$copy->setGridHeight($template->getGridHeight());
-		$copy->setIsCompulsory($template->getIsCompulsory());
-		$copy->setIsVisible($template->getIsVisible());
-		$copy->setStyleConfig($template->getStyleConfig());
-		$copy->setCustomTitle($template->getCustomTitle());
-		$copy->setTextTranslations($template->getTextTranslations());
-		$copy->setCustomIcon($template->getCustomIcon());
-		$copy->setShowTitle($template->getShowTitle());
-		$copy->setSortOrder($template->getSortOrder());
-		$copy->setContent($template->getContent());
-		$copy->setRuleMatch($template->getRuleMatch());
-	}//end copyLayoutFields()
-
-	/**
-	 * Copy the tile fields of a template placement.
-	 *
-	 * @param WidgetPlacement $copy     The placement written to.
-	 * @param WidgetPlacement $template The template placement read from.
-	 *
-	 * @return void
-	 */
-	private function copyTileFields(WidgetPlacement $copy, WidgetPlacement $template): void {
-		$copy->setTileType($template->getTileType());
-		$copy->setTileTitle($template->getTileTitle());
-		$copy->setTileIcon($template->getTileIcon());
-		$copy->setTileIconType($template->getTileIconType());
-		$copy->setTileBackgroundColor($template->getTileBackgroundColor());
-		$copy->setTileTextColor($template->getTileTextColor());
-		$copy->setTileLinkType($template->getTileLinkType());
-		$copy->setTileLinkValue($template->getTileLinkValue());
-	}//end copyTileFields()
-
-	/**
-	 * Copy the acknowledgement fields of a template placement.
-	 *
-	 * @param WidgetPlacement $copy     The placement written to.
-	 * @param WidgetPlacement $template The template placement read from.
-	 *
-	 * @return void
-	 */
-	private function copyAcknowledgementFields(WidgetPlacement $copy, WidgetPlacement $template): void {
-		$copy->setRequiresAcknowledgement($template->getRequiresAcknowledgement());
-		$copy->setAcknowledgementPrompt($template->getAcknowledgementPrompt());
-		$copy->setAcknowledgementDeadline($template->getAcknowledgementDeadline());
-		$copy->setReacknowledgeOnChange($template->getReacknowledgeOnChange());
-		$copy->setAcknowledgementContentVersion($template->getAcknowledgementContentVersion());
-		$copy->setAnnouncementKey($template->getAnnouncementKey());
-	}//end copyAcknowledgementFields()
-
-	/**
-	 * Build a fresh placement for `$dashboardId` cloned from a template
-	 * placement, stamping the origin key so future re-syncs recognise it
-	 * as template-origin.
-	 *
-	 * @param WidgetPlacement $template The template placement to clone.
-	 * @param int $dashboardId The target copy's dashboard ID.
-	 *
-	 * @return WidgetPlacement The new (uninserted) placement entity.
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
-	 */
-	private function cloneTemplatePlacementInto(
-		WidgetPlacement $template,
-		int $dashboardId,
-	): WidgetPlacement {
-		$clone = new WidgetPlacement();
-		$clone->setDashboardId($dashboardId);
-		$this->copyLayoutFields(copy: $clone, template: $template);
-		$this->copyTileFields(copy: $clone, template: $template);
-		$this->copyAcknowledgementFields(copy: $clone, template: $template);
-		$clone->setTemplatePlacementId($template->getId());
-		$this->layout->stamp(placement: $clone);
-
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$clone->setCreatedAt($now);
-		$clone->setUpdatedAt($now);
-
-		return $clone;
-	}//end cloneTemplatePlacementInto()
-
-	/**
-	 * Put an added clone on its `add_only` spot and make that its baseline
-	 * (REQ-RESYNC-006); without a spot it keeps the template's.
-	 *
-	 * @param WidgetPlacement                                               $clone The new placement (mutated).
-	 * @param array{gridX:int,gridY:int,gridWidth:int,gridHeight:int}|null $spot  The spot, or null.
-	 *
-	 * @return WidgetPlacement The placement.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
-	 */
-	private function placedClone(WidgetPlacement $clone, ?array $spot): WidgetPlacement {
-		if ($spot !== null) {
-			$this->layout->apply(placement: $clone, rect: $spot);
-			$this->layout->stamp(placement: $clone);
-		}
-
-		return $clone;
-	}//end placedClone()
 
 	// ---------------------------------------------------------------
 	// Validation

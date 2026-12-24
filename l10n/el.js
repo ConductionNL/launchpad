@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Τα πρότυπα είναι σημεία εκκίνησης. Όποιος επιλέξει ένα από το Νέο από πρότυπο παίρνει δικό του πίνακα. Τι ανοίγει πρώτο ορίζεται στην καρτέλα Πίνακες ομάδας.",
     "Whole organisation" : "Ολόκληρος ο οργανισμός",
     "Give the tile a name." : "Δώστε ένα όνομα στο πλακίδιο.",
-    "Enter the web address the tile opens." : "Εισαγάγετε τη διεύθυνση ιστού που ανοίγει το πλακίδιο."
+    "Enter the web address the tile opens." : "Εισαγάγετε τη διεύθυνση ιστού που ανοίγει το πλακίδιο.",
+    "Report a bug" : "Αναφορά σφάλματος",
+    "The administrator has not set a start date field." : "Ο διαχειριστής δεν έχει ορίσει πεδίο ημερομηνίας έναρξης.",
+    "Starts {weekday}" : "Ξεκινά {weekday}",
+    "Selection" : "Επιλογή",
+    "People by filter" : "Άτομα κατά φίλτρο",
+    "Started in the last (days, 1–90)" : "Ξεκίνησαν τις τελευταίες (ημέρες, 1–90)",
+    "Starts within (days, 0–30)" : "Ξεκινούν τις επόμενες (ημέρες, 0–30)",
+    "Must be between {min} and {max}" : "Πρέπει να είναι μεταξύ {min} και {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

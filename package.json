@@ -17,6 +17,8 @@
 		"watch": "NODE_ENV=development webpack --config webpack.config.js --progress --watch",
 		"check:schema-l10n": "node scripts/check-schema-l10n.js",
 		"check:manifest": "node scripts/check-manifest.js",
+		"l10n:merge-library": "node scripts/merge-library-l10n.js",
+		"check:l10n-library": "node scripts/merge-library-l10n.js --check",
 		"check:l10n-parity": "node tests/l10n/check-l10n-parity.js",
 		"test:l10n": "node tests/l10n/check-l10n.js",
 		"lint": "eslint src tests scripts && npm run check:manifest && npm run lint:initial-state && npm run lint:translation-domain",
@@ -40,7 +42,7 @@
 		"prepare": "git config core.hooksPath .githooks || true"
 	},
 	"dependencies": {
-		"@conduction/nextcloud-vue": "2.313.0-dev.11",
+		"@conduction/nextcloud-vue": "2.313.0-dev.18",
 		"@mdi/js": "^7.4.47",
 		"@nextcloud/axios": "^2.6.0",
 		"@nextcloud/dialogs": "^8.0.0",

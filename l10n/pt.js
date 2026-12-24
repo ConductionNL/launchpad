@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Os modelos são pontos de partida. Quem escolhe um em Novo a partir de um modelo recebe um painel próprio. O que abre primeiro define-se no separador Painéis de grupo.",
     "Whole organisation" : "Toda a organização",
     "Give the tile a name." : "Dê um nome ao mosaico.",
-    "Enter the web address the tile opens." : "Introduza o endereço web que o mosaico abre."
+    "Enter the web address the tile opens." : "Introduza o endereço web que o mosaico abre.",
+    "Report a bug" : "Reportar um erro",
+    "The administrator has not set a start date field." : "O administrador não definiu um campo de data de entrada.",
+    "Starts {weekday}" : "Começa {weekday}",
+    "Selection" : "Seleção",
+    "People by filter" : "Pessoas por filtro",
+    "Started in the last (days, 1–90)" : "Começaram nos últimos (dias, 1–90)",
+    "Starts within (days, 0–30)" : "Começam nos próximos (dias, 0–30)",
+    "Must be between {min} and {max}" : "Deve estar entre {min} e {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

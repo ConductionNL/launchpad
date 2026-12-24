@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "A sablonok kiindulópontok. Aki az Új sablonból menüben választ egyet, saját irányítópultot kap. Hogy mi nyílik meg elsőként, a Csoportos irányítópultok lapon állíthatja be.",
     "Whole organisation" : "Az egész szervezet",
     "Give the tile a name." : "Adjon nevet a csempének.",
-    "Enter the web address the tile opens." : "Adja meg a webcímet, amelyet a csempe megnyit."
+    "Enter the web address the tile opens." : "Adja meg a webcímet, amelyet a csempe megnyit.",
+    "Report a bug" : "Hiba bejelentése",
+    "The administrator has not set a start date field." : "A rendszergazda nem állított be kezdési dátum mezőt.",
+    "Starts {weekday}" : "Kezd: {weekday}",
+    "Selection" : "Kiválasztás",
+    "People by filter" : "Személyek szűrő szerint",
+    "Started in the last (days, 1–90)" : "Az elmúlt (nap, 1–90) során kezdtek",
+    "Starts within (days, 0–30)" : "A következő (nap, 0–30) során kezdenek",
+    "Must be between {min} and {max}" : "{min} és {max} között kell lennie",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

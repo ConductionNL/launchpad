@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallid on lähtepunktid. Kes valib malli kohast Uus mallist, saab oma töölaua. Mis avaneb esimesena, määrad vahekaardil Grupi töölauad.",
     "Whole organisation" : "Kogu organisatsioon",
     "Give the tile a name." : "Anna plaadile nimi.",
-    "Enter the web address the tile opens." : "Sisesta veebiaadress, mille plaat avab."
+    "Enter the web address the tile opens." : "Sisesta veebiaadress, mille plaat avab.",
+    "Report a bug" : "Teata veast",
+    "The administrator has not set a start date field." : "Administraator ei ole määranud alguskuupäeva välja.",
+    "Starts {weekday}" : "Alustab {weekday}",
+    "Selection" : "Valik",
+    "People by filter" : "Inimesed filtri järgi",
+    "Started in the last (days, 1–90)" : "Alustanud viimase (päeva, 1–90) jooksul",
+    "Starts within (days, 0–30)" : "Alustab järgmise (päeva, 0–30) jooksul",
+    "Must be between {min} and {max}" : "Peab olema vahemikus {min} kuni {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

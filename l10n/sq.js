@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Shabllonet janë pika nisjeje. Kush zgjedh një te E re nga një shabllon merr pultin e vet. Çfarë hapet e para e caktoni te skeda Pultet e grupit.",
     "Whole organisation" : "E gjithë organizata",
     "Give the tile a name." : "Jepini pllakëzës një emër.",
-    "Enter the web address the tile opens." : "Jepni adresën e uebit që hap pllakëza."
+    "Enter the web address the tile opens." : "Jepni adresën e uebit që hap pllakëza.",
+    "Report a bug" : "Raporto një gabim",
+    "The administrator has not set a start date field." : "Administratori nuk ka caktuar një fushë për datën e fillimit.",
+    "Starts {weekday}" : "Fillon {weekday}",
+    "Selection" : "Përzgjedhja",
+    "People by filter" : "Njerëz sipas filtrit",
+    "Started in the last (days, 1–90)" : "Filluan gjatë (ditëve, 1–90) të fundit",
+    "Starts within (days, 0–30)" : "Fillojnë gjatë (ditëve, 0–30) të ardhshme",
+    "Must be between {min} and {max}" : "Duhet të jetë ndërmjet {min} dhe {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

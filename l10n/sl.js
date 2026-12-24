@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Predloge so izhodišča. Kdor izbere predlogo pod Novo iz predloge, dobi lastno nadzorno ploščo. Kaj se odpre prvo, nastavite na zavihku Skupinske nadzorne plošče.",
     "Whole organisation" : "Celotna organizacija",
     "Give the tile a name." : "Ploščici dajte ime.",
-    "Enter the web address the tile opens." : "Vnesite spletni naslov, ki ga ploščica odpre."
+    "Enter the web address the tile opens." : "Vnesite spletni naslov, ki ga ploščica odpre.",
+    "Report a bug" : "Prijavi napako",
+    "The administrator has not set a start date field." : "Skrbnik ni nastavil polja za datum začetka dela.",
+    "Starts {weekday}" : "Začne {weekday}",
+    "Selection" : "Izbor",
+    "People by filter" : "Ljudje po filtru",
+    "Started in the last (days, 1–90)" : "Začeli v zadnjih (dneh, 1–90)",
+    "Starts within (days, 0–30)" : "Začnejo v naslednjih (dneh, 0–30)",
+    "Must be between {min} and {max}" : "Mora biti med {min} in {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=4; plural=(n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || n%100==4 ? 2 : 3);"
 );

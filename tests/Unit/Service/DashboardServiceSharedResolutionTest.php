@@ -109,6 +109,8 @@ class DashboardServiceSharedResolutionTest extends TestCase {
 		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
 		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$this->dashResolver = $this->createMock(DashboardResolver::class);
+		// The resolver bound to a user is the same double (DashboardResolver::forUser).
+		$this->dashResolver->method('forUser')->willReturnSelf();
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 		$this->groupManager = $this->createMock(IGroupManager::class);
 		$this->config = $this->createMock(IConfig::class);

@@ -164,6 +164,30 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheHeroReadsFieldsItsSchemasHave()
 
 	/**
+	 * The banner's ticket count and the Klanttickets figure beside it count the same tickets
+	 * (lane widget-subscriptions-1223: the banner said 0 waiting while the figure said 1 open).
+	 *
+	 * @return void
+	 */
+	public function testTheBannerAndTheTicketFigureCountTheSameTickets(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$tickets = array_values(array_filter($widgets[0]['content']['summary']['counts'], static fn (array $c): bool => $c['name'] === 'tickets'));
+			$figure  = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Klanttickets'));
+			$this->assertCount(expectedCount: 1, haystack: $tickets, message: $where);
+			$this->assertCount(expectedCount: 1, haystack: $figure, message: $where);
+			$source = $figure[0]['content']['source'];
+			$this->assertSame(
+				expected: [$source['register'], $source['schema'], $source['filter']],
+				actual: [$tickets[0]['register'], $tickets[0]['schema'], $tickets[0]['filter']],
+				message: $where
+			);
+		}
+	}//end testTheBannerAndTheTicketFigureCountTheSameTickets()
+
+	/**
 	 * Board conduction/LpToday's blocks without a data source are not placed with made-up numbers.
 	 *
 	 * @return void
@@ -401,8 +425,8 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 23, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 21, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 24, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 22, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
 
 	/**

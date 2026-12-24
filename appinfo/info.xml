@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.2.0-beta.20</version>
+	<version>1.2.0-beta.21</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -209,6 +209,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<!-- Seeded Conduction boards: a view-all link earlier seeds stored with placement header (Alle taken, Agenda,
 			     Alle tickets, Alle berichten) moves to the card footer. Only shipped shapes change. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\MoveSeededViewAllLinksToFooter</step>
+			<!-- Seeded Vandaag banner: its ticket count reads the Klanttickets figure's statuses, so both say the same number.
+			     Only the shipped shape changes. Idempotent. -->
+			<step>OCA\LaunchPad\Repair\CountOpenTicketsInSeededTodaySummary</step>
 		</post-migration>
 		<install>
 			<!-- REQ-ASET-022: a new install starts the allowed websites on

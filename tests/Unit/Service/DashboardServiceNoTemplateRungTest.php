@@ -23,6 +23,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardFactory;
 use OCA\LaunchPad\Service\DashboardResolver;
+use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\FooterService;
@@ -160,6 +161,7 @@ class DashboardServiceNoTemplateRungTest extends TestCase {
 				dashResolver: new DashboardResolver(
 					dashboardMapper: $dashboardMapper,
 					placementMapper: $placementMapper,
+					permissions: $this->createMock(PermissionService::class),
 				),
 				adminTemplateService: $adminTemplateService
 			),

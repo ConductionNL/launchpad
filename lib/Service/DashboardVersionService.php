@@ -44,8 +44,8 @@ use OCA\LaunchPad\Db\DashboardVersion;
 use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber;
+use OCA\LaunchPad\Service\Versions\SnapshotDebounce;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -99,14 +99,11 @@ class DashboardVersionService {
 	public const ERR_VERSIONING_UNAVAILABLE = 'Versioning backend unavailable';
 
 	/**
-	 * The ICache used for per-dashboard debounce. Lazily resolved via
-	 * the cache factory; the factory may legally return a no-op cache
-	 * (NullCache) on dev installs without APCu/Redis — in that case the
-	 * debounce is skipped, mirroring the design D2 graceful fallback.
+	 * The automatic-snapshot debounce window (REQ-VERS-001).
 	 *
-	 * @var ICache|null
+	 * @var SnapshotDebounce
 	 */
-	private ?ICache $cache = null;
+	private readonly SnapshotDebounce $debounce;
 
 	/**
 	 * Constructor
@@ -124,13 +121,19 @@ class DashboardVersionService {
 	public function __construct(
 		private readonly VersionStores $stores,
 		private readonly IGroupManager $groupManager,
-		private readonly ICacheFactory $cacheFactory,
+		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly VersionStates $states=new VersionStates(),
 		private readonly ?PermissionService $permissions=null,
 	) {
+		$this->debounce = new SnapshotDebounce(
+			cacheFactory: $cacheFactory,
+			logger: $logger,
+			namespace: self::CACHE_NAMESPACE,
+			seconds: self::DEBOUNCE_SECONDS
+		);
 	}//end __construct()
 
 	/**
@@ -182,7 +185,7 @@ class DashboardVersionService {
 			return null;
 		}
 
-		if ($options['explicit'] === false && $this->isDebounced(uuid: $uuid) === true) {
+		if ($options['explicit'] === false && $this->debounce->isActive(uuid: $uuid) === true) {
 			return null;
 		}
 
@@ -395,7 +398,7 @@ class DashboardVersionService {
 		// or automatic) so a flurry of explicit POSTs followed by an
 		// automatic PUT still yields at most one auto snapshot per
 		// window.
-		$this->markDebounced(uuid: $uuid);
+		$this->debounce->start(uuid: $uuid);
 
 		return $persisted;
 	}//end insertVersion()
@@ -796,97 +799,6 @@ class DashboardVersionService {
 		$value = $dashboard->getContentBackend();
 		return $value === 'groupfolder';
 	}//end isGroupfolderBacked()
-
-	/**
-	 * Whether the per-dashboard debounce window is currently active.
-	 *
-	 * Soft-fails to "not debounced" when the cache factory hands us a
-	 * no-op cache (legal on dev installs without APCu / Redis) so the
-	 * snapshot is still captured.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 *
-	 * @return boolean Whether automatic snapshot capture should be skipped.
-	 */
-	private function isDebounced(string $uuid): bool {
-		$cache = $this->getCache();
-		if ($cache === null) {
-			return false;
-		}
-
-		try {
-			return $cache->hasKey(key: $this->debounceKey(uuid: $uuid));
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: debounce check failed, allowing snapshot',
-				context: ['exception' => $t]
-			);
-			return false;
-		}
-	}//end isDebounced()
-
-	/**
-	 * Mark a dashboard as having just been snapshotted.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 *
-	 * @return void
-	 */
-	private function markDebounced(string $uuid): void {
-		$cache = $this->getCache();
-		if ($cache === null) {
-			return;
-		}
-
-		try {
-			$cache->set(
-				key: $this->debounceKey(uuid: $uuid),
-				value: 1,
-				ttl: self::DEBOUNCE_SECONDS
-			);
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to set debounce key',
-				context: ['exception' => $t]
-			);
-		}
-	}//end markDebounced()
-
-	/**
-	 * Build the per-dashboard cache key used for the debounce window.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 *
-	 * @return string The cache key.
-	 */
-	private function debounceKey(string $uuid): string {
-		return 'launchpad_ver_debounce_' . $uuid;
-	}//end debounceKey()
-
-	/**
-	 * Lazily resolve and memoise the underlying ICache.
-	 *
-	 * @return ICache|null The cache, or null when none is available.
-	 */
-	private function getCache(): ?ICache {
-		if ($this->cache !== null) {
-			return $this->cache;
-		}
-
-		try {
-			$this->cache = $this->cacheFactory->createDistributed(
-				prefix: self::CACHE_NAMESPACE
-			);
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: cache factory unavailable',
-				context: ['exception' => $t]
-			);
-			$this->cache = null;
-		}
-
-		return $this->cache;
-	}//end getCache()
 
 	/**
 	 * The dashboard's placements as a snapshot stores them; empty when they

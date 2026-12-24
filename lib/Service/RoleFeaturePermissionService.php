@@ -760,7 +760,7 @@ class RoleFeaturePermissionService {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		$firstRow = SeededPlacements::firstFreeRow(existing: $existing);
+		$firstRow = (new SeededPlacements())->firstFreeRow(existing: $existing);
 		if ($firstRow === null) {
 			return 0;
 		}
@@ -773,7 +773,7 @@ class RoleFeaturePermissionService {
 		$created = 0;
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		foreach ($defaults as $default) {
-			$placement = SeededPlacements::placement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
+			$placement = (new SeededPlacements())->placement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
 			$this->placementMapper->insert(entity: $placement);
 			$created++;
 		}//end foreach

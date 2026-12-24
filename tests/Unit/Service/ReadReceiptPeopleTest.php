@@ -75,7 +75,7 @@ class ReadReceiptPeopleTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$settingMapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settingMapper = $this->createMock(AdminSettingMapper::class);
 		$settingMapper->method('getValue')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => $this->settings[$key] ?? $default
 		);
@@ -85,17 +85,17 @@ class ReadReceiptPeopleTest extends TestCase {
 				return new AdminSetting();
 			}
 		);
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnCallback(fn (string $userId): array => $this->groups[$userId] ?? []);
 		$this->values = new InMemoryProfileValues();
 		$this->fields = new ProfileFieldService(
 			settingMapper: $settingMapper,
 			valueMapper: $this->values,
 			sources: new ProfileSources(
-				accountManager: $this->createMock(originalClassName: IAccountManager::class),
-				ldapProviderFactory: $this->createMock(originalClassName: ILDAPProviderFactory::class)
+				accountManager: $this->createMock(IAccountManager::class),
+				ldapProviderFactory: $this->createMock(ILDAPProviderFactory::class)
 			),
-			tools: new ProfileFieldTools(adminTemplateService: $templates, logger: $this->createMock(originalClassName: LoggerInterface::class))
+			tools: new ProfileFieldTools(adminTemplateService: $templates, logger: $this->createMock(LoggerInterface::class))
 		);
 	}//end setUp()
 
@@ -105,7 +105,7 @@ class ReadReceiptPeopleTest extends TestCase {
 	 * @return ReadReceiptPeople
 	 */
 	private function people(): ReadReceiptPeople {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(
 			static fn (string $uid): ?string => ['sanne' => 'Sanne de Vries', 'pieter' => 'Pieter Jansen'][$uid] ?? null
 		);

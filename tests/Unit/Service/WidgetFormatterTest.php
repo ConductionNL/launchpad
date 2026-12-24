@@ -146,7 +146,7 @@ class WidgetFormatterTest extends TestCase {
 	 * @return void
 	 */
 	public function testASilentWidgetCarriesNoPlaceholder(): void {
-		$widget = $this->createMock(originalClassName: IWidget::class);
+		$widget = $this->createMock(IWidget::class);
 		$this->base(widget: $widget);
 
 		$data = (new WidgetFormatter())->format(widget: $widget, userId: 'alice');
@@ -160,7 +160,7 @@ class WidgetFormatterTest extends TestCase {
 	 * @return void
 	 */
 	public function testInvalidPlaceholderIsDropped(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('debug')
 			->with(

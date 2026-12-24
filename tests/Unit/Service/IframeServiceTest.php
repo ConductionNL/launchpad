@@ -42,12 +42,12 @@ class IframeServiceTest extends TestCase {
 	private IClientService $clientService;
 
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->clientService = $this->createMock(IClientService::class);
 		$this->service = new IframeService(
 			appConfig: $this->appConfig,
 			clientService: $this->clientService,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end setUp()
 
@@ -63,7 +63,7 @@ class IframeServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubResponseHeaders(array $headers): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getHeader')->willReturnCallback(
 			static function (string $name) use ($headers): string {
 				foreach ($headers as $k => $v) {
@@ -75,7 +75,7 @@ class IframeServiceTest extends TestCase {
 				return '';
 			}
 		);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 	}//end stubResponseHeaders()
@@ -150,7 +150,7 @@ class IframeServiceTest extends TestCase {
 
 	public function testFramableFalseWhenTargetUnreachable(): void {
 		$this->allowHosts(['example.com']);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('timeout'));
 		$this->clientService->method('newClient')->willReturn($client);
 

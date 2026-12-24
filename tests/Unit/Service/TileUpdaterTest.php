@@ -428,7 +428,7 @@ class TileUpdaterTest extends TestCase {
 			'linkValue' => 'https://typed.example/',
 			'sso'       => ['template' => 'entra', 'appId' => 'a1b2c3'],
 		];
-		$links = $this->createMock(originalClassName: TileLinkValidator::class);
+		$links = $this->createMock(TileLinkValidator::class);
 		$links->expects($this->once())->method('check')
 			->with('sso', 'https://typed.example/', $content)
 			->willReturn('https://launcher.myapps.microsoft.com/api/signin/a1b2c3');
@@ -498,7 +498,7 @@ class TileUpdaterTest extends TestCase {
 			'linkValue' => '',
 			'remote'    => ['mode' => 'gateway', 'url' => 'https://desktop.gemeente.nl/'],
 		];
-		$links = $this->createMock(originalClassName: TileLinkValidator::class);
+		$links = $this->createMock(TileLinkValidator::class);
 		$links->expects($this->once())->method('check')
 			->with('remote-desktop', '', $content)
 			->willReturn('https://desktop.gemeente.nl/');

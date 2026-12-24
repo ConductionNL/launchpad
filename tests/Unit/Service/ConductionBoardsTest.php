@@ -498,7 +498,7 @@ class ConductionBoardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	public function testTheConductionHeroDrawsTheHexWave(): void {
 		$seed = array_values(

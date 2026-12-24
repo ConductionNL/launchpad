@@ -23,15 +23,15 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Tests\Unit\Scripts;
 
 use OCA\LaunchPad\Scripts\OpenApiRouteCoverage;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 3).'/scripts/OpenApiRouteCoverage.php';
 
 /**
  * The route table and the OpenAPI document must describe the same operations.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiRouteCoverageTest extends TestCase {
 
 	/**

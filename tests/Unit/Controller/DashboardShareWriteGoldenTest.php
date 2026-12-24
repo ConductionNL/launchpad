@@ -45,20 +45,21 @@ use RuntimeException;
 use Throwable;
 use OCA\LaunchPad\Controller\ShareApiTools;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Share writes, caller by caller.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardShareApiController
- * @covers \OCA\LaunchPad\Service\DashboardShareService
- * @covers \OCA\LaunchPad\Service\ShareNotifier
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardShare
- * @uses   \OCA\LaunchPad\Service\ShareGrant
- * @uses   \OCA\LaunchPad\Controller\ShareApiTools
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardShareApiController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\DashboardShareService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ShareNotifier::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShareGrant::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ShareApiTools::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class DashboardShareWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/dashboard-share-write.json';

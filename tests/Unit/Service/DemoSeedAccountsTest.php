@@ -27,15 +27,16 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Demo users and groups are created once and kept in the seeded shape.
- *
- * @covers \OCA\LaunchPad\Service\DemoSeedAccounts
- * @uses   \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedAccounts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DemoSeedAccountsTest extends TestCase {
 	/** @var array<string, IUser> */
 	private array $users = [];

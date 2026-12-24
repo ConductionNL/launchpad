@@ -25,10 +25,14 @@ namespace Unit\Controller;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\LaunchPad\Controller\ActorResponses;
+use OCA\LaunchPad\Controller\DashboardApiAccess;
 use OCA\LaunchPad\Controller\DashboardApiController;
 use OCA\LaunchPad\Controller\DashboardApiHistory;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Exception\PersonalDashboardsDisabledException;
 use OCA\LaunchPad\Exception\QuotaExceededException;
@@ -43,15 +47,12 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
-use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\DashboardApiAccess;
-use OCA\LaunchPad\Controller\UserResponses;
 
 /**
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors the controller constructor.
@@ -368,9 +369,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider createParams
-	 */
+	#[DataProvider('createParams')]
 	public function testCreateParameterResolution(mixed $name, array $flat, array $expected): void {
 		$method = new ReflectionMethod(DashboardApiController::class, 'resolveCreateParams');
 
@@ -392,9 +391,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider updateGuards
-	 */
+	#[DataProvider('updateGuards')]
 	public function testUpdateGuard(?array $placements, bool $metadata, bool $full, string $expected): void {
 		$this->permissionService->method('canEditDashboardMetadata')->willReturn($metadata);
 		$this->permissionService->method('canEditDashboard')->willReturn($full);

@@ -30,6 +30,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,10 +39,9 @@ use RuntimeException;
 
 /**
  * Logging, ordering and interval of the feed refresh job.
- *
- * @covers \OCA\LaunchPad\Job\FeedRefreshJob
- * @covers \OCA\LaunchPad\Job\FeedRefreshRunTools
  */
+#[CoversClass(\OCA\LaunchPad\Job\FeedRefreshJob::class)]
+#[CoversClass(\OCA\LaunchPad\Job\FeedRefreshRunTools::class)]
 class FeedRefreshJobLoggingTest extends TestCase {
 
 	/**

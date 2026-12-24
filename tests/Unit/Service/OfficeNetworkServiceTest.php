@@ -28,6 +28,8 @@ use OCP\IRequest;
 use OCP\Security\Ip\IAddress;
 use OCP\Security\Ip\IFactory;
 use OCP\Security\Ip\IRange;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,14 +38,14 @@ use Psr\Log\LoggerInterface;
  * means never; a malformed range is refused when entered and skipped when
  * stored.
  *
- * @covers \OCA\LaunchPad\Service\OfficeNetworkService
- * @covers \OCA\LaunchPad\Service\AdminSettingsService
- * @uses \OCA\LaunchPad\Db\AdminSetting
- * @uses \OCA\LaunchPad\Service\TileLaunchSettings
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md#requirement-the-tile-opens-the-address-that-fits-the-network-req-tia-003
- * @uses \OCA\LaunchPad\Service\AdminSettingsValidator
  */
+#[CoversClass(\OCA\LaunchPad\Service\OfficeNetworkService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\AdminSettingsService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLaunchSettings::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
 class OfficeNetworkServiceTest extends TestCase {
 
 	/**

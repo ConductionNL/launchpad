@@ -20,12 +20,11 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\MetricsController;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\MetricsController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\MetricsController::class)]
 class MetricsControllerTest extends TestCase {
 	private function loader(): object {
 		return new class {

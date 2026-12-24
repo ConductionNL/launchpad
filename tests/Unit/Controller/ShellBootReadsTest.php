@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\LaunchPadAdminDelegation;
-use OCA\LaunchPad\Db\SettingDelegations;
-use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Controller\SetupStatusFirstLoad;
 use OCA\LaunchPad\Controller\ShellBootReads;
 use OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad;
+use OCA\LaunchPad\Db\SettingDelegations;
 use OCA\LaunchPad\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DemoSeedPreferences;
 use OCA\LaunchPad\Service\PreferenceKey;
 use OCA\LaunchPad\Service\SetupStatusDocument;
@@ -30,21 +30,21 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\SetupStatusFirstLoad
- * @covers \OCA\LaunchPad\Controller\ShellBootReads
- * @covers \OCA\LaunchPad\Controller\LaunchPadAdminDelegation
- * @covers \OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad
- * @covers \OCA\LaunchPad\Service\PreferenceKey
- * @covers \OCA\LaunchPad\Service\FavouriteDashboardService
- * @covers \OCA\LaunchPad\Service\SetupStatusDocument
- * @uses \OCA\LaunchPad\Controller\MoreMenuFirstLoad
- */
+#[CoversClass(\OCA\LaunchPad\Controller\SetupStatusFirstLoad::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\LaunchPadAdminDelegation::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PreferenceKey::class)]
+#[CoversClass(\OCA\LaunchPad\Service\FavouriteDashboardService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\SetupStatusDocument::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\MoreMenuFirstLoad::class)]
 class ShellBootReadsTest extends TestCase {
 	/** @var IGroupManager&MockObject */
 	private IGroupManager $groups;

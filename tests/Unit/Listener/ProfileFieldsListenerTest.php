@@ -29,6 +29,7 @@ use OCP\EventDispatcher\Event;
 use OCP\IUser;
 use OCP\User\Events\UserDeletedEvent;
 use OCP\User\Events\UserLoggedInEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -36,9 +37,8 @@ use RuntimeException;
 
 /**
  * Tests for ProfileFieldsListener.
- *
- * @covers \OCA\LaunchPad\Listener\ProfileFieldsListener
  */
+#[CoversClass(\OCA\LaunchPad\Listener\ProfileFieldsListener::class)]
 class ProfileFieldsListenerTest extends TestCase {
 
 	/** @var ProfileFieldService&MockObject */

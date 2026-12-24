@@ -22,16 +22,16 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Service\TileLinkValidator;
 use OCA\LaunchPad\Service\TileUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\TileLinkValidator
- * @uses   \OCA\LaunchPad\Service\TileLinkTarget
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class TileUpdaterTest extends TestCase {
 	public function testApplyTileConfigFillsDefaultsForAnEmptyPayload(): void {
 		$placement = new WidgetPlacement();

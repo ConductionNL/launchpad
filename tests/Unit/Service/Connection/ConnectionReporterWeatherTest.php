@@ -28,16 +28,16 @@ use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Weather reports, memory clearing and event guards of the reporter.
- *
- * @covers \OCA\LaunchPad\Service\Connection\ConnectionReporter
- * @covers \OCA\LaunchPad\Service\Connection\ConnectionObservations
  */
+#[CoversClass(\OCA\LaunchPad\Service\Connection\ConnectionReporter::class)]
+#[CoversClass(\OCA\LaunchPad\Service\Connection\ConnectionObservations::class)]
 class ConnectionReporterWeatherTest extends TestCase {
 	use ConnectionReporterFixture;
 

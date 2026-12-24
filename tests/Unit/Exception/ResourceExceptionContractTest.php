@@ -28,10 +28,6 @@ declare(strict_types=1);
 namespace Unit\Exception;
 
 use OCA\LaunchPad\Db\DashboardLock;
-use OCA\LaunchPad\Exception\LockConflictException;
-use OCA\LaunchPad\Exception\MetadataFieldHasValuesException;
-use OCA\LaunchPad\Exception\QuotaExceededException;
-use OCA\LaunchPad\Exception\ResourceException;
 use OCA\LaunchPad\Exception\CorruptImageException;
 use OCA\LaunchPad\Exception\DuplicateRoleAssignmentException;
 use OCA\LaunchPad\Exception\FileAlreadyExistsException;
@@ -46,50 +42,54 @@ use OCA\LaunchPad\Exception\InvalidFilenameException;
 use OCA\LaunchPad\Exception\InvalidImageFormatException;
 use OCA\LaunchPad\Exception\InvalidRoleAssignmentException;
 use OCA\LaunchPad\Exception\InvalidSvgException;
+use OCA\LaunchPad\Exception\LockConflictException;
+use OCA\LaunchPad\Exception\MetadataFieldHasValuesException;
 use OCA\LaunchPad\Exception\MimeMismatchException;
 use OCA\LaunchPad\Exception\NoAccessException;
 use OCA\LaunchPad\Exception\PersonalDashboardsDisabledException;
 use OCA\LaunchPad\Exception\PlaylistNotFoundException;
+use OCA\LaunchPad\Exception\QuotaExceededException;
+use OCA\LaunchPad\Exception\ResourceException;
 use OCA\LaunchPad\Exception\ShareExpiredException;
 use OCA\LaunchPad\Exception\ShareNotFoundException;
 use OCA\LaunchPad\Exception\SharePasswordRequiredException;
 use OCA\LaunchPad\Exception\ShareReadOnlyException;
 use OCA\LaunchPad\Exception\StorageFailureException;
 use OCA\LaunchPad\Exception\UnsupportedMediaTypeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Exception\ResourceException
- * @covers \OCA\LaunchPad\Exception\QuotaExceededException
- * @covers \OCA\LaunchPad\Exception\LockConflictException
- * @covers \OCA\LaunchPad\Exception\MetadataFieldHasValuesException
- * @covers \OCA\LaunchPad\Exception\CorruptImageException
- * @covers \OCA\LaunchPad\Exception\DuplicateRoleAssignmentException
- * @covers \OCA\LaunchPad\Exception\FileAlreadyExistsException
- * @covers \OCA\LaunchPad\Exception\FileMissingException
- * @covers \OCA\LaunchPad\Exception\FileTooLargeException
- * @covers \OCA\LaunchPad\Exception\FileTypeNotAllowedException
- * @covers \OCA\LaunchPad\Exception\FolderNotFoundException
- * @covers \OCA\LaunchPad\Exception\ForbiddenException
- * @covers \OCA\LaunchPad\Exception\InvalidDataUrlException
- * @covers \OCA\LaunchPad\Exception\InvalidDirectoryException
- * @covers \OCA\LaunchPad\Exception\InvalidFilenameException
- * @covers \OCA\LaunchPad\Exception\InvalidImageFormatException
- * @covers \OCA\LaunchPad\Exception\InvalidRoleAssignmentException
- * @covers \OCA\LaunchPad\Exception\InvalidSvgException
- * @covers \OCA\LaunchPad\Exception\MimeMismatchException
- * @covers \OCA\LaunchPad\Exception\NoAccessException
- * @covers \OCA\LaunchPad\Exception\PersonalDashboardsDisabledException
- * @covers \OCA\LaunchPad\Exception\PlaylistNotFoundException
- * @covers \OCA\LaunchPad\Exception\ShareExpiredException
- * @covers \OCA\LaunchPad\Exception\ShareNotFoundException
- * @covers \OCA\LaunchPad\Exception\SharePasswordRequiredException
- * @covers \OCA\LaunchPad\Exception\ShareReadOnlyException
- * @covers \OCA\LaunchPad\Exception\StorageFailureException
- * @covers \OCA\LaunchPad\Exception\UnsupportedMediaTypeException
- * @uses   \OCA\LaunchPad\Db\DashboardLock
- */
+#[CoversClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\QuotaExceededException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\LockConflictException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\MetadataFieldHasValuesException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\CorruptImageException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\DuplicateRoleAssignmentException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\FileAlreadyExistsException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\FileMissingException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\FileTooLargeException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\FileTypeNotAllowedException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\FolderNotFoundException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\InvalidDataUrlException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\InvalidDirectoryException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\InvalidFilenameException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\InvalidImageFormatException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\InvalidRoleAssignmentException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\InvalidSvgException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\MimeMismatchException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\NoAccessException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\PersonalDashboardsDisabledException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\PlaylistNotFoundException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\ShareExpiredException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\ShareNotFoundException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\SharePasswordRequiredException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\ShareReadOnlyException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\StorageFailureException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\UnsupportedMediaTypeException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardLock::class)]
 class ResourceExceptionContractTest extends TestCase {
 	/**
 	 * Every concrete ResourceException with its code, status and default message.

@@ -19,14 +19,15 @@ use Exception;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\ViewAsGuard;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The View as guard.
- *
- * @covers \OCA\LaunchPad\Service\ViewAsGuard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Service\ViewAsGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ViewAsGuardTest extends TestCase {
 
 	/**

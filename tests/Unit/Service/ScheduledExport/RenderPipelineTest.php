@@ -39,17 +39,19 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\RenderPipeline
- * @covers \OCA\LaunchPad\Service\ScheduledExport\RenderResult
- * @covers \OCA\LaunchPad\Service\ScheduledExport\RenderServices
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\TabularWriter
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\RenderPipeline::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\RenderServices::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\TabularWriter::class)]
 class RenderPipelineTest extends TestCase {
 
 	private SubjectTables&MockObject $tables;

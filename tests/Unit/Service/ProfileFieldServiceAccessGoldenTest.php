@@ -35,6 +35,7 @@ use OCP\Accounts\IAccountManager;
 use OCP\IUser;
 use OCP\LDAP\ILDAPProvider;
 use OCP\LDAP\ILDAPProviderFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -131,9 +132,7 @@ class ProfileFieldServiceAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider invalidDefinitions
-	 */
+	#[DataProvider('invalidDefinitions')]
 	public function testInvalidDefinition(mixed $entry, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -180,9 +179,7 @@ class ProfileFieldServiceAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider invalidValues
-	 */
+	#[DataProvider('invalidValues')]
 	public function testInvalidOwnValues(array $values, string $message): void {
 		$this->define();
 		$this->seed('ann', 'cost', ['keep']);
@@ -264,9 +261,7 @@ class ProfileFieldServiceAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider scopes
-	 */
+	#[DataProvider('scopes')]
 	public function testScopeAllows(?string $scope, ?string $viewerId, string $ownerId, bool $allowed): void {
 		$this->assertSame($allowed, $this->service->scopeAllows(scope: $scope, viewerId: $viewerId, ownerId: $ownerId));
 	}

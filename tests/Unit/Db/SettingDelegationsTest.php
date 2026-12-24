@@ -27,13 +27,13 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingDelegations.
- *
- * @covers \OCA\LaunchPad\Db\SettingDelegations
  */
+#[CoversClass(\OCA\LaunchPad\Db\SettingDelegations::class)]
 class SettingDelegationsTest extends TestCase {
 
 	/**

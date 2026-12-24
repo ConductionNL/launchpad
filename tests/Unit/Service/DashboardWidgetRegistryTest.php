@@ -18,17 +18,19 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DashboardWidgetRegistry;
+use OCA\LaunchPad\Service\PlacementService;
 use OCA\LaunchPad\Service\WidgetFormatter;
 use OCA\LaunchPad\Service\WidgetItemLoader;
 use OCA\LaunchPad\Service\WidgetPlatform;
 use OCA\LaunchPad\Service\WidgetRendering;
-use OCA\LaunchPad\Service\PlacementService;
 use OCA\LaunchPad\Service\WidgetService;
 use OCP\App\IAppManager;
 use OCP\Dashboard\IConditionalWidget;
 use OCP\Dashboard\IManager;
 use OCP\Dashboard\IWidget;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -119,13 +121,11 @@ class PendingManager implements IManager {
 	}
 }
 
-/**
- * @covers \OCA\LaunchPad\Service\DashboardWidgetRegistry
- * @covers \OCA\LaunchPad\Service\WidgetService
- * @uses \OCA\LaunchPad\Service\WidgetFormatter
- * @uses \OCA\LaunchPad\Service\WidgetPlatform
- * @uses \OCA\LaunchPad\Service\WidgetRendering
- */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardWidgetRegistry::class)]
+#[CoversClass(\OCA\LaunchPad\Service\WidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WidgetFormatter::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WidgetPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WidgetRendering::class)]
 class DashboardWidgetRegistryTest extends TestCase {
 	/** @var array<string, IWidget> */
 	private array $built = [];

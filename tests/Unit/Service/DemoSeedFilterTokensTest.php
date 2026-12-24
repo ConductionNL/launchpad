@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -72,9 +73,8 @@ class DemoSeedFilterTokensTest extends TestCase {
 	 * @param string $file The seed file.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider seeds
 	 */
+	#[DataProvider('seeds')]
 	public function testEveryFilterTokenIsResolvable(string $file): void {
 		$seed = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
 		$unknown = array_filter(

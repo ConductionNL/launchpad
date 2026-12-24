@@ -24,6 +24,7 @@ namespace Unit\Repair;
 use OCA\LaunchPad\Repair\PurgeOrphanedCascadeData;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,9 +32,8 @@ use Unit\Db\QueryRecorder;
 
 /**
  * The purge, case by case.
- *
- * @covers \OCA\LaunchPad\Repair\PurgeOrphanedCascadeData
  */
+#[CoversClass(\OCA\LaunchPad\Repair\PurgeOrphanedCascadeData::class)]
 class PurgeOrphanedCascadeDataGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/purge-orphaned-cascade-data.json';

@@ -24,20 +24,21 @@ use OCA\LaunchPad\Db\PersonalLayerMapper;
 use OCA\LaunchPad\Db\RoleLayoutDefault;
 use OCA\LaunchPad\Db\RoleLayoutDefaultMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The queries these mappers build, the entities they hydrate, and the
  * not-found cases that answer null instead of throwing.
- *
- * @covers \OCA\LaunchPad\Db\DashboardLockMapper
- * @covers \OCA\LaunchPad\Db\PersonalLayerMapper
- * @covers \OCA\LaunchPad\Db\RoleLayoutDefaultMapper
- * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses   \OCA\LaunchPad\Db\DashboardLock
- * @uses   \OCA\LaunchPad\Db\PersonalLayer
- * @uses   \OCA\LaunchPad\Db\RoleLayoutDefault
  */
+#[CoversClass(\OCA\LaunchPad\Db\DashboardLockMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\PersonalLayerMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\RoleLayoutDefaultMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardLock::class)]
+#[UsesClass(\OCA\LaunchPad\Db\PersonalLayer::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleLayoutDefault::class)]
 class LockLayerAndLayoutMapperTest extends TestCase {
 
 	/**

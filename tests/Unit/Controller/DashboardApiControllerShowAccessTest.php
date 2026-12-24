@@ -31,6 +31,8 @@ use OCA\LaunchPad\Service\PermissionService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,17 +40,16 @@ use Psr\Log\NullLogger;
 
 /**
  * The status of a read that finds nothing for the caller.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardApiController
- * @uses \OCA\LaunchPad\Controller\ActorResponses
- * @uses \OCA\LaunchPad\Controller\DashboardApiAccess
- * @uses \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses \OCA\LaunchPad\Controller\RequestActor
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
 class DashboardApiControllerShowAccessTest extends TestCase {
 
 	/**

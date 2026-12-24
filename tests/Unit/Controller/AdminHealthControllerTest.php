@@ -23,11 +23,10 @@ use OCA\LaunchPad\Controller\AdminHealthController;
 use OCA\LaunchPad\Service\AdminHealthService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AdminHealthController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminHealthController::class)]
 class AdminHealthControllerTest extends TestCase {
 
 	public function testShowAnswersWithTheFigures(): void {

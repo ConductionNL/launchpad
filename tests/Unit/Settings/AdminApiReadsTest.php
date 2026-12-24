@@ -21,6 +21,7 @@ use OCA\LaunchPad\Settings\AdminApiReads;
 use OCA\LaunchPad\Settings\AdminPageAccess;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -29,10 +30,9 @@ use RuntimeException;
 
 /**
  * Tests for {@see AdminApiReads}.
- *
- * @covers \OCA\LaunchPad\Settings\AdminApiReads
- * @covers \OCA\LaunchPad\Controller\CarriedApiRead
  */
+#[CoversClass(\OCA\LaunchPad\Settings\AdminApiReads::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\CarriedApiRead::class)]
 class AdminApiReadsTest extends TestCase {
 	/** @var AdminController&MockObject */
 	private AdminController $admin;

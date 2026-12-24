@@ -1,0 +1,31 @@
+{
+  "change": "demo-seed-hook",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4663,
+  "feature_branch": "feature/4663/demo-seed-hook",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1. `DemoSeedHook` (`apply`, `revert`, `load`, `markSetUp`); `DemoLoadCommand` loads through it",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2. `lib/Settings/example-sets/zuiddrecht.json`: the seed hook with seed `zuiddrecht-boards`, `retireShowcases`, hanneke's dismissed notice",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3. Unit tests: `DemoSeedHookTest`; `DemoLoadCommandTest` unchanged",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "4. Proof on a fresh Nextcloud with OpenRegister's config line (OpenRegister change example-sets-from-config, task 4.1)",
+      "status": "pending"
+    }
+  ]
+}

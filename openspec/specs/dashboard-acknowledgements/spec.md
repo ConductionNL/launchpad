@@ -130,16 +130,12 @@ announcement.
 - **THEN** the system MUST NOT insert a second row
 - **AND** MUST return success with the original `acknowledgedAt` unchanged
 
-@e2e exclude Row-level idempotency (no second row, original timestamp) is asserted in AcknowledgementServiceTest::testRepeatedAcknowledgeIsIdempotent + the race test — not observable through the UI.
-
 #### Scenario: A user cannot acknowledge on behalf of another user
 
 - **GIVEN** authenticated user "alice"
 - **WHEN** she `POST`s an acknowledgement whose body names `userId = "bob"`
 - **THEN** the system MUST return `403`
 - **AND** MUST NOT write any receipt for bob
-
-@e2e exclude Cross-user 403 (no IDOR) is asserted in AcknowledgementControllerTest::testAcknowledgeRejectsCrossUser — a server-side auth contract, not a UI flow.
 
 #### Scenario: Only the announcement's audience can acknowledge it
 
@@ -192,16 +188,12 @@ user id and timestamp. Any other caller, a template owner without the setting in
 - **THEN** the audience MUST include `dave`
 - **AND** `dave` MUST appear in the pending list until he acknowledges
 
-@e2e exclude Live-audience resolution via IGroupManager is asserted in AcknowledgementServiceTest::testReportSeparatesAcknowledgedFromPending — mutating group membership mid-session is out of scope for a single UI run.
-
 #### Scenario: Non-author cannot read the report
 
 - **GIVEN** user "bob", a recipient of `ak-1` who does not hold the announcements setting, and the template owner "erik"
   who does not hold it either
 - **WHEN** each requests the read-receipt report for `ak-1`
 - **THEN** the system MUST return `403` to both
-
-@e2e exclude Non-author 403 on the report is asserted in AcknowledgementControllerTest::testReportRejectsNonOwner / testReportCsvRejectsNonManager — a server-side auth contract, not a UI flow.
 
 ### Requirement: REQ-ACK-005 Re-acknowledgement on content change
 

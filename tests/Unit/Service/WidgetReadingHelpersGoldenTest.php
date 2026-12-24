@@ -24,7 +24,6 @@ use OCA\LaunchPad\Service\LiveTileService;
 use OCA\LaunchPad\Service\WeatherService;
 use OCP\ICache;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -38,8 +37,8 @@ use ReflectionMethod;
 #[CoversClass(\OCA\LaunchPad\Service\HealthPingService::class)]
 #[CoversClass(\OCA\LaunchPad\Service\LiveTileService::class)]
 #[CoversClass(\OCA\LaunchPad\Service\WeatherService::class)]
-#[CoversTrait(\OCA\LaunchPad\Service\ReadsJsonCache::class)]
-#[CoversTrait(\OCA\LaunchPad\Service\ReadsPlacementContent::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ReadsJsonCache::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ReadsPlacementContent::class)]
 class WidgetReadingHelpersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/widget-reading-helpers.json';

@@ -18,7 +18,6 @@
  * Written from the change's scenarios; it runs in the nightly against a
  * live instance.
  *
- * @e2e openspec/specs/launchpad-mobile-remote-access/spec.md
  */
 
 import type { SeededDashboard } from './support/dashboardFixture.ts'

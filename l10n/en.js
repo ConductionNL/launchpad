@@ -109,7 +109,6 @@ OC.L10N.register(
     "_{groups} may create objects but may not change this required field, so it cannot save a new object._::_{groups} may create objects but may not change this required field, so they cannot save a new object._" : ["{groups} may create objects but may not change this required field, so it cannot save a new object.", "{groups} may create objects but may not change this required field, so they cannot save a new object."],
     "_%n more item you may not see_::_%n more items you may not see_" : ["%n more item you may not see", "%n more items you may not see"],
     "_%n more object_::_%n more objects_" : ["%n more object", "%n more objects"],
-    "_%n comment_::_%n comments_" : ["%n comment", "%n comments"],
     "_The flow is valid, with {count} warning._::_The flow is valid, with {count} warnings._" : ["The flow is valid, with {count} warning.", "The flow is valid, with {count} warnings."],
     "_{n} trigger_::_{n} triggers_" : ["{n} trigger", "{n} triggers"],
     "_{n} condition_::_{n} conditions_" : ["{n} condition", "{n} conditions"],
@@ -124,7 +123,8 @@ OC.L10N.register(
     "_{count} place has no position_::_{count} places have no position_" : ["{count} place has no position", "{count} places have no position"],
     "_{shown} of {total} call_::_{shown} of {total} calls_" : ["{shown} of {total} call", "{shown} of {total} calls"],
     "_{count} package · {installed} installed_::_{count} packages · {installed} installed_" : ["{count} package · {installed} installed", "{count} packages · {installed} installed"],
-    "__nextcloud-vue-l10n__" : "1"
+    "__nextcloud-vue-l10n__" : "1",
+    "_%n comment_::_%n comments_" : ["%n comment", "%n comments"]
 },
 "nplurals=2; plural=(n != 1);"
 );

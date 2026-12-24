@@ -43,7 +43,7 @@ class VisibilityPreviewControllerContextTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: ConditionalService::class);
+		$this->service = $this->createMock(ConditionalService::class);
 	}//end setUp()
 
 	/**
@@ -54,7 +54,7 @@ class VisibilityPreviewControllerContextTest extends TestCase {
 	 * @return VisibilityPreviewController
 	 */
 	private function controller(?string $userId = 'alice'): VisibilityPreviewController {
-		return new VisibilityPreviewController($this->createMock(originalClassName: IRequest::class), $this->service, $userId);
+		return new VisibilityPreviewController($this->createMock(IRequest::class), $this->service, $userId);
 	}//end controller()
 
 	/**

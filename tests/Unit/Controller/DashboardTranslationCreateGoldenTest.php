@@ -39,6 +39,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -48,7 +49,7 @@ use Psr\Log\NullLogger;
 #[CoversClass(\OCA\LaunchPad\Controller\DashboardTranslationApiController::class)]
 #[CoversClass(\OCA\LaunchPad\Service\DashboardTranslationService::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]

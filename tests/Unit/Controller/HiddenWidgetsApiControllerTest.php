@@ -47,7 +47,7 @@ class HiddenWidgetsApiControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->overview = $this->createMock(originalClassName: HiddenWidgetsOverview::class);
+		$this->overview = $this->createMock(HiddenWidgetsOverview::class);
 	}//end setUp()
 
 	/**
@@ -125,7 +125,7 @@ class HiddenWidgetsApiControllerTest extends TestCase {
 	 */
 	private function controller(?string $userId): HiddenWidgetsApiController {
 		return new HiddenWidgetsApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			overview: $this->overview,
 			userId: $userId
 		);

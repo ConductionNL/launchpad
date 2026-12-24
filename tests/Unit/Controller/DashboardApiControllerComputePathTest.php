@@ -71,11 +71,11 @@ class DashboardApiControllerComputePathTest extends TestCase {
 	private $permissionService;
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->treeService = $this->createMock(originalClassName: DashboardTreeService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->dashboardService = $this->createMock(originalClassName: DashboardService::class);
-		$this->permissionService = $this->createMock(originalClassName: PermissionService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->treeService = $this->createMock(DashboardTreeService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->dashboardService = $this->createMock(DashboardService::class);
+		$this->permissionService = $this->createMock(PermissionService::class);
 	}//end setUp()
 
 	/**
@@ -113,13 +113,13 @@ class DashboardApiControllerComputePathTest extends TestCase {
 			),
 			access: new DashboardApiAccess(permissionService: $this->permissionService, history: new DashboardApiHistory(
 				treeService: $this->treeService,
-				versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-				analyticsService: $this->createMock(originalClassName: AnalyticsService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				versionService: $this->createMock(DashboardVersionService::class),
+				analyticsService: $this->createMock(AnalyticsService::class),
+				logger: $this->createMock(LoggerInterface::class)
 			)),
 			context: new ActorResponses(actor: new RequestActor(
 				userSession: $this->userSession,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			), responses: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(logger: new NullLogger())))
 		);
 	}//end makeController()

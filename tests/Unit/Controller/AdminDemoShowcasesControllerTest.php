@@ -55,10 +55,10 @@ class AdminDemoShowcasesControllerTest extends TestCase {
 	private AdminDemoShowcasesController $controller;
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: DemoShowcasesService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(DemoShowcasesService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->controller = new AdminDemoShowcasesController(
 			request: $this->request,
@@ -72,14 +72,14 @@ class AdminDemoShowcasesControllerTest extends TestCase {
 	}
 
 	private function loginAsAdmin(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with('alice')->willReturn(true);
 	}
 
 	private function loginAsNonAdmin(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('bob');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with('bob')->willReturn(false);
@@ -114,7 +114,7 @@ class AdminDemoShowcasesControllerTest extends TestCase {
 	 */
 	public function testIndexListsInTheReadersLanguage(): void {
 		$this->loginAsAdmin();
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('findLanguage')->willReturn('en');
 		$this->service->expects($this->once())
 			->method('getAvailableShowcases')
@@ -123,7 +123,7 @@ class AdminDemoShowcasesControllerTest extends TestCase {
 		$guard = new RequestGuard(
 			userSession: $this->userSession,
 			groupManager: $this->groupManager,
-			actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+			actionAuth: $this->createMock(ActionAuthService::class)
 		);
 		$controller = new AdminDemoShowcasesController(
 			request: $this->request,

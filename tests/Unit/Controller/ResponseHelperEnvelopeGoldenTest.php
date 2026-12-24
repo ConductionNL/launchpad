@@ -24,6 +24,7 @@ use OCA\LaunchPad\Controller\ResponseHelper;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -35,7 +36,7 @@ use Psr\Log\NullLogger;
  * fixture holds the inline responses, recorded with LAUNCHPAD_GOLDEN_RECORD=1.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
-#[CoversClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[CoversTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 class ResponseHelperEnvelopeGoldenTest extends TestCase {
 	use RespondsWithErrors;
 

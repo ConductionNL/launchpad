@@ -60,12 +60,12 @@ class PersonalLayerApiControllerSaveTest extends TestCase {
 	 */
 	public function testASaveIsCheckedAgainstTheDashboardsOwnPlacements(): void {
 		$all = [self::placement(id: 1), self::placement(id: 2), self::placement(id: 3)];
-		$dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$dashboards = $this->createMock(DashboardService::class);
 		// The caller hid 2 and 3, so their view holds only 1.
 		$dashboards->method('getDashboardForUser')->willReturn(['placements' => [$all[0]]]);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->with(7)->willReturn($all);
-		$layers = $this->createMock(originalClassName: PersonalLayerService::class);
+		$layers = $this->createMock(PersonalLayerService::class);
 		$layers->expects($this->once())->method('save')->with(
 			'pieter',
 			7,
@@ -75,9 +75,9 @@ class PersonalLayerApiControllerSaveTest extends TestCase {
 		)->willReturn(['saved' => true]);
 
 		$controller = new PersonalLayerApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			layers: $layers,
-			mapper: $this->createMock(originalClassName: PersonalLayerMapper::class),
+			mapper: $this->createMock(PersonalLayerMapper::class),
 			dashboards: $dashboards,
 			userId: 'pieter',
 			placements: $placements

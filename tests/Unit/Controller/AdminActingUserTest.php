@@ -34,6 +34,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -44,7 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Controller\AdminBulkController::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\AdminCleanupController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\CleanupSources::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
 class AdminActingUserTest extends TestCase {
 	/**

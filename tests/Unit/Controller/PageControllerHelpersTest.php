@@ -166,9 +166,9 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntegrationAppIsAskedAboutForTheViewer(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId, $viewer): bool => $appId === 'openregister' && $viewer === $user
 		);
@@ -186,21 +186,21 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenamedFleetAppAnswersWithItsInstalledId(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$check = new ReflectionMethod(PageController::class, 'enabledFleetAppId');
 
-		$legacy = $this->createMock(originalClassName: IAppManager::class);
+		$legacy = $this->createMock(IAppManager::class);
 		$legacy->method('isInstalled')->willReturnCallback(static fn (string $appId): bool => $appId === 'procest');
 		$legacy->method('isEnabledForUser')->willReturn(true);
 		$this->assertSame(expected: 'procest', actual: $check->invoke($this->controllerWithApps(appManager: $legacy), 'dossiq'));
 
-		$disabled = $this->createMock(originalClassName: IAppManager::class);
+		$disabled = $this->createMock(IAppManager::class);
 		$disabled->method('isInstalled')->willReturn(true);
 		$disabled->method('isEnabledForUser')->willReturn(false);
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $disabled), 'dossiq'));
 
-		$absent = $this->createMock(originalClassName: IAppManager::class);
+		$absent = $this->createMock(IAppManager::class);
 		$absent->method('isInstalled')->willReturn(false);
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $absent), 'dossiq'));
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'dossiq'));

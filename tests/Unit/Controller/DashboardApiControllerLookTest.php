@@ -41,6 +41,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -51,7 +52,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
@@ -236,7 +237,7 @@ class DashboardApiControllerLookTest extends TestCase {
 	 * @return DashboardVersionService The mock.
 	 */
 	private function versionServiceRunningSaves(): DashboardVersionService {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('saveWithVersion')->willReturnCallback(
 			static fn (int $dashboardId, string $createdBy, \Closure $save): \OCA\LaunchPad\Db\Dashboard => $save()
 		);

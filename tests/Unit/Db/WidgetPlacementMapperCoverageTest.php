@@ -26,6 +26,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -37,8 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
-#[UsesClass(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
 class WidgetPlacementMapperCoverageTest extends TestCase {
 
 	private const TABLE = '"launchpad_widget_placements"';

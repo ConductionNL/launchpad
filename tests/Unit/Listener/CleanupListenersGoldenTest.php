@@ -126,7 +126,7 @@ class CleanupListenersGoldenTest extends TestCase {
 		$args = [];
 		foreach ((new ReflectionClass($class))->getConstructor()->getParameters() as $param) {
 			$name = (string)$param->getType();
-			$double = $this->getMockBuilder(className: $name)->disableOriginalConstructor()->getMock();
+			$double = $this->getMockBuilder($name)->disableOriginalConstructor()->getMock();
 			foreach ((new ReflectionClass($name))->getMethods() as $method) {
 				if ($method->isPublic() === false || $method->isStatic() === true || $method->isFinal() === true || $method->isConstructor() === true) {
 					continue;

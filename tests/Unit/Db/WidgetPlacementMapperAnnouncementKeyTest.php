@@ -26,6 +26,7 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +34,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Service\UuidV4::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class WidgetPlacementMapperAnnouncementKeyTest extends TestCase {

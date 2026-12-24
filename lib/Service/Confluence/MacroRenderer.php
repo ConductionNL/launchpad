@@ -87,7 +87,7 @@ class MacroRenderer {
 	private function renderImages(string $html): string {
 		$result = preg_replace_callback(
 			pattern: '/<ac:image\b[^>]*>(.*?)<\/ac:image>/is',
-			callback: static fn (array $match): string => self::imageTag(body: (string)($match[1] ?? '')),
+			callback: static fn (array $match): string => self::imageTag(body: (string)$match[1]),
 			subject: $html
 		);
 

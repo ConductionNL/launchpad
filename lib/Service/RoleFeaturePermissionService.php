@@ -581,10 +581,11 @@ class RoleFeaturePermissionService {
 
 		// The first matching group sets the allow list; later ones extend it.
 		$allowed = $rows[0]->getAllowedWidgetsDecoded();
-		$denied  = $this->mergeUnique(first: [], second: $rows[0]->getDeniedWidgetsDecoded());
+		$union   = static fn (array $first, array $second): array => array_values(array: array_unique(array: array_merge($first, $second)));
+		$denied  = $union(first: [], second: $rows[0]->getDeniedWidgetsDecoded());
 		foreach (array_slice($rows, 1) as $row) {
-			$allowed = $this->mergeUnique(first: $allowed, second: $row->getAllowedWidgetsDecoded());
-			$denied  = $this->mergeUnique(first: $denied, second: $row->getDeniedWidgetsDecoded());
+			$allowed = $union(first: $allowed, second: $row->getAllowedWidgetsDecoded());
+			$denied  = $union(first: $denied, second: $row->getDeniedWidgetsDecoded());
 		}
 
 		return [
@@ -601,7 +602,11 @@ class RoleFeaturePermissionService {
 	 * @return list<RoleFeaturePermission> The matching rows, first match first.
 	 */
 	private function rowsInGroupOrder(array $userGroups): array {
-		$byGid = $this->permissionsByGroupId(userGroups: $userGroups);
+		$byGid = [];
+		foreach ($this->permissionMapper->findByGroupIds(groupIds: $userGroups) as $row) {
+			$byGid[$row->getGroupId()] = $row;
+		}
+
 		$rows  = [];
 		foreach ($this->adminSettings->getGroupOrder() as $gid) {
 			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
@@ -614,34 +619,6 @@ class RoleFeaturePermissionService {
 
 		return $rows;
 	}//end rowsInGroupOrder()
-
-	/**
-	 * Fetch the permission rows of the user's groups (one query), keyed by group ID.
-	 *
-	 * @param array $userGroups The user's group IDs.
-	 *
-	 * @return array The rows keyed by group ID.
-	 */
-	private function permissionsByGroupId(array $userGroups): array {
-		$byGid = [];
-		foreach ($this->permissionMapper->findByGroupIds(groupIds: $userGroups) as $row) {
-			$byGid[$row->getGroupId()] = $row;
-		}
-
-		return $byGid;
-	}//end permissionsByGroupId()
-
-	/**
-	 * Merge two lists into one list without duplicates.
-	 *
-	 * @param array $first  The first list.
-	 * @param array $second The second list.
-	 *
-	 * @return array The reindexed union.
-	 */
-	private function mergeUnique(array $first, array $second): array {
-		return array_values(array: array_unique(array: array_merge($first, $second)));
-	}//end mergeUnique()
 
 	/**
 	 * Check whether a specific widget is allowed for the given user.
@@ -783,7 +760,7 @@ class RoleFeaturePermissionService {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		$firstRow = $this->firstFreeRow(existing: $existing);
+		$firstRow = SeededPlacements::firstFreeRow(existing: $existing);
 		if ($firstRow === null) {
 			return 0;
 		}
@@ -796,76 +773,13 @@ class RoleFeaturePermissionService {
 		$created = 0;
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		foreach ($defaults as $default) {
-			$placement = $this->seededPlacement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
+			$placement = SeededPlacements::placement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
 			$this->placementMapper->insert(entity: $placement);
 			$created++;
 		}//end foreach
 
 		return $created;
 	}//end seedLayoutFromRoleDefaults()
-
-	/**
-	 * The first grid row below a dashboard's existing placements.
-	 *
-	 * @param array<int, WidgetPlacement> $existing The dashboard's placements.
-	 *
-	 * @return int|null The row, or null when the user already holds a placement besides the title.
-	 */
-	private function firstFreeRow(array $existing): ?int {
-		$firstRow = 0;
-		foreach ($existing as $placement) {
-			if ($placement->isTitleWidget() === false) {
-				return null;
-			}
-
-			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
-		}
-
-		return $firstRow;
-	}//end firstFreeRow()
-
-	/**
-	 * A user placement seeded from one role layout default, pushed down by the title rows.
-	 *
-	 * @param int             $dashboardId The dashboard being seeded.
-	 * @param RoleLayoutDefault $default     The role default.
-	 * @param int             $firstRow    The first free grid row.
-	 * @param string          $now         The creation time.
-	 *
-	 * @return WidgetPlacement The unsaved placement.
-	 */
-	private function seededPlacement(int $dashboardId, RoleLayoutDefault $default, int $firstRow, string $now): WidgetPlacement {
-			$placement = new WidgetPlacement();
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setDashboardId($dashboardId);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setWidgetId($default->getWidgetId());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridX($default->getGridX());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY() + $firstRow);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridWidth($default->getGridWidth());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridHeight($default->getGridHeight());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setSortOrder($default->getSortOrder());
-			// REQ-RFP-002: isCompulsory is part of the layout the admin
-			// defined, and it was dropped here, so a compulsory role widget
-			// seeded as removable. The scenario names it explicitly.
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsCompulsory($default->getIsCompulsory());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setShowTitle(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsVisible(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setCreatedAt($now);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setUpdatedAt($now);
-
-		return $placement;
-	}//end seededPlacement()
 
 	/**
 	 * Look up `default` RoleFeaturePermission row when no user-group match

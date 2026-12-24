@@ -112,7 +112,7 @@ class DashboardHierarchies {
 	 *
 	 * @param array<string, mixed> $hierarchy  The normalised descriptor.
 	 * @param int                  $index      Its position, for the refusal message.
-	 * @param list<string>         $dimensions The dimensions taken so far, extended in place.
+	 * @param list<mixed>          $dimensions The dimensions taken so far, extended in place.
 	 *
 	 * @return void
 	 *

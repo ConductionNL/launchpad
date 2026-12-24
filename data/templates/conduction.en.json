@@ -7,9 +7,9 @@
 	"strings": {
 		"Je hebt {tasks} en {tickets}.": "You have {tasks} and {tickets}.",
 		"{n} open taak": "{n} open task",
-		"{n} klantticket dat op jou wacht": "{n} customer ticket waiting on you",
+		"{n} open klantticket op jouw naam": "{n} open customer ticket assigned to you",
 		"{n} open taken": "{n} open tasks",
-		"{n} klanttickets die op jou wachten": "{n} customer tickets waiting on you",
+		"{n} open klanttickets op jouw naam": "{n} open customer tickets assigned to you",
 		"Naar mijn zaken": "To my cases",
 		"Mijn agenda": "My calendar",
 		"Vandaag eerst": "First today",

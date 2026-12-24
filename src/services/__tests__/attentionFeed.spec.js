@@ -381,6 +381,13 @@ describe('loadAttentionFeed', () => {
 		])
 		expect(feed.failedApps).toEqual([])
 		expect(feed.sourceCount).toBe(3)
+		// widget-subscriptions: the pairs read, so a widget can follow them.
+		expect(feed.read).toEqual(
+			[decidiq, dossiq, pipelinq].map((s) => ({
+				register: s.source.register,
+				schema: s.source.schema,
+			})),
+		)
 		const dossiqCall = get.mock.calls
 			.map(([url]) => url)
 			.find((url) => url.includes('/objects/dossiq/'))
@@ -418,6 +425,7 @@ describe('loadAttentionFeed', () => {
 			items: [],
 			failedApps: [],
 			sourceCount: 0,
+			read: [],
 		})
 	})
 
@@ -739,7 +747,7 @@ describe('widget sources (content.sources)', () => {
 
 		expect(
 			await loadAttentionFeed({ now: ctx.now, sources: undefined }),
-		).toEqual({ items: [], failedApps: [], sourceCount: 0 })
+		).toEqual({ items: [], failedApps: [], sourceCount: 0, read: [] })
 	})
 
 	// @spec openspec/specs/attention-feed/spec.md#requirement-the-attention-widget-can-carry-its-own-sources

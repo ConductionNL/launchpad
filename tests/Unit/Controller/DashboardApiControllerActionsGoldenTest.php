@@ -415,6 +415,9 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 	}
 
 	public function testGroupUpdateOutcomes(): void {
+		// An admin with edit rights (REQ-PERM-012); the group-admin cases are in DashboardApiControllerGroupAdminTest.
+		$this->permissionService->method('canEditDashboard')->willReturn(true);
+		$this->permissionService->method('administersGroupDashboards')->willReturn(true);
 		$this->dashboardService->expects($this->exactly(3))->method('updateGroupShared')->willReturnCallback(
 			function (string $actorUserId, string $groupId, string $uuid, array $patch): Dashboard {
 				if ($uuid === 'gone') {

@@ -1499,14 +1499,10 @@ class DashboardApiController extends Controller {
 			return $refusal;
 		}
 
-		// H1: verify the caller is a member of the requested group (or
-		// admin) before returning its dashboards — mirrors the group-
-		// membership check in PermissionService::resolveAccessLevel.
-		if ($this->services->dashboardService->userCanAccessGroup(
-			userId: $this->context->userId,
-			groupId: $groupId
-		) === false
-		) {
+		// H1: verify the caller reaches the requested group (member, admin
+		// or its group admin) before returning its dashboards — mirrors
+		// PermissionService::resolveAccessLevel.
+		if ($this->reachesGroup(groupId: $groupId) === false) {
 			return $this->context->responseHelper->forbidden();
 		}
 
@@ -1523,6 +1519,24 @@ class DashboardApiController extends Controller {
 
 		return $this->context->responseHelper->success(data: $viewerData);
 	}//end listGroup()
+
+	/**
+	 * Whether the signed-in user reaches a group's dashboards: a member of
+	 * the group, an admin, or a Nextcloud group admin of that group
+	 * (REQ-PERM-012). The default group never counts for a group admin.
+	 *
+	 * @param string $groupId The group ID from the URL.
+	 *
+	 * @return bool TRUE when the user may read the group's dashboards.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function reachesGroup(string $groupId): bool {
+		$userId = (string)$this->context->userId;
+
+		return $this->services->dashboardService->userCanAccessGroup(userId: $userId, groupId: $groupId) === true
+			|| $this->access->permissionService->managesGroup(userId: $userId, groupId: $groupId) === true;
+	}//end reachesGroup()
 
 	/**
 	 * Create a new group-shared dashboard.
@@ -1602,13 +1616,9 @@ class DashboardApiController extends Controller {
 			return $refusal;
 		}
 
-		// H1: verify the caller is a member of the requested group (or
-		// admin) before fetching the dashboard payload.
-		if ($this->services->dashboardService->userCanAccessGroup(
-			userId: $this->context->userId,
-			groupId: $groupId
-		) === false
-		) {
+		// H1: verify the caller reaches the requested group (member, admin
+		// or its group admin) before fetching the dashboard payload.
+		if ($this->reachesGroup(groupId: $groupId) === false) {
 			return $this->context->responseHelper->forbidden();
 		}
 
@@ -1629,7 +1639,13 @@ class DashboardApiController extends Controller {
 	}//end getGroup()
 
 	/**
-	 * Update a group-shared dashboard. Admin-only.
+	 * Update a group-shared dashboard.
+	 *
+	 * Whoever may edit the dashboard ({@see PermissionService::canEditDashboard()}:
+	 * admins, Editors and the Nextcloud group admins of its group) saves its
+	 * layout and columns. The name and description stay with
+	 * Nextcloud admins and LaunchPad Admins (REQ-PERM-012, REQ-DASH-014).
+	 * Both checks run before anything is written (ADR-005).
 	 *
 	 * @param string $groupId The group ID from the URL.
 	 * @param string $uuid The dashboard UUID from the URL.
@@ -1642,7 +1658,7 @@ class DashboardApiController extends Controller {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
+	#[NoAdminRequired]
 	public function updateGroup(
 		string $groupId,
 		string $uuid,
@@ -1672,19 +1688,59 @@ class DashboardApiController extends Controller {
 		}
 
 		return $this->runGroupMutation(
-			mutation: fn (): JSONResponse => $this->dashboardResponse(
-				dashboard: $this->saveGroupWithVersion(target: $target, patch: $patch)
-			)
+			mutation: function () use ($target, $patch): JSONResponse {
+				$dashboardId = (int)$this->services->dashboardService->findGroupDashboard(
+					groupId: $target->groupId,
+					uuid: $target->uuid
+				)->getId();
+
+				$refusal = $this->groupUpdateRefusal(dashboardId: $dashboardId, patch: $patch);
+				if ($refusal !== null) {
+					return $refusal;
+				}
+
+				return $this->dashboardResponse(
+					dashboard: $this->saveGroupWithVersion(dashboardId: $dashboardId, target: $target, patch: $patch)
+				);
+			}
 		);
 	}//end updateGroupDashboard()
+
+	/**
+	 * The 403 for a group-shared patch the signed-in user may not make, or
+	 * NULL when they may. Layout and columns need edit rights; any other
+	 * field also needs an admin (REQ-PERM-012).
+	 *
+	 * @param int                  $dashboardId The group dashboard's ID.
+	 * @param array<string, mixed> $patch       The non-null patch fields.
+	 *
+	 * @return JSONResponse|null The refusal, or NULL to go on.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function groupUpdateRefusal(int $dashboardId, array $patch): ?JSONResponse {
+		$userId      = (string)$this->context->userId;
+		$permissions = $this->access->permissionService;
+		if ($permissions->canEditDashboard(userId: $userId, dashboardId: $dashboardId) === false) {
+			return $this->context->responseHelper->forbidden();
+		}
+
+		$adminFields = array_diff_key($patch, ['placements' => true, 'gridColumns' => true]);
+		if ($adminFields !== [] && $permissions->administersGroupDashboards(userId: $userId) === false) {
+			return $this->context->responseHelper->forbidden();
+		}
+
+		return null;
+	}//end groupUpdateRefusal()
 
 	/**
 	 * Save a group-shared patch with its version (REQ-VERS-010/011): the
 	 * group dashboard's settings save makes one version, in the save's
 	 * transaction, like the personal dashboard's.
 	 *
-	 * @param GroupDashboardTarget $target The group and dashboard UUID.
-	 * @param array<string, mixed> $patch  The non-null patch fields.
+	 * @param int                  $dashboardId The group dashboard's ID.
+	 * @param GroupDashboardTarget $target      The group and dashboard UUID.
+	 * @param array<string, mixed> $patch       The non-null patch fields.
 	 *
 	 * @return Dashboard The saved dashboard.
 	 *
@@ -1692,9 +1748,8 @@ class DashboardApiController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
 	 */
-	private function saveGroupWithVersion(GroupDashboardTarget $target, array $patch): Dashboard {
+	private function saveGroupWithVersion(int $dashboardId, GroupDashboardTarget $target, array $patch): Dashboard {
 		$service = $this->services->dashboardService;
-		$dashboardId = (int) $service->findGroupDashboard(groupId: $target->groupId, uuid: $target->uuid)->getId();
 
 		return $this->saveWithVersion(
 			dashboardId: $dashboardId,

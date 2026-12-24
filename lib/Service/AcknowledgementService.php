@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTimeImmutable;
 use OCA\LaunchPad\Activity\ActivityPublisher;
 use OCA\LaunchPad\Activity\ActivityRow;
 use OCA\LaunchPad\Activity\ActivitySubject;
@@ -477,42 +476,16 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$audience = $this->resolveAudience(placements: $placements);
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
-		$rows = $this->reportRows(audience: $audience, ackMap: $ackMap);
+		$report = new AcknowledgementReport();
+		$rows   = $report->rows(audience: $audience, ackMap: $ackMap);
 
-		return $this->reportPayload(
+		return $report->payload(
 			announcementKey: $announcementKey,
 			contentVersion: $contentVersion,
 			deadline: $deadline,
 			rows: $rows
 		);
 	}//end report()
-
-	/**
-	 * The report of one announcement, built from its audience rows.
-	 *
-	 * @param string      $announcementKey The announcement key.
-	 * @param mixed       $contentVersion  The content version of the blueprint placement.
-	 * @param string|null $deadline        The deadline, when one is set.
-	 * @param array       $rows            The per-user report rows.
-	 *
-	 * @return array The report.
-	 */
-	private function reportPayload(string $announcementKey, mixed $contentVersion, ?string $deadline, array $rows): array {
-		$acknowledged = $this->acknowledgedEntries(rows: $rows);
-		$pending = $this->pendingUserIds(rows: $rows);
-
-		return [
-			'announcementKey' => $announcementKey,
-			'contentVersion' => $contentVersion,
-			'deadline' => $deadline,
-			'overdue' => $this->isOverdue(deadline: $deadline),
-			'acknowledgedCount' => count($acknowledged),
-			'pendingCount' => count($pending),
-			'pending' => $pending,
-			'acknowledged' => $acknowledged,
-			'rows' => $rows,
-		];
-	}//end reportPayload()
 
 	/**
 	 * The "Widgets that ask for confirmation" list (REQ-ACK-008): one row
@@ -596,75 +569,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return $ackMap;
 	}//end acknowledgedAtByUser()
-
-	/**
-	 * One report row per audience member, in audience order.
-	 *
-	 * @param string[]                   $audience The audience user IDs.
-	 * @param array<string, string|null> $ackMap   userId => acknowledgedAt.
-	 *
-	 * @return array<int, array{userId: string, status: string, acknowledgedAt: string|null}>
-	 */
-	private function reportRows(array $audience, array $ackMap): array {
-		$rows = [];
-		foreach ($audience as $uid) {
-			if (array_key_exists($uid, $ackMap) === true) {
-				$rows[] = [
-					'userId' => $uid,
-					'status' => 'acknowledged',
-					'acknowledgedAt' => $ackMap[$uid],
-				];
-				continue;
-			}
-
-			$rows[] = [
-				'userId' => $uid,
-				'status' => 'pending',
-				'acknowledgedAt' => null,
-			];
-		}
-
-		return $rows;
-	}//end reportRows()
-
-	/**
-	 * The acknowledged rows as `{userId, acknowledgedAt}`.
-	 *
-	 * @param array<int, array{userId: string, status: string, acknowledgedAt: string|null}> $rows The report rows.
-	 *
-	 * @return array<int, array{userId: string, acknowledgedAt: string|null}>
-	 */
-	private function acknowledgedEntries(array $rows): array {
-		$acknowledged = [];
-		foreach ($rows as $row) {
-			if ($row['status'] === 'acknowledged') {
-				$acknowledged[] = [
-					'userId' => $row['userId'],
-					'acknowledgedAt' => $row['acknowledgedAt'],
-				];
-			}
-		}
-
-		return $acknowledged;
-	}//end acknowledgedEntries()
-
-	/**
-	 * The user IDs of the pending rows.
-	 *
-	 * @param array<int, array{userId: string, status: string, acknowledgedAt: string|null}> $rows The report rows.
-	 *
-	 * @return string[]
-	 */
-	private function pendingUserIds(array $rows): array {
-		$pending = [];
-		foreach ($rows as $row) {
-			if ($row['status'] === 'pending') {
-				$pending[] = $row['userId'];
-			}
-		}
-
-		return $pending;
-	}//end pendingUserIds()
 
 	/**
 	 * Resolve the owning user id of the announcement's blueprint dashboard,
@@ -1062,24 +966,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return $this->audienceFromGroups(groups: array_values($groups));
 	}//end audienceFromGroupDashboards()
-
-	/**
-	 * Whether an ISO `Y-m-d` deadline lies strictly in the past. A null or
-	 * empty deadline is never overdue. REQ-ACK-004 (overdue reporting).
-	 *
-	 * @param string|null $deadline The `Y-m-d` deadline or null.
-	 *
-	 * @return bool True when the deadline has passed.
-	 */
-	private function isOverdue(?string $deadline): bool {
-		if ($deadline === null || $deadline === '') {
-			return false;
-		}
-
-		$today = (new DateTimeImmutable('today'))->format('Y-m-d');
-
-		return $deadline < $today;
-	}//end isOverdue()
 
 	/**
 	 * Emit exactly one `dashboard_acknowledged` activity row for the first

@@ -69,6 +69,7 @@ use OCA\LaunchPad\Mcp\McpExternalTools;
  * @uses   \OCA\LaunchPad\Exception\ResourceException
  * @uses   \OCA\LaunchPad\Service\ShareGrant
  * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
+ * @uses \OCA\LaunchPad\Service\TemplateResyncRequest
  */
 class McpReachToolsTest extends TestCase {
 

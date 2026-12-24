@@ -30,7 +30,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
  * @uses \OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber
+ * @uses \OCA\LaunchPad\Service\Versions\SnapshotFields
  * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Service\PlacementSnapshotFields
+ * @uses \OCA\LaunchPad\Service\Versions\SnapshotDebounce
  */
 class DashboardVersionTextsTest extends TestCase {
 

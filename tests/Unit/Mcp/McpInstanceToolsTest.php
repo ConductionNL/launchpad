@@ -48,6 +48,7 @@ use RuntimeException;
  * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
+ * @uses \OCA\LaunchPad\Service\TemplateResyncRequest
  */
 class McpInstanceToolsTest extends TestCase {
 

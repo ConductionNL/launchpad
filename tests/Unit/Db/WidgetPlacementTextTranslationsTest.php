@@ -30,6 +30,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  * @uses \OCA\LaunchPad\Service\VideoContent
  * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Support\StrayLanguageMaps
+ * @uses \OCA\LaunchPad\Support\TextPaths
  */
 class WidgetPlacementTextTranslationsTest extends TestCase {
 

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Service\FirstPaintNotices
  * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
  * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
+ * @uses \OCA\LaunchPad\Service\FirstPaintRowShare
  */
 class FirstPaintShellTest extends TestCase {
 

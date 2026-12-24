@@ -20,7 +20,6 @@ namespace Unit\Db;
 use OCA\LaunchPad\Db\AnnouncementFollowMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,7 +27,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Db\AnnouncementFollowMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\AnnouncementFollow::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class AnnouncementFollowMapperTest extends TestCase {
 
 	/**

@@ -24,14 +24,13 @@ use OCA\LaunchPad\Db\TileMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries TileMapper composes.
  */
 #[CoversClass(\OCA\LaunchPad\Db\TileMapper::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Tile::class)]
 class TileMapperTest extends TestCase {
 

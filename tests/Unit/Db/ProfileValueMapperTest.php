@@ -26,12 +26,11 @@ use OCA\LaunchPad\Db\ProfileValueMapper;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Db\ProfileValueMapper::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ProfileFieldValues::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ProfileValue::class)]
 class ProfileValueMapperTest extends TestCase {

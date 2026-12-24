@@ -26,7 +26,6 @@ use OCA\LaunchPad\Db\RoleLayoutDefaultMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -36,7 +35,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Db\DashboardLockMapper::class)]
 #[CoversClass(\OCA\LaunchPad\Db\PersonalLayerMapper::class)]
 #[CoversClass(\OCA\LaunchPad\Db\RoleLayoutDefaultMapper::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardLock::class)]
 #[UsesClass(\OCA\LaunchPad\Db\PersonalLayer::class)]
 #[UsesClass(\OCA\LaunchPad\Db\RoleLayoutDefault::class)]

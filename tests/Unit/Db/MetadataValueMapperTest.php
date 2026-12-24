@@ -24,11 +24,10 @@ use OCA\LaunchPad\Db\MetadataValue;
 use OCA\LaunchPad\Db\MetadataValueMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Db\MetadataValueMapper::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\MetadataValue::class)]
 class MetadataValueMapperTest extends TestCase {
 

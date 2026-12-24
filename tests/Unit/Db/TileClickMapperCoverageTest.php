@@ -25,7 +25,6 @@ use OCA\LaunchPad\Db\TileClick;
 use OCA\LaunchPad\Db\TileClickMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Db\TileClickMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\TileClick::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class TileClickMapperCoverageTest extends TestCase {
 
 	/**

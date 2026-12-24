@@ -34,15 +34,15 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for AnnouncementManagers and the management endpoints' authorization.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementManagers
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementManagers::class)]
 class AnnouncementManagersTest extends TestCase {
 
 	/**

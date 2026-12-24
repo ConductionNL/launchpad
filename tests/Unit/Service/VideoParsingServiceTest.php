@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\VideoParsingService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\VideoParsingService
- */
+#[CoversClass(\OCA\LaunchPad\Service\VideoParsingService::class)]
 class VideoParsingServiceTest extends TestCase {
 
 	/**

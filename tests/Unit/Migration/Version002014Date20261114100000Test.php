@@ -17,19 +17,20 @@ declare(strict_types=1);
 
 namespace Unit\Migration;
 
-use OCP\DB\Schema\IColumn;
-use OCP\DB\Schema\ITable;
 use OCA\LaunchPad\Migration\Version002014Date20261114100000;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\IColumn;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Migration\Version002014Date20261114100000
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
  */
+#[CoversClass(\OCA\LaunchPad\Migration\Version002014Date20261114100000::class)]
 class Version002014Date20261114100000Test extends TestCase {
 
 	/**

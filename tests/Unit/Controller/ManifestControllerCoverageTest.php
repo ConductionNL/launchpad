@@ -31,16 +31,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\LaunchPad\Controller\ManifestController
- * @uses   \OCA\LaunchPad\Controller\ManifestTools
- * @uses   \OCA\LaunchPad\Controller\ActionCaller
- */
+#[CoversClass(\OCA\LaunchPad\Controller\ManifestController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ManifestTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
 class ManifestControllerCoverageTest extends TestCase {
 	private ContainerInterface&MockObject $container;
 

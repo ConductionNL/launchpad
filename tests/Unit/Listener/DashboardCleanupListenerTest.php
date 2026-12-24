@@ -28,6 +28,8 @@ use Error;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\DashboardCleanupListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -75,10 +77,8 @@ class PhrasedCleanupListener extends RecordingCleanupListener {
 	protected const CLEANED = 'purged %d widgets';
 }//end class
 
-/**
- * @covers \OCA\LaunchPad\Listener\DashboardCleanupListener
- * @uses   \OCA\LaunchPad\Event\DashboardDeletedEvent
- */
+#[CoversClass(\OCA\LaunchPad\Listener\DashboardCleanupListener::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
 class DashboardCleanupListenerTest extends TestCase {
 
 	/**

@@ -20,21 +20,23 @@ use OCA\LaunchPad\Support\AnnouncementCategoryTexts;
 use OCA\LaunchPad\Support\AnnouncementTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Seeded announcements get the end time the announcement form requires (REQ-ANN-001),
  * so a manager can open and save one without choosing a "Show until" first.
  *
- * @covers \OCA\LaunchPad\Service\DemoSeedContent
  *
  * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
- * @uses \OCA\LaunchPad\Db\Announcement
- * @uses \OCA\LaunchPad\Service\DemoSeedLanguages
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedContent::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedLanguages::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DemoSeedAnnouncementEndTest extends TestCase {
 
 	/**

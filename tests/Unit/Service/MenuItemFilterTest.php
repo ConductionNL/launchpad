@@ -21,17 +21,17 @@ use OCA\LaunchPad\Service\ConditionalService;
 use OCA\LaunchPad\Service\MenuItemFilter;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
 use OCA\LaunchPad\Service\VisibilityChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which menu items a reader, a visitor and an editor get.
- *
- * @covers \OCA\LaunchPad\Service\MenuItemFilter
- * @covers \OCA\LaunchPad\Service\ConditionalService
- *
- * @uses \OCA\LaunchPad\Service\VisibilityChecker
- * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
  */
+#[CoversClass(\OCA\LaunchPad\Service\MenuItemFilter::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ConditionalService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleEvaluatorService::class)]
 class MenuItemFilterTest extends TestCase {
 
 	/**

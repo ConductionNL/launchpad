@@ -24,14 +24,14 @@ namespace Unit\Service\Cleanup;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Service\Cleanup\CleanupCategoryInterface;
 use OCA\LaunchPad\Service\Cleanup\OrphanedSharesCategory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for OrphanedSharesCategory.
- *
- * @covers \OCA\LaunchPad\Service\Cleanup\OrphanedSharesCategory
  */
+#[CoversClass(\OCA\LaunchPad\Service\Cleanup\OrphanedSharesCategory::class)]
 class OrphanedSharesCategoryTest extends TestCase {
 	/**
 	 * The mapper mock the category delegates to.

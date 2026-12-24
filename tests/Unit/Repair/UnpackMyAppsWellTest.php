@@ -22,6 +22,8 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\UnpackMyAppsWell;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -29,12 +31,12 @@ use RuntimeException;
 /**
  * A seeded "My apps" well becomes single App or link tiles at its place.
  *
- * @covers \OCA\LaunchPad\Repair\UnpackMyAppsWell
- * @covers \OCA\LaunchPad\Service\MyAppsTiles
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\UnpackMyAppsWell::class)]
+#[CoversClass(\OCA\LaunchPad\Service\MyAppsTiles::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class UnpackMyAppsWellTest extends TestCase {
 
 	/**

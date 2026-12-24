@@ -27,14 +27,16 @@ namespace Unit\Service;
 use DateTimeImmutable;
 use OCA\LaunchPad\Service\RetryAttempt;
 use OCA\LaunchPad\Service\RetryHandler;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\RetryHandler
- * @uses \OCA\LaunchPad\Service\RetryAttempt
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-006-retry-with-exponential-backoff-and-dead-letter
  */
+#[CoversClass(\OCA\LaunchPad\Service\RetryHandler::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryAttempt::class)]
 class RetryHandlerTest extends TestCase {
 
 	private const NO_JITTER = ['maxAttempts' => 5, 'initialBackoffSeconds' => 60, 'maxBackoffSeconds' => 300, 'jitter' => false];

@@ -22,13 +22,13 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\AdminSettingMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\AdminSetting
- */
+#[CoversClass(\OCA\LaunchPad\Db\AdminSettingMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 class AdminSettingMapperTest extends TestCase {
 
 	/**

@@ -34,7 +34,9 @@ use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -42,23 +44,22 @@ use Psr\Log\NullLogger;
 
 /**
  * Which permission level counts as an editor for the visibility rules.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardApiController
- * @uses \OCA\LaunchPad\Controller\ActorResponses
- * @uses \OCA\LaunchPad\Controller\DashboardApiAccess
- * @uses \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses \OCA\LaunchPad\Controller\RequestActor
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- * @uses \OCA\LaunchPad\Controller\DashboardPayloads
- * @uses \OCA\LaunchPad\Service\StartPageReaderTexts
- * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardPayloads::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageReaderTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DashboardApiControllerVisibilityTest extends TestCase {
 
 	/**

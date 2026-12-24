@@ -24,16 +24,18 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
 use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A user whose every group is a configured portal group gets no Launchpad.
  *
- * @covers \OCA\LaunchPad\Service\PortalUserPolicy
- * @covers \OCA\LaunchPad\Listener\NavigationEntryListener
  *
  * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-041-portal-only-users-get-no-launchpad-dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Service\PortalUserPolicy::class)]
+#[CoversClass(\OCA\LaunchPad\Listener\NavigationEntryListener::class)]
 class PortalUserPolicyTest extends TestCase {
 
 	/**
@@ -85,9 +87,8 @@ class PortalUserPolicyTest extends TestCase {
 	 * @param bool     $expected The answer.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cases
 	 */
+	#[DataProvider('cases')]
 	public function testIsPortalOnly(string $config, array $groups, bool $isAdmin, bool $exists, bool $expected): void {
 		$this->assertSame($expected, $this->policy(config: $config, groups: $groups, isAdmin: $isAdmin, exists: $exists)->isPortalOnly(userId: 'u'));
 	}//end testIsPortalOnly()

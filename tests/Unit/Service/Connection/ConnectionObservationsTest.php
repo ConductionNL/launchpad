@@ -28,14 +28,14 @@ namespace Unit\Service\Connection;
 
 use OCA\LaunchPad\Service\Connection\ConnectionObservations;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Unit tests for ConnectionObservations.
- *
- * @covers \OCA\LaunchPad\Service\Connection\ConnectionObservations
  */
+#[CoversClass(\OCA\LaunchPad\Service\Connection\ConnectionObservations::class)]
 class ConnectionObservationsTest extends TestCase {
 
 	/**

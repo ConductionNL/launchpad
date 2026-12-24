@@ -37,20 +37,21 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Playlist writes, caller by caller.
- *
- * @covers \OCA\LaunchPad\Controller\KioskController
- * @covers \OCA\LaunchPad\Service\KioskService
- * @uses   \OCA\LaunchPad\Service\KioskStores
- * @uses   \OCA\LaunchPad\Service\KioskPlaylistDraft
- * @uses   \OCA\LaunchPad\Db\KioskPlaylist
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Exception\PlaylistNotFoundException
  */
+#[CoversClass(\OCA\LaunchPad\Controller\KioskController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\KioskService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\KioskStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\KioskPlaylistDraft::class)]
+#[UsesClass(\OCA\LaunchPad\Db\KioskPlaylist::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\PlaylistNotFoundException::class)]
 class KioskPlaylistWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/kiosk-playlist-write.json';

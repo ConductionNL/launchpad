@@ -23,11 +23,10 @@ namespace Unit\Mcp;
 use OCA\LaunchPad\Mcp\McpCatalogueSources;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\TileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Mcp\McpCatalogueSources
- */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpCatalogueSources::class)]
 class McpCatalogueSourcesTest extends TestCase {
 
 	/**

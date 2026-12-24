@@ -26,16 +26,16 @@ use OCA\LaunchPad\Service\PublicWidgetTokens;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\PublicWidgetController
- * @covers \OCA\LaunchPad\Service\PublicWidgetTokens
- * @uses \OCA\LaunchPad\Exception\ShareNotFoundException
- * @uses \OCA\LaunchPad\Exception\SharePasswordRequiredException
- * @uses \OCA\LaunchPad\Exception\PlaylistNotFoundException
- */
+#[CoversClass(\OCA\LaunchPad\Controller\PublicWidgetController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PublicWidgetTokens::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ShareNotFoundException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\SharePasswordRequiredException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\PlaylistNotFoundException::class)]
 class PublicWidgetControllerTest extends TestCase {
 
 	/** @var IRequest&MockObject */

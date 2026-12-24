@@ -23,15 +23,16 @@ namespace Unit\Db;
 
 use DateTimeInterface;
 use OCA\LaunchPad\Db\AcknowledgementMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries AcknowledgementMapper composes.
- *
- * @covers \OCA\LaunchPad\Db\AcknowledgementMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\Acknowledgement
  */
+#[CoversClass(\OCA\LaunchPad\Db\AcknowledgementMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Acknowledgement::class)]
 class AcknowledgementMapperTest extends TestCase {
 
 	/**

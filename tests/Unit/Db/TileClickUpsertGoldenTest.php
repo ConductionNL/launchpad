@@ -23,14 +23,15 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\TileClick;
 use OCA\LaunchPad\Db\TileClickMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The written rows, case by case.
- *
- * @covers \OCA\LaunchPad\Db\TileClickMapper
- * @uses   \OCA\LaunchPad\Db\TileClick
  */
+#[CoversClass(\OCA\LaunchPad\Db\TileClickMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\TileClick::class)]
 class TileClickUpsertGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/tile-click-upsert.json';

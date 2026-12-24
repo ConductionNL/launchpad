@@ -23,13 +23,13 @@ namespace Unit\Db;
 use OCA\LaunchPad\Db\GroupIdFilter;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the restriction GroupIdFilter adds.
- *
- * @covers \OCA\LaunchPad\Db\GroupIdFilter
  */
+#[CoversClass(\OCA\LaunchPad\Db\GroupIdFilter::class)]
 class GroupIdFilterTest extends TestCase {
 
 	/**

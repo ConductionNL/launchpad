@@ -45,24 +45,24 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Controller\WidgetApiController
- * @uses   \OCA\LaunchPad\Controller\ActorResponses
- * @uses   \OCA\LaunchPad\Controller\RequestActor
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses   \OCA\LaunchPad\Controller\WidgetApiAccess
- * @uses   \OCA\LaunchPad\Controller\WidgetApiPolicy
- * @uses   \OCA\LaunchPad\Controller\WidgetApiSources
- * @uses   \OCA\LaunchPad\Controller\RequestDataExtractor
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiPolicy::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestDataExtractor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class WidgetApiControllerTitleAndTileTest extends TestCase {
 
 	/**

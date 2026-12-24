@@ -25,13 +25,13 @@ namespace Unit\Settings;
 use OCA\LaunchPad\Settings\LaunchPadAdminSection;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LaunchPadAdminSection.
- *
- * @covers \OCA\LaunchPad\Settings\LaunchPadAdminSection
  */
+#[CoversClass(\OCA\LaunchPad\Settings\LaunchPadAdminSection::class)]
 class LaunchPadAdminSectionTest extends TestCase {
 
 	/**

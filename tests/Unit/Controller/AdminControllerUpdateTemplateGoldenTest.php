@@ -22,9 +22,11 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AdminCallerAndRoles;
+use OCA\LaunchPad\Controller\AdminContext;
+use OCA\LaunchPad\Controller\AdminController;
 use OCA\LaunchPad\Controller\AdminSettingsTools;
 use OCA\LaunchPad\Controller\AdminTemplateTools;
-use OCA\LaunchPad\Controller\AdminController;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
@@ -33,26 +35,25 @@ use OCA\LaunchPad\Service\ImportService;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\AdminContext;
+use RuntimeException;
 
 /**
  * The template patch of updateTemplate(), case by case.
- *
- * @covers \OCA\LaunchPad\Controller\AdminController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @covers \OCA\LaunchPad\Service\AdminTemplateService
- * @uses   \OCA\LaunchPad\Service\AdminTemplateStores
- * @uses   \OCA\LaunchPad\Controller\AdminTemplateTools
- * @uses   \OCA\LaunchPad\Controller\AdminSettingsTools
- * @uses   \OCA\LaunchPad\Controller\AdminCallerAndRoles
- * @uses   \OCA\LaunchPad\Controller\AdminContext
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[CoversClass(\OCA\LaunchPad\Service\AdminTemplateService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminTemplateStores::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminTemplateTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminSettingsTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminCallerAndRoles::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminContext::class)]
 class AdminControllerUpdateTemplateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/admin-update-template.json';

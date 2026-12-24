@@ -14,7 +14,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Tests\Unit\Service;
 
-use OCA\LaunchPad\Service\ReaderTexts;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
@@ -24,20 +23,21 @@ use OCA\LaunchPad\Kernel\Contracts\WeatherServiceInterface;
 use OCA\LaunchPad\Service\LiveTileService;
 use OCA\LaunchPad\Service\PublicWidgetReadService;
 use OCA\LaunchPad\Service\PublicWidgetSources;
+use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PublicWidgetReadService
- * @covers \OCA\LaunchPad\Service\PublicWidgetSources
- * @uses \OCA\LaunchPad\Db\Announcement
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\PublicWidgetReadService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PublicWidgetSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
 class PublicWidgetReadServiceTest extends TestCase {
 
 	/**

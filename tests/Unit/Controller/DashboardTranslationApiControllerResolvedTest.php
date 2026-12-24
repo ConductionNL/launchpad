@@ -13,7 +13,9 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\ActionCaller;
 use OCA\LaunchPad\Controller\DashboardTranslationApiController;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Controller\TranslationSources;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardTranslation;
@@ -25,25 +27,23 @@ use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\UserResponses;
 
 /**
  * Which language variant a dashboard is shown in, and what the response tells the client.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardTranslationApiController
- *
- * @uses \OCA\LaunchPad\Controller\ActionCaller
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\TranslationSources
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\DashboardTranslation
- * @uses \OCA\LaunchPad\Db\DashboardTranslationMapper
- * @uses \OCA\LaunchPad\Controller\UserResponses
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardTranslationApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\TranslationSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class DashboardTranslationApiControllerResolvedTest extends TestCase {
 
 	/**

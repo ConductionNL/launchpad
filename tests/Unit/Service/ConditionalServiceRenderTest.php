@@ -21,19 +21,19 @@ use OCA\LaunchPad\Service\ConditionalService;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
 use OCA\LaunchPad\Service\UserAttributeResolver;
 use OCA\LaunchPad\Service\VisibilityChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which placements a viewer and an editor get when a dashboard renders.
- *
- * @covers \OCA\LaunchPad\Service\ConditionalService
- *
- * @uses \OCA\LaunchPad\Db\ConditionalRule
- * @uses \OCA\LaunchPad\Service\VisibilityChecker
- * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
- * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
+#[CoversClass(\OCA\LaunchPad\Service\ConditionalService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleEvaluatorService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
 class ConditionalServiceRenderTest extends TestCase {
 
 	/**

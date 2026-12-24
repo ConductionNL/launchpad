@@ -19,14 +19,15 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The start page follows board LpToday and works on a plain Nextcloud.
  *
- * @covers \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
+#[CoversClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 class StartPageWidgetSeedsTest extends TestCase {
 
 	/**

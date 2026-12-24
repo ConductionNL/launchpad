@@ -28,18 +28,19 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * GET /api/office-tiles and POST /api/office-tiles/create (REQ-OFT-001, REQ-OFT-002).
- *
- * @covers \OCA\LaunchPad\Controller\OfficeTilesController
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- * @uses   \OCA\LaunchPad\Service\OfficeFileRequest
- * @uses   \OCA\LaunchPad\Exception\InvalidFilenameException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
  */
+#[CoversClass(\OCA\LaunchPad\Controller\OfficeTilesController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\OfficeFileRequest::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\InvalidFilenameException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class OfficeTilesControllerTest extends TestCase {
 
 	/**

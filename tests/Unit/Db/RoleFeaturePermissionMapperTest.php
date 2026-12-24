@@ -22,14 +22,14 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\RoleFeaturePermissionMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\GroupIdFilter
- * @uses \OCA\LaunchPad\Db\RoleFeaturePermission
- */
+#[CoversClass(\OCA\LaunchPad\Db\RoleFeaturePermissionMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\GroupIdFilter::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
 class RoleFeaturePermissionMapperTest extends TestCase {
 
 	/**

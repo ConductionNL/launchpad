@@ -21,31 +21,31 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\MetadataAdminController;
-use OCA\LaunchPad\Service\RequestGuard;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Db\MetadataField;
 use OCA\LaunchPad\Exception\InvalidMetadataFieldException;
 use OCA\LaunchPad\Exception\MetadataFieldHasValuesException;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\MetadataService;
+use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Controller\MetadataAdminController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- * @uses   \OCA\LaunchPad\Db\MetadataField
- * @uses   \OCA\LaunchPad\Exception\InvalidMetadataFieldException
- * @uses   \OCA\LaunchPad\Exception\MetadataFieldHasValuesException
- */
+#[CoversClass(\OCA\LaunchPad\Controller\MetadataAdminController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\MetadataField::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\InvalidMetadataFieldException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\MetadataFieldHasValuesException::class)]
 class MetadataAdminControllerTest extends TestCase {
 	private MetadataAdminController $controller;
 	/** @var MetadataService&MockObject */

@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AdminDemoShowcasesController;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Controller\ShowcaseTools;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\DemoShowcasesService;
@@ -31,19 +32,18 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AdminDemoShowcasesController
- * @uses   \OCA\LaunchPad\Controller\ShowcaseTools
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminDemoShowcasesController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ShowcaseTools::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 class AdminDemoShowcasesControllerDestroyTest extends TestCase {
 	private DemoShowcasesService&MockObject $service;
 

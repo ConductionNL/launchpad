@@ -32,19 +32,20 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The endpoints that act on the session user's behalf hand the services that
  * user, never a value from the request. The request answers `mallory` for
  * every user-shaped parameter.
- *
- * @covers \OCA\LaunchPad\Controller\AdminBulkController
- * @covers \OCA\LaunchPad\Controller\AdminCleanupController
- * @uses \OCA\LaunchPad\Controller\CleanupSources
- * @uses \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses \OCA\LaunchPad\Service\RequestGuard
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminBulkController::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\AdminCleanupController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\CleanupSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
 class AdminActingUserTest extends TestCase {
 	/**
 	 * A request whose user-shaped parameters are forged.

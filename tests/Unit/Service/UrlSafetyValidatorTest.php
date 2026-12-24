@@ -13,6 +13,8 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\UrlSafetyValidator;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -20,10 +22,9 @@ use PHPUnit\Framework\TestCase;
  *
  * Hosts are IP literals, `localhost` and a reserved `.invalid` name, so no
  * test depends on outside DNS.
- *
- * @covers \OCA\LaunchPad\Service\UrlSafetyValidator
- * @uses \OCA\LaunchPad\Service\EgressGuard
  */
+#[CoversClass(\OCA\LaunchPad\Service\UrlSafetyValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
 class UrlSafetyValidatorTest extends TestCase {
 
 	/**

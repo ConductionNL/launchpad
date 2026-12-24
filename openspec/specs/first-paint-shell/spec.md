@@ -211,6 +211,17 @@ the layout shift from first paint to total. The workspace SHALL show its first u
 complete within the Nextcloud floor plus 150 ms, and SHALL have a layout shift of 0 between the shell and the mounted
 page.
 
+On a GitHub-hosted runner (the run has `GITHUB_ACTIONS` set) the first useful content limit SHALL be 400 ms instead of
+300 ms (Ruben, 24 Dec 2026): plain Nextcloud alone, with launchpad's bundles blocked, paints its first content at about
+334 ms there, so 300 ms cannot pass whatever launchpad does. Local and other runs keep 300 ms. The limit is one named
+constant in tests/e2e/support/firstPaintBudget.ts (`FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS`), and a failing run names the
+limit that was in force.
+
+A reading over any of these limits SHALL be measured once more, with the same two warm-up loads and the median of ten
+loads, before the check fails (Ruben, 24 Dec 2026, launchpad#4674; the ADR-124 page budget re-measures the same way). The
+check SHALL fail only when both readings are over, and its message SHALL name both readings and the limits that applied.
+A first reading within its limits is the only one taken.
+
 The floor carries the same core Nextcloud scripts as the workspace page (core-main, core-common, the unsupported-browser
 check and its parser chunk, notifications, user_status), so floor and workspace differ only by launchpad's own browser
 work (Ruben, 13 Dec 2026). The bare Dashboard floor it replaces runs a different set of core work, so the budget could carry up to about
@@ -225,8 +236,9 @@ tests/e2e/support/launchpadFreeFloor.ts.
 - **GIVEN** the reference stack, warm, with Mijn werkdag as the start page, and the floor measured in the same run on
   the workspace page with launchpad's own browser bundles blocked
 - **WHEN** the start page is opened ten times
-- **THEN** the median first useful content is at most 300 ms
+- **THEN** the median first useful content is at most 300 ms (400 ms on a GitHub-hosted runner)
 - **AND** the median total is at most the Nextcloud floor plus 150 ms, and the layout shift is 0
+- **AND** a reading over a limit is measured once more, and the start page fails only when both readings are over
 
 ### Requirement: REQ-FPS-007a The shell draws the title in the widget's weight
 

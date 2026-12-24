@@ -420,10 +420,7 @@ class WidgetPlacementMapper extends QBMapper {
 		$qb = $this->db->getQueryBuilder();
 		$qb->update(update: $this->getTableName());
 		foreach ($columns as $column => $value) {
-			$qb->set(
-				key: $column,
-				value: $qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT)
-			);
+			$qb->set(key: $column, value: $this->intParameter(qb: $qb, value: $value));
 		}
 
 		// Every position write raises the widget's version, so a colleague's
@@ -434,14 +431,23 @@ class WidgetPlacementMapper extends QBMapper {
 			key: 'updated_at',
 			value: $qb->createNamedParameter(value: new DateTime(), type: IQueryBuilder::PARAM_DATETIME_MUTABLE)
 		)->where(
-			$qb->expr()->eq(
-				x: 'id',
-				y: $qb->createNamedParameter(value: $update['id'], type: IQueryBuilder::PARAM_INT)
-			)
+			$qb->expr()->eq(x: 'id', y: $this->intParameter(qb: $qb, value: $update['id']))
 		);
 
 		$qb->executeStatement();
 	}//end updatePosition()
+
+	/**
+	 * Bind an integer value on the given builder.
+	 *
+	 * @param IQueryBuilder $qb    The builder the value is bound on.
+	 * @param mixed         $value The value.
+	 *
+	 * @return string The named parameter.
+	 */
+	private function intParameter(IQueryBuilder $qb, mixed $value): string {
+		return (string)$qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT);
+	}//end intParameter()
 
 	/**
 	 * Raise a widget's version by one, only when it is still the version the editor saw.

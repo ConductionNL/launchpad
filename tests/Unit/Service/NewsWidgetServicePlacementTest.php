@@ -53,6 +53,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
+#[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
 #[Small]
 class NewsWidgetServicePlacementTest extends TestCase {
 

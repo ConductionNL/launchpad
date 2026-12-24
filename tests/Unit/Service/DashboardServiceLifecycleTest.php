@@ -145,6 +145,8 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->placementMapper      = $this->createMock(WidgetPlacementMapper::class);
 		$this->settingMapper        = $this->createMock(AdminSettingMapper::class);
 		$this->dashResolver         = $this->createMock(DashboardResolver::class);
+		// The resolver bound to a user is the same double (DashboardResolver::forUser).
+		$this->dashResolver->method('forUser')->willReturnSelf();
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 		$this->templateService      = $this->createMock(TemplateService::class);
 		$this->treeService          = $this->createMock(DashboardTreeService::class);

@@ -1101,7 +1101,7 @@ function titleHolds(event, needle) {
  * the list could not be loaded.
  *
  * @param {{now?: Date, perSource?: number, sources?: Array<object>, appSources?: boolean, placementId?: number|string}} [ctx] When (default now), how many records to list per source (default 1, only counted), the sources the widget itself declares (`content.sources`, after the apps' own), whether the apps' own sources count (default true), and the widget's placement (for a calendar source). Who asks comes from the endpoint.
- * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, and how many sources were declared.
+ * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number, read: Array<{register: string, schema: string}>}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, how many sources were declared, and the register and schema pairs read.
  * @spec openspec/specs/attention-feed/spec.md#req-att-005
  */
 export async function loadAttentionFeed(ctx = {}) {
@@ -1125,16 +1125,45 @@ export async function loadAttentionFeed(ctx = {}) {
 		sources.map((source) => checkSource(source, context)),
 	)
 
-	const failedApps = [
+	return {
+		items: rank(entries.filter((entry) => !entry.failed && entry.attention)),
+		failedApps: failedNames(entries, invalid),
+		sourceCount: sources.length + invalid.length,
+		// The register and schema pairs read, so a widget can follow them
+		// (widget-subscriptions).
+		read: readPairs(sources),
+	}
+}
+
+/**
+ * The names of the apps whose count failed or whose declaration is invalid,
+ * each once, sorted.
+ *
+ * @param {Array<object>} entries The checked entries.
+ * @param {Array<object>} invalid The invalid declarations.
+ * @return {Array<string>} The names.
+ */
+function failedNames(entries, invalid) {
+	const names = [
 		...entries.filter((entry) => entry.failed).map((entry) => entry.appName),
 		...invalid.map((entry) => entry.appName || entry.appId),
 	]
+	return [...new Set(names)].sort((a, b) => a.localeCompare(b))
+}
 
-	return {
-		items: rank(entries.filter((entry) => !entry.failed && entry.attention)),
-		failedApps: [...new Set(failedApps)].sort((a, b) => a.localeCompare(b)),
-		sourceCount: sources.length + invalid.length,
-	}
+/**
+ * The register and schema pairs a list of sources reads.
+ *
+ * @param {Array<object>} sources The checked sources.
+ * @return {Array<{register: string, schema: string}>} The pairs.
+ */
+function readPairs(sources) {
+	return sources
+		.filter((source) => source?.source?.schema)
+		.map((source) => ({
+			register: source.source.register,
+			schema: source.source.schema,
+		}))
 }
 
 /**

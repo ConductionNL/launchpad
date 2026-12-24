@@ -31,6 +31,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\DashboardResolver;
+use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -69,6 +70,7 @@ class DashboardResolverSharedTest extends TestCase {
 		$this->resolver = new DashboardResolver(
 			dashboardMapper: $this->dashboardMapper,
 			placementMapper: $this->placementMapper,
+			permissions: $this->createMock(PermissionService::class),
 			shareService: $this->shareService,
 		);
 	}//end setUp()
@@ -184,6 +186,7 @@ class DashboardResolverSharedTest extends TestCase {
 		$resolver = new DashboardResolver(
 			dashboardMapper: $this->dashboardMapper,
 			placementMapper: $this->placementMapper,
+			permissions: $this->createMock(PermissionService::class),
 		);
 
 		$this->assertSame([], $resolver->findSharedLevels('recipient', []));

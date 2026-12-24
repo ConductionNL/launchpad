@@ -55,6 +55,7 @@ import { widgetBridge } from './services/widgetBridge.js'
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { applyCustomCss, GLOBAL_STYLE_ID } from './utils/customCss.js'
+import { linkDeferredStyles } from './utils/deferredStyles.js'
 import {
 	handOverOffTheWorkspace,
 	holdMountWhileShellShows,
@@ -75,8 +76,8 @@ import './publicPath.js'
 import './utils/installPrompt.js'
 import 'gridstack/dist/gridstack.min.css'
 // The library's own stylesheet (board look, widgets, dialogs) is not imported
-// here: the build copies it to css/nextcloud-vue.css and the page links it
-// (PageController::stylesFor), so the browser keeps it parsed between loads
+// here: the build copies it to css/nextcloud-vue.css and the page preloads it
+// (PageController::deferredStylesFor; linked by linkDeferredStyles), so the browser keeps it parsed between loads
 // instead of this bundle inserting ~1 MB of CSS text on every page load.
 import './styles/workspace.css'
 import './styles/motion.css'
@@ -301,7 +302,10 @@ app.provide('manifestLoading', manifestLoading)
 
 // first-paint-skeleton D4: while the server's shell shows, the mounted page
 // is laid out but hidden; the grid's first layout hands over (Views.vue).
-holdMountWhileShellShows()
-app.mount('#workspace-vue')
+// The page's big stylesheets load after the shell's first paint (deferredStyles.js).
+linkDeferredStyles().then(() => {
+	holdMountWhileShellShows()
+	app.mount('#workspace-vue')
+})
 
 export default app

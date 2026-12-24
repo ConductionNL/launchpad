@@ -458,9 +458,22 @@ export default {
 	overflow-wrap: anywhere;
 }
 
+/* A reading taller than its card (2x3 on the Vandaag start page, a two-line
+   condition) was centred past the content box's top, so the place line sat
+   under the card title. `safe` keeps the top in the card; any overflow goes
+   to the bottom instead. */
+.weather-widget {
+	align-items: safe center;
+	min-height: 0;
+}
+
 .weather-widget__location {
 	font-weight: 600;
 	color: var(--color-main-text);
+	max-width: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .weather-widget__body {

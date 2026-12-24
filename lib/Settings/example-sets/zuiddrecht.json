@@ -1,0 +1,20 @@
+{
+	"set": "zuiddrecht",
+	"$comment": "LaunchPad's part of the Zuiddrecht example set: the seed zuiddrecht-boards (colleagues, groups with beheer in launchpad-beheer, catalogue, announcements, team folder and the boards in every language the seed ships) and hanneke's closed maintenance notice. OpenRegister runs the seed through LaunchPad's DemoSeedHook after the set's own content, with the run password for the users the seed creates (followPassword: also for the seed's users that exist already, so a changed demo password reaches hanneke, communicatie, beheer and nieuw), and before it keeps group admin to the platform administrators. Replaces the 'Launchpad demo' step and hanneke's notice in workspace-demo's zuiddrecht setup.sh (OpenRegister change example-sets-from-config). Removing the set deletes the boards the seed created.",
+	"seed": {
+		"hook": "OCA\\LaunchPad\\Service\\DemoSeedHook",
+		"seed": "zuiddrecht-boards",
+		"options": {
+			"retireShowcases": true,
+			"followPassword": true,
+			"preferences": [
+				{
+					"$comment": "Hanneke closed the case system's maintenance notice.",
+					"user": "hanneke",
+					"key": "pref_dismissed-notices",
+					"value": "[\"5d0c3a91-7e2b-4f60-9a1d-2b8e6c4f0a12\"]"
+				}
+			]
+		}
+	}
+}

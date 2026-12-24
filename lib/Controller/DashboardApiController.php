@@ -1699,22 +1699,13 @@ class DashboardApiController extends Controller {
 		?array $placements = null,
 		?string $icon = null,
 	): JSONResponse {
-		// The icon and the look, as the owner route takes them, so the
-		// Groepsdashboards screen can set them on a group dashboard; the
-		// service validates them the same way (REQ-THM-001/002).
-		$patch = $this->buildGroupUpdateData(name: $name, description: $description, gridColumns: $gridColumns, placements: $placements)
-			+ array_filter(
-				['icon' => $icon] + $this->lookParams(),
-				static fn ($value): bool => $value !== null
-			);
-
+		$patch   = $this->buildGroupUpdateData(
+			fields: ['name' => $name, 'description' => $description, 'gridColumns' => $gridColumns, 'placements' => $placements, 'icon' => $icon]
+		);
 		$target  = new GroupDashboardTarget(groupId: $groupId, uuid: $uuid);
 		$refusal = $this->authorizeGroupUpdate(target: $target, patch: $patch);
-		if ($refusal !== null) {
-			return $refusal;
-		}
 
-		return $this->updateGroupDashboard(target: $target, patch: $patch);
+		return $refusal ?? $this->updateGroupDashboard(target: $target, patch: $patch);
 	}//end updateGroup()
 
 	/**
@@ -2757,33 +2748,19 @@ class DashboardApiController extends Controller {
 	}//end buildUpdateData()
 
 	/**
-	 * Build the patch payload for the group-shared update endpoint.
+	 * Build the patch payload for the group-shared update endpoint: the
+	 * fields the route takes plus the look, as the owner route takes it, so
+	 * the Groepsdashboards screen can set the icon and look on a group
+	 * dashboard; the service validates them the same way (REQ-THM-001/002).
 	 *
-	 * @param string|null $name The new name.
-	 * @param string|null $description The new description.
-	 * @param int|null $gridColumns The new grid columns.
-	 * @param array|null $placements Updated placements.
+	 * @param array<string, mixed> $fields The route's fields, null when not sent.
 	 *
-	 * @return array The non-null patch fields.
+	 * @return array<string, mixed> The non-null patch fields.
 	 */
-	private function buildGroupUpdateData(
-		?string $name,
-		?string $description,
-		?int $gridColumns,
-		?array $placements,
-	): array {
-		$fields = [
-			'name' => $name,
-			'description' => $description,
-			'gridColumns' => $gridColumns,
-			'placements' => $placements,
-		];
-
+	private function buildGroupUpdateData(array $fields): array {
 		return array_filter(
-			array: $fields,
-			callback: function ($value) {
-				return $value !== null;
-			}
+			array: $fields + $this->lookParams(),
+			callback: static fn ($value): bool => $value !== null
 		);
 	}//end buildGroupUpdateData()
 

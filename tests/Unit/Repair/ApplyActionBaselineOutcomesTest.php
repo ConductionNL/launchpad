@@ -78,7 +78,7 @@ class ApplyActionBaselineOutcomesTest extends TestCase {
 
 		$count = count($keys);
 		$added = count(array_diff($this->fillKeys(), $keys));
-		$this->assertGreaterThan(minimum: 0, actual: $added);
+		$this->assertGreaterThan(0, actual: $added);
 		$total = $count + $added;
 		$this->assertSame(
 			[

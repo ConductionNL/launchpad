@@ -215,7 +215,7 @@ class LaunchPadAdminTest extends TestCase {
 		$this->assertSame(expected: $section->getID(), actual: $admin->getSection());
 		$this->assertSame(expected: $section->getID(), actual: $announcements->getSection());
 		$this->assertSame(expected: 10, actual: $admin->getPriority());
-		$this->assertGreaterThan(minimum: $admin->getPriority(), actual: $announcements->getPriority());
+		$this->assertGreaterThan($admin->getPriority(), actual: $announcements->getPriority());
 		$this->assertNull(actual: $admin->getName());
 		$this->assertSame(expected: 'Launchpad announcements', actual: $announcements->getName());
 		$this->assertSame(expected: [], actual: $admin->getAuthorizedAppConfig());

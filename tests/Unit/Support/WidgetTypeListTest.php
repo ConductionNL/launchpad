@@ -106,7 +106,7 @@ class WidgetTypeListTest extends TestCase {
 		sort($last);
 		sort($current);
 
-		$this->assertGreaterThan(minimum: 1, actual: count($shipped));
+		$this->assertGreaterThan(1, actual: count($shipped));
 		$this->assertSame(
 			expected: $current,
 			actual: $last,

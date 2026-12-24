@@ -33,7 +33,7 @@ class AdminPageStateBuilderTest extends TestCase {
 
 	public function testTheAdminPageReceivesItsTabsVersionAndCounts(): void {
 		$sink  = [];
-		$state = $this->createMock(originalClassName: IInitialState::class);
+		$state = $this->createMock(IInitialState::class);
 		$state->method('provideInitialState')->willReturnCallback(
 			static function (string $key, mixed $value) use (&$sink): void {
 				$sink[$key] = $value;

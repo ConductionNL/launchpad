@@ -86,7 +86,7 @@ class AnnouncementCommentServiceTest extends TestCase {
 		$this->comments = $this->createMock(ICommentsManager::class);
 		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => ($uid === 'pieter') ? 'Pieter de Vries' : null);
-		$this->likes = $this->createMock(originalClassName: AnnouncementLikes::class);
+		$this->likes = $this->createMock(AnnouncementLikes::class);
 		$this->service = new AnnouncementCommentService(announcements: $this->announcements, comments: $this->comments, users: $users, likes: $this->likes);
 	}//end setUp()
 

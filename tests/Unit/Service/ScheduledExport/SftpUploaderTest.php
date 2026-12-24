@@ -47,7 +47,7 @@ class SftpUploaderTest extends TestCase {
 	 * @return SftpUploader
 	 */
 	private function uploader(array $system = []): SftpUploader {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (string)($system[$key] ?? $default)
 		);

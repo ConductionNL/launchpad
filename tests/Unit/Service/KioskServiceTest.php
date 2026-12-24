@@ -524,7 +524,7 @@ class KioskServiceTest extends TestCase {
 		$placement->setId(5);
 		$this->placementMapper->method('findByDashboardId')->willReturn([$placement]);
 
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->expects($this->once())
 			->method('visiblePlacements')
 			->with($this->callback(callback: static fn (array $placements): bool => $placements[0]['id'] === 5), '', false)

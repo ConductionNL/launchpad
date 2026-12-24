@@ -180,10 +180,10 @@ class SharingLimitsTest extends TestCase {
 	 * @return DashboardShareService The service.
 	 */
 	private function shareService(DashboardShareMapper $shares): DashboardShareService {
-		$dashboard = $this->getMockBuilder(Dashboard::class)->addMethods(['getUserId', 'getId', 'getName'])->getMock();
-		$dashboard->method('getUserId')->willReturn('pieter');
-		$dashboard->method('getId')->willReturn(7);
-		$dashboard->method('getName')->willReturn('Mine');
+		$dashboard = new Dashboard();
+		$dashboard->setUserId('pieter');
+		$dashboard->setId(7);
+		$dashboard->setName('Mine');
 		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 

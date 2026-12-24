@@ -100,7 +100,7 @@ class RedirectAnswerTest extends TestCase {
 	 * @return IResponse
 	 */
 	private function answer(int $status, string $location): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getHeader')->willReturnMap([['Location', $location]]);
 

@@ -267,13 +267,13 @@ class DashboardWidgetRegistryTest extends TestCase {
 		$service = new WidgetService(
 			platform: new WidgetPlatform(
 				dashboardManager: $manager,
-				userSession: $this->createMock(originalClassName: IUserSession::class),
+				userSession: $this->createMock(IUserSession::class),
 				registry: new DashboardWidgetRegistry(dashboardManager: $manager, appManager: $this->apps(), container: $this->container())
 			),
-			placementService: $this->createMock(originalClassName: PlacementService::class),
+			placementService: $this->createMock(PlacementService::class),
 			rendering: new WidgetRendering(
 				widgetFormatter: new WidgetFormatter(),
-				widgetItemLoader: $this->createMock(originalClassName: WidgetItemLoader::class)
+				widgetItemLoader: $this->createMock(WidgetItemLoader::class)
 			)
 		);
 

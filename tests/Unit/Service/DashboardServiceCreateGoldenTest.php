@@ -237,7 +237,7 @@ class DashboardServiceCreateGoldenTest extends TestCase {
 		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canCreateDashboard')->willReturn(true);
 		$permissions->method('canHaveMultipleDashboards')->willReturn(true);
-		$groupCreation = $this->createMock(originalClassName: GroupDashboardCreation::class);
+		$groupCreation = $this->createMock(GroupDashboardCreation::class);
 		$groupCreation->method('allows')->willReturn(true);
 
 		return new DashboardApiController(
@@ -304,7 +304,7 @@ class DashboardServiceCreateGoldenTest extends TestCase {
 		$bootstrap = new ReflectionMethod(DashboardService::class, 'tryCreateFromTemplate');
 		// A read provisions only for a user whose groups carry a role layout
 		// (REQ-SHELL-005); this one carries an empty one, so the bundle is placed.
-		$roles = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roles = $this->createMock(RoleFeaturePermissionService::class);
 		$roles->method('hasRoleLayoutDefaultsFor')->willReturn(true);
 		$roles->method('seedLayoutFromRoleDefaults')->willReturn(0);
 		$bootstrap->invoke($this->service(limits: new DashboardLimits(roleFeaturePerm: $roles)), 'dave');
@@ -376,9 +376,9 @@ class DashboardServiceCreateGoldenTest extends TestCase {
 	 * @return IFactory
 	 */
 	private function englishL10n(): IFactory {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return $factory;

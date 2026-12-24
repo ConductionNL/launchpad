@@ -48,7 +48,6 @@ use OCP\Lock\LockedException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use ZipArchive;
 
 /**
  * Manage bundled demo showcase dashboards.
@@ -271,7 +270,7 @@ class DemoShowcasesService {
 			return null;
 		}
 
-		return $this->readManifest(zipPath: $zipPath);
+		return (new ShowcaseArchive(logger: $this->logger))->manifest(zipPath: $zipPath);
 	}//end readShowcaseManifest()
 
 	/**
@@ -485,7 +484,7 @@ class DemoShowcasesService {
 	private function doInstallShowcase(string $showcaseId, string $lang): array {
 		$zipPath = $this->getZipPath(showcaseId: $showcaseId);
 
-		$payload = $this->loadDashboardPayload(zipPath: $zipPath);
+		$payload = (new ShowcaseArchive(logger: $this->logger))->dashboardPayload(zipPath: $zipPath);
 		$widgets = (array)($payload['widgets'] ?? []);
 
 		[$valid, $skipped] = $this->partitionWidgets(widgets: $widgets);
@@ -787,139 +786,6 @@ class DemoShowcasesService {
 	private function getZipPath(string $showcaseId): string {
 		return $this->getDataDir() . '/' . $showcaseId . '/' . $showcaseId . '.zip';
 	}//end getZipPath()
-
-	/**
-	 * Parse and return the manifest from a showcase ZIP archive.
-	 *
-	 * Returns `null` when the archive is unreadable or the manifest
-	 * is malformed; callers treat `null` as "skip this entry"
-	 * (REQ-DEMO-001 invalid-ZIP scenario).
-	 *
-	 * @param string $zipPath The ZIP path.
-	 *
-	 * @return array<string, mixed>|null The decoded manifest.
-	 */
-	private function readManifest(string $zipPath): ?array {
-		$zip = new ZipArchive();
-		if ($zip->open(filename: $zipPath, flags: ZipArchive::RDONLY) !== true) {
-			$this->logger->warning(
-				message: 'Showcase ZIP could not be opened',
-				context: ['path' => $zipPath]
-			);
-			return null;
-		}
-
-		try {
-			$raw = $zip->getFromName(name: 'manifest.json');
-			if ($raw === false) {
-				return null;
-			}
-
-			$decoded = json_decode(json: $raw, associative: true);
-			if (is_array($decoded) === false) {
-				return null;
-			}
-
-			return $decoded;
-		} finally {
-			$zip->close();
-		}
-	}//end readManifest()
-
-	/**
-	 * Load the dashboard payload from a showcase ZIP archive.
-	 *
-	 * Each showcase ZIP MUST contain exactly one `dashboards/{uuid}.json`
-	 * entry (the showcase IS the dashboard).
-	 *
-	 * @param string $zipPath The ZIP path.
-	 *
-	 * @return array<string, mixed> The decoded dashboard payload.
-	 *
-	 * @throws RuntimeException When the dashboard payload is missing or
-	 *                          malformed.
-	 */
-	private function loadDashboardPayload(string $zipPath): array {
-		$zip = new ZipArchive();
-		if ($zip->open(filename: $zipPath, flags: ZipArchive::RDONLY) !== true) {
-			throw new RuntimeException(
-				message: 'Could not open showcase archive: ' . $zipPath
-			);
-		}
-
-		try {
-			$payload = $this->firstDashboardEntry(zip: $zip);
-		} finally {
-			$zip->close();
-		}
-
-		if ($payload !== null) {
-			return $payload;
-		}
-
-		throw new RuntimeException(
-			message: 'Showcase archive contained no dashboard JSON entry.'
-		);
-	}//end loadDashboardPayload()
-
-	/**
-	 * The first `dashboards/*.json` entry of an open archive that decodes
-	 * to a JSON object or list.
-	 *
-	 * @param ZipArchive $zip The open archive.
-	 *
-	 * @return array<string, mixed>|null The payload, or null when none decodes.
-	 */
-	private function firstDashboardEntry(ZipArchive $zip): ?array {
-		for ($i = 0; $i < $zip->numFiles; $i++) {
-			if ($this->isDashboardEntryName(name: (string)$zip->getNameIndex(index: $i)) === false) {
-				continue;
-			}
-
-			$decoded = $this->decodeZipEntry(zip: $zip, index: $i);
-			if ($decoded !== null) {
-				return $decoded;
-			}
-		}
-
-		return null;
-	}//end firstDashboardEntry()
-
-	/**
-	 * Whether an archive entry name is a dashboard payload
-	 * (`dashboards/*.json`).
-	 *
-	 * @param string $name The entry name.
-	 *
-	 * @return bool True for a dashboard payload entry.
-	 */
-	private function isDashboardEntryName(string $name): bool {
-		return str_starts_with(haystack: $name, needle: 'dashboards/') === true
-			&& str_ends_with(haystack: $name, needle: '.json') === true;
-	}//end isDashboardEntryName()
-
-	/**
-	 * Decode one archive entry, null when it is unreadable or not a JSON
-	 * object or list.
-	 *
-	 * @param ZipArchive $zip   The open archive.
-	 * @param integer    $index The entry index.
-	 *
-	 * @return array<string, mixed>|null The decoded entry, or null.
-	 */
-	private function decodeZipEntry(ZipArchive $zip, int $index): ?array {
-		$raw = $zip->getFromIndex(index: $index);
-		if ($raw === false) {
-			return null;
-		}
-
-		$decoded = json_decode(json: $raw, associative: true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		return $decoded;
-	}//end decodeZipEntry()
 
 	/**
 	 * Hydrate a Dashboard entity for a freshly-installed showcase.

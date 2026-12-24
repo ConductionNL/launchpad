@@ -22,6 +22,7 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageController;
+use OCA\LaunchPad\Controller\ViewerApps;
 use OCA\LaunchPad\Controller\PageSettingsSources;
 use OCA\LaunchPad\Controller\PageSources;
 use OCA\LaunchPad\Db\Dashboard;
@@ -56,6 +57,7 @@ use RuntimeException;
  * @uses \OCA\LaunchPad\Controller\VisibleDashboards
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  * @uses \OCA\LaunchPad\Controller\WorkspaceStylesheets
+ * @uses \OCA\LaunchPad\Controller\ViewerApps
  */
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
@@ -109,36 +111,6 @@ class PageControllerHelpersTest extends TestCase {
 	}
 
 	/**
-	 * A controller whose settings carry the given app manager.
-	 *
-	 * @param IAppManager|null $appManager The app manager, or null for none.
-	 *
-	 * @return PageController
-	 */
-	private function controllerWithApps(?IAppManager $appManager): PageController {
-		return new PageController(
-			request: $this->createMock(IRequest::class),
-			sources: new PageSources(
-				initialState: $this->createMock(IInitialState::class),
-				widgetService: $this->widgets,
-				dashboards: new PageDashboards(dashboardService: $this->dashboards),
-				adminTemplateService: $this->templates
-			),
-			userSession: $this->session,
-			settings: new PageSettingsSources(
-				roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
-				treeService: $this->tree,
-				logger: $this->logger,
-				adminSettingsService: $this->createMock(AdminSettingsService::class),
-				publicStartPage: $this->createMock(\OCA\LaunchPad\Service\PublicStartPage::class),
-				urlGenerator: $this->createMock(\OCP\IURLGenerator::class),
-				searchShortcuts: $this->createMock(\OCA\LaunchPad\Service\SearchShortcutService::class),
-				appManager: $appManager
-			)
-		);
-	}
-
-	/**
 	 * Engagement-communities REQ-COMM-004: Talk counts as enabled only when
 	 * the app manager says so for the signed-in user.
 	 *
@@ -152,11 +124,10 @@ class PageControllerHelpersTest extends TestCase {
 			->method('isEnabledForUser')
 			->with('spreed', $user)
 			->willReturnOnConsecutiveCalls(true, false);
-		$controller = $this->controllerWithApps(appManager: $apps);
-		$check = new ReflectionMethod(PageController::class, 'isAppEnabledForViewer');
+		$viewerApps = $this->viewerApps(appManager: $apps);
 
-		$this->assertTrue(condition: $check->invoke($controller, 'spreed'));
-		$this->assertFalse(condition: $check->invoke($controller, 'spreed'));
+		$this->assertTrue(condition: $viewerApps->isEnabled(appId: 'spreed'));
+		$this->assertFalse(condition: $viewerApps->isEnabled(appId: 'spreed'));
 	}
 
 	/**
@@ -172,11 +143,10 @@ class PageControllerHelpersTest extends TestCase {
 		$apps->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId, $viewer): bool => $appId === 'openregister' && $viewer === $user
 		);
-		$check = new ReflectionMethod(PageController::class, 'isAppEnabledForViewer');
-		$controller = $this->controllerWithApps(appManager: $apps);
+		$viewerApps = $this->viewerApps(appManager: $apps);
 
-		$this->assertTrue(condition: $check->invoke($controller, 'openregister'));
-		$this->assertFalse(condition: $check->invoke($controller, 'integration_openproject'));
+		$this->assertTrue(condition: $viewerApps->isEnabled(appId: 'openregister'));
+		$this->assertFalse(condition: $viewerApps->isEnabled(appId: 'integration_openproject'));
 	}
 
 	/**
@@ -188,22 +158,21 @@ class PageControllerHelpersTest extends TestCase {
 	public function testARenamedFleetAppAnswersWithItsInstalledId(): void {
 		$user = $this->createMock(originalClassName: IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$check = new ReflectionMethod(PageController::class, 'enabledFleetAppId');
 
 		$legacy = $this->createMock(originalClassName: IAppManager::class);
 		$legacy->method('isInstalled')->willReturnCallback(static fn (string $appId): bool => $appId === 'procest');
 		$legacy->method('isEnabledForUser')->willReturn(true);
-		$this->assertSame(expected: 'procest', actual: $check->invoke($this->controllerWithApps(appManager: $legacy), 'dossiq'));
+		$this->assertSame(expected: 'procest', actual: $this->viewerApps(appManager: $legacy)->enabledFleetAppId(canonical: 'dossiq'));
 
 		$disabled = $this->createMock(originalClassName: IAppManager::class);
 		$disabled->method('isInstalled')->willReturn(true);
 		$disabled->method('isEnabledForUser')->willReturn(false);
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $disabled), 'dossiq'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: $disabled)->enabledFleetAppId(canonical: 'dossiq'));
 
 		$absent = $this->createMock(originalClassName: IAppManager::class);
 		$absent->method('isInstalled')->willReturn(false);
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $absent), 'dossiq'));
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'dossiq'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: $absent)->enabledFleetAppId(canonical: 'dossiq'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: null)->enabledFleetAppId(canonical: 'dossiq'));
 	}
 
 	/**
@@ -212,15 +181,25 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTalkIsOffWithoutASessionAnAppManagerOrWhenTheCheckFails(): void {
-		$check = new ReflectionMethod(PageController::class, 'isAppEnabledForViewer');
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'spreed'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: null)->isEnabled(appId: 'spreed'));
 
 		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'spreed'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: null)->isEnabled(appId: 'spreed'));
 
 		$failing = $this->createMock(IAppManager::class);
 		$failing->method('isEnabledForUser')->willThrowException(new RuntimeException('app store down'));
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $failing), 'spreed'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: $failing)->isEnabled(appId: 'spreed'));
+	}
+
+	/**
+	 * The viewer's apps as the page reads them, for the given app manager.
+	 *
+	 * @param IAppManager|null $appManager The app manager, or null.
+	 *
+	 * @return ViewerApps
+	 */
+	private function viewerApps(?IAppManager $appManager): ViewerApps {
+		return new ViewerApps(userSession: $this->session, appManager: $appManager);
 	}
 
 	public function testUserIdIsEmptyWithoutASession(): void {

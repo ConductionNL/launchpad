@@ -37,6 +37,7 @@ use RuntimeException;
  * @uses \OCA\LaunchPad\Db\Dashboard
  * @uses \OCA\LaunchPad\Db\WidgetPlacement
  * @uses \OCA\LaunchPad\Service\StartPageTopLayout
+ * @uses \OCA\LaunchPad\Service\StartPageRow
  */
 class ArrangeStartPageTopTest extends TestCase {
 

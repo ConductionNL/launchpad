@@ -54,6 +54,8 @@ use ReflectionProperty;
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(RateLimitService::class)]
 #[UsesClass(ScopeEnforcementService::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedControllerTest extends TestCase {
 
 	private EmbedRenderService&MockObject $renderer;
@@ -212,8 +214,9 @@ class EmbedControllerTest extends TestCase {
 		$this->admit(token: self::token(policy: ['requestsPerMinute' => 60, 'burstSize' => 1]));
 		$this->renderer->method('page')->willReturn(new TemplateResponse('launchpad', 'embed'));
 		$events = [];
-		$this->telemetry->method('record')->willReturnCallback(function (...$args) use (&$events): void {
-			$events[] = [$args[0], $args[1], $args[6]];
+		$this->telemetry->method('record')->willReturnCallback(function (string $tokenId, EmbedAnswer $answer) use (&$events): ?array {
+			$events[] = [$tokenId, $answer->eventType, $answer->status];
+			return null;
 		});
 		$controller = $this->controller(request: $this->request());
 

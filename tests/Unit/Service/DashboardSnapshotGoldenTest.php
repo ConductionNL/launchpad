@@ -42,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Db\DashboardVersion
  * @uses   \OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber
+ * @uses   \OCA\LaunchPad\Service\Versions\SnapshotFields
+ * @uses   \OCA\LaunchPad\Service\Versions\SnapshotDebounce
  */
 class DashboardSnapshotGoldenTest extends TestCase {
 

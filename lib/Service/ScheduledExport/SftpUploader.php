@@ -67,6 +67,8 @@ class SftpUploader {
 	 * @param array<string, mixed> $config The channel configuration.
 	 *
 	 * @return string|null The key file path, null when key authentication is not configured.
+	 *
+	 * @throws DeliveryException When no temporary file can be made for the key.
 	 */
 	private function keyFileFor(array $config): ?string {
 		if (is_string($config['privateKey'] ?? null) === false || $config['privateKey'] === '') {
@@ -74,8 +76,12 @@ class SftpUploader {
 		}
 
 		$keyFile = tempnam(sys_get_temp_dir(), 'lpk');
-		file_put_contents((string)$keyFile, $config['privateKey']);
-		chmod((string)$keyFile, 0600);
+		if ($keyFile === false) {
+			throw new DeliveryException('No temporary file could be made for the private key');
+		}
+
+		file_put_contents($keyFile, $config['privateKey']);
+		chmod($keyFile, 0600);
 
 		return $keyFile;
 	}//end keyFileFor()

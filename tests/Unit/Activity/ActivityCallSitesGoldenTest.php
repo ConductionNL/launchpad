@@ -52,6 +52,7 @@ use ReflectionClass;
  * @uses   \OCA\LaunchPad\Activity\DebounceHelper
  * @uses   \OCA\LaunchPad\Activity\PublisherTools
  * @uses   \OCA\LaunchPad\Db\Dashboard
+ * @uses   \OCA\LaunchPad\Service\AcknowledgementReport
  */
 class ActivityCallSitesGoldenTest extends TestCase {
 

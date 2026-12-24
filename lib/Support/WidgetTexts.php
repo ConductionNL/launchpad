@@ -56,17 +56,6 @@ final class WidgetTexts {
 	private const LANGUAGE_KEY = '/^[a-z]{2}([_-][A-Za-z]{2,4})?$/';
 
 	/**
-	 * Two-letter content keys that are not languages; an object made of only
-	 * these is never taken for a stray language map. The comparison
-	 * operators of a source filter belong here too: `{"lt": "@now"}` is a
-	 * filter on a date, not a Lithuanian text (cloud's Klanttickets stat,
-	 * 20 Dec 2026, was refused with HTTP 400 on its `slaDeadline` filter).
-	 *
-	 * @var list<string>
-	 */
-	private const NOT_LANGUAGES = ['id', 'to', 'at', 'by', 'on', 'or', 'if', 'is', 'as', 'up', 'x', 'y', 'lt', 'gt', 'le', 'ge', 'eq', 'ne', 'in'];
-
-	/**
 	 * The decoded path list, per file.
 	 *
 	 * @var array<string, array<string, list<string>>>
@@ -599,69 +588,12 @@ final class WidgetTexts {
 	 * @return string|null The offending path.
 	 *
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StrayLanguageMaps is a stateless walk over the same text value shape.
 	 */
 	public static function strayMapPath(array $content, array $paths): ?string {
-		$allowed = array_map(static fn (string $path): string => str_replace('[]', '', $path), $paths);
-		return self::findStray(node: $content, prefix: '', allowed: $allowed);
+		return StrayLanguageMaps::first(content: $content, paths: $paths);
 	}//end strayMapPath()
-
-	/**
-	 * Walk a node for a map outside the allowed paths.
-	 *
-	 * @param mixed        $node    The node.
-	 * @param string       $prefix  The node's path, array indexes left out.
-	 * @param list<string> $allowed The allowed paths without `[]`.
-	 *
-	 * @return string|null The offending path.
-	 */
-	private static function findStray(mixed $node, string $prefix, array $allowed): ?string {
-		if (is_array($node) === false) {
-			return null;
-		}
-
-		if (self::isLanguageMap(node: $node, prefix: $prefix) === true) {
-			return self::strayPath(prefix: $prefix, allowed: $allowed);
-		}
-
-		foreach ((new TextPaths())->ofChildren(node: $node, prefix: $prefix) as $key => $childPath) {
-			$found = self::findStray(node: $node[$key], prefix: $childPath, allowed: $allowed);
-			if ($found !== null) {
-				return $found;
-			}
-		}
-
-		return null;
-	}//end findStray()
-
-	/**
-	 * Whether a node below the root is a language map (keys beyond the
-	 * non-language ones).
-	 *
-	 * @param array<mixed> $node   The node.
-	 * @param string       $prefix The node's path.
-	 *
-	 * @return bool
-	 */
-	private static function isLanguageMap(array $node, string $prefix): bool {
-		return $prefix !== '' && self::isMap(value: $node) === true
-			&& array_diff(array_keys($node), self::NOT_LANGUAGES) !== [];
-	}//end isLanguageMap()
-
-	/**
-	 * The path of a language map when it is not an allowed one, else null.
-	 *
-	 * @param string       $prefix  The map's path.
-	 * @param list<string> $allowed The allowed paths without `[]`.
-	 *
-	 * @return string|null
-	 */
-	private static function strayPath(string $prefix, array $allowed): ?string {
-		if (in_array($prefix, $allowed, true) === true) {
-			return null;
-		}
-
-		return $prefix;
-	}//end strayPath()
 
 	/**
 	 * Split a path into segments.

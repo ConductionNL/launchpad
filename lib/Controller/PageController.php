@@ -168,6 +168,55 @@ class PageController extends Controller {
 			'defaultDashboardUuid' => $bootReads['defaultDashboard']['uuid'] ?? null,
 		];
 
+		$this->applyInitialState(
+			userId: $userId,
+			inputs: $inputs,
+			read: [
+				'settings'       => $settings,
+				'widgets'        => $widgets,
+				'allowedWidgets' => $allowedWidgets,
+				'routingGroup'   => $routingGroup,
+				'isAdmin'        => $isAdmin,
+				'visible'        => $visible,
+				'active'         => $active,
+				'activeState'    => $activeState,
+				'descriptors'    => $descriptors,
+				'bootReads'      => $bootReads,
+			]
+		);
+
+		// First-paint-skeleton D1: the header and the widget frames in the
+		// page's HTML, from the same values; none without a dashboard.
+		// standard-navigation-on-app-pages 1.6: none on the app's other pages.
+		$context = ['user' => $this->userSession->getUser(), 'reloadUrl' => $this->request->getRequestUri(), 'deepLink' => $deepLink] + $inputs;
+
+		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
+	}//end index()
+
+	/**
+	 * Fill the workspace initial-state contract from what index() read.
+	 *
+	 * @param string               $userId The reader's id, '' when anonymous
+	 * @param array<string, mixed> $inputs The first-paint inputs
+	 * @param array<string, mixed> $read   The settings, widgets, dashboards and boot reads index() resolved
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md
+	 */
+	private function applyInitialState(string $userId, array $inputs, array $read): void {
+		[
+			'settings'       => $settings,
+			'widgets'        => $widgets,
+			'allowedWidgets' => $allowedWidgets,
+			'routingGroup'   => $routingGroup,
+			'isAdmin'        => $isAdmin,
+			'visible'        => $visible,
+			'active'         => $active,
+			'activeState'    => $activeState,
+			'descriptors'    => $descriptors,
+			'bootReads'      => $bootReads,
+		] = $read;
 		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
 
 		$builder
@@ -206,14 +255,7 @@ class PageController extends Controller {
 			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
 			->setWorkspaceApiReads($inputs['apiReads'])
 			->apply();
-
-		// First-paint-skeleton D1: the header and the widget frames in the
-		// page's HTML, from the same values; none without a dashboard.
-		// standard-navigation-on-app-pages 1.6: none on the app's other pages.
-		$context = ['user' => $this->userSession->getUser(), 'reloadUrl' => $this->request->getRequestUri(), 'deepLink' => $deepLink] + $inputs;
-
-		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
-	}//end index()
+	}//end applyInitialState()
 
 	/**
 	 * The signed-in reader's admin flag, visible dashboards and active

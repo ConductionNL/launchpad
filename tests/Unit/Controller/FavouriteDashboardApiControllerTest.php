@@ -21,12 +21,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\FavouriteDashboardApiController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\FavouriteDashboardApiController::class)]
 class FavouriteDashboardApiControllerTest extends TestCase {
 
 	/**

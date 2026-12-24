@@ -27,19 +27,20 @@ use OCA\LaunchPad\Kernel\Contracts\AnnouncementServiceInterface;
 use OCA\LaunchPad\Service\AnnouncementAudience;
 use OCA\LaunchPad\Service\AnnouncementReceiptReport;
 use OCA\LaunchPad\Service\ReadReceiptPeople;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementReceiptReport.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementReceiptReport
- * @uses   \OCA\LaunchPad\Db\AnnouncementReceipt
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementReceiptReport::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AnnouncementReceipt::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class AnnouncementReceiptReportTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';

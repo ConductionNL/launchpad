@@ -23,11 +23,10 @@ namespace Unit\Repair;
 use OCA\LaunchPad\Repair\MirrorSharedDashboards;
 use OCA\LaunchPad\Service\Discussion\DashboardDiscussionMirror;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Repair\MirrorSharedDashboards
- */
+#[CoversClass(\OCA\LaunchPad\Repair\MirrorSharedDashboards::class)]
 class MirrorSharedDashboardsTest extends TestCase {
 
 	public function testTheStepMirrorsEverySharedDashboardAndReportsTheCount(): void {

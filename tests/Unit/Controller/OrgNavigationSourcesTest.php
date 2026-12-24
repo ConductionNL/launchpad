@@ -23,12 +23,11 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\OrgNavigationSources;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\OrgNavigationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\OrgNavigationSources
- */
+#[CoversClass(\OCA\LaunchPad\Controller\OrgNavigationSources::class)]
 class OrgNavigationSourcesTest extends TestCase {
 
 	/**

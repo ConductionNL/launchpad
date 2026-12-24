@@ -33,12 +33,12 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IURLGenerator;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\VideoFileService
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- */
+#[CoversClass(\OCA\LaunchPad\Service\VideoFileService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class VideoFileServiceTest extends TestCase {
 
 	/**

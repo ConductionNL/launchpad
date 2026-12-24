@@ -17,6 +17,7 @@ use OCP\App\IAppManager;
 use OCP\IL10N;
 use OCP\IUser;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
@@ -289,11 +290,11 @@ class AttentionSourceServiceTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider brokenDeclarations
 	 *
 	 * @param array<string, mixed>|string $declaration The broken file.
 	 * @param string $reason What the refusal must say.
 	 */
+	#[DataProvider('brokenDeclarations')]
 	public function testEveryRuleOfTheDeclarationIsChecked(array|string $declaration, string $reason): void {
 		$this->installApp('broken', $declaration);
 

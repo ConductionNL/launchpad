@@ -18,16 +18,17 @@ namespace Unit\Support;
 
 use OCA\LaunchPad\Support\WidgetTexts;
 use OCA\LaunchPad\Support\WidgetTypeList;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for WidgetTexts.
- *
- * @covers \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\WidgetTypeList
- * @uses \OCA\LaunchPad\Support\StrayLanguageMaps
- * @uses \OCA\LaunchPad\Support\TextPaths
  */
+#[CoversClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetTextsTest extends TestCase {
 
 	/**

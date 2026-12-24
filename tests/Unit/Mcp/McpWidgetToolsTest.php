@@ -24,6 +24,8 @@ use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCA\LaunchPad\Service\WidgetService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -31,16 +33,15 @@ use PHPUnit\Framework\TestCase;
  * The widget and tile tools call WidgetService as the widgetApi routes do,
  * after the route's action and per-object check, and refuse what they leave
  * to the app.
- *
- * @covers \OCA\LaunchPad\Mcp\McpWidgetTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Controller\WidgetApiSources
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Exception\StalePlacementException
- * @uses   \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpWidgetTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\StalePlacementException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class McpWidgetToolsTest extends TestCase {
 
 	/**

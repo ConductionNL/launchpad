@@ -26,13 +26,14 @@ use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for AnnouncementReminder.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementReminder
- * @uses   \OCA\LaunchPad\Db\Announcement
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementReminder::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 class AnnouncementReminderTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';

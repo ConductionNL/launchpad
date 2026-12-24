@@ -13,17 +13,19 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\LaunchPad\Service\FirstPaintMeta;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The rights and last change of the shell's meta line, as
  * DashboardPageHeader.vue words them (rightsText, lastChangedText).
  *
- * @covers \OCA\LaunchPad\Service\FirstPaintMeta
  *
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
- * @uses \OCA\LaunchPad\Service\FirstPaintGreeting
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintMeta::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGreeting::class)]
 class FirstPaintMetaTest extends TestCase {
 
 	/**

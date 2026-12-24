@@ -21,17 +21,18 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\CountOpenTicketsInSeededTodaySummary;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The seeded banner's ticket count reads the Klanttickets figure's statuses; anything else is kept.
- *
- * @covers \OCA\LaunchPad\Repair\CountOpenTicketsInSeededTodaySummary
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\CountOpenTicketsInSeededTodaySummary::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 
 	/**

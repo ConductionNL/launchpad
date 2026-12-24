@@ -20,15 +20,16 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\StartPageRow;
 use OCA\LaunchPad\Service\StartPageTopLayout;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The grid questions about a start page's first row.
- *
- * @covers \OCA\LaunchPad\Service\StartPageTopLayout
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\StartPageRow
  */
+#[CoversClass(\OCA\LaunchPad\Service\StartPageTopLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageRow::class)]
 class StartPageTopLayoutTest extends TestCase {
 
 	/**

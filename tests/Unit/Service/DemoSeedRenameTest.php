@@ -106,9 +106,6 @@ class DemoSeedRenameTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedNames
-	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedNames')]
 	public function testItRefusesANameThatWouldBreakAStoredText(string $from, string $to): void {
 		$runs = [];

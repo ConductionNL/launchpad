@@ -19,6 +19,7 @@ namespace Unit\Service;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -69,9 +70,7 @@ class AdminSettingsPinnedCommunitiesTest extends TestCase {
 		];
 	}//end notATokenProvider()
 
-	/**
-	 * @dataProvider notATokenProvider
-	 */
+	#[DataProvider('notATokenProvider')]
 	public function testAnEntryThatIsNotATokenIsRefusedAndNothingIsStored(mixed $entry): void {
 		$this->settingMapper->expects($this->never())->method('setSetting');
 

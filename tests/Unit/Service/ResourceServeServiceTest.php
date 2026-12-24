@@ -26,6 +26,7 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -118,9 +119,7 @@ class ResourceServeServiceTest extends TestCase {
 		$this->assertSame([$a], $this->service->listFiles());
 	}
 
-	/**
-	 * @dataProvider contentTypeProvider
-	 */
+	#[DataProvider('contentTypeProvider')]
 	public function testContentTypeForFilename(string $filename, string $expected): void {
 		$this->assertSame($expected, $this->service->contentTypeForFilename(filename: $filename));
 	}

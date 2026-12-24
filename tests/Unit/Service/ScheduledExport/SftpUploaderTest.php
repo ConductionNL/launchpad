@@ -27,14 +27,16 @@ use OCA\LaunchPad\Service\ScheduledExport\DeliveryException;
 use OCA\LaunchPad\Service\ScheduledExport\RenderResult;
 use OCA\LaunchPad\Service\ScheduledExport\SftpUploader;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\SftpUploader
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\SftpUploader::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
 class SftpUploaderTest extends TestCase {
 
 	/**
@@ -45,6 +47,17 @@ class SftpUploaderTest extends TestCase {
 	 * @return SftpUploader
 	 */
 	private function uploader(array $system = []): SftpUploader {
+		return new SftpUploader($this->systemConfig(system: $system));
+	}//end uploader()
+
+	/**
+	 * A system config that answers with the given config.php values.
+	 *
+	 * @param array<string, mixed> $system The config.php values.
+	 *
+	 * @return IConfig
+	 */
+	private function systemConfig(array $system = []): IConfig {
 		$config = $this->createMock(originalClassName: IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (string)($system[$key] ?? $default)
@@ -52,8 +65,8 @@ class SftpUploaderTest extends TestCase {
 		$config->method('getSystemValue')->willReturnCallback(
 			static fn (string $key, mixed $default = ''): mixed => $system[$key] ?? $default
 		);
-		return new SftpUploader($config);
-	}//end uploader()
+		return $config;
+	}//end systemConfig()
 
 	/**
 	 * Without a proxy in config.php the transfer goes direct.
@@ -197,7 +210,7 @@ class SftpUploaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUploadSendsTheBytesAndMeasuresTheStoredSize(): void {
-		$uploader = new class () extends SftpUploader {
+		$uploader = new class ($this->systemConfig()) extends SftpUploader {
 
 			/**
 			 * @var list<array{options: array<int, mixed>, info: int|null, keyMode: int|null}>
@@ -232,7 +245,7 @@ class SftpUploaderTest extends TestCase {
 	 * @return void
 	 */
 	public function testADifferentStoredSizeIsRefused(): void {
-		$uploader = new class () extends SftpUploader {
+		$uploader = new class ($this->systemConfig()) extends SftpUploader {
 
 			/**
 			 * @var array<int, mixed>

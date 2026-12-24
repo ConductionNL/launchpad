@@ -30,18 +30,19 @@ use OCA\LaunchPad\Exception\ShareExpiredException;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
 use OCP\AppFramework\Services\IInitialState;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Messages and codes of the dashboard error exceptions.
- *
- * @covers \OCA\LaunchPad\Exception\DashboardHasChildrenException
- * @covers \OCA\LaunchPad\Exception\MissingInitialStateException
- * @covers \OCA\LaunchPad\Exception\ShareExpiredException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
- * @uses   \OCA\LaunchPad\Service\InitialState\Page
  */
+#[CoversClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\MissingInitialStateException::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\ShareExpiredException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialStateBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialState\Page::class)]
 class DashboardErrorExceptionsTest extends TestCase {
 
 	/**

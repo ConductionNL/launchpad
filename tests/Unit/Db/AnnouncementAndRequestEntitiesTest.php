@@ -26,13 +26,12 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementFollow;
 use OCA\LaunchPad\Db\AppRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\Announcement
- * @covers \OCA\LaunchPad\Db\AnnouncementFollow
- * @covers \OCA\LaunchPad\Db\AppRequest
- */
+#[CoversClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[CoversClass(\OCA\LaunchPad\Db\AnnouncementFollow::class)]
+#[CoversClass(\OCA\LaunchPad\Db\AppRequest::class)]
 class AnnouncementAndRequestEntitiesTest extends TestCase {
 
 	public function testAppRequestSerialisesEveryColumn(): void {

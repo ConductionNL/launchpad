@@ -22,33 +22,34 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\MetadataAdminController;
-use OCA\LaunchPad\Service\RequestGuard;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Db\MetadataField;
 use OCA\LaunchPad\Db\MetadataFieldMapper;
 use OCA\LaunchPad\Db\MetadataValueMapper;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\MetadataService;
 use OCA\LaunchPad\Service\MetadataValidationService;
+use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
 
 /**
  * The metadata field rows of the admin endpoints, case by case.
- *
- * @covers \OCA\LaunchPad\Controller\MetadataAdminController
- * @covers \OCA\LaunchPad\Service\MetadataService
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\MetadataField
- * @uses   \OCA\LaunchPad\Service\RequestGuard
  */
+#[CoversClass(\OCA\LaunchPad\Controller\MetadataAdminController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\MetadataService::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\MetadataField::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
 class MetadataFieldWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/metadata-field-write.json';

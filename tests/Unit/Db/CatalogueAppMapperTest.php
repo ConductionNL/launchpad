@@ -21,12 +21,12 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\CatalogueAppMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\CatalogueAppMapper
- * @uses   \OCA\LaunchPad\Db\CatalogueApp
- */
+#[CoversClass(\OCA\LaunchPad\Db\CatalogueAppMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\CatalogueApp::class)]
 class CatalogueAppMapperTest extends TestCase {
 
 	/**

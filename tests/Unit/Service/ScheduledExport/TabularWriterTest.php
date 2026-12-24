@@ -24,16 +24,17 @@ declare(strict_types=1);
 namespace Unit\Service\ScheduledExport;
 
 use OCA\LaunchPad\Service\ScheduledExport\RenderException;
-use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\TabularWriter
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\TabularWriter::class)]
 class TabularWriterTest extends TestCase {
 
 	private const CHART = ['title' => 'Bezwaren per maand', 'headers' => ['maand', 'aantal'], 'rows' => [['jan', 12], ['feb', 9]]];

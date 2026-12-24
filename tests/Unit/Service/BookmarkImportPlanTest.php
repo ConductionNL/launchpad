@@ -24,11 +24,10 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\BookmarkImportPlan;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\BookmarkImportPlan
- */
+#[CoversClass(\OCA\LaunchPad\Service\BookmarkImportPlan::class)]
 class BookmarkImportPlanTest extends TestCase {
 	/**
 	 * Five web bookmarks and a bookmarklet: the bookmarklet is skipped with

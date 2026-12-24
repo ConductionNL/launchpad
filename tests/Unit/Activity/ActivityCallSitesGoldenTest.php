@@ -21,40 +21,41 @@ declare(strict_types=1);
 
 namespace Unit\Activity;
 
-use OCA\LaunchPad\Activity\PublisherTools;
 use Closure;
 use OCA\LaunchPad\Activity\ActivityPublisher;
 use OCA\LaunchPad\Activity\DebounceHelper;
+use OCA\LaunchPad\Activity\PublisherTools;
 use OCA\LaunchPad\Db\Acknowledgement;
+use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\BulkOperationService;
-use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\Activity\IEvent;
 use OCP\Activity\IManager;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ReflectionClass;
 
 /**
  * The audit rows of three services, case by case.
- *
- * @covers \OCA\LaunchPad\Service\AcknowledgementService
- * @covers \OCA\LaunchPad\Service\BulkOperationService
- * @covers \OCA\LaunchPad\Service\TemplateResyncService
- * @uses   \OCA\LaunchPad\Activity\ActivityPublisher
- * @uses   \OCA\LaunchPad\Db\Acknowledgement
- * @uses   \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
- * @uses   \OCA\LaunchPad\Activity\DebounceHelper
- * @uses   \OCA\LaunchPad\Activity\PublisherTools
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Service\AcknowledgementReport
- * @uses   \OCA\LaunchPad\Service\TemplatePlacementFields
  */
+#[CoversClass(\OCA\LaunchPad\Service\AcknowledgementService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\BulkOperationService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\TemplateResyncService::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityPublisher::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Acknowledgement::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\PublisherTools::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AcknowledgementReport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TemplatePlacementFields::class)]
 class ActivityCallSitesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/activity-call-sites.json';

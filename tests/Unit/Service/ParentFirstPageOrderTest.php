@@ -19,12 +19,12 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\Confluence\ParsedPage;
 use OCA\LaunchPad\Service\ParentFirstPageOrder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\ParentFirstPageOrder
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
- */
+#[CoversClass(\OCA\LaunchPad\Service\ParentFirstPageOrder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedPage::class)]
 class ParentFirstPageOrderTest extends TestCase {
 	private function page(string $id, ?string $parent = null): ParsedPage {
 		return new ParsedPage(

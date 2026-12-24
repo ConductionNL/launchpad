@@ -33,6 +33,7 @@ use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -223,10 +224,10 @@ class RoleFeaturePermissionSaveTest extends TestCase {
 	}//end incompleteLayoutKeys()
 
 	/**
-	 * @dataProvider incompleteLayoutKeys
 	 * @param array $data Data.
 	 * @return void
 	 */
+	#[DataProvider('incompleteLayoutKeys')]
 	public function testSaveLayoutDefaultRejectsMissingKeys(array $data): void {
 		$this->defaultMapper->expects($this->never())->method('insert');
 

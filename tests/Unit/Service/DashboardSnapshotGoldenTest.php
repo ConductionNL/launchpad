@@ -31,20 +31,21 @@ use OCA\LaunchPad\Service\VersionStores;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The snapshot rows, case by case.
- *
- * @covers \OCA\LaunchPad\Service\DashboardVersionService
- * @uses   \OCA\LaunchPad\Service\VersionStores
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardVersion
- * @uses   \OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber
- * @uses   \OCA\LaunchPad\Service\Versions\SnapshotFields
- * @uses   \OCA\LaunchPad\Service\Versions\SnapshotDebounce
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardVersionService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VersionStores::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotDebounce::class)]
 class DashboardSnapshotGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-snapshot.json';

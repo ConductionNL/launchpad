@@ -25,14 +25,14 @@ use OCA\LaunchPad\Service\AnalyticsService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the personal analytics opt-out route.
- *
- * @covers \OCA\LaunchPad\Controller\AnalyticsOptOutController
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AnalyticsOptOutController::class)]
 class AnalyticsOptOutControllerTest extends TestCase {
 
 	/**

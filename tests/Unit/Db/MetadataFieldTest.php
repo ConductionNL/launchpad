@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\MetadataField;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The type column has no database default, so the entity must mark it for
  * insert whichever value is set.
- *
- * @covers \OCA\LaunchPad\Db\MetadataField
  */
+#[CoversClass(\OCA\LaunchPad\Db\MetadataField::class)]
 class MetadataFieldTest extends TestCase {
 
 	/**

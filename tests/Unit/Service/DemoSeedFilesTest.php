@@ -32,10 +32,9 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedFiles
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedFiles::class)]
 class DemoSeedFilesTest extends TestCase {
 
 	/**

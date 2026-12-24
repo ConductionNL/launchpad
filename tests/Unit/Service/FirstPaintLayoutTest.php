@@ -18,16 +18,17 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintLayout;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintLayout.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintLayout
- * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
- * @uses \OCA\LaunchPad\Service\FirstPaintRowShare
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
 class FirstPaintLayoutTest extends TestCase {
 
 	/**

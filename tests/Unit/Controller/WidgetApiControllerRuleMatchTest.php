@@ -38,6 +38,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,24 +47,23 @@ use Psr\Log\NullLogger;
 
 /**
  * The rule match mode on the placement update path.
- *
- * @covers \OCA\LaunchPad\Controller\WidgetApiController
- * @uses \OCA\LaunchPad\Controller\ActorResponses
- * @uses \OCA\LaunchPad\Controller\RequestActor
- * @uses \OCA\LaunchPad\Controller\RequestDataExtractor
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Controller\WidgetApiAccess
- * @uses \OCA\LaunchPad\Controller\WidgetApiPolicy
- * @uses \OCA\LaunchPad\Controller\WidgetApiSources
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\CalculatedFieldService
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields
- * @uses \OCA\LaunchPad\Service\PlacementUpdater
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\StrayLanguageMaps
- * @uses \OCA\LaunchPad\Support\TextPaths
  */
+#[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestDataExtractor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiPolicy::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFieldService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetApiControllerRuleMatchTest extends TestCase {
 
 	/**

@@ -27,15 +27,16 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementReadController.
- *
- * @covers \OCA\LaunchPad\Controller\AnnouncementReadController
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementReadController::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 class AnnouncementReadControllerTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';

@@ -21,12 +21,12 @@ use OCA\LaunchPad\Service\UserAttributeResolver;
 use OCP\IConfig;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\UserAttributeResolver
- */
+#[CoversClass(\OCA\LaunchPad\Service\UserAttributeResolver::class)]
 class UserAttributeResolverTest extends TestCase {
 	private IUserManager&MockObject $userManager;
 	private IConfig&MockObject $config;
@@ -101,9 +101,7 @@ class UserAttributeResolverTest extends TestCase {
 		$this->assertNull($this->resolver->getUserAttributeValue(userId: 'alice', attribute: 'password'));
 	}
 
-	/**
-	 * @dataProvider operatorCases
-	 */
+	#[DataProvider('operatorCases')]
 	public function testEvaluateOperator(string $userValue, string $operator, ?string $value, bool $expected): void {
 		$this->assertSame($expected, $this->resolver->evaluateOperator(userValue: $userValue, operator: $operator, value: $value));
 	}

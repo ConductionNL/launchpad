@@ -23,15 +23,14 @@ use OCA\LaunchPad\Service\GroupDashboardCreation;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\GroupDashboardCreation
- *
- * @uses \OCA\LaunchPad\Service\RoleService
- * @uses \OCA\LaunchPad\Db\RoleAssignment
- */
+#[CoversClass(\OCA\LaunchPad\Service\GroupDashboardCreation::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RoleService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleAssignment::class)]
 class GroupDashboardCreationTest extends TestCase {
 
 	/**

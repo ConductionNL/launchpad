@@ -24,6 +24,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,9 +32,9 @@ use RuntimeException;
 /**
  * Untouched seeded brand tiles get the white logo on the brand colour.
  *
- * @covers \OCA\LaunchPad\Repair\RestyleSeededTiles
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-007-a-default-tile-is-the-brands-white-logo-on-the-brands-colour
  */
+#[CoversClass(\OCA\LaunchPad\Repair\RestyleSeededTiles::class)]
 class RestyleSeededTilesTest extends TestCase {
 
 	/**

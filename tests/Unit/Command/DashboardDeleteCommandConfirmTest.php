@@ -31,21 +31,22 @@ use OCA\LaunchPad\Service\CommandService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Confirmation and event dispatch of the dashboard delete command.
- *
- * @covers \OCA\LaunchPad\Command\DashboardDeleteCommand
- * @uses   \OCA\LaunchPad\Command\CommandBase
- * @uses   \OCA\LaunchPad\Command\CommandStreams
- * @uses   \OCA\LaunchPad\Command\DeleteCommandStores
- * @uses   \OCA\LaunchPad\Service\CommandService
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Event\DashboardDeletedEvent
  */
+#[CoversClass(\OCA\LaunchPad\Command\DashboardDeleteCommand::class)]
+#[UsesClass(\OCA\LaunchPad\Command\CommandBase::class)]
+#[UsesClass(\OCA\LaunchPad\Command\CommandStreams::class)]
+#[UsesClass(\OCA\LaunchPad\Command\DeleteCommandStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CommandService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
 class DashboardDeleteCommandConfirmTest extends TestCase {
 
 	/**

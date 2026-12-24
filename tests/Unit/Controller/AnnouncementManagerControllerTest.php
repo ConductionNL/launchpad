@@ -25,13 +25,13 @@ use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementManagerController.
- *
- * @covers \OCA\LaunchPad\Controller\AnnouncementManagerController
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementManagerController::class)]
 class AnnouncementManagerControllerTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';

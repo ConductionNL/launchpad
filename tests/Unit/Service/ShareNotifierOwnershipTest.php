@@ -27,10 +27,9 @@ use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\CoversClass;
 
-/**
- * @covers \OCA\LaunchPad\Service\ShareNotifier
- */
+#[CoversClass(\OCA\LaunchPad\Service\ShareNotifier::class)]
 class ShareNotifierOwnershipTest extends TestCase {
 
 	public function testTheNewOwnerIsToldWhichDashboardTheyNowOwn(): void {

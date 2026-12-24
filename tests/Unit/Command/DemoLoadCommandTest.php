@@ -60,8 +60,8 @@ class DemoLoadCommandTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->seeds  = $this->createMock(originalClassName: DemoSeedService::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->seeds  = $this->createMock(DemoSeedService::class);
+		$this->config = $this->createMock(IConfig::class);
 	}//end setUp()
 
 	/**
@@ -244,7 +244,7 @@ class DemoLoadCommandTest extends TestCase {
 	 */
 	public function testALoadMarksTheSetupWizardComplete(): void {
 		$this->seeds->method('load')->willReturn(self::report());
-		$wizard = $this->createMock(originalClassName: SetupWizardServiceInterface::class);
+		$wizard = $this->createMock(SetupWizardServiceInterface::class);
 		$wizard->expects($this->once())->method('markWizardComplete')->willReturn([]);
 
 		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $this->seeds, config: $this->config, setupWizard: $wizard));
@@ -261,7 +261,7 @@ class DemoLoadCommandTest extends TestCase {
 	 */
 	public function testAFailedLoadLeavesTheSetupWizard(): void {
 		$this->seeds->method('load')->willThrowException(new RuntimeException(message: 'unknown seed nope'));
-		$wizard = $this->createMock(originalClassName: SetupWizardServiceInterface::class);
+		$wizard = $this->createMock(SetupWizardServiceInterface::class);
 		$wizard->expects($this->never())->method('markWizardComplete');
 
 		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $this->seeds, config: $this->config, setupWizard: $wizard));
@@ -277,7 +277,7 @@ class DemoLoadCommandTest extends TestCase {
 	 */
 	public function testALoadAnswersTheSetupDemoDataStep(): void {
 		$this->seeds->method('load')->willReturn(self::report());
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->once())->method('setValueString')
 			->with('launchpad', SetupStatusDocument::DEMO_DECIDED_KEY, 'installed')
@@ -297,7 +297,7 @@ class DemoLoadCommandTest extends TestCase {
 	 */
 	public function testAnEarlierAnswerOrAFailedLoadIsLeftAlone(): void {
 		$this->seeds->method('load')->willReturn(self::report());
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('skipped');
 		$appConfig->expects($this->never())->method('setValueString');
 
@@ -305,9 +305,9 @@ class DemoLoadCommandTest extends TestCase {
 		$tester->execute(input: ['--seed' => 'zuiddrecht-boards', '--lang' => 'en'], options: ['decorated' => false]);
 		$this->assertSame(expected: Command::SUCCESS, actual: $tester->getStatusCode());
 
-		$failing = $this->createMock(originalClassName: DemoSeedService::class);
+		$failing = $this->createMock(DemoSeedService::class);
 		$failing->method('load')->willThrowException(new RuntimeException(message: 'unknown seed nope'));
-		$untouched = $this->createMock(originalClassName: IAppConfig::class);
+		$untouched = $this->createMock(IAppConfig::class);
 		$untouched->expects($this->never())->method('setValueString');
 		$tester = new CommandTester(command: new DemoLoadCommand(seeds: $failing, config: $this->config, appConfig: $untouched));
 		$tester->execute(input: ['--seed' => 'nope', '--lang' => 'en'], options: ['decorated' => false]);

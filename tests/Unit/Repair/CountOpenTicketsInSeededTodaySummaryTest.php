@@ -49,7 +49,7 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 	 */
 	public function testShippedCountIsRepaired(): void {
 		$banner = $this->banner(id: 1, tickets: $this->ticketCount(one: '{n} klantticket dat op jou wacht', other: '{n} klanttickets die op jou wachten'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('1 Today banner(s) count the open tickets.');
 		$this->step(found: [$banner])->run($output);
 
@@ -68,7 +68,7 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 	 */
 	public function testEnglishWordsAreRepaired(): void {
 		$banner = $this->banner(id: 1, tickets: $this->ticketCount(one: '{n} customer ticket waiting on you', other: '{n} customer tickets waiting on you'));
-		$this->step(found: [$banner])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$banner])->run($this->createMock(IOutput::class));
 
 		$count = $banner->getContentArray()['summary']['counts'][1];
 		$this->assertSame(expected: ['{n} open customer ticket assigned to you', '{n} open customer tickets assigned to you'], actual: [$count['one'], $count['other']]);
@@ -81,7 +81,7 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 	 */
 	public function testOwnWordsAreKept(): void {
 		$banner = $this->banner(id: 1, tickets: $this->ticketCount(one: '{n} ticket', other: '{n} tickets'));
-		$this->step(found: [$banner])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$banner])->run($this->createMock(IOutput::class));
 
 		$count = $banner->getContentArray()['summary']['counts'][1];
 		$this->assertSame(expected: ['{n} ticket', '{n} tickets'], actual: [$count['one'], $count['other']]);
@@ -103,7 +103,7 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 		$plain->setWidgetId('today-first');
 		$plain->setContentArray(content: ['showDate' => true]);
 
-		$this->step(found: [$this->banner(id: 1, tickets: $own), $this->banner(id: 2, tickets: $team), $plain])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$this->banner(id: 1, tickets: $own), $this->banner(id: 2, tickets: $team), $plain])->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->updated);
 	}//end testOtherShapesAreUntouched()
@@ -116,9 +116,9 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 	public function testSecondRunIsNoOp(): void {
 		$banner = $this->banner(id: 1, tickets: $this->ticketCount(one: '{n} klantticket dat op jou wacht', other: '{n} klanttickets die op jou wachten'));
 		$step   = $this->step(found: [$banner]);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 		$this->updated = [];
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->updated);
 	}//end testSecondRunIsNoOp()
@@ -129,13 +129,13 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailureIsAWarning(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->willThrowException(new RuntimeException('db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		(new CountOpenTicketsInSeededTodaySummary(
 			placements: $placements,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		))->run($output);
 	}//end testFailureIsAWarning()
 
@@ -147,7 +147,7 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 	 * @return CountOpenTicketsInSeededTodaySummary
 	 */
 	private function step(array $found): CountOpenTicketsInSeededTodaySummary {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('today-first')->willReturn($found);
 		$placements->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
 			$this->updated[$p->getId()] = $p;
@@ -156,7 +156,7 @@ class CountOpenTicketsInSeededTodaySummaryTest extends TestCase {
 
 		return new CountOpenTicketsInSeededTodaySummary(
 			placements: $placements,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 

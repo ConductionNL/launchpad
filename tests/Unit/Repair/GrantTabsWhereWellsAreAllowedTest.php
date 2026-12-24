@@ -59,7 +59,7 @@ class GrantTabsWhereWellsAreAllowedTest extends TestCase {
 		$withWells = $this->rule(allowed: ['activity', 'text', 'container']);
 		$noWells   = $this->rule(allowed: ['activity', 'text']);
 		$denies    = $this->rule(allowed: ['container'], denied: ['tabs']);
-		$mapper    = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper    = $this->createMock(RoleFeaturePermissionMapper::class);
 		$mapper->method('findAll')->willReturn([$withWells, $noWells, $denies]);
 		$updated = [];
 		$mapper->method('update')->willReturnCallback(
@@ -70,11 +70,11 @@ class GrantTabsWhereWellsAreAllowedTest extends TestCase {
 		);
 		$step = new GrantTabsWhereWellsAreAllowed(
 			permMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [$withWells], actual: $updated);
 		$this->assertSame(expected: ['activity', 'text', 'container', 'tabs'], actual: $withWells->getAllowedWidgetsDecoded());
@@ -88,14 +88,14 @@ class GrantTabsWhereWellsAreAllowedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableStoreIsAWarning(): void {
-		$mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper = $this->createMock(RoleFeaturePermissionMapper::class);
 		$mapper->method('findAll')->willThrowException(new \RuntimeException('db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		(new GrantTabsWhereWellsAreAllowed(
 			permMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		))->run(output: $output);
 	}//end testAnUnreadableStoreIsAWarning()
 
@@ -106,8 +106,8 @@ class GrantTabsWhereWellsAreAllowedTest extends TestCase {
 	 */
 	public function testName(): void {
 		$step = new GrantTabsWhereWellsAreAllowed(
-			permMapper: $this->createMock(originalClassName: RoleFeaturePermissionMapper::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			permMapper: $this->createMock(RoleFeaturePermissionMapper::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Let groups that may add wells add the Tabs widget', actual: $step->getName());
@@ -119,12 +119,12 @@ class GrantTabsWhereWellsAreAllowedTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedUpdateIsAWarningAndNotCounted(): void {
-		$mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper = $this->createMock(RoleFeaturePermissionMapper::class);
 		$mapper->method('findAll')->willReturn([$this->rule(allowed: ['container'])]);
 		$mapper->method('update')->willThrowException(new \RuntimeException('read-only'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[GrantTabsWhereWellsAreAllowed] could not update a widget rule: read-only');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Tabs added to 0 widget rule(s) that allow wells.');
 
 		(new GrantTabsWhereWellsAreAllowed(permMapper: $mapper, logger: $logger))->run(output: $output);

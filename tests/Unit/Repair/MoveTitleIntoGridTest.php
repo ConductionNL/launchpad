@@ -63,7 +63,7 @@ class MoveTitleIntoGridTest extends TestCase {
 		$tiles  = $this->placement(id: 2, type: 'tile', grid: [6, 0, 1, 1]);
 		$this->stored = [7 => [$header, $tiles]];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: 'title', actual: $header->getWidgetId());
 		$this->assertSame(expected: [0, 0, 6, 2], actual: self::grid(placement: $header));
@@ -87,7 +87,7 @@ class MoveTitleIntoGridTest extends TestCase {
 		$second = $this->placement(id: 2, type: 'calendar', grid: [0, 4, 6, 4]);
 		$this->stored   = [7 => [$first, $second]];
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [2, 6], actual: [$first->getGridY(), $second->getGridY()]);
 		$title = $this->stored[7][2];
@@ -103,10 +103,10 @@ class MoveTitleIntoGridTest extends TestCase {
 	 */
 	public function testASecondRunChangesNothing(): void {
 		$this->stored = [7 => [$this->placement(id: 1, type: 'text', grid: [0, 0, 6, 4])]];
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 		$after = array_map(self::grid(...), $this->stored[7]);
 
-		$this->step()->run($this->createMock(originalClassName: IOutput::class));
+		$this->step()->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: $after, actual: array_map(self::grid(...), $this->stored[7]));
 		$this->assertCount(expectedCount: 2, haystack: $this->stored[7]);
@@ -118,14 +118,14 @@ class MoveTitleIntoGridTest extends TestCase {
 	 * @return MoveTitleIntoGrid
 	 */
 	private function step(): MoveTitleIntoGrid {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn([['id' => 7]]);
-		$query = $this->createMock(originalClassName: IQueryBuilder::class);
+		$query = $this->createMock(IQueryBuilder::class);
 		$query->method('select')->willReturnSelf();
 		$query->method('from')->willReturnSelf();
 		$query->method('orderBy')->willReturnSelf();
 		$query->method('executeQuery')->willReturn($result);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($query);
 
 		$dashboard = new Dashboard();
@@ -133,10 +133,10 @@ class MoveTitleIntoGridTest extends TestCase {
 		$dashboard->setId(7);
 		$dashboard->setGridColumns(12);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturnCallback(fn (int $id): array => $this->stored[$id] ?? []);
 		$placements->method('update')->willReturnArgument(0);
 		$placements->method('insert')->willReturnCallback(function (WidgetPlacement $placement): WidgetPlacement {
@@ -149,7 +149,7 @@ class MoveTitleIntoGridTest extends TestCase {
 			db: $db,
 			dashboards: $dashboards,
 			placements: $placements,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 
@@ -204,19 +204,19 @@ class MoveTitleIntoGridTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableDashboardsAreAWarning(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new \RuntimeException('no table'));
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->expects($this->never())->method('findByDashboardId');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[MoveTitleIntoGrid] could not read the dashboards: no table');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The dashboards did not get their title widget: no table');
 		$output->expects($this->never())->method('info');
 
 		(new MoveTitleIntoGrid(
 			db: $db,
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboards: $this->createMock(DashboardMapper::class),
 			placements: $placements,
 			logger: $logger
 		))->run($output);
@@ -228,25 +228,25 @@ class MoveTitleIntoGridTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingDashboardIsLoggedAndSkipped(): void {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn([['id' => 7]]);
-		$query = $this->createMock(originalClassName: IQueryBuilder::class);
+		$query = $this->createMock(IQueryBuilder::class);
 		$query->method('select')->willReturnSelf();
 		$query->method('from')->willReturnSelf();
 		$query->method('orderBy')->willReturnSelf();
 		$query->method('executeQuery')->willReturn($result);
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($query);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willThrowException(new \RuntimeException('locked'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with('[MoveTitleIntoGrid] dashboard {id}: locked', ['id' => 7]);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 dashboard(s) got their title widget.');
 
 		(new MoveTitleIntoGrid(
 			db: $db,
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboards: $this->createMock(DashboardMapper::class),
 			placements: $placements,
 			logger: $logger
 		))->run($output);

@@ -52,6 +52,10 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PublicAddressGuard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NoRedirectGet::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\BlockedSiteException::class)]
 #[Small]
 class HealthPingServiceGuardsTest extends TestCase {
 

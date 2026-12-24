@@ -102,8 +102,8 @@ class StartPageWidgetSeedsTest extends TestCase {
 	public function testPlacementsFitTheGridWithoutOverlap(): void {
 		$cells = [];
 		foreach ($this->seeds() as $index => $seed) {
-			$this->assertGreaterThanOrEqual(minimum: 0, actual: $seed['gridX']);
-			$this->assertLessThanOrEqual(maximum: 12, actual: ($seed['gridX'] + $seed['gridWidth']));
+			$this->assertGreaterThanOrEqual(0, actual: $seed['gridX']);
+			$this->assertLessThanOrEqual(12, actual: ($seed['gridX'] + $seed['gridWidth']));
 			for ($x = $seed['gridX']; $x < $seed['gridX'] + $seed['gridWidth']; $x++) {
 				for ($y = $seed['gridY']; $y < $seed['gridY'] + $seed['gridHeight']; $y++) {
 					$this->assertArrayNotHasKey(key: $x.':'.$y, array: $cells, message: 'seed '.$index.' overlaps');

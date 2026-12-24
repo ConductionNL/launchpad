@@ -584,7 +584,7 @@ class DemoSeedIntegrityTest extends TestCase {
 			foreach ($dashboard['widgets'] as $index => $widget) {
 				$width  = ($widget['gridWidth'] ?? 2);
 				$height = ($widget['gridHeight'] ?? 2);
-				$this->assertLessThanOrEqual(maximum: $dashboard['gridColumns'], actual: $widget['gridX'] + $width, message: $dashboard['key'] . ' ' . $index);
+				$this->assertLessThanOrEqual($dashboard['gridColumns'], actual: $widget['gridX'] + $width, message: $dashboard['key'] . ' ' . $index);
 				for ($x = $widget['gridX']; $x < $widget['gridX'] + $width; $x++) {
 					for ($y = $widget['gridY']; $y < $widget['gridY'] + $height; $y++) {
 						$this->assertArrayNotHasKey(key: $x . ':' . $y, array: $cells, message: $dashboard['key'] . ' placement ' . $index);

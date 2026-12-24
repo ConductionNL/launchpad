@@ -136,7 +136,7 @@ class ConductionBoardsTest extends TestCase {
 				$this->assertMatchesRegularExpression(pattern: '#^/(?!/)#', string: $action['href']);
 			}
 
-			$this->assertLessThanOrEqual(maximum: 5, actual: $hero['limit']);
+			$this->assertLessThanOrEqual(5, actual: $hero['limit']);
 			$sources = [];
 			foreach ($hero['summary']['counts'] as $count) {
 				if (($count['type'] ?? 'register') === 'register') {
@@ -498,7 +498,7 @@ class ConductionBoardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	public function testTheConductionHeroDrawsTheHexWave(): void {
 		$seed = array_values(

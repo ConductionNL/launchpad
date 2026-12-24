@@ -1,0 +1,31 @@
+{
+  "change": "first-paint-page-column",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4664,
+  "feature_branch": "feature/4664/first-paint-page-column",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 `.lp-fp__c` centres its content in `--lp-first-paint-column-width` with the 20px inset; `.lp-fp__f` pads by `--lp-first-paint-item-margin` (`templates/index.php`)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "2.1 Test: the options and their defaults (`src/utils/__tests__/firstPaintPageColumn.spec.js`)",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "3.1 thematiq: kvk and rijkshuisstijl set the two options (separate PR)",
+      "status": "pending"
+    },
+    {
+      "id": 4,
+      "title": "3.2 Live: e2e first-paint-shell (1440 and 1100 px) and first-paint-subline-and-tiles in kvk and rijkshuisstijl",
+      "status": "done"
+    }
+  ]
+}

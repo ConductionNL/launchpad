@@ -249,7 +249,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $captured[6]->getContentArray());
 		foreach ($captured as $placement) {
 			$this->assertNull(actual: $placement->getTileType());
-			$this->assertLessThanOrEqual(maximum: 12, actual: $placement->getGridX() + $placement->getGridWidth());
+			$this->assertLessThanOrEqual(12, actual: $placement->getGridX() + $placement->getGridWidth());
 		}
 	}//end testStarterSeedSetInsertsTheStarterWidgets()
 

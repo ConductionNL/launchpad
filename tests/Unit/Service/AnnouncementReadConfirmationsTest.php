@@ -66,8 +66,8 @@ class AnnouncementReadConfirmationsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
-		$this->receipts      = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
+		$this->announcements = $this->createMock(AnnouncementServiceInterface::class);
+		$this->receipts      = $this->createMock(AnnouncementReceiptMapper::class);
 		$this->receipts->method('insert')->willReturnArgument(0);
 		$this->receipts->method('update')->willReturnArgument(0);
 	}//end setUp()
@@ -144,7 +144,7 @@ class AnnouncementReadConfirmationsTest extends TestCase {
 	public function testTheXConfirmsAndMarksSeen(): void {
 		$this->annaReads();
 		$stored = [];
-		$receipts = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
+		$receipts = $this->createMock(AnnouncementReceiptMapper::class);
 		$receipts->method('findOne')->willReturn(null);
 		$receipts->expects($this->once())->method('insert')->willReturnCallback(
 			static function (AnnouncementReceipt $receipt) use (&$stored): AnnouncementReceipt {
@@ -203,9 +203,9 @@ class AnnouncementReadConfirmationsTest extends TestCase {
 	 */
 	public function testARaceConfirmsTheWinningRow(): void {
 		$this->annaReads();
-		$exception = $this->createMock(originalClassName: DbException::class);
+		$exception = $this->createMock(DbException::class);
 		$exception->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
-		$receipts = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
+		$receipts = $this->createMock(AnnouncementReceiptMapper::class);
 		$receipts->method('findOne')->willReturnOnConsecutiveCalls(null, $this->receipt());
 		$receipts->method('insert')->willThrowException($exception);
 		$receipts->expects($this->once())->method('update')->willReturnArgument(0);
@@ -221,9 +221,9 @@ class AnnouncementReadConfirmationsTest extends TestCase {
 	 */
 	public function testAnotherDatabaseErrorIsThrown(): void {
 		$this->annaReads();
-		$exception = $this->createMock(originalClassName: DbException::class);
+		$exception = $this->createMock(DbException::class);
 		$exception->method('getReason')->willReturn(DbException::REASON_DRIVER);
-		$receipts = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
+		$receipts = $this->createMock(AnnouncementReceiptMapper::class);
 		$receipts->method('findOne')->willReturn(null);
 		$receipts->method('insert')->willThrowException($exception);
 		$this->receipts = $receipts;
@@ -325,9 +325,9 @@ class AnnouncementReadConfirmationsTest extends TestCase {
 	 */
 	public function testARaceLostToAConfirmationKeepsTheWinner(): void {
 		$this->annaReads();
-		$exception = $this->createMock(originalClassName: DbException::class);
+		$exception = $this->createMock(DbException::class);
 		$exception->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
-		$receipts = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
+		$receipts = $this->createMock(AnnouncementReceiptMapper::class);
 		$receipts->method('findOne')->willReturnOnConsecutiveCalls(null, $this->receipt(via: 'check'));
 		$receipts->method('insert')->willThrowException($exception);
 		$receipts->expects($this->never())->method('update');

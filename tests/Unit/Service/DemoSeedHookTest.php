@@ -51,7 +51,7 @@ class DemoSeedHookTest extends TestCase {
 	}//end report()
 
 	public function testApplyLoadsEveryLanguageWithTheRunPasswordAndRecordsOnlyCreatedBoards(): void {
-		$seeds = $this->createMock(originalClassName: DemoSeedService::class);
+		$seeds = $this->createMock(DemoSeedService::class);
 		$seeds->method('definition')->willReturn(['users' => [['id' => 'pieter']]]);
 		$seeds->expects($this->once())->method('retireShowcases')->willReturn([]);
 		$seeds->expects($this->once())->method('loadEveryLanguage')
@@ -59,15 +59,15 @@ class DemoSeedHookTest extends TestCase {
 			->willReturn(self::report());
 
 		$written = [];
-		$config  = $this->createMock(originalClassName: IConfig::class);
+		$config  = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('nl');
 		$config->method('setUserValue')->willReturnCallback(function (string $userId, string $appName, string $key, string $value) use (&$written): void {
 			$written[] = [$userId, $appName, $key, $value];
 		});
 
-		$wizard = $this->createMock(originalClassName: SetupWizardServiceInterface::class);
+		$wizard = $this->createMock(SetupWizardServiceInterface::class);
 		$wizard->expects($this->once())->method('markWizardComplete');
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->once())->method('setValueString')->with('launchpad', SetupStatusDocument::DEMO_DECIDED_KEY, 'installed');
 
@@ -87,44 +87,44 @@ class DemoSeedHookTest extends TestCase {
 	}//end testApplyLoadsEveryLanguageWithTheRunPasswordAndRecordsOnlyCreatedBoards()
 
 	public function testARefreshThatCreatesNothingRecordsNothingAndALanguageOptionLoadsThatOne(): void {
-		$seeds = $this->createMock(originalClassName: DemoSeedService::class);
+		$seeds = $this->createMock(DemoSeedService::class);
 		$seeds->expects($this->never())->method('retireShowcases');
 		$seeds->expects($this->once())->method('load')->with('zuiddrecht-boards', '', 'en')
 			->willReturn(['dashboards' => [['uuid' => 'u-1', 'created' => false]]]);
 
-		$hook = new DemoSeedHook(seeds: $seeds, config: $this->createMock(originalClassName: IConfig::class));
+		$hook = new DemoSeedHook(seeds: $seeds, config: $this->createMock(IConfig::class));
 		$this->assertSame([], $hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en']));
 	}//end testARefreshThatCreatesNothingRecordsNothingAndALanguageOptionLoadsThatOne()
 
 	public function testFollowPasswordGivesTheSeedsExistingUsersTheRunPassword(): void {
-		$seeds = $this->createMock(originalClassName: DemoSeedService::class);
+		$seeds = $this->createMock(DemoSeedService::class);
 		$seeds->method('load')->willReturn(['dashboards' => []]);
 		$seeds->expects($this->once())->method('definition')->with('zuiddrecht-boards')
 			->willReturn(['users' => [['id' => 'hanneke']]]);
-		$hanneke = $this->createMock(originalClassName: IUser::class);
+		$hanneke = $this->createMock(IUser::class);
 		$hanneke->expects($this->once())->method('setPassword')->with('New-2027!')->willReturn(true);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturn($hanneke);
 		$users->method('checkPassword')->willReturn(false);
 
 		$hook = new DemoSeedHook(
 			seeds: $seeds,
-			config: $this->createMock(originalClassName: IConfig::class),
+			config: $this->createMock(IConfig::class),
 			passwords: new DemoSeedPasswords(users: $users)
 		);
 		$this->assertSame([], $hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en', 'password' => 'New-2027!', 'followPassword' => true]));
 	}//end testFollowPasswordGivesTheSeedsExistingUsersTheRunPassword()
 
 	public function testWithoutFollowPasswordExistingUsersKeepTheirPassword(): void {
-		$seeds = $this->createMock(originalClassName: DemoSeedService::class);
+		$seeds = $this->createMock(DemoSeedService::class);
 		$seeds->method('load')->willReturn(['dashboards' => []]);
 		$seeds->expects($this->never())->method('definition');
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->expects($this->never())->method('get');
 
 		$hook = new DemoSeedHook(
 			seeds: $seeds,
-			config: $this->createMock(originalClassName: IConfig::class),
+			config: $this->createMock(IConfig::class),
 			passwords: new DemoSeedPasswords(users: $users)
 		);
 		$hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en', 'password' => 'New-2027!']);
@@ -132,7 +132,7 @@ class DemoSeedHookTest extends TestCase {
 
 	public function testRevertDeletesTheCreatedBoardsAndSkipsOnesAlreadyGone(): void {
 		$board  = new Dashboard();
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('findByUuid')->willReturnCallback(function (string $uuid) use ($board): Dashboard {
 			if ($uuid === 'gone') {
 				throw new DoesNotExistException('gone');
@@ -140,12 +140,12 @@ class DemoSeedHookTest extends TestCase {
 
 			return $board;
 		});
-		$tree = $this->createMock(originalClassName: DashboardTreeService::class);
+		$tree = $this->createMock(DashboardTreeService::class);
 		$tree->expects($this->once())->method('deleteSubtree')->with($board)->willReturn(1);
 
 		$hook = new DemoSeedHook(
-			seeds: $this->createMock(originalClassName: DemoSeedService::class),
-			config: $this->createMock(originalClassName: IConfig::class),
+			seeds: $this->createMock(DemoSeedService::class),
+			config: $this->createMock(IConfig::class),
 			dashboards: $mapper,
 			tree: $tree
 		);

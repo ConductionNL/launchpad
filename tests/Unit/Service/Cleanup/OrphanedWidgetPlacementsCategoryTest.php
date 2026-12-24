@@ -53,7 +53,7 @@ class OrphanedWidgetPlacementsCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->mapper   = $this->createMock(WidgetPlacementMapper::class);
 		$this->category = new OrphanedWidgetPlacementsCategory(placementMapper: $this->mapper);
 	}
 

@@ -84,21 +84,21 @@ class DemoShowcasesWizardSamplesTest extends TestCase {
 	 * @return DemoShowcasesService The service
 	 */
 	private function service(): DemoShowcasesService {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturn('/img.png');
 
 		$service = new DemoShowcasesService(
 			stores: new ShowcaseStores(
-				dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				lockingProvider: $this->createMock(originalClassName: ILockingProvider::class)
+				dashboardMapper: $this->createMock(DashboardMapper::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class),
+				db: $this->createMock(IDBConnection::class),
+				lockingProvider: $this->createMock(ILockingProvider::class)
 			),
 			platform: new ShowcasePlatform(
 				appConfig: $appConfig,
-				dashboardManager: $this->createMock(originalClassName: IManager::class),
+				dashboardManager: $this->createMock(IManager::class),
 				urlGenerator: $urls
 			),
 			logger: new NullLogger()

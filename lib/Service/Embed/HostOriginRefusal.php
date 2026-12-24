@@ -46,6 +46,8 @@ class HostOriginRefusal {
 	 * @param mixed $origins The host origins.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#requirement-req-emb-001--token-issuance-returns-jwt-exactly-once
 	 */
 	public function refusal(mixed $origins): ?array {
 		$verdict = $this->csp->validateOrigins(origins: $origins);

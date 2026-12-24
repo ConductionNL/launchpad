@@ -255,6 +255,8 @@ class SftpUploader {
 	 * @return mixed
 	 *
 	 * @throws DeliveryException When the transfer fails.
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
 	 */
 	protected function transfer(array $options, ?int $info = null): mixed {
 		$handle = curl_init();

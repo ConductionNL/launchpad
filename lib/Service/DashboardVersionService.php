@@ -364,15 +364,9 @@ class DashboardVersionService {
 				return null;
 			}
 
-			return $this->changeDescriber->describe(
-				previousJson: (string)$latest[0]->getSnapshotJson(),
-				currentJson: $snapshotJson
-			);
+			return $this->changeDescriber->describe(previousJson: (string)$latest[0]->getSnapshotJson(), currentJson: $snapshotJson);
 		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to describe the snapshot change',
-				context: ['exception' => $t]
-			);
+			$this->logger->debug(message: 'launchpad: failed to describe the snapshot change', context: ['exception' => $t]);
 			return null;
 		}
 	}//end describeChange()

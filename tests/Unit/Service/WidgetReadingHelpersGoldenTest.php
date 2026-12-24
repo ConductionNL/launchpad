@@ -38,6 +38,7 @@ use ReflectionMethod;
  * @covers \OCA\LaunchPad\Service\WeatherService
  * @covers \OCA\LaunchPad\Service\ReadsJsonCache
  * @covers \OCA\LaunchPad\Service\ReadsPlacementContent
+ * @uses \OCA\LaunchPad\Service\LiveTileBadge
  */
 class WidgetReadingHelpersGoldenTest extends TestCase {
 

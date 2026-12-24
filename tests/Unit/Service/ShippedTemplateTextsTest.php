@@ -21,6 +21,7 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\ShippedTemplateTexts;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -29,6 +30,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Service\DemoSeedTranslation
  */
 #[CoversClass(\OCA\LaunchPad\Service\ShippedTemplateTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedLanguages::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedTranslation::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class ShippedTemplateTextsTest extends TestCase
 {
     private string $dir;

@@ -20,6 +20,7 @@ use OCA\LaunchPad\Service\TemplateResyncTally;
 use OCA\LaunchPad\Service\WeatherProviderCall;
 use OCA\LaunchPad\Service\WeatherQuery;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Service\ShowcaseInstallOptions::class)]
 #[CoversClass(\OCA\LaunchPad\Service\TemplateResyncTally::class)]
 #[CoversClass(\OCA\LaunchPad\Service\WeatherProviderCall::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WeatherQuery::class)]
 final class MoreValueObjectsTest extends TestCase
 {
     public function testShowcaseInstallOptionsKeepsItsArguments(): void

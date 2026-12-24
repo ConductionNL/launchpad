@@ -22,6 +22,7 @@ use OCA\LaunchPad\Service\ShippedTemplateUpdateRun;
 use OCA\LaunchPad\Service\SubtreeDeletion;
 use OCP\Files\Folder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Service\SubtreeDeletion::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FilesWidgetUploadTarget::class)]
 #[CoversClass(\OCA\LaunchPad\Service\ShippedTemplateUpdateRun::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InstalledShippedTemplate::class)]
 final class RunCarrierObjectsTest extends TestCase
 {
     public function testSubtreeDeletionKeepsRootAndDeletionTime(): void

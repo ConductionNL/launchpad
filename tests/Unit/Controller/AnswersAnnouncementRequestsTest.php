@@ -27,13 +27,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @uses \OCA\LaunchPad\Exception\ForbiddenException
  */
-#[CoversClass(\OCA\LaunchPad\Controller\AnswersAnnouncementRequests::class)]
+#[CoversTrait(\OCA\LaunchPad\Controller\AnswersAnnouncementRequests::class)]
 class AnswersAnnouncementRequestsTest extends TestCase
 {
     private function subject(IUser|JSONResponse $session): object

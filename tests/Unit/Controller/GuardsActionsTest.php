@@ -25,12 +25,12 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IUser;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  */
-#[CoversClass(\OCA\LaunchPad\Controller\GuardsActions::class)]
+#[CoversTrait(\OCA\LaunchPad\Controller\GuardsActions::class)]
 class GuardsActionsTest extends TestCase
 {
     private object $subject;

@@ -21,21 +21,22 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\RuleSetContext;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
+use OCA\LaunchPad\Service\RuleSetContext;
 use OCA\LaunchPad\Service\VisibilityChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rule sets, verdict by verdict.
- *
- * @covers \OCA\LaunchPad\Service\VisibilityChecker
- * @uses   \OCA\LaunchPad\Db\ConditionalRule
- * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
+#[CoversClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
 class VisibilityRuleSetGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/visibility-rule-set.json';

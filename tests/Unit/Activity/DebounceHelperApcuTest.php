@@ -102,6 +102,7 @@ namespace Unit\Activity {
 
 	use OCA\LaunchPad\Activity\DebounceHelper;
 	use OCP\ICache;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**
@@ -168,9 +169,8 @@ namespace Unit\Activity {
 
 	/**
 	 * Tests for the APCu tier and its usability probe.
-	 *
-	 * @covers \OCA\LaunchPad\Activity\DebounceHelper
 	 */
+	#[CoversClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
 	class DebounceHelperApcuTest extends TestCase {
 
 		/**

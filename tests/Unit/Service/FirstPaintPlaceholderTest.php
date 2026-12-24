@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintPlaceholder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintPlaceholder.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintPlaceholder
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintPlaceholder::class)]
 class FirstPaintPlaceholderTest extends TestCase {
 
 	/**

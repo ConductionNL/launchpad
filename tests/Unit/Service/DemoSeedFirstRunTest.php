@@ -36,19 +36,20 @@ use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The first-run reset and the tour bookkeeping of the demo seed.
- *
- * @covers \OCA\LaunchPad\Service\DemoSeedFirstRun
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Event\DashboardDeletedEvent
- * @uses   \OCA\LaunchPad\Service\DemoSeedPreferences
- * @uses   \OCA\LaunchPad\Service\ShowcasePlatform
- * @uses   \OCA\LaunchPad\Service\ShowcaseStores
  */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedFirstRun::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedPreferences::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShowcasePlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShowcaseStores::class)]
 class DemoSeedFirstRunTest extends TestCase {
 
 	/** @var DashboardMapper&MockObject */

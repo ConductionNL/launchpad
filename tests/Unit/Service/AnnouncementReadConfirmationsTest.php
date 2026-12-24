@@ -30,15 +30,16 @@ use OCA\LaunchPad\Service\AnnouncementReadConfirmations;
 use OCP\DB\Exception as DbException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for AnnouncementReadConfirmations.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementReadConfirmations
- * @uses   \OCA\LaunchPad\Db\AnnouncementReceipt
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementReadConfirmations::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AnnouncementReceipt::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 class AnnouncementReadConfirmationsTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';

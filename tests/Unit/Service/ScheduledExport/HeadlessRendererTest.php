@@ -23,17 +23,18 @@ declare(strict_types=1);
 
 namespace Unit\Service\ScheduledExport;
 
-use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ScheduledExport\HeadlessRenderer;
 use OCA\LaunchPad\Service\ScheduledExport\RenderException;
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\HeadlessRenderer
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\HeadlessRenderer::class)]
 class HeadlessRendererTest extends TestCase {
 
 	/**

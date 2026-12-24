@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
 use OCA\LaunchPad\Service\UserAttributeResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -179,12 +180,12 @@ class RuleEvaluatorServiceTest extends TestCase {
 	}//end timeCases()
 
 	/**
-	 * @dataProvider timeCases
 	 * @param string $now Now.
 	 * @param array $config Config.
 	 * @param bool $expected Expected.
 	 * @return void
 	 */
+	#[DataProvider('timeCases')]
 	public function testTimeRule(string $now, array $config, bool $expected): void {
 		$this->assertSame(
 			expected: $expected,
@@ -213,12 +214,12 @@ class RuleEvaluatorServiceTest extends TestCase {
 	}//end dateCases()
 
 	/**
-	 * @dataProvider dateCases
 	 * @param string $now Now.
 	 * @param array $config Config.
 	 * @param bool $expected Expected.
 	 * @return void
 	 */
+	#[DataProvider('dateCases')]
 	public function testDateRule(string $now, array $config, bool $expected): void {
 		$this->assertSame(
 			expected: $expected,

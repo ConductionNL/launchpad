@@ -787,7 +787,7 @@ export default {
 		 * The categories to pick from: the ones announcements already use and the chosen ones.
 		 *
 		 * @return {string[]}
-		 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+		 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 		 */
 		categoryOptions() {
 			return [
@@ -1199,7 +1199,7 @@ export default {
 		 * Load the categories announcements already use, for the category picker.
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+		 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 		 */
 		async loadCategories() {
 			try {

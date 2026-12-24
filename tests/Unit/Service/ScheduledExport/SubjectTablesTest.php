@@ -35,22 +35,24 @@ use OCA\LaunchPad\Service\ScheduledExport\RenderException;
 use OCA\LaunchPad\Service\ScheduledExport\SubjectTables;
 use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\SubjectTables
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ChartTable
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleDetector
- * @uses \OCA\LaunchPad\Service\ScheduledExport\ExportCalculatedValues
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldEvaluator
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValues
- * @uses \OCA\LaunchPad\Service\ScheduledExport\TabularWriter
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\SubjectTables::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ChartTable::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleDetector::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\ExportCalculatedValues::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldEvaluator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValues::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\TabularWriter::class)]
 class SubjectTablesTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboards;

@@ -24,15 +24,15 @@ namespace OCA\LaunchPad\Tests\Unit\Scripts;
 use OCA\LaunchPad\Scripts\OpenApiControllerReader;
 use OCA\LaunchPad\Scripts\OpenApiGenerator;
 use OCA\LaunchPad\Scripts\OpenApiTypeMapper;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 3).'/scripts/OpenApiDocument.php';
 
 /**
  * Routes and controller source become operations.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiGeneratorTest extends TestCase {
 
 	/**

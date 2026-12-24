@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace Unit\Service\Confluence;
 
 use OCA\LaunchPad\Service\Confluence\LinkRewriter;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the Confluence link rewriter.
- *
- * @covers \OCA\LaunchPad\Service\Confluence\LinkRewriter
  */
+#[CoversClass(\OCA\LaunchPad\Service\Confluence\LinkRewriter::class)]
 class LinkRewriterEdgeCaseTest extends TestCase {
 
 	/**

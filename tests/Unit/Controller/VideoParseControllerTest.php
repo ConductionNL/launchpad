@@ -25,15 +25,15 @@ use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Controller\VideoParseController;
 use OCA\LaunchPad\Service\VideoParsingService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Controller\VideoParseController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses   \OCA\LaunchPad\Service\VideoParsingService
- */
+#[CoversClass(\OCA\LaunchPad\Controller\VideoParseController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoParsingService::class)]
 class VideoParseControllerTest extends TestCase {
 
 	/**

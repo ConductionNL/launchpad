@@ -38,20 +38,21 @@ use OCP\IUser;
 use OCP\IUserManager;
 use OCP\L10N\IFactory;
 use OCP\Search\ISearchQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Edge cases of the LaunchPad unified-search provider.
- *
- * @covers \OCA\LaunchPad\Search\LaunchPadSearchProvider
- * @uses   \OCA\LaunchPad\Search\SearchBuckets
- * @uses   \OCA\LaunchPad\Search\SearchLinks
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Search\DashboardSubline
  */
+#[CoversClass(\OCA\LaunchPad\Search\LaunchPadSearchProvider::class)]
+#[UsesClass(\OCA\LaunchPad\Search\SearchBuckets::class)]
+#[UsesClass(\OCA\LaunchPad\Search\SearchLinks::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Search\DashboardSubline::class)]
 class LaunchPadSearchProviderEdgeCaseTest extends TestCase {
 
 	private const BASE = 'https://nc.example/apps/launchpad/';

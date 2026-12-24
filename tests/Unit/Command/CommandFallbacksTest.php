@@ -31,6 +31,8 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Service\Cleanup\CategoryRegistryService;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\OrphanedDataCleanupService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use SplFileInfo;
@@ -40,14 +42,13 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Fallback paths of the purge, export and string-export commands.
- *
- * @covers \OCA\LaunchPad\Command\CleanupPurgeCommand
- * @covers \OCA\LaunchPad\Command\ExportCommand
- * @covers \OCA\LaunchPad\Command\I18nExportStringsCommand
- * @uses   \OCA\LaunchPad\Command\ExportTarget
- * @uses   \OCA\LaunchPad\Db\CleanupResult
- * @uses   \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Command\CleanupPurgeCommand::class)]
+#[CoversClass(\OCA\LaunchPad\Command\ExportCommand::class)]
+#[CoversClass(\OCA\LaunchPad\Command\I18nExportStringsCommand::class)]
+#[UsesClass(\OCA\LaunchPad\Command\ExportTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Db\CleanupResult::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class CommandFallbacksTest extends TestCase {
 
 	/**

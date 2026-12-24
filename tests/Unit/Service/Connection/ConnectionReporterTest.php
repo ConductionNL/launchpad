@@ -35,6 +35,8 @@ use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -42,10 +44,9 @@ use RuntimeException;
 
 /**
  * Unit tests for ConnectionReporter.
- *
- * @covers \OCA\LaunchPad\Service\Connection\ConnectionReporter
- * @uses \OCA\LaunchPad\Service\Connection\ConnectionObservations
  */
+#[CoversClass(\OCA\LaunchPad\Service\Connection\ConnectionReporter::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Connection\ConnectionObservations::class)]
 class ConnectionReporterTest extends TestCase {
 	use ConnectionReporterFixture;
 

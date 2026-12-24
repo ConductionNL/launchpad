@@ -15,14 +15,15 @@ declare(strict_types=1);
 namespace Unit\Support;
 
 use OCA\LaunchPad\Support\FoldTexts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FoldTexts.
- *
- * @covers \OCA\LaunchPad\Support\FoldTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Support\FoldTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class FoldTextsTest extends TestCase {
 
 	/**

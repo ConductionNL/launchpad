@@ -20,14 +20,14 @@ namespace Unit\BackgroundJob;
 use OCA\LaunchPad\BackgroundJob\SaltRotationJob;
 use OCA\LaunchPad\Service\UniqueViewerDedup;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\LaunchPad\BackgroundJob\SaltRotationJob
- * @uses   \OCA\LaunchPad\Service\UniqueViewerDedup
- */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\SaltRotationJob::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UniqueViewerDedup::class)]
 class SaltRotationJobTest extends TestCase {
 	public function testIntervalIsOneDay(): void {
 		$job = new SaltRotationJob(

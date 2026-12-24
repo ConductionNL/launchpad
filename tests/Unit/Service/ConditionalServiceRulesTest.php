@@ -11,7 +11,6 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\RuleSetContext;
 use DateTimeImmutable;
 use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Db\ConditionalRuleMapper;
@@ -20,19 +19,20 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ConditionalService;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
+use OCA\LaunchPad\Service\RuleSetContext;
 use OCA\LaunchPad\Service\VisibilityChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * How a placement's visibility rules are evaluated, previewed and stored.
- *
- * @covers \OCA\LaunchPad\Service\ConditionalService
- *
- * @uses \OCA\LaunchPad\Db\ConditionalRule
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
+#[CoversClass(\OCA\LaunchPad\Service\ConditionalService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
 class ConditionalServiceRulesTest extends TestCase {
 
 	/**

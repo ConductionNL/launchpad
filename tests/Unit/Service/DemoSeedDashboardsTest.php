@@ -32,18 +32,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedDashboards
- * @uses   \OCA\LaunchPad\Service\ShowcaseStores
- * @uses   \OCA\LaunchPad\Service\DemoSeedPreferences
- * @uses   \OCA\LaunchPad\Service\PlacementPayloadHydrator
- * @uses   \OCA\LaunchPad\Service\DashboardHierarchies
- * @uses   \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShowcaseStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedPreferences::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class DemoSeedDashboardsTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboardMapper;

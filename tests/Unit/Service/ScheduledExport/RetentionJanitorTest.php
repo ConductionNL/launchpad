@@ -31,13 +31,14 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\RetentionJanitor
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-26
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\RetentionJanitor::class)]
 class RetentionJanitorTest extends TestCase {
 
 	/**

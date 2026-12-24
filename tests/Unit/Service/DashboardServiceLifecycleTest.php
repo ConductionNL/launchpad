@@ -52,6 +52,8 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,25 +64,25 @@ use RuntimeException;
  * activation, lookups, preferences, publication input, forking and the
  * effective-dashboard rungs that write.
  *
- * @covers \OCA\LaunchPad\Service\DashboardService
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Exception\DashboardHasChildrenException
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Service\DashboardBuilders
- * @uses   \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Service\DashboardLimits
- * @uses   \OCA\LaunchPad\Service\DashboardOutlets
- * @uses   \OCA\LaunchPad\Service\DashboardPlatform
- * @uses   \OCA\LaunchPad\Service\DashboardStores
- * @uses   \OCA\LaunchPad\Service\DashboardStructure
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\StartPageWidgetSeeds
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardBuilders::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardOutlets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStructure::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 class DashboardServiceLifecycleTest extends TestCase {
 
 	/** @var DashboardMapper&MockObject */

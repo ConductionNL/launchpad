@@ -21,8 +21,8 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Controller\ServeTools;
 use OCA\LaunchPad\Controller\ResourceServeController;
+use OCA\LaunchPad\Controller\ServeTools;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\ResourceServeService;
 use OCA\LaunchPad\Service\ResourceService;
@@ -36,6 +36,7 @@ use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -189,9 +190,7 @@ class ResourceServeControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 
-	/**
-	 * @dataProvider traversalProvider
-	 */
+	#[DataProvider('traversalProvider')]
 	public function testEncodedPathTraversalReturns404(string $name): void {
 		// findFile MUST NOT be touched — controller rejects before any
 		// filesystem lookup happens.

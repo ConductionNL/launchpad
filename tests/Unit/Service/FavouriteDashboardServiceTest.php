@@ -19,13 +19,13 @@ use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\FavouriteDashboardService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\FavouriteDashboardService
- * @uses \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\FavouriteDashboardService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class FavouriteDashboardServiceTest extends TestCase {
 
 	/**

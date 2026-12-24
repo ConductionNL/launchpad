@@ -16,8 +16,9 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\ProfileFieldValues;
-use Unit\Support\InMemoryProfileValues;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Unit\Support\InMemoryProfileValues;
 
 /**
  * A sync rewrites a field only when its stored values, source or scope differ.
@@ -89,9 +90,8 @@ class ProfileValueSyncTest extends TestCase {
 	 * @param ProfileFieldValues $changed The field as it should now be.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider changes
 	 */
+	#[DataProvider('changes')]
 	public function testAChangeRewritesTheField(ProfileFieldValues $changed): void {
 		$values = new InMemoryProfileValues();
 		self::sync(values: $values, field: new ProfileFieldValues(fieldKey: 'f', values: ['a', 'b'], source: 'ldap', scope: null));

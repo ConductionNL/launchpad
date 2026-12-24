@@ -14,7 +14,7 @@
 /**
  * @param {object|null|undefined} announcement The announcement.
  * @return {string[]} Every category it has, the first being `category`.
- * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+ * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
  */
 export function announcementCategories(announcement) {
 	const list = Array.isArray(announcement?.categories)

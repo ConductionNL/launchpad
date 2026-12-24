@@ -187,33 +187,86 @@ class RecurrenceResolver {
 		}
 
 		if ($type === 'cron') {
-			try {
-				self::parseCron(expression: (string)($recurrence['expression'] ?? ''));
-			} catch (InvalidArgumentException $e) {
-				return [$e->getMessage()];
-			}
-
-			return [];
+			return self::cronProblems(recurrence: $recurrence);
 		}
 
-		$errors = [];
-		if (self::timeOf(value: $recurrence['timeOfDay'] ?? null) === null) {
-			$errors[] = 'The time of day must be HH:MM.';
-		}
-
-		if ($type === 'weekly' && self::weekdays(value: $recurrence['daysOfWeek'] ?? null) === null) {
-			$errors[] = 'A weekly recurrence needs one or more days of the week (MO to SU).';
-		}
-
-		if ($type === 'monthly' && ($recurrence['lastDay'] ?? false) !== true) {
-			$day = $recurrence['dayOfMonth'] ?? null;
-			if (is_int($day) === false || $day < 1 || $day > 31) {
-				$errors[] = 'A monthly recurrence needs a day of the month from 1 to 31, or the last day.';
-			}
-		}
-
-		return $errors;
+		return array_values(
+			array_filter(
+				[
+					self::timeProblem(recurrence: $recurrence),
+					self::weekdayProblem(recurrence: $recurrence),
+					self::dayOfMonthProblem(recurrence: $recurrence),
+				]
+			)
+		);
 	}//end validate()
+
+	/**
+	 * What is wrong with a cron rule.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 *
+	 * @return list<string> The problem, or nothing.
+	 */
+	private static function cronProblems(array $recurrence): array {
+		try {
+			self::parseCron(expression: (string)($recurrence['expression'] ?? ''));
+		} catch (InvalidArgumentException $e) {
+			return [$e->getMessage()];
+		}
+
+		return [];
+	}//end cronProblems()
+
+	/**
+	 * The time-of-day problem of a rule, or null.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 *
+	 * @return string|null
+	 */
+	private static function timeProblem(array $recurrence): ?string {
+		if (self::timeOf(value: $recurrence['timeOfDay'] ?? null) === null) {
+			return 'The time of day must be HH:MM.';
+		}
+
+		return null;
+	}//end timeProblem()
+
+	/**
+	 * The days-of-week problem of a weekly rule, or null.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 *
+	 * @return string|null
+	 */
+	private static function weekdayProblem(array $recurrence): ?string {
+		if ($recurrence['type'] === 'weekly' && self::weekdays(value: $recurrence['daysOfWeek'] ?? null) === null) {
+			return 'A weekly recurrence needs one or more days of the week (MO to SU).';
+		}
+
+		return null;
+	}//end weekdayProblem()
+
+	/**
+	 * The day-of-month problem of a monthly rule, or null.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 *
+	 * @return string|null
+	 */
+	private static function dayOfMonthProblem(array $recurrence): ?string {
+		if ($recurrence['type'] !== 'monthly' || ($recurrence['lastDay'] ?? false) === true) {
+			return null;
+		}
+
+		$day = ($recurrence['dayOfMonth'] ?? null);
+		if (is_int($day) === false || $day < 1 || $day > 31) {
+			return 'A monthly recurrence needs a day of the month from 1 to 31, or the last day.';
+		}
+
+		return null;
+	}//end dayOfMonthProblem()
 
 	/**
 	 * A rule as day filters and sorted wall-clock times.

@@ -349,8 +349,6 @@ for the card and its edge, no skyline, the text 20px in and centred in the card,
 - **WHEN** Pieter opens Today
 - **THEN** the banner is one deep blue card without the skyline, "Good morning, Pieter" 24px and centred
 
-@e2e exclude Unit: vitest src/utils/__tests__/welcomeBanner.spec.js; compdiff LpToday
-
 ## References
 
 - Implementation: PR #129 (default widget bundle + loading shim).

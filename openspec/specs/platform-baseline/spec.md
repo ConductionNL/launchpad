@@ -7,7 +7,7 @@ What LaunchPad takes from the Nextcloud it runs on instead of building itself: s
 
 ### Requirement: LaunchPad has no login of its own (REQ-PLB-001)
 
-LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, password store or token flow of its own. Every LaunchPad page and API route MUST require a signed-in Nextcloud user, except the routes that exist to serve visitors without an account: a public dashboard share (`PageController::publicShare`, `PublicShareController`), a kiosk link (`KioskController::render`) and the health check (`HealthController::index`). Single sign-on therefore comes from whatever Nextcloud is set up with (user_oidc, user_saml or LDAP), without a LaunchPad setting.
+LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, password store or token flow of its own. Every LaunchPad page and API route MUST require a signed-in Nextcloud user, except the routes that exist to serve visitors without an account: a public dashboard share (`PageController::publicShare`, `PublicShareController::show` and `::unlock`), the public start page (`PageController::start`), a kiosk link (`KioskController::render` and `::renderEntry`), the live widgets of a public link or kiosk screen (`PublicWidgetController::share` and `::kiosk`), an embedded widget or dashboard (`EmbedController::render` and `::data`, `EmbedSdkController::bundle`), the OpenAPI document (`OpenApiController::show`) and the health check (`HealthController::index`). Single sign-on therefore comes from whatever Nextcloud is set up with (user_oidc, user_saml or LDAP), without a LaunchPad setting.
 
 #### Scenario: Signed in once, no second prompt
 
@@ -30,7 +30,9 @@ LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, pas
 
 - **GIVEN** the LaunchPad controllers
 - **WHEN** their routes are listed with their auth attributes
-- **THEN** only the public share, kiosk and health routes carry `#[PublicPage]`
+- **THEN** only the public share, start page, kiosk, public live widget, embed, OpenAPI document and health routes carry `#[PublicPage]` or `@PublicPage`
+
+@e2e exclude covered by OnlyVisitorRoutesArePublicTest::testOnlyTheVisitorRoutesArePublic and ::testEveryPublicMethodIsARoute (phpunit; walks every controller in lib/Controller and pins the full list of public methods)
 
 ### Requirement: LaunchPad runs on the organisation's own servers (REQ-PLB-002)
 

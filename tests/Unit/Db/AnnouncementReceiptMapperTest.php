@@ -24,11 +24,12 @@ namespace Unit\Db;
 use OCA\LaunchPad\Db\AnnouncementReceiptMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Db\AnnouncementReceiptMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\AnnouncementReceipt::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class AnnouncementReceiptMapperTest extends TestCase {
 
 	/**

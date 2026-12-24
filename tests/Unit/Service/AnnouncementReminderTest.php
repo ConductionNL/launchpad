@@ -65,9 +65,9 @@ class AnnouncementReminderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->report        = $this->createMock(originalClassName: AnnouncementReceiptReport::class);
-		$this->store         = $this->createMock(originalClassName: AnnouncementMapper::class);
-		$this->notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$this->report        = $this->createMock(AnnouncementReceiptReport::class);
+		$this->store         = $this->createMock(AnnouncementMapper::class);
+		$this->notifications = $this->createMock(INotificationManager::class);
 		$this->report->method('unconfirmed')->willReturn(['cor', 'dirk']);
 		$this->report->method('mayRemind')->willReturnCallback(
 			static fn (Announcement $announcement): bool => $announcement->getRemindedAt() === null || $announcement->getRemindedAt() < new DateTime('-1 day')
@@ -111,7 +111,7 @@ class AnnouncementReminderTest extends TestCase {
 		$announcement = $this->announcement();
 		$users        = [];
 		$this->notifications->method('createNotification')->willReturnCallback(function () use (&$users): INotification {
-			$notification = $this->createMock(originalClassName: INotification::class);
+			$notification = $this->createMock(INotification::class);
 			foreach (['setApp', 'setDateTime', 'setObject'] as $setter) {
 				$notification->method($setter)->willReturnSelf();
 			}

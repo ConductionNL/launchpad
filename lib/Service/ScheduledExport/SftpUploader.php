@@ -161,24 +161,30 @@ class SftpUploader {
 		$options = [
 			CURLOPT_PROXY => $proxy,
 			CURLOPT_HTTPPROXYTUNNEL => true,
+			CURLOPT_PROXYUSERPWD => $this->config->getSystemValueString('proxyuserpwd', ''),
+			CURLOPT_NOPROXY => $this->noProxyHosts(),
 		];
 
-		$credentials = $this->config->getSystemValueString('proxyuserpwd', '');
-		if ($credentials !== '') {
-			$options[CURLOPT_PROXYUSERPWD] = $credentials;
-		}
-
-		$direct = $this->config->getSystemValue('noproxy', []);
-		if (is_array($direct) === true) {
-			$hosts = array_map(static fn (mixed $host): string => trim((string)$host), $direct);
-			$hosts = array_values(array_filter($hosts, static fn (string $host): bool => $host !== ''));
-			if ($hosts !== []) {
-				$options[CURLOPT_NOPROXY] = implode(',', $hosts);
-			}
-		}
-
-		return $options;
+		// An unset credential or no-proxy list sends no option at all.
+		return array_filter($options, static fn (mixed $value): bool => $value !== '');
 	}//end proxyOptions()
+
+	/**
+	 * The `noproxy` hosts of config.php as curl takes them, comma-separated.
+	 *
+	 * @return string Empty when the list is unset, not a list or holds no host.
+	 *
+	 * @spec openspec/specs/platform-baseline/spec.md#requirement-outbound-requests-use-the-servers-proxy-setting-req-plb-008
+	 */
+	private function noProxyHosts(): string {
+		$direct = $this->config->getSystemValue('noproxy', []);
+		if (is_array($direct) === false) {
+			return '';
+		}
+
+		$hosts = array_map(static fn (mixed $host): string => trim((string)$host), $direct);
+		return implode(',', array_filter($hosts, static fn (string $host): bool => $host !== ''));
+	}//end noProxyHosts()
 
 	/**
 	 * The sftp:// URL of the remote file.

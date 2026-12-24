@@ -330,11 +330,21 @@ class DashboardServiceTemplateRungTest extends TestCase {
 		self::assertSame(0, $this->copiesMade);
 	}
 
-	public function testAGroupTemplateBeatsEvenTheUsersOwnGroupDefault(): void {
+	/**
+	 * A template that targets the user's group steps aside for that group's
+	 * own default dashboard too: a brand-new member opens the group default
+	 * on both chains and gets no copy of the template (REQ-TMPL-019).
+	 */
+	public function testAGroupTemplateStepsAsideForTheUsersOwnGroupDefault(): void {
+		$this->seedEveryoneDashboard();
 		$this->groupDashboards[] = $this->groupDashboard('team-default', 'behandelaars', 1);
 		$this->template = $this->template(['behandelaars']);
 
-		self::assertSame('copy-1', $this->openLaunchpad()['page']);
+		$first = $this->openLaunchpad();
+
+		self::assertSame('team-default', $first['page']);
+		self::assertSame('team-default', $first['api'], 'the grid must load the dashboard the page chose');
+		self::assertSame(0, $this->copiesMade, 'no copy of the template is made');
 	}
 
 	/**

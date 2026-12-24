@@ -2313,7 +2313,7 @@ class DashboardService {
 	 */
 	private function resolveTemplateRung(string $userId): ?array {
 		$template = $this->builders->templateService->getApplicableTemplate(userId: $userId);
-		if ($template === null || $this->templateStepsAside(userId: $userId, template: $template) === true) {
+		if ($template === null || $this->templateStepsAside(userId: $userId) === true) {
 			return null;
 		}
 
@@ -2326,24 +2326,23 @@ class DashboardService {
 
 	/**
 	 * Whether the applicable template is not this user's start: they own
-	 * a dashboard already, chose a start dashboard, or the template targets
-	 * no group and their primary group has a default of its own.
+	 * a dashboard already, chose a start dashboard, or their primary group
+	 * has a default dashboard of its own. That group default wins over any
+	 * template, one that targets the group included (REQ-TMPL-019).
 	 *
 	 * "Already using launchpad" means: owns a personal dashboard or chose a
 	 * start dashboard. Which dashboard they looked at last does not count.
 	 *
-	 * @param string    $userId   The user.
-	 * @param Dashboard $template The applicable template.
+	 * @param string $userId The user.
 	 *
 	 * @return bool True when the template is not shown.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
 	 */
-	private function templateStepsAside(string $userId, Dashboard $template): bool {
+	private function templateStepsAside(string $userId): bool {
 		return $this->stores->dashboardMapper->findByUserId(userId: $userId) !== []
 			|| $this->getDefaultPreference(userId: $userId) !== ''
-			|| ($template->getTargetGroupsArray() === []
-			&& $this->hasPrimaryGroupDefault(userId: $userId) === true);
+			|| $this->hasPrimaryGroupDefault(userId: $userId) === true;
 	}//end templateStepsAside()
 
 	/**

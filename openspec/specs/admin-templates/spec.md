@@ -889,11 +889,10 @@ start-dashboard step and before any group dashboard: the page shell's chain (REQ
 
 Precedence:
 
-- A template that targets one of the user's groups MUST outrank every group dashboard, the user's own group's default
-  included.
-- The default template MUST outrank the dashboards of the `default` group (everyone), including the start page
-  Vandaag. It MUST step aside for a default dashboard of the user's own primary group, which is the more specific of
-  the two.
+- A template, one that targets one of the user's groups or the default template, MUST outrank the dashboards of the
+  `default` group (everyone), including the start page Vandaag.
+- Every template MUST step aside for a default dashboard of the user's own primary group: a brand-new member of a group
+  that has a default group dashboard opens that dashboard, and no copy of the template is made.
 
 What the user gets:
 
@@ -925,6 +924,16 @@ before this rule lands on their group default or Vandaag until they choose Set a
 - **WHEN** Sanne opens launchpad for the first time
 - **THEN** she MUST see the template's dashboard and MUST NOT see "No dashboards available"
 @e2e exclude Needs an instance with no group dashboard at all, and the e2e instance is shared with other suites' fixtures. Pinned by DashboardServiceTemplateRungTest::testWithNoOtherDashboardThePageStillShowsTheTemplate.
+
+#### Scenario: The group's own default beats the template that targets the group
+
+- **GIVEN** the template "Mijn werkdag" targets the group "behandelaars" and personal dashboards are allowed
+- **AND** "behandelaars" has a default group dashboard
+- **AND** Sanne is in "behandelaars" and has never opened launchpad
+- **WHEN** Sanne opens launchpad
+- **THEN** she MUST see the group's default dashboard, on the page and in `GET /api/dashboard`
+- **AND** no copy of the template MUST be made for her
+@e2e exclude Pinned by DashboardServiceTemplateRungTest::testAGroupTemplateStepsAsideForTheUsersOwnGroupDefault.
 
 #### Scenario: The default template replaces the dashboard for everyone
 

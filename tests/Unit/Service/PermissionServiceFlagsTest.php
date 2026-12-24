@@ -28,12 +28,11 @@ use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PermissionService
- */
+#[CoversClass(\OCA\LaunchPad\Service\PermissionService::class)]
 class PermissionServiceFlagsTest extends TestCase {
 
 	private AdminSettingMapper&MockObject $settings;

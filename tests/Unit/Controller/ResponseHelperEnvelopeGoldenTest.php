@@ -23,6 +23,7 @@ use OCA\LaunchPad\Controller\RespondsWithErrors;
 use OCA\LaunchPad\Controller\ResponseHelper;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -32,10 +33,9 @@ use Psr\Log\NullLogger;
  * ResponseHelper::invalidArgument() to the responses the controllers built
  * inline before, for every message and status the controllers pass. The
  * fixture holds the inline responses, recorded with LAUNCHPAD_GOLDEN_RECORD=1.
- *
- * @covers \OCA\LaunchPad\Controller\ResponseHelper
- * @covers \OCA\LaunchPad\Controller\RespondsWithErrors
  */
+#[CoversClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 class ResponseHelperEnvelopeGoldenTest extends TestCase {
 	use RespondsWithErrors;
 

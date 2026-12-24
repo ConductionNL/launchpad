@@ -29,22 +29,23 @@ use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserManager;
 use OCP\IUser;
+use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementController.
- *
- * @covers \OCA\LaunchPad\Controller\AnnouncementController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
 class AnnouncementControllerTest extends TestCase {
 
 	/**

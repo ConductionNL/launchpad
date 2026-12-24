@@ -24,17 +24,18 @@ use OCA\LaunchPad\Repair\SeedRolePermissions;
 use OCA\LaunchPad\Support\WidgetTypeList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * An untouched shipped group widget rule is widened, an edited one is kept.
- *
- * @covers \OCA\LaunchPad\Repair\BroadenShippedGroupWidgetRules
- * @uses \OCA\LaunchPad\Db\RoleFeaturePermission
- * @uses \OCA\LaunchPad\Support\WidgetTypeList
  */
+#[CoversClass(\OCA\LaunchPad\Repair\BroadenShippedGroupWidgetRules::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
 class BroadenShippedGroupWidgetRulesTest extends TestCase {
 	/**
 	 * A group rule with the given lists.

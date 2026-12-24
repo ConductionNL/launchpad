@@ -53,6 +53,7 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for {@see TemplateResyncService}.
@@ -429,9 +430,7 @@ class TemplateResyncServiceTest extends TestCase {
 	// Compulsory widgets reconciled under both strategies (REQ-RESYNC-004)
 	// ---------------------------------------------------------------
 
-	/**
-	 * @dataProvider strategyProvider
-	 */
+	#[DataProvider('strategyProvider')]
 	public function testCompulsoryWidgetRestoredUnderBothStrategies(string $strategy): void {
 		$template = $this->makeTemplate();
 		$this->dashboardMapper->method('find')->willReturn($template);
@@ -470,9 +469,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->assertSame(1, $result['affectedCount']);
 	}
 
-	/**
-	 * @dataProvider strategyProvider
-	 */
+	#[DataProvider('strategyProvider')]
 	public function testCompulsoryWidgetPositionAlignedUnderBothStrategies(string $strategy): void {
 		$template = $this->makeTemplate();
 		$this->dashboardMapper->method('find')->willReturn($template);

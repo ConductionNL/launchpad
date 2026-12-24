@@ -27,15 +27,15 @@ use OCA\LaunchPad\Job\FeedRefreshJob;
 use OCA\LaunchPad\Repair\RegisterBackgroundJobs;
 use OCP\BackgroundJob\IJobList;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * Tests for RegisterBackgroundJobs.
- *
- * @covers \OCA\LaunchPad\Repair\RegisterBackgroundJobs
  */
+#[CoversClass(\OCA\LaunchPad\Repair\RegisterBackgroundJobs::class)]
 class RegisterBackgroundJobsTest extends TestCase {
 
 	/**

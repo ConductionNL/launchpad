@@ -11,15 +11,16 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintPhoneNotice;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The hidden-widgets notice of the first-paint shell, as phoneHiddenWidgets.js words it.
  *
- * @covers \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  *
  * @spec openspec/changes/archive/2026-12-12-first-paint-phone-notices-in-title/specs/first-paint-shell/spec.md
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 class FirstPaintPhoneNoticeTest extends TestCase {
 
 	/**

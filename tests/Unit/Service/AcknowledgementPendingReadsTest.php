@@ -35,15 +35,15 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\AcknowledgementService
- * @uses \OCA\LaunchPad\Db\Acknowledgement
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\DashboardShare
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- */
+#[CoversClass(\OCA\LaunchPad\Service\AcknowledgementService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Acknowledgement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class AcknowledgementPendingReadsTest extends TestCase {
 
 	/**

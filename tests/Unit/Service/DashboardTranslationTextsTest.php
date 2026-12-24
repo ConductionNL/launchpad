@@ -27,19 +27,20 @@ use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCA\LaunchPad\Service\PlacementTexts;
 use OCP\IConfig;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the completeness and the removal of a language's widget texts.
- *
- * @covers \OCA\LaunchPad\Service\DashboardTranslationService
- * @covers \OCA\LaunchPad\Service\PlacementTexts
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\DashboardTranslation
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardTranslationService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PlacementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DashboardTranslationTextsTest extends TestCase {
 
 	/**

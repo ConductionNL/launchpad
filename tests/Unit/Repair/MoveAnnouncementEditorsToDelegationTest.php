@@ -25,6 +25,8 @@ use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation;
 use OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * Tests for MoveAnnouncementEditorsToDelegation.
- *
- * @covers \OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation
- * @uses \OCA\LaunchPad\Db\AdminSetting
  */
+#[CoversClass(\OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 
 	/** @var list<array{0: string, 1: string}> Delegations written. */

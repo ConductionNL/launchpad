@@ -23,11 +23,10 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\AnnouncementTargetGroups;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\AnnouncementTargetGroups
- */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementTargetGroups::class)]
 class AnnouncementTargetGroupsTest extends TestCase {
 
 	/**

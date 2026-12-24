@@ -28,41 +28,42 @@ use OCA\LaunchPad\Controller\AdminBulkController;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\BulkDashboardStores;
 use OCA\LaunchPad\Service\BulkOperationAccess;
 use OCA\LaunchPad\Service\BulkOperationService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\LaunchPad\Service\RequestGuard;
-use OCA\LaunchPad\Service\ActionAuthService;
 
 /**
  * Bulk status changes, request by request.
- *
- * @covers \OCA\LaunchPad\Controller\AdminBulkController
- * @covers \OCA\LaunchPad\Service\BulkOperationService
- * @uses   \OCA\LaunchPad\Service\BulkDashboardStores
- * @uses   \OCA\LaunchPad\Service\BulkOperationAccess
- * @uses   \OCA\LaunchPad\Service\BulkStatusRequest
- * @uses   \OCA\LaunchPad\Service\BulkStatusChange
- * @uses   \OCA\LaunchPad\Service\BulkOutcome
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- * @uses   \OCA\LaunchPad\Service\PermissionDeniedException
- * @uses   \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminBulkController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\BulkOperationService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkDashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkOperationAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkStatusRequest::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkStatusChange::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkOutcome::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PermissionDeniedException::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class AdminBulkStatusGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/admin-bulk-status.json';

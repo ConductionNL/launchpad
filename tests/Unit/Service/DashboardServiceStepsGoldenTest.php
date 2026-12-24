@@ -52,6 +52,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -200,9 +201,7 @@ class DashboardServiceStepsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider publicationStates
-	 */
+	#[DataProvider('publicationStates')]
 	public function testEffectivePublicationStatus(string $stored, ?string $publishAt, ?string $unpublishAt, string $effective, string $after): void {
 		$dashboard = new Dashboard();
 		$dashboard->setPublicationStatus($stored);
@@ -256,9 +255,7 @@ class DashboardServiceStepsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider schedules
-	 */
+	#[DataProvider('schedules')]
 	public function testMaterialisedStatus(string $stored, ?string $publishAt, string $after): void {
 		$dashboard = new Dashboard();
 		$dashboard->setPublicationStatus($stored);
@@ -292,9 +289,7 @@ class DashboardServiceStepsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider groupSharedPicks
-	 */
+	#[DataProvider('groupSharedPicks')]
 	public function testGroupSharedPickOrder(array $rows, string $groupId, ?string $expected): void {
 		$visible = [];
 		foreach ($rows as [$source, $group, $type, $isDefault, $uuid]) {
@@ -326,9 +321,7 @@ class DashboardServiceStepsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider footerModes
-	 */
+	#[DataProvider('footerModes')]
 	public function testFooterMode(?string $stored, array $data, bool $provided, string $expected): void {
 		$dashboard = new Dashboard();
 		$dashboard->setDashboardFooterMode($stored);

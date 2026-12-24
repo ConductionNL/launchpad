@@ -21,15 +21,16 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\MetadataFieldMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries MetadataFieldMapper composes.
- *
- * @covers \OCA\LaunchPad\Db\MetadataFieldMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\MetadataField
  */
+#[CoversClass(\OCA\LaunchPad\Db\MetadataFieldMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\MetadataField::class)]
 class MetadataFieldMapperTest extends TestCase {
 
 	/**

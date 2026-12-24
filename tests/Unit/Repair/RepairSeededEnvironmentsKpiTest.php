@@ -23,18 +23,19 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The seeded Omgevingen card reads stackiq clientEnvironment, the old storing
  * table goes, a stale Issues card counts issues; what a user changed is kept.
- *
- * @covers \OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class RepairSeededEnvironmentsKpiTest extends TestCase {
 
 	/**

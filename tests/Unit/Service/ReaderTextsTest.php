@@ -18,15 +18,16 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DashboardLanguages;
 use OCA\LaunchPad\Service\ReaderTexts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ReaderTexts.
- *
- * @covers \OCA\LaunchPad\Service\ReaderTexts
- * @covers \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Service\ReaderTexts::class)]
+#[CoversClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class ReaderTextsTest extends TestCase {
 
 	/**

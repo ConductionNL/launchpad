@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace Unit\Service\CalculatedFields;
 
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValidationError;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValidationError
- */
+#[CoversClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValidationError::class)]
 class CalculatedFieldValidationErrorTest extends TestCase {
 
 	public function testForFieldAddsTheFieldToACopy(): void {

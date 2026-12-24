@@ -22,15 +22,15 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Tests\Unit\Scripts;
 
 use OCA\LaunchPad\Scripts\OpenApiTypeMapper;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 require_once dirname(__DIR__, 3).'/scripts/OpenApiTypeMapper.php';
 
 /**
  * PHPDoc types become OpenAPI 3.1 schemas.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiTypeMapperTest extends TestCase {
 
 	/**

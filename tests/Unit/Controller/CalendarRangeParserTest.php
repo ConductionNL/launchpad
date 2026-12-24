@@ -22,13 +22,13 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\CalendarRangeParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for CalendarRangeParser.
- *
- * @covers \OCA\LaunchPad\Controller\CalendarRangeParser
  */
+#[CoversClass(\OCA\LaunchPad\Controller\CalendarRangeParser::class)]
 class CalendarRangeParserTest extends TestCase {
 	public function testAValidRangeIsReturnedAsIs(): void {
 		$range = (new CalendarRangeParser())->parse('2026-03-01T00:00:00+00:00', '2026-03-31T23:59:59+00:00');

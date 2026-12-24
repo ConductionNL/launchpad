@@ -31,18 +31,20 @@ use OCA\LaunchPad\Service\ScheduledExport\FireTrigger;
 use OCA\LaunchPad\Service\ScheduledExport\RetentionJanitor;
 use OCA\LaunchPad\Service\ScheduledExport\ScheduledExportService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
 /**
- * @covers \OCA\LaunchPad\BackgroundJob\ScheduledExportRunner
- * @covers \OCA\LaunchPad\BackgroundJob\ScheduledExportJanitor
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\FireTrigger
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-25
  */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\ScheduledExportRunner::class)]
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\ScheduledExportJanitor::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\FireTrigger::class)]
 class ScheduledExportJobsTest extends TestCase {
 
 	/**

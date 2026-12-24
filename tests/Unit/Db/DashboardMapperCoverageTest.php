@@ -25,18 +25,20 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Query and tree-walk behaviour of DashboardMapper.
  *
- * @covers \OCA\LaunchPad\Db\DashboardMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\Dashboard
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
+#[CoversClass(\OCA\LaunchPad\Db\DashboardMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class DashboardMapperCoverageTest extends TestCase {
 
 	/**

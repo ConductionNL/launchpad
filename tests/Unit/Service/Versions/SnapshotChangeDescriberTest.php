@@ -22,6 +22,7 @@ namespace Unit\Service\Versions;
 
 use OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -168,9 +169,8 @@ class SnapshotChangeDescriberTest extends TestCase {
 	 * @param string $expected The expected description.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider singleChangeProvider
 	 */
+	#[DataProvider('singleChangeProvider')]
 	public function testSingleChangeIsDescribed(string $previous, string $current, string $expected): void {
 		$this->assertSame(expected: $expected, actual: $this->describer->describe(previousJson: $previous, currentJson: $current));
 	}//end testSingleChangeIsDescribed()

@@ -23,6 +23,8 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ArrangeStartPageTop;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,13 +33,13 @@ use RuntimeException;
  * The top of a start page becomes the title over one row of banner, brand
  * tiles and weather at equal height; what someone moved is kept.
  *
- * @covers \OCA\LaunchPad\Repair\ArrangeStartPageTop
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\StartPageTopLayout
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ArrangeStartPageTop::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageTopLayout::class)]
 class ArrangeStartPageTopTest extends TestCase {
 
 	/**

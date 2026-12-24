@@ -260,13 +260,23 @@ class RecurrenceResolver {
 			return null;
 		}
 
-		$day = ($recurrence['dayOfMonth'] ?? null);
-		if (is_int($day) === false || $day < 1 || $day > 31) {
+		if (self::isDayOfMonth(day: ($recurrence['dayOfMonth'] ?? null)) === false) {
 			return 'A monthly recurrence needs a day of the month from 1 to 31, or the last day.';
 		}
 
 		return null;
 	}//end dayOfMonthProblem()
+
+	/**
+	 * Whether a value is a day of the month from 1 to 31.
+	 *
+	 * @param mixed $day The value.
+	 *
+	 * @return bool
+	 */
+	private static function isDayOfMonth(mixed $day): bool {
+		return is_int($day) === true && $day >= 1 && $day <= 31;
+	}//end isDayOfMonth()
 
 	/**
 	 * A rule as day filters and sorted wall-clock times.

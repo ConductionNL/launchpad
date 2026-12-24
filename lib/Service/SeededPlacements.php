@@ -38,9 +38,11 @@ class SeededPlacements {
 	 *
 	 * @param array<int, WidgetPlacement> $existing The dashboard's placements.
 	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 *
 	 * @return int|null The row, or null when the user already holds a placement besides the title.
 	 */
-	public static function firstFreeRow(array $existing): ?int {
+	public function firstFreeRow(array $existing): ?int {
 		$firstRow = 0;
 		foreach ($existing as $placement) {
 			if ($placement->isTitleWidget() === false) {
@@ -61,9 +63,11 @@ class SeededPlacements {
 	 * @param int             $firstRow    The first free grid row.
 	 * @param string          $now         The creation time.
 	 *
+	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 *
 	 * @return WidgetPlacement The unsaved placement.
 	 */
-	public static function placement(int $dashboardId, RoleLayoutDefault $default, int $firstRow, string $now): WidgetPlacement {
+	public function placement(int $dashboardId, RoleLayoutDefault $default, int $firstRow, string $now): WidgetPlacement {
 			$placement = new WidgetPlacement();
 			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 			$placement->setDashboardId($dashboardId);

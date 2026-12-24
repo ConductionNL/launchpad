@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\SubtreeDeletion
  * @covers \OCA\LaunchPad\Service\FilesWidgetUploadTarget
  * @covers \OCA\LaunchPad\Service\ShippedTemplateUpdateRun
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Service\InstalledShippedTemplate
  */
 final class RunCarrierObjectsTest extends TestCase
 {

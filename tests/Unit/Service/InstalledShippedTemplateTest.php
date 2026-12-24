@@ -25,6 +25,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\LaunchPad\Service\InstalledShippedTemplate
+ * @uses \OCA\LaunchPad\Db\Dashboard
  */
 class InstalledShippedTemplateTest extends TestCase
 {

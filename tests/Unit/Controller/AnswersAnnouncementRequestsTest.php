@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\LaunchPad\Controller\AnswersAnnouncementRequests
+ * @uses \OCA\LaunchPad\Exception\ForbiddenException
  */
 class AnswersAnnouncementRequestsTest extends TestCase
 {

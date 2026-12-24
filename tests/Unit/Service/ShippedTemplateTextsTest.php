@@ -24,6 +24,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\LaunchPad\Service\ShippedTemplateTexts
+ * @uses \OCA\LaunchPad\Support\WidgetTexts
+ * @uses \OCA\LaunchPad\Service\DemoSeedLanguages
+ * @uses \OCA\LaunchPad\Service\DemoSeedTranslation
  */
 class ShippedTemplateTextsTest extends TestCase
 {

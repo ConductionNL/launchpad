@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallipohjat ovat lähtökohtia. Kun joku valitsee pohjan kohdasta Uusi mallipohjasta, hän saa oman koontinäytön. Ensimmäisenä avautuvan näkymän asetat välilehdellä Ryhmän koontinäytöt.",
     "Whole organisation" : "Koko organisaatio",
     "Give the tile a name." : "Anna ruudulle nimi.",
-    "Enter the web address the tile opens." : "Anna verkko-osoite, jonka ruutu avaa."
+    "Enter the web address the tile opens." : "Anna verkko-osoite, jonka ruutu avaa.",
+    "Report a bug" : "Ilmoita virheestä",
+    "The administrator has not set a start date field." : "Ylläpitäjä ei ole määrittänyt aloituspäivän kenttää.",
+    "Starts {weekday}" : "Aloittaa {weekday}",
+    "Selection" : "Valinta",
+    "People by filter" : "Henkilöt suodattimen mukaan",
+    "Started in the last (days, 1–90)" : "Aloittaneet viimeisten (päivää, 1–90) aikana",
+    "Starts within (days, 0–30)" : "Aloittavat seuraavien (päivää, 0–30) aikana",
+    "Must be between {min} and {max}" : "On oltava välillä {min}–{max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

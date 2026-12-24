@@ -3749,7 +3749,27 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Vorlagen sind Ausgangspunkte. Wer eine unter Neu aus einer Vorlage auswählt, erhält ein eigenes Dashboard. Was sich zuerst öffnet, legen Sie im Tab Gruppen-Dashboards fest.",
     "Whole organisation" : "Gesamte Organisation",
     "Give the tile a name." : "Geben Sie der Kachel einen Namen.",
-    "Enter the web address the tile opens." : "Geben Sie die Webadresse ein, die die Kachel öffnet."
+    "Enter the web address the tile opens." : "Geben Sie die Webadresse ein, die die Kachel öffnet.",
+    "This feature needs another app" : "Diese Funktion benötigt eine andere App",
+    "\"{page}\" needs the following app to be installed and enabled." : "\"{page}\" benötigt die folgende App, installiert und aktiviert.",
+    "This page needs the following app to be installed and enabled." : "Diese Seite benötigt die folgende App, installiert und aktiviert.",
+    "Required apps are missing" : "Benötigte Apps fehlen",
+    "This app needs the following Nextcloud apps to be installed and enabled." : "Diese App benötigt die folgenden Nextcloud-Apps, installiert und aktiviert.",
+    "Install and enable" : "Installieren und aktivieren",
+    "Enable" : "Aktivieren",
+    "Ask your administrator to enable {name}" : "Bitte deine Administration, {name} zu aktivieren",
+    "Export {format}" : "{format} exportieren",
+    "Export failed" : "Export fehlgeschlagen",
+    "The export runs in the background. You get a notification when it is ready." : "Der Export läuft im Hintergrund. Du erhältst eine Benachrichtigung, sobald er fertig ist.",
+    "Report a bug" : "Einen Fehler melden",
+    "The administrator has not set a start date field." : "Die Administration hat kein Feld für das Eintrittsdatum festgelegt.",
+    "Starts {weekday}" : "Beginnt am {weekday}",
+    "Selection" : "Auswahl",
+    "People by filter" : "Personen nach Filter",
+    "Started in the last (days, 1–90)" : "Begonnen in den letzten (Tage, 1–90)",
+    "Starts within (days, 0–30)" : "Beginnt in den nächsten (Tage, 0–30)",
+    "Must be between {min} and {max}" : "Muss zwischen {min} und {max} liegen",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

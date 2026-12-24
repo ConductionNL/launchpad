@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Il-mudelli huma punti tat-tluq. Min jagħżel wieħed taħt Ġdid minn mudell jieħu dashboard tiegħu. X'jinfetaħ l-ewwel tissettjah fit-tab Dashboards tal-grupp.",
     "Whole organisation" : "L-organizzazzjoni kollha",
     "Give the tile a name." : "Agħti isem lit-tile.",
-    "Enter the web address the tile opens." : "Daħħal l-indirizz tal-web li jiftaħ it-tile."
+    "Enter the web address the tile opens." : "Daħħal l-indirizz tal-web li jiftaħ it-tile.",
+    "Report a bug" : "Irrapporta bug",
+    "The administrator has not set a start date field." : "L-amministratur ma ssettjax qasam għad-data tal-bidu.",
+    "Starts {weekday}" : "Jibda {weekday}",
+    "Selection" : "Għażla",
+    "People by filter" : "Nies skont il-filtru",
+    "Started in the last (days, 1–90)" : "Bdew fl-aħħar (jiem, 1–90)",
+    "Starts within (days, 0–30)" : "Jibdew fil-(jiem, 0–30) li ġejjin",
+    "Must be between {min} and {max}" : "Għandu jkun bejn {min} u {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=4; plural=(n==1 ? 0 : n==0 || (n%100>1 && n%100<11) ? 1 : (n%100>10 && n%100<20) ? 2 : 3);"
 );

@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Șabloanele sunt puncte de plecare. Cine alege unul din Nou dintr-un șablon primește propriul tablou de bord. Ce se deschide primul setezi în fila Tablouri de bord de grup.",
     "Whole organisation" : "Întreaga organizație",
     "Give the tile a name." : "Dă un nume dalei.",
-    "Enter the web address the tile opens." : "Introdu adresa web pe care o deschide dala."
+    "Enter the web address the tile opens." : "Introdu adresa web pe care o deschide dala.",
+    "Report a bug" : "Raportează o eroare",
+    "The administrator has not set a start date field." : "Administratorul nu a setat un câmp pentru data angajării.",
+    "Starts {weekday}" : "Începe {weekday}",
+    "Selection" : "Selecție",
+    "People by filter" : "Persoane după filtru",
+    "Started in the last (days, 1–90)" : "Au început în ultimele (zile, 1–90)",
+    "Starts within (days, 0–30)" : "Încep în următoarele (zile, 0–30)",
+    "Must be between {min} and {max}" : "Trebuie să fie între {min} și {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=3; plural=(n==1 ? 0 : (n==0 || (n%100>0 && n%100<20)) ? 1 : 2);"
 );

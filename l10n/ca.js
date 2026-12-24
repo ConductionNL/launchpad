@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Les plantilles són punts de partida. Qui en tria una a Nou a partir d'una plantilla obté un tauler propi. El que s'obre primer es configura a la pestanya Taulers de grup.",
     "Whole organisation" : "Tota l'organització",
     "Give the tile a name." : "Posa un nom al mosaic.",
-    "Enter the web address the tile opens." : "Introdueix l'adreça web que obre el mosaic."
+    "Enter the web address the tile opens." : "Introdueix l'adreça web que obre el mosaic.",
+    "Report a bug" : "Informa d'un error",
+    "The administrator has not set a start date field." : "L'administrador no ha definit cap camp de data d'incorporació.",
+    "Starts {weekday}" : "Comença {weekday}",
+    "Selection" : "Selecció",
+    "People by filter" : "Persones per filtre",
+    "Started in the last (days, 1–90)" : "Incorporats en els darrers (dies, 1–90)",
+    "Starts within (days, 0–30)" : "S'incorporen en els propers (dies, 0–30)",
+    "Must be between {min} and {max}" : "Ha d'estar entre {min} i {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

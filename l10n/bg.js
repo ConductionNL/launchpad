@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Шаблоните са отправни точки. Който избере шаблон от Ново от шаблон, получава собствено табло. Какво се отваря първо, задавате в раздела Групови табла.",
     "Whole organisation" : "Цялата организация",
     "Give the tile a name." : "Дайте име на плочката.",
-    "Enter the web address the tile opens." : "Въведете уеб адреса, който плочката отваря."
+    "Enter the web address the tile opens." : "Въведете уеб адреса, който плочката отваря.",
+    "Report a bug" : "Докладване на грешка",
+    "The administrator has not set a start date field." : "Администраторът не е задал поле за начална дата.",
+    "Starts {weekday}" : "Започва {weekday}",
+    "Selection" : "Избор",
+    "People by filter" : "Хора по филтър",
+    "Started in the last (days, 1–90)" : "Започнали през последните (дни, 1–90)",
+    "Starts within (days, 0–30)" : "Започват през следващите (дни, 0–30)",
+    "Must be between {min} and {max}" : "Трябва да е между {min} и {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Šablony jsou výchozí body. Kdo si vybere šablonu v nabídce Nový ze šablony, dostane vlastní nástěnku. Co se otevře jako první, nastavíte na kartě Skupinové nástěnky.",
     "Whole organisation" : "Celá organizace",
     "Give the tile a name." : "Pojmenujte dlaždici.",
-    "Enter the web address the tile opens." : "Zadejte webovou adresu, kterou dlaždice otevře."
+    "Enter the web address the tile opens." : "Zadejte webovou adresu, kterou dlaždice otevře.",
+    "Report a bug" : "Nahlásit chybu",
+    "The administrator has not set a start date field." : "Správce nenastavil pole s datem nástupu.",
+    "Starts {weekday}" : "Nastupuje {weekday}",
+    "Selection" : "Výběr",
+    "People by filter" : "Lidé podle filtru",
+    "Started in the last (days, 1–90)" : "Nastoupili za posledních (dní, 1–90)",
+    "Starts within (days, 0–30)" : "Nastoupí během příštích (dní, 0–30)",
+    "Must be between {min} and {max}" : "Musí být mezi {min} a {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;"
 );

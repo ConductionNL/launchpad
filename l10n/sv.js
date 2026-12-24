@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Mallar är utgångspunkter. Den som väljer en under Ny från en mall får en egen instrumentpanel. Vad som öppnas först ställer du in på fliken Gruppinstrumentpaneler.",
     "Whole organisation" : "Hela organisationen",
     "Give the tile a name." : "Ge rutan ett namn.",
-    "Enter the web address the tile opens." : "Ange webbadressen som rutan öppnar."
+    "Enter the web address the tile opens." : "Ange webbadressen som rutan öppnar.",
+    "Report a bug" : "Rapportera ett fel",
+    "The administrator has not set a start date field." : "Administratören har inte angett något fält för startdatum.",
+    "Starts {weekday}" : "Börjar {weekday}",
+    "Selection" : "Urval",
+    "People by filter" : "Personer efter filter",
+    "Started in the last (days, 1–90)" : "Började under de senaste (dagar, 1–90)",
+    "Starts within (days, 0–30)" : "Börjar under de kommande (dagar, 0–30)",
+    "Must be between {min} and {max}" : "Måste vara mellan {min} och {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

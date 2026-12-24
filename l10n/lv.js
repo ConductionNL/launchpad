@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Veidnes ir sākumpunkti. Kas izvēlas veidni sadaļā Jauns no veidnes, saņem savu vadības paneli. Ko atvērt pirmo, iestatiet cilnē Grupas vadības paneļi.",
     "Whole organisation" : "Visa organizācija",
     "Give the tile a name." : "Piešķiriet elementam nosaukumu.",
-    "Enter the web address the tile opens." : "Ievadiet tīmekļa adresi, ko elements atver."
+    "Enter the web address the tile opens." : "Ievadiet tīmekļa adresi, ko elements atver.",
+    "Report a bug" : "Ziņot par kļūdu",
+    "The administrator has not set a start date field." : "Administrators nav iestatījis sākuma datuma lauku.",
+    "Starts {weekday}" : "Sāk {weekday}",
+    "Selection" : "Atlase",
+    "People by filter" : "Cilvēki pēc filtra",
+    "Started in the last (days, 1–90)" : "Sākuši pēdējo (dienu, 1–90) laikā",
+    "Starts within (days, 0–30)" : "Sāks nākamo (dienu, 0–30) laikā",
+    "Must be between {min} and {max}" : "Jābūt no {min} līdz {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 );

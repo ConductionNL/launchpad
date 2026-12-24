@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Šablonai yra atspirties taškai. Pasirinkęs šabloną per Naujas iš šablono, žmogus gauna savo skydelį. Kas atsidaro pirmiausia, nustatote skirtuke Grupės skydeliai.",
     "Whole organisation" : "Visa organizacija",
     "Give the tile a name." : "Suteikite plytelei pavadinimą.",
-    "Enter the web address the tile opens." : "Įveskite žiniatinklio adresą, kurį atidaro plytelė."
+    "Enter the web address the tile opens." : "Įveskite žiniatinklio adresą, kurį atidaro plytelė.",
+    "Report a bug" : "Pranešti apie klaidą",
+    "The administrator has not set a start date field." : "Administratorius nenustatė pradžios datos lauko.",
+    "Starts {weekday}" : "Pradeda {weekday}",
+    "Selection" : "Pasirinkimas",
+    "People by filter" : "Žmonės pagal filtrą",
+    "Started in the last (days, 1–90)" : "Pradėjo per paskutines (dienos, 1–90)",
+    "Starts within (days, 0–30)" : "Pradės per artimiausias (dienos, 0–30)",
+    "Must be between {min} and {max}" : "Turi būti tarp {min} ir {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

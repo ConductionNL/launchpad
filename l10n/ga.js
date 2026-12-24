@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Is pointí tosaigh iad teimpléid. An té a roghnaíonn ceann faoi Nua ó theimpléad, faigheann sé a dheais féin. Socraíonn tú cad a osclaíonn ar dtús ar an gcluaisín Deaiseanna grúpa.",
     "Whole organisation" : "An eagraíocht ar fad",
     "Give the tile a name." : "Tabhair ainm don tíl.",
-    "Enter the web address the tile opens." : "Cuir isteach an seoladh gréasáin a osclaíonn an tíl."
+    "Enter the web address the tile opens." : "Cuir isteach an seoladh gréasáin a osclaíonn an tíl.",
+    "Report a bug" : "Tuairiscigh fabht",
+    "The administrator has not set a start date field." : "Níor shocraigh an riarthóir réimse dáta tosaithe.",
+    "Starts {weekday}" : "Tosaíonn {weekday}",
+    "Selection" : "Roghnú",
+    "People by filter" : "Daoine de réir scagaire",
+    "Started in the last (days, 1–90)" : "Thosaigh le (laethanta, 1–90) anuas",
+    "Starts within (days, 0–30)" : "Tosóidh sna (laethanta, 0–30) atá romhainn",
+    "Must be between {min} and {max}" : "Caithfidh sé a bheith idir {min} agus {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=5; plural=(n==1 ? 0 : n==2 ? 1 : n<7 ? 2 : n<11 ? 3 : 4);"
 );

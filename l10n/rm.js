@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Models èn puncts da partenza. Tgi che tscherna in sut Nov d'in model, survegn atgna tabla. Tge che s'avra l'emprim, fixeschas ti en il tab Tabladis da gruppa.",
     "Whole organisation" : "Entira organisaziun",
     "Give the tile a name." : "Dà in num a la plattatscha.",
-    "Enter the web address the tile opens." : "Endatescha l'adressa web che la plattatscha avra."
+    "Enter the web address the tile opens." : "Endatescha l'adressa web che la plattatscha avra.",
+    "Report a bug" : "Annunziar in sbagl",
+    "The administrator has not set a start date field." : "L'administratur n'ha betg definì in champ per la data d'entrada.",
+    "Starts {weekday}" : "Cumenza {weekday}",
+    "Selection" : "Selecziun",
+    "People by filter" : "Persunas tenor filter",
+    "Started in the last (days, 1–90)" : "Cumenzà en ils ultims (dis, 1–90)",
+    "Starts within (days, 0–30)" : "Cumenzan en ils proxims (dis, 0–30)",
+    "Must be between {min} and {max}" : "Sto esser tranter {min} e {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

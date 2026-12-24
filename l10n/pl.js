@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Szablony to punkty wyjścia. Kto wybierze szablon w Nowy z szablonu, dostaje własny pulpit. To, co otwiera się jako pierwsze, ustawisz na karcie Grupowe pulpity nawigacyjne.",
     "Whole organisation" : "Cała organizacja",
     "Give the tile a name." : "Nadaj kafelkowi nazwę.",
-    "Enter the web address the tile opens." : "Wpisz adres internetowy, który otwiera kafelek."
+    "Enter the web address the tile opens." : "Wpisz adres internetowy, który otwiera kafelek.",
+    "Report a bug" : "Zgłoś błąd",
+    "The administrator has not set a start date field." : "Administrator nie ustawił pola daty rozpoczęcia pracy.",
+    "Starts {weekday}" : "Zaczyna: {weekday}",
+    "Selection" : "Wybór",
+    "People by filter" : "Osoby według filtra",
+    "Started in the last (days, 1–90)" : "Zaczęli w ciągu ostatnich (dni, 1–90)",
+    "Starts within (days, 0–30)" : "Zaczynają w ciągu najbliższych (dni, 0–30)",
+    "Must be between {min} and {max}" : "Musi być między {min} a {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 );

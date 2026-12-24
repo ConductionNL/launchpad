@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Sniðmát eru upphafspunktar. Sá sem velur eitt undir Nýtt úr sniðmáti fær sitt eigið mælaborð. Hvað opnast fyrst stillir þú á flipanum Hópmælaborð.",
     "Whole organisation" : "Öll stofnunin",
     "Give the tile a name." : "Gefðu flísinni nafn.",
-    "Enter the web address the tile opens." : "Sláðu inn vefslóðina sem flísin opnar."
+    "Enter the web address the tile opens." : "Sláðu inn vefslóðina sem flísin opnar.",
+    "Report a bug" : "Tilkynna villu",
+    "The administrator has not set a start date field." : "Stjórnandi hefur ekki skilgreint reit fyrir upphafsdag.",
+    "Starts {weekday}" : "Byrjar {weekday}",
+    "Selection" : "Val",
+    "People by filter" : "Fólk eftir síu",
+    "Started in the last (days, 1–90)" : "Byrjuðu á síðustu (dögum, 1–90)",
+    "Starts within (days, 0–30)" : "Byrja á næstu (dögum, 0–30)",
+    "Must be between {min} and {max}" : "Verður að vera á milli {min} og {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n%10!=1 || n%100==11);"
 );

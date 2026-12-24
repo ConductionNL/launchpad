@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Maler er utgangspunkter. Den som velger en under Ny fra en mal, får sitt eget dashbord. Hva som åpnes først, stiller du inn på fanen Gruppedashbord.",
     "Whole organisation" : "Hele organisasjonen",
     "Give the tile a name." : "Gi flisen et navn.",
-    "Enter the web address the tile opens." : "Skriv inn nettadressen flisen åpner."
+    "Enter the web address the tile opens." : "Skriv inn nettadressen flisen åpner.",
+    "Report a bug" : "Rapporter en feil",
+    "The administrator has not set a start date field." : "Administratoren har ikke angitt et felt for startdato.",
+    "Starts {weekday}" : "Starter {weekday}",
+    "Selection" : "Utvalg",
+    "People by filter" : "Personer etter filter",
+    "Started in the last (days, 1–90)" : "Startet i løpet av de siste (dager, 1–90)",
+    "Starts within (days, 0–30)" : "Starter i løpet av de neste (dager, 0–30)",
+    "Must be between {min} and {max}" : "Må være mellom {min} og {max}",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

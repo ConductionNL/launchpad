@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Virlagen sinn Ausgankspunkten. Wien eng ënner Nei aus enger Virlag auswielt, kritt säin eegent Dashboard. Wat als éischt opgeet, stellt Dir um Tab Grupp-Dashboards an.",
     "Whole organisation" : "Ganz Organisatioun",
     "Give the tile a name." : "Gitt der Kachel en Numm.",
-    "Enter the web address the tile opens." : "Gitt d'Webadress an, déi d'Kachel opmécht."
+    "Enter the web address the tile opens." : "Gitt d'Webadress an, déi d'Kachel opmécht.",
+    "Report a bug" : "E Feeler mellen",
+    "The administrator has not set a start date field." : "D'Administratioun huet kee Feld fir den Ufanksdatum festgeluecht.",
+    "Starts {weekday}" : "Fänkt {weekday} un",
+    "Selection" : "Auswiel",
+    "People by filter" : "Leit no Filter",
+    "Started in the last (days, 1–90)" : "Ugefaang an de leschten (Deeg, 1–90)",
+    "Starts within (days, 0–30)" : "Fänken an den nächsten (Deeg, 0–30) un",
+    "Must be between {min} and {max}" : "Muss tëscht {min} an {max} leien",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

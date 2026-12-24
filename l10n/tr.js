@@ -3749,7 +3749,16 @@ OC.L10N.register(
     "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab." : "Şablonlar başlangıç noktalarıdır. Şablondan yeni altında bir şablon seçen kişi kendi panosunu alır. İlk neyin açılacağını Grup panoları sekmesinde ayarlarsınız.",
     "Whole organisation" : "Tüm kuruluş",
     "Give the tile a name." : "Kutucuğa bir ad verin.",
-    "Enter the web address the tile opens." : "Kutucuğun açacağı web adresini girin."
+    "Enter the web address the tile opens." : "Kutucuğun açacağı web adresini girin.",
+    "Report a bug" : "Hata bildir",
+    "The administrator has not set a start date field." : "Yönetici bir başlangıç tarihi alanı belirlemedi.",
+    "Starts {weekday}" : "{weekday} başlıyor",
+    "Selection" : "Seçim",
+    "People by filter" : "Filtreye göre kişiler",
+    "Started in the last (days, 1–90)" : "Son (gün, 1–90) içinde başlayanlar",
+    "Starts within (days, 0–30)" : "Önümüzdeki (gün, 0–30) içinde başlayacaklar",
+    "Must be between {min} and {max}" : "{min} ile {max} arasında olmalıdır",
+    "__nextcloud-vue-l10n__" : "1"
 },
 "nplurals=2; plural=(n != 1);"
 );

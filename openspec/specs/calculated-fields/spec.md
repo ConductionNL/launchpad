@@ -20,10 +20,12 @@ The system SHALL parse a calculated-field expression into a canonical AST at sav
 
 #### Scenario: Parse error on mismatched parentheses
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'reports a parse error with its column' (vitest) and tests/Unit/Controller/WidgetApiControllerCalculatedFieldsTest.php::testAMistypedFieldAnswers400AndSavesNothing (phpunit)
+
 - GIVEN an expression with mismatched parentheses `(revenue - refunds`
-- WHEN the widget is saved
-- THEN the API SHALL respond 400 with a parse error that includes the column position (column 19)
-- AND SHALL NOT persist the widget
+- WHEN the editor compiles the expression
+- THEN the parser SHALL refuse it with a parse error that includes the column position (column 19), so no compiled expression is produced
+- AND the API SHALL respond 400 and SHALL NOT persist the widget when a field it receives does not check
 
 #### Scenario: Whitespace normalization in AST
 
@@ -103,8 +105,6 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - THEN a `computed-fields` entry SHALL be created on the source schema with the same expression
 - AND `serverComputedFieldId` SHALL be populated with the OpenRegister entry's ID
 
-@e2e exclude covered by WidgetApiControllerServerFieldsTest::testAnUpdateMaterialisesTheServerField (phpunit)
-
 #### Scenario: Update server-mode entry on expression change
 
 - GIVEN an existing server-mode calculated field with `serverComputedFieldId="cf-123"`
@@ -120,8 +120,6 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - WHEN the widget is deleted
 - THEN the linked `computed-fields` entry SHALL be removed from the schema
 - AND no orphaned OpenRegister entries shall remain
-
-@e2e exclude covered by WidgetApiControllerServerFieldsTest::testARemovalCleansUpTheSchema (phpunit)
 
 ### Requirement: REQ-CALC-005 Identical results between evaluators
 

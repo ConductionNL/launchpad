@@ -367,18 +367,37 @@ class FirstPaintShell {
 	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
 	 */
 	private function frame(array $placement, array $positions): array {
-		$id        = (string) ($placement['id'] ?? '');
-		$widgetId  = (string) ($placement['widgetId'] ?? '');
-		$entry     = $this->entries[$widgetId] ?? [];
-		$byColumns = [];
-		foreach ($positions as $count => $byId) {
-			$byColumns[$count] = $byId[$id];
-		}
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		$content  = (array) ($placement['content'] ?? []);
+		$kind     = $this->kindOf(widgetId: $widgetId, entry: ($this->entries[$widgetId] ?? []), placement: $placement);
 
-		$kind    = $this->kindOf(widgetId: $widgetId, entry: $entry, placement: $placement);
-		$title   = self::titleOf(placement: $placement, entry: $entry);
-		$content = (array) ($placement['content'] ?? []);
-		$text    = '';
+		return [
+			'id'       => (string) ($placement['id'] ?? ''),
+			'widgetId' => $widgetId,
+			...$this->words(placement: $placement, kind: $kind),
+			'kind'     => $kind,
+			'prose'    => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
+			// An announcement frame's first card (REQ-FPS-012) and a welcome banner's content, as text.
+			...$this->textCards(widgetId: $widgetId, content: $content),
+			...$this->chrome(placement: $placement, positions: $positions),
+		];
+	}//end frame()
+
+	/**
+	 * A frame's title and text.
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 * @param string               $kind      The frame kind.
+	 *
+	 * @return array{title: string, text: string}
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private function words(array $placement, string $kind): array {
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		$content  = (array) ($placement['content'] ?? []);
+		$title    = self::titleOf(placement: $placement, entry: ($this->entries[$widgetId] ?? []));
+		$text     = '';
 		if ($title === '' && (int) ($placement['showTitle'] ?? 1) === 0) {
 			// A renderer that draws its own heading from its content (LpLoading).
 			$field = (string) ($this->fallback()['ownHeading'][self::typeOf(widgetId: $widgetId)] ?? '');
@@ -391,32 +410,73 @@ class FirstPaintShell {
 			$text  = trim((string) ($content['description'] ?? ''));
 		}
 
+		return ['title' => $title, 'text' => $text];
+	}//end words()
+
+	/**
+	 * A frame's place and chrome: positions per column count, phone notice,
+	 * tile look, own cell and row fit.
+	 *
+	 * @param array<string, mixed>                                             $placement The placement.
+	 * @param array<int, array<string, array{x: int, y: int, w: int, h: int}>> $positions Positions per column count.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private function chrome(array $placement, array $positions): array {
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		$entry    = ($this->entries[$widgetId] ?? []);
+
 		return [
-			'id'           => $id,
-			'widgetId'     => $widgetId,
-			'title'        => $title,
-			'text'         => $text,
-			'kind'         => $kind,
-			'prose'        => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
-			// The first announcement of an announcement frame, as text (REQ-FPS-012).
-			// An announcement frame's first card (REQ-FPS-012) and a welcome banner's content, as text.
-			...$this->textCards(widgetId: $widgetId, content: $content),
-			'positions'    => $byColumns,
-			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
+			'positions'   => self::positionsOf(id: (string) ($placement['id'] ?? ''), positions: $positions),
+			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
 			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).
-			'phoneTitle'   => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
+			'phoneTitle'  => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
 			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
-			'tile'         => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
+			'tile'        => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.
-			'cell'         => [
-				'x' => (int) ($placement['gridX'] ?? 0),
-				'y' => (int) ($placement['gridY'] ?? 0),
-				'w' => (int) ($placement['gridWidth'] ?? 1),
-				'h' => (int) ($placement['gridHeight'] ?? 1),
-			],
-			'fitRows'      => ($content['fitRows'] ?? false) === true,
+			'cell'        => self::cellOf(placement: $placement),
+			'fitRows'     => (((array) ($placement['content'] ?? []))['fitRows'] ?? false) === true,
 		];
-	}//end frame()
+	}//end chrome()
+
+	/**
+	 * One placement's position per column count.
+	 *
+	 * @param string                                                           $id        The placement id.
+	 * @param array<int, array<string, array{x: int, y: int, w: int, h: int}>> $positions Positions per column count.
+	 *
+	 * @return array<int, array{x: int, y: int, w: int, h: int}>
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private static function positionsOf(string $id, array $positions): array {
+		$byColumns = [];
+		foreach ($positions as $count => $byId) {
+			$byColumns[$count] = $byId[$id];
+		}
+
+		return $byColumns;
+	}//end positionsOf()
+
+	/**
+	 * The placement's own grid cell.
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 *
+	 * @return array{x: int, y: int, w: int, h: int}
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private static function cellOf(array $placement): array {
+		return [
+			'x' => (int) ($placement['gridX'] ?? 0),
+			'y' => (int) ($placement['gridY'] ?? 0),
+			'w' => (int) ($placement['gridWidth'] ?? 1),
+			'h' => (int) ($placement['gridHeight'] ?? 1),
+		];
+	}//end cellOf()
 
 	/**
 	 * The text cards a frame carries: the first announcement of an announcement

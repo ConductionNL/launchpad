@@ -364,15 +364,9 @@ class DashboardVersionService {
 				return null;
 			}
 
-			return $this->changeDescriber->describe(
-				previousJson: (string)$latest[0]->getSnapshotJson(),
-				currentJson: $snapshotJson
-			);
+			return $this->changeDescriber->describe(previousJson: (string)$latest[0]->getSnapshotJson(), currentJson: $snapshotJson);
 		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to describe the snapshot change',
-				context: ['exception' => $t]
-			);
+			$this->logger->debug(message: 'launchpad: failed to describe the snapshot change', context: ['exception' => $t]);
 			return null;
 		}
 	}//end describeChange()
@@ -1042,15 +1036,7 @@ class DashboardVersionService {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
-		// A snapshot placement with no widget id cannot be inserted — the
-		// column is NOT NULL and has no default. Skip it loudly instead of
-		// letting the DB turn it into a 500.
-		$widgetId = ($placementData['widgetId'] ?? null);
-		if (is_string($widgetId) === false || $widgetId === '') {
-			$this->logger->warning(
-				message: 'launchpad: skipping a snapshot placement with no widgetId',
-				context: ['dashboardId' => $dashboardId]
-			);
+		if ($this->hasWidgetId(placementData: $placementData, dashboardId: $dashboardId) === false) {
 			return null;
 		}
 
@@ -1058,44 +1044,39 @@ class DashboardVersionService {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$entity->setDashboardId($dashboardId);
 
-		foreach ($placementData as $field => $value) {
-			if ($field === 'id' || $field === 'dashboardId') {
-				// `id`: do not re-use the old PK — let the DB assign one.
-				// `dashboardId`: already set, and taking it from the snapshot
-				// would let a snapshot captured elsewhere move placements onto
-				// a different dashboard.
-				continue;
-			}
-
-			if ($entity->setDecodedField(field: (string)$field, value: $value) === true) {
-				continue;
-			}
-
-			/*
-			 * property_exists(), NOT method_exists().
-			 *
-			 * 31 of this entity's 33 setters are MAGIC — declared as `@method`
-			 * and dispatched through Entity::__call — and method_exists() is
-			 * false for those. So the previous `method_exists($entity, $setter)`
-			 * guard skipped EVERY field, the placement was inserted with nothing
-			 * but its dashboard id, and every other column fell back to its DB
-			 * default. The row in the failure log is exactly that: grid 4x4,
-			 * is_visible 1, show_title 1 — the defaults — with widget_id NULL
-			 * because that column has no default.
-			 *
-			 * In other words restore never restored anything; it wiped the
-			 * placements and then died on the first insert.
-			 */
-
-			if (property_exists($entity, (string)$field) === true) {
-				$setter = 'set' . ucfirst((string)$field);
-				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-				$entity->$setter($value);
-			}
-		}//end foreach
+		// `id`: do not re-use the old PK, let the DB assign one.
+		// `dashboardId`: already set, and taking it from the snapshot would let a
+		// snapshot captured elsewhere move placements onto a different dashboard.
+		unset($placementData['id'], $placementData['dashboardId']);
+		(new PlacementSnapshotFields(entity: $entity))->apply(fields: $placementData);
 
 		return $entity;
 	}//end hydratePlacement()
+
+	/**
+	 * Whether a snapshot placement carries a widget id. One without cannot be
+	 * inserted (the column is NOT NULL and has no default): it is skipped
+	 * loudly instead of letting the DB turn it into a 500.
+	 *
+	 * @param array<string, mixed> $placementData One entry from the snapshot's `placements` list.
+	 * @param int                  $dashboardId   The dashboard being restored.
+	 *
+	 * @return bool True when the entry has a non-empty string widgetId.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	private function hasWidgetId(array $placementData, int $dashboardId): bool {
+		$widgetId = ($placementData['widgetId'] ?? '');
+		if (is_string($widgetId) === true && $widgetId !== '') {
+			return true;
+		}
+
+		$this->logger->warning(
+			message: 'launchpad: skipping a snapshot placement with no widgetId',
+			context: ['dashboardId' => $dashboardId]
+		);
+		return false;
+	}//end hasWidgetId()
 
 	/**
 	 * The guard of every public endpoint: whoever may open the Versions tab,

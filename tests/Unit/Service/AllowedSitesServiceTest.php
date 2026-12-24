@@ -55,7 +55,7 @@ class AllowedSitesServiceTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function configWith(array &$values): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return $values[$key] ?? $default;
@@ -206,7 +206,7 @@ class AllowedSitesServiceTest extends TestCase {
 	 */
 	#[DataProvider('refusedLists')]
 	public function testRefusesAnEntryThatIsNotASite(mixed $sites, string $message): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->expects($this->never())->method('setValueString');
 		$service = new AllowedSitesService(appConfig: $config);
 
@@ -241,7 +241,7 @@ class AllowedSitesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAddingNothingWritesNothing(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 		$config->expects($this->never())->method('setValueString');
 
@@ -298,8 +298,8 @@ class AllowedSitesServiceTest extends TestCase {
 
 		$iframe = new IframeService(
 			appConfig: $config,
-			clientService: $this->createMock(originalClassName: IClientService::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			clientService: $this->createMock(IClientService::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertSame(expected: ['status.example.com', 'www.zuiddrecht.nl', 'app.powerbi.com'], actual: $iframe->getAllowedHosts());
 		$this->assertTrue(condition: $iframe->isHostAllowed(url: 'https://app.powerbi.com/reportEmbed'));
@@ -318,7 +318,7 @@ class AllowedSitesServiceTest extends TestCase {
 		$values = [];
 		$config = $this->configWith(values: $values);
 		$images = new ImageHostService(appConfig: $config);
-		$state  = $this->createMock(originalClassName: IInitialState::class);
+		$state  = $this->createMock(IInitialState::class);
 		$provided = [];
 		$state->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value) use (&$provided): void {

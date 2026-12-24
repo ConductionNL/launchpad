@@ -74,7 +74,7 @@
 		"@vitejs/plugin-vue": "^6.1.1",
 		"@vitest/coverage-v8": "^5.1.2",
 		"@vitest/ui": "^5.1.2",
-		"@vue/compiler-sfc": "^3.5.47",
+		"@vue/compiler-sfc": "^3.5.48",
 		"@vue/server-renderer": "^3.5.47",
 		"@vue/test-utils": "^2.6.0",
 		"@vue/tsconfig": "^0.9.1",

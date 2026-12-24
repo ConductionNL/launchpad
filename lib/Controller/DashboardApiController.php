@@ -1671,11 +1671,8 @@ class DashboardApiController extends Controller {
 
 		$target  = new GroupDashboardTarget(groupId: $groupId, uuid: $uuid);
 		$refusal = $this->authorizeGroupUpdate(target: $target, patch: $patch);
-		if ($refusal !== null) {
-			return $refusal;
-		}
 
-		return $this->updateGroupDashboard(target: $target, patch: $patch);
+		return $refusal ?? $this->updateGroupDashboard(target: $target, patch: $patch);
 	}//end updateGroup()
 
 	/**

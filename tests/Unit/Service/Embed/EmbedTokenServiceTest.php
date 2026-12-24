@@ -21,6 +21,7 @@ use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
+use OCA\LaunchPad\Service\Embed\HostOriginRefusal;
 use OCA\LaunchPad\Service\Embed\JoseEncoding;
 use OCA\LaunchPad\Service\Embed\JwtSigningService;
 use OCA\LaunchPad\Service\Embed\RevocationCache;
@@ -48,6 +49,7 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
 #[UsesClass(JwtSigningService::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(CspService::class)]
+#[UsesClass(HostOriginRefusal::class)]
 class EmbedTokenServiceTest extends TestCase {
 
 	private const INPUT = [

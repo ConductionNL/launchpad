@@ -25,13 +25,14 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\SearchShortcutService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\SearchShortcutService
- * @uses   \OCA\LaunchPad\Service\QueryUrlTemplate
- * @uses   \OCA\LaunchPad\Db\AdminSetting
- */
+#[CoversClass(\OCA\LaunchPad\Service\SearchShortcutService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\QueryUrlTemplate::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 class SearchShortcutServiceTest extends TestCase {
 	/**
 	 * Stored admin settings.
@@ -90,9 +91,7 @@ class SearchShortcutServiceTest extends TestCase {
 		];
 	}//end invalidEntries()
 
-	/**
-	 * @dataProvider invalidEntries
-	 */
+	#[DataProvider('invalidEntries')]
 	public function testAnInvalidEntryIsRefused(array $entry): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->service->saveShortcuts(raw: [$entry]);

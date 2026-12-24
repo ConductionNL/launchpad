@@ -28,17 +28,18 @@ use OCA\LaunchPad\Repair\SeedRolePermissions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The seeded rows, case by case.
- *
- * @covers \OCA\LaunchPad\Repair\SeedRolePermissions
- * @uses   \OCA\LaunchPad\Db\RoleFeaturePermission
- * @uses   \OCA\LaunchPad\Db\RoleLayoutDefault
- * @uses   \OCA\LaunchPad\Support\WidgetTypeList
  */
+#[CoversClass(\OCA\LaunchPad\Repair\SeedRolePermissions::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleLayoutDefault::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
 class SeedRolePermissionsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/seed-role-permissions.json';

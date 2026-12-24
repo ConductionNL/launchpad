@@ -27,22 +27,23 @@ use OCA\LaunchPad\Db\AcknowledgementMapper;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the IN queries of the batched finders.
- *
- * @covers \OCA\LaunchPad\Db\ColumnMatchQueries
- * @covers \OCA\LaunchPad\Db\DashboardMapper
- * @covers \OCA\LaunchPad\Db\DashboardShareMapper
- * @covers \OCA\LaunchPad\Db\AcknowledgementMapper
- * @covers \OCA\LaunchPad\Db\AcknowledgeablePlacementQueries
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\DashboardShare
- * @uses \OCA\LaunchPad\Db\Acknowledgement
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Db\WidgetPlacementMapper
  */
+#[CoversClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardShareMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\AcknowledgementMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\AcknowledgeablePlacementQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Acknowledgement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
 class BatchedFindersTest extends TestCase {
 
 	/**

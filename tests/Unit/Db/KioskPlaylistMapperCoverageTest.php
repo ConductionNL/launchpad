@@ -22,16 +22,17 @@ use OCA\LaunchPad\Db\KioskPlaylist;
 use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Lookup by token and id, per-creator and admin listing, and soft-revoke,
  * pinned against a recording connection.
- *
- * @covers \OCA\LaunchPad\Db\KioskPlaylistMapper
- * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses   \OCA\LaunchPad\Db\KioskPlaylist
  */
+#[CoversClass(\OCA\LaunchPad\Db\KioskPlaylistMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\KioskPlaylist::class)]
 class KioskPlaylistMapperCoverageTest extends TestCase {
 
 	private QueryRecorder $recorder;

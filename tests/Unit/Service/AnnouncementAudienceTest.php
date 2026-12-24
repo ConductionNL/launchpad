@@ -23,15 +23,16 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The audience of an announcement: everyone seen when it targets no group,
  * otherwise the members of its groups, deduplicated and sorted.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementAudience
- * @uses   \OCA\LaunchPad\Db\Announcement
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementAudience::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 class AnnouncementAudienceTest extends TestCase {
 
 	/**

@@ -35,19 +35,19 @@ use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\ImportService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Mcp\McpInstanceTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Controller\AdminTemplateTools
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpInstanceTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminTemplateTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
 class McpInstanceToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';

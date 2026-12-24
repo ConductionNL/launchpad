@@ -36,6 +36,7 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -158,9 +159,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider sourceConfigs
-	 */
+	#[DataProvider('sourceConfigs')]
 	public function testValidateSourceConfig(array $config, array $expected): void {
 		$this->appManager->method('isInstalled')->willReturn(false);
 
@@ -205,9 +204,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider emptyConnectorAnswers
-	 */
+	#[DataProvider('emptyConnectorAnswers')]
 	public function testConnectorAnswerWithoutValueIsNull(mixed $answer): void {
 		$this->connectorWith(new class($answer) {
 			public function __construct(private mixed $answer) {
@@ -307,9 +304,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		return ['empty' => ['  '], 'bad scheme' => ['ftp://example.com/x']];
 	}
 
-	/**
-	 * @dataProvider unfetchableUrls
-	 */
+	#[DataProvider('unfetchableUrls')]
 	public function testUnfetchableUrlIsNullWithoutReport(string $url): void {
 		$this->placementWith(['sourceMode' => 'url', 'url' => $url, 'valueExpr' => '$.n']);
 		$this->clientService->expects($this->never())->method('newClient');
@@ -371,9 +366,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider valuelessResponses
-	 */
+	#[DataProvider('valuelessResponses')]
 	public function testResponseIsReportedWithStatusBeforeBeingRead(int $status, string $body): void {
 		$this->placementWith(['sourceMode' => 'url', 'url' => 'https://example.com/api', 'valueExpr' => '$.n']);
 		$this->httpAnswers($status, $body);
@@ -404,9 +397,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider expressions
-	 */
+	#[DataProvider('expressions')]
 	public function testExpressionExtraction(string $expr, mixed $expected): void {
 		$result = $this->urlTile($expr, '{"a":{"b":2},"list":[10,20]}');
 
@@ -438,9 +429,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badges
-	 */
+	#[DataProvider('badges')]
 	public function testBadge(mixed $value, array $badge, mixed $expected): void {
 		$this->placementWith([
 			'sourceMode' => 'url',

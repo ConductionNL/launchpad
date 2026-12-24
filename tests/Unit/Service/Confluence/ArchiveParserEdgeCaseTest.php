@@ -27,17 +27,18 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Service\Confluence\ArchiveParser;
 use OCA\LaunchPad\Service\Confluence\ParsedArchive;
 use OCA\LaunchPad\Service\Confluence\ParsedPage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * Edge cases of the Confluence archive parser.
- *
- * @covers \OCA\LaunchPad\Service\Confluence\ArchiveParser
- * @uses   \OCA\LaunchPad\Service\Confluence\ArchiveEntries
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedArchive
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
  */
+#[CoversClass(\OCA\LaunchPad\Service\Confluence\ArchiveParser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ArchiveEntries::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedArchive::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedPage::class)]
 class ArchiveParserEdgeCaseTest extends TestCase {
 
 	private const INDEX = '<html><body><p>index</p></body></html>';

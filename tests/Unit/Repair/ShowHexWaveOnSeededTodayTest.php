@@ -23,18 +23,19 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The seeded Today banner gets the hex wave; what a user set is kept.
- *
- * @covers \OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ShowHexWaveOnSeededTodayTest extends TestCase {
 
 	/**

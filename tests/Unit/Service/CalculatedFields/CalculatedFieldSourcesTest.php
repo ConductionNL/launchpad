@@ -22,12 +22,11 @@ declare(strict_types=1);
 namespace Unit\Service\CalculatedFields;
 
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources
- */
+#[CoversClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources::class)]
 class CalculatedFieldSourcesTest extends TestCase {
 
 	/**

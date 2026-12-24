@@ -24,11 +24,10 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\StoreOwnPublications;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\StoreOwnPublications
- */
+#[CoversClass(\OCA\LaunchPad\Service\StoreOwnPublications::class)]
 class StoreOwnPublicationsTest extends TestCase {
 
 	/** @var string The stored list. */

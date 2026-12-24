@@ -25,6 +25,8 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,11 +35,11 @@ use RuntimeException;
  * Every Markdown widget becomes a Text widget in Markdown mode with the same
  * text (#3777).
  *
- * @covers \OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText
  * @spec openspec/specs/widgets/spec.md
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ConvertMarkdownWidgetsToTextTest extends TestCase {
 
 	/**

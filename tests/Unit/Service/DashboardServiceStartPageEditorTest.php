@@ -40,6 +40,8 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -47,17 +49,17 @@ use Psr\Log\LoggerInterface;
  * Who sets up the organisation's start page opens it editable: a Nextcloud
  * administrator or a holder of Launchpad's admin role (#3445).
  *
- * @covers \OCA\LaunchPad\Service\DashboardService
- * @covers \OCA\LaunchPad\Service\StartPageWidgetSeeds
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Service\DashboardBuilders
- * @uses   \OCA\LaunchPad\Service\DashboardLimits
- * @uses   \OCA\LaunchPad\Service\DashboardOutlets
- * @uses   \OCA\LaunchPad\Service\DashboardPlatform
- * @uses   \OCA\LaunchPad\Service\DashboardStores
- * @uses   \OCA\LaunchPad\Service\DashboardStructure
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardBuilders::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardOutlets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStructure::class)]
 class DashboardServiceStartPageEditorTest extends TestCase {
 
 	/**

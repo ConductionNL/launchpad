@@ -15,20 +15,21 @@ namespace Unit\Mcp;
 
 use OCA\LaunchPad\Mcp\McpDashboardGate;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\PermissionService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\LaunchPad\Service\PermissionService;
 
 /**
  * The gate allows only what the guards allow, and denies on any failure.
- *
- * @covers \OCA\LaunchPad\Mcp\McpDashboardGate
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpDashboardGate::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
 class McpDashboardGateTest extends TestCase {
 
 	/**

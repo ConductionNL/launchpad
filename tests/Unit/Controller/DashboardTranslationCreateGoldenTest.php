@@ -21,9 +21,11 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Controller\TranslationSources;
 use OCA\LaunchPad\Controller\ActionCaller;
 use OCA\LaunchPad\Controller\DashboardTranslationApiController;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\TranslationSources;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardTranslation;
@@ -35,26 +37,25 @@ use OCP\IDBConnection;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\UserResponses;
 
 /**
  * The create endpoint's variant rows, case by case.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardTranslationApiController
- * @covers \OCA\LaunchPad\Service\DashboardTranslationService
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardTranslation
- * @uses   \OCA\LaunchPad\Db\DashboardTranslationMapper
- * @uses   \OCA\LaunchPad\Controller\ActionCaller
- * @uses   \OCA\LaunchPad\Controller\TranslationSources
- * @uses   \OCA\LaunchPad\Controller\TranslationVariantDraft
- * @uses   \OCA\LaunchPad\Controller\UserResponses
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardTranslationApiController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\DashboardTranslationService::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\TranslationSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\TranslationVariantDraft::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class DashboardTranslationCreateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-translation-create.json';

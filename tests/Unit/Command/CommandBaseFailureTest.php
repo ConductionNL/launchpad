@@ -27,6 +27,8 @@ use OCA\LaunchPad\Command\CommandBase;
 use OCA\LaunchPad\Service\CommandService;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -36,10 +38,9 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Failure handling and audit of the command base.
- *
- * @covers \OCA\LaunchPad\Command\CommandBase
- * @uses   \OCA\LaunchPad\Service\CommandService
  */
+#[CoversClass(\OCA\LaunchPad\Command\CommandBase::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CommandService::class)]
 class CommandBaseFailureTest extends TestCase {
 
 	/**

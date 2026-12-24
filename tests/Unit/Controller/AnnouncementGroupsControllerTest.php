@@ -27,11 +27,10 @@ use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AnnouncementGroupsController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementGroupsController::class)]
 class AnnouncementGroupsControllerTest extends TestCase {
 
 	/**

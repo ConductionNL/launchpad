@@ -22,32 +22,33 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\FirstPaintPage;
 use OCA\LaunchPad\Service\FirstPaintLook;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/fixtures/template-functions.php';
 
 /**
  * Tests for the shell's look, custom CSS and fill height.
- *
- * @covers \OCA\LaunchPad\Controller\FirstPaintPage
- * @covers \OCA\LaunchPad\Service\FirstPaintLook
- * @uses   \OCA\LaunchPad\Service\FirstPaintBanner
- * @uses   \OCA\LaunchPad\Service\FirstPaintShell
- * @uses   \OCA\LaunchPad\Service\FirstPaintProse
- * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
- * @uses   \OCA\LaunchPad\Service\FirstPaintGridEngine
- * @uses   \OCA\LaunchPad\Service\FirstPaintPlaceholder
- * @uses   \OCA\LaunchPad\Service\FirstPaintFill
- * @uses   \OCA\LaunchPad\Service\FirstPaintNotices
- * @uses   \OCA\LaunchPad\Service\DashboardLook
- * @uses   \OCA\LaunchPad\Service\FirstPaintMeta
- * @uses   \OCA\LaunchPad\Service\FirstPaintGreeting
- * @uses   \OCA\LaunchPad\Service\FirstPaintTitleHeading
- * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
- * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\FirstPaintPage::class)]
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPlaceholder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintMeta::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGreeting::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintTitleHeading::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 class FirstPaintTemplateTest extends TestCase {
 
 	/**

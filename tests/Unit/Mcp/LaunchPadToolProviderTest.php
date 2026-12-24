@@ -14,23 +14,24 @@ declare(strict_types=1);
 namespace Unit\Mcp;
 
 use OCA\LaunchPad\Exception\McpToolRefusedException;
-use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\LaunchPadToolProvider;
-use OCA\OpenRegister\Mcp\IMcpToolProvider;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\McpEngagementTools;
+use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * The catalogue's ids and annotations, and dispatch.
- *
- * @covers \OCA\LaunchPad\Mcp\LaunchPadToolProvider
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Exception\McpToolRefusedException
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\LaunchPadToolProvider::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\McpToolRefusedException::class)]
 class LaunchPadToolProviderTest extends TestCase {
 
 	/**

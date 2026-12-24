@@ -37,6 +37,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -268,9 +269,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unusableForecasts
-	 */
+	#[DataProvider('unusableForecasts')]
 	public function testUnusableForecastGivesUnavailable(mixed $forecast): void {
 		$this->placementWith([]);
 		$this->weatherStatus($this->forecastService($forecast, []));
@@ -446,9 +445,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		return ['199' => [199], '300' => [300], '404' => [404], '500' => [500]];
 	}
 
-	/**
-	 * @dataProvider failingStatuses
-	 */
+	#[DataProvider('failingStatuses')]
 	public function testNonSuccessStatusIsReportedWithStatus(int $status): void {
 		$this->placementWith(['location' => 'Utrecht']);
 		$this->providerTemplate($this->template);
@@ -479,9 +476,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unreadableBodies
-	 */
+	#[DataProvider('unreadableBodies')]
 	public function testUnreadableBodyIsReported(string $body): void {
 		$this->placementWith(['location' => 'Utrecht']);
 		$this->providerTemplate($this->template);

@@ -1,0 +1,36 @@
+{
+  "change": "template-texts-per-language",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4666,
+  "feature_branch": "feature/4666/template-texts-per-language",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`ShippedTemplateService::withLanguages` / `readTranslations`, applied in `importDefinition`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`data/templates/conduction.en.json`; `conduction.json` templateVersion 11",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "nl: \"Niets dat vandaag eerst moet.\"",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Unit tests: `ShippedTemplateServiceTest` (maps on the hero, plain template unchanged), `ConductionBoardsTest` version",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Laptop: install the template, open it as an English and a Dutch reader",
+      "status": "pending"
+    }
+  ]
+}

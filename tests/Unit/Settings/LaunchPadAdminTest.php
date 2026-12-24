@@ -35,19 +35,20 @@ use OCP\App\IAppManager;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for LaunchPadAdmin, LaunchPadAnnouncementsAdmin and AdminSettingsForm.
- *
- * @covers \OCA\LaunchPad\Settings\LaunchPadAdmin
- * @covers \OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin
- * @covers \OCA\LaunchPad\Settings\AdminSettingsForm
- * @covers \OCA\LaunchPad\Settings\AdminTabs
- * @uses   \OCA\LaunchPad\Settings\LaunchPadAdminSection
- * @uses \OCA\LaunchPad\Settings\LaunchPadSectionSettings
  */
+#[CoversClass(\OCA\LaunchPad\Settings\LaunchPadAdmin::class)]
+#[CoversClass(\OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin::class)]
+#[CoversClass(\OCA\LaunchPad\Settings\AdminSettingsForm::class)]
+#[CoversClass(\OCA\LaunchPad\Settings\AdminTabs::class)]
+#[UsesClass(\OCA\LaunchPad\Settings\LaunchPadAdminSection::class)]
+#[UsesClass(\OCA\LaunchPad\Settings\LaunchPadSectionSettings::class)]
 class LaunchPadAdminTest extends TestCase {
 
 	/** @var AdminFormState&MockObject */

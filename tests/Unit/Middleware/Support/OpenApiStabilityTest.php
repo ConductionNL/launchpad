@@ -19,15 +19,15 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Tests\Unit\Middleware\Support;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every operation carries `x-launchpad-stability` (design D2). A public
  * operation only changes with a deprecation notice, so the public set is
  * pinned here: moving an operation in or out of it is a deliberate edit.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiStabilityTest extends TestCase {
 
 	/**

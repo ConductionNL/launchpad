@@ -22,7 +22,11 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\ActorResponses;
 use OCA\LaunchPad\Controller\PeopleWidgetController;
+use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\PeopleWidgetService;
@@ -38,31 +42,28 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use Unit\Support\OpenEnumeration;
 use Psr\Log\LoggerInterface;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\RequestActor;
-use OCA\LaunchPad\Controller\UserResponses;
+use Unit\Support\OpenEnumeration;
 
 /**
  * Directory pages, viewer by viewer.
- *
- * @covers \OCA\LaunchPad\Controller\PeopleWidgetController
- * @covers \OCA\LaunchPad\Service\PeopleWidgetService
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Service\PeopleQuery
- * @uses   \OCA\LaunchPad\Service\PeoplePage
- * @uses   \OCA\LaunchPad\Service\DisplayNamePageCollector
- * @uses   \OCA\LaunchPad\Controller\ActorResponses
- * @uses   \OCA\LaunchPad\Controller\RequestActor
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Service\Birthdate
- * @uses \OCA\LaunchPad\Service\UserEnumerationScope
  */
+#[CoversClass(\OCA\LaunchPad\Controller\PeopleWidgetController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PeopleWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PeopleQuery::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PeoplePage::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DisplayNamePageCollector::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Birthdate::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UserEnumerationScope::class)]
 class PeopleDirectoryGoldenTest extends TestCase {
 	use OpenEnumeration;
 

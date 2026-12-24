@@ -32,16 +32,17 @@ use OCP\IUser;
 use OCP\IUserSession;
 use OCP\Settings\IManager;
 use OCP\Settings\ISettings;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AdminPageAccess.
- *
- * @covers \OCA\LaunchPad\Settings\AdminPageAccess
- * @uses   \OCA\LaunchPad\Settings\LaunchPadAdmin
- * @uses   \OCA\LaunchPad\Settings\AdminTabs
  */
+#[CoversClass(\OCA\LaunchPad\Settings\AdminPageAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Settings\LaunchPadAdmin::class)]
+#[UsesClass(\OCA\LaunchPad\Settings\AdminTabs::class)]
 class AdminPageAccessTest extends TestCase {
 
 	/** @var IGroupManager&MockObject */

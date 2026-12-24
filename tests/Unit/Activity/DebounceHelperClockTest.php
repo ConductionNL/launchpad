@@ -24,13 +24,13 @@ namespace Unit\Activity;
 
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for DebounceHelper under an injected clock.
- *
- * @covers \OCA\LaunchPad\Activity\DebounceHelper
  */
+#[CoversClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
 class DebounceHelperClockTest extends TestCase {
 	/**
 	 * The fake clock.

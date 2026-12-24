@@ -24,17 +24,18 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The announcement key of a placement that asks for confirmation.
- *
- * @covers \OCA\LaunchPad\Db\WidgetPlacementMapper
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses   \OCA\LaunchPad\Service\UuidV4
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UuidV4::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class WidgetPlacementMapperAnnouncementKeyTest extends TestCase {
 
 	/**

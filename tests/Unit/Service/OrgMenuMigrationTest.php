@@ -29,22 +29,23 @@ use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The organisation menu moves into a Menu widget without losing anything.
- *
- * @covers \OCA\LaunchPad\Service\OrgMenuMigration
- * @covers \OCA\LaunchPad\Service\OrgMenuPlacer
- * @covers \OCA\LaunchPad\Service\OrgNavigationService
- * @uses \OCA\LaunchPad\Controller\OrgNavigationSources
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\DashboardFactory
- * @uses \OCA\LaunchPad\Service\SlugGenerator
  */
+#[CoversClass(\OCA\LaunchPad\Service\OrgMenuMigration::class)]
+#[CoversClass(\OCA\LaunchPad\Service\OrgMenuPlacer::class)]
+#[CoversClass(\OCA\LaunchPad\Service\OrgNavigationService::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\OrgNavigationSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
 class OrgMenuMigrationTest extends TestCase {
 
 	/**

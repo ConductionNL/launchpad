@@ -1719,10 +1719,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	private function updateGroupDashboard(GroupDashboardTarget $target, array $patch): JSONResponse {
-		if ($this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
+		// The caller, authorizeGroupUpdate(), refused a request without a user already.
 		return $this->runGroupMutation(
 			mutation: fn (): JSONResponse => $this->dashboardResponse(
 				dashboard: $this->saveGroupWithVersion(target: $target, patch: $patch)

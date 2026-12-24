@@ -46,6 +46,7 @@ use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\GroupAdminPolicy;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\Group\ISubAdmin;
 use OCP\IGroup;
@@ -88,6 +89,13 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 	];
 
 	/**
+	 * Whether the group dashboard is unknown.
+	 *
+	 * @var boolean
+	 */
+	private bool $missing = false;
+
+	/**
 	 * The dashboard service.
 	 *
 	 * @var DashboardService&MockObject
@@ -116,7 +124,9 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 		$this->dashboard->setPermissionLevel(Dashboard::PERMISSION_VIEW_ONLY);
 
 		$this->dashboardService = $this->createMock(DashboardService::class);
-		$this->dashboardService->method('findGroupDashboard')->willReturn($this->dashboard);
+		$this->dashboardService->method('findGroupDashboard')->willReturnCallback(
+			fn (): Dashboard => $this->missing === true ? throw new DoesNotExistException('gone') : $this->dashboard
+		);
 		$this->dashboardService->method('updateGroupShared')->willReturn($this->dashboard);
 		$this->dashboardService->method('userCanAccessGroup')->willReturnCallback(
 			static fn (string $userId, string $groupId): bool => $userId === 'sysadmin'
@@ -157,6 +167,9 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('find')->willReturn($this->dashboard);
 
+		$roles = $this->createMock(RoleService::class);
+		$roles->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => $userId === 'lpadmin');
+
 		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnCallback(
 			static fn (string $userId): array => self::MEMBERSHIPS[$userId] ?? []
@@ -169,7 +182,7 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 			shareService: $this->createMock(DashboardShareService::class),
 			groupManager: $groupManager,
 			adminTemplateService: $templates,
-			roleService: $this->createMock(RoleService::class),
+			roleService: $roles,
 			groupAdmins: new GroupAdminPolicy(userManager: $userManager, groupManager: $groupManager, subAdmin: $subAdmin)
 		);
 	}//end permissionService()
@@ -310,4 +323,38 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 			$this->controllerFor(userId: 'lead')->listGroup(groupId: Dashboard::DEFAULT_GROUP_ID)->getStatus()
 		);
 	}//end testGroupAdminGetsNothingOnTheDefaultGroup()
+	/**
+	 * A LaunchPad Admin renames a group dashboard through the group route.
+	 *
+	 * @return void
+	 */
+	public function testALaunchPadAdminRenames(): void {
+		$this->dashboardService->expects($this->once())->method('updateGroupShared');
+
+		$this->assertSame(Http::STATUS_OK, $this->updateStatus(userId: 'lpadmin', fields: ['name' => 'Renamed']));
+	}//end testALaunchPadAdminRenames()
+
+	/**
+	 * An unknown group dashboard answers 404 before any permission check,
+	 * and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownGroupDashboardAnswers404(): void {
+		$this->missing = true;
+		$this->dashboardService->expects($this->never())->method('updateGroupShared');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->updateStatus(userId: 'lead', fields: ['placements' => []]));
+	}//end testAnUnknownGroupDashboardAnswers404()
+
+	/**
+	 * Without a group ID nobody is that group's admin.
+	 *
+	 * @return void
+	 */
+	public function testNobodyManagesAnEmptyGroupId(): void {
+		$this->assertFalse($this->permissionService()->managesGroup(userId: 'lead', groupId: ''));
+		$this->assertFalse($this->permissionService()->managesGroup(userId: 'lead', groupId: Dashboard::DEFAULT_GROUP_ID));
+		$this->assertTrue($this->permissionService()->managesGroup(userId: 'lead', groupId: 'team'));
+	}//end testNobodyManagesAnEmptyGroupId()
 }//end class

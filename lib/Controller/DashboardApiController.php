@@ -1708,8 +1708,44 @@ class DashboardApiController extends Controller {
 				static fn ($value): bool => $value !== null
 			);
 
-		return $this->updateGroupDashboard(target: new GroupDashboardTarget(groupId: $groupId, uuid: $uuid), patch: $patch);
+		$target  = new GroupDashboardTarget(groupId: $groupId, uuid: $uuid);
+		$refusal = $this->authorizeGroupUpdate(target: $target, patch: $patch);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->updateGroupDashboard(target: $target, patch: $patch);
 	}//end updateGroup()
+
+	/**
+	 * Check a group-shared patch before anything is written (ADR-005): 401
+	 * without a user, 404 for an unknown dashboard, 403 for a patch the
+	 * user may not make; NULL when the save may go on.
+	 *
+	 * @param GroupDashboardTarget $target The group and dashboard UUID.
+	 * @param array<string, mixed> $patch  The non-null patch fields.
+	 *
+	 * @return JSONResponse|null The refusal, or NULL to go on.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function authorizeGroupUpdate(GroupDashboardTarget $target, array $patch): ?JSONResponse {
+		if ($this->context->userId === null) {
+			return $this->context->responseHelper->unauthorized();
+		}
+
+		try {
+			$dashboardId = (int)$this->services->dashboardService->findGroupDashboard(
+				groupId: $target->groupId,
+				uuid: $target->uuid
+			)->getId();
+		} catch (DoesNotExistException) {
+			// ADR-005: do not leak raw exception messages to clients.
+			return $this->failure(message: 'Dashboard not found', statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->groupUpdateRefusal(dashboardId: $dashboardId, patch: $patch);
+	}//end authorizeGroupUpdate()
 
 	/**
 	 * Apply a group-shared patch for the signed-in user.
@@ -1727,21 +1763,9 @@ class DashboardApiController extends Controller {
 		}
 
 		return $this->runGroupMutation(
-			mutation: function () use ($target, $patch): JSONResponse {
-				$dashboardId = (int)$this->services->dashboardService->findGroupDashboard(
-					groupId: $target->groupId,
-					uuid: $target->uuid
-				)->getId();
-
-				$refusal = $this->groupUpdateRefusal(dashboardId: $dashboardId, patch: $patch);
-				if ($refusal !== null) {
-					return $refusal;
-				}
-
-				return $this->dashboardResponse(
-					dashboard: $this->saveGroupWithVersion(dashboardId: $dashboardId, target: $target, patch: $patch)
-				);
-			}
+			mutation: fn (): JSONResponse => $this->dashboardResponse(
+				dashboard: $this->saveGroupWithVersion(target: $target, patch: $patch)
+			)
 		);
 	}//end updateGroupDashboard()
 
@@ -1777,9 +1801,8 @@ class DashboardApiController extends Controller {
 	 * group dashboard's settings save makes one version, in the save's
 	 * transaction, like the personal dashboard's.
 	 *
-	 * @param int                  $dashboardId The group dashboard's ID.
-	 * @param GroupDashboardTarget $target      The group and dashboard UUID.
-	 * @param array<string, mixed> $patch       The non-null patch fields.
+	 * @param GroupDashboardTarget $target The group and dashboard UUID.
+	 * @param array<string, mixed> $patch  The non-null patch fields.
 	 *
 	 * @return Dashboard The saved dashboard.
 	 *
@@ -1787,8 +1810,9 @@ class DashboardApiController extends Controller {
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
 	 */
-	private function saveGroupWithVersion(int $dashboardId, GroupDashboardTarget $target, array $patch): Dashboard {
+	private function saveGroupWithVersion(GroupDashboardTarget $target, array $patch): Dashboard {
 		$service = $this->services->dashboardService;
+		$dashboardId = (int) $service->findGroupDashboard(groupId: $target->groupId, uuid: $target->uuid)->getId();
 
 		return $this->saveWithVersion(
 			dashboardId: $dashboardId,

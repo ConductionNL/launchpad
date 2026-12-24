@@ -25,14 +25,13 @@ use DateTimeInterface;
 use OCA\LaunchPad\Db\AcknowledgementMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
-use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries AcknowledgementMapper composes.
  */
 #[CoversClass(\OCA\LaunchPad\Db\AcknowledgementMapper::class)]
-#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Acknowledgement::class)]
 class AcknowledgementMapperTest extends TestCase {
 

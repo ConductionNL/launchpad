@@ -37,7 +37,6 @@ use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -55,7 +54,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Db\MetadataFieldMapper::class)]
 #[CoversClass(\OCA\LaunchPad\Db\PublicShareMapper::class)]
 #[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
-#[CoversTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[CoversClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class MapperCountAndStampGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/mapper-count-and-stamp.json';

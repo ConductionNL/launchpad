@@ -28,18 +28,17 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the IN queries of the batched finders.
  */
-#[CoversTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[CoversClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[CoversClass(\OCA\LaunchPad\Db\DashboardMapper::class)]
 #[CoversClass(\OCA\LaunchPad\Db\DashboardShareMapper::class)]
 #[CoversClass(\OCA\LaunchPad\Db\AcknowledgementMapper::class)]
-#[CoversTrait(\OCA\LaunchPad\Db\AcknowledgeablePlacementQueries::class)]
+#[CoversClass(\OCA\LaunchPad\Db\AcknowledgeablePlacementQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Acknowledgement::class)]

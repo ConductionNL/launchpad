@@ -7,6 +7,12 @@
  * with the server's host key pinned (`hostKeySha256`, required), then a
  * size check of the uploaded file, which the delivery records.
  *
+ * Nextcloud's HTTP client cannot carry SFTP, so this channel is the one
+ * libcurl connection LaunchPad opens itself (platform-baseline REQ-PLB-008).
+ * It still takes the proxy an administrator set in config.php (`proxy`,
+ * `proxyuserpwd`, `noproxy`), tunnelled with CONNECT, as every other
+ * outbound request does through IClientService.
+ *
  * @category  Service
  * @package   OCA\LaunchPad\Service\ScheduledExport
  * @author    Conduction b.v. <info@conduction.nl>
@@ -25,12 +31,24 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service\ScheduledExport;
 
+use OCP\IConfig;
+
 /**
  * Uploads one artefact over SFTP.
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
  */
 class SftpUploader {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IConfig $config The system config, for the proxy settings.
+	 */
+	public function __construct(
+		private readonly IConfig $config,
+	) {
+	}//end __construct()
 
 	/**
 	 * Upload and confirm the size on the server.
@@ -137,7 +155,7 @@ class SftpUploader {
 			CURLOPT_CONNECTTIMEOUT => 30,
 			CURLOPT_TIMEOUT => 300,
 			CURLOPT_RETURNTRANSFER => true,
-		];
+		] + $this->proxyOptions();
 
 		$user = (string)($config['username'] ?? '');
 		if ($keyFile !== null) {
@@ -155,6 +173,51 @@ class SftpUploader {
 		$options[CURLOPT_SSH_AUTH_TYPES] = CURLSSH_AUTH_PASSWORD;
 		return $options;
 	}//end options()
+
+	/**
+	 * The curl options that send the transfer through Nextcloud's proxy.
+	 *
+	 * The same three config.php keys IClientService reads: `proxy` (host and
+	 * port), `proxyuserpwd` (`user:password`) and `noproxy` (hosts reached
+	 * directly). Without a `proxy` the transfer goes direct, as before.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/platform-baseline/spec.md#requirement-outbound-requests-use-the-servers-proxy-setting-req-plb-008
+	 */
+	public function proxyOptions(): array {
+		$proxy = trim($this->config->getSystemValueString('proxy', ''));
+		if ($proxy === '') {
+			return [];
+		}
+
+		$options = [
+			CURLOPT_PROXY => $proxy,
+			CURLOPT_HTTPPROXYTUNNEL => true,
+			CURLOPT_PROXYUSERPWD => $this->config->getSystemValueString('proxyuserpwd', ''),
+			CURLOPT_NOPROXY => $this->noProxyHosts(),
+		];
+
+		// An unset credential or no-proxy list sends no option at all.
+		return array_filter($options, static fn (mixed $value): bool => $value !== '');
+	}//end proxyOptions()
+
+	/**
+	 * The `noproxy` hosts of config.php as curl takes them, comma-separated.
+	 *
+	 * @return string Empty when the list is unset, not a list or holds no host.
+	 *
+	 * @spec openspec/specs/platform-baseline/spec.md#requirement-outbound-requests-use-the-servers-proxy-setting-req-plb-008
+	 */
+	private function noProxyHosts(): string {
+		$direct = $this->config->getSystemValue('noproxy', []);
+		if (is_array($direct) === false) {
+			return '';
+		}
+
+		$hosts = array_map(static fn (mixed $host): string => trim((string)$host), $direct);
+		return implode(',', array_filter($hosts, static fn (string $host): bool => $host !== ''));
+	}//end noProxyHosts()
 
 	/**
 	 * The sftp:// URL of the remote file.

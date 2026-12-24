@@ -130,7 +130,7 @@ LaunchPad pages MUST use Nextcloud's theme variables for every surface, text and
 
 ### Requirement: Outbound requests use the server's proxy setting (REQ-PLB-008)
 
-Every server-side request LaunchPad sends to another site, for news feeds, calendar feeds, live tiles, weather, health pings and embed checks, MUST go through Nextcloud's HTTP client (`IClientService`), so the proxy an administrator set in `config.php` (`proxy`, `proxyuserpwd`, `noproxy`) applies without a LaunchPad setting. LaunchPad MUST NOT open its own connections with `curl_*`, `file_get_contents` on a URL, or a client it builds itself.
+Every server-side request LaunchPad sends to another site, for news feeds, calendar feeds, live tiles, weather, health pings and embed checks, MUST go through Nextcloud's HTTP client (`IClientService`), so the proxy an administrator set in `config.php` (`proxy`, `proxyuserpwd`, `noproxy`) applies without a LaunchPad setting. LaunchPad MUST NOT open its own connections with `curl_*`, `file_get_contents` on a URL, or a client it builds itself. The one exception is the SFTP delivery channel of scheduled exports (`SftpUploader`), because `IClientService` cannot carry SFTP: it uses libcurl and MUST take the same three settings itself, tunnelling through `proxy` with CONNECT, sending `proxyuserpwd` and reaching the hosts on `noproxy` directly.
 
 #### Scenario: A live tile behind the organisation's proxy
 
@@ -149,7 +149,18 @@ Every server-side request LaunchPad sends to another site, for news feeds, calen
 
 - **GIVEN** the LaunchPad `lib/` tree
 - **WHEN** it is searched for `curl_`, `file_get_contents(` on a URL and `new Client(`
-- **THEN** there are no matches
+- **THEN** there are no matches outside the SFTP channel
+
+@e2e exclude covered by NoConnectionOfItsOwnTest::testOnlyTheSftpChannelCallsCurl and ::testNoOwnClientAndNoUrlRead (phpunit; scans every PHP file under lib/ with comments stripped)
+
+#### Scenario: An SFTP export behind the organisation's proxy
+
+- **GIVEN** the Nextcloud server has `proxy` set to `proxy.gemeente.local:3128`, `proxyuserpwd` set and `noproxy` listing `intranet.gemeente.local`
+- **WHEN** a scheduled export is delivered over SFTP
+- **THEN** the transfer is tunnelled through `proxy.gemeente.local:3128` with those credentials, and `intranet.gemeente.local` is reached directly
+- **AND** without a `proxy` the transfer goes direct
+
+@e2e exclude covered by SftpUploaderTest::testTheTransferGoesThroughTheServersProxy, ::testAProxyWithoutCredentialsSendsNone and ::testNoProxyConfiguredMeansADirectTransfer (phpunit; asserts the curl options both transfers use)
 
 ### Requirement: A phone offers to put LaunchPad on the home screen (REQ-PLB-009)
 

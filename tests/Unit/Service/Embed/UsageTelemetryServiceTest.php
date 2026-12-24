@@ -179,7 +179,7 @@ class UsageTelemetryServiceTest extends TestCase {
 			$this->assertSame($family, EmbedUsageEvent::browser(userAgent: $agent));
 		}
 
-		$event = EmbedUsageEvent::build('t', 'pageView', null, null, array_key_first($agents), null, 200, 5, 'now');
+		$event = EmbedUsageEvent::build('t', new EmbedAnswer('pageView', 200, 5), new EmbedVisit(userAgent: array_key_first($agents)), 'now');
 		$this->assertSame('Chrome 124', $event['userAgent']);
 		$this->assertSame(hash('sha256', (string) array_key_first($agents)), $event['userAgentHash']);
 	}//end testTheScenarioAgentsKeepFamilyAndMajorOnly()

@@ -9,22 +9,25 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\DashboardOutlets;
-use OCA\LaunchPad\Service\DashboardPlatform;
-use OCA\LaunchPad\Service\DashboardStructure;
-use OCA\LaunchPad\Service\DashboardBuilders;
-use OCA\LaunchPad\Service\DashboardStores;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminTemplateService;
+use OCA\LaunchPad\Service\DashboardBuilders;
 use OCA\LaunchPad\Service\DashboardFactory;
+use OCA\LaunchPad\Service\DashboardOutlets;
+use OCA\LaunchPad\Service\DashboardPlatform;
 use OCA\LaunchPad\Service\DashboardResolver;
 use OCA\LaunchPad\Service\DashboardService;
+use OCA\LaunchPad\Service\DashboardShareService;
+use OCA\LaunchPad\Service\DashboardStores;
+use OCA\LaunchPad\Service\DashboardStructure;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\FooterService;
+use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\PersonalLayerService;
+use OCA\LaunchPad\Service\RoleService;
 use OCA\LaunchPad\Service\TemplateService;
 use OCP\IConfig;
 use OCP\IDBConnection;
@@ -157,6 +160,15 @@ class DashboardServiceTemplateRungTest extends TestCase {
 					dashboardMapper: $dashboardMapper,
 					placementMapper: $placementMapper,
 					templateService: $templateService,
+					permissions: new PermissionService(
+						dashboardMapper: $dashboardMapper,
+						placementMapper: $placementMapper,
+						settingMapper: $settingMapper,
+						shareService: $this->createMock(DashboardShareService::class),
+						groupManager: $this->createMock(IGroupManager::class),
+						adminTemplateService: $adminTemplateService,
+						roleService: $this->createMock(RoleService::class),
+					),
 				),
 				adminTemplateService: $adminTemplateService
 			),
@@ -318,11 +330,21 @@ class DashboardServiceTemplateRungTest extends TestCase {
 		self::assertSame(0, $this->copiesMade);
 	}
 
-	public function testAGroupTemplateBeatsEvenTheUsersOwnGroupDefault(): void {
+	/**
+	 * A template that targets the user's group steps aside for that group's
+	 * own default dashboard too: a brand-new member opens the group default
+	 * on both chains and gets no copy of the template (REQ-TMPL-019).
+	 */
+	public function testAGroupTemplateStepsAsideForTheUsersOwnGroupDefault(): void {
+		$this->seedEveryoneDashboard();
 		$this->groupDashboards[] = $this->groupDashboard('team-default', 'behandelaars', 1);
 		$this->template = $this->template(['behandelaars']);
 
-		self::assertSame('copy-1', $this->openLaunchpad()['page']);
+		$first = $this->openLaunchpad();
+
+		self::assertSame('team-default', $first['page']);
+		self::assertSame('team-default', $first['api'], 'the grid must load the dashboard the page chose');
+		self::assertSame(0, $this->copiesMade, 'no copy of the template is made');
 	}
 
 	/**

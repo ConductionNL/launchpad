@@ -392,7 +392,8 @@ class DashboardService {
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $dashboard,
-			placements: $layered
+			placements: $layered,
+			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
 
@@ -629,7 +630,7 @@ class DashboardService {
 	 * @return array The built result.
 	 */
 	private function preferredResult(array $entry, string $userId): array {
-		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard']);
+		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard'], userId: $userId);
 		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
 			$result['permissionLevel'] = ($this->sharedPermissionLevel(dashboard: $entry['dashboard'], userId: $userId) ?? $result['permissionLevel']);
 		}
@@ -641,16 +642,18 @@ class DashboardService {
 	 * The resolver result for a dashboard with its placements loaded.
 	 *
 	 * @param Dashboard $dashboard The resolved dashboard.
+	 * @param string    $userId    The user the level is resolved for.
 	 *
 	 * @return array The built result.
 	 */
-	private function buildResultWithPlacements(Dashboard $dashboard): array {
+	private function buildResultWithPlacements(Dashboard $dashboard, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $dashboard,
-			placements: $placements
+			placements: $placements,
+			userId: $userId
 		);
 	}//end buildResultWithPlacements()
 
@@ -674,7 +677,7 @@ class DashboardService {
 			source: Dashboard::SOURCE_USER
 		);
 		if ($personal !== null) {
-			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard'], userId: $userId);
 		}
 
 		return $this->builders->dashResolver->tryActivateExistingDashboard(
@@ -729,7 +732,7 @@ class DashboardService {
 		// the same rung at the same place (resolveTemplateOrGroupShared).
 		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
 		if ($fromTemplate !== null) {
-			return $this->describeTemplateRung(rung: $fromTemplate);
+			return $this->describeTemplateRung(rung: $fromTemplate, userId: $userId);
 		}
 
 		// 🔴 ROLE DEFAULTS MUST BEAT THE INSTANCE-WIDE DEFAULT DASHBOARD.
@@ -794,7 +797,7 @@ class DashboardService {
 			return null;
 		}
 
-		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard'], userId: $userId);
 	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**
@@ -2310,7 +2313,7 @@ class DashboardService {
 	 */
 	private function resolveTemplateRung(string $userId): ?array {
 		$template = $this->builders->templateService->getApplicableTemplate(userId: $userId);
-		if ($template === null || $this->templateStepsAside(userId: $userId, template: $template) === true) {
+		if ($template === null || $this->templateStepsAside(userId: $userId) === true) {
 			return null;
 		}
 
@@ -2323,24 +2326,23 @@ class DashboardService {
 
 	/**
 	 * Whether the applicable template is not this user's start: they own
-	 * a dashboard already, chose a start dashboard, or the template targets
-	 * no group and their primary group has a default of its own.
+	 * a dashboard already, chose a start dashboard, or their primary group
+	 * has a default dashboard of its own. That group default wins over any
+	 * template, one that targets the group included (REQ-TMPL-019).
 	 *
 	 * "Already using launchpad" means: owns a personal dashboard or chose a
 	 * start dashboard. Which dashboard they looked at last does not count.
 	 *
-	 * @param string    $userId   The user.
-	 * @param Dashboard $template The applicable template.
+	 * @param string $userId The user.
 	 *
 	 * @return bool True when the template is not shown.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
 	 */
-	private function templateStepsAside(string $userId, Dashboard $template): bool {
+	private function templateStepsAside(string $userId): bool {
 		return $this->stores->dashboardMapper->findByUserId(userId: $userId) !== []
 			|| $this->getDefaultPreference(userId: $userId) !== ''
-			|| ($template->getTargetGroupsArray() === []
-			&& $this->hasPrimaryGroupDefault(userId: $userId) === true);
+			|| $this->hasPrimaryGroupDefault(userId: $userId) === true;
 	}//end templateStepsAside()
 
 	/**
@@ -2389,11 +2391,12 @@ class DashboardService {
 	/**
 	 * Shape the template rung's answer for `GET /api/dashboard`.
 	 *
-	 * @param array{dashboard: Dashboard, viewOnly: bool} $rung The rung's answer.
+	 * @param array{dashboard: Dashboard, viewOnly: bool} $rung   The rung's answer.
+	 * @param string                                      $userId The user the level is resolved for.
 	 *
 	 * @return array The dashboard result.
 	 */
-	private function describeTemplateRung(array $rung): array {
+	private function describeTemplateRung(array $rung, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $rung['dashboard']->getId()
 		);
@@ -2408,7 +2411,8 @@ class DashboardService {
 
 		return $this->builders->dashResolver->buildResult(
 			dashboard: $rung['dashboard'],
-			placements: $placements
+			placements: $placements,
+			userId: $userId
 		);
 	}//end describeTemplateRung()
 

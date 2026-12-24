@@ -67,14 +67,14 @@ class LaunchPadAdminTest extends TestCase {
 	 * @return AdminSettingsForm
 	 */
 	private function form(array $tabs, bool $wholePage): AdminSettingsForm {
-		$this->formState = $this->createMock(originalClassName: AdminFormState::class);
-		$this->access = $this->createMock(originalClassName: AdminPageAccess::class);
+		$this->formState = $this->createMock(AdminFormState::class);
+		$this->access = $this->createMock(AdminPageAccess::class);
 		$this->access->method('tabs')->willReturn($tabs);
 		$this->access->method('allows')->willReturn($wholePage);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppVersion')->with('launchpad')->willReturn('1.2.3');
 		$test = $this;
-		$counts = $this->createMock(originalClassName: AdminTabCounts::class);
+		$counts = $this->createMock(AdminTabCounts::class);
 		$counts->method('counts')->willReturnMap([
 			[AdminTabs::TABS, ['templates' => 2]],
 			[['announcements'], []],
@@ -208,14 +208,14 @@ class LaunchPadAdminTest extends TestCase {
 		$admin = new LaunchPadAdmin(form: $form);
 		$announcements = $this->announcements(form: $form);
 		$section = new LaunchPadAdminSection(
-			l: $this->createMock(originalClassName: IL10N::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+			l: $this->createMock(IL10N::class),
+			urlGenerator: $this->createMock(IURLGenerator::class)
 		);
 
 		$this->assertSame(expected: $section->getID(), actual: $admin->getSection());
 		$this->assertSame(expected: $section->getID(), actual: $announcements->getSection());
 		$this->assertSame(expected: 10, actual: $admin->getPriority());
-		$this->assertGreaterThan(expected: $admin->getPriority(), actual: $announcements->getPriority());
+		$this->assertGreaterThan(minimum: $admin->getPriority(), actual: $announcements->getPriority());
 		$this->assertNull(actual: $admin->getName());
 		$this->assertSame(expected: 'Launchpad announcements', actual: $announcements->getName());
 		$this->assertSame(expected: [], actual: $admin->getAuthorizedAppConfig());
@@ -263,7 +263,7 @@ class LaunchPadAdminTest extends TestCase {
 	 * @return LaunchPadAnnouncementsAdmin
 	 */
 	private function announcements(AdminSettingsForm $form): LaunchPadAnnouncementsAdmin {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return new LaunchPadAnnouncementsAdmin(form: $form, access: $this->access, l: $l);

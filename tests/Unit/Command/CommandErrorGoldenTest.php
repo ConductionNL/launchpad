@@ -193,7 +193,7 @@ class CommandErrorGoldenTest extends TestCase {
 	public function testSuccessAndThrownEnvelopesPrintUnderQuietStreams(): void {
 		foreach (['ok' => CommandService::EXIT_SUCCESS, 'boom' => CommandService::EXIT_ERROR] as $mode => $expected) {
 			$service = new CommandService(logger: new NullLogger());
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$command = new class (commandService: $service, userSession: $session, mode: $mode) extends CommandBase {
 				/**
 				 * @param CommandService $commandService The service.

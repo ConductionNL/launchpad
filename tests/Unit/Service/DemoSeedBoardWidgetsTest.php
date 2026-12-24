@@ -363,7 +363,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 				$this->assertSame(expected: 'stat', actual: $child['type'] ?? null);
 				// The container's inner grid has four columns (REQ-CONT-002).
 				$this->assertSame(expected: 1, actual: $child['gridWidth']);
-				$this->assertLessThan(expected: 4, actual: $child['gridX']);
+				$this->assertLessThan(maximum: 4, actual: $child['gridX']);
 				// A dossiq case carries the role of its status (statusType.role), the same for every case type.
 				$this->assertContains(
 					needle: $child['content']['source']['filter']['statusRole'] ?? null,

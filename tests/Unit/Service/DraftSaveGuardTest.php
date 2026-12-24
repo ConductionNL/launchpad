@@ -59,8 +59,8 @@ class DraftSaveGuardTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
-		$this->placements  = $this->createMock(originalClassName: WidgetPlacementService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
+		$this->placements  = $this->createMock(WidgetPlacementService::class);
 	}//end setUp()
 
 	/**
@@ -69,14 +69,14 @@ class DraftSaveGuardTest extends TestCase {
 	 * @return DraftSaveGuard
 	 */
 	private function guard(): DraftSaveGuard {
-		$roles = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roles = $this->createMock(RoleFeaturePermissionService::class);
 		$roles->method('isWidgetAllowed')->willReturn(true);
 
 		return new DraftSaveGuard(
 			permissions: $this->permissions,
 			roleWidgets: $roles,
 			placements: $this->placements,
-			rules: new DraftRules(rules: $this->createMock(originalClassName: ConditionalServiceInterface::class), permissions: $this->permissions)
+			rules: new DraftRules(rules: $this->createMock(ConditionalServiceInterface::class), permissions: $this->permissions)
 		);
 	}//end guard()
 

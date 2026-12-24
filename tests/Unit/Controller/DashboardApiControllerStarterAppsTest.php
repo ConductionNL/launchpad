@@ -53,27 +53,27 @@ class DashboardApiControllerStarterAppsTest extends TestCase {
 	 * @return DashboardApiController
 	 */
 	private function controller(?ServiceDiscoveryServiceInterface $appMenu): DashboardApiController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DashboardApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
-			services: new DashboardApiServices(dashboardService: $this->createMock(originalClassName: DashboardService::class)),
+			request: $this->createMock(IRequest::class),
+			services: new DashboardApiServices(dashboardService: $this->createMock(DashboardService::class)),
 			access: new DashboardApiAccess(
-				permissionService: $this->createMock(originalClassName: PermissionService::class),
+				permissionService: $this->createMock(PermissionService::class),
 				history: new DashboardApiHistory(
-					treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-					versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-					analyticsService: $this->createMock(originalClassName: AnalyticsService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					treeService: $this->createMock(DashboardTreeService::class),
+					versionService: $this->createMock(DashboardVersionService::class),
+					analyticsService: $this->createMock(AnalyticsService::class),
+					logger: $this->createMock(LoggerInterface::class)
 				),
 				appMenu: $appMenu
 			),
 			context: new ActorResponses(actor: new RequestActor(
 				userSession: $session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			), responses: new UserResponses(userId: 'pieter', responseHelper: new ResponseHelper(logger: new NullLogger())))
 		);
 	}
@@ -97,7 +97,7 @@ class DashboardApiControllerStarterAppsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheStartersCarryTheAppMenu(): void {
-		$appMenu = $this->createMock(originalClassName: ServiceDiscoveryServiceInterface::class);
+		$appMenu = $this->createMock(ServiceDiscoveryServiceInterface::class);
 		$appMenu->expects($this->once())->method('discover')->willReturn([
 			['appId' => 'files', 'name' => 'Bestanden', 'href' => '/apps/files/', 'icon' => ''],
 			['appId' => 'mail', 'name' => 'Mail', 'href' => '/apps/mail/', 'icon' => ''],

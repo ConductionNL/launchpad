@@ -136,7 +136,7 @@ class ConductionBoardsTest extends TestCase {
 				$this->assertMatchesRegularExpression(pattern: '#^/(?!/)#', string: $action['href']);
 			}
 
-			$this->assertLessThanOrEqual(expected: 5, actual: $hero['limit']);
+			$this->assertLessThanOrEqual(maximum: 5, actual: $hero['limit']);
 			$sources = [];
 			foreach ($hero['summary']['counts'] as $count) {
 				if (($count['type'] ?? 'register') === 'register') {

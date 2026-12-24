@@ -86,36 +86,36 @@ class WidgetApiControllerRuleMatchTest extends TestCase {
 	 * @return WidgetApiController
 	 */
 	private function controller(array $params): WidgetApiController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->widgetService = $this->createMock(originalClassName: WidgetService::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
+		$this->widgetService = $this->createMock(WidgetService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
 		$this->permissions->method('canStyleWidget')->willReturn(true);
 
 		return new WidgetApiController(
 			request: $request,
 			sources: new WidgetApiSources(
 				widgetService: $this->widgetService,
-				newsWidgetService: $this->createMock(originalClassName: NewsWidgetService::class),
-				calendarService: $this->createMock(originalClassName: CalendarWidgetService::class),
-				placementService: $this->createMock(originalClassName: WidgetPlacementService::class)
+				newsWidgetService: $this->createMock(NewsWidgetService::class),
+				calendarService: $this->createMock(CalendarWidgetService::class),
+				placementService: $this->createMock(WidgetPlacementService::class)
 			),
 			access: new WidgetApiAccess(
 				permissionService: $this->permissions,
 				policy: new WidgetApiPolicy(
-					roleFeaturePerm: $this->createMock(originalClassName: RoleFeaturePermissionService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			),
 			context: new ActorResponses(
-				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(originalClassName: ActionAuthService::class)),
+				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(ActionAuthService::class)),
 				responses: new UserResponses(userId: 'jan', responseHelper: new ResponseHelper(logger: new NullLogger()))
 			)
 		);

@@ -77,7 +77,7 @@ class McpWidgetToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
 		$this->gate->method('requireAction')->willReturnCallback(
 			callback: function (string $action): ?array {
@@ -85,9 +85,9 @@ class McpWidgetToolsTest extends TestCase {
 				return null;
 			}
 		);
-		$this->widgets    = $this->createMock(originalClassName: WidgetService::class);
-		$this->calculated = $this->createMock(originalClassName: CalculatedFieldService::class);
-		$this->roles      = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$this->widgets    = $this->createMock(WidgetService::class);
+		$this->calculated = $this->createMock(CalculatedFieldService::class);
+		$this->roles      = $this->createMock(RoleFeaturePermissionService::class);
 		$this->roles->method('isWidgetAllowed')->willReturn(true);
 	}//end setUp()
 
@@ -102,9 +102,9 @@ class McpWidgetToolsTest extends TestCase {
 			validator: new McpArgumentValidator(),
 			sources: new WidgetApiSources(
 				widgetService: $this->widgets,
-				newsWidgetService: $this->createMock(originalClassName: NewsWidgetService::class),
-				calendarService: $this->createMock(originalClassName: \OCA\LaunchPad\Kernel\Contracts\CalendarWidgetServiceInterface::class),
-				placementService: ($placements ?? $this->createMock(originalClassName: WidgetPlacementService::class)),
+				newsWidgetService: $this->createMock(NewsWidgetService::class),
+				calendarService: $this->createMock(\OCA\LaunchPad\Kernel\Contracts\CalendarWidgetServiceInterface::class),
+				placementService: ($placements ?? $this->createMock(WidgetPlacementService::class)),
 				calculatedFields: $this->calculated
 			),
 			roleWidgets: $this->roles
@@ -160,7 +160,7 @@ class McpWidgetToolsTest extends TestCase {
 				default => McpArgumentValidator::error(code: 'forbidden', message: 'x'),
 			}
 		);
-		$roles = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roles = $this->createMock(RoleFeaturePermissionService::class);
 		$roles->method('isWidgetAllowed')->willReturn(false);
 		$this->roles = $roles;
 
@@ -420,7 +420,7 @@ class McpWidgetToolsTest extends TestCase {
 	public function testAddWidgetRefusesBadContent(): void {
 		$this->gate->method('requireWidgetPermission')->willReturn(null);
 		$this->widgets->expects($this->never())->method('addWidget');
-		$placements = $this->createMock(originalClassName: WidgetPlacementService::class);
+		$placements = $this->createMock(WidgetPlacementService::class);
 		$placements->expects($this->once())->method('validateContainerDepth')->with(['placements' => []])
 			->willThrowException(new \InvalidArgumentException('Containers nest too deep.'));
 		$tools = $this->tools(placements: $placements);

@@ -64,7 +64,7 @@ class FavouriteDashboardServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->prefs  = [];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(IConfig::class);
 		$this->config->method('getUserValue')->willReturnCallback(
 			fn (string $u, string $a, string $k, $d = '') => ($this->prefs[$u.'/'.$k] ?? $d)
 		);
@@ -78,7 +78,7 @@ class FavouriteDashboardServiceTest extends TestCase {
 				unset($this->prefs[$u.'/'.$k]);
 			}
 		);
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
 		$this->service    = new FavouriteDashboardService(config: $this->config, dashboardService: $this->dashboards);
 	}//end setUp()
 

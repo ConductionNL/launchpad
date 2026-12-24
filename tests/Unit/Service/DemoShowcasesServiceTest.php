@@ -79,13 +79,13 @@ class DemoShowcasesServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->dashboardManager = $this->createMock(originalClassName: IManager::class);
-		$this->lockingProvider = $this->createMock(originalClassName: ILockingProvider::class);
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->dashboardManager = $this->createMock(IManager::class);
+		$this->lockingProvider = $this->createMock(ILockingProvider::class);
+		$this->urlGenerator = $this->createMock(IURLGenerator::class);
 
 		// Stand in for IURLGenerator::imagePath() with an opaque sentinel
 		// that echoes the arguments. The real URL shape (static path vs
@@ -422,7 +422,7 @@ class DemoShowcasesServiceTest extends TestCase {
 			),
 		);
 
-		$widget = $this->createMock(originalClassName: IWidget::class);
+		$widget = $this->createMock(IWidget::class);
 		$widget->method('getId')->willReturn('recommendations');
 		$this->dashboardManager->method('getWidgets')->willReturn([$widget]);
 		$this->appConfig->method('getValueString')->willReturn('');
@@ -643,7 +643,7 @@ class DemoShowcasesServiceTest extends TestCase {
 			),
 		);
 
-		$registered = $this->createMock(originalClassName: IWidget::class);
+		$registered = $this->createMock(IWidget::class);
 		$registered->method('getId')->willReturn('recommendations');
 		$this->dashboardManager->method('getWidgets')->willReturn([$registered]);
 		$this->appConfig->method('getValueString')->willReturn('');
@@ -865,7 +865,7 @@ class DemoShowcasesServiceTest extends TestCase {
 		);
 
 		$rows = [];
-		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$translations = $this->createMock(DashboardTranslationMapper::class);
 		$translations->method('findByDashboardUuid')->willReturn([]);
 		$translations->method('insert')->willReturnCallback(
 			static function (DashboardTranslation $row) use (&$rows): DashboardTranslation {
@@ -941,7 +941,7 @@ class DemoShowcasesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingPreviewDoesNotFailTheListing(): void {
-		$throwing = $this->createMock(originalClassName: IURLGenerator::class);
+		$throwing = $this->createMock(IURLGenerator::class);
 		$throwing->method('imagePath')->willThrowException(
 			new \RuntimeException('image not found: image:showcases/de-bron.png webroot: serverroot:')
 		);

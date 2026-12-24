@@ -49,10 +49,10 @@ class PlacementPairingDescribeTest extends TestCase {
 	public function testWidgetsAreNamedByTitleThenType(): void {
 		$pairing = new PlacementPairing(
 			stores: new ShippedTemplateStores(
-				dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				appConfig: $this->createMock(originalClassName: IAppConfig::class)
+				dashboardMapper: $this->createMock(DashboardMapper::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class),
+				db: $this->createMock(IDBConnection::class),
+				appConfig: $this->createMock(IAppConfig::class)
 			)
 		);
 

@@ -45,7 +45,7 @@ class VideoParseControllerTest extends TestCase {
 	 */
 	private function controller(?string $userId): VideoParseController {
 		return new VideoParseController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			parser: new VideoParsingService(),
 			context: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(logger: new NullLogger()))
 		);

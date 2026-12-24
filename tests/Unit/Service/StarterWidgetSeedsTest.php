@@ -87,7 +87,7 @@ class StarterWidgetSeedsTest extends TestCase {
 	public function testSeedsFitTheGrid(): void {
 		$seeds = StarterWidgetSeeds::seeds(menuAppIds: ['files', 'mail', 'calendar', 'spreed', 'deck']);
 		foreach ($seeds as $order => $seed) {
-			$this->assertLessThanOrEqual(expected: 12, actual: $seed['gridX'] + $seed['gridWidth']);
+			$this->assertLessThanOrEqual(maximum: 12, actual: $seed['gridX'] + $seed['gridWidth']);
 			$this->assertSame(expected: $order, actual: $seed['sortOrder']);
 		}
 		$this->assertSame(expected: ['files', 'mail', 'calendar', 'spreed'], actual: self::tileApps(seeds: $seeds));

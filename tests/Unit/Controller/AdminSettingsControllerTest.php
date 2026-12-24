@@ -61,10 +61,10 @@ class AdminSettingsControllerTest extends TestCase {
 			guard: new RequestGuard(userSession: $this->userSession, groupManager: $this->groupManager, actionAuth: $this->createMock(ActionAuthService::class)),
 			sources: new AdminSettingsSources(
 				settingsService: $this->settingsService,
-				shortcuts: $this->createMock(originalClassName: SearchShortcutService::class)
+				shortcuts: $this->createMock(SearchShortcutService::class)
 			),
 			context: new AdminSettingsContext(
-				css: $this->createMock(originalClassName: CustomCssService::class),
+				css: $this->createMock(CustomCssService::class),
 				responseHelper: new ResponseHelper(logger: new NullLogger())
 			)
 		);

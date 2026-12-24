@@ -758,7 +758,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			)
 		);
 		$this->assertCount(expectedCount: 1, haystack: $titles);
-		$this->assertGreaterThanOrEqual(expected: 2, actual: $titles[0]['gridHeight']);
+		$this->assertGreaterThanOrEqual(minimum: 2, actual: $titles[0]['gridHeight']);
 		$content = $titles[0]['content'];
 		$this->assertSame(expected: 'description', actual: $content['subline']);
 		$this->assertFalse(condition: $content['greeting']);
@@ -1441,7 +1441,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertTrue(condition: $band['content']['figuresBelow']);
 		$this->assertCount(expectedCount: 2, haystack: $band['content']['figures']);
 		foreach (array_slice(array: $widgets, offset: 1) as $other) {
-			$this->assertGreaterThanOrEqual(expected: $band['gridHeight'], actual: $other['gridY'], message: (string)($other['widgetId'] ?? ''));
+			$this->assertGreaterThanOrEqual(minimum: $band['gridHeight'], actual: $other['gridY'], message: (string)($other['widgetId'] ?? ''));
 		}
 	}//end testTheFrankendeskTodayOpensOnAGreetingBandWithFigures()
 

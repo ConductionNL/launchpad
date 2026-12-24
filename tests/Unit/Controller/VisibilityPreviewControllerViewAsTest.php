@@ -74,22 +74,22 @@ class VisibilityPreviewControllerViewAsTest extends TestCase {
 	 * @return VisibilityPreviewController
 	 */
 	private function controller(): VisibilityPreviewController {
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnMap([['sanne', ['KCC']], ['alice', []]]);
 		$evaluator = new RuleEvaluatorService(
 			adminTemplateService: $templates,
-			attrResolver: $this->createMock(originalClassName: UserAttributeResolver::class)
+			attrResolver: $this->createMock(UserAttributeResolver::class)
 		);
 		$service = new ConditionalService(
-			ruleMapper: $this->createMock(originalClassName: ConditionalRuleMapper::class),
+			ruleMapper: $this->createMock(ConditionalRuleMapper::class),
 			ruleEvaluator: $evaluator,
 			visibilityChecker: new VisibilityChecker(ruleEvaluator: $evaluator),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 		);
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key): mixed => ($this->body[$key] ?? null));
 
 		return new VisibilityPreviewController(

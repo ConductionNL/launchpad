@@ -50,7 +50,7 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 	 */
 	private function seed(array $entries, ?DemoSeedLanguages $languages=null, array $display=[]): array {
 		$inserted = [];
-		$mapper   = $this->createMock(originalClassName: AnnouncementMapper::class);
+		$mapper   = $this->createMock(AnnouncementMapper::class);
 		$mapper->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'none'));
 		$mapper->method('insert')->willReturnCallback(
 			callback: static function (Announcement $announcement) use (&$inserted): Announcement {
@@ -59,9 +59,9 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 			}
 		);
 		$content = new DemoSeedContent(
-			catalogue: $this->createMock(originalClassName: CatalogueService::class),
+			catalogue: $this->createMock(CatalogueService::class),
 			announcements: $mapper,
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			appConfig: $this->createMock(IAppConfig::class),
 		);
 		$content->seedAnnouncements(entries: $entries, languages: $languages, display: $display);
 
@@ -86,7 +86,7 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		self::assertSame(expected: DemoSeedContent::SHOW_FOR_DAYS, actual: $days($inserted[0]));
 		self::assertSame(expected: 7, actual: $days($inserted[1]));
 		foreach ($inserted as $announcement) {
-			self::assertGreaterThan(expected: $announcement->getPublishAt(), actual: $announcement->getExpiresAt());
+			self::assertGreaterThan(minimum: $announcement->getPublishAt(), actual: $announcement->getExpiresAt());
 		}
 	}//end testEverySeededAnnouncementHasAnEndTime()
 
@@ -107,9 +107,9 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		$zone      = new DateTimeZone(timezone: 'Europe/Amsterdam');
 		$yesterday = (new DateTime(datetime: 'yesterday 17:20', timezone: $zone))->getTimestamp();
 		self::assertSame(expected: $yesterday, actual: $inserted[0]->getPublishAt()->getTimestamp());
-		self::assertLessThanOrEqual(expected: 5, actual: abs(num: (new DateTime())->getTimestamp() - $inserted[1]->getPublishAt()->getTimestamp()));
+		self::assertLessThanOrEqual(maximum: 5, actual: abs(num: (new DateTime())->getTimestamp() - $inserted[1]->getPublishAt()->getTimestamp()));
 		$twoDays = (new DateTime())->modify(modifier: '-2 days')->getTimestamp();
-		self::assertLessThanOrEqual(expected: 5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
+		self::assertLessThanOrEqual(maximum: 5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
 	}//end testAPastDayTakesItsPublishedTime()
 
 	/**
@@ -183,9 +183,9 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 	 */
 	public function testImagePathWithoutAGenerator(): void {
 		$content = new DemoSeedContent(
-			catalogue: $this->createMock(originalClassName: CatalogueService::class),
-			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			catalogue: $this->createMock(CatalogueService::class),
+			announcements: $this->createMock(AnnouncementMapper::class),
+			appConfig: $this->createMock(IAppConfig::class),
 		);
 
 		self::assertSame(expected: '/apps/launchpad/img/logo.svg', actual: $content->imagePath(file: 'logo.svg'));
@@ -197,12 +197,12 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 	 * @return void
 	 */
 	public function testImagePathThroughTheGenerator(): void {
-		$urls = $this->createMock(originalClassName: \OCP\IURLGenerator::class);
+		$urls = $this->createMock(\OCP\IURLGenerator::class);
 		$urls->expects($this->once())->method('imagePath')->with('launchpad', 'logo.svg')->willReturn('/custom_apps/launchpad/img/logo.svg');
 		$content = new DemoSeedContent(
-			catalogue: $this->createMock(originalClassName: CatalogueService::class),
-			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			catalogue: $this->createMock(CatalogueService::class),
+			announcements: $this->createMock(AnnouncementMapper::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			urlGenerator: $urls,
 		);
 
@@ -215,12 +215,12 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 	 * @return void
 	 */
 	public function testMergeAppConfigOverACorruptValue(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('not json');
 		$config->expects($this->once())->method('setValueString')->with('launchpad', 'allowed_hosts', '["a.example","b.example"]');
 		$content = new DemoSeedContent(
-			catalogue: $this->createMock(originalClassName: CatalogueService::class),
-			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
+			catalogue: $this->createMock(CatalogueService::class),
+			announcements: $this->createMock(AnnouncementMapper::class),
 			appConfig: $config,
 		);
 

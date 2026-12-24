@@ -55,13 +55,13 @@ class WeatherPlaceLocationTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->cacheKeys = [];
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$this->reporter = $this->createMock(originalClassName: ConnectionReporter::class);
-		$this->place = $this->createMock(originalClassName: MetNoPlaceForecast::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->cache = $this->createMock(ICache::class);
+		$this->reporter = $this->createMock(ConnectionReporter::class);
+		$this->place = $this->createMock(MetNoPlaceForecast::class);
 
 		$this->appConfig->method('getValueInt')->willReturn(900);
 		$this->appConfig->method('getValueString')->willReturnCallback(
@@ -74,9 +74,9 @@ class WeatherPlaceLocationTest extends TestCase {
 	}//end setUp()
 
 	private function service(?MetNoPlaceForecast $place): WeatherService {
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturn('');
 		$config->method('getSystemValue')->willReturnCallback(static fn (string $key, $default = '') => $default);
 
@@ -84,18 +84,18 @@ class WeatherPlaceLocationTest extends TestCase {
 			new ReadingSources(
 				$this->appManager,
 				$this->container,
-				$this->createMock(originalClassName: IClientService::class),
+				$this->createMock(IClientService::class),
 				$cacheFactory,
 			),
 			new WeatherSettings($this->appConfig, $config),
-			new WeatherStore($this->placementMapper, $this->createMock(originalClassName: LoggerInterface::class)),
+			new WeatherStore($this->placementMapper, $this->createMock(LoggerInterface::class)),
 			$this->reporter,
 			$place,
 		);
 	}//end service()
 
 	private function placementWith(array $content): void {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('getContentArray')->willReturn($content);
 		$this->placementMapper->method('find')->willReturn($placement);
 	}//end placementWith()

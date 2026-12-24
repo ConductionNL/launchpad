@@ -45,19 +45,19 @@ class TileAnalyticsServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->tileClickMapper = $this->createMock(
-			originalClassName: TileClickMapper::class
+			TileClickMapper::class
 		);
 		$this->placementMapper = $this->createMock(
-			originalClassName: WidgetPlacementMapper::class
+			WidgetPlacementMapper::class
 		);
 		$this->dashboardMapper = $this->createMock(
-			originalClassName: DashboardMapper::class
+			DashboardMapper::class
 		);
 		$this->dedup = $this->createMock(
-			originalClassName: UniqueViewerDedup::class
+			UniqueViewerDedup::class
 		);
 		$this->analyticsService = $this->createMock(
-			originalClassName: AnalyticsService::class
+			AnalyticsService::class
 		);
 
 		$this->service = new TileAnalyticsService(
@@ -212,7 +212,7 @@ class TileAnalyticsServiceTest extends TestCase {
 			->method('isNewUniqueViewer')
 			->with(
 				$this->equalTo('alice'),
-				$this->isType(type: 'string'),
+				$this->isString(),
 				$this->equalTo('42')
 			)
 			->willReturn(true);
@@ -277,8 +277,8 @@ class TileAnalyticsServiceTest extends TestCase {
 		$this->tileClickMapper->expects($this->once())
 			->method('findTopTilesInRange')
 			->with(
-				$this->isType(type: 'string'),
-				$this->isType(type: 'string'),
+				$this->isString(),
+				$this->isString(),
 				10
 			)
 			->willReturn(
@@ -303,8 +303,8 @@ class TileAnalyticsServiceTest extends TestCase {
 			->method('findByDashboardInRange')
 			->with(
 				$this->equalTo('dsh-9'),
-				$this->isType(type: 'string'),
-				$this->isType(type: 'string')
+				$this->isString(),
+				$this->isString()
 			)
 			->willReturn(
 				value: [

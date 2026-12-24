@@ -161,7 +161,7 @@ class DashboardTranslationApiControllerResolvedTest extends TestCase {
 	 */
 	public function testWithoutALanguageTheReadersNextcloudLanguagePicks(): void {
 		$this->request->method('getParam')->with('lang')->willReturn(null);
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('getUserLanguage')->willReturn('nl');
 		$this->translations->expects(self::once())->method('resolveForLocale')->with('uuid-a', 'nl')
 			->willReturn(['translation' => self::variant(code: 'nl'), 'isFallback' => false]);

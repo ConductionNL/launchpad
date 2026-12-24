@@ -43,19 +43,19 @@ class AnalyticsServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->viewMapper = $this->createMock(
-			originalClassName: DashboardViewMapper::class
+			DashboardViewMapper::class
 		);
 		$this->dashboardMapper = $this->createMock(
-			originalClassName: DashboardMapper::class
+			DashboardMapper::class
 		);
 		$this->dedup = $this->createMock(
-			originalClassName: UniqueViewerDedup::class
+			UniqueViewerDedup::class
 		);
 		$this->appConfig = $this->createMock(
-			originalClassName: IAppConfig::class
+			IAppConfig::class
 		);
 		$this->config = $this->createMock(
-			originalClassName: IConfig::class
+			IConfig::class
 		);
 
 		$this->service = new AnalyticsService(
@@ -201,8 +201,8 @@ class AnalyticsServiceTest extends TestCase {
 		$this->viewMapper->expects($this->once())
 			->method('upsertView')
 			->with(
-				$this->isType(type: 'string'),
-				$this->isType(type: 'string'),
+				$this->isString(),
+				$this->isString(),
 				1,
 				1
 			);
@@ -226,8 +226,8 @@ class AnalyticsServiceTest extends TestCase {
 		$this->viewMapper->expects($this->once())
 			->method('upsertView')
 			->with(
-				$this->isType(type: 'string'),
-				$this->isType(type: 'string'),
+				$this->isString(),
+				$this->isString(),
 				1,
 				0
 			);

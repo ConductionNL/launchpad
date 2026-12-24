@@ -52,7 +52,7 @@ class AllowedSitesModeTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function configWith(array &$values): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return $values[$key] ?? $default;
@@ -303,12 +303,12 @@ class AllowedSitesModeTest extends TestCase {
 	public function testEmbeddedPageFollowsTheMode(): void {
 		$values  = self::valuesFor(mode: 'all');
 		$config  = $this->configWith(values: $values);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->expects($this->never())->method('newClient');
 		$iframe  = new IframeService(
 			appConfig: $config,
 			clientService: $clients,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			guard: $this->guard()
 		);
 

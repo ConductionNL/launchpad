@@ -124,7 +124,7 @@ class DebounceHelperClockTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFakeClockNeverUsesTheDistributedCache(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->never())->method($this->anything());
 		$helper = new DebounceHelper(clock: fn (): int => $this->now, cache: $cache);
 

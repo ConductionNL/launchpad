@@ -47,9 +47,9 @@ class CspListenerTest extends TestCase {
 	private CspListener $listener;
 
 	protected function setUp(): void {
-		$this->iframeService = $this->createMock(originalClassName: IframeService::class);
-		$this->imageHosts = $this->createMock(originalClassName: ImageHostService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->iframeService = $this->createMock(IframeService::class);
+		$this->imageHosts = $this->createMock(ImageHostService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->listener = $this->listenerFor(path: '/apps/launchpad/');
 	}//end setUp()
 
@@ -61,7 +61,7 @@ class CspListenerTest extends TestCase {
 	 * @return CspListener
 	 */
 	private function listenerFor(string $path): CspListener {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willReturn($path);
 
 		return new CspListener(
@@ -144,7 +144,7 @@ class CspListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableRequestPathGetsNoPolicy(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getPathInfo')->willThrowException(new RuntimeException('no path'));
 		$this->iframeService->expects($this->never())->method('getAllowedHosts');
 		$listener = new CspListener(
@@ -246,7 +246,7 @@ class CspListenerTest extends TestCase {
 	public function testForeignEventTypesAreIgnored(): void {
 		$this->iframeService->expects($this->never())->method('getAllowedHosts');
 
-		$this->listener->handle(event: $this->createMock(originalClassName: Event::class));
+		$this->listener->handle(event: $this->createMock(Event::class));
 
 		$this->addToAssertionCount(1);
 	}//end testForeignEventTypesAreIgnored()

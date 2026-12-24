@@ -230,7 +230,7 @@ class EmbedTokenServiceTest extends TestCase {
 		$service->reissueToken(id: $id, userId: 'admin');
 
 		$writes = $this->objects->saved['launchpad/embed_token'];
-		$this->assertGreaterThanOrEqual(expected: 4, actual: count($writes));
+		$this->assertGreaterThanOrEqual(minimum: 4, actual: count($writes));
 		foreach ($writes as $write) {
 			$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{64}$/', string: (string)($write['tokenHash'] ?? ''));
 		}

@@ -56,17 +56,17 @@ class DemoSeedAccountsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturnCallback(fn (string $uid): ?IUser => $this->users[$uid] ?? null);
 		$userManager->method('userExists')->willReturnCallback(fn (string $uid): bool => isset($this->users[$uid]));
 		$userManager->method('createUser')->willReturnCallback(function (string $uid): IUser {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$this->users[$uid] = $user;
 			return $user;
 		});
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('get')->willReturnCallback(fn (string $gid): ?IGroup => $this->groups[$gid] ?? null);
 		$groupManager->method('groupExists')->willReturnCallback(fn (string $gid): bool => isset($this->groups[$gid]));
 		$groupManager->method('createGroup')->willReturnCallback(fn (string $gid): IGroup => $this->group(gid: $gid));
@@ -110,9 +110,9 @@ class DemoSeedAccountsTest extends TestCase {
 	public function testAUsersProfileFieldsAreWrittenToTheAccount(): void {
 		$stored  = [];
 		$updates = 0;
-		$account = $this->createMock(originalClassName: IAccount::class);
+		$account = $this->createMock(IAccount::class);
 		$account->method('getProperty')->willReturnCallback(function (string $property) use (&$stored): IAccountProperty {
-			$prop = $this->createMock(originalClassName: IAccountProperty::class);
+			$prop = $this->createMock(IAccountProperty::class);
 			$prop->method('getValue')->willReturn($stored[$property]['value'] ?? '');
 			$prop->method('getScope')->willReturn(IAccountManager::SCOPE_LOCAL);
 			$prop->method('getVerified')->willReturn(IAccountManager::NOT_VERIFIED);
@@ -122,18 +122,18 @@ class DemoSeedAccountsTest extends TestCase {
 			$stored[$property] = ['value' => $value, 'scope' => $scope];
 			return $account;
 		});
-		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager = $this->createMock(IAccountManager::class);
 		$manager->method('getAccount')->willReturn($account);
 		$manager->method('updateAccount')->willReturnCallback(function () use (&$updates): void {
 			$updates++;
 		});
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$user        = $this->createMock(originalClassName: IUser::class);
+		$userManager = $this->createMock(IUserManager::class);
+		$user        = $this->createMock(IUser::class);
 		$userManager->method('get')->willReturn($user);
 		$accounts = new DemoSeedAccounts(
 			userManager: $userManager,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			accountManager: $manager
 		);
 
@@ -166,9 +166,9 @@ class DemoSeedAccountsTest extends TestCase {
 	 */
 	public function testBirthdaysAreWrittenFromToday(): void {
 		$stored  = [];
-		$account = $this->createMock(originalClassName: IAccount::class);
+		$account = $this->createMock(IAccount::class);
 		$account->method('getProperty')->willReturnCallback(function (string $property) use (&$stored): IAccountProperty {
-			$prop = $this->createMock(originalClassName: IAccountProperty::class);
+			$prop = $this->createMock(IAccountProperty::class);
 			$prop->method('getValue')->willReturn($stored[$property] ?? '');
 			$prop->method('getScope')->willReturn(IAccountManager::SCOPE_LOCAL);
 			$prop->method('getVerified')->willReturn(IAccountManager::NOT_VERIFIED);
@@ -178,14 +178,14 @@ class DemoSeedAccountsTest extends TestCase {
 			$stored[$property] = $value;
 			return $account;
 		});
-		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager = $this->createMock(IAccountManager::class);
 		$manager->method('getAccount')->willReturn($account);
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$userManager->method('get')->willReturnCallback(fn (string $uid): ?IUser => $uid === 'ghost' ? null : $this->createMock(originalClassName: IUser::class));
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->willReturnCallback(fn (string $uid): ?IUser => $uid === 'ghost' ? null : $this->createMock(IUser::class));
 		$accounts = new DemoSeedAccounts(
 			userManager: $userManager,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			accountManager: $manager
 		);
 
@@ -206,7 +206,7 @@ class DemoSeedAccountsTest extends TestCase {
 	 */
 	private function group(string $gid): IGroup {
 		$this->members[$gid] = [];
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getDisplayName')->willReturn($gid);
 		$group->method('inGroup')->willReturnCallback(fn (IUser $u): bool => isset($this->members[$gid][$u->getUID()]));
 		$group->method('addUser')->willReturnCallback(function (IUser $u) use ($gid): void {
@@ -227,8 +227,8 @@ class DemoSeedAccountsTest extends TestCase {
 	 */
 	public function testMissingNamesWhatDoesNotExist(): void {
 		$seed = ['groups' => [['id' => 'team'], ['id' => 'absent-group']], 'users' => [['id' => 'present'], ['id' => 'absent']]];
-		$this->users['present'] = $this->createMock(originalClassName: IUser::class);
-		$this->groups['team']   = $this->createMock(originalClassName: IGroup::class);
+		$this->users['present'] = $this->createMock(IUser::class);
+		$this->groups['team']   = $this->createMock(IGroup::class);
 
 		$this->assertSame(expected: ['user:absent', 'group:absent-group'], actual: $this->accounts->missing(seed: $seed));
 		$this->assertSame(expected: ['present'], actual: array_keys($this->users));
@@ -252,8 +252,8 @@ class DemoSeedAccountsTest extends TestCase {
 			$this->assertStringContainsString(needle: 'user:present, group:team', haystack: $e->getMessage());
 		}
 
-		$this->users['present'] = $this->createMock(originalClassName: IUser::class);
-		$this->groups['team']   = $this->createMock(originalClassName: IGroup::class);
+		$this->users['present'] = $this->createMock(IUser::class);
+		$this->groups['team']   = $this->createMock(IGroup::class);
 		$this->assertTrue(condition: $this->accounts->usesExisting(seed: $seed));
 	}//end testUsesExistingChecksTheAccounts()
 
@@ -263,10 +263,10 @@ class DemoSeedAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedUserStopsTheRun(): void {
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('get')->willReturn(null);
 		$userManager->expects($this->once())->method('createUser')->with('pieter', 'pw')->willReturn(false);
-		$accounts = new DemoSeedAccounts(userManager: $userManager, groupManager: $this->createMock(originalClassName: IGroupManager::class));
+		$accounts = new DemoSeedAccounts(userManager: $userManager, groupManager: $this->createMock(IGroupManager::class));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('Could not create demo user pieter');
@@ -279,10 +279,10 @@ class DemoSeedAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSeededEmailIsWrittenOnlyWhenItDiffers(): void {
-		$this->users['pieter'] = $this->createMock(originalClassName: IUser::class);
+		$this->users['pieter'] = $this->createMock(IUser::class);
 		$this->users['pieter']->method('getSystemEMailAddress')->willReturn(null);
 		$this->users['pieter']->expects($this->once())->method('setSystemEMailAddress')->with('pieter@example.nl');
-		$this->users['kees'] = $this->createMock(originalClassName: IUser::class);
+		$this->users['kees'] = $this->createMock(IUser::class);
 		$this->users['kees']->method('getSystemEMailAddress')->willReturn('kees@example.nl');
 		$this->users['kees']->expects($this->never())->method('setSystemEMailAddress');
 
@@ -296,13 +296,13 @@ class DemoSeedAccountsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyProfileDoesNotTouchTheAccount(): void {
-		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager = $this->createMock(IAccountManager::class);
 		$manager->expects($this->never())->method('getAccount');
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
-		$userManager->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$userManager = $this->createMock(IUserManager::class);
+		$userManager->method('get')->willReturn($this->createMock(IUser::class));
 		$accounts = new DemoSeedAccounts(
 			userManager: $userManager,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			accountManager: $manager
 		);
 
@@ -317,11 +317,11 @@ class DemoSeedAccountsTest extends TestCase {
 	public function testBirthdaysNeedAnAccountManagerAndOffsets(): void {
 		$this->assertSame(expected: [], actual: $this->accounts->seedBirthdays(entry: ['offsets' => ['sanne' => 0]], today: '2027-12-31'));
 
-		$manager = $this->createMock(originalClassName: IAccountManager::class);
+		$manager = $this->createMock(IAccountManager::class);
 		$manager->expects($this->never())->method('getAccount');
 		$accounts = new DemoSeedAccounts(
-			userManager: $this->createMock(originalClassName: IUserManager::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			userManager: $this->createMock(IUserManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			accountManager: $manager
 		);
 		$this->assertSame(expected: [], actual: $accounts->seedBirthdays(entry: ['offsets' => []], today: '2027-12-31'));

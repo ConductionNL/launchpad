@@ -41,12 +41,12 @@ class ScreenLinksListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingADashboardRevokesItsScreenLink(): void {
-		$mapper = $this->createMock(originalClassName: KioskPlaylistMapper::class);
+		$mapper = $this->createMock(KioskPlaylistMapper::class);
 		$mapper->expects($this->once())->method('revokeScreenLinksOf')->with('dash-kantine')->willReturn(1);
 
 		$listener = new ScreenLinksListener(
 			playlistMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$listener->handle(
 			new DashboardDeletedEvent(

@@ -109,7 +109,7 @@ class StoreServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStoreInstallArrivesWithItsWidgetsConfigured(): void {
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'no'));
 		$persisted = new Dashboard();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -117,7 +117,7 @@ class StoreServiceTest extends TestCase {
 		$dashboards->method('insert')->willReturn($persisted);
 
 		$placed = [];
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('insert')->willReturnCallback(
 			static function (WidgetPlacement $placement) use (&$placed): WidgetPlacement {
 				$placed[] = $placement;
@@ -128,7 +128,7 @@ class StoreServiceTest extends TestCase {
 		$importer = new ImportService(
 			dashboardMapper: $dashboards,
 			placementMapper: $placements,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(IDBConnection::class),
 			logger: new NullLogger(),
 		);
 
@@ -246,7 +246,7 @@ class StoreServiceTest extends TestCase {
 	 */
 	public function testTheDescriptorIsBuiltFromAListingAndASharingPart(): void {
 		$seen = null;
-		$discovery = $this->createMock(originalClassName: GenericStoreService::class);
+		$discovery = $this->createMock(GenericStoreService::class);
 		$discovery->method('search')->willReturnCallback(
 			static function (object $descriptor) use (&$seen): array {
 				$seen = $descriptor;
@@ -273,7 +273,7 @@ class StoreServiceTest extends TestCase {
 	public function testAPublishGoesThroughTheStorePlane(): void {
 		$seen = null;
 		$sent = null;
-		$discovery = $this->createMock(originalClassName: GenericStoreService::class);
+		$discovery = $this->createMock(GenericStoreService::class);
 		$discovery->method('publish')->willReturnCallback(
 			static function (object $descriptor, array $payload) use (&$seen, &$sent): array {
 				$seen = $descriptor;
@@ -584,7 +584,7 @@ class StoreServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testASearchReportsWhenTheRegisterWasChecked(): void {
-		$discovery = $this->createMock(originalClassName: GenericStoreService::class);
+		$discovery = $this->createMock(GenericStoreService::class);
 		$discovery->method('search')->willReturnOnConsecutiveCalls(
 			['outcome' => 'ok', 'cards' => [], 'checkedAt' => '2026-11-25T06:00:00Z'],
 			['outcome' => 'store_unreachable', 'cards' => []],

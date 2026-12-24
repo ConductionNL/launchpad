@@ -70,7 +70,7 @@ class PublicWidgetReadServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$this->placementMapper->method('find')->willReturnCallback(function (int $id): WidgetPlacement {
 			if (isset($this->placements[$id]) === false) {
 				throw new DoesNotExistException(msg: 'none');
@@ -78,9 +78,9 @@ class PublicWidgetReadServiceTest extends TestCase {
 			return $this->placements[$id];
 		});
 
-		$this->weather = $this->createMock(originalClassName: WeatherServiceInterface::class);
-		$this->liveData = $this->createMock(originalClassName: LiveTileService::class);
-		$this->announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
+		$this->weather = $this->createMock(WeatherServiceInterface::class);
+		$this->liveData = $this->createMock(LiveTileService::class);
+		$this->announcements = $this->createMock(AnnouncementServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -198,7 +198,7 @@ class PublicWidgetReadServiceTest extends TestCase {
 	 */
 	public function testAWidgetTheRulesHideIsRefused(): void {
 		$this->place(id: 3, widgetId: 'weather');
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->expects($this->once())->method('visiblePlacements')
 			->with($this->anything(), '', false)
 			->willReturn(value: []);
@@ -216,7 +216,7 @@ class PublicWidgetReadServiceTest extends TestCase {
 	 */
 	public function testTheWeatherReadsForTheSharedPlacement(): void {
 		$this->place(id: 4, widgetId: 'weather');
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->method('visiblePlacements')->willReturnArgument(argumentIndex: 0);
 		$this->weather->expects($this->once())->method('resolveForPlacement')
 			->with(4, '')
@@ -275,7 +275,7 @@ class PublicWidgetReadServiceTest extends TestCase {
 		$item->setLanguage('en');
 		$item->setTextTranslations((string)json_encode(['title' => ['en' => 'Town hall open', 'nl' => 'Stadskantoor open']]));
 		$this->announcements->method('visibleTo')->willReturn(value: [$item]);
-		$texts = $this->createMock(originalClassName: ReaderTexts::class);
+		$texts = $this->createMock(ReaderTexts::class);
 		$texts->method('readerLanguage')->willReturnCallback(
 			static fn (int $dashboardId, ?string $requested, ?string $acceptLanguage): string => [null => 'en', 'nl' => 'nl'][$requested] ?? 'en'
 		);

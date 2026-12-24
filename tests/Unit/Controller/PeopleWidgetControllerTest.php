@@ -79,11 +79,11 @@ class PeopleWidgetControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PeopleWidgetService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(PeopleWidgetService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -288,7 +288,7 @@ class PeopleWidgetControllerTest extends TestCase {
 	 */
 	public function testNarrowsTheFiltersToWhomTheCallerMaySee(): void {
 		$narrowed = [['fieldName' => 'group', 'operator' => 'in', 'values' => ['wonen']]];
-		$scope = $this->createMock(originalClassName: UserEnumerationScope::class);
+		$scope = $this->createMock(UserEnumerationScope::class);
 		$scope->expects($this->once())->method('narrowFilters')
 			->with([['fieldName' => 'group', 'operator' => 'in', 'values' => ['wonen', 'zorg']]], 'alice')
 			->willReturn($narrowed);

@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\LaunchPad\Service\ShowcaseInstallOptions
  * @covers \OCA\LaunchPad\Service\TemplateResyncTally
  * @covers \OCA\LaunchPad\Service\WeatherProviderCall
+ * @uses \OCA\LaunchPad\Service\WeatherQuery
  */
 final class MoreValueObjectsTest extends TestCase
 {

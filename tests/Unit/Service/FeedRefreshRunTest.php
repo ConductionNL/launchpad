@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \OCA\LaunchPad\Service\FeedRefreshRun
+ * @uses \OCA\LaunchPad\Db\FeedCache
  */
 class FeedRefreshRunTest extends TestCase
 {

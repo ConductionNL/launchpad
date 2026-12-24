@@ -297,7 +297,7 @@ class DashboardServiceForkTest extends TestCase {
 				'alice',
 				'launchpad',
 				DashboardService::ACTIVE_DASHBOARD_UUID_PREF_KEY,
-				$this->isType('string')
+				$this->isString()
 			);
 
 		$fork = $this->service->forkAsPersonal(

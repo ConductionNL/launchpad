@@ -257,7 +257,7 @@ namespace Unit\Activity {
 			$cache->expects($this->once())->method('hasKey')->with('launchpad_act_react_bob_dash-3')->willReturn(false);
 			$cache->expects($this->once())->method('set')->with(
 				'launchpad_act_react_bob_dash-3',
-				$this->isType('int'),
+				$this->isInt(),
 				DebounceHelper::TTL_SECONDS
 			);
 			$helper = new DebounceHelper(cache: $cache);

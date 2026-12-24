@@ -212,7 +212,7 @@ class TileAnalyticsServiceTest extends TestCase {
 			->method('isNewUniqueViewer')
 			->with(
 				$this->equalTo('alice'),
-				$this->isType('string'),
+				$this->isString(),
 				$this->equalTo('42')
 			)
 			->willReturn(true);
@@ -277,8 +277,8 @@ class TileAnalyticsServiceTest extends TestCase {
 		$this->tileClickMapper->expects($this->once())
 			->method('findTopTilesInRange')
 			->with(
-				$this->isType('string'),
-				$this->isType('string'),
+				$this->isString(),
+				$this->isString(),
 				10
 			)
 			->willReturn(
@@ -303,8 +303,8 @@ class TileAnalyticsServiceTest extends TestCase {
 			->method('findByDashboardInRange')
 			->with(
 				$this->equalTo('dsh-9'),
-				$this->isType('string'),
-				$this->isType('string')
+				$this->isString(),
+				$this->isString()
 			)
 			->willReturn(
 				value: [

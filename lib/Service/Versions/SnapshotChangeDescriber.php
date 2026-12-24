@@ -43,6 +43,13 @@ class SnapshotChangeDescriber {
 	public const MAX_LENGTH = 120;
 
 	/**
+	 * Reads names, placements and sections out of a snapshot.
+	 *
+	 * @var SnapshotFields
+	 */
+	private readonly SnapshotFields $fields;
+
+	/**
 	 * Constructor
 	 *
 	 * @param IL10N|null $l10n The app's translations; null keeps the English source strings.
@@ -50,6 +57,7 @@ class SnapshotChangeDescriber {
 	public function __construct(
 		private readonly ?IL10N $l10n=null,
 	) {
+		$this->fields = new SnapshotFields();
 	}//end __construct()
 
 	/**
@@ -73,8 +81,8 @@ class SnapshotChangeDescriber {
 			return null;
 		}
 
-		$previous = $this->decode(json: $previousJson);
-		$current  = $this->decode(json: $currentJson);
+		$previous = $this->fields->decode(json: $previousJson);
+		$current  = $this->fields->decode(json: $currentJson);
 		if ($previous === null || $current === null) {
 			return null;
 		}
@@ -102,12 +110,12 @@ class SnapshotChangeDescriber {
 	private function changesBetween(array $previous, array $current): array {
 		return array_merge(
 			$this->placementChanges(
-				previous: $this->placementsById(snapshot: $previous),
-				current: $this->placementsById(snapshot: $current)
+				previous: $this->fields->placementsById(snapshot: $previous),
+				current: $this->fields->placementsById(snapshot: $current)
 			),
 			$this->dashboardChanges(
-				previous: $this->section(snapshot: $previous, key: 'dashboard'),
-				current: $this->section(snapshot: $current, key: 'dashboard')
+				previous: $this->fields->section(snapshot: $previous, key: 'dashboard'),
+				current: $this->fields->section(snapshot: $current, key: 'dashboard')
 			)
 		);
 	}//end changesBetween()
@@ -143,14 +151,14 @@ class SnapshotChangeDescriber {
 	 */
 	private function dashboardChanges(array $previous, array $current): array {
 		$changes = [];
-		$oldName = $this->text(value: $previous['name'] ?? null);
-		$newName = $this->text(value: $current['name'] ?? null);
+		$oldName = $this->fields->text(value: $previous['name'] ?? null);
+		$newName = $this->fields->text(value: $current['name'] ?? null);
 		if ($oldName !== $newName && $newName !== '') {
 			$changes[] = $this->translate(text: 'Dashboard renamed to %s', parameters: [$newName]);
 		}
 
-		$oldColumns = $this->text(value: $previous['gridColumns'] ?? null);
-		$newColumns = $this->text(value: $current['gridColumns'] ?? null);
+		$oldColumns = $this->fields->text(value: $previous['gridColumns'] ?? null);
+		$newColumns = $this->fields->text(value: $current['gridColumns'] ?? null);
 		if ($oldColumns !== $newColumns && $oldColumns !== '' && $newColumns !== '') {
 			$changes[] = $this->translate(text: 'Columns from %1$s to %2$s', parameters: [$oldColumns, $newColumns]);
 		}
@@ -170,13 +178,13 @@ class SnapshotChangeDescriber {
 		$changes = [];
 		foreach ($current as $id => $placement) {
 			if (isset($previous[$id]) === false) {
-				$changes[] = $this->translate(text: 'Widget %s added', parameters: [$this->widgetName(placement: $placement)]);
+				$changes[] = $this->translate(text: 'Widget %s added', parameters: [$this->fields->widgetName(placement: $placement)]);
 			}
 		}
 
 		foreach ($previous as $id => $placement) {
 			if (isset($current[$id]) === false) {
-				$changes[] = $this->translate(text: 'Widget %s removed', parameters: [$this->widgetName(placement: $placement)]);
+				$changes[] = $this->translate(text: 'Widget %s removed', parameters: [$this->fields->widgetName(placement: $placement)]);
 			}
 		}
 
@@ -199,8 +207,8 @@ class SnapshotChangeDescriber {
 	 */
 	private function changedPlacement(array $before, array $after): array {
 		$changes = [];
-		$oldName = $this->widgetName(placement: $before);
-		$newName = $this->widgetName(placement: $after);
+		$oldName = $this->fields->widgetName(placement: $before);
+		$newName = $this->fields->widgetName(placement: $after);
 		if ($oldName !== $newName) {
 			$changes[] = $this->translate(text: 'Widget %1$s renamed to %2$s', parameters: [$oldName, $newName]);
 		}
@@ -227,113 +235,13 @@ class SnapshotChangeDescriber {
 	 */
 	private function differs(array $before, array $after, array $fields): bool {
 		foreach ($fields as $field) {
-			if ($this->text(value: $before[$field] ?? null) !== $this->text(value: $after[$field] ?? null)) {
+			if ($this->fields->text(value: $before[$field] ?? null) !== $this->fields->text(value: $after[$field] ?? null)) {
 				return true;
 			}
 		}
 
 		return false;
 	}//end differs()
-
-	/**
-	 * The name a placement shows: its custom title, else its content title, else its widget id.
-	 *
-	 * @param array<string, mixed> $placement The placement.
-	 *
-	 * @return string The name.
-	 */
-	private function widgetName(array $placement): string {
-		$customTitle = $this->text(value: $placement['customTitle'] ?? null);
-		if ($customTitle !== '') {
-			return $customTitle;
-		}
-
-		$content = $placement['content'] ?? null;
-		if (is_array($content) === true) {
-			$contentTitle = $this->text(value: $content['title'] ?? null);
-			if ($contentTitle !== '') {
-				return $contentTitle;
-			}
-		}
-
-		return $this->text(value: $placement['widgetId'] ?? null);
-	}//end widgetName()
-
-	/**
-	 * The placements of a snapshot keyed by their id; placements without one are skipped.
-	 *
-	 * @param array<string, mixed> $snapshot The decoded snapshot.
-	 *
-	 * @return array<string, array<string, mixed>> The placements by id.
-	 */
-	private function placementsById(array $snapshot): array {
-		$byId = [];
-		$placements = $snapshot['placements'] ?? [];
-		if (is_array($placements) === false) {
-			return $byId;
-		}
-
-		foreach ($placements as $placement) {
-			if (is_array($placement) === false) {
-				continue;
-			}
-
-			$id = $this->text(value: $placement['uuid'] ?? $placement['id'] ?? null);
-			if ($id !== '') {
-				$byId[$id] = $placement;
-			}
-		}
-
-		return $byId;
-	}//end placementsById()
-
-	/**
-	 * One object-valued section of a snapshot, or an empty array.
-	 *
-	 * @param array<string, mixed> $snapshot The decoded snapshot.
-	 * @param string               $key      The section key.
-	 *
-	 * @return array<string, mixed> The section.
-	 */
-	private function section(array $snapshot, string $key): array {
-		$section = $snapshot[$key] ?? [];
-		if (is_array($section) === false) {
-			return [];
-		}
-
-		return $section;
-	}//end section()
-
-	/**
-	 * Decode a snapshot, or null when it is not a JSON object.
-	 *
-	 * @param string $json The snapshot JSON.
-	 *
-	 * @return array<string, mixed>|null The decoded snapshot.
-	 */
-	private function decode(string $json): ?array {
-		$decoded = json_decode($json, associative: true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		return $decoded;
-	}//end decode()
-
-	/**
-	 * A scalar as a trimmed string; anything else as the empty string.
-	 *
-	 * @param mixed $value The value.
-	 *
-	 * @return string The text.
-	 */
-	private function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
-	}//end text()
 
 	/**
 	 * Translate a source string with sprintf parameters.

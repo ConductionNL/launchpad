@@ -287,9 +287,11 @@ In edit mode a Container SHALL offer **Add widget here**: as an empty state when
 
 ### Requirement: REQ-CONT-011 The picker respects the nesting limit
 
-The picker opened by Add widget here SHALL NOT offer a Container or Tabs when the holder already sits at the nesting limit of REQ-CONT-006, so a child that the server would refuse cannot be chosen.
+The picker opened by Add widget here SHALL NOT offer a Container or Tabs when the holder already sits at the nesting limit of REQ-CONT-006, so a child that the server would refuse cannot be chosen. As shipped, only a container or tabs widget on the dashboard itself offers Add widget here; a container nested in another has no page handler and offers none (REQ-CONT-010), so a child is added at most one level down from the editor and a holder at the limit never opens the picker.
 
 #### Scenario: A third-level container offers no container
-- **GIVEN** a Container inside a Container inside a Container
-- **WHEN** Pieter chooses Add widget here in the innermost one
-- **THEN** the picker shows no Container and no Tabs card
+- **GIVEN** a Container inside a Container inside a Container, in edit mode
+- **WHEN** Pieter looks for Add widget here in the innermost one
+- **THEN** the innermost container offers no Add widget here, so no Container and no Tabs can be chosen in it
+
+@e2e exclude covered by ContainerChild.spec.js 'a container nested in a container gets no addable, so it offers no Add widget here' and ContainerWidget.addHere.spec.js 'shows nothing for a container the page cannot fill (nested in another)' (vitest)

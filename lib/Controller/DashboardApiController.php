@@ -269,21 +269,42 @@ class DashboardApiController extends Controller {
 		);
 
 		if ($result === null) {
-			// REQ-SHARE-003: a dashboard that exists but is neither owned by
-			// nor shared with the caller is refused, not reported missing.
-			if ($this->services->dashboardService->dashboardExists(dashboardId: $id) === true) {
-				return $this->context->responseHelper->success(
-					data: ['error' => 'Access denied'],
-					statusCode: Http::STATUS_FORBIDDEN
-				);
-			}
+			return $this->unavailableDashboardResponse(id: $id);
+		}
 
+		return $this->context->responseHelper->success(data: $this->showEnvelope(result: $result));
+	}//end show()
+
+	/**
+	 * The refusal for a dashboard the caller cannot get: 403 when it exists but
+	 * is neither owned by nor shared with them (REQ-SHARE-003), 404 otherwise.
+	 *
+	 * @param int $id The requested dashboard ID.
+	 *
+	 * @return JSONResponse The 403 or 404 response.
+	 */
+	private function unavailableDashboardResponse(int $id): JSONResponse {
+		if ($this->services->dashboardService->dashboardExists(dashboardId: $id) === true) {
 			return $this->context->responseHelper->success(
-				data: ['error' => 'Not found'],
-				statusCode: Http::STATUS_NOT_FOUND
+				data: ['error' => 'Access denied'],
+				statusCode: Http::STATUS_FORBIDDEN
 			);
 		}
 
+		return $this->context->responseHelper->success(
+			data: ['error' => 'Not found'],
+			statusCode: Http::STATUS_NOT_FOUND
+		);
+	}//end unavailableDashboardResponse()
+
+	/**
+	 * The dashboard envelope of a readable dashboard.
+	 *
+	 * @param array $result The dashboard service result (dashboard, placements, permissionLevel).
+	 *
+	 * @return array<string, mixed> The envelope payload.
+	 */
+	private function showEnvelope(array $result): array {
 		$dashboard = $result['dashboard'];
 		$isOwner = ($dashboard->getUserId() === $this->context->userId);
 		$sharedBy = null;
@@ -298,27 +319,25 @@ class DashboardApiController extends Controller {
 			userId: (string)$this->context->userId
 		);
 
-		return $this->context->responseHelper->success(
-			data: [
-				'dashboard' => $view['fields'] + $dashboard->jsonSerialize(),
-				// A reader of the start page gets its seeded widget texts in their language (REQ-DASH-045).
-				'placements' => $this->payloads()->startPage()->placementsForReader(
-					dashboard: $dashboard,
-					placements: $this->renderedPlacements(
-						placements: $view['placements'],
-						permissionLevel: (string)$result['permissionLevel']
-					),
-					mayChange: $view['mayChange']
+		return [
+			'dashboard' => $view['fields'] + $dashboard->jsonSerialize(),
+			// A reader of the start page gets its seeded widget texts in their language (REQ-DASH-045).
+			'placements' => $this->payloads()->startPage()->placementsForReader(
+				dashboard: $dashboard,
+				placements: $this->renderedPlacements(
+					placements: $view['placements'],
+					permissionLevel: (string)$result['permissionLevel']
 				),
-				'permissionLevel' => $result['permissionLevel'],
-				'isOwner' => $isOwner,
-				'sharedBy' => $sharedBy,
-				'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
-				'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
-				'breadcrumbs' => $this->visibleBreadcrumbs(dashboard: $dashboard, userId: $this->context->userId),
-			]
-		);
-	}//end show()
+				mayChange: $view['mayChange']
+			),
+			'permissionLevel' => $result['permissionLevel'],
+			'isOwner' => $isOwner,
+			'sharedBy' => $sharedBy,
+			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
+			'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
+			'breadcrumbs' => $this->visibleBreadcrumbs(dashboard: $dashboard, userId: $this->context->userId),
+		];
+	}//end showEnvelope()
 
 	/**
 	 * The placements a dashboard renders for the caller, with the widget

@@ -126,6 +126,17 @@ class TenantThemeServiceTest extends TestCase {
 	}//end testEveryBadFieldIsRefused()
 
 	/**
+	 * An empty or absent logo is allowed; a non-string logo is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyLogoIsAllowedAndANonStringLogoIsNot(): void {
+		$this->assertArrayNotHasKey('error', $this->service()->createTheme(input: ['logoUrl' => ''] + self::ZEIST, userId: 'admin'));
+		$this->assertArrayNotHasKey('error', $this->service()->createTheme(input: ['logoUrl' => null] + self::ZEIST, userId: 'admin'));
+		$this->assertSame('invalid_logoUrl', $this->service()->createTheme(input: ['logoUrl' => 42] + self::ZEIST, userId: 'admin')['error']);
+	}//end testAnEmptyLogoIsAllowedAndANonStringLogoIsNot()
+
+	/**
 	 * Without a surface colour there is nothing to measure contrast against, so any colours are kept.
 	 *
 	 * @return void

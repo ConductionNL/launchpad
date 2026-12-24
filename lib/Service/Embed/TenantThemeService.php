@@ -232,6 +232,32 @@ class TenantThemeService {
 		}
 
 		$variables = ($input['cssVariables'] ?? []);
+		$refusal   = $this->variablesRefusal(variables: $variables);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$css = $this->validator->validateCss(customCss: (string)($input['customCss'] ?? ''));
+		if ($css !== null) {
+			return self::refusal(error: 'invalid_customCss', message: (string)$css['message'], field: 'customCss', code: 'non_root_selector');
+		}
+
+		$refusal = self::logoRefusal(logo: ($input['logoUrl'] ?? null));
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->contrastRefusal(variables: $variables);
+	}//end refusalFor()
+
+	/**
+	 * Why the CSS variables are refused, or null.
+	 *
+	 * @param mixed $variables The cssVariables input.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function variablesRefusal(mixed $variables): ?array {
 		if (is_array($variables) === false) {
 			return self::refusal(
 				error: 'invalid_cssVariables',
@@ -242,9 +268,7 @@ class TenantThemeService {
 		}
 
 		foreach ($variables as $name => $value) {
-			if (is_string($name) === false || preg_match('~^--[a-zA-Z0-9_-]+$~', $name) !== 1
-				|| is_scalar($value) === false || preg_match('~[;{}<>\\\\]~', (string)$value) === 1
-			) {
+			if (self::variableIsBad(name: $name, value: $value) === true) {
 				return self::refusal(
 					error: 'invalid_cssVariables',
 					message: 'A CSS variable is named --name and its value holds no ; { } < > or \\.',
@@ -254,18 +278,43 @@ class TenantThemeService {
 			}
 		}
 
-		$css = $this->validator->validateCss(customCss: (string)($input['customCss'] ?? ''));
-		if ($css !== null) {
-			return self::refusal(error: 'invalid_customCss', message: (string)$css['message'], field: 'customCss', code: 'non_root_selector');
+		return null;
+	}//end variablesRefusal()
+
+	/**
+	 * Whether a CSS variable has a bad name or a value holding ; { } < > or a backslash.
+	 *
+	 * @param mixed $name  The variable name.
+	 * @param mixed $value The variable value.
+	 *
+	 * @return bool
+	 */
+	private static function variableIsBad(mixed $name, mixed $value): bool {
+		if (is_string($name) === false || preg_match('~^--[a-zA-Z0-9_-]+$~', $name) !== 1) {
+			return true;
 		}
 
-		$logo = ($input['logoUrl'] ?? null);
-		if ($logo !== null && $logo !== '' && (is_string($logo) === false || preg_match('~^https://[^\s"\'<>]+$~', $logo) !== 1)) {
+		return is_scalar($value) === false || preg_match('~[;{}<>\\\\]~', (string)$value) === 1;
+	}//end variableIsBad()
+
+	/**
+	 * Why the logo URL is refused, or null.
+	 *
+	 * @param mixed $logo The logoUrl input.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function logoRefusal(mixed $logo): ?array {
+		if ($logo === null || $logo === '') {
+			return null;
+		}
+
+		if (is_string($logo) === false || preg_match('~^https://[^\s"\'<>]+$~', $logo) !== 1) {
 			return self::refusal(error: 'invalid_logoUrl', message: 'The logo is an https URL.', field: 'logoUrl', code: 'invalid_logoUrl');
 		}
 
-		return $this->contrastRefusal(variables: $variables);
-	}//end refusalFor()
+		return null;
+	}//end logoRefusal()
 
 	/**
 	 * Why the colours fail WCAG AA on the surface, or null.

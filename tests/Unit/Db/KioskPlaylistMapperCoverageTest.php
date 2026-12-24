@@ -24,6 +24,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -31,7 +32,7 @@ use PHPUnit\Framework\TestCase;
  * pinned against a recording connection.
  */
 #[CoversClass(\OCA\LaunchPad\Db\KioskPlaylistMapper::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\KioskPlaylist::class)]
 class KioskPlaylistMapperCoverageTest extends TestCase {
 

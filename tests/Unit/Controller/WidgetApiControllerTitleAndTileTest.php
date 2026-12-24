@@ -47,6 +47,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -60,7 +61,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Controller\WidgetApiPolicy::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\WidgetApiSources::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestDataExtractor::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class WidgetApiControllerTitleAndTileTest extends TestCase {

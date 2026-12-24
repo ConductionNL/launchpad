@@ -44,6 +44,7 @@ use OCP\IUserManager;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -55,7 +56,7 @@ use Unit\Support\OpenEnumeration;
 #[CoversClass(\OCA\LaunchPad\Controller\PeopleWidgetController::class)]
 #[CoversClass(\OCA\LaunchPad\Service\PeopleWidgetService::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PeopleQuery::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PeoplePage::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DisplayNamePageCollector::class)]

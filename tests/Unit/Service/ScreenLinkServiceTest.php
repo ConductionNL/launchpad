@@ -89,23 +89,23 @@ class ScreenLinkServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->playlistMapper = $this->createMock(originalClassName: KioskPlaylistMapper::class);
-		$this->dashMapper     = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->shareService   = $this->createMock(originalClassName: PublicShareService::class);
-		$secureRandom         = $this->createMock(originalClassName: ISecureRandom::class);
+		$this->playlistMapper = $this->createMock(KioskPlaylistMapper::class);
+		$this->dashMapper     = $this->createMock(DashboardMapper::class);
+		$this->shareService   = $this->createMock(PublicShareService::class);
+		$secureRandom         = $this->createMock(ISecureRandom::class);
 		$secureRandom->method('generate')->willReturn(str_repeat(string: 'k', times: 64));
 
 		$this->stores = new KioskStores(
 			playlistMapper: $this->playlistMapper,
 			dashMapper: $this->dashMapper,
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
 			shareService: $this->shareService
 		);
 		$this->kiosk  = new KioskService(
 			stores: $this->stores,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			secureRandom: $secureRandom,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end setUp()
 
@@ -118,7 +118,7 @@ class ScreenLinkServiceTest extends TestCase {
 	 * @return ScreenLinkService The service.
 	 */
 	private function service(bool $mayShare=true, bool $switchOn=true): ScreenLinkService {
-		$sharing = $this->createMock(originalClassName: SharingLimits::class);
+		$sharing = $this->createMock(SharingLimits::class);
 		$sharing->method('mayShare')->willReturn($mayShare);
 		$sharing->method('screenLinksAllowed')->willReturn($switchOn);
 
@@ -126,7 +126,7 @@ class ScreenLinkServiceTest extends TestCase {
 			stores: $this->stores,
 			kiosk: $this->kiosk,
 			sharing: $sharing,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 

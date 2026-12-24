@@ -102,8 +102,8 @@ class StartPageWidgetSeedsTest extends TestCase {
 	public function testPlacementsFitTheGridWithoutOverlap(): void {
 		$cells = [];
 		foreach ($this->seeds() as $index => $seed) {
-			$this->assertGreaterThanOrEqual(expected: 0, actual: $seed['gridX']);
-			$this->assertLessThanOrEqual(expected: 12, actual: ($seed['gridX'] + $seed['gridWidth']));
+			$this->assertGreaterThanOrEqual(0, actual: $seed['gridX']);
+			$this->assertLessThanOrEqual(12, actual: ($seed['gridX'] + $seed['gridWidth']));
 			for ($x = $seed['gridX']; $x < $seed['gridX'] + $seed['gridWidth']; $x++) {
 				for ($y = $seed['gridY']; $y < $seed['gridY'] + $seed['gridHeight']; $y++) {
 					$this->assertArrayNotHasKey(key: $x.':'.$y, array: $cells, message: 'seed '.$index.' overlaps');
@@ -231,7 +231,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(function (string $text): string {
 			$this->translated[] = $text;
 			return $text;

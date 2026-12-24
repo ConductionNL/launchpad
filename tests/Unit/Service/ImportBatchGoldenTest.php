@@ -54,7 +54,7 @@ class ImportBatchGoldenTest extends TestCase {
 		}
 		$zip->close();
 
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'no'));
 		$nextId = 10;
 		$dashboards->method('insert')->willReturnCallback(
@@ -69,7 +69,7 @@ class ImportBatchGoldenTest extends TestCase {
 		);
 
 		$inserted = [];
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('insert')->willReturnCallback(
 			static function (WidgetPlacement $placement) use (&$inserted): WidgetPlacement {
 				$inserted[] = [$placement->getDashboardId(), $placement->getWidgetId(), $placement->getIsCompulsory()];
@@ -78,7 +78,7 @@ class ImportBatchGoldenTest extends TestCase {
 		);
 
 		$calls = [];
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		foreach (['beginTransaction', 'commit', 'rollBack'] as $method) {
 			$db->method($method)->willReturnCallback(
 				static function () use (&$calls, $method): bool {
@@ -88,7 +88,7 @@ class ImportBatchGoldenTest extends TestCase {
 			);
 		}
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
 			'Skipped dashboard during import',
 			$this->callback(static fn (array $context): bool => $context['uuid'] === 'uuid-e' && $context['exception'] instanceof RuntimeException)
@@ -152,10 +152,10 @@ class ImportBatchGoldenTest extends TestCase {
 		$zip->close();
 
 		$service = new ImportService(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			dashboardMapper: $this->createMock(DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			db: $this->createMock(IDBConnection::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		try {
@@ -170,10 +170,10 @@ class ImportBatchGoldenTest extends TestCase {
 
 	public function testMissingAndNonZipFilesAreRefused(): void {
 		$service = new ImportService(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			dashboardMapper: $this->createMock(DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			db: $this->createMock(IDBConnection::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$text = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-import-golden-');
 		file_put_contents($text, 'not a zip');
@@ -198,14 +198,14 @@ class ImportBatchGoldenTest extends TestCase {
 		$zip->addFromString(name: 'dashboards/a.json', content: '{"uuid":"uuid-a","name":"A","widgets":[]}');
 		$zip->close();
 
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByUuid')->willReturn(new Dashboard());
 		$dashboards->expects($this->never())->method('insert');
 		$service = new ImportService(
 			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			db: $this->createMock(IDBConnection::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$result = $service->import(zipPath: $path, preserveUuids: true, currentUserId: 'admin');

@@ -47,9 +47,9 @@ class HealthPingRefreshJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->time = $this->createMock(originalClassName: ITimeFactory::class);
-		$this->healthPingService = $this->createMock(originalClassName: HealthPingService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->time = $this->createMock(ITimeFactory::class);
+		$this->healthPingService = $this->createMock(HealthPingService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->time->method('getTime')->willReturn(1000);
 	}//end setUp()

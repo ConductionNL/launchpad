@@ -60,13 +60,13 @@ class ConvertGroupLinksToTilesTest extends TestCase {
 		$done      = self::group(content: ['title' => 'Apps', 'placements' => [
 			['type' => 'tile', 'content' => ['title' => 'Mail', 'linkType' => 'url', 'linkValue' => '/apps/mail']],
 		]]);
-		$mapper    = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper    = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findByWidgetId')->with('container')->willReturn([$withLinks, $done]);
 		$mapper->expects($this->once())->method('update')->with($withLinks)->willReturnArgument(0);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('2 link(s) in 1 group(s) became tiles.');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$step   = new ConvertGroupLinksToTiles(placements: $mapper, tileNode: new GroupTileNode(), logger: $logger);
 		$this->assertSame(expected: 'Turn the links inside tile groups into tiles', actual: $step->getName());
 		$step->run(output: $output);
@@ -83,13 +83,13 @@ class ConvertGroupLinksToTilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findByWidgetId')->willThrowException(new RuntimeException('database gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The links inside tile groups were not turned into tiles: database gone');
 		$output->expects($this->never())->method('info');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		(new ConvertGroupLinksToTiles(placements: $mapper, tileNode: new GroupTileNode(), logger: $logger))->run(output: $output);
 	}//end testAFailureIsAWarning()
 }//end class

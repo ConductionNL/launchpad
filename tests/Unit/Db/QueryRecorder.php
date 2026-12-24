@@ -83,7 +83,7 @@ class QueryRecorder {
 	 * @return IDBConnection&MockObject The connection double.
 	 */
 	public function connection(): IDBConnection {
-		$db = $this->test->getMockBuilder(className: IDBConnection::class)->getMock();
+		$db = $this->double(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(fn (): IQueryBuilder => $this->builder());
 
 		return $db;
@@ -97,7 +97,7 @@ class QueryRecorder {
 	private function builder(): IQueryBuilder {
 		$tag = 'qb' . (++$this->builders);
 		$this->calls[] = $tag . ' new';
-		$qb = $this->test->getMockBuilder(className: IQueryBuilder::class)->getMock();
+		$qb = $this->double(IQueryBuilder::class);
 		$expr = $this->stringDouble(interface: IExpressionBuilder::class, tag: $tag . '.expr');
 		$func = $this->stringDouble(interface: IFunctionBuilder::class, tag: $tag . '.func');
 		$result = $this->result();
@@ -132,7 +132,7 @@ class QueryRecorder {
 	 */
 	private function result(): IResult {
 		$rows = $this->rows;
-		$result = $this->test->getMockBuilder(className: IResult::class)->getMock();
+		$result = $this->double(IResult::class);
 		$next = static function () use (&$rows): array|false {
 			return array_shift($rows) ?? false;
 		};
@@ -164,7 +164,7 @@ class QueryRecorder {
 	 * @return MockObject The double.
 	 */
 	private function stringDouble(string $interface, string $tag): MockObject {
-		$double = $this->test->getMockBuilder(className: $interface)->getMock();
+		$double = $this->double($interface);
 		foreach ((new ReflectionClass($interface))->getMethods() as $method) {
 			$name = $method->getName();
 			$type = $method->getReturnType();
@@ -198,7 +198,7 @@ class QueryRecorder {
 	 * @return IQueryFunction The stand-in.
 	 */
 	private function queryFunction(string $text): IQueryFunction {
-		$double = $this->test->getMockBuilder(className: IQueryFunction::class)->getMock();
+		$double = $this->double(IQueryFunction::class);
 		$double->method('__toString')->willReturn($text);
 
 		return $double;
@@ -212,7 +212,7 @@ class QueryRecorder {
 	 * @return ILiteral The stand-in.
 	 */
 	private function literal(string $text): ILiteral {
-		$double = $this->test->getMockBuilder(className: ILiteral::class)->getMock();
+		$double = $this->double(ILiteral::class);
 		$double->method('__toString')->willReturn($text);
 
 		return $double;
@@ -317,5 +317,16 @@ class QueryRecorder {
 		}
 
 		return implode(', ', $out);
+	}
+
+	/**
+	 * A mock of the given type, built through the test case's protected factory.
+	 *
+	 * @param class-string $type The type to double.
+	 *
+	 * @return MockObject The double.
+	 */
+	private function double(string $type): MockObject {
+		return (new \ReflectionMethod($this->test, 'createMock'))->invoke($this->test, $type);
 	}
 }

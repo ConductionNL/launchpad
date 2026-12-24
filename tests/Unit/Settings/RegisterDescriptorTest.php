@@ -197,7 +197,7 @@ class RegisterDescriptorTest extends TestCase {
 			}
 		}
 
-		$this->assertGreaterThan(expected: 5, actual: $checked, message: 'the property walk found almost nothing');
+		$this->assertGreaterThan(5, actual: $checked, message: 'the property walk found almost nothing');
 		$this->assertSame(expected: [], actual: $offenders, message: "union types OpenRegister refuses:\n" . implode(separator: "\n", array: $offenders));
 	}
 

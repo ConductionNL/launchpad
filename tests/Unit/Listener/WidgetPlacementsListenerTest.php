@@ -42,8 +42,8 @@ class WidgetPlacementsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testHandlesDashboardDeletedEventWithoutThrowing(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$placementMapper->method('deleteByDashboardUuid')->willReturn(0);
 		$listener = new WidgetPlacementsListener(
 			placementMapper: $placementMapper,
@@ -69,8 +69,8 @@ class WidgetPlacementsListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testIgnoresForeignEventTypes(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$listener = new WidgetPlacementsListener(
 			placementMapper: $placementMapper,
 			logger: $logger

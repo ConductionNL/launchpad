@@ -66,9 +66,9 @@ class McpDashboardDetailToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
-		$this->dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->dashboards = $this->createMock(DashboardMapper::class);
 	}//end setUp()
 
 	/**
@@ -113,7 +113,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testListVersionsIsTheServicesEnvelope(): void {
 		$this->allow(allowed: 'dashboard-version.list-versions');
 		$dashboard = $this->found();
-		$versions  = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions  = $this->createMock(DashboardVersionService::class);
 		$versions->method('listVersions')->willReturnCallback(
 			callback: static fn (Dashboard $asked, string $requestingUser): array => match (true) {
 				$asked === $dashboard && $requestingUser === 'alice' => ['versions' => [1]],
@@ -133,7 +133,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testListVersionsRefusesAsTheRouteDoes(): void {
 		$this->allow(allowed: 'dashboard-version.list-versions');
 		$this->found();
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('listVersions')->willThrowException(exception: new Exception(DashboardVersionService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN));
 		$tools = new McpHistoryTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, versions: $versions);
 
@@ -156,7 +156,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 				default => ['isError' => true],
 			}
 		);
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->method('getMetadataForDashboard')->willReturn(['owner' => 'Team A']);
 		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
 
@@ -172,7 +172,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 		$this->allow(allowed: 'dashboard-metadata.get-metadata');
 		$this->found();
 		$this->gate->method('requireView')->willReturn(McpArgumentValidator::error(code: 'forbidden', message: 'x'));
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->expects($this->never())->method('getMetadataForDashboard');
 		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
 
@@ -187,7 +187,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testGetDashboardMetadataRefusals(): void {
 		$this->allow(allowed: 'something-else');
 		$this->found();
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->expects($this->never())->method('getMetadataForDashboard');
 		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
 
@@ -203,7 +203,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testGetDashboardMetadataOfAnUnknownDashboard(): void {
 		$this->allow(allowed: 'dashboard-metadata.get-metadata');
 		$this->found();
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->expects($this->never())->method('getMetadataForDashboard');
 		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
 
@@ -218,11 +218,11 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testEngagementReadsAreTheServicesAnswers(): void {
 		$this->allow(allowed: 'dashboard-reaction.get-reactions');
 		$this->gate->method('requireUser')->willReturn(null);
-		$reactions = $this->createMock(originalClassName: ReactionService::class);
+		$reactions = $this->createMock(ReactionService::class);
 		$reactions->method('getReactionsSummary')->willReturnCallback(
 			callback: static fn (string $dashboardUuid, string $userId): array => ['counts' => ['👍' => 2], 'mine' => [$userId], 'for' => $dashboardUuid]
 		);
-		$acknowledgements = $this->createMock(originalClassName: AcknowledgementService::class);
+		$acknowledgements = $this->createMock(AcknowledgementService::class);
 		$acknowledgements->method('getPending')->willReturnCallback(callback: static fn (string $userId): array => ['items' => [$userId]]);
 		$tools = new McpEngagementTools(
 			gate: $this->gate,
@@ -245,12 +245,12 @@ class McpDashboardDetailToolsTest extends TestCase {
 	 */
 	public function testAFailingServiceStaysGeneric(): void {
 		$this->gate->method('requireUser')->willReturn(null);
-		$acknowledgements = $this->createMock(originalClassName: AcknowledgementService::class);
+		$acknowledgements = $this->createMock(AcknowledgementService::class);
 		$acknowledgements->method('getPending')->willThrowException(exception: new \RuntimeException('SQLSTATE secret'));
 		$tools = new McpEngagementTools(
 			gate: $this->gate,
 			validator: new McpArgumentValidator(),
-			reactions: $this->createMock(originalClassName: ReactionService::class),
+			reactions: $this->createMock(ReactionService::class),
 			acknowledgements: $acknowledgements
 		);
 
@@ -270,7 +270,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 		$dashboard = $this->found();
 		$version   = new DashboardVersion();
 		$version->setVersionNumber(3);
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('createExplicitSnapshot')->willReturnCallback(
 			callback: static fn (Dashboard $asked, string $requestingUser, ?string $note): DashboardVersion => match (true) {
 				$asked === $dashboard && $requestingUser === 'alice' && $note === 'before the demo' => $version,
@@ -301,7 +301,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testVersionWritesRefuse(): void {
 		$this->allow(allowed: 'dashboard-version.restore-version');
 		$this->found();
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('restoreVersion')->willThrowException(exception: new Exception(DashboardVersionService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN));
 		$versions->expects($this->never())->method('createExplicitSnapshot');
 		$tools = new McpHistoryTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, versions: $versions);
@@ -326,7 +326,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 				default => ['isError' => true],
 			}
 		);
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->method('setMetadataForDashboard')->willReturnCallback(
 			callback: static fn (string $dashboardUuid, array $keyValues): array => match ($keyValues) {
 				['owner' => 'Team B'] => ['owner' => 'Team B'],
@@ -355,7 +355,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 		$this->allow(allowed: 'dashboard-metadata.set-metadata');
 		$this->found();
 		$this->gate->method('requireMetadataEdit')->willReturn(McpArgumentValidator::error(code: 'forbidden', message: 'x'));
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->expects($this->never())->method('setMetadataForDashboard');
 		$tools = new McpMetadataTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, metadata: $metadata);
 
@@ -373,7 +373,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	 */
 	public function testReactionWrites(): void {
 		$this->gate->method('requireAction')->willReturn(null);
-		$reactions = $this->createMock(originalClassName: ReactionService::class);
+		$reactions = $this->createMock(ReactionService::class);
 		$reactions->method('addReaction')->willReturnCallback(
 			callback: static fn (string $dashboardUuid, string $userId, string $emoji): array => ['counts' => [$emoji => 1], 'by' => $userId]
 		);
@@ -382,7 +382,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 			gate: $this->gate,
 			validator: new McpArgumentValidator(),
 			reactions: $reactions,
-			acknowledgements: $this->createMock(originalClassName: AcknowledgementService::class)
+			acknowledgements: $this->createMock(AcknowledgementService::class)
 		);
 
 		$this->assertSame(
@@ -405,11 +405,11 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testEngagementRefusalsAndFailures(): void {
 		$this->gate->method('requireAction')->willReturn(null);
 		$this->gate->method('requireUser')->willReturn(McpArgumentValidator::error(code: 'unauthorized', message: 'Sign in.'));
-		$reactions = $this->createMock(originalClassName: ReactionService::class);
+		$reactions = $this->createMock(ReactionService::class);
 		$reactions->method('getReactionsSummary')->willThrowException(exception: new \RuntimeException('SQLSTATE secret'));
 		$reactions->method('addReaction')->willThrowException(exception: new \RuntimeException('SQLSTATE secret'));
 		$reactions->expects($this->never())->method('removeReaction');
-		$acknowledgements = $this->createMock(originalClassName: AcknowledgementService::class);
+		$acknowledgements = $this->createMock(AcknowledgementService::class);
 		$acknowledgements->expects($this->never())->method('getPending');
 		$tools = new McpEngagementTools(
 			gate: $this->gate,
@@ -435,7 +435,7 @@ class McpDashboardDetailToolsTest extends TestCase {
 	public function testVersionWriteFailuresAreNamedOrGeneric(): void {
 		$this->gate->method('requireAction')->willReturn(null);
 		$this->found();
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('createExplicitSnapshot')->willThrowException(exception: new Exception('SQLSTATE secret'));
 		$tools = new McpHistoryTools(gate: $this->gate, validator: new McpArgumentValidator(), dashboards: $this->dashboards, versions: $versions);
 

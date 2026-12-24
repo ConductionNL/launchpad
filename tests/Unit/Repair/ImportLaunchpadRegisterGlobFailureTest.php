@@ -66,11 +66,11 @@ class ImportLaunchpadRegisterGlobFailureTest extends TestCase {
 				$this->runs[] = $data;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($importer);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn(dirname(__DIR__, 3));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('warning');
 
 		(new ImportLaunchpadRegister(container: $container, appManager: $apps, logger: new NullLogger()))->run(output: $output);

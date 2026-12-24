@@ -81,7 +81,7 @@ class McpDashboardWriteToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
 		$this->gate->method('requireAction')->willReturnCallback(
 			callback: function (string $action): ?array {
@@ -89,8 +89,8 @@ class McpDashboardWriteToolsTest extends TestCase {
 				return null;
 			}
 		);
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->versions   = $this->createMock(originalClassName: DashboardVersionService::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->versions   = $this->createMock(DashboardVersionService::class);
 	}//end setUp()
 
 	/**
@@ -104,9 +104,9 @@ class McpDashboardWriteToolsTest extends TestCase {
 			validator: new McpArgumentValidator(),
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			history: new DashboardApiHistory(
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
+				treeService: $this->createMock(DashboardTreeService::class),
 				versionService: $this->versions,
-				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
+				analyticsService: $this->createMock(AnalyticsServiceInterface::class),
 				logger: ($logger ?? new NullLogger())
 			)
 		);

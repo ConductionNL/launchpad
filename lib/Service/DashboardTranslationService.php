@@ -339,13 +339,10 @@ class DashboardTranslationService {
 		);
 
 		$translation->setName(
-			$this->coalesce(value: $content['name'], fallback: $seed?->getName())
+			$content['name'] ?? $seed?->getName()
 		);
 		$translation->setDescription(
-			$this->coalesce(
-				value: $content['description'],
-				fallback: $seed?->getDescription()
-			)
+			$content['description'] ?? $seed?->getDescription()
 		);
 		// A language holds no widget tree of its own: its widget texts live in
 		// the one tree (REQ-DASH-040, REQ-WTL-005).
@@ -698,24 +695,4 @@ class DashboardTranslationService {
 
 		return $variant;
 	}//end requireVariant()
-
-	/**
-	 * Return `$value` when it is a non-null string, otherwise `$fallback`.
-	 *
-	 * Helper used by createVariant to coalesce caller-supplied fields
-	 * with seed-derived fallbacks while preserving the explicit empty
-	 * string (treated as a real value, not a missing one).
-	 *
-	 * @param string|null $value The caller-supplied value.
-	 * @param string|null $fallback The fallback value.
-	 *
-	 * @return string|null The chosen value.
-	 */
-	private function coalesce(?string $value, ?string $fallback): ?string {
-		if ($value !== null) {
-			return $value;
-		}
-
-		return $fallback;
-	}//end coalesce()
 }//end class

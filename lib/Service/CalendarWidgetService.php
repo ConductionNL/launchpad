@@ -522,42 +522,11 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		$blocked = [];
 
 		foreach ($urls as $url) {
-			$url = (string)$url;
-
-			$refusal = $this->externalUrlRefusal(url: $url);
-			if ($refusal !== null) {
-				$failures[] = $refusal;
-				$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
-				if ($entry !== null) {
-					$blocked[] = $entry;
-				}
-
-				continue;
-			}
-
-			$read    = $this->externalRead()->bodyOrRefusal(url: $url);
-			$blocked = [...$blocked, ...$read['blocked']];
-			if (isset($read['body']) === false) {
-				$failures[] = $read['failure'];
-				continue;
-			}
-
-			$body = $read['body'];
-
-			try {
-				$expanded = $this->parseAndExpandIcs(body: $body, from: $from, to: $to);
-			} catch (Throwable $exception) {
-				$failures[] = 'external: parse failed ' . $url;
-				$this->logger->warning(
-					message: 'Calendar widget parse failed for ' . $url . ': ' . $exception->getMessage()
-				);
-				continue;
-			}
-
-			foreach ($expanded as $event) {
-				$events[] = $event;
-			}
-		}//end foreach
+			$outcome  = $this->externalUrlOutcome(url: (string)$url, from: $from, to: $to);
+			$events   = [...$events, ...$outcome['events']];
+			$failures = [...$failures, ...$outcome['failures']];
+			$blocked  = [...$blocked, ...$outcome['blocked']];
+		}
 
 		$result = [
 			'events' => $events,
@@ -569,6 +538,37 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return $result;
 	}//end fetchExternalIcsEvents()
+
+	/**
+	 * Read, parse and expand one external ICS URL.
+	 *
+	 * @param string $url  External ICS URL.
+	 * @param string $from ISO start.
+	 * @param string $to   ISO end.
+	 *
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked: array<int, array{host: string, reason: string}>}
+	 */
+	private function externalUrlOutcome(string $url, string $from, string $to): array {
+		$refusal = $this->externalUrlRefusal(url: $url);
+		if ($refusal !== null) {
+			$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
+			return ['events' => [], 'failures' => [$refusal], 'blocked' => array_filter([$entry])];
+		}
+
+		$read = $this->externalRead()->bodyOrRefusal(url: $url);
+		if (isset($read['body']) === false) {
+			return ['events' => [], 'failures' => [$read['failure']], 'blocked' => $read['blocked']];
+		}
+
+		try {
+			$events = array_values($this->parseAndExpandIcs(body: $read['body'], from: $from, to: $to));
+		} catch (Throwable $exception) {
+			$this->logger->warning(message: 'Calendar widget parse failed for ' . $url . ': ' . $exception->getMessage());
+			return ['events' => [], 'failures' => ['external: parse failed ' . $url], 'blocked' => $read['blocked']];
+		}
+
+		return ['events' => $events, 'failures' => [], 'blocked' => $read['blocked']];
+	}//end externalUrlOutcome()
 
 	/**
 	 * The failure entry (logged) for an external URL that is unsafe or not

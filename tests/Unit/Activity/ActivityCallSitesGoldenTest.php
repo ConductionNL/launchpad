@@ -53,6 +53,7 @@ use ReflectionClass;
  * @uses   \OCA\LaunchPad\Activity\PublisherTools
  * @uses   \OCA\LaunchPad\Db\Dashboard
  * @uses   \OCA\LaunchPad\Service\AcknowledgementReport
+ * @uses   \OCA\LaunchPad\Service\TemplatePlacementFields
  */
 class ActivityCallSitesGoldenTest extends TestCase {
 

@@ -295,3 +295,33 @@ describe('ContainerChild — the edit menu of a widget inside a well (REQ-WDG-05
 		expect(wrapper.emitted('editTile')).toBeUndefined()
 	})
 })
+
+describe('ContainerChild — the nesting limit (REQ-CONT-006, REQ-CONT-010)', () => {
+	it('a container nested in a container gets no addable, so it offers no Add widget here', async () => {
+		await import('../../../../constants/widgetRegistry.js')
+		const { default: ContainerWidget } = await import('../ContainerWidget.vue')
+		const wrapper = mount(ContainerChild, {
+			props: {
+				editMode: true,
+				placement: {
+					id: 7,
+					type: 'container',
+					content: { title: 'Innermost', placements: [] },
+				},
+			},
+		})
+		expect(wrapper.vm.childRenderer).not.toBeNull()
+		expect(wrapper.vm.extraProps).not.toHaveProperty('addable')
+		// What the nested renderer then shows: without addable, no Add widget here.
+		const nested = mount(ContainerWidget, {
+			props: {
+				editMode: true,
+				placement: { id: 7 },
+				content: { title: 'Innermost', placements: [] },
+				...wrapper.vm.extraProps,
+			},
+		})
+		expect(nested.vm.canAddHere).toBe(false)
+		expect(nested.text()).not.toContain('Add widget here')
+	})
+})

@@ -2228,3 +2228,85 @@ change the editor makes MUST land in the draft only, and MUST NOT change a place
 - **GIVEN** the owner in edit mode
 - **WHEN** they choose Configure on a link tile
 - **THEN** the tile form MUST open, and on a text widget the widget settings window MUST open
+
+### Requirement: The dashboard settings window scrolls once and keeps its fields in line (REQ-DASH-047)
+
+The dashboard settings window (board `launchpad/LpDashboardSettings`) MUST have exactly one element that scrolls its
+content: the body under the tabs. The title and the tab strip MUST sit in the dialog's head and stay in place while the
+body scrolls, and the icon grid MUST wrap instead of scrolling sideways. On the Details tab every select MUST show its
+own label, not covered by its field; every hint MUST use one font size and start where its own field starts; the
+Default dashboard switch MUST show its hint under its label; the Display heading MUST have room under it before the
+Theme field; and a single select and a multiple select standing side by side (Opens in, Drill-down levels) MUST draw
+their labels and their field edges on one line. This holds at 1440 and at 1024 px.
+
+#### Scenario: The settings window scrolls in one area under a fixed head
+
+- **GIVEN** the owner of a dashboard opens Dashboard settings at 1280 x 720
+- **WHEN** they scroll the Details tab
+- **THEN** exactly one element in the window MUST scroll its content
+- **AND** the tab strip MUST be part of the dialog's head and MUST NOT move
+- **AND** nothing MUST scroll by above the title
+
+#### Scenario: Every Details field is labelled and its hint sits with it
+
+- **GIVEN** the Details tab of the dashboard settings
+- **WHEN** it renders
+- **THEN** the Drill-down levels select MUST show its label "Drill-down levels" on top of its field
+- **AND** the web address hint and the Parent dashboard hint MUST have the same font size, each starting where its own field starts
+- **AND** the Default dashboard switch's hint MUST sit under its label
+
+#### Scenario: The Display heading has room below it
+
+- **GIVEN** the Details tab at 1440 px or at 1024 px
+- **WHEN** it renders
+- **THEN** the Theme field MUST start at least 4 px under the Display heading
+
+#### Scenario: Opens in and Drill-down levels line up
+
+- **GIVEN** the Details tab at 1440 px or at 1024 px
+- **WHEN** Opens in (a single select) and Drill-down levels (a multiple select) stand side by side
+- **THEN** their labels MUST stand on one line, and their field edges MUST stand on one line
+
+### Requirement: Launchpad's dialogs use the shared dialog shell (REQ-DASH-048)
+
+Launchpad's dialogs MUST be drawn on the shared dialog shell of `@conduction/nextcloud-vue` (its change `dialog-shell`):
+the kicker above the title and the close button on the title's line in one header; Cancel before the primary action in
+the footer; a danger confirm opening with focus on Cancel; Escape closing the dialog without acting. A tab whose actions
+belong to the whole window (Versions) MUST put them in the dialog's footer, under its rule, and not in the tab's body.
+
+#### Scenario: The delete confirm draws the shell
+
+- **GIVEN** the owner in Dashboard settings
+- **WHEN** they choose Delete dashboard
+- **THEN** the confirm MUST show the kicker "Dashboard settings" above the title "Delete dashboard?", with the close button inside that header
+- **AND** Cancel MUST stand before Delete, and Delete MUST carry the trash icon
+- **AND** Cancel MUST have the focus
+- **AND** Escape MUST close the confirm and leave the dashboard in place
+
+#### Scenario: The Versions tab ends in the dialog footer
+
+- **GIVEN** a dashboard with two saved versions, and its owner on the Versions tab with the older one chosen
+- **WHEN** the tab renders
+- **THEN** the dialog's footer MUST hold Close, View this version and Restore this version, in that order, 40 px tall, under a 1 px rule
+- **AND** the tab's body MUST NOT hold its own Close button
+
+#### Scenario: Cancel after a change asks Discard changes? with Discard in the danger colour
+
+- **GIVEN** the owner in edit mode who changed the column count
+- **WHEN** they choose Cancel in the edit bar
+- **THEN** the question "Discard changes?" MUST show Discard outlined and written in the danger colour
+- **AND** Discard MUST close edit mode
+
+#### Scenario: Restore this version? lists what changes and offers Undo
+
+- **GIVEN** a dashboard whose older version has no Label widget and whose newest version has one
+- **WHEN** the owner restores the older version from the Versions tab
+- **THEN** the question MUST list "Widget Label disappears" and name the newest version as the one the current state stays as
+- **AND** after the restore the message MUST name that version and offer Undo
+
+#### Scenario: With unsaved changes the restore question offers Save first
+
+- **GIVEN** the owner in edit mode with one unsaved change
+- **WHEN** they restore a version from the Versions tab
+- **THEN** the question MUST say the unsaved changes will be lost and offer Restore without saving and Save first, and no plain Restore
+- **AND** Save first MUST store the draft and close edit mode

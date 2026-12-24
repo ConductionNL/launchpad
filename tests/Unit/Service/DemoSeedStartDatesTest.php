@@ -38,7 +38,7 @@ class DemoSeedStartDatesTest extends TestCase {
 	 * @return DemoSeedContent The content seeder.
 	 */
 	private function content(array $definitions): DemoSeedContent {
-		$fields = $this->createMock(originalClassName: ProfileFieldService::class);
+		$fields = $this->createMock(ProfileFieldService::class);
 		$fields->method('getDefinitions')->willReturn($definitions);
 		$fields->method('saveDefinitions')->willReturnCallback(function (array $raw): array {
 			$this->saved['definitions'] = $raw;
@@ -50,9 +50,9 @@ class DemoSeedStartDatesTest extends TestCase {
 		});
 
 		return new DemoSeedContent(
-			catalogue: $this->createMock(originalClassName: CatalogueService::class),
-			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			catalogue: $this->createMock(CatalogueService::class),
+			announcements: $this->createMock(AnnouncementMapper::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			profileFields: $fields
 		);
 	}//end content()

@@ -166,14 +166,14 @@ class OrgMenuMigrationTest extends TestCase {
 	 * @return OrgMenuMigration The migration.
 	 */
 	private function migration(string $position): OrgMenuMigration {
-		$folder = $this->createMock(originalClassName: ISimpleFolder::class);
+		$folder = $this->createMock(ISimpleFolder::class);
 		$folder->method('getFile')->willReturnCallback(
 			callback: function (string $name): ISimpleFile {
 				if (isset($this->files[$name]) === false) {
 					throw new NotFoundException();
 				}
 
-				$file = $this->createMock(originalClassName: ISimpleFile::class);
+				$file = $this->createMock(ISimpleFile::class);
 				$file->method('getSize')->willReturn(strlen(string: $this->files[$name]));
 				$file->method('getContent')->willReturn($this->files[$name]);
 				$file->method('delete')->willReturnCallback(
@@ -188,20 +188,20 @@ class OrgMenuMigrationTest extends TestCase {
 		$folder->method('newFile')->willReturnCallback(
 			callback: function (string $name, string $content): ISimpleFile {
 				$this->files[$name] = $content;
-				return $this->createMock(originalClassName: ISimpleFile::class);
+				return $this->createMock(ISimpleFile::class);
 			}
 		);
-		$appData = $this->createMock(originalClassName: IAppData::class);
+		$appData = $this->createMock(IAppData::class);
 		$appData->method('getFolder')->willReturn($folder);
 
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->method('getValue')->willReturn($position);
 		$sources = new OrgNavigationSources(
-			service: new OrgNavigationService(appData: $appData, templateService: $this->createMock(originalClassName: AdminTemplateService::class)),
+			service: new OrgNavigationService(appData: $appData, templateService: $this->createMock(AdminTemplateService::class)),
 			settings: $settings
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('setValueString')->willReturnCallback(
 			callback: function (string $app, string $key, string $value): bool {
 				$this->config[$key] = $value;
@@ -216,7 +216,7 @@ class OrgMenuMigrationTest extends TestCase {
 			sources: $sources,
 			placer: $this->placer(),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end migration()
 
@@ -226,7 +226,7 @@ class OrgMenuMigrationTest extends TestCase {
 	 * @return OrgMenuPlacer The placer.
 	 */
 	private function placer(): OrgMenuPlacer {
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByGroup')->willReturnCallback(
 			callback: function (?string $groupId): array {
 				if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
@@ -244,7 +244,7 @@ class OrgMenuMigrationTest extends TestCase {
 			}
 		);
 
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturnCallback(fn (): array => $this->placements);
 		$placements->method('update')->willReturnCallback(
 			callback: function (WidgetPlacement $placement): WidgetPlacement {

@@ -70,8 +70,8 @@ class WidgetProposalServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->manager = $this->createMock(originalClassName: IManager::class);
-		$this->logger  = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->manager = $this->createMock(IManager::class);
+		$this->logger  = $this->createMock(LoggerInterface::class);
 		$this->service = new WidgetProposalService(taskProcessing: $this->manager, logger: $this->logger);
 	}//end setUp()
 

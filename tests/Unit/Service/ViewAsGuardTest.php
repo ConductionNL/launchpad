@@ -38,7 +38,7 @@ class ViewAsGuardTest extends TestCase {
 	 * @return ViewAsGuard
 	 */
 	private function guard(?string $caller): ViewAsGuard {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('verifyPlacementOwnership')->willReturnCallback(
 			static function (string $userId, int $placementId): WidgetPlacement {
 				if ($userId !== 'alice' || $placementId !== 10) {

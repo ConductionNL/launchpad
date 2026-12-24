@@ -58,9 +58,9 @@ class ImportServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->db = $this->createMock(IDBConnection::class);
 
 		$this->service = new ImportService(
 			dashboardMapper: $this->dashboardMapper,
@@ -568,12 +568,12 @@ class ImportServiceTest extends TestCase {
 		$source->setName('Round trip');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$exportPlacements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$exportPlacements = $this->createMock(WidgetPlacementMapper::class);
 		$exportPlacements->method('findByDashboardId')->willReturn($sources);
 		$exporter = new ExportService(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 			placementMapper: $exportPlacements,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			logger: new NullLogger(),
 		);
 
@@ -712,8 +712,8 @@ class ImportServiceTest extends TestCase {
 	public function testCompulsoryIsCarriedForATemplateOnly(): void {
 		$seen = [];
 		foreach ([Dashboard::TYPE_ADMIN_TEMPLATE, Dashboard::TYPE_USER, Dashboard::TYPE_GROUP_SHARED] as $type) {
-			$dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-			$placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+			$dashboardMapper = $this->createMock(DashboardMapper::class);
+			$placementMapper = $this->createMock(WidgetPlacementMapper::class);
 			$dashboardMapper->method('findByUuid')
 				->willThrowException(exception: new DoesNotExistException(msg: 'no'));
 			$owner = 'unset';

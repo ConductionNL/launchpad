@@ -51,18 +51,18 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 	 */
 	private function snapshot(?DashboardTranslationMapper $translations): array {
 		$written  = null;
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('findMaxVersionNumber')->willReturn(0);
 		$versions->method('insert')->willReturnCallback(static function (DashboardVersion $v) use (&$written): DashboardVersion {
 			$written = $v->getSnapshotJson();
 			return $v;
 		});
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturn([]);
 
 		$stores = new class(
 			versionMapper: $versions,
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 			placementMapper: $placements
 		) extends VersionStores {
 			/**
@@ -85,9 +85,9 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 
 		$service = new DashboardVersionService(
 			stores: $stores,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			groupManager: $this->createMock(IGroupManager::class),
+			cacheFactory: $this->createMock(ICacheFactory::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$dashboard = new Dashboard();
@@ -125,7 +125,7 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testASnapshotHoldsEveryLanguage(): void {
-		$mapper = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$mapper = $this->createMock(DashboardTranslationMapper::class);
 		$mapper->method('findByDashboardUuid')->with('intranet')->willReturn([
 			self::translation(language: 'nl', name: 'Intranet', primary: 1),
 			self::translation(language: 'en', name: 'Intranet EN', primary: 0),
@@ -149,7 +149,7 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 	public function testNoStoreOrAFailingStoreGivesNoVariants(): void {
 		$this->assertSame(expected: [], actual: $this->snapshot(translations: null)['translations']);
 
-		$failing = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$failing = $this->createMock(DashboardTranslationMapper::class);
 		$failing->method('findByDashboardUuid')->willThrowException(new RuntimeException('gone'));
 		$snapshot = $this->snapshot(translations: $failing);
 		$this->assertSame(expected: [], actual: $snapshot['translations']);
@@ -166,16 +166,16 @@ class DashboardSnapshotTranslationsTest extends TestCase {
 	 */
 	public function testRestoringPutsBackEveryLanguage(): void {
 		$inserted = [];
-		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$translations = $this->createMock(DashboardTranslationMapper::class);
 		$translations->expects($this->once())->method('deleteByDashboardUuid')->with(dashboardUuid: 'intranet');
 		$translations->method('insert')->willReturnCallback(static function (DashboardTranslation $row) use (&$inserted): DashboardTranslation {
 			$inserted[] = [$row->getLanguageCode(), $row->getName(), $row->getIsPrimary()];
 			return $row;
 		});
 		$stores = new class(
-			versionMapper: $this->createMock(originalClassName: DashboardVersionMapper::class),
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
+			versionMapper: $this->createMock(DashboardVersionMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class)
 		) extends VersionStores {
 			/**
 			 * The store under test.

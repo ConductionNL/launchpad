@@ -72,7 +72,7 @@ class FoundServicesServiceTest extends TestCase {
 	 * @return FoundServicesService
 	 */
 	private function service(array $answers = [], int $now = 1795757445): FoundServicesService {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->values[$key] ?? $default
 		);
@@ -83,7 +83,7 @@ class FoundServicesServiceTest extends TestCase {
 			}
 		);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			function (string $uri, array $options) use ($answers): IResponse {
 				$this->asked[] = $uri;
@@ -93,18 +93,18 @@ class FoundServicesServiceTest extends TestCase {
 					throw new RuntimeException('connection refused');
 				}
 
-				$response = $this->createMock(originalClassName: IResponse::class);
+				$response = $this->createMock(IResponse::class);
 				$response->method('getStatusCode')->willReturn($status);
 				return $response;
 			}
 		);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
-		$caches = $this->createMock(originalClassName: ICacheFactory::class);
+		$caches = $this->createMock(ICacheFactory::class);
 		$caches->method('createDistributed')->willThrowException(new RuntimeException('no cache'));
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn($now);
 
 		return new FoundServicesService(
@@ -112,7 +112,7 @@ class FoundServicesServiceTest extends TestCase {
 			clientService: $clients,
 			cacheFactory: $caches,
 			timeFactory: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -301,17 +301,17 @@ class FoundServicesServiceTest extends TestCase {
 			['name' => 'Kuma', 'url' => 'http://localhost:3001'],
 		]);
 		$this->values[FoundServicesService::FOUND_KEY] = json_encode(['http://localhost:3000' => 100, 'http://localhost:3001' => 200]);
-		$cache = $this->createMock(originalClassName: \OCP\ICache::class);
+		$cache = $this->createMock(\OCP\ICache::class);
 		$cache->method('get')->willReturnMap([
 			['state_' . sha1('http://localhost:3000'), 'running'],
 			['state_' . sha1('http://localhost:3001'), 'not_responding'],
 		]);
 		$cache->expects(self::never())->method('set');
-		$caches = $this->createMock(originalClassName: ICacheFactory::class);
+		$caches = $this->createMock(ICacheFactory::class);
 		$caches->expects(self::once())->method('createDistributed')->willReturn($cache);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->expects(self::never())->method('newClient');
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->values[$key] ?? $default
 		);
@@ -319,8 +319,8 @@ class FoundServicesServiceTest extends TestCase {
 			appConfig: $config,
 			clientService: $clients,
 			cacheFactory: $caches,
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			timeFactory: $this->createMock(ITimeFactory::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		self::assertSame(

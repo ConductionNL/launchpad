@@ -42,7 +42,7 @@ class LiveTileBlockedSiteTest extends TestCase {
 	 * @return LiveTileBlockedSite
 	 */
 	private function blocked(array $addresses): LiveTileBlockedSite {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = ''): string {
 				if ($key === 'allowed_sites_mode') {

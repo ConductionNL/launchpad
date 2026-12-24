@@ -53,7 +53,7 @@ class OrphanedSharesCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$this->mapper   = $this->createMock(DashboardShareMapper::class);
 		$this->category = new OrphanedSharesCategory(shareMapper: $this->mapper);
 	}
 

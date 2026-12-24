@@ -42,19 +42,19 @@ class DemoSeedCatalogueLinksTest extends TestCase {
 	 */
 	public function testAPathBecomesAnAddressOnThisInstance(): void {
 		$written   = [];
-		$catalogue = $this->createMock(originalClassName: CatalogueService::class);
+		$catalogue = $this->createMock(CatalogueService::class);
 		$catalogue->method('listAll')->willReturn([]);
 		$catalogue->method('create')->willReturnCallback(function (array $input) use (&$written): CatalogueApp {
 			$written[$input['name']] = [$input['linkType'], $input['linkValue']];
 			return new CatalogueApp();
 		});
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('getAbsoluteURL')->willReturnCallback(static fn (string $url): string => 'https://demo.test' . $url);
 
 		$content = new DemoSeedContent(
 			catalogue: $catalogue,
-			announcements: $this->createMock(originalClassName: AnnouncementMapper::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			announcements: $this->createMock(AnnouncementMapper::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			urlGenerator: $urls
 		);
 		$content->seedCatalogue(tiles: [

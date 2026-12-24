@@ -277,10 +277,9 @@ class RoleServiceTest extends TestCase {
 	}
 
 	public function testRemoveRoleSucceedsWhenRowDeleted(): void {
-		$this->mapper->method('deleteById')->with(7)->willReturn(1);
+		$this->mapper->expects($this->once())->method('deleteById')->with(7)->willReturn(1);
 
 		$this->service->removeRole(id: 7);
-		$this->expectNotToPerformAssertions();
 	}
 
 	// ==================================================================

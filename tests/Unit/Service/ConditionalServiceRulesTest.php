@@ -76,16 +76,16 @@ class ConditionalServiceRulesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rules = $this->createMock(originalClassName: ConditionalRuleMapper::class);
-		$this->evaluator = $this->createMock(originalClassName: RuleEvaluatorService::class);
-		$this->visibility = $this->createMock(originalClassName: VisibilityChecker::class);
-		$this->placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->rules = $this->createMock(ConditionalRuleMapper::class);
+		$this->evaluator = $this->createMock(RuleEvaluatorService::class);
+		$this->visibility = $this->createMock(VisibilityChecker::class);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
 		$this->service = new ConditionalService(
 			ruleMapper: $this->rules,
 			ruleEvaluator: $this->evaluator,
 			visibilityChecker: $this->visibility,
 			placementMapper: $this->placements,
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 		);
 	}//end setUp()
 

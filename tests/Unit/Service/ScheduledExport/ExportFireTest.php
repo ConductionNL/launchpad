@@ -53,6 +53,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\LaunchPad\Service\ScheduledExport\FireTrigger
  * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  * @uses   \OCA\LaunchPad\Service\ScheduledExport\DeliveryContext
+ * @uses   \OCA\LaunchPad\Service\ScheduledExport\ExportRecipients
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-25
  */

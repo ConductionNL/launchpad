@@ -86,7 +86,7 @@ class ExportFire {
 
 		$artefacts  = [];
 		$deliveries = [];
-		foreach ($this->groups(export: $secret) as $group) {
+		foreach ((new ExportRecipients())->groups(export: $secret) as $group) {
 			try {
 				$rendered = $this->render->render(export: $export, filterContext: $group['filterContext']);
 			} catch (RenderException $e) {
@@ -254,7 +254,7 @@ class ExportFire {
 			return $run;
 		}
 
-		$recipients = $this->recipients(export: $export);
+		$recipients = (new ExportRecipients())->byId(export: $export);
 		foreach ($indexes as $i) {
 			$delivery  = $run['deliveries'][$i];
 			$recipient = $recipients[(string)($delivery['recipientId'] ?? '')] ?? ['channel' => (string)($delivery['channel'] ?? '')];
@@ -308,48 +308,6 @@ class ExportFire {
 
 		return $results;
 	}//end storedArtefacts()
-
-	/**
-	 * Enabled recipients grouped by identical filter context (REQ-SCH-004), so each context renders once.
-	 *
-	 * @param array<string, mixed> $export The export, secrets revealed.
-	 *
-	 * @return list<array{filterContext: array<string, mixed>, recipients: array<string, array<string, mixed>>}>
-	 */
-	private function groups(array $export): array {
-		$groups = [];
-		foreach ($this->recipients(export: $export) as $id => $recipient) {
-			if (($recipient['enabled'] ?? true) === false) {
-				continue;
-			}
-
-			$context = (array)($recipient['filterContext'] ?? []);
-			ksort($context);
-			$key = (string)json_encode($context);
-			$groups[$key] ??= ['filterContext' => $context, 'recipients' => []];
-			$groups[$key]['recipients'][$id] = $recipient;
-		}
-
-		return array_values($groups);
-	}//end groups()
-
-	/**
-	 * The export's recipients by id: their own `id`, else their position.
-	 *
-	 * @param array<string, mixed> $export The export.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function recipients(array $export): array {
-		$byId = [];
-		foreach ((array)($export['recipients'] ?? []) as $index => $recipient) {
-			if (is_array($recipient) === true) {
-				$byId[(string)($recipient['id'] ?? $index)] = $recipient;
-			}
-		}
-
-		return $byId;
-	}//end recipients()
 
 	/**
 	 * A delivery that failed before any attempt (its render failed).

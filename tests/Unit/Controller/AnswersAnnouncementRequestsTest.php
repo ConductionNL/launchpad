@@ -28,12 +28,14 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IUser;
 use PHPUnit\Framework\Attributes\CoversTrait;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @uses \OCA\LaunchPad\Exception\ForbiddenException
  */
 #[CoversTrait(\OCA\LaunchPad\Controller\AnswersAnnouncementRequests::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 class AnswersAnnouncementRequestsTest extends TestCase
 {
     private function subject(IUser|JSONResponse $session): object

@@ -53,7 +53,7 @@ class OrphanedConditionalRulesCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: ConditionalRuleMapper::class);
+		$this->mapper   = $this->createMock(ConditionalRuleMapper::class);
 		$this->category = new OrphanedConditionalRulesCategory(ruleMapper: $this->mapper);
 	}
 

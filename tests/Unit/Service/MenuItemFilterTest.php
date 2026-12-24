@@ -47,7 +47,7 @@ class MenuItemFilterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnMap(valueMap: [['sanne', ['kcc']], ['piet', []], ['gone', []]]);
 
 		$this->filter = new MenuItemFilter(templates: $templates);
@@ -174,15 +174,15 @@ class MenuItemFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRenderPayloadFiltersForViewersOnly(): void {
-		$rules = $this->createMock(originalClassName: ConditionalRuleMapper::class);
+		$rules = $this->createMock(ConditionalRuleMapper::class);
 		$rules->method('findByPlacementIds')->willReturn([]);
-		$evaluator = $this->createMock(originalClassName: RuleEvaluatorService::class);
+		$evaluator = $this->createMock(RuleEvaluatorService::class);
 		$service   = new ConditionalService(
 			ruleMapper: $rules,
 			ruleEvaluator: $evaluator,
 			visibilityChecker: new VisibilityChecker(ruleEvaluator: $evaluator, menuFilter: $this->filter),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 		);
 		$placements = [['id' => 7, 'widgetId' => 'menu', 'content' => ['items' => self::menu()]]];
 

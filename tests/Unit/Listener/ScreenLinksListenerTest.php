@@ -25,14 +25,14 @@ use DateTimeImmutable;
 use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\ScreenLinksListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\LaunchPad\Listener\ScreenLinksListener
- * @uses \OCA\LaunchPad\Event\DashboardDeletedEvent
- * @uses \OCA\LaunchPad\Listener\DashboardCleanupListener
- */
+#[CoversClass(\OCA\LaunchPad\Listener\ScreenLinksListener::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(\OCA\LaunchPad\Listener\DashboardCleanupListener::class)]
 class ScreenLinksListenerTest extends TestCase {
 
 	/**

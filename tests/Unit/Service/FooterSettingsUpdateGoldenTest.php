@@ -23,15 +23,16 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\FooterService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * The stored settings, patch by patch.
- *
- * @covers \OCA\LaunchPad\Service\FooterService
- * @uses   \OCA\LaunchPad\Db\AdminSetting
  */
+#[CoversClass(\OCA\LaunchPad\Service\FooterService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 class FooterSettingsUpdateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/footer-settings-update.json';

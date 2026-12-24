@@ -52,6 +52,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -266,9 +267,8 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 	 * @param bool $withRoles Whether the role service is there (without a layout for the user).
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noRoleLayout
 	 */
+	#[DataProvider('noRoleLayout')]
 	public function testWithoutARoleLayoutAReadProvisionsNothing(bool $withRoles): void {
 		$this->settingMapper->method('getValue')->willReturn(true);
 		if ($withRoles === false) {
@@ -287,9 +287,8 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 	 * @param string $placements Which placements the result carries: 'found' or 'defaults'.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider roleSeeds
 	 */
+	#[DataProvider('roleSeeds')]
 	public function testProvisionedDashboardPlacements(int $seeded, string $placements): void {
 		$this->settingMapper->method('getValue')->willReturn(true);
 		$this->roles->method('hasRoleLayoutDefaultsFor')->willReturn(true);

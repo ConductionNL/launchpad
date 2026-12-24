@@ -30,18 +30,18 @@ use OCA\LaunchPad\Activity\Settings\DashboardSharedSetting;
 use OCA\LaunchPad\Activity\Settings\DashboardUpdatedSetting;
 use OCA\LaunchPad\Activity\Settings\LaunchPadActivitySetting;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Translation and ordering of the LaunchPad activity settings.
- *
- * @covers \OCA\LaunchPad\Activity\Settings\LaunchPadActivitySetting
- * @covers \OCA\LaunchPad\Activity\Settings\DashboardSharedSetting
- * @covers \OCA\LaunchPad\Activity\Settings\DashboardPublishedSetting
- * @covers \OCA\LaunchPad\Activity\Settings\DashboardUpdatedSetting
- * @covers \OCA\LaunchPad\Activity\Settings\DashboardAcknowledgedSetting
  */
+#[CoversClass(\OCA\LaunchPad\Activity\Settings\LaunchPadActivitySetting::class)]
+#[CoversClass(\OCA\LaunchPad\Activity\Settings\DashboardSharedSetting::class)]
+#[CoversClass(\OCA\LaunchPad\Activity\Settings\DashboardPublishedSetting::class)]
+#[CoversClass(\OCA\LaunchPad\Activity\Settings\DashboardUpdatedSetting::class)]
+#[CoversClass(\OCA\LaunchPad\Activity\Settings\DashboardAcknowledgedSetting::class)]
 class ActivitySettingsTranslationTest extends TestCase {
 
 	/**

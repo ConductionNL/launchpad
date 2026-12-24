@@ -23,6 +23,8 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,12 +33,12 @@ use RuntimeException;
  * A start page with the seeded greeting header gets the welcome banner, and
  * nothing anyone changed is lost.
  *
- * @covers \OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ShowWelcomeBannerOnStartPageTest extends TestCase {
 
 	/**

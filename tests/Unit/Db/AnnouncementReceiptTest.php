@@ -19,14 +19,15 @@ namespace Unit\Db;
 
 use DateTime;
 use OCA\LaunchPad\Db\AnnouncementReceipt;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A receipt answers its fields with ATOM dates.
  *
- * @covers \OCA\LaunchPad\Db\AnnouncementReceipt
  * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
  */
+#[CoversClass(\OCA\LaunchPad\Db\AnnouncementReceipt::class)]
 class AnnouncementReceiptTest extends TestCase {
 
 	/**

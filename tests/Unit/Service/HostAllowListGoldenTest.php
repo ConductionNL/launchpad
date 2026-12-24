@@ -33,6 +33,7 @@ use OCP\App\IAppManager;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -70,9 +71,7 @@ class HostAllowListGoldenTest extends TestCase {
 		return $appConfig;
 	}
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testHealthPingSaveCheck(string $url, string $raw, string $expected): void {
 		$service = new HealthPingService(
 			transport: new PingTransport(
@@ -91,9 +90,7 @@ class HostAllowListGoldenTest extends TestCase {
 		$this->assertSame(($expected === 'ok' ? [] : [$expected]), $errors);
 	}
 
-	/**
-	 * @dataProvider cases
-	 */
+	#[DataProvider('cases')]
 	public function testLiveTileSaveCheck(string $url, string $raw, string $expected): void {
 		$service = new LiveTileService(
 			sources: new ReadingSources(

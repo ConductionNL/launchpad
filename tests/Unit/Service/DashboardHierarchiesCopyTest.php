@@ -27,21 +27,22 @@ use OCA\LaunchPad\Service\TemplateService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use ZipArchive;
 
 /**
  * Tests for the hierarchies of copied dashboards.
- *
- * @covers \OCA\LaunchPad\Service\TemplateService
- * @covers \OCA\LaunchPad\Service\ImportService
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Service\DashboardHierarchies
- * @uses \OCA\LaunchPad\Service\DashboardImportRun
- * @uses \OCA\LaunchPad\Service\UuidV4
- * @uses \OCA\LaunchPad\Service\ExportService
  */
+#[CoversClass(\OCA\LaunchPad\Service\TemplateService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ImportService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardImportRun::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UuidV4::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ExportService::class)]
 class DashboardHierarchiesCopyTest extends TestCase {
 
 	/**

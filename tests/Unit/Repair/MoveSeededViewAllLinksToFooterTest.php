@@ -21,17 +21,18 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\MoveSeededViewAllLinksToFooter;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * A view-all link earlier seeds stored with placement header moves to the
  * footer; a header link a user set on purpose stays.
- *
- * @covers \OCA\LaunchPad\Repair\MoveSeededViewAllLinksToFooter
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\MoveSeededViewAllLinksToFooter::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class MoveSeededViewAllLinksToFooterTest extends TestCase {
 
 	/**

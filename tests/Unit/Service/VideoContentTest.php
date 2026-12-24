@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\VideoContent;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\VideoContent
- */
+#[CoversClass(\OCA\LaunchPad\Service\VideoContent::class)]
 class VideoContentTest extends TestCase {
 
 	/**

@@ -22,17 +22,18 @@ declare(strict_types=1);
 namespace Unit\Service\Confluence;
 
 use OCA\LaunchPad\Service\Confluence\ArchiveParser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
  * The parsed archive of a mixed export.
- *
- * @covers \OCA\LaunchPad\Service\Confluence\ArchiveParser
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedArchive
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
- * @uses   \OCA\LaunchPad\Service\Confluence\ArchiveEntries
  */
+#[CoversClass(\OCA\LaunchPad\Service\Confluence\ArchiveParser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedArchive::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedPage::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ArchiveEntries::class)]
 class ArchiveParserGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/archive-parser.json';

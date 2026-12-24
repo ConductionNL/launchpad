@@ -22,15 +22,16 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\TileMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries TileMapper composes.
- *
- * @covers \OCA\LaunchPad\Db\TileMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\Tile
  */
+#[CoversClass(\OCA\LaunchPad\Db\TileMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Tile::class)]
 class TileMapperTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ namespace Unit\Support;
 
 use OCA\LaunchPad\Support\FleetAppId;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -32,9 +33,8 @@ use RuntimeException;
 
 /**
  * Candidate order and skipping in FleetAppId.
- *
- * @covers \OCA\LaunchPad\Support\FleetAppId
  */
+#[CoversClass(\OCA\LaunchPad\Support\FleetAppId::class)]
 class FleetAppIdPreferenceTest extends TestCase {
 
 	private const RELATIVE = 'Service\Datasource\DashboardDatasourceService';

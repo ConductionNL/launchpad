@@ -24,14 +24,14 @@ namespace OCA\LaunchPad\Tests\Unit\Controller;
 use OCA\LaunchPad\Controller\WorkspaceStylesheets;
 use OCP\App\IAppManager;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The Workspace preloads nextcloud-vue's and launchpad-main's sheets, at a
  * versioned address, and no other page preloads any (REQ-FPS-007).
- *
- * @covers \OCA\LaunchPad\Controller\WorkspaceStylesheets
  */
+#[CoversClass(\OCA\LaunchPad\Controller\WorkspaceStylesheets::class)]
 final class WorkspaceStylesheetsTest extends TestCase
 {
 

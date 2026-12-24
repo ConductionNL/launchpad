@@ -27,9 +27,11 @@ use OCA\LaunchPad\Mcp\McpMetadataTools;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\MetadataService;
-use OCA\LaunchPad\Service\ReactionService;
 use OCA\LaunchPad\Service\ReactionsDisabledException;
+use OCA\LaunchPad\Service\ReactionService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -37,14 +39,13 @@ use PHPUnit\Framework\TestCase;
  * listVersions, getDashboardMetadata, getReactions and
  * listPendingAcknowledgements answer what their services give the caller, and
  * refuse as their routes refuse.
- *
- * @covers \OCA\LaunchPad\Mcp\McpHistoryTools
- * @covers \OCA\LaunchPad\Mcp\McpMetadataTools
- * @covers \OCA\LaunchPad\Mcp\McpEngagementTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardVersion
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpHistoryTools::class)]
+#[CoversClass(\OCA\LaunchPad\Mcp\McpMetadataTools::class)]
+#[CoversClass(\OCA\LaunchPad\Mcp\McpEngagementTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
 class McpDashboardDetailToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';

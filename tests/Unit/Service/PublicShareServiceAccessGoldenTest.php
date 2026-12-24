@@ -44,6 +44,7 @@ use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 class PublicShareServiceAccessGoldenTest extends TestCase {
 	private PublicShareMapper $shareMapper;
@@ -151,9 +152,7 @@ class PublicShareServiceAccessGoldenTest extends TestCase {
 		return ['none' => [null, null], 'empty' => ['', null], 'set' => ['pw', 'hashed:pw'], 'zero' => ['0', 'hashed:0']];
 	}
 
-	/**
-	 * @dataProvider passwords
-	 */
+	#[DataProvider('passwords')]
 	public function testPasswordHash(?string $password, ?string $hash): void {
 		$this->assertSame($hash, $this->created($password, null)->getPasswordHash());
 	}
@@ -175,9 +174,7 @@ class PublicShareServiceAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider expiries
-	 */
+	#[DataProvider('expiries')]
 	public function testExpiryParsing(?string $expiresAt, ?string $stored): void {
 		if ($stored === 'refused') {
 			$this->shareMapper->expects($this->never())->method('insert');
@@ -244,9 +241,7 @@ class PublicShareServiceAccessGoldenTest extends TestCase {
 		return ['unknown' => ['unknown'], 'revoked' => ['revoked'], 'expired' => ['expired'], 'expired iso' => ['expired-iso']];
 	}
 
-	/**
-	 * @dataProvider closedShares
-	 */
+	#[DataProvider('closedShares')]
 	public function testClosedShareIsNotFoundAndRecorded(string $case): void {
 		match ($case) {
 			'unknown' => $this->shareMapper->method('findByToken')->willThrowException(new DoesNotExistException('x')),
@@ -282,9 +277,7 @@ class PublicShareServiceAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider passwordGates
-	 */
+	#[DataProvider('passwordGates')]
 	public function testPasswordGate(?string $hash, ?string $password, string $outcome, array $events): void {
 		$this->storedShare(expiresAt: $this->stamp('+1 hour'), hash: $hash);
 		$this->viewable();
@@ -314,9 +307,7 @@ class PublicShareServiceAccessGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unlocks
-	 */
+	#[DataProvider('unlocks')]
 	public function testUnlock(?string $hash, string $password, bool $result, array $events): void {
 		$this->storedShare(hash: $hash);
 

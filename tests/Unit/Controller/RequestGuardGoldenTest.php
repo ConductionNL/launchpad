@@ -33,6 +33,7 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -50,9 +51,8 @@ use Throwable;
  * doubles built from the constructor signature (a `userId` parameter gets
  * the session user), so the harness follows a constructor that changes shape. The fixture was recorded with
  * LAUNCHPAD_GOLDEN_RECORD=1.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class RequestGuardGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/request-guard.json';

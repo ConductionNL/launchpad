@@ -27,13 +27,13 @@ use OCP\Dashboard\IReloadableWidget;
 use OCP\Dashboard\IWidget;
 use OCP\Dashboard\Model\WidgetButton;
 use OCP\Dashboard\Model\WidgetOptions;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\LaunchPad\Service\WidgetFormatter
- */
+#[CoversClass(\OCA\LaunchPad\Service\WidgetFormatter::class)]
 class WidgetFormatterTest extends TestCase {
 	private function base(MockObject $widget): void {
 		$widget->method('getId')->willReturn('notes');
@@ -205,9 +205,8 @@ class WidgetFormatterTest extends TestCase {
 	 * @param mixed $declared The declared value.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider invalidDeclarations
 	 */
+	#[DataProvider('invalidDeclarations')]
 	public function testInvalidShapesAndCountsAreDropped(mixed $declared): void {
 		$data = (new WidgetFormatter())->format(widget: new WidgetFormatterTestPlaceholderWidget(placeholder: $declared), userId: 'alice');
 

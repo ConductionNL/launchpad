@@ -21,14 +21,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\LaunchPad\Service\FirstPaintBanner;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintBanner.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintBanner
- * @uses   \OCA\LaunchPad\Service\FirstPaintGreeting
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGreeting::class)]
 class FirstPaintBannerTest extends TestCase {
 
 	/**

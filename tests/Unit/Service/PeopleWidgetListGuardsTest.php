@@ -31,6 +31,7 @@ use OCP\Accounts\IAccountManager;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PeopleWidgetListGuardsTest extends TestCase {
@@ -50,9 +51,7 @@ class PeopleWidgetListGuardsTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testRefusalMessage(string $sortBy, int $limit, int $offset, ?string $search, string $message, string $class): void {
 		$userManager = $this->createMock(originalClassName: IUserManager::class);
 		$userManager->expects($this->never())->method('search');

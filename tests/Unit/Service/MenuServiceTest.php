@@ -23,6 +23,7 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\MenuService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -211,9 +212,8 @@ class MenuServiceTest extends TestCase {
 	 * @param string $message The expected message.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider badItems
 	 */
+	#[DataProvider('badItems')]
 	public function testBadItemFieldsAreRejected(array $item, string $message): void {
 		$svc = new MenuService();
 		$this->expectException(exception: InvalidArgumentException::class);

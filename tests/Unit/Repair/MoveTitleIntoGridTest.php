@@ -26,6 +26,8 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -34,13 +36,13 @@ use Psr\Log\LoggerInterface;
  * ground greeting becomes the title, anything else gets the title on top
  * with the rest two rows lower, once.
  *
- * @covers \OCA\LaunchPad\Repair\MoveTitleIntoGrid
- * @uses   \OCA\LaunchPad\Service\TitlePlacementService
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-existing-dashboards-get-the-title-widget-on-upgrade-req-ttl-008
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Repair\MoveTitleIntoGrid::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TitlePlacementService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class MoveTitleIntoGridTest extends TestCase {
 
 	/**

@@ -21,31 +21,32 @@ declare(strict_types=1);
 
 namespace Unit\Activity;
 
-use OCA\LaunchPad\Activity\PublisherTools;
 use OCA\LaunchPad\Activity\ActivityPublisher;
 use OCA\LaunchPad\Activity\ActivityRow;
 use OCA\LaunchPad\Activity\ActivitySubject;
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCA\LaunchPad\Activity\Extension;
+use OCA\LaunchPad\Activity\PublisherTools;
 use OCP\Activity\IEvent;
 use OCP\Activity\IManager;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The publisher's rows and counts, case by case.
- *
- * @covers \OCA\LaunchPad\Activity\ActivityPublisher
- * @uses   \OCA\LaunchPad\Activity\DebounceHelper
- * @uses   \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
- * @uses   \OCA\LaunchPad\Activity\PublisherTools
  */
+#[CoversClass(\OCA\LaunchPad\Activity\ActivityPublisher::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\PublisherTools::class)]
 class ActivityPublisherGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/activity-publisher.json';

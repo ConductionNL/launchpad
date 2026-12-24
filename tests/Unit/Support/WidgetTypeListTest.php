@@ -18,14 +18,14 @@ declare(strict_types=1);
 namespace Unit\Support;
 
 use OCA\LaunchPad\Support\WidgetTypeList;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The shipped list reads, a broken one is loud.
- *
- * @covers \OCA\LaunchPad\Support\WidgetTypeList
  */
+#[CoversClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
 class WidgetTypeListTest extends TestCase {
 
 	/**

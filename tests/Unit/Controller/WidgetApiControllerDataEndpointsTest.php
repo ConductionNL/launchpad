@@ -40,12 +40,16 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Controller\WidgetApiPolicy;
-use OCA\LaunchPad\Controller\WidgetApiSources;
-use OCA\LaunchPad\Controller\RequestActor;
 use DateTimeImmutable;
 use Exception;
+use OCA\LaunchPad\Controller\ActorResponses;
+use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
+use OCA\LaunchPad\Controller\WidgetApiAccess;
 use OCA\LaunchPad\Controller\WidgetApiController;
+use OCA\LaunchPad\Controller\WidgetApiPolicy;
+use OCA\LaunchPad\Controller\WidgetApiSources;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\CalendarWidgetService;
@@ -59,14 +63,11 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\UserResponses;
-use OCA\LaunchPad\Controller\WidgetApiAccess;
 
 /**
  * Contract tests for newsItems, calendarEvents and calendars.
@@ -248,9 +249,8 @@ class WidgetApiControllerDataEndpointsTest extends TestCase {
 	 * @param boolean $accepted Whether the controller must accept it.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider limitBoundaryProvider
 	 */
+	#[DataProvider('limitBoundaryProvider')]
 	public function testNewsItemsEnforcesTheLimitRange(int $limit, bool $accepted): void {
 		$this->permissionService->method('canViewPlacement')->willReturn(true);
 		$this->newsWidgetService->method('getItemsForPlacement')

@@ -24,11 +24,14 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Kernel\Contracts\SetupWizardServiceInterface;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DemoSeedHook;
+use OCA\LaunchPad\Service\DemoSeedPasswords;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\SetupStatusDocument;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IConfig;
+use OCP\IUser;
+use OCP\IUserManager;
 use PHPUnit\Framework\TestCase;
 
 class DemoSeedHookTest extends TestCase {
@@ -92,6 +95,40 @@ class DemoSeedHookTest extends TestCase {
 		$hook = new DemoSeedHook(seeds: $seeds, config: $this->createMock(originalClassName: IConfig::class));
 		$this->assertSame([], $hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en']));
 	}//end testARefreshThatCreatesNothingRecordsNothingAndALanguageOptionLoadsThatOne()
+
+	public function testFollowPasswordGivesTheSeedsExistingUsersTheRunPassword(): void {
+		$seeds = $this->createMock(originalClassName: DemoSeedService::class);
+		$seeds->method('load')->willReturn(['dashboards' => []]);
+		$seeds->expects($this->once())->method('definition')->with('zuiddrecht-boards')
+			->willReturn(['users' => [['id' => 'hanneke']]]);
+		$hanneke = $this->createMock(originalClassName: IUser::class);
+		$hanneke->expects($this->once())->method('setPassword')->with('New-2027!')->willReturn(true);
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->method('get')->willReturn($hanneke);
+		$users->method('checkPassword')->willReturn(false);
+
+		$hook = new DemoSeedHook(
+			seeds: $seeds,
+			config: $this->createMock(originalClassName: IConfig::class),
+			passwords: new DemoSeedPasswords(users: $users)
+		);
+		$this->assertSame([], $hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en', 'password' => 'New-2027!', 'followPassword' => true]));
+	}//end testFollowPasswordGivesTheSeedsExistingUsersTheRunPassword()
+
+	public function testWithoutFollowPasswordExistingUsersKeepTheirPassword(): void {
+		$seeds = $this->createMock(originalClassName: DemoSeedService::class);
+		$seeds->method('load')->willReturn(['dashboards' => []]);
+		$seeds->expects($this->never())->method('definition');
+		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users->expects($this->never())->method('get');
+
+		$hook = new DemoSeedHook(
+			seeds: $seeds,
+			config: $this->createMock(originalClassName: IConfig::class),
+			passwords: new DemoSeedPasswords(users: $users)
+		);
+		$hook->apply(seed: 'zuiddrecht-boards', options: ['lang' => 'en', 'password' => 'New-2027!']);
+	}//end testWithoutFollowPasswordExistingUsersKeepTheirPassword()
 
 	public function testRevertDeletesTheCreatedBoardsAndSkipsOnesAlreadyGone(): void {
 		$board  = new Dashboard();

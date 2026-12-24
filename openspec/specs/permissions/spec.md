@@ -329,6 +329,32 @@ Admin templates MUST only be editable by Nextcloud admin users, not by regular u
 - THEN the ownership check MUST fail since `null !== "alice"`
 - AND HTTP 403 MUST be returned
 
+### Requirement: Group Dashboard Editing by Admins and Group Admins (REQ-PERM-012)
+
+On a `group_shared` dashboard the system MUST give `full` to Nextcloud administrators, LaunchPad Admins and Editors, and to the Nextcloud group admins (subadmins) of the dashboard's own group. A group admin of another group MUST get nothing extra, and the `default` group, which reaches everyone, MUST be edited by administrators only. Every other member keeps the row's `add_only` or reads `view_only`. The level the dashboard envelope reports (`permissionLevel` on `GET /api/dashboard` and `GET /api/dashboard/{id}`) MUST be the level the write checks enforce: both come from `PermissionService::getEffectivePermissionLevel()`. Renaming and deleting a group dashboard stay admin-only (REQ-DASH-014).
+
+#### Scenario: A sysadmin edits a view-only group dashboard
+- GIVEN group dashboard `D` for group "team" stored as `view_only`
+- WHEN a Nextcloud administrator opens it
+- THEN `permissionLevel` MUST be "full" and the page MUST be editable
+
+#### Scenario: The group's admin edits its group dashboard
+- GIVEN group dashboard `D` for group "team" stored as `view_only`
+- AND "lead" is a Nextcloud group admin of "team"
+- WHEN "lead" opens `D` or adds a widget to it
+- THEN `permissionLevel` MUST be "full" and the widget MUST be added
+
+#### Scenario: A group admin of another group cannot edit
+- GIVEN "saleslead" is a Nextcloud group admin of "sales" only
+- WHEN "saleslead" tries to edit group dashboard `D` of "team"
+- THEN the system MUST refuse with HTTP 403
+
+#### Scenario: The default group dashboard stays read-only for group admins
+- GIVEN a group dashboard for the `default` group stored as `view_only`
+- AND "lead" is a group admin of some group
+- WHEN "lead" opens it
+- THEN `permissionLevel` MUST be "view_only"
+
 ## Non-Functional Requirements
 
 - **Security**: Permission checks MUST be enforced server-side in the service layer, not only in the frontend. All permission-related API responses MUST use HTTP 403 with descriptive error messages.
@@ -348,6 +374,7 @@ Admin templates MUST only be editable by Nextcloud admin users, not by regular u
 - REQ-PERM-008 (Effective Resolution): `getEffectivePermissionLevel()` chains template -> dashboard -> admin default.
 - REQ-PERM-010 (Ownership Verification): `verifyDashboardOwnership()` and `verifyPlacementOwnership()` implemented.
 - REQ-PERM-011 (Admin Template Restrictions): `canEditDashboard()` blocks admin templates for non-admin users.
+- REQ-PERM-012 (Group Dashboard Editing): `groupSharedPermissionLevel()` gives `full` to admins, Editors and the group's subadmins; `DashboardResolver::buildResult()` reports the same level.
 
 **Not yet implemented:**
 - REQ-PERM-004 `isCompulsory` immutability: `PlacementUpdater` does not block `isCompulsory` changes.

@@ -32,6 +32,7 @@ use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
+use OCA\LaunchPad\Service\AccessPolicies;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardShareService;
@@ -155,7 +156,7 @@ class PortalOnlyNoWorkspaceTest extends TestCase {
 			groupManager: $this->createMock(originalClassName: IGroupManager::class),
 			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
 			roleService: $roles,
-			portalUsers: $policy,
+			policies: new AccessPolicies(portalUsers: $policy),
 		);
 	}//end permissions()
 

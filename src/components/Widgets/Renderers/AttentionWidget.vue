@@ -184,6 +184,7 @@ import {
 	orderByWhen,
 	whenDate,
 } from '../../../services/attentionFeed.js'
+import { subscribeToSources } from '../../../services/widgetSubscriptions.js'
 import { catalogueText } from '../../../utils/catalogueText.js'
 import { logger } from '../../../utils/logger.js'
 import { filterRows } from '../../../utils/rowFilter.js'
@@ -391,7 +392,28 @@ export default {
 			})
 			return
 		}
+		// Read again when a source the feed counts changes elsewhere on the
+		// board (widget-subscriptions).
+		this.stopFollowing = subscribeToSources(
+			() => [
+				...(Array.isArray(this.content?.sources)
+					? this.content.sources.map((s) => s?.source ?? s)
+					: []),
+				...(this.readSources ?? []),
+			],
+			() => this.load(true),
+		)
 		await this.load()
+	},
+
+	/**
+	 * Stop following the sources the feed counts.
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+	 */
+	beforeUnmount() {
+		this.stopFollowing?.()
+		this.stopFollowing = null
 	},
 
 	methods: {
@@ -404,10 +426,11 @@ export default {
 		 *
 		 * @spec openspec/specs/attention-feed/spec.md#req-att-005
 		 * @spec openspec/changes/archive/2026-11-24-start-page-board-sync/specs/attention-feed/spec.md#requirement-vandaag-eerst-can-draw-one-card-per-record-req-att-007
+		 * @param {boolean} [quiet] Keep the cards shown while reading (a reread after a change).
 		 * @spec openspec/changes/attention-calendar-source/specs/attention-feed/spec.md
 		 */
-		async load() {
-			this.loading = true
+		async load(quiet = false) {
+			this.loading = !quiet
 			this.loadFailed = false
 			try {
 				const perRecord = this.content?.itemCards === true
@@ -431,6 +454,7 @@ export default {
 					this.content?.order === 'when'
 						? orderByWhen(items, this.content?.whenField)
 						: items
+				this.readSources = feed.read ?? []
 				this.failedApps = feed.failedApps
 				this.sourceCount = feed.sourceCount
 			} catch (error) {

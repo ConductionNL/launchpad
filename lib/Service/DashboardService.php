@@ -411,7 +411,7 @@ class DashboardService {
 
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->withStartPageEditor(
-			result: $this->builders->dashResolver->buildResult(dashboard: $dashboard, placements: $layered),
+			result: $this->builders->dashResolver->forUser(userId: $userId)->buildResult(dashboard: $dashboard, placements: $layered),
 			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end envelopeFor()
@@ -695,7 +695,7 @@ class DashboardService {
 	 * @return array The built result.
 	 */
 	private function preferredResult(array $entry, string $userId): array {
-		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard']);
+		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard'], userId: $userId);
 		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
 			$result['permissionLevel'] = ($this->sharedPermissionLevel(dashboard: $entry['dashboard'], userId: $userId) ?? $result['permissionLevel']);
 		}
@@ -707,14 +707,15 @@ class DashboardService {
 	 * The resolver result for a dashboard with its placements loaded.
 	 *
 	 * @param Dashboard $dashboard The resolved dashboard.
+	 * @param string    $userId    The user the level is resolved for.
 	 *
 	 * @return array The built result.
 	 */
-	private function buildResultWithPlacements(Dashboard $dashboard): array {
+	private function buildResultWithPlacements(Dashboard $dashboard, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		return $this->builders->dashResolver->buildResult(
+		return $this->builders->dashResolver->forUser(userId: $userId)->buildResult(
 			dashboard: $dashboard,
 			placements: $placements
 		);
@@ -740,7 +741,7 @@ class DashboardService {
 			source: Dashboard::SOURCE_USER
 		);
 		if ($personal !== null) {
-			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard'], userId: $userId);
 		}
 
 		return $this->builders->dashResolver->tryActivateExistingDashboard(
@@ -854,7 +855,7 @@ class DashboardService {
 			return null;
 		}
 
-		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard'], userId: $userId);
 	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**

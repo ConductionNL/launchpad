@@ -289,6 +289,51 @@ export function summaryLine(result: FirstPaintResult): string {
 	)
 }
 
+/** The verdict of the first-paint rule over one or two readings (REQ-FPS-007). */
+export interface FirstPaintVerdict {
+	/** The readings taken: one when the first is within its limits, else two. */
+	readings: FirstPaintResult[]
+	/** The reading that counts: the first, or the re-measured one. */
+	result: FirstPaintResult
+	/** Empty when the rule is met; else what is over, both readings named first. */
+	over: string[]
+}
+
+/**
+ * Judges the first-paint rule, measuring once more before failing (Ruben,
+ * 24 Dec 2026, launchpad#4674; the ADR-124 page budget does the same). A
+ * reading within its limits is the only one taken. A reading over a limit is
+ * measured again with the same warm-ups and loads, and the rule fails only
+ * when both readings are over; the failure names both readings and the
+ * limits that applied.
+ *
+ * @param measure Takes one reading: the warm-ups and the median of the loads.
+ * @return The verdict.
+ */
+export async function judgeWithOneRemeasure(
+	measure: () => Promise<FirstPaintResult>,
+): Promise<FirstPaintVerdict> {
+	const first = await measure()
+	if (failures(first).length === 0) {
+		return { readings: [first], result: first, over: [] }
+	}
+	const second = await measure()
+	const over = failures(second)
+	if (over.length === 0) {
+		return { readings: [first, second], result: second, over: [] }
+	}
+	return {
+		readings: [first, second],
+		result: second,
+		over: [
+			`over its limit on both readings: first ${summaryLine(first)}`,
+			`re-measured ${summaryLine(second)}`,
+			...failures(first).map((line) => `first reading: ${line}`),
+			...over.map((line) => `re-measured: ${line}`),
+		],
+	}
+}
+
 /** One largest-contentful-paint candidate of a measured load, described. */
 export interface LargestPaint {
 	/** When the browser painted it, in ms from navigation start. */

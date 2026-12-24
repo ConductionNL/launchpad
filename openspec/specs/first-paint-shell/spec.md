@@ -217,6 +217,11 @@ On a GitHub-hosted runner (the run has `GITHUB_ACTIONS` set) the first useful co
 constant in tests/e2e/support/firstPaintBudget.ts (`FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS`), and a failing run names the
 limit that was in force.
 
+A reading over any of these limits SHALL be measured once more, with the same two warm-up loads and the median of ten
+loads, before the check fails (Ruben, 24 Dec 2026, launchpad#4674; the ADR-124 page budget re-measures the same way). The
+check SHALL fail only when both readings are over, and its message SHALL name both readings and the limits that applied.
+A first reading within its limits is the only one taken.
+
 The floor carries the same core Nextcloud scripts as the workspace page (core-main, core-common, the unsupported-browser
 check and its parser chunk, notifications, user_status), so floor and workspace differ only by launchpad's own browser
 work (Ruben, 13 Dec 2026). The bare Dashboard floor it replaces runs a different set of core work, so the budget could carry up to about
@@ -233,6 +238,7 @@ tests/e2e/support/launchpadFreeFloor.ts.
 - **WHEN** the start page is opened ten times
 - **THEN** the median first useful content is at most 300 ms (400 ms on a GitHub-hosted runner)
 - **AND** the median total is at most the Nextcloud floor plus 150 ms, and the layout shift is 0
+- **AND** a reading over a limit is measured once more, and the start page fails only when both readings are over
 
 ### Requirement: REQ-FPS-007a The shell draws the title in the widget's weight
 

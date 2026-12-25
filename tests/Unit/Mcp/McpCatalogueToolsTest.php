@@ -71,11 +71,11 @@ class McpCatalogueToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->tree       = $this->createMock(originalClassName: DashboardTreeService::class);
-		$this->templates  = $this->createMock(originalClassName: AdminTemplateService::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->tree       = $this->createMock(DashboardTreeService::class);
+		$this->templates  = $this->createMock(AdminTemplateService::class);
 	}//end setUp()
 
 	/**
@@ -89,11 +89,11 @@ class McpCatalogueToolsTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			history: new DashboardApiHistory(
 				treeService: $this->tree,
-				versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
+				versionService: $this->createMock(DashboardVersionService::class),
+				analyticsService: $this->createMock(AnalyticsServiceInterface::class),
 				logger: new NullLogger()
 			),
-			sources: new McpCatalogueSources(templates: $this->templates, tiles: $this->createMock(originalClassName: TileService::class))
+			sources: new McpCatalogueSources(templates: $this->templates, tiles: $this->createMock(TileService::class))
 		);
 	}//end tools()
 

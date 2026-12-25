@@ -48,7 +48,7 @@ class FirstPaintBannerTest extends TestCase {
 	 * @return array{kicker: string, heading: string, line: string, plain: bool}|null
 	 */
 	private function texts(array $content, string $widget='header'): ?array {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return (new FirstPaintBanner())->texts(

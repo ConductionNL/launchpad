@@ -35,7 +35,7 @@ class DashboardReaderNamesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->translationMapper = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$this->translationMapper = $this->createMock(DashboardTranslationMapper::class);
 	}//end setUp()
 
 	/**

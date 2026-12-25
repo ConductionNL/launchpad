@@ -45,7 +45,7 @@ class SummaryMailContentTest extends TestCase {
 	 * @return void
 	 */
 	public function testItListsWhatWasPublishedAndWhatChangedSinceTheLastSummary(): void {
-		$announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
+		$announcements = $this->createMock(AnnouncementServiceInterface::class);
 		$announcements->expects($this->once())->method('visibleTo')->with('pieter')->willReturn(
 			[
 				$this->announcement(title: 'Kerstborrel', publishAt: '2026-11-24 15:00'),
@@ -53,7 +53,7 @@ class SummaryMailContentTest extends TestCase {
 			]
 		);
 
-		$dashboards = $this->getMockBuilder(className: DashboardService::class)
+		$dashboards = $this->getMockBuilder(DashboardService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getVisibleToUser'])
 			->getMock();
@@ -64,7 +64,7 @@ class SummaryMailContentTest extends TestCase {
 			]
 		);
 
-		$versions = $this->getMockBuilder(className: DashboardVersionMapper::class)
+		$versions = $this->getMockBuilder(DashboardVersionMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findLatestByDashboard'])
 			->getMock();
@@ -103,10 +103,10 @@ class SummaryMailContentTest extends TestCase {
 		$created = new Announcement();
 		$created->setTitle('Created only');
 		$created->setCreatedAt(new DateTime(datetime: '2026-11-24 12:00'));
-		$announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
+		$announcements = $this->createMock(AnnouncementServiceInterface::class);
 		$announcements->method('visibleTo')->willReturn([$undated, $created]);
 
-		$dashboards = $this->getMockBuilder(className: DashboardService::class)
+		$dashboards = $this->getMockBuilder(DashboardService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getVisibleToUser'])
 			->getMock();
@@ -116,7 +116,7 @@ class SummaryMailContentTest extends TestCase {
 				['dashboard' => $this->dashboard(uuid: 'uuid-team', name: 'Team'), 'source' => 'shared'],
 			]
 		);
-		$versions = $this->getMockBuilder(className: DashboardVersionMapper::class)
+		$versions = $this->getMockBuilder(DashboardVersionMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findLatestByDashboard'])
 			->getMock();

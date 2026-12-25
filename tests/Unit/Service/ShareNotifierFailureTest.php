@@ -169,7 +169,7 @@ class ShareNotifierFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testActivityFailureStillNotifies(): void {
-		$activity = $this->getMockBuilder(className: DashboardActivityEmitter::class)->disableOriginalConstructor()->getMock();
+		$activity = $this->getMockBuilder(DashboardActivityEmitter::class)->disableOriginalConstructor()->getMock();
 		$activity->method('shared')->willThrowException(new RuntimeException('secret'));
 		$controller = $this->controller(failing: [], activity: $activity);
 

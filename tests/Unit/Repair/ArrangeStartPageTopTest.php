@@ -79,7 +79,7 @@ class ArrangeStartPageTopTest extends TestCase {
 			$this->tile(id: 10, title: 'Files', grid: [0, 22, 1, 2]),
 		];
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('1 start page(s) laid out.');
 		$this->step(page: $page, slug: 'start')->run($output);
 
@@ -113,7 +113,7 @@ class ArrangeStartPageTopTest extends TestCase {
 			$this->placement(id: 7, type: 'attention', grid: [0, 4, 12, 3]),
 		];
 
-		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
 			expected: [[0, 2, 4, 3], [4, 2, 2, 3], [6, 2, 2, 3], [8, 2, 2, 3], [10, 2, 2, 3], [0, 5, 12, 3]],
@@ -142,7 +142,7 @@ class ArrangeStartPageTopTest extends TestCase {
 			$this->placement(id: 7, type: 'attention', grid: [0, 5, 12, 3]),
 		];
 
-		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
 			expected: [[0, 2, 4, 3], [4, 2, 2, 3], [6, 2, 2, 3], [8, 2, 2, 3], [10, 2, 2, 3], [0, 5, 12, 3]],
@@ -152,7 +152,7 @@ class ArrangeStartPageTopTest extends TestCase {
 		$this->assertTrue(condition: $page[2]->getContentArray()['iconOnly']);
 
 		$this->updated = [];
-		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 		$this->assertSame(expected: [], actual: $this->updated);
 	}//end testThePreviousRowGetsWideBrandTiles()
 
@@ -174,7 +174,7 @@ class ArrangeStartPageTopTest extends TestCase {
 			$this->tile(id: 8, title: 'Intranet', grid: [10, 22, 2, 3]),
 		];
 
-		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [7, 2, 1, 2], actual: $this->grid(placement: $page[2]));
 		$this->assertSame(expected: [4, 2, 2, 3], actual: $this->grid(placement: $page[5]));
@@ -193,17 +193,17 @@ class ArrangeStartPageTopTest extends TestCase {
 		$resized = $this->banner(id: 2);
 		$resized->setGridHeight(4);
 		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]), $resized], slug: 'start')
-			->run($this->createMock(originalClassName: IOutput::class));
+			->run($this->createMock(IOutput::class));
 		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]), $this->banner(id: 3)], slug: 'my-dashboard')
-			->run($this->createMock(originalClassName: IOutput::class));
+			->run($this->createMock(IOutput::class));
 		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [6, 0, 6, 2]), $this->banner(id: 4)], slug: 'start')
-			->run($this->createMock(originalClassName: IOutput::class));
+			->run($this->createMock(IOutput::class));
 		$this->assertSame(expected: [], actual: $this->updated);
 
 		$page = [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]), $this->banner(id: 5)];
-		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 		$this->updated = [];
-		$output        = $this->createMock(originalClassName: IOutput::class);
+		$output        = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 start page(s) laid out.');
 		$this->step(page: $page, slug: 'start')->run($output);
 		$this->assertSame(expected: [], actual: $this->updated);
@@ -217,7 +217,7 @@ class ArrangeStartPageTopTest extends TestCase {
 	public function testAHeaderThatIsNoBannerIsLeftAlone(): void {
 		$header = $this->placement(id: 2, type: 'header', grid: [0, 2, 7, 2]);
 		$header->setContentArray(content: ['title' => 'Welkom']);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 start page(s) laid out.');
 
 		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2]), $header], slug: 'start')->run($output);
@@ -234,7 +234,7 @@ class ArrangeStartPageTopTest extends TestCase {
 	 */
 	public function testABannerMissingFromThePageIsLaidOutAsFound(): void {
 		$banner = $this->banner(id: 2);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('1 start page(s) laid out.');
 
 		$this->step(page: [$this->placement(id: 1, type: 'title', grid: [0, 0, 12, 2])], slug: 'start', headers: [$banner])->run($output);
@@ -259,7 +259,7 @@ class ArrangeStartPageTopTest extends TestCase {
 			$this->tile(id: 6, title: 'Nextcloud', grid: [9, 2, 1, 2]),
 		];
 
-		$this->step(page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [4, 2, 2, 3], actual: $this->grid(placement: $page[3]));
 		$this->assertSame(expected: [8, 2, 2, 3], actual: $this->grid(placement: $page[4]));
@@ -274,14 +274,14 @@ class ArrangeStartPageTopTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->willThrowException(new RuntimeException(message: 'db gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new ArrangeStartPageTop(
 			placements: $placements,
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			dashboards: $this->createMock(DashboardMapper::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$step->run($output);
@@ -303,7 +303,7 @@ class ArrangeStartPageTopTest extends TestCase {
 			static fn (WidgetPlacement $p): WidgetPlacement => clone $p,
 			array_values(array_filter($page, static fn (WidgetPlacement $p): bool => $p->getWidgetId() === 'header'))
 		);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('header')->willReturn($headers);
 		$placements->method('findByDashboardId')->willReturn($page);
 		$placements->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
@@ -317,13 +317,13 @@ class ArrangeStartPageTopTest extends TestCase {
 
 		$dashboard = new Dashboard();
 		$dashboard->setSlug($slug);
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 
 		return new ArrangeStartPageTop(
 			placements: $placements,
 			dashboards: $dashboards,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 

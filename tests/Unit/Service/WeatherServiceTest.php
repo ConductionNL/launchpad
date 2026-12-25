@@ -52,15 +52,15 @@ class WeatherServiceTest extends TestCase {
 	private ICache $cache;
 
 	protected function setUp(): void {
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->config = $this->createMock(IConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->cache = $this->createMock(ICache::class);
 
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
 	}//end setUp()
@@ -91,7 +91,7 @@ class WeatherServiceTest extends TestCase {
 	 * @return WidgetPlacement
 	 */
 	private function placementWith(array $content): WidgetPlacement {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('getContentArray')->willReturn($content);
 
 		return $placement;
@@ -162,7 +162,7 @@ class WeatherServiceTest extends TestCase {
 			])
 		);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('upstream down'));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -187,7 +187,7 @@ class WeatherServiceTest extends TestCase {
 		$this->config->method('getUserValue')->willReturn('');
 		$this->cache->method('get')->willReturn(null);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('upstream down'));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -277,7 +277,7 @@ class WeatherServiceTest extends TestCase {
 		);
 
 		$this->cache->method('get')->willReturn(null);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('no upstream in test'));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -343,7 +343,7 @@ class WeatherServiceTest extends TestCase {
 		$this->config->method('getUserValue')->willReturn('');
 		$this->cache->method('get')->willReturn(null);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())->method('get')->with(
 			$this->stringStartsWith('https://example.invalid/w?q='),
 			['connect_timeout' => 10, 'timeout' => 15, 'http_errors' => false, 'allow_redirects' => false]

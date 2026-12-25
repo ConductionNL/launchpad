@@ -156,7 +156,7 @@ class ResourceExceptionContractTest extends TestCase {
 	 * @return void
 	 */
 	#[DataProvider('contracts')]
-	public function testCustomMessageKeepsCodeAndStatus(string $class, string $code, int $status): void {
+	public function testCustomMessageKeepsCodeAndStatus(string $class, string $code, int $status, string $message): void {
 		$exception = new $class('Custom detail');
 
 		$this->assertSame('Custom detail', $exception->getDisplayMessage());

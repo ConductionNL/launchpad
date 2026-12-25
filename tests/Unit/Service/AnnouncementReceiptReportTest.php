@@ -72,9 +72,9 @@ class AnnouncementReceiptReportTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
-		$this->receipts      = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
-		$this->audience      = $this->createMock(originalClassName: AnnouncementAudience::class);
+		$this->announcements = $this->createMock(AnnouncementServiceInterface::class);
+		$this->receipts      = $this->createMock(AnnouncementReceiptMapper::class);
+		$this->audience      = $this->createMock(AnnouncementAudience::class);
 		$this->announcements->method('isAuthor')->willReturnCallback(static fn (string $userId): bool => $userId === 'femke');
 		$this->audience->method('members')->willReturn(['anna', 'bart', 'cor', 'dirk']);
 		$this->receipts->method('findByAnnouncement')->willReturn(
@@ -93,7 +93,7 @@ class AnnouncementReceiptReportTest extends TestCase {
 	 * @return AnnouncementReceiptReport
 	 */
 	private function service(): AnnouncementReceiptReport {
-		$people = $this->createMock(originalClassName: ReadReceiptPeople::class);
+		$people = $this->createMock(ReadReceiptPeople::class);
 		$people->method('withPeople')->willReturnCallback(static fn (array $report): array => $report + ['departmentLabel' => '']);
 
 		return new AnnouncementReceiptReport(

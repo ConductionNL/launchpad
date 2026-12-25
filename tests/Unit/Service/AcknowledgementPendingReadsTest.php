@@ -88,33 +88,33 @@ class AcknowledgementPendingReadsTest extends TestCase {
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$own = [$byKey['ak-a'][0], $byKey['ak-b'][0], $byKey['ak-done'][0], self::placement(key: 'ak-gone', dashboardId: 1)];
 
-		$acks = $this->createMock(originalClassName: AcknowledgementMapper::class);
+		$acks = $this->createMock(AcknowledgementMapper::class);
 		$acks->expects($this->once())->method('findByUserForAnnouncements')
 			->with('alice', ['ak-a', 'ak-b', 'ak-done', 'ak-gone'])
 			->willReturn([$receipt]);
 		$acks->expects($this->never())->method('findByUserForAnnouncement');
 		$acks->expects($this->never())->method('existsFor');
 
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->expects($this->once())->method('findAcknowledgeableByDashboardIds')->with([1])->willReturn($own);
 		$placements->expects($this->once())->method('findByAnnouncementKeys')
 			->with(['ak-a', 'ak-b', 'ak-gone'])
 			->willReturn([...$byKey['ak-a'], ...$byKey['ak-b']]);
 		$placements->expects($this->never())->method('findByAnnouncementKey');
 
-		$dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboardMapper = $this->createMock(DashboardMapper::class);
 		$dashboardMapper->method('findByUserId')->with('alice')->willReturn([$dashboards[0]]);
 		$dashboardMapper->expects($this->once())->method('findByIds')->willReturn($dashboards);
 		$dashboardMapper->expects($this->never())->method('find');
 
-		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$shares = $this->createMock(DashboardShareMapper::class);
 		$shares->method('findForRecipient')->willReturn([]);
 		$shares->expects($this->once())->method('findByDashboardIds')->with(range(1, 40))->willReturn([$share]);
 		$shares->expects($this->never())->method('findByDashboardId');
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('get')->willReturn(null);
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturn([]);
 
 		$service = new AcknowledgementService(
@@ -122,7 +122,7 @@ class AcknowledgementPendingReadsTest extends TestCase {
 			placementMapper: $placements,
 			dashboardMapper: $dashboardMapper,
 			groupManager: $groups,
-			activityPublisher: $this->createMock(originalClassName: ActivityPublisher::class),
+			activityPublisher: $this->createMock(ActivityPublisher::class),
 			shareMapper: $shares,
 			adminTemplateService: $templates,
 		);
@@ -158,15 +158,15 @@ class AcknowledgementPendingReadsTest extends TestCase {
 		$bob->setShareWith('bob');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$acks = $this->createMock(originalClassName: AcknowledgementMapper::class);
+		$acks = $this->createMock(AcknowledgementMapper::class);
 		$acks->method('findByAnnouncement')->willReturn([]);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByAnnouncementKey')->with('ak-a')->willReturn([self::placement(key: 'ak-a', dashboardId: 1)]);
-		$dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboardMapper = $this->createMock(DashboardMapper::class);
 		$dashboardMapper->method('find')->with(1)->willReturn($dashboard);
-		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$shares = $this->createMock(DashboardShareMapper::class);
 		$shares->expects($this->once())->method('findByDashboardId')->with(1)->willReturn([$blank, $bob]);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->never())->method('get');
 
 		$service = new AcknowledgementService(
@@ -174,9 +174,9 @@ class AcknowledgementPendingReadsTest extends TestCase {
 			placementMapper: $placements,
 			dashboardMapper: $dashboardMapper,
 			groupManager: $groups,
-			activityPublisher: $this->createMock(originalClassName: ActivityPublisher::class),
+			activityPublisher: $this->createMock(ActivityPublisher::class),
 			shareMapper: $shares,
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
 		);
 
 		$report = $service->report(announcementKey: 'ak-a');

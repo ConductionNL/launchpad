@@ -34,7 +34,7 @@ class ShareNotifierOwnershipTest extends TestCase {
 
 	public function testTheNewOwnerIsToldWhichDashboardTheyNowOwn(): void {
 		$set          = [];
-		$notification = $this->createMock(originalClassName: INotification::class);
+		$notification = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturnCallback(
 				function (mixed ...$args) use (&$set, $setter, $notification): INotification {
@@ -44,16 +44,16 @@ class ShareNotifierOwnershipTest extends TestCase {
 			);
 		}
 
-		$manager = $this->createMock(originalClassName: INotificationManager::class);
+		$manager = $this->createMock(INotificationManager::class);
 		$manager->method('createNotification')->willReturn($notification);
 		$manager->expects($this->once())->method('notify')->with($notification);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->expects($this->never())->method($this->anything());
 
 		(new ShareNotifier(
 			notificationManager: $manager,
 			groupManager: $groups,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		))->ownershipTransferred(newOwnerId: 'bob', dashboardId: 12, dashboardName: 'Sales');
 
 		$this->assertSame(expected: ['launchpad'], actual: $set['setApp']);

@@ -51,9 +51,9 @@ class McpSharingToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
-		$this->shares = $this->createMock(originalClassName: DashboardShareService::class);
+		$this->shares = $this->createMock(DashboardShareService::class);
 	}//end setUp()
 
 	/**

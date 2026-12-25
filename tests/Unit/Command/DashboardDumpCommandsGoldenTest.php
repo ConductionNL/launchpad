@@ -131,13 +131,13 @@ class DashboardDumpCommandsGoldenTest extends TestCase {
 
 		$command = new DashboardDebugShareCommand(
 			commandService: new CommandService(logger: new NullLogger()),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			dashboardMapper: $this->dashboards(),
 			stores: new DebugShareStores(
 				shareMapper: $shares,
-				lockMapper: $this->createMock(originalClassName: DashboardLockMapper::class),
-				versionMapper: $this->createMock(originalClassName: DashboardVersionMapper::class),
-				viewMapper: $this->createMock(originalClassName: DashboardViewMapper::class)
+				lockMapper: $this->createMock(DashboardLockMapper::class),
+				versionMapper: $this->createMock(DashboardVersionMapper::class),
+				viewMapper: $this->createMock(DashboardViewMapper::class)
 			)
 		);
 
@@ -168,9 +168,9 @@ class DashboardDumpCommandsGoldenTest extends TestCase {
 		$lock = new DashboardLock();
 		$lock->setUserId('admin');
 		$lock->setCreatedAt('2026-11-25 12:00:00');
-		$locks = $this->createMock(originalClassName: DashboardLockMapper::class);
+		$locks = $this->createMock(DashboardLockMapper::class);
 		$locks->method('findActive')->with(self::UUID)->willReturn($lock);
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('countByDashboard')->with(self::UUID)->willReturn(2);
 		$views = [];
 		foreach ([3, 4] as $count) {
@@ -179,14 +179,14 @@ class DashboardDumpCommandsGoldenTest extends TestCase {
 			$views[] = $view;
 		}
 
-		$viewMapper = $this->createMock(originalClassName: DashboardViewMapper::class);
+		$viewMapper = $this->createMock(DashboardViewMapper::class);
 		$viewMapper->method('findByDashboardInRange')->willReturn($views);
-		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$shares = $this->createMock(DashboardShareMapper::class);
 		$shares->method('findByDashboardId')->willReturn([]);
 
 		$command = new DashboardDebugShareCommand(
 			commandService: new CommandService(logger: new NullLogger()),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			dashboardMapper: $this->dashboards(),
 			stores: new DebugShareStores(shareMapper: $shares, lockMapper: $locks, versionMapper: $versions, viewMapper: $viewMapper)
 		);

@@ -53,7 +53,7 @@ class CleanupScanCommandTest extends TestCase {
 		$service = $this->createMock(OrphanedDataCleanupService::class);
 		$service->method('scan')->willReturn($result);
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->method('info')->willReturnCallback(function ($message): void {
 			$this->audit[] = (string)$message;
 		});

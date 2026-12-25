@@ -220,7 +220,7 @@ class EmbedObjectStoreTest extends TestCase {
 				return ['results' => [['@self' => ['id' => 'tok-1'], 'name' => 'Website']]];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
 		$rows = (new EmbedObjectStore($container))->findBy(schema: 'embed_token', filters: ['name' => 'Website']);
@@ -275,7 +275,7 @@ class EmbedObjectStoreTest extends TestCase {
 				return true;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
 		return new EmbedObjectStore($container);
@@ -337,7 +337,7 @@ class EmbedObjectStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonObjectServiceIsUnavailable(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn('not a service');
 
 		$this->expectException(RuntimeException::class);

@@ -132,9 +132,9 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		}
 
 		$rows = array_map(static fn (int $id): array => ['id' => (string)$id], array_merge(array_keys($byId), $broken));
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetchAll')->willReturn($rows);
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnSelf();
 		$qb->method('orderBy')->willReturnSelf();
@@ -144,10 +144,10 @@ class MapPublicationOntoVersionsTest extends TestCase {
 			$qb->method('executeQuery')->willReturn($result);
 		}
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('find')->willReturnCallback(
 			static fn (int $id): Dashboard => $byId[$id] ?? throw new RuntimeException('row ' . $id . ' unreadable')
 		);
@@ -157,7 +157,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 			return $d;
 		});
 
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('findLatestByDashboard')->willReturnCallback(
 			fn (string $dashboardUuid, int $limit): array => array_slice($this->stored[$dashboardUuid] ?? [], 0, $limit)
 		);
@@ -166,7 +166,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 			return $v;
 		});
 
-		$versioning = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versioning = $this->createMock(DashboardVersionService::class);
 		$versioning->method('captureSnapshot')->willReturnCallback(
 			function (Dashboard $dashboard, string $createdBy, array $options): DashboardVersion {
 				$uuid = (string)$dashboard->getUuid();
@@ -178,7 +178,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 			}
 		);
 
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => $this->config[$key] ?? $default
 		);
@@ -191,12 +191,12 @@ class MapPublicationOntoVersionsTest extends TestCase {
 			stores: new VersionStores(
 				versionMapper: $versions,
 				dashboardMapper: $mapper,
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class),
 				db: $db
 			),
 			versioning: $versioning,
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 
@@ -209,7 +209,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	public function testAPublishedDashboardPointsAtItsWorkingCopy(): void {
 		$this->stored = ['intranet' => [self::version(uuid: 'intranet', number: 3), self::version(uuid: 'intranet', number: 2)]];
 		$d = self::dashboard(uuid: 'intranet', status: Dashboard::STATUS_PUBLISHED, at: '2026-10-01 09:00:00');
-		$this->step(dashboards: [$d])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(dashboards: [$d])->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [['intranet', 'jan', 'Saved at upgrade', true]], actual: $this->captured);
 		$published = $this->stored['intranet'][0];
@@ -229,7 +229,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	public function testPublishedAtFallsBackToUpdatedAt(): void {
 		$this->stored = ['x' => []];
 		$d = self::dashboard(uuid: 'x', status: Dashboard::STATUS_PUBLISHED);
-		$this->step(dashboards: [$d])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(dashboards: [$d])->run(output: $this->createMock(IOutput::class));
 		$this->assertSame(expected: '2026-11-01 08:00:00', actual: $this->stored['x'][0]->getPublishedAt());
 	}//end testPublishedAtFallsBackToUpdatedAt()
 
@@ -242,7 +242,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	public function testAScheduledDashboardKeepsItsMoment(): void {
 		$this->stored = ['agenda' => [self::version(uuid: 'agenda', number: 1)]];
 		$d = self::dashboard(uuid: 'agenda', status: Dashboard::STATUS_SCHEDULED, at: '2026-12-01 07:00:00');
-		$this->step(dashboards: [$d])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(dashboards: [$d])->run(output: $this->createMock(IOutput::class));
 
 		$scheduled = $this->stored['agenda'][0];
 		$this->assertNull(actual: $d->getPublishedVersionId());
@@ -262,7 +262,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		$this->stored = ['kept' => [self::version(uuid: 'kept', number: 4)], 'bare' => []];
 		$kept = self::dashboard(uuid: 'kept', status: Dashboard::STATUS_DRAFT);
 		$bare = self::dashboard(uuid: 'bare', status: Dashboard::STATUS_DRAFT);
-		$this->step(dashboards: [$kept, $bare])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(dashboards: [$kept, $bare])->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [['bare', 'jan', 'Saved at upgrade', true]], actual: $this->captured);
 		$this->assertCount(expectedCount: 1, haystack: $this->stored['bare']);
@@ -284,12 +284,12 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		$this->stored = ['intranet' => []];
 		$d    = self::dashboard(uuid: 'intranet', status: Dashboard::STATUS_PUBLISHED);
 		$step = $this->step(dashboards: [$d]);
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 		$this->assertSame(expected: '1', actual: $this->config[MapPublicationOntoVersions::DONE_KEY]);
 		$this->assertNotSame(expected: '', actual: $step->getName());
 
 		$this->captured = [];
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 		$this->assertSame(expected: [], actual: $this->captured);
 	}//end testItRunsOnce()
 
@@ -299,7 +299,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedReadWarnsAndRunsAgainNextTime(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$this->step(dashboards: [], failRead: true)->run(output: $output);
 		$this->assertArrayNotHasKey(key: MapPublicationOntoVersions::DONE_KEY, array: $this->config);
@@ -329,7 +329,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 		$scheduled->setScheduledVersionId(8);
 		$this->stored = ['p' => [self::version(uuid: 'p', number: 7)], 's' => [self::version(uuid: 's', number: 8)]];
 
-		$this->step(dashboards: [$published, $scheduled])->run(output: $this->createMock(originalClassName: IOutput::class));
+		$this->step(dashboards: [$published, $scheduled])->run(output: $this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->captured);
 		$this->assertSame(expected: [], actual: $this->updated);
@@ -347,7 +347,7 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	public function testAFailingDashboardWarnsAndLeavesTheMarkerUnset(): void {
 		$this->stored = ['ok' => []];
 		$ok = self::dashboard(uuid: 'ok', status: Dashboard::STATUS_DRAFT);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())
 			->method('warning')
 			->with('1 dashboard(s) could not be tied to a version; the step runs again on the next upgrade.');
@@ -364,20 +364,20 @@ class MapPublicationOntoVersionsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutADatabaseTheStepWarns(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$appConfig->expects($this->never())->method('setValueString');
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('Publication was not tied to versions: no database');
 		$step = new MapPublicationOntoVersions(
 			stores: new VersionStores(
-				versionMapper: $this->createMock(originalClassName: DashboardVersionMapper::class),
-				dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
+				versionMapper: $this->createMock(DashboardVersionMapper::class),
+				dashboardMapper: $this->createMock(DashboardMapper::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class)
 			),
-			versioning: $this->createMock(originalClassName: DashboardVersionService::class),
+			versioning: $this->createMock(DashboardVersionService::class),
 			appConfig: $appConfig,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$step->run(output: $output);

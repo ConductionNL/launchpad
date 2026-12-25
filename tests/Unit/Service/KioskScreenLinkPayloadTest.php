@@ -49,19 +49,19 @@ class KioskScreenLinkPayloadTest extends TestCase {
 	 * @return KioskService
 	 */
 	private function service(): KioskService {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['pieter', 'Pieter Jansen'], ['gone', null]]);
 
 		return new KioskService(
 			stores: new KioskStores(
-				playlistMapper: $this->createMock(originalClassName: KioskPlaylistMapper::class),
-				dashMapper: $this->createMock(originalClassName: DashboardMapper::class),
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-				shareService: $this->createMock(originalClassName: PublicShareService::class)
+				playlistMapper: $this->createMock(KioskPlaylistMapper::class),
+				dashMapper: $this->createMock(DashboardMapper::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class),
+				shareService: $this->createMock(PublicShareService::class)
 			),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			secureRandom: $this->createMock(originalClassName: ISecureRandom::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			secureRandom: $this->createMock(ISecureRandom::class),
+			logger: $this->createMock(LoggerInterface::class),
 			userManager: $users
 		);
 	}

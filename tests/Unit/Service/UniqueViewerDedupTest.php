@@ -35,9 +35,9 @@ class UniqueViewerDedupTest extends TestCase {
 	private UniqueViewerDedup $dedup;
 
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->cache = $this->createMock(ICache::class);
 
 		$this->cacheFactory->method('createDistributed')->willReturn(
 			$this->cache

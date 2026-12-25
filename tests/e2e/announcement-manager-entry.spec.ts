@@ -6,7 +6,6 @@
  * the Announcements tab: from Settings in the More menu, and from Manage on an
  * item in the widget, which opens the tab on that announcement.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

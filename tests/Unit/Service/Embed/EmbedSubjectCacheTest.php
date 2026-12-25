@@ -85,7 +85,7 @@ class EmbedSubjectCacheTest extends TestCase {
 		$this->assertNull(actual: $none->read());
 		$none->forget();
 
-		$broken = $this->createMock(originalClassName: ICacheFactory::class);
+		$broken = $this->createMock(ICacheFactory::class);
 		$broken->method('createDistributed')->willThrowException(new RuntimeException('no redis'));
 		$failing = new EmbedSubjectCache(cacheFactory: $broken);
 		$failing->keep(tokens: []);

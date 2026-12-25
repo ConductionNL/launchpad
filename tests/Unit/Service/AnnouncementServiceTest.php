@@ -163,7 +163,7 @@ class AnnouncementServiceTest extends TestCase {
 
 		if ($managers === null) {
 			// The former editor groups, as AnnouncementManagers reads them until the move to the delegation.
-			$managers = $this->createMock(originalClassName: AnnouncementManagers::class);
+			$managers = $this->createMock(AnnouncementManagers::class);
 			$managers->method('manages')->willReturnCallback(
 				fn (string $userId): bool => array_intersect($editorGroups, $this->groupsOf[$userId] ?? []) !== []
 			);
@@ -289,7 +289,7 @@ class AnnouncementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testADelegatedManagerAuthors(): void {
-		$managers = $this->createMock(originalClassName: AnnouncementManagers::class);
+		$managers = $this->createMock(AnnouncementManagers::class);
 		$managers->method('manages')->willReturnCallback(static fn (string $userId): bool => $userId === 'femke');
 		$service = $this->service(editorGroups: [], managers: $managers);
 

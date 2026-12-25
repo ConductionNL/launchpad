@@ -78,23 +78,23 @@ class DashboardAudienceTest extends TestCase {
 	 * @return DashboardAudience
 	 */
 	private function audience(array $found=[], ?EmbedSubjectCache $subjects=null): DashboardAudience {
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByParent')->willReturn($found['children'] ?? []);
-		$shares = $this->createMock(originalClassName: DashboardShareMapper::class);
+		$shares = $this->createMock(DashboardShareMapper::class);
 		if (($found['sharesFail'] ?? false) === true) {
 			$shares->method('findByDashboardId')->willThrowException(new RuntimeException('db gone'));
 		} else {
 			$shares->method('findByDashboardId')->willReturn($found['shares'] ?? []);
 		}
 
-		$public = $this->createMock(originalClassName: PublicShareMapper::class);
+		$public = $this->createMock(PublicShareMapper::class);
 		$public->method('findByDashboardUuid')->willReturn($found['public'] ?? []);
-		$kiosk = $this->createMock(originalClassName: KioskPlaylistMapper::class);
+		$kiosk = $this->createMock(KioskPlaylistMapper::class);
 		$kiosk->method('findActiveScreenLink')->willReturn($found['kiosk'] ?? null);
 
 		$container = null;
 		if (array_key_exists('tokens', $found) === true) {
-			$embeds = $this->createMock(originalClassName: EmbedTokenService::class);
+			$embeds = $this->createMock(EmbedTokenService::class);
 			if ($found['tokens'] === 'fail') {
 				$embeds->method('listTokens')->willThrowException(new RuntimeException('no store'));
 			} else {
@@ -104,7 +104,7 @@ class DashboardAudienceTest extends TestCase {
 				});
 			}
 
-			$container = $this->createMock(originalClassName: ContainerInterface::class);
+			$container = $this->createMock(ContainerInterface::class);
 			$byId = [EmbedTokenService::class => $embeds];
 			if ($subjects !== null) {
 				$byId[EmbedSubjectCache::class] = $subjects;
@@ -125,7 +125,7 @@ class DashboardAudienceTest extends TestCase {
 			shares: $shares,
 			publicShares: $public,
 			kiosk: $kiosk,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			container: $container
 		);
 	}//end audience()

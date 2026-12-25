@@ -88,11 +88,11 @@ class McpInstanceToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->templates  = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->resync     = $this->createMock(originalClassName: TemplateResyncServiceInterface::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->templates  = $this->createMock(AdminTemplateService::class);
+		$this->resync     = $this->createMock(TemplateResyncServiceInterface::class);
 
-		$gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$gate = $this->createMock(McpDashboardGate::class);
 		$gate->method('requireAdmin')->willReturn(null);
 		$gate->method('currentUserId')->willReturn('root');
 
@@ -103,8 +103,8 @@ class McpInstanceToolsTest extends TestCase {
 			templates: new AdminTemplateTools(
 				templateService: $this->templates,
 				resyncService: $this->resync,
-				exportService: $this->createMock(originalClassName: ExportServiceInterface::class),
-				importService: $this->createMock(originalClassName: ImportService::class)
+				exportService: $this->createMock(ExportServiceInterface::class),
+				importService: $this->createMock(ImportService::class)
 			)
 		);
 	}//end setUp()

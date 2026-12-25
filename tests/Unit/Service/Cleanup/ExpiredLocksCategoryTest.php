@@ -53,7 +53,7 @@ class ExpiredLocksCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: DashboardLockMapper::class);
+		$this->mapper   = $this->createMock(DashboardLockMapper::class);
 		$this->category = new ExpiredLocksCategory(lockMapper: $this->mapper);
 	}
 

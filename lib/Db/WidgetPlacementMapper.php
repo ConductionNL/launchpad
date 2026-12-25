@@ -41,6 +41,7 @@ use OCP\IDBConnection;
 class WidgetPlacementMapper extends QBMapper {
 	use AcknowledgeablePlacementQueries;
 	use ColumnMatchQueries;
+	use PlacementFieldCopy;
 
 	/**
 	 * findAcknowledged(): the placements that carry an announcement key.
@@ -564,4 +565,34 @@ class WidgetPlacementMapper extends QBMapper {
 	public function countByDashboardId(int $dashboardId): int {
 		return $this->countWhere(match: ['dashboard_id' => $dashboardId]);
 	}//end countByDashboardId()
+
+	/**
+	 * Count widget placements for many dashboards in one query per chunk
+	 * (REQ-TMPL-014), so the gallery does not ask once per template.
+	 *
+	 * @param int[] $dashboardIds The dashboard IDs.
+	 *
+	 * @return array<int,int> Placement count per dashboard ID; an ID
+	 *                        without placements is absent.
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function countByDashboardIds(array $dashboardIds): array {
+		$counts = [];
+		foreach (array_chunk(array_values(array_unique($dashboardIds)), 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('dashboard_id')
+				->selectAlias($qb->func()->count('*'), 'cnt')
+				->from($this->getTableName())
+				->where($qb->expr()->in('dashboard_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->groupBy('dashboard_id');
+			$cursor = $qb->executeQuery();
+			while (($row = $cursor->fetch()) !== false) {
+				$counts[(int)$row['dashboard_id']] = (int)$row['cnt'];
+			}
+
+			$cursor->closeCursor();
+		}
+
+		return $counts;
+	}//end countByDashboardIds()
 }//end class

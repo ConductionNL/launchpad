@@ -25,8 +25,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the carrier value objects without a Db or file dependency.
- *
- * @uses \OCA\LaunchPad\Service\WeatherQuery
  */
 #[CoversClass(\OCA\LaunchPad\Controller\GroupDashboardTarget::class)]
 #[CoversClass(\OCA\LaunchPad\Service\ShowcaseInstallOptions::class)]

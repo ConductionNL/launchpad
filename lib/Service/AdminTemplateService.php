@@ -491,8 +491,8 @@ class AdminTemplateService {
 	 * Returns a serialised list of `{uuid, name, description, category,
 	 * previewImage, gridColumns, widgetCount, lastUpdatedAt}` entries
 	 * suitable for direct return to the frontend. Widget bodies are not
-	 * fetched — `widgetCount` comes from a single COUNT query per
-	 * template via {@see WidgetPlacementMapper::countByDashboardId()}.
+	 * fetched — `widgetCount` comes from one grouped COUNT query for all
+	 * listed templates via {@see WidgetPlacementMapper::countByDashboardIds()}.
 	 * Only templates offered to the user are listed: see {@see TemplateAudience}.
 	 *
 	 * @param string      $userId   The user the gallery is for.
@@ -519,9 +519,19 @@ class AdminTemplateService {
 			static fn (Dashboard $template): bool => $audience->offers(template: $template, userGroupIds: $userGroupIds)
 		);
 
+		$widgetCounts = [];
+		if ($templates !== []) {
+			$widgetCounts = $this->stores->placementMapper->countByDashboardIds(
+				dashboardIds: array_map(static fn (Dashboard $template): int => (int)$template->getId(), array_values($templates))
+			);
+		}
+
 		$result = [];
 		foreach ($templates as $template) {
-			$result[] = $this->galleryCard(template: $template);
+			$result[] = $this->galleryCard(
+				template: $template,
+				widgetCount: ($widgetCounts[(int)$template->getId()] ?? 0)
+			);
 		}
 
 		return $result;
@@ -530,11 +540,12 @@ class AdminTemplateService {
 	/**
 	 * One gallery card for a template.
 	 *
-	 * @param Dashboard $template The template on offer.
+	 * @param Dashboard $template    The template on offer.
+	 * @param int       $widgetCount The widgets placed on it, counted once for the whole gallery.
 	 *
 	 * @return array<string, mixed> The card the gallery lists.
 	 */
-	private function galleryCard(Dashboard $template): array {
+	private function galleryCard(Dashboard $template, int $widgetCount): array {
 		return [
 			'uuid' => $template->getUuid(),
 			'name' => $template->getName(),
@@ -542,9 +553,7 @@ class AdminTemplateService {
 			'category' => $template->getTemplateCategory(),
 			'previewImage' => $template->getTemplatePreviewImage(),
 			'gridColumns' => $template->getGridColumns(),
-			'widgetCount' => $this->stores->placementMapper->countByDashboardId(
-				dashboardId: (int)$template->getId()
-			),
+			'widgetCount' => $widgetCount,
 			'lastUpdatedAt' => $template->getUpdatedAt(),
 		];
 	}//end galleryCard()

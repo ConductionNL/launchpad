@@ -726,9 +726,9 @@ class TemplateResyncServiceTest extends TestCase {
 	public function testAnInlineResyncKeepsPublishAllCopies(): void {
 		$copy        = $this->oneChangedCopy();
 		$version     = new DashboardVersion();
-		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturn($version);
-		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication = $this->createMock(DashboardPublicationService::class);
 		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
 
 		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->resync(

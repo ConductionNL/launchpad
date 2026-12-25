@@ -44,7 +44,7 @@ class SnapshotDebounceTest extends TestCase {
 	 * @return SnapshotDebounce
 	 */
 	private function debounce(?ICache $cache): SnapshotDebounce {
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturnCallback(
 			static function (string $prefix='') use ($cache): ICache {
 				if ($prefix !== 'ns_' || $cache === null) {
@@ -57,7 +57,7 @@ class SnapshotDebounceTest extends TestCase {
 
 		return new SnapshotDebounce(
 			cacheFactory: $factory,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			namespace: 'ns_',
 			seconds: 60
 		);
@@ -69,7 +69,7 @@ class SnapshotDebounceTest extends TestCase {
 	 * @return void
 	 */
 	public function testStartStoresTheKeyForTheWindow(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->once())->method('set')->with('launchpad_ver_debounce_abc', 1, 60);
 
 		$this->debounce(cache: $cache)->start(uuid: 'abc');
@@ -81,7 +81,7 @@ class SnapshotDebounceTest extends TestCase {
 	 * @return void
 	 */
 	public function testActiveWhenTheCacheHoldsTheKey(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('hasKey')->willReturnCallback(
 			static fn (string $key): bool => $key === 'launchpad_ver_debounce_abc'
 		);
@@ -109,7 +109,7 @@ class SnapshotDebounceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCacheAllowsTheSnapshot(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('hasKey')->willThrowException(new RuntimeException(message: 'down'));
 		$cache->method('set')->willThrowException(new RuntimeException(message: 'down'));
 		$debounce = $this->debounce(cache: $cache);

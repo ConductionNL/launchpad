@@ -126,7 +126,7 @@ class TemplateServicePublishedCopyTest extends TestCase {
 		$source->setAnnouncementKey('key-1');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('insert')->willReturnCallback(
 			static function (Dashboard $dashboard): Dashboard {
 				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -134,7 +134,7 @@ class TemplateServicePublishedCopyTest extends TestCase {
 				return $dashboard;
 			}
 		);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturn([$source]);
 		$inserted = [];
 		$placements->method('insert')->willReturnCallback(

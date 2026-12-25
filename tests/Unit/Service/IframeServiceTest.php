@@ -150,10 +150,10 @@ class IframeServiceTest extends TestCase {
 
 	public function testTheProbeNeverFollowsARedirectAndAsksForHeadersOnly(): void {
 		$this->allowHosts(['example.com']);
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getHeader')->willReturn('');
 		$seen = [];
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			static function (string $uri, array $options) use (&$seen, $response): IResponse {
 				$seen = $options;

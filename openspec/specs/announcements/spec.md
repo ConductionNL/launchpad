@@ -598,6 +598,8 @@ excluded categories MUST hide an announcement only when every category it has is
 - **THEN** the announcement is stored with `categories` ["Privacy", "ICT"] and `category` "Privacy"
 - **AND** its card shows "Privacy, ICT"
 
+@e2e exclude covered by src/dialogs/__tests__/AnnouncementDialog.categories.spec.js 'offers Privacy, takes the typed ICT and sends both with Privacy first' and 'lets the category picker take a typed name' (vitest, mutation-checked: dropping the known categories from the options or the picker's `taggable` fails them) and AnnouncementInputTest::testSeveralCategoriesAreStoredAsAList (phpunit, the stored `categories` list with the first as `category`)
+
 #### Scenario: Followers of either category are told
 
 - **GIVEN** Pieter follows "Privacy" and Sanne follows "ICT"

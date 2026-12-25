@@ -27,13 +27,13 @@ use OCP\DB\IResult;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for SettingDelegations.
- *
- * @covers \OCA\LaunchPad\Db\SettingDelegations
  */
+#[CoversClass(\OCA\LaunchPad\Db\SettingDelegations::class)]
 class SettingDelegationsTest extends TestCase {
 
 	/**
@@ -45,14 +45,14 @@ class SettingDelegationsTest extends TestCase {
 	 * @return SettingDelegations
 	 */
 	private function reader(array|false $row, array &$record): SettingDelegations {
-		$result = $this->createMock(originalClassName: IResult::class);
+		$result = $this->createMock(IResult::class);
 		$result->method('fetch')->willReturn($row);
 		$result->expects($this->once())->method('closeCursor');
 
-		$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+		$expr = $this->createMock(IExpressionBuilder::class);
 		$expr->method('in')->willReturnCallback(static fn (string $column, $value): string => $column . ' IN ' . $value);
 
-		$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+		$qb = $this->createMock(IQueryBuilder::class);
 		$qb->method('expr')->willReturn($expr);
 		$qb->method('select')->willReturnSelf();
 		$qb->method('from')->willReturnCallback(function (string $table) use ($qb, &$record) {
@@ -71,7 +71,7 @@ class SettingDelegationsTest extends TestCase {
 		});
 		$qb->method('executeQuery')->willReturn($result);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturn($qb);
 
 		return new SettingDelegations(db: $db);
@@ -135,7 +135,7 @@ class SettingDelegationsTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingToLookUpSendsNoQuery(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('getQueryBuilder');
 		$reader = new SettingDelegations(db: $db);
 

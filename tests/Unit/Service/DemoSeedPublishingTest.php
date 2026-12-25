@@ -49,7 +49,7 @@ class DemoSeedPublishingTest extends TestCase {
 	 * @return AdminSettingMapper
 	 */
 	private function settingsMapper(): AdminSettingMapper {
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('getValue')->willReturnCallback(fn (string $key, mixed $default = null): mixed => $this->settings[$key] ?? $default);
 		$mapper->method('setSetting')->willReturnCallback(function (string $key, mixed $value) {
 			$this->settings[$key] = $value;
@@ -68,9 +68,9 @@ class DemoSeedPublishingTest extends TestCase {
 		$this->settings = ['announcement_editor_groups' => ['redactie']];
 		$publishing     = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
-			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $this->createMock(originalClassName: KioskService::class),
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			shares: $this->createMock(PublicShareService::class),
+			kiosk: $this->createMock(KioskService::class),
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$publishing->mergeAdminSettings(values: ['announcement_editor_groups' => ['communicatie', 'redactie']]);
@@ -88,15 +88,15 @@ class DemoSeedPublishingTest extends TestCase {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$open->setToken('open-token');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$shares = $this->createMock(originalClassName: PublicShareService::class);
+		$shares = $this->createMock(PublicShareService::class);
 		$shares->method('listActiveShares')->willReturn([$open]);
 		$shares->expects($this->never())->method('createPublicShare');
 
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $shares,
-			kiosk: $this->createMock(originalClassName: KioskService::class),
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			kiosk: $this->createMock(KioskService::class),
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$this->assertSame(expected: 'open-token', actual: $publishing->publishStartPage(dashboardUuid: 'd8', publisher: 'beheer'));
@@ -116,14 +116,14 @@ class DemoSeedPublishingTest extends TestCase {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$open->setToken('open-token');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$shares = $this->createMock(originalClassName: PublicShareService::class);
+		$shares = $this->createMock(PublicShareService::class);
 		$shares->method('listActiveShares')->willReturn([$open]);
 
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $shares,
-			kiosk: $this->createMock(originalClassName: KioskService::class),
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			kiosk: $this->createMock(KioskService::class),
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$publishing->publishStartPage(dashboardUuid: 'd8', publisher: 'beheer');
@@ -141,15 +141,15 @@ class DemoSeedPublishingTest extends TestCase {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$created->setToken('new-token');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$shares = $this->createMock(originalClassName: PublicShareService::class);
+		$shares = $this->createMock(PublicShareService::class);
 		$shares->method('listActiveShares')->willReturn([]);
 		$shares->expects($this->once())->method('createPublicShare')->willReturn($created);
 
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
 			shares: $shares,
-			kiosk: $this->createMock(originalClassName: KioskService::class),
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			kiosk: $this->createMock(KioskService::class),
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$this->assertSame(expected: 'new-token', actual: $publishing->publishStartPage(dashboardUuid: 'd8', publisher: 'beheer'));
@@ -167,7 +167,7 @@ class DemoSeedPublishingTest extends TestCase {
 		$existing->setName('Kantine');
 		$existing->setToken('kiosk-token');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk = $this->createMock(KioskService::class);
 		$kiosk->method('listPlaylists')->willReturn([$existing]);
 		$kiosk->expects($this->never())->method('createPlaylist');
 		$kiosk->expects($this->once())->method('updatePlaylist')
@@ -176,9 +176,9 @@ class DemoSeedPublishingTest extends TestCase {
 
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
-			shares: $this->createMock(originalClassName: PublicShareService::class),
+			shares: $this->createMock(PublicShareService::class),
 			kiosk: $kiosk,
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$token = $publishing->ensurePlaylist(
@@ -197,9 +197,9 @@ class DemoSeedPublishingTest extends TestCase {
 		$this->settings = ['announcement_editor_groups' => 'redactie'];
 		$publishing     = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
-			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $this->createMock(originalClassName: KioskService::class),
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			shares: $this->createMock(PublicShareService::class),
+			kiosk: $this->createMock(KioskService::class),
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$publishing->mergeAdminSettings(values: ['announcement_editor_groups' => ['communicatie']]);
@@ -225,7 +225,7 @@ class DemoSeedPublishingTest extends TestCase {
 		$created = new KioskPlaylist();
 		$created->setToken('new-token');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk = $this->createMock(KioskService::class);
 		$kiosk->method('listPlaylists')->with('beheer')->willReturn([$revoked, $other]);
 		$kiosk->expects($this->never())->method('updatePlaylist');
 		$kiosk->expects($this->once())->method('createPlaylist')
@@ -237,9 +237,9 @@ class DemoSeedPublishingTest extends TestCase {
 
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
-			shares: $this->createMock(originalClassName: PublicShareService::class),
+			shares: $this->createMock(PublicShareService::class),
 			kiosk: $kiosk,
-			delegation: $this->createMock(originalClassName: AnnouncementDelegation::class)
+			delegation: $this->createMock(AnnouncementDelegation::class)
 		);
 
 		$this->assertSame(expected: 'new-token', actual: $publishing->ensurePlaylist(playlist: ['name' => 'Kantine'], publisher: 'beheer'));
@@ -252,12 +252,12 @@ class DemoSeedPublishingTest extends TestCase {
 	 * @return void
 	 */
 	public function testDelegationsReachTheAnnouncementsSetting(): void {
-		$delegation = $this->createMock(originalClassName: AnnouncementDelegation::class);
+		$delegation = $this->createMock(AnnouncementDelegation::class);
 		$delegation->expects($this->once())->method('delegate')->with(['communicatie'])->willReturn(1);
 		$publishing = new DemoSeedPublishing(
 			settings: $this->settingsMapper(),
-			shares: $this->createMock(originalClassName: PublicShareService::class),
-			kiosk: $this->createMock(originalClassName: KioskService::class),
+			shares: $this->createMock(PublicShareService::class),
+			kiosk: $this->createMock(KioskService::class),
 			delegation: $delegation
 		);
 

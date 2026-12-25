@@ -26,6 +26,8 @@ use OCA\LaunchPad\Service\DraftSaveGuard;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -33,13 +35,12 @@ use RuntimeException;
 /**
  * The checks a draft save runs on each added and changed widget before it
  * writes anything.
- *
- * @covers \OCA\LaunchPad\Service\DraftSaveGuard
- * @uses \OCA\LaunchPad\Service\DashboardDraft
- * @uses \OCA\LaunchPad\Service\DraftRules
- * @uses \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Exception\ResourceException
  */
+#[CoversClass(\OCA\LaunchPad\Service\DraftSaveGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardDraft::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DraftRules::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class DraftSaveGuardTest extends TestCase {
 
 	/**
@@ -58,8 +59,8 @@ class DraftSaveGuardTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
-		$this->placements  = $this->createMock(originalClassName: WidgetPlacementService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
+		$this->placements  = $this->createMock(WidgetPlacementService::class);
 	}//end setUp()
 
 	/**
@@ -68,14 +69,14 @@ class DraftSaveGuardTest extends TestCase {
 	 * @return DraftSaveGuard
 	 */
 	private function guard(): DraftSaveGuard {
-		$roles = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roles = $this->createMock(RoleFeaturePermissionService::class);
 		$roles->method('isWidgetAllowed')->willReturn(true);
 
 		return new DraftSaveGuard(
 			permissions: $this->permissions,
 			roleWidgets: $roles,
 			placements: $this->placements,
-			rules: new DraftRules(rules: $this->createMock(originalClassName: ConditionalServiceInterface::class), permissions: $this->permissions)
+			rules: new DraftRules(rules: $this->createMock(ConditionalServiceInterface::class), permissions: $this->permissions)
 		);
 	}//end guard()
 

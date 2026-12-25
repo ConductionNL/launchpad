@@ -21,11 +21,10 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\OfficeFileRequest;
 use OCA\LaunchPad\Service\OfficeTilesService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\OfficeFileRequest
- */
+#[CoversClass(\OCA\LaunchPad\Service\OfficeFileRequest::class)]
 class OfficeFileRequestTest extends TestCase {
 
 	/**

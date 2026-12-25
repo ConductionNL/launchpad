@@ -110,26 +110,26 @@ class AdminControllerRolesAndTemplatesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->templateService = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->roleService = $this->createMock(originalClassName: RoleService::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->feedRefresh = $this->createMock(originalClassName: FeedRefreshService::class);
+		$this->templateService = $this->createMock(AdminTemplateService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->roleService = $this->createMock(RoleService::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->feedRefresh = $this->createMock(FeedRefreshService::class);
 
 		$this->controller = new AdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			templates: new AdminTemplateTools(
 				templateService: $this->templateService,
-				exportService: $this->createMock(originalClassName: ExportService::class),
-				importService: $this->createMock(originalClassName: ImportService::class),
-				resyncService: $this->createMock(originalClassName: TemplateResyncService::class)
+				exportService: $this->createMock(ExportService::class),
+				importService: $this->createMock(ImportService::class),
+				resyncService: $this->createMock(TemplateResyncService::class)
 			),
 			settings: new AdminSettingsTools(
-				settingsService: $this->createMock(originalClassName: AdminSettingsService::class),
+				settingsService: $this->createMock(AdminSettingsService::class),
 				groupManager: $this->groupManager,
-				footerService: $this->createMock(originalClassName: FooterService::class),
-				setupWizardService: $this->createMock(originalClassName: SetupWizardService::class)
+				footerService: $this->createMock(FooterService::class),
+				setupWizardService: $this->createMock(SetupWizardService::class)
 			),
 			context: new AdminContext(caller: new AdminCallerAndRoles(
 				roleService: $this->roleService,
@@ -147,7 +147,7 @@ class AdminControllerRolesAndTemplatesTest extends TestCase {
 	 * @return IUser
 	 */
 	private function signIn(string $uid): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn(value: $uid);
 		$this->userSession->method('getUser')->willReturn(value: $user);
 		return $user;

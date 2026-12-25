@@ -22,17 +22,18 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\PlacementReader;
 use OCA\LaunchPad\Service\TemplateService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for a template copy taking the published version.
- *
- * @covers \OCA\LaunchPad\Service\TemplateService
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Service\UuidV4
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\PlacementLayout
  */
+#[CoversClass(\OCA\LaunchPad\Service\TemplateService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UuidV4::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementLayout::class)]
 class TemplateServicePublishedCopyTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class TemplateServicePublishedCopyTest extends TestCase {
 		$published->setWidgetId('news');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('insert')->willReturnCallback(
 			static function (Dashboard $dashboard): Dashboard {
 				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -63,7 +64,7 @@ class TemplateServicePublishedCopyTest extends TestCase {
 				return $dashboard;
 			}
 		);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->expects($this->never())->method('findByDashboardId');
 		$inserted = [];
 		$placements->method('insert')->willReturnCallback(
@@ -72,7 +73,7 @@ class TemplateServicePublishedCopyTest extends TestCase {
 				return $placement;
 			}
 		);
-		$reader = $this->createMock(originalClassName: PlacementReader::class);
+		$reader = $this->createMock(PlacementReader::class);
 		$reader->method('forTemplateCopy')->willReturn([$published]);
 		$reader->method('dashboardFieldsForViewer')->willReturn(['name' => 'Intranet', 'gridColumns' => 12]);
 

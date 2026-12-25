@@ -18,7 +18,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+ * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use InvalidArgumentException;
 /**
  * Checks an announcement's list of categories.
  *
- * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+ * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
  */
 final class AnnouncementCategoryList {
 	/**
@@ -72,7 +72,7 @@ final class AnnouncementCategoryList {
 	 *
 	 * @throws InvalidArgumentException When it is not a list of names, a name is too long, or there are too many.
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 	 */
 	public static function parse(mixed $value): array {
 		if ($value === null) {

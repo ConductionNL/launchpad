@@ -23,22 +23,23 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\KioskStores;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\KioskPlaylist;
 use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Exception\PlaylistNotFoundException;
+use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
+use OCA\LaunchPad\Service\KioskStores;
 use OCA\LaunchPad\Service\PublicShareService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -173,9 +174,7 @@ class KioskServiceTest extends TestCase {
 	// dwell + refresh clamping
 	// -------------------------------------------------------------------------
 
-	/**
-	 * @dataProvider clampProvider
-	 */
+	#[DataProvider('clampProvider')]
 	public function testCreatePlaylistClampsDwellAndRefresh(
 		int $dwellIn,
 		int $dwellOut,
@@ -525,7 +524,7 @@ class KioskServiceTest extends TestCase {
 		$placement->setId(5);
 		$this->placementMapper->method('findByDashboardId')->willReturn([$placement]);
 
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->expects($this->once())
 			->method('visiblePlacements')
 			->with($this->callback(callback: static fn (array $placements): bool => $placements[0]['id'] === 5), '', false)

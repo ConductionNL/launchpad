@@ -16,9 +16,11 @@ LaunchPad MUST ship `openapi.json` (OpenAPI 3.1) at the repository root, generat
 
 #### Scenario: Integrator reads the dashboard endpoints
 
+@e2e exclude covered by tests/Unit/Middleware/Support/OpenApiStabilityTest.php::testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword (phpunit)
+
 - **GIVEN** Mark, an integrator, opens the LaunchPad API page in the documentation
 - **WHEN** he looks up listing dashboards
-- **THEN** he finds `GET /index.php/apps/launchpad/api/dashboards` with its response fields and "Authentication: Nextcloud user, app password accepted"
+- **THEN** he finds `GET /dashboards` under the base `/index.php/apps/launchpad/api/v1` with its response fields, "Needs a signed-in Nextcloud user" and the basic scheme "A Nextcloud user name with an app password."
 
 ### Requirement: Every operation states its stability (REQ-RAPI-002)
 
@@ -26,9 +28,11 @@ Every operation MUST carry `x-launchpad-stability` of `public` or `internal`. A 
 
 #### Scenario: Internal route marked
 
+@e2e exclude covered by tests/Unit/Middleware/Support/OpenApiStabilityTest.php::testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic (phpunit)
+
 - **GIVEN** the route LaunchPad's own admin page uses to preview visibility rules
 - **WHEN** Mark reads its entry
-- **THEN** it is labelled "internal: may change without notice"
+- **THEN** its operation carries `x-launchpad-stability: internal`
 
 ### Requirement: The reference cannot drift from the routes (REQ-RAPI-003)
 

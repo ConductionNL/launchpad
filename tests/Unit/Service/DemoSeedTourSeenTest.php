@@ -150,7 +150,7 @@ class DemoSeedTourSeenTest extends TestCase {
 		$this->manifest = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'lp-manifest');
 		file_put_contents(filename: $this->manifest, data: (string)json_encode(value: ['walkthrough' => ['version' => $manifestVersion]]));
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('get')->willReturnCallback(function (string $gid) use ($members): ?IGroup {
 			if (isset($members[$gid]) === false) {
 				return null;
@@ -158,12 +158,12 @@ class DemoSeedTourSeenTest extends TestCase {
 
 			$users = [];
 			foreach ($members[$gid] as $uid) {
-				$user = $this->createMock(originalClassName: IUser::class);
+				$user = $this->createMock(IUser::class);
 				$user->method('getUID')->willReturn(value: $uid);
 				$users[] = $user;
 			}
 
-			$group = $this->createMock(originalClassName: IGroup::class);
+			$group = $this->createMock(IGroup::class);
 			$group->method('getUsers')->willReturn(value: $users);
 			return $group;
 		});
@@ -183,7 +183,7 @@ class DemoSeedTourSeenTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default=''): string => $this->prefs[$user] ?? (string)$default
 		);
@@ -200,10 +200,10 @@ class DemoSeedTourSeenTest extends TestCase {
 	 */
 	private function stores(): ShowcaseStores {
 		return new ShowcaseStores(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			lockingProvider: $this->createMock(originalClassName: ILockingProvider::class)
+			dashboardMapper: $this->createMock(DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			db: $this->createMock(IDBConnection::class),
+			lockingProvider: $this->createMock(ILockingProvider::class)
 		);
 	}//end stores()
 
@@ -214,9 +214,9 @@ class DemoSeedTourSeenTest extends TestCase {
 	 */
 	private function platform(): ShowcasePlatform {
 		return new ShowcasePlatform(
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
-			dashboardManager: $this->createMock(originalClassName: IManager::class),
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+			appConfig: $this->createMock(IAppConfig::class),
+			dashboardManager: $this->createMock(IManager::class),
+			urlGenerator: $this->createMock(IURLGenerator::class)
 		);
 	}//end platform()
 }//end class

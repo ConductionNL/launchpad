@@ -15,8 +15,11 @@ import * as path from 'path'
 import { describe, expect, it } from 'vitest'
 import {
 	failures,
+	FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS,
 	FIRST_PAINT_RECORDER,
+	firstContentLimitMs,
 	firstPaintEntries,
+	judgeWithOneRemeasure,
 	largestPaintLines,
 	medianOf,
 	readLargestPaints,
@@ -129,6 +132,79 @@ describe('summarise and failures', () => {
 			'the page never became usable (a request or a loading indicator stayed up)',
 		])
 		expect(summaryLine(result)).toContain('first useful content n/a')
+	})
+})
+
+describe('firstContentLimitMs', () => {
+	it('keeps the entry limit outside GitHub Actions', () => {
+		expect(firstContentLimitMs(ENTRY, {})).toBe(300)
+		expect(firstContentLimitMs(ENTRY, { GITHUB_ACTIONS: '' })).toBe(300)
+	})
+
+	it('is 400 ms on a GitHub runner, and names it in the failure line', () => {
+		expect(FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS).toBe(400)
+		const limit = firstContentLimitMs(ENTRY, { GITHUB_ACTIONS: 'true' })
+		expect(limit).toBe(400)
+		const result = summarise({ ...ENTRY, firstContentMs: limit }, '/', 450, 1, [
+			sample({ firstContentMs: 410 }),
+		])
+		expect(failures(result)).toEqual(['first useful content 410 ms > 400 ms'])
+	})
+
+	it('never lowers an entry that already allows more', () => {
+		expect(
+			firstContentLimitMs(
+				{ ...ENTRY, firstContentMs: 500 },
+				{ GITHUB_ACTIONS: 'true' },
+			),
+		).toBe(500)
+	})
+})
+
+describe('judgeWithOneRemeasure (launchpad#4674)', () => {
+	const LIMITED = { ...ENTRY, firstContentMs: 400 }
+	const reading = (firstContentMs: number) =>
+		summarise(LIMITED, '/', 450, 1, [sample({ firstContentMs })])
+	const measuring = (values: number[]) => {
+		let taken = 0
+		return {
+			measure: async () => reading(values[taken++]),
+			taken: () => taken,
+		}
+	}
+
+	it('measures only once when the first reading is within the limit', async () => {
+		const run = measuring([390, 999])
+		const verdict = await judgeWithOneRemeasure(run.measure)
+		expect(run.taken()).toBe(1)
+		expect(verdict.readings).toHaveLength(1)
+		expect(verdict.over).toEqual([])
+	})
+
+	it('passes when the first reading is over and the re-measured one within', async () => {
+		const run = measuring([408, 380])
+		const verdict = await judgeWithOneRemeasure(run.measure)
+		expect(run.taken()).toBe(2)
+		expect(verdict.over).toEqual([])
+		expect(verdict.result.firstContentMs).toBe(380)
+	})
+
+	it('fails only when both readings are over, naming both and the limit', async () => {
+		const run = measuring([408, 412])
+		const verdict = await judgeWithOneRemeasure(run.measure)
+		expect(run.taken()).toBe(2)
+		expect(verdict.over).toContain(
+			'first reading: first useful content 408 ms > 400 ms',
+		)
+		expect(verdict.over).toContain(
+			're-measured: first useful content 412 ms > 400 ms',
+		)
+		expect(verdict.over[0]).toContain(
+			'first useful content 408 ms (limit 400 ms)',
+		)
+		expect(verdict.over[1]).toContain(
+			'first useful content 412 ms (limit 400 ms)',
+		)
 	})
 })
 

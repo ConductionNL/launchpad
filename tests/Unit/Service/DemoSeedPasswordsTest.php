@@ -32,12 +32,12 @@ class DemoSeedPasswordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyExistingSeedUsersWithAnotherPasswordAreChanged(): void {
-		$hanneke = $this->createMock(originalClassName: IUser::class);
+		$hanneke = $this->createMock(IUser::class);
 		$hanneke->expects($this->once())->method('setPassword')->with('New-2027!')->willReturn(true);
-		$pieter = $this->createMock(originalClassName: IUser::class);
+		$pieter = $this->createMock(IUser::class);
 		$pieter->expects($this->never())->method('setPassword');
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnMap([['hanneke', $hanneke], ['pieter', $pieter], ['gone', null]]);
 		$users->method('checkPassword')->willReturnCallback(
 			static fn (string $loginName, string $password): IUser|false => ($loginName === 'pieter' ? $pieter : false)
@@ -57,7 +57,7 @@ class DemoSeedPasswordsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmptyPasswordChangesNothing(): void {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->expects($this->never())->method('get');
 
 		$this->assertSame([], (new DemoSeedPasswords(users: $users))->follow(seed: ['users' => [['id' => 'hanneke']]], password: ''));

@@ -40,6 +40,7 @@ function mountedShape(placement, widget) {
 				},
 				LazyMount: false,
 				WidgetErrorBoundary: false,
+				WidgetMenuActionsRelay: false,
 			},
 		},
 	})

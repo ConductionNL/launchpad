@@ -67,11 +67,11 @@ class DashboardSublineTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $params = []): string => vsprintf($text, $params)
 		);
@@ -190,7 +190,7 @@ class DashboardSublineTest extends TestCase {
 	 * @return void
 	 */
 	public function testGroupNamesTheGroup(): void {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getDisplayName')->willReturn('Communications');
 		$this->groupManager->method('get')->with('comms')->willReturn($group);
 
@@ -265,14 +265,14 @@ class DashboardSublineTest extends TestCase {
 		$this->placementMapper->method('countByDashboardId')->willReturn(14);
 		$this->placementMapper->method('findByDashboardId')->willReturn([]);
 
-		$dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$dashboards = $this->createMock(DashboardService::class);
 		$dashboards->method('getVisibleToUser')->willReturn([
 			['dashboard' => $shared, 'source' => Dashboard::SOURCE_SHARED],
 			['dashboard' => $own, 'source' => Dashboard::SOURCE_USER],
 		]);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($this->l10n);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRouteAbsolute')->willReturn('https://nc.example/apps/launchpad/');
 		$urls->method('imagePath')->willReturn('/apps/launchpad/img/app.svg');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
@@ -280,13 +280,13 @@ class DashboardSublineTest extends TestCase {
 		$provider = new LaunchPadSearchProvider(
 			dashboardService: $dashboards,
 			placementMapper: $this->placementMapper,
-			metadataService: $this->createMock(originalClassName: MetadataService::class),
+			metadataService: $this->createMock(MetadataService::class),
 			links: new SearchLinks(l10nFactory: $factory, urlGenerator: $urls, subline: $this->subline)
 		);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$query = $this->createMock(originalClassName: ISearchQuery::class);
+		$query = $this->createMock(ISearchQuery::class);
 		$query->method('getTerm')->willReturn('team');
 
 		$sublines = array_map(

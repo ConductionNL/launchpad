@@ -36,6 +36,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\IPreview;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -245,9 +246,8 @@ class FilesWidgetServiceTest extends TestCase {
 	/**
 	 * REQ-FLS-009: a folder in its owner's trash bin, or unknown to the
 	 * file cache, is gone.
-	 *
-	 * @dataProvider goneFolderProvider
 	 */
+	#[DataProvider('goneFolderProvider')]
 	public function testFolderNotFoundWhenTheFolderIsTrashedOrUnknown(?string $cachePath): void {
 		$this->userFolder->method('getById')->willReturn([]);
 

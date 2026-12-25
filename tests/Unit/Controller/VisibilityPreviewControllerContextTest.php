@@ -11,22 +11,23 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Service\RuleSetContext;
 use DateTime;
 use Exception;
 use OCA\LaunchPad\Controller\VisibilityPreviewController;
 use OCA\LaunchPad\Service\ConditionalService;
+use OCA\LaunchPad\Service\RuleSetContext;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * What a visibility preview accepts as context, and how a failing preview answers.
- *
- * @covers \OCA\LaunchPad\Controller\VisibilityPreviewController
- * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
+#[CoversClass(\OCA\LaunchPad\Controller\VisibilityPreviewController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
 class VisibilityPreviewControllerContextTest extends TestCase {
 
 	/**
@@ -42,7 +43,7 @@ class VisibilityPreviewControllerContextTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->service = $this->createMock(originalClassName: ConditionalService::class);
+		$this->service = $this->createMock(ConditionalService::class);
 	}//end setUp()
 
 	/**
@@ -53,7 +54,7 @@ class VisibilityPreviewControllerContextTest extends TestCase {
 	 * @return VisibilityPreviewController
 	 */
 	private function controller(?string $userId = 'alice'): VisibilityPreviewController {
-		return new VisibilityPreviewController($this->createMock(originalClassName: IRequest::class), $this->service, $userId);
+		return new VisibilityPreviewController($this->createMock(IRequest::class), $this->service, $userId);
 	}//end controller()
 
 	/**

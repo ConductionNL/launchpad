@@ -33,15 +33,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AdminCleanupController
- * @uses   \OCA\LaunchPad\Controller\CleanupSources
- * @uses   \OCA\LaunchPad\Db\CleanupResult
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminCleanupController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\CleanupSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\CleanupResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
 class AdminCleanupControllerCoverageTest extends TestCase {
 	private OrphanedDataCleanupService&MockObject $cleanupService;
 

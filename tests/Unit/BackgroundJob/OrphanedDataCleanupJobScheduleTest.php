@@ -24,15 +24,15 @@ use OCA\LaunchPad\Service\Cleanup\CategoryRegistryService;
 use OCA\LaunchPad\Service\OrphanedDataCleanupService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\LaunchPad\BackgroundJob\OrphanedDataCleanupJob
- * @uses   \OCA\LaunchPad\BackgroundJob\CleanupJobTools
- */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\OrphanedDataCleanupJob::class)]
+#[UsesClass(\OCA\LaunchPad\BackgroundJob\CleanupJobTools::class)]
 class OrphanedDataCleanupJobScheduleTest extends TestCase {
 	private OrphanedDataCleanupService&MockObject $service;
 	private CategoryRegistryService&MockObject $registry;

@@ -34,15 +34,15 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for AnnouncementManagers and the management endpoints' authorization.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementManagers
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementManagers::class)]
 class AnnouncementManagersTest extends TestCase {
 
 	/**
@@ -54,16 +54,16 @@ class AnnouncementManagersTest extends TestCase {
 	 * @return AnnouncementManagers
 	 */
 	private function managers(array $given, mixed $editors=['redactie']): AnnouncementManagers {
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(function (string $uid): ?IUser {
 			if ($uid === 'ghost') {
 				return null;
 			}
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			return $user;
 		});
-		$delegations = $this->createMock(originalClassName: SettingDelegations::class);
+		$delegations = $this->createMock(SettingDelegations::class);
 		$delegations->method('anyGiven')->willReturnCallback(
 			static function (array $groupIds, array $classes) use ($given): bool {
 				foreach ($groupIds as $groupId) {
@@ -75,9 +75,9 @@ class AnnouncementManagersTest extends TestCase {
 			}
 		);
 
-		$stored = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$stored = $this->createMock(AdminSettingMapper::class);
 		$stored->method('getValue')->willReturn($editors);
-		$groups = $this->createMock(originalClassName: AdminTemplateService::class);
+		$groups = $this->createMock(AdminTemplateService::class);
 		$groups->method('getUserGroupIdsFor')->willReturnMap([
 			['karin', ['redactie']],
 			['femke', ['berichten']],

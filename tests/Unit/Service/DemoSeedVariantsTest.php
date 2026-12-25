@@ -23,12 +23,12 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Service\DemoSeedVariants;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedVariants
- * @uses   \OCA\LaunchPad\Db\DashboardTranslation
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedVariants::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
 class DemoSeedVariantsTest extends TestCase {
 
 	/**

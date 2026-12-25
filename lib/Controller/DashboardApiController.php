@@ -1528,14 +1528,10 @@ class DashboardApiController extends Controller {
 			return $refusal;
 		}
 
-		// H1: verify the caller is a member of the requested group (or
-		// admin) before returning its dashboards — mirrors the group-
-		// membership check in PermissionService::resolveAccessLevel.
-		if ($this->services->dashboardService->userCanAccessGroup(
-			userId: $this->context->userId,
-			groupId: $groupId
-		) === false
-		) {
+		// H1: verify the caller reaches the requested group (member, admin
+		// or its group admin) before returning its dashboards — mirrors
+		// PermissionService::resolveAccessLevel.
+		if ($this->reachesGroup(groupId: $groupId) === false) {
 			return $this->context->responseHelper->forbidden();
 		}
 
@@ -1552,6 +1548,24 @@ class DashboardApiController extends Controller {
 
 		return $this->context->responseHelper->success(data: $viewerData);
 	}//end listGroup()
+
+	/**
+	 * Whether the signed-in user reaches a group's dashboards: a member of
+	 * the group, an admin, or a Nextcloud group admin of that group
+	 * (REQ-PERM-012). The default group never counts for a group admin.
+	 *
+	 * @param string $groupId The group ID from the URL.
+	 *
+	 * @return bool TRUE when the user may read the group's dashboards.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function reachesGroup(string $groupId): bool {
+		$userId = (string)$this->context->userId;
+
+		return $this->services->dashboardService->userCanAccessGroup(userId: $userId, groupId: $groupId) === true
+			|| $this->access->permissionService->managesGroup(userId: $userId, groupId: $groupId) === true;
+	}//end reachesGroup()
 
 	/**
 	 * Create a new group-shared dashboard.
@@ -1631,13 +1645,9 @@ class DashboardApiController extends Controller {
 			return $refusal;
 		}
 
-		// H1: verify the caller is a member of the requested group (or
-		// admin) before fetching the dashboard payload.
-		if ($this->services->dashboardService->userCanAccessGroup(
-			userId: $this->context->userId,
-			groupId: $groupId
-		) === false
-		) {
+		// H1: verify the caller reaches the requested group (member, admin
+		// or its group admin) before fetching the dashboard payload.
+		if ($this->reachesGroup(groupId: $groupId) === false) {
 			return $this->context->responseHelper->forbidden();
 		}
 
@@ -1658,7 +1668,13 @@ class DashboardApiController extends Controller {
 	}//end getGroup()
 
 	/**
-	 * Update a group-shared dashboard. Admin-only.
+	 * Update a group-shared dashboard.
+	 *
+	 * Whoever may edit the dashboard ({@see PermissionService::canEditDashboard()}:
+	 * admins, Editors and the Nextcloud group admins of its group) saves its
+	 * layout and columns. The name, description, icon and look stay with
+	 * Nextcloud admins and LaunchPad Admins (REQ-PERM-012, REQ-DASH-014).
+	 * Both checks run before anything is written (ADR-005).
 	 *
 	 * @param string $groupId The group ID from the URL.
 	 * @param string $uuid The dashboard UUID from the URL.
@@ -1673,7 +1689,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-9
 	 */
-	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
+	#[NoAdminRequired]
 	public function updateGroup(
 		string $groupId,
 		string $uuid,
@@ -1683,17 +1699,44 @@ class DashboardApiController extends Controller {
 		?array $placements = null,
 		?string $icon = null,
 	): JSONResponse {
-		// The icon and the look, as the owner route takes them, so the
-		// Groepsdashboards screen can set them on a group dashboard; the
-		// service validates them the same way (REQ-THM-001/002).
-		$patch = $this->buildGroupUpdateData(name: $name, description: $description, gridColumns: $gridColumns, placements: $placements)
-			+ array_filter(
-				['icon' => $icon] + $this->lookParams(),
-				static fn ($value): bool => $value !== null
-			);
+		$patch   = $this->buildGroupUpdateData(
+			fields: ['name' => $name, 'description' => $description, 'gridColumns' => $gridColumns, 'placements' => $placements, 'icon' => $icon]
+		);
+		$target  = new GroupDashboardTarget(groupId: $groupId, uuid: $uuid);
+		$refusal = $this->authorizeGroupUpdate(target: $target, patch: $patch);
 
-		return $this->updateGroupDashboard(target: new GroupDashboardTarget(groupId: $groupId, uuid: $uuid), patch: $patch);
+		return $refusal ?? $this->updateGroupDashboard(target: $target, patch: $patch);
 	}//end updateGroup()
+
+	/**
+	 * Check a group-shared patch before anything is written (ADR-005): 401
+	 * without a user, 404 for an unknown dashboard, 403 for a patch the
+	 * user may not make; NULL when the save may go on.
+	 *
+	 * @param GroupDashboardTarget $target The group and dashboard UUID.
+	 * @param array<string, mixed> $patch  The non-null patch fields.
+	 *
+	 * @return JSONResponse|null The refusal, or NULL to go on.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function authorizeGroupUpdate(GroupDashboardTarget $target, array $patch): ?JSONResponse {
+		if ($this->context->userId === null) {
+			return $this->context->responseHelper->unauthorized();
+		}
+
+		try {
+			$dashboardId = (int)$this->services->dashboardService->findGroupDashboard(
+				groupId: $target->groupId,
+				uuid: $target->uuid
+			)->getId();
+		} catch (DoesNotExistException) {
+			// ADR-005: do not leak raw exception messages to clients.
+			return $this->failure(message: 'Dashboard not found', statusCode: Http::STATUS_NOT_FOUND);
+		}
+
+		return $this->groupUpdateRefusal(dashboardId: $dashboardId, patch: $patch);
+	}//end authorizeGroupUpdate()
 
 	/**
 	 * Apply a group-shared patch for the signed-in user.
@@ -1706,16 +1749,40 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	private function updateGroupDashboard(GroupDashboardTarget $target, array $patch): JSONResponse {
-		if ($this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
+		// The caller, authorizeGroupUpdate(), refused a request without a user already.
 		return $this->runGroupMutation(
 			mutation: fn (): JSONResponse => $this->dashboardResponse(
 				dashboard: $this->saveGroupWithVersion(target: $target, patch: $patch)
 			)
 		);
 	}//end updateGroupDashboard()
+
+	/**
+	 * The 403 for a group-shared patch the signed-in user may not make, or
+	 * NULL when they may. Layout and columns need edit rights; any other
+	 * field also needs an admin (REQ-PERM-012).
+	 *
+	 * @param int                  $dashboardId The group dashboard's ID.
+	 * @param array<string, mixed> $patch       The non-null patch fields.
+	 *
+	 * @return JSONResponse|null The refusal, or NULL to go on.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function groupUpdateRefusal(int $dashboardId, array $patch): ?JSONResponse {
+		$userId      = (string)$this->context->userId;
+		$permissions = $this->access->permissionService;
+		if ($permissions->canEditDashboard(userId: $userId, dashboardId: $dashboardId) === false) {
+			return $this->context->responseHelper->forbidden();
+		}
+
+		$adminFields = array_diff_key($patch, ['placements' => true, 'gridColumns' => true]);
+		if ($adminFields !== [] && $permissions->administersGroupDashboards(userId: $userId) === false) {
+			return $this->context->responseHelper->forbidden();
+		}
+
+		return null;
+	}//end groupUpdateRefusal()
 
 	/**
 	 * Save a group-shared patch with its version (REQ-VERS-010/011): the
@@ -2681,33 +2748,19 @@ class DashboardApiController extends Controller {
 	}//end buildUpdateData()
 
 	/**
-	 * Build the patch payload for the group-shared update endpoint.
+	 * Build the patch payload for the group-shared update endpoint: the
+	 * fields the route takes plus the look, as the owner route takes it, so
+	 * the Groepsdashboards screen can set the icon and look on a group
+	 * dashboard; the service validates them the same way (REQ-THM-001/002).
 	 *
-	 * @param string|null $name The new name.
-	 * @param string|null $description The new description.
-	 * @param int|null $gridColumns The new grid columns.
-	 * @param array|null $placements Updated placements.
+	 * @param array<string, mixed> $fields The route's fields, null when not sent.
 	 *
-	 * @return array The non-null patch fields.
+	 * @return array<string, mixed> The non-null patch fields.
 	 */
-	private function buildGroupUpdateData(
-		?string $name,
-		?string $description,
-		?int $gridColumns,
-		?array $placements,
-	): array {
-		$fields = [
-			'name' => $name,
-			'description' => $description,
-			'gridColumns' => $gridColumns,
-			'placements' => $placements,
-		];
-
+	private function buildGroupUpdateData(array $fields): array {
 		return array_filter(
-			array: $fields,
-			callback: function ($value) {
-				return $value !== null;
-			}
+			array: $fields + $this->lookParams(),
+			callback: static fn ($value): bool => $value !== null
 		);
 	}//end buildGroupUpdateData()
 

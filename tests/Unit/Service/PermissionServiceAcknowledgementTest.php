@@ -58,7 +58,7 @@ class PermissionServiceAcknowledgementTest extends TestCase {
 			$rows[$id] = $row;
 		}
 
-		$placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$placementMapper->method('find')->willReturnCallback(static function (int $id) use ($rows): WidgetPlacement {
 			if (isset($rows[$id]) === false) {
 				throw new DoesNotExistException(msg: 'none');
@@ -70,7 +70,7 @@ class PermissionServiceAcknowledgementTest extends TestCase {
 			static fn (string $key): array => array_values(array_filter($rows, static fn (WidgetPlacement $row): bool => $row->getAnnouncementKey() === $key))
 		);
 
-		$dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboardMapper = $this->createMock(DashboardMapper::class);
 		$dashboardMapper->method('find')->willReturnCallback(static function (int $id) use ($dashboards): Dashboard {
 			if (isset($dashboards[$id]) === false) {
 				throw new DoesNotExistException(msg: 'none');
@@ -85,17 +85,17 @@ class PermissionServiceAcknowledgementTest extends TestCase {
 			return $dashboard;
 		});
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => $userId === 'root');
 
 		return new PermissionService(
 			dashboardMapper: $dashboardMapper,
 			placementMapper: $placementMapper,
-			settingMapper: $this->createMock(originalClassName: AdminSettingMapper::class),
-			shareService: $this->createMock(originalClassName: DashboardShareService::class),
+			settingMapper: $this->createMock(AdminSettingMapper::class),
+			shareService: $this->createMock(DashboardShareService::class),
 			groupManager: $groupManager,
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			roleService: $this->createMock(originalClassName: RoleService::class)
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
+			roleService: $this->createMock(RoleService::class)
 		);
 	}
 

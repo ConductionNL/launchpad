@@ -38,6 +38,8 @@ use OCA\LaunchPad\Service\DashboardFactory;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -45,19 +47,18 @@ use RuntimeException;
 
 /**
  * The importer's page order and import tally.
- *
- * @covers \OCA\LaunchPad\Service\ConfluenceImportService
- * @covers \OCA\LaunchPad\Service\ConfluencePageReaders
- * @covers \OCA\LaunchPad\Service\ConfluenceDashboardWriters
- * @uses   \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedArchive
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\ConfluenceImportRun
- * @uses   \OCA\LaunchPad\Service\ParentFirstPageOrder
  */
+#[CoversClass(\OCA\LaunchPad\Service\ConfluenceImportService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ConfluencePageReaders::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ConfluenceDashboardWriters::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedPage::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedArchive::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ConfluenceImportRun::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ParentFirstPageOrder::class)]
 class ConfluenceImportServiceTest extends TestCase {
 
 	/**

@@ -85,32 +85,32 @@ class WorkspaceApiReadsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$this->announcements = $this->createMock(AnnouncementController::class);
 		$this->announcements->method('index')->willReturn(new JSONResponse(['announcements' => []]));
-		$this->preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$this->preferences = $this->createMock(PreferencesController::class);
 		$this->preferences->method('getPreference')->willReturn(new JSONResponse(['value' => '["n1"]']));
-		$this->reactions = $this->createMock(originalClassName: DashboardReactionApiController::class);
+		$this->reactions = $this->createMock(DashboardReactionApiController::class);
 		$this->reactions->method('getReactions')->willReturn(new JSONResponse(['summary' => []]));
-		$this->layers = $this->createMock(originalClassName: PersonalLayerApiController::class);
+		$this->layers = $this->createMock(PersonalLayerApiController::class);
 		$this->layers->method('layerFor')->willReturn(['hasLayer' => false]);
-		$this->files = $this->createMock(originalClassName: FilesWidgetController::class);
-		$this->readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$this->files = $this->createMock(FilesWidgetController::class);
+		$this->readState = $this->createMock(AnnouncementReadController::class);
 		$this->readState->method('state')->willReturn(new JSONResponse(['confirmed' => [], 'receipts' => []]));
-		$this->translations = $this->createMock(originalClassName: DashboardTranslationApiController::class);
+		$this->translations = $this->createMock(DashboardTranslationApiController::class);
 		$this->translations->method('resolved')->willReturn(new JSONResponse(['currentLanguage' => 'nl', 'isFallback' => false]));
-		$this->attention = $this->createMock(originalClassName: AttentionController::class);
+		$this->attention = $this->createMock(AttentionController::class);
 		$this->attention->method('sources')->willReturn(new JSONResponse(['userId' => 'pieter', 'sources' => [], 'invalid' => []]));
-		$this->weather = $this->createMock(originalClassName: WeatherController::class);
+		$this->weather = $this->createMock(WeatherController::class);
 		$this->weather->method('show')->willReturnCallback(
 			static fn (int $placementId): JSONResponse => new JSONResponse(['configured' => false, 'placement' => $placementId])
 		);
-		$this->widgetApi = $this->createMock(originalClassName: WidgetApiController::class);
+		$this->widgetApi = $this->createMock(WidgetApiController::class);
 		$this->widgetApi->method('calendarEvents')->willReturnCallback(
 			static fn (int $placementId, string $from, string $to): JSONResponse => new JSONResponse(
 				['events' => [], 'placement' => $placementId, 'from' => $from, 'to' => $to]
 			)
 		);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(IConfig::class);
 		$this->config->method('getUserValue')->willReturn('Europe/Amsterdam');
 		$this->files->method('contents')->willReturnCallback(
 			static fn (int $placementId): JSONResponse => new JSONResponse(['items' => [], 'placement' => $placementId])
@@ -136,7 +136,7 @@ class WorkspaceApiReadsTest extends TestCase {
 			WidgetApiController::class => $this->widgetApi,
 			IConfig::class => $this->config,
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($controllers): object {
 				$this->built[] = $id;
@@ -211,7 +211,7 @@ class WorkspaceApiReadsTest extends TestCase {
 	 */
 	public function testThePersonalLayerIsCheckedAgainstTheVisibleDashboardsThePageRead(): void {
 		$visible = [['dashboard' => self::dashboard(owner: null), 'source' => 'group']];
-		$this->layers = $this->createMock(originalClassName: PersonalLayerApiController::class);
+		$this->layers = $this->createMock(PersonalLayerApiController::class);
 		$this->layers->expects($this->exactly(count: 2))->method('layerFor')
 			->with(7, $visible)
 			->willReturnOnConsecutiveCalls(['hasLayer' => false], null);
@@ -244,9 +244,9 @@ class WorkspaceApiReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedOrFailingReadIsLeftOut(): void {
-		$this->announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$this->announcements = $this->createMock(AnnouncementController::class);
 		$this->announcements->method('index')->willReturn(new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN));
-		$this->reactions = $this->createMock(originalClassName: DashboardReactionApiController::class);
+		$this->reactions = $this->createMock(DashboardReactionApiController::class);
 		$this->reactions->method('getReactions')->willThrowException(new RuntimeException('database gone'));
 
 		$reads = $this->reads()->firstLoad(userId: 'pieter', opening: ['dashboard' => self::dashboard(owner: 'pieter'), 'layout' => []]);
@@ -261,11 +261,11 @@ class WorkspaceApiReadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEveryReadLeftOutCarriesNothing(): void {
-		$this->announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$this->announcements = $this->createMock(AnnouncementController::class);
 		$this->announcements->method('index')->willThrowException(new RuntimeException('gone'));
-		$this->preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$this->preferences = $this->createMock(PreferencesController::class);
 		$this->preferences->method('getPreference')->willReturn(new JSONResponse([], Http::STATUS_NOT_FOUND));
-		$this->readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$this->readState = $this->createMock(AnnouncementReadController::class);
 		$this->readState->method('state')->willReturn(new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN));
 
 		$this->assertNull(actual: $this->reads()->firstLoad(userId: 'pieter', opening: ['dashboard' => null]));

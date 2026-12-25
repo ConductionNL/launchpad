@@ -27,14 +27,16 @@ use OCA\LaunchPad\Service\ScheduledExport\DeliveryException;
 use OCA\LaunchPad\Service\ScheduledExport\RenderResult;
 use OCA\LaunchPad\Service\ScheduledExport\SftpUploader;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\SftpUploader
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\SftpUploader::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
 class SftpUploaderTest extends TestCase {
 
 	/**
@@ -45,7 +47,7 @@ class SftpUploaderTest extends TestCase {
 	 * @return SftpUploader
 	 */
 	private function uploader(array $system = []): SftpUploader {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (string)($system[$key] ?? $default)
 		);

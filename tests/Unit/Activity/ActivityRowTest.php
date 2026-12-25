@@ -24,14 +24,15 @@ namespace Unit\Activity;
 use OCA\LaunchPad\Activity\ActivityRow;
 use OCA\LaunchPad\Activity\ActivitySubject;
 use OCA\LaunchPad\Activity\Extension;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ActivityRow::forRecipient().
- *
- * @covers \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
  */
+#[CoversClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
 class ActivityRowTest extends TestCase {
 
 	/**

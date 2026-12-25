@@ -207,7 +207,7 @@ class HiddenWidgetsOverviewTest extends TestCase {
 	 * @return HiddenWidgetsOverview
 	 */
 	private function service(array $visible = [10, 20, 30]): HiddenWidgetsOverview {
-		$mapper = $this->getMockBuilder(className: PersonalLayerMapper::class)
+		$mapper = $this->getMockBuilder(PersonalLayerMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findAllForUser', 'update'])
 			->getMock();
@@ -224,7 +224,7 @@ class HiddenWidgetsOverviewTest extends TestCase {
 			}
 		);
 
-		$placements = $this->getMockBuilder(className: WidgetPlacementMapper::class)
+		$placements = $this->getMockBuilder(WidgetPlacementMapper::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['findByDashboardId'])
 			->getMock();
@@ -240,7 +240,7 @@ class HiddenWidgetsOverviewTest extends TestCase {
 			}
 		);
 
-		$dashboards = $this->getMockBuilder(className: DashboardService::class)
+		$dashboards = $this->getMockBuilder(DashboardService::class)
 			->disableOriginalConstructor()
 			->onlyMethods(['getDashboardForUser'])
 			->getMock();

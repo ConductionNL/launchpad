@@ -1,0 +1,46 @@
+{
+  "change": "dashboard-discussion-widget",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4662,
+  "feature_branch": "feature/4662/dashboard-discussion-widget",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`discussion` widget type in `src/constants/widgetRegistry.js` (`DiscussionWidget`, `DiscussionWidgetForm`), offered only with Talk and OpenRegister (`requiresAlso`)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`DiscussionWidget` reuses the panel's logic (collaborative check, own shares, Sharing switch) and explains a dashboard that is not shared",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Fixed panel removed from `src/views/Views.vue`; the page provides `dashboardDiscussionContext`",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "`lib/widget-text-paths.json` and `FirstPaintPage::REQUIRES_APP` / `REQUIRES_ALSO` list the type",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Tests: `DiscussionWidget.spec.js` (moved from `DashboardDiscussion.spec.js`), `ViewsTalkDisabled.spec.js`, `FirstPaintPageTest`",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Translations: en, nl and the other catalogues",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Laptop: place the widget on a shared dashboard with Talk and check the conversation and the revoked-user refusal",
+      "status": "pending"
+    }
+  ]
+}

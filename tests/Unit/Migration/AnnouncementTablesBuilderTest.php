@@ -27,9 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementTablesBuilder and its migration step.
- *
- * @covers \OCA\LaunchPad\Migration\AnnouncementTablesBuilder
- * @covers \OCA\LaunchPad\Migration\Version002013Date20261114000000
  */
 class AnnouncementTablesBuilderTest extends TestCase {
 

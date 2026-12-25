@@ -94,12 +94,12 @@ class OrphanedDataCleanupServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->registry = $this->createMock(originalClassName: CategoryRegistryService::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$this->db = $this->createMock(originalClassName: IDBConnection::class);
-		$this->activity = $this->createMock(originalClassName: IActivityManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->registry = $this->createMock(CategoryRegistryService::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->cache = $this->createMock(ICache::class);
+		$this->db = $this->createMock(IDBConnection::class);
+		$this->activity = $this->createMock(IActivityManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
 
@@ -129,7 +129,7 @@ class OrphanedDataCleanupServiceTest extends TestCase {
 		int $count,
 		bool $available = true,
 	): CleanupCategoryInterface {
-		$category = $this->createMock(originalClassName: CleanupCategoryInterface::class);
+		$category = $this->createMock(CleanupCategoryInterface::class);
 		$category->method('getName')->willReturn($name);
 		$category->method('isAvailable')->willReturn($available);
 		$category->method('scan')->willReturn($count);
@@ -277,7 +277,7 @@ class OrphanedDataCleanupServiceTest extends TestCase {
 		$this->registry->method('getCategoryNames')->willReturn(['a']);
 		$this->registry->method('getCategoryByName')->willReturn($a);
 
-		$event = $this->createMock(originalClassName: IEvent::class);
+		$event = $this->createMock(IEvent::class);
 		$event->method('setApp')->willReturnSelf();
 		$event->method('setType')->willReturnSelf();
 		$event->method('setAffectedUser')->willReturnSelf();

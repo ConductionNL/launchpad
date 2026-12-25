@@ -25,18 +25,19 @@ namespace Unit\Command;
 use OCA\LaunchPad\Command\I18nExportStringsCommand;
 use OCA\LaunchPad\Service\CommandService;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * File selection and root resolution of the string export command.
- *
- * @covers \OCA\LaunchPad\Command\I18nExportStringsCommand
- * @uses   \OCA\LaunchPad\Command\CommandBase
- * @uses   \OCA\LaunchPad\Command\FileOptionCheck
- * @uses   \OCA\LaunchPad\Service\CommandService
  */
+#[CoversClass(\OCA\LaunchPad\Command\I18nExportStringsCommand::class)]
+#[UsesClass(\OCA\LaunchPad\Command\CommandBase::class)]
+#[UsesClass(\OCA\LaunchPad\Command\FileOptionCheck::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CommandService::class)]
 class I18nExportStringsCollectionTest extends TestCase {
 
 	private string $root;

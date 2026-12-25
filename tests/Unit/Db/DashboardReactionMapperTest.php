@@ -23,16 +23,18 @@ namespace Unit\Db;
 
 use DateTimeInterface;
 use OCA\LaunchPad\Db\DashboardReactionMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries DashboardReactionMapper composes.
- *
- * @covers \OCA\LaunchPad\Db\DashboardReactionMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\DashboardReaction
- * @uses \OCA\LaunchPad\Db\DashboardUuidCondition
  */
+#[CoversClass(\OCA\LaunchPad\Db\DashboardReactionMapper::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardReaction::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardUuidCondition::class)]
 class DashboardReactionMapperTest extends TestCase {
 
 	/**

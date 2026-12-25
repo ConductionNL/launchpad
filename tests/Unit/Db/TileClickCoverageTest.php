@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\TileClick;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The serialized shape of a tile click row.
- *
- * @covers \OCA\LaunchPad\Db\TileClick
  */
+#[CoversClass(\OCA\LaunchPad\Db\TileClick::class)]
 class TileClickCoverageTest extends TestCase {
 
 	/**

@@ -45,23 +45,23 @@ class Version002026Date20261129160000Test extends TestCase {
 	private function migrate(array $existing, array &$added): ?ISchemaWrapper {
 		$tables = [];
 		foreach ($existing as $name => $columns) {
-			$table = $this->createMock(originalClassName: ITable::class);
+			$table = $this->createMock(ITable::class);
 			$table->method('hasColumn')->willReturnCallback(static fn (string $c): bool => in_array($c, $columns, true));
 			$table->method('addColumn')->willReturnCallback(
 				function (string $column, string $type, array $options) use (&$added, $name) {
 					$added[] = [$name, $column, $type, $options['notnull']];
-					return $this->createMock(originalClassName: IColumn::class);
+					return $this->createMock(IColumn::class);
 				}
 			);
 			$tables[$name] = $table;
 		}
 
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(static fn (string $t): bool => isset($tables[$t]));
 		$schema->method('getTable')->willReturnCallback(static fn (string $t): ITable => $tables[$t]);
 
 		return (new Version002026Date20261129160000())->changeSchema(
-			$this->createMock(originalClassName: IOutput::class),
+			$this->createMock(IOutput::class),
 			static fn () => $schema,
 			[]
 		);

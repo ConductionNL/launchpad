@@ -22,11 +22,10 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\Tile;
 use OCA\LaunchPad\Db\TileMapper;
 use OCA\LaunchPad\Service\TileService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TileService
- */
+#[CoversClass(\OCA\LaunchPad\Service\TileService::class)]
 class TileServiceTest extends TestCase {
 
 	public function testAUsersTilesComeFromTheMapper(): void {

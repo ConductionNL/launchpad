@@ -37,6 +37,7 @@ use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\Files\NotPermittedException;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -465,10 +466,10 @@ class FileServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider allowedFilenameProvider
 	 *
 	 * @spec openspec/changes/launchpad-adopt-or-abstractions/tasks.md#task-11
 	 */
+	#[DataProvider('allowedFilenameProvider')]
 	public function testFilenamePatternAllowsValidNames(string $filename): void {
 		$this->assertSame(
 			expected: 1,
@@ -484,10 +485,10 @@ class FileServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider rejectedFilenameProvider
 	 *
 	 * @spec openspec/changes/launchpad-adopt-or-abstractions/tasks.md#task-11
 	 */
+	#[DataProvider('rejectedFilenameProvider')]
 	public function testFilenamePatternRejectsInvalidNames(string $filename): void {
 		$this->assertSame(
 			expected: 0,

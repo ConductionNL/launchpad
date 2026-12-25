@@ -119,8 +119,9 @@ class AdminTemplateServiceGalleryTest extends TestCase {
 
 		$this->placementMapper
 			->expects($this->once())
-			->method('countByDashboardId')
-			->willReturn(4);
+			->method('countByDashboardIds')
+			->with([0])
+			->willReturn([0 => 4]);
 
 		$result = $this->service->getGallery(
 			userId: 'alice',
@@ -150,6 +151,40 @@ class AdminTemplateServiceGalleryTest extends TestCase {
 	}//end testGalleryReturnsMandatedFields()
 
 	/**
+	 * REQ-TMPL-014: widget counts for every listed template come from one
+	 * grouped query, and a template without placements counts 0.
+	 *
+	 * @return void
+	 */
+	public function testGalleryCountsWidgetsForAllTemplatesInOneQuery(): void {
+		$first = new Dashboard();
+		$first->setId(7);
+		$first->setUuid('uuid-7');
+		$first->setName('First');
+		$second = new Dashboard();
+		$second->setId(9);
+		$second->setUuid('uuid-9');
+		$second->setName('Second');
+
+		$this->dashboardMapper
+			->method('findAllTemplatesForGallery')
+			->willReturn([$first, $second]);
+		$this->placementMapper
+			->expects($this->once())
+			->method('countByDashboardIds')
+			->with([7, 9])
+			->willReturn([7 => 3]);
+		$this->placementMapper
+			->expects($this->never())
+			->method('countByDashboardId');
+
+		$result = $this->service->getGallery(userId: 'alice');
+
+		$this->assertSame(expected: 3, actual: $result[0]['widgetCount']);
+		$this->assertSame(expected: 0, actual: $result[1]['widgetCount']);
+	}//end testGalleryCountsWidgetsForAllTemplatesInOneQuery()
+
+	/**
 	 * REQ-TMPL-014: empty backing list → empty array (HTTP 200, no error).
 	 *
 	 * @return void
@@ -163,7 +198,7 @@ class AdminTemplateServiceGalleryTest extends TestCase {
 
 		$this->placementMapper
 			->expects($this->never())
-			->method('countByDashboardId');
+			->method('countByDashboardIds');
 
 		$this->assertSame(
 			expected: [],
@@ -191,8 +226,8 @@ class AdminTemplateServiceGalleryTest extends TestCase {
 			->method('findAllTemplatesForGallery')
 			->willReturn([$template]);
 		$this->placementMapper
-			->method('countByDashboardId')
-			->willReturn(0);
+			->method('countByDashboardIds')
+			->willReturn([]);
 
 		$result = $this->service->getGallery(userId: 'alice');
 
@@ -229,7 +264,7 @@ class AdminTemplateServiceGalleryTest extends TestCase {
 	 * @return void
 	 */
 	private function aliceIsIn(array $groups): void {
-		$alice = $this->createMock(originalClassName: IUser::class);
+		$alice = $this->createMock(IUser::class);
 		$this->userManager->method('get')->willReturn($alice);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
 	}//end aliceIsIn()

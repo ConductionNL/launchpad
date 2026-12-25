@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace Unit\Service\Confluence;
 
 use OCA\LaunchPad\Service\Confluence\HtmlSanitizer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the Confluence HTML sanitizer.
- *
- * @covers \OCA\LaunchPad\Service\Confluence\HtmlSanitizer
  */
+#[CoversClass(\OCA\LaunchPad\Service\Confluence\HtmlSanitizer::class)]
 class HtmlSanitizerEdgeCaseTest extends TestCase {
 
 	/**

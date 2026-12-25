@@ -41,6 +41,7 @@
  *   @e2e runtime-shell::an-administrators-first-visit-to-the-admin-page
  *   @e2e runtime-shell::the-tour-visits-the-six-tabs-in-order
  *   @e2e runtime-shell::a-finished-admin-tour-stays-closed
+ *   @e2e initial-state-contract::the-walkthrough-state-comes-with-the-page
  *
  * The admin tour's six stops ("Step 1 of 6": General, Templates, Roles and
  * rights, Sharing, Kiosk, Demo data) are written from the scenarios of the
@@ -830,6 +831,7 @@ test.describe('REQ-SHELL-010: the Workspace first-visit tour', () => {
 	})
 
 	// @e2e runtime-shell::a-finished-tour-stays-closed
+	// @e2e initial-state-contract::the-walkthrough-state-comes-with-the-page
 	test('a finished tour does not start again, in this browser or another', async ({
 		browser,
 	}) => {

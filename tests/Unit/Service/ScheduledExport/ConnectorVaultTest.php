@@ -27,16 +27,18 @@ namespace Unit\Service\ScheduledExport;
 use OCA\LaunchPad\Service\ScheduledExport\ConnectorVault;
 use OCA\LaunchPad\Service\ScheduledExport\DeliveryException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ConnectorVault
- * @uses   \OCA\LaunchPad\Support\FleetAppId
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-010-header-signing-and-credential-vaulting
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ConnectorVault::class)]
+#[UsesClass(\OCA\LaunchPad\Support\FleetAppId::class)]
 class ConnectorVaultTest extends TestCase {
 
 	/**

@@ -41,6 +41,7 @@ use OCP\IDBConnection;
 class WidgetPlacementMapper extends QBMapper {
 	use AcknowledgeablePlacementQueries;
 	use ColumnMatchQueries;
+	use PlacementFieldCopy;
 
 	/**
 	 * findAcknowledged(): the placements that carry an announcement key.
@@ -514,81 +515,6 @@ class WidgetPlacementMapper extends QBMapper {
 	}//end cloneToDashboard()
 
 	/**
-	 * Copy the widget, grid, style and content fields of a placement.
-	 *
-	 * REQ-DASH-020: `content` carries the widget configuration — for
-	 * `nc-widget` rows the `{"widgetId": ...}` JSON that tells the renderer
-	 * what to load. Dropping it forks widgets into a sourceless "No items
-	 * available" state.
-	 *
-	 * @param WidgetPlacement $row   The source placement.
-	 * @param WidgetPlacement $clone The clone being built.
-	 *
-	 * @return void
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 */
-	private function copyLayout(WidgetPlacement $row, WidgetPlacement $clone): void {
-		$clone->setWidgetId($row->getWidgetId());
-		$clone->setGridX($row->getGridX());
-		$clone->setGridY($row->getGridY());
-		$clone->setGridWidth($row->getGridWidth());
-		$clone->setGridHeight($row->getGridHeight());
-		$clone->setIsCompulsory($row->getIsCompulsory());
-		$clone->setIsVisible($row->getIsVisible());
-		$clone->setStyleConfig($row->getStyleConfig());
-		$clone->setCustomTitle($row->getCustomTitle());
-		$clone->setCustomIcon($row->getCustomIcon());
-		$clone->setShowTitle($row->getShowTitle());
-		$clone->setSortOrder($row->getSortOrder());
-		// How the visibility rules combine (REQ-VIS-014) travels with the layout.
-		$clone->setRuleMatch($row->getRuleMatch());
-	}//end copyLayout()
-
-	/**
-	 * Copy the tile fields and the widget content of a placement.
-	 *
-	 * REQ-DASH-022: the tile icon keeps the same `/apps/launchpad/resource/...`
-	 * URL — no file is duplicated in app data, both dashboards reference the
-	 * shared resource record.
-	 *
-	 * @param WidgetPlacement $row   The source placement.
-	 * @param WidgetPlacement $clone The clone being built.
-	 *
-	 * @return void
-	 */
-	private function copyTile(WidgetPlacement $row, WidgetPlacement $clone): void {
-		$clone->setTileType($row->getTileType());
-		$clone->setTileTitle($row->getTileTitle());
-		$clone->setTileIcon($row->getTileIcon());
-		$clone->setTileIconType($row->getTileIconType());
-		$clone->setTileBackgroundColor($row->getTileBackgroundColor());
-		$clone->setTileTextColor($row->getTileTextColor());
-		$clone->setTileLinkType($row->getTileLinkType());
-		$clone->setTileLinkValue($row->getTileLinkValue());
-		$clone->setContent($row->getContent());
-	}//end copyTile()
-
-	/**
-	 * Copy the acknowledgement requirement of a placement.
-	 *
-	 * REQ-ACK-001: the shared `announcementKey` is preserved on fork so a
-	 * forked dashboard keeps the same announcement identity.
-	 *
-	 * @param WidgetPlacement $row   The source placement.
-	 * @param WidgetPlacement $clone The clone being built.
-	 *
-	 * @return void
-	 */
-	private function copyAcknowledgement(WidgetPlacement $row, WidgetPlacement $clone): void {
-		$clone->setRequiresAcknowledgement($row->getRequiresAcknowledgement());
-		$clone->setAcknowledgementPrompt($row->getAcknowledgementPrompt());
-		$clone->setAcknowledgementDeadline($row->getAcknowledgementDeadline());
-		$clone->setReacknowledgeOnChange($row->getReacknowledgeOnChange());
-		$clone->setAcknowledgementContentVersion($row->getAcknowledgementContentVersion());
-		$clone->setAnnouncementKey($row->getAnnouncementKey());
-	}//end copyAcknowledgement()
-
-	/**
 	 * Count placement rows whose `dashboard_id` no longer points at
 	 * any row in `launchpad_dashboards`.
 	 *
@@ -634,4 +560,34 @@ class WidgetPlacementMapper extends QBMapper {
 	public function countByDashboardId(int $dashboardId): int {
 		return $this->countWhere(match: ['dashboard_id' => $dashboardId]);
 	}//end countByDashboardId()
+
+	/**
+	 * Count widget placements for many dashboards in one query per chunk
+	 * (REQ-TMPL-014), so the gallery does not ask once per template.
+	 *
+	 * @param int[] $dashboardIds The dashboard IDs.
+	 *
+	 * @return array<int,int> Placement count per dashboard ID; an ID
+	 *                        without placements is absent.
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function countByDashboardIds(array $dashboardIds): array {
+		$counts = [];
+		foreach (array_chunk(array_values(array_unique($dashboardIds)), 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('dashboard_id')
+				->selectAlias($qb->func()->count('*'), 'cnt')
+				->from($this->getTableName())
+				->where($qb->expr()->in('dashboard_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->groupBy('dashboard_id');
+			$cursor = $qb->executeQuery();
+			while (($row = $cursor->fetch()) !== false) {
+				$counts[(int)$row['dashboard_id']] = (int)$row['cnt'];
+			}
+
+			$cursor->closeCursor();
+		}
+
+		return $counts;
+	}//end countByDashboardIds()
 }//end class

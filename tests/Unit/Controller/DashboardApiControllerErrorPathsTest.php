@@ -50,6 +50,10 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -58,26 +62,26 @@ use RuntimeException;
 /**
  * Error and edge paths of DashboardApiController.
  *
- * @covers \OCA\LaunchPad\Controller\DashboardApiController
- * @uses   \OCA\LaunchPad\Controller\ActorResponses
- * @uses   \OCA\LaunchPad\Controller\DashboardApiAccess
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Controller\DashboardApiWidgets
- * @uses   \OCA\LaunchPad\Controller\DashboardPayloads
- * @uses   \OCA\LaunchPad\Controller\RequestActor
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Exception\DashboardHasChildrenException
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses   \OCA\LaunchPad\Service\DashboardDraft
  *
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardPayloads::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardDraft::class)]
 class DashboardApiControllerErrorPathsTest extends TestCase {
 
 	/**
@@ -324,9 +328,8 @@ class DashboardApiControllerErrorPathsTest extends TestCase {
 	 * @param bool  $expected The flag the service must receive.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider cascadeProvider
 	 */
+	#[DataProvider('cascadeProvider')]
 	public function testDeleteParsesTheCascadeFlag(mixed $raw, bool $expected): void {
 		$this->params = ['cascade' => $raw];
 		$this->permissionService->method('canDeleteDashboards')->willReturn(true);

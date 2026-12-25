@@ -13,34 +13,35 @@ declare(strict_types=1);
 
 namespace Unit\Mcp;
 
-use OCA\LaunchPad\Db\Tile;
-use OCA\LaunchPad\Mcp\McpArgumentValidator;
-use OCA\LaunchPad\Mcp\McpDashboardGate;
 use OCA\LaunchPad\Controller\DashboardApiHistory;
 use OCA\LaunchPad\Controller\DashboardApiServices;
+use OCA\LaunchPad\Db\Tile;
 use OCA\LaunchPad\Kernel\Contracts\AnalyticsServiceInterface;
+use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\McpCatalogueSources;
 use OCA\LaunchPad\Mcp\McpCatalogueTools;
+use OCA\LaunchPad\Mcp\McpDashboardGate;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
-use Psr\Log\NullLogger;
 use OCA\LaunchPad\Service\TileService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
 
 /**
  * listTiles is the caller's own tiles, behind the `tile.index` action.
- *
- * @covers \OCA\LaunchPad\Mcp\McpCatalogueTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Db\Tile
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Mcp\McpCatalogueSources
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpCatalogueTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Tile::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpCatalogueSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
 class McpCatalogueToolsTilesTest extends TestCase {
 
 	private McpDashboardGate&MockObject $gate;
@@ -61,14 +62,14 @@ class McpCatalogueToolsTilesTest extends TestCase {
 	private function tools(): McpCatalogueTools {
 		return new McpCatalogueTools(
 			gate: $this->gate,
-			services: new DashboardApiServices(dashboardService: $this->createMock(originalClassName: DashboardService::class)),
+			services: new DashboardApiServices(dashboardService: $this->createMock(DashboardService::class)),
 			history: new DashboardApiHistory(
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
+				treeService: $this->createMock(DashboardTreeService::class),
+				versionService: $this->createMock(DashboardVersionService::class),
+				analyticsService: $this->createMock(AnalyticsServiceInterface::class),
 				logger: new NullLogger()
 			),
-			sources: new McpCatalogueSources(templates: $this->createMock(originalClassName: AdminTemplateService::class), tiles: $this->tiles)
+			sources: new McpCatalogueSources(templates: $this->createMock(AdminTemplateService::class), tiles: $this->tiles)
 		);
 	}//end tools()
 

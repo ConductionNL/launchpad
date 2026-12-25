@@ -129,7 +129,7 @@ class EmbedRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWidgetInsideAWellIsDrawnAsAWidgetOfItsOwn(): void {
-		$well = $this->createMock(originalClassName: WidgetPlacement::class);
+		$well = $this->createMock(WidgetPlacement::class);
 		$well->method('jsonSerialize')->willReturn(
 			['id' => 12, 'dashboardId' => 7, 'widgetId' => 'container', 'customTitle' => 'Apps', 'styleConfig' => ['backgroundColor' => '#eee'], 'gridX' => 0]
 		);
@@ -177,7 +177,7 @@ class EmbedRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingChildOrWellIsNullAndAHiddenWellHidesItsChild(): void {
-		$well = $this->createMock(originalClassName: WidgetPlacement::class);
+		$well = $this->createMock(WidgetPlacement::class);
 		$well->method('jsonSerialize')->willReturn(['id' => 12]);
 		$well->method('getContentArray')->willReturn(['placements' => [['type' => 'text', 'uuid' => 'aa'], ['uuid' => 'notype']]]);
 		$this->widgets->method('find')->willReturnCallback(
@@ -196,7 +196,7 @@ class EmbedRenderServiceTest extends TestCase {
 		$this->assertNull(actual: $this->service()->renderWidget(widgetId: '13.aa', token: $token));
 		$this->assertNull(actual: $this->service()->renderWidget(widgetId: '12.a/b', token: $token));
 
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->method('visiblePlacements')->willReturn([]);
 		$hidden = new EmbedRenderService(
 			dashboards: $this->dashboards,
@@ -317,14 +317,14 @@ class EmbedRenderServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnEmbedAppliesTheVisibilityRulesForAVisitor(): void {
-		$dashboard = $this->getMockBuilder(className: Dashboard::class)->onlyMethods(['jsonSerialize'])->getMock();
+		$dashboard = $this->getMockBuilder(Dashboard::class)->onlyMethods(['jsonSerialize'])->getMock();
 		$dashboard->setId(7);
 		$dashboard->method('jsonSerialize')->willReturn(['uuid' => 'dash-uuid']);
 		$this->dashboards->method('findByUuid')->willReturn($dashboard);
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('jsonSerialize')->willReturn(['id' => 1]);
 		$this->widgets->method('findByDashboardId')->willReturn([$placement]);
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->expects($this->once())->method('visiblePlacements')->with([['id' => 1]], '', false)->willReturn([]);
 		$service = new EmbedRenderService($this->dashboards, $this->widgets, $this->themes, new ScopeEnforcementService(), $visibility);
 

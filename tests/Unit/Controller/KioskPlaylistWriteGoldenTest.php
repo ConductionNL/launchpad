@@ -37,20 +37,21 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Playlist writes, caller by caller.
- *
- * @covers \OCA\LaunchPad\Controller\KioskController
- * @covers \OCA\LaunchPad\Service\KioskService
- * @uses   \OCA\LaunchPad\Service\KioskStores
- * @uses   \OCA\LaunchPad\Service\KioskPlaylistDraft
- * @uses   \OCA\LaunchPad\Db\KioskPlaylist
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Exception\PlaylistNotFoundException
  */
+#[CoversClass(\OCA\LaunchPad\Controller\KioskController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\KioskService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\KioskStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\KioskPlaylistDraft::class)]
+#[UsesClass(\OCA\LaunchPad\Db\KioskPlaylist::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\PlaylistNotFoundException::class)]
 class KioskPlaylistWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/kiosk-playlist-write.json';
@@ -113,7 +114,7 @@ class KioskPlaylistWriteGoldenTest extends TestCase {
 		$log = [];
 		[$action, $id, $name, $entries, $refresh] = $call;
 
-		$dashboards = $this->getMockBuilder(className: DashboardMapper::class)->disableOriginalConstructor()->getMock();
+		$dashboards = $this->getMockBuilder(DashboardMapper::class)->disableOriginalConstructor()->getMock();
 		$dashboards->method('findByUuid')->willReturnCallback(static function (string $uuid) use (&$log): Dashboard {
 			$log[] = 'findByUuid ' . $uuid;
 			if ($uuid === 'd-missing') {
@@ -126,13 +127,13 @@ class KioskPlaylistWriteGoldenTest extends TestCase {
 			return $dashboard;
 		});
 
-		$admins = $this->getMockBuilder(className: IGroupManager::class)->getMock();
+		$admins = $this->getMockBuilder(IGroupManager::class)->getMock();
 		$admins->method('isAdmin')->willReturnCallback(static function (string $userId) use (&$log): bool {
 			$log[] = 'isAdmin ' . $userId;
 			return $userId === 'admin';
 		});
 
-		$shares = $this->getMockBuilder(className: PublicShareService::class)->disableOriginalConstructor()->getMock();
+		$shares = $this->getMockBuilder(PublicShareService::class)->disableOriginalConstructor()->getMock();
 		$shares->method('authorizeShareMutation')->willReturnCallback(static function (Dashboard $dashboard, string $userId) use (&$log): void {
 			$log[] = 'authorizeShareMutation ' . $dashboard->getUuid() . ' ' . $userId;
 			if ($dashboard->getUserId() !== $userId && $userId !== 'admin') {
@@ -140,7 +141,7 @@ class KioskPlaylistWriteGoldenTest extends TestCase {
 			}
 		});
 
-		$playlists = $this->getMockBuilder(className: KioskPlaylistMapper::class)->disableOriginalConstructor()->getMock();
+		$playlists = $this->getMockBuilder(KioskPlaylistMapper::class)->disableOriginalConstructor()->getMock();
 		$stored = static function (string $op) use (&$log): \Closure {
 			return static function (KioskPlaylist $playlist) use ($op, &$log): KioskPlaylist {
 				$row = $playlist->jsonSerialize();
@@ -168,7 +169,7 @@ class KioskPlaylistWriteGoldenTest extends TestCase {
 			return $playlist;
 		});
 
-		$random = $this->getMockBuilder(className: ISecureRandom::class)->getMock();
+		$random = $this->getMockBuilder(ISecureRandom::class)->getMock();
 		$random->method('generate')->willReturn('token');
 
 		$service = new KioskService(
@@ -176,17 +177,17 @@ class KioskPlaylistWriteGoldenTest extends TestCase {
 				playlistMapper: $playlists,
 				dashMapper: $dashboards,
 				shareService: $shares,
-				placementMapper: $this->getMockBuilder(className: WidgetPlacementMapper::class)->disableOriginalConstructor()->getMock()
+				placementMapper: $this->getMockBuilder(WidgetPlacementMapper::class)->disableOriginalConstructor()->getMock()
 			),
 			groupManager: $admins,
 			secureRandom: $random,
-			logger: $this->getMockBuilder(className: LoggerInterface::class)->getMock()
+			logger: $this->getMockBuilder(LoggerInterface::class)->getMock()
 		);
 		$controller = new KioskController(
-			request: $this->getMockBuilder(className: IRequest::class)->getMock(),
+			request: $this->getMockBuilder(IRequest::class)->getMock(),
 			kioskService: $service,
-			shareContext: $this->getMockBuilder(className: PublicShareContext::class)->disableOriginalConstructor()->getMock(),
-			logger: $this->getMockBuilder(className: LoggerInterface::class)->getMock(),
+			shareContext: $this->getMockBuilder(PublicShareContext::class)->disableOriginalConstructor()->getMock(),
+			logger: $this->getMockBuilder(LoggerInterface::class)->getMock(),
 			userId: $caller
 		);
 

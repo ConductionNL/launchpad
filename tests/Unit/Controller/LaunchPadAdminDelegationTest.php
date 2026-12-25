@@ -24,14 +24,14 @@ use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who holds Launchpad's admin setting: an administrator, or a member of a
  * group it was delegated to; nobody unknown.
- *
- * @covers \OCA\LaunchPad\Controller\LaunchPadAdminDelegation
  */
+#[CoversClass(\OCA\LaunchPad\Controller\LaunchPadAdminDelegation::class)]
 class LaunchPadAdminDelegationTest extends TestCase {
 
 	/**

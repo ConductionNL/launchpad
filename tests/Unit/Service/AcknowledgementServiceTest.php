@@ -110,13 +110,13 @@ class AcknowledgementServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->ackMapper = $this->createMock(originalClassName: AcknowledgementMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->activityPublisher = $this->createMock(originalClassName: ActivityPublisher::class);
-		$this->shareMapper = $this->createMock(originalClassName: DashboardShareMapper::class);
-		$this->adminTemplateService = $this->createMock(originalClassName: AdminTemplateService::class);
+		$this->ackMapper = $this->createMock(AcknowledgementMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->activityPublisher = $this->createMock(ActivityPublisher::class);
+		$this->shareMapper = $this->createMock(DashboardShareMapper::class);
+		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 
 		$this->service = new AcknowledgementService(
 			acknowledgementMapper: $this->ackMapper,
@@ -219,7 +219,7 @@ class AcknowledgementServiceTest extends TestCase {
 	 * @return IUser&MockObject The user.
 	 */
 	private function makeUser(string $uid): IUser&MockObject {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}
@@ -291,7 +291,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->ackMapper->method('findOneFor')
 			->willReturnOnConsecutiveCalls(null, $winner);
 
-		$dbException = $this->createMock(originalClassName: DbException::class);
+		$dbException = $this->createMock(DbException::class);
 		$dbException->method('getReason')
 			->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 		$this->ackMapper->method('record')->willThrowException($dbException);
@@ -411,7 +411,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->dashboardMapper->method('find')->with(1)->willReturn($template);
 
 		// Live audience {alice, bob, carol}.
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([
 			$this->makeUser(uid: 'alice'),
 			$this->makeUser(uid: 'bob'),
@@ -486,7 +486,7 @@ class AcknowledgementServiceTest extends TestCase {
 				return $template;
 			}
 		);
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$this->makeUser(uid: 'alice'), $this->makeUser(uid: 'bob')]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->ackMapper->method('findByAnnouncement')->willReturn([$this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1)]);
@@ -520,7 +520,7 @@ class AcknowledgementServiceTest extends TestCase {
 			['nope', []],
 		]);
 		$this->dashboardMapper->method('find')->with(1)->willReturn($template);
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn(array_map(fn (string $uid): IUser => $this->makeUser(uid: $uid), $members));
 		$this->groupManager->method('get')->with('sociaal-domein')->willReturn($group);
 	}
@@ -613,9 +613,9 @@ class AcknowledgementServiceTest extends TestCase {
 		]);
 		$this->dashboardMapper->method('find')->willReturnMap([[1, $inTemplate], [2, $own], [3, $outTemplate]]);
 		$this->ackMapper->method('findByUserForAnnouncement')->willReturn([]);
-		$member = $this->createMock(originalClassName: IGroup::class);
+		$member = $this->createMock(IGroup::class);
 		$member->method('getUsers')->willReturn([$this->makeUser(uid: 'alice')]);
-		$left = $this->createMock(originalClassName: IGroup::class);
+		$left = $this->createMock(IGroup::class);
 		$left->method('getUsers')->willReturn([$this->makeUser(uid: 'bob')]);
 		$this->groupManager->method('get')->willReturnMap([['g-in', $member], ['g-out', $left]]);
 	}
@@ -740,7 +740,7 @@ class AcknowledgementServiceTest extends TestCase {
 		]);
 		$groups = [];
 		foreach (['g-left' => 'bob', 'g-in' => 'alice', 'g-other' => 'alice'] as $gid => $member) {
-			$group = $this->createMock(originalClassName: IGroup::class);
+			$group = $this->createMock(IGroup::class);
 			$group->method('getUsers')->willReturn([$this->makeUser(uid: $member)]);
 			$groups[] = [$gid, $group];
 		}
@@ -849,7 +849,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->dashboardMapper->method('find')->with(1)->willReturn($template);
 
 		// Live audience {alice, bob, carol}.
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([
 			$this->makeUser(uid: 'alice'),
 			$this->makeUser(uid: 'bob'),
@@ -926,7 +926,7 @@ class AcknowledgementServiceTest extends TestCase {
 			['pieter', [], [$toPieter]],
 		]);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
-		$team = $this->createMock(originalClassName: IGroup::class);
+		$team = $this->createMock(IGroup::class);
 		$team->method('getUsers')->willReturn([$this->makeUser(uid: 'gina')]);
 		$this->groupManager->method('get')->willReturnMap([['g-team', $team]]);
 		$this->ackMapper->method('findByUserForAnnouncement')->willReturn([]);
@@ -1013,7 +1013,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$placement = $this->makePlacement(key: 'ak-g', dashboardId: 7);
 		$this->placementMapper->method('findByAnnouncementKey')->willReturnMap([['ak-g', [$placement]]]);
 		$this->acknowledgeablePlacements(byDashboard: [7 => [$placement]]);
-		$staff = $this->createMock(originalClassName: IGroup::class);
+		$staff = $this->createMock(IGroup::class);
 		$staff->method('getUsers')->willReturn([$this->makeUser(uid: 'pieter'), $this->makeUser(uid: 'anna')]);
 		$this->groupManager->method('get')->willReturnMap([['medewerkers', $staff]]);
 		$this->shareMapper->method('findByDashboardId')->willReturn([]);
@@ -1122,7 +1122,7 @@ class AcknowledgementServiceTest extends TestCase {
 	 */
 	public function testAcknowledgeRethrowsAnyOtherDatabaseFailure(): void {
 		$this->ackMapper->method('findOneFor')->willReturn(null);
-		$failure = $this->createMock(originalClassName: DbException::class);
+		$failure = $this->createMock(DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_DRIVER);
 		$this->ackMapper->method('record')->willThrowException($failure);
 		$this->activityPublisher->expects($this->never())->method('publish');
@@ -1139,7 +1139,7 @@ class AcknowledgementServiceTest extends TestCase {
 	 */
 	public function testAcknowledgeRaceWithoutAWinnerRethrows(): void {
 		$this->ackMapper->method('findOneFor')->willReturn(null);
-		$failure = $this->createMock(originalClassName: DbException::class);
+		$failure = $this->createMock(DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 		$this->ackMapper->method('record')->willThrowException($failure);
 		$this->activityPublisher->expects($this->never())->method('publish');
@@ -1211,7 +1211,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->placementMapper->method('findAcknowledged')->willReturn([$blueprint]);
 		$this->placementMapper->method('findByAnnouncementKey')->willReturn([$blueprint]);
 		$this->dashboardMapper->method('find')->willReturn($template);
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$this->makeUser(uid: 'alice')]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->ackMapper->method('findByAnnouncement')->willReturn([]);

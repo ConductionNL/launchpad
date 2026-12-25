@@ -26,12 +26,12 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\PageFooter;
 use OCA\LaunchPad\Service\SharingLimits;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\PageDashboards
- * @uses   \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class PageDashboardsTest extends TestCase {
 
 	/**

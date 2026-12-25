@@ -86,35 +86,35 @@ class DashboardServiceRootSlugTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->dashboardFactory = $this->createMock(originalClassName: DashboardFactory::class);
-		$this->treeService = $this->createMock(originalClassName: DashboardTreeService::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->dashboardFactory = $this->createMock(DashboardFactory::class);
+		$this->treeService = $this->createMock(DashboardTreeService::class);
 
 		$this->service = new DashboardService(
 			stores: new DashboardStores(
 				dashboardMapper: $this->dashboardMapper,
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-				settingMapper: $this->createMock(originalClassName: AdminSettingMapper::class)
+				placementMapper: $this->createMock(WidgetPlacementMapper::class),
+				settingMapper: $this->createMock(AdminSettingMapper::class)
 			),
 			builders: new DashboardBuilders(
-				templateService: $this->createMock(originalClassName: TemplateService::class),
+				templateService: $this->createMock(TemplateService::class),
 				dashboardFactory: $this->dashboardFactory,
-				dashResolver: $this->createMock(originalClassName: DashboardResolver::class),
-				adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class)
+				dashResolver: $this->createMock(DashboardResolver::class),
+				adminTemplateService: $this->createMock(AdminTemplateService::class)
 			),
 			structure: new DashboardStructure(
 				treeService: $this->treeService,
-				personalLayers: $this->createMock(originalClassName: PersonalLayerService::class),
-				footerService: $this->createMock(originalClassName: FooterService::class)
+				personalLayers: $this->createMock(PersonalLayerService::class),
+				footerService: $this->createMock(FooterService::class)
 			),
 			platform: new DashboardPlatform(
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				config: $this->createMock(originalClassName: IConfig::class),
-				l10nFactory: $this->createMock(originalClassName: IFactory::class)
+				groupManager: $this->createMock(IGroupManager::class),
+				db: $this->createMock(IDBConnection::class),
+				config: $this->createMock(IConfig::class),
+				l10nFactory: $this->createMock(IFactory::class)
 			),
 			outlets: new DashboardOutlets(
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 	}//end setUp()

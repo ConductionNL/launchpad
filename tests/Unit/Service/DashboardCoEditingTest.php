@@ -33,23 +33,23 @@ use OCA\LaunchPad\Service\PlacementService;
 use OCA\LaunchPad\Service\PlacementUpdater;
 use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\TileUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PlacementService
- * @covers \OCA\LaunchPad\Service\FreeSpotFinder
- * @covers \OCA\LaunchPad\Exception\StalePlacementException
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Service\PlacementUpdater
- * @uses   \OCA\LaunchPad\Service\PlacementUpdaters
- * @uses   \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Service\TileLinkTarget
- * @uses   \OCA\LaunchPad\Service\TileLinkValidator
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Service\VideoContent
- */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\FreeSpotFinder::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\StalePlacementException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdaters::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
 class DashboardCoEditingTest extends TestCase {
 
 	/**

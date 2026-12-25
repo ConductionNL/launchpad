@@ -1,0 +1,51 @@
+{
+  "change": "object-list-totals-next-step-links",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4665,
+  "feature_branch": "feature/4665/object-list-totals-next-step-links",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Spec: capability object-list-host (REQ-WDG-075..081), REQ-TMPL-026 modified",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`utils/objectListExtras.js`: footer sum, weight through a relation, next step pick, row link and header query builders",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`ObjectListHost.vue` around CnObjectListWidget; registry renderer override; reader texts in JS and `lib/widget-text-paths.json`",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "`WidgetWrapper` appends `headerLink.query`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Template `conduction` v4 and seed `conduction-boards` v4 (with English): Mijn leads footer, next step, row link, pipeline link",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Vitest for the utils, the host and the wrapper link; PHPUnit ConductionBoardsTest and ShippedTemplateServiceTest (crmTask and pipeline field lists)",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Lint: eslint clean on changed files, 1 inherited error in tests/e2e/edit-mode-save-and-publish.spec.ts; stylelint, manifest, initial-state, translation-domain, l10n parity OK",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Live check on an instance with pipelinq's conduction example set (not run here: no Nextcloud instance in this lane)",
+      "status": "pending"
+    }
+  ]
+}

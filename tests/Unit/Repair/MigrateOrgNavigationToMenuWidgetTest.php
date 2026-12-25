@@ -20,6 +20,7 @@ namespace Unit\Repair;
 use OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget;
 use OCA\LaunchPad\Service\OrgMenuMigration;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -28,9 +29,9 @@ use RuntimeException;
  * The organisation menu repair step reports what the migration did, and a
  * failing migration is a warning, never an aborted upgrade (REQ-MENU-013).
  *
- * @covers \OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget
  * @spec openspec/specs/menu-widget/spec.md#requirement-req-menu-013-the-organisation-menu-becomes-a-menu-widget
  */
+#[CoversClass(\OCA\LaunchPad\Repair\MigrateOrgNavigationToMenuWidget::class)]
 class MigrateOrgNavigationToMenuWidgetTest extends TestCase {
 
 	/**

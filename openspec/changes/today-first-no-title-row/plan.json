@@ -1,0 +1,31 @@
+{
+  "change": "today-first-no-title-row",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4667,
+  "feature_branch": "feature/4667/today-first-no-title-row",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`TitlePlacementService::opensWithHero`; `ensure` returns null for such a dashboard",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`Views.vue`: `withoutTitleAboveHero` in the read view",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Unit tests: `TitlePlacementServiceTest`, `Views.templateWiring.coverage.spec.js`",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Laptop: render the conduction dashboard for Noor (seed) and after a template install; nothing above the hero",
+      "status": "pending"
+    }
+  ]
+}

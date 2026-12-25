@@ -21,14 +21,15 @@ use DateTimeImmutable;
 use DateTimeZone;
 use OCA\LaunchPad\Service\FirstPaintBanner;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintBanner.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintBanner
- * @uses   \OCA\LaunchPad\Service\FirstPaintGreeting
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGreeting::class)]
 class FirstPaintBannerTest extends TestCase {
 
 	/**
@@ -47,7 +48,7 @@ class FirstPaintBannerTest extends TestCase {
 	 * @return array{kicker: string, heading: string, line: string, plain: bool}|null
 	 */
 	private function texts(array $content, string $widget='header'): ?array {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 
 		return (new FirstPaintBanner())->texts(

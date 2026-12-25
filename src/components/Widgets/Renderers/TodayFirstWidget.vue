@@ -354,7 +354,7 @@ export default {
 		 * Whether the banner draws the heartbeat hex grid (setting `hexWave`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md
+		 * @spec openspec/specs/today-first-widget/spec.md
 		 */
 		hexWave() {
 			return this.content?.hexWave === true
@@ -365,7 +365,7 @@ export default {
 		 * at the left, mid-height; above the greeting on a narrow screen.
 		 *
 		 * @return {{x: string, y: string}}
-		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveOrigin() {
 			return this.narrow ? { x: '50px', y: '54px' } : { x: '62px', y: '50%' }
@@ -376,7 +376,7 @@ export default {
 		 * web root), another root-relative path or an https address, else none.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveEmblem() {
 			const emblem = String(this.content?.hexWaveEmblem ?? '').trim()
@@ -517,7 +517,7 @@ export default {
 	/**
 	 * Follow the narrow layout, where the origin cell moves above the greeting.
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	mounted() {
 		if (

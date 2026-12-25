@@ -24,13 +24,13 @@ namespace Unit\Activity;
 
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for DebounceHelper under an injected clock.
- *
- * @covers \OCA\LaunchPad\Activity\DebounceHelper
  */
+#[CoversClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
 class DebounceHelperClockTest extends TestCase {
 	/**
 	 * The fake clock.
@@ -124,7 +124,7 @@ class DebounceHelperClockTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFakeClockNeverUsesTheDistributedCache(): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->expects($this->never())->method($this->anything());
 		$helper = new DebounceHelper(clock: fn (): int => $this->now, cache: $cache);
 

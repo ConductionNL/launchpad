@@ -23,11 +23,10 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\LiveTileFailures;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\LiveTileFailures
- */
+#[CoversClass(\OCA\LaunchPad\Service\LiveTileFailures::class)]
 class LiveTileFailuresTest extends TestCase {
 
 	/**

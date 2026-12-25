@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\FooterService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -209,10 +210,10 @@ class FooterServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalidConfigProvider
 	 *
 	 * @param array<string, mixed> $config
 	 */
+	#[DataProvider('invalidConfigProvider')]
 	public function testInvalidConfigMessages(array $config, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
@@ -248,9 +249,7 @@ class FooterServiceGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider sanitiseProvider
-	 */
+	#[DataProvider('sanitiseProvider')]
 	public function testSanitiseExactOutput(string $input, string $expected): void {
 		$this->assertSame($expected, $this->service->sanitiseHtml(html: $input));
 	}
@@ -300,10 +299,10 @@ class FooterServiceGoldenTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalidPatchProvider
 	 *
 	 * @param array<string, mixed> $patch
 	 */
+	#[DataProvider('invalidPatchProvider')]
 	public function testInvalidPatchMessages(array $patch, string $message): void {
 		$this->settingMapper->expects($this->never())->method('setSetting');
 		$this->expectException(InvalidArgumentException::class);

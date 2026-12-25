@@ -17,6 +17,7 @@ import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { createPinia } from 'pinia'
 import { createApp, h } from 'vue'
 import EmbedView from './views/EmbedView.vue'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 import './publicPath.js'
 import 'gridstack/dist/gridstack.min.css'
@@ -25,7 +26,10 @@ import 'gridstack/dist/gridstack.min.css'
 
 // Widget types self-register on import; see public.js.
 registerBuiltinDashboardWidgets()
-registerTranslations()
+// With the app id, a library that reads its strings from launchpad's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+const libraryTranslationsReady = registerTranslations({ appId: 'launchpad' })
 
 const app = createApp({
 	name: 'LaunchpadEmbedRoot',
@@ -34,6 +38,6 @@ const app = createApp({
 
 app.mixin({ methods: { t, n } })
 app.use(createPinia())
-app.mount('#embed-vue')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#embed-vue'))
 
 export default app

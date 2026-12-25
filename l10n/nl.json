@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Locatie instellen",
         "check and x both count as read": "vinkje en kruisje tellen allebei als gelezen",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} van {audience} collega's bevestigden",
         "Read, do not show again": "Gelezen, niet meer tonen",
@@ -2722,6 +2723,7 @@
         "Otherwise": "Anders",
         "A person": "Een persoon",
         "Search for a person": "Zoek een persoon",
+        "Pick or type a category": "Kies of typ een categorie",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Zonder keuze gaat een dashboard naar iemand met volledige rechten erop, of wordt het verwijderd. Shares blijven.",
         "Start date of new colleagues": "Begindatum van nieuwe collega's",
         "A website or a page on this Nextcloud.": "Een website of een pagina op deze Nextcloud.",
@@ -3056,6 +3058,7 @@
         "The link to this content has expired.": "De link naar deze inhoud is verlopen.",
         "The link to this content has been withdrawn.": "De link naar deze inhoud is ingetrokken.",
         "This content cannot be shown on this website.": "Deze inhoud kan niet op deze website worden getoond.",
+        "Launchpad is not available for your account.": "Launchpad is niet beschikbaar voor uw account.",
         "The content could not be loaded.": "De inhoud kon niet worden geladen.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n aanvraag kwam binnen nadat het token was ingetrokken.", "%n aanvragen kwamen binnen nadat het token was ingetrokken."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n insluittoken gebruikt dit thema en valt terug op het standaardthema.", "%n insluittokens gebruiken dit thema en vallen terug op het standaardthema."],
@@ -3928,6 +3931,15 @@
         "How long rendered files and run records are kept.": "Hoe lang gemaakte bestanden en runrecords worden bewaard.",
         "When the export runs next.": "Wanneer de export de volgende keer draait.",
         "When the export last ran.": "Wanneer de export voor het laatst draaide.",
-        "How the last run went.": "Hoe de laatste run verliep."
+        "How the last run went.": "Hoe de laatste run verliep.",
+        "New from a template": "Nieuw vanuit een sjabloon",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Kies een startpunt. Je krijgt een eigen dashboard met de widgets ervan, en je kunt alles aanpassen.",
+        "The templates could not be loaded.": "De sjablonen konden niet worden geladen.",
+        "There are no templates for you yet.": "Er zijn nog geen sjablonen voor je.",
+        "Use the template {name}": "Gebruik het sjabloon {name}",
+        "Use this template": "Gebruik dit sjabloon",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Een groepsdashboard is een gewoon dashboard dat je met een groep deelt. Maak er een de standaard, dan opent het als eerste voor die groep. De standaard van de hele organisatie opent voor iedereen van wie geen groep een standaard heeft.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Sjablonen zijn beginpunten. Iemand kiest er een via Nieuw vanuit een sjabloon en krijgt een eigen dashboard. Wat als eerste opent, stel je in op het tabblad Groepsdashboards.",
+        "Whole organisation": "Hele organisatie"
     }
 }

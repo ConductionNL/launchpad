@@ -19,15 +19,15 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Tests\Unit\Middleware\Support;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Every operation carries `x-launchpad-stability` (design D2). A public
  * operation only changes with a deprecation notice, so the public set is
  * pinned here: moving an operation in or out of it is a deliberate edit.
- *
- * @coversNothing
  */
+#[CoversNothing]
 class OpenApiStabilityTest extends TestCase {
 
 	/**
@@ -92,4 +92,31 @@ class OpenApiStabilityTest extends TestCase {
 		$this->assertSame(self::PUBLIC, $public);
 
 	}//end testEveryOperationIsPublicOrInternal()
+
+	/**
+	 * The admin page's own visibility preview route is internal and the dashboard list is public.
+	 *
+	 * @return void
+	 */
+	public function testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic(): void {
+		$document = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/openapi.json'), true);
+
+		$this->assertSame(expected: 'internal', actual: $document['paths']['/visibility/preview']['post']['x-launchpad-stability']);
+		$this->assertSame(expected: 'public', actual: $document['paths']['/dashboards']['get']['x-launchpad-stability']);
+	}//end testTheVisibilityPreviewRouteIsInternalAndTheDashboardListIsPublic()
+
+	/**
+	 * The reference lists the dashboard list under the versioned base URL and accepts an app password.
+	 *
+	 * @return void
+	 */
+	public function testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword(): void {
+		$document = json_decode((string)file_get_contents(dirname(__DIR__, 4) . '/openapi.json'), true);
+
+		$this->assertSame(expected: 'https://{host}/index.php/apps/launchpad/api/v1', actual: $document['servers'][0]['url']);
+		$this->assertArrayHasKey(key: 'get', array: $document['paths']['/dashboards']);
+		$this->assertStringContainsString(needle: 'Needs a signed-in Nextcloud user', haystack: $document['paths']['/dashboards']['get']['description']);
+		$scheme = $document['components']['securitySchemes']['basic_auth'];
+		$this->assertSame(expected: 'A Nextcloud user name with an app password.', actual: $scheme['description']);
+	}//end testTheDashboardListSitsUnderTheVersionedBaseAndAcceptsAnAppPassword()
 }//end class

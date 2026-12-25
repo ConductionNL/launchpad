@@ -18,14 +18,15 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintAnnouncement;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintAnnouncement.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintAnnouncement
- * @uses   \OCA\LaunchPad\Service\FirstPaintNotices
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
 class FirstPaintAnnouncementTest extends TestCase {
 
 	/**

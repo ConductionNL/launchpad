@@ -9,6 +9,7 @@
 
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetCalendarEvents } from '../calendarEventsRequest.js'
 import {
 	fetchFinanceSummary,
 	fetchSpendNarrative,
@@ -30,6 +31,7 @@ vi.mock('@nextcloud/router', () => ({
 }))
 
 beforeEach(() => {
+	resetCalendarEvents()
 	axios.get.mockReset()
 })
 

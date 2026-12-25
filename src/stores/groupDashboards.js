@@ -104,7 +104,7 @@ export const useGroupDashboardsStore = defineStore('groupDashboards', {
 				this.groups = [
 					{
 						id: DEFAULT_GROUP_ID,
-						displayName: t('launchpad', 'Default group'),
+						displayName: t('launchpad', 'Whole organisation'),
 					},
 					...groups.filter((g) => g.id !== DEFAULT_GROUP_ID),
 				]

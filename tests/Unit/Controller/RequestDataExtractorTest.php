@@ -38,7 +38,7 @@ class RequestDataExtractorTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function request(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(function (string $key, mixed $default = null) use ($params): mixed {
 			$this->asked[] = $key;
 			return array_key_exists($key, $params) ? $params[$key] : $default;

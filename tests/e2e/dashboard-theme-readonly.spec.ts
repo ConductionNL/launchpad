@@ -16,7 +16,6 @@
  * Written from the change's scenarios; it runs in the nightly against a
  * live instance.
  *
- * @e2e openspec/specs/dashboards/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

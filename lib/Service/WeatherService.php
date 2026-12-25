@@ -109,6 +109,16 @@ class WeatherService implements WeatherServiceInterface {
 	public const CONFIG_KEY_PROVIDER_API_KEY = 'weather_provider_api_key';
 
 	/**
+	 * Reading sources, as `sourceFor()` picks them: the viewer's
+	 * weather_status, the admin's provider URL, met.no for a placement
+	 * location, or nothing to ask.
+	 */
+	private const SOURCE_STATUS = 'status';
+	private const SOURCE_PROVIDER = 'provider';
+	private const SOURCE_PLACE = 'place';
+	private const SOURCE_NONE = 'none';
+
+	/**
 	 * FQCN of the `weather_status` app's forecast service, referenced only
 	 * as a string so this file never hard-requires the class to exist —
 	 * it is only resolved through the container when the app is enabled
@@ -192,6 +202,8 @@ class WeatherService implements WeatherServiceInterface {
 	 * @param WeatherStore            $store The placement mapper and logger.
 	 * @param ConnectionReporter|null $connectionReporter Tells integriq what a provider reading met, or
 	 *                                                    nothing when absent.
+	 * @param MetNoPlaceForecast|null $placeForecast A placement location's forecast without an admin
+	 *                                               provider; null keeps such a location unconfigured.
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
@@ -200,6 +212,7 @@ class WeatherService implements WeatherServiceInterface {
 		private readonly WeatherSettings $settings,
 		private readonly WeatherStore $store,
 		private readonly ?ConnectionReporter $connectionReporter = null,
+		private readonly ?MetNoPlaceForecast $placeForecast = null,
 	) {
 	}//end __construct()
 
@@ -231,41 +244,65 @@ class WeatherService implements WeatherServiceInterface {
 	}//end resolveForPlacement()
 
 	/**
-	 * Whether the query has a weather source to ask: for an author location
-	 * the admin's provider URL, otherwise the viewer's weather_status
-	 * location. No source is a known state, not an upstream failure, so no
-	 * fetch is attempted.
+	 * Which source answers this query: the viewer's own weather_status
+	 * location, else the placement location, else none; and the location
+	 * the reading is cached under, so viewers never share their own. A
+	 * failing weather_status is an upstream failure: the fetch logs it.
 	 *
 	 * @param WeatherQuery $query The query.
 	 *
-	 * @return bool True when a source is configured.
+	 * @return array{0:string,1:string} The source (a SOURCE_* constant) and its cache location.
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md#requirement-req-weather-002-resolve-provider-fetch-and-cache
 	 */
-	private function hasSource(WeatherQuery $query): bool {
-		if ($query->location !== '') {
-			if ($this->providerSetting(key: self::CONFIG_KEY_PROVIDER_URL) === '') {
-				$this->connectionReporter?->reportWeatherNotConfigured();
-				return false;
-			}
-
-			return true;
+	private function sourceFor(WeatherQuery $query): array {
+		$status = $this->viewerStatusLocation();
+		if ($status !== null && $status !== '') {
+			return [self::SOURCE_STATUS, 'status:' . $status];
 		}
 
+		if ($query->location !== '') {
+			$source = match (true) {
+				$this->providerSetting(key: self::CONFIG_KEY_PROVIDER_URL) !== '' => self::SOURCE_PROVIDER,
+				$this->placeForecast !== null => self::SOURCE_PLACE,
+				default => self::SOURCE_NONE,
+			};
+			return [$source, $query->location];
+		}
+
+		if ($status === null) {
+			return [self::SOURCE_STATUS, ''];
+		}
+
+		return [self::SOURCE_NONE, ''];
+	}//end sourceFor()
+
+	/**
+	 * The viewer's weather_status location as `lat,lon`; `''` when the app
+	 * is unusable or the viewer set no location; null when it failed.
+	 *
+	 * @return string|null The location, `''`, or null.
+	 */
+	private function viewerStatusLocation(): ?string {
 		try {
 			$service = $this->weatherStatusService();
 			if ($service === null) {
-				return false;
+				return '';
 			}
 
 			$location = $service->getLocation();
 		} catch (Throwable) {
-			// A failing weather_status is an upstream failure; the fetch logs it.
-			return true;
+			return null;
 		}
 
-		return ($location['lat'] ?? '') !== '' && ($location['lon'] ?? '') !== '';
-	}//end hasSource()
+		$lat = (string)($location['lat'] ?? '');
+		$lon = (string)($location['lon'] ?? '');
+		if ($lat === '' || $lon === '') {
+			return '';
+		}
+
+		return $lat . ',' . $lon;
+	}//end viewerStatusLocation()
 
 	/**
 	 * Build the query for one placement config and viewer: the trimmed
@@ -298,18 +335,23 @@ class WeatherService implements WeatherServiceInterface {
 	 * @return array<string,mixed> The public reading, `{configured: false}` or `{error: string}`.
 	 */
 	private function readingFor(WeatherQuery $query): array {
-		$cacheKey = $this->buildCacheKey(query: $query);
+		[$source, $cacheLocation] = $this->sourceFor(query: $query);
+		$cacheKey = $this->buildCacheKey(location: $cacheLocation, query: $query);
 		$cache = $this->getCache();
 		$cached = $this->readCache(cache: $cache, cacheKey: $cacheKey);
 		if ($this->isCacheFresh(cached: $cached) === true) {
 			return $this->publicShape(reading: $cached, stale: false);
 		}
 
-		if ($this->hasSource(query: $query) === false) {
+		if ($source === self::SOURCE_NONE) {
+			if ($query->location !== '') {
+				$this->connectionReporter?->reportWeatherNotConfigured();
+			}
+
 			return ['configured' => false];
 		}
 
-		$fresh = $this->fetchFresh(query: $query);
+		$fresh = $this->fetchFresh(query: $query, source: $source);
 		if ($fresh === null) {
 			return $this->staleOrUnavailable(cached: $cached);
 		}
@@ -359,21 +401,42 @@ class WeatherService implements WeatherServiceInterface {
 	/**
 	 * Fetch a fresh reading from whichever upstream suits the placement.
 	 *
-	 * With no author-configured location, the viewer's own weather_status
-	 * personal location is preferred; otherwise the configured provider URL
-	 * is used.
+	 * The viewer's own weather_status location, the admin's provider URL,
+	 * or met.no for the placement location, as `sourceFor()` decided.
 	 *
-	 * @param WeatherQuery $query The location (or `''`), units and language.
+	 * @param WeatherQuery $query  The location (or `''`), units and language.
+	 * @param string       $source A SOURCE_* constant other than SOURCE_NONE.
 	 *
 	 * @return array<string,mixed>|null The reading, or null when unavailable.
 	 */
-	private function fetchFresh(WeatherQuery $query): ?array {
-		if ($query->location === '') {
+	private function fetchFresh(WeatherQuery $query, string $source): ?array {
+		if ($source === self::SOURCE_STATUS) {
 			return $this->fetchFromWeatherStatus(units: $query->units);
+		}
+
+		if ($source === self::SOURCE_PLACE) {
+			return $this->fetchFromPlace(query: $query);
 		}
 
 		return $this->fetchFromProviderUrl(query: $query);
 	}//end fetchFresh()
+
+	/**
+	 * A reading for the placement location from met.no, labelled with the
+	 * location as the author wrote it.
+	 *
+	 * @param WeatherQuery $query The query.
+	 *
+	 * @return array<string,mixed>|null The reading, or null when unavailable.
+	 */
+	private function fetchFromPlace(WeatherQuery $query): ?array {
+		$forecast = $this->placeForecast?->forecastFor(location: $query->location);
+		if ($forecast === null) {
+			return null;
+		}
+
+		return $this->normaliseMetNoForecast(forecast: $forecast, locationInfo: ['address' => $query->location], units: $query->units);
+	}//end fetchFromPlace()
 
 	/**
 	 * Derive the units to use: the author's explicit override when set,
@@ -959,12 +1022,14 @@ class WeatherService implements WeatherServiceInterface {
 	 * REQ-WEATHER-002 ("cached ... for the same location + units +
 	 * language").
 	 *
-	 * @param WeatherQuery $query The configured (or resolved) location, units and language.
+	 * @param string       $location The source's location: the placement location, or the viewer's
+	 *                               `status:lat,lon`.
+	 * @param WeatherQuery $query    The units and language.
 	 *
 	 * @return string The cache key.
 	 */
-	private function buildCacheKey(WeatherQuery $query): string {
-		return 'reading_' . hash(algo: 'sha256', data: strtolower(string: $query->location) . '|' . $query->units . '|' . $query->language);
+	private function buildCacheKey(string $location, WeatherQuery $query): string {
+		return 'reading_' . hash(algo: 'sha256', data: strtolower(string: $location) . '|' . $query->units . '|' . $query->language);
 	}//end buildCacheKey()
 
 	/**

@@ -103,6 +103,8 @@ SHALL NOT read anything the page does not already read.
 - **WHEN** the page renders
 - **THEN** the shell's frames name exactly the placements the page draws first (the `dashboardFirstLoad` envelope's, or a deep-linked dashboard's own), in the same order
 
+@e2e exclude covered by PageControllerIndexTest::testTheShellFramesAreTheFirstLoadPlacementsAndCostNoExtraReads (phpunit; frames equal the dashboardFirstLoad placements, in order, for an owned and a group dashboard) and PageControllerIndexTest::testTheShellDrawsWhatThePageDrawsFirst (phpunit; a deep-linked dashboard's own placements)
+
 ### Requirement: The page takes over without a layout shift (REQ-FPS-003)
 
 The mounted page SHALL take over from the shell without moving anything: until the dashboard grid has laid out, the
@@ -193,6 +195,7 @@ page carries no `dashboardFirstLoad`), the server SHALL render no header, frames
 mount as before (its empty state, REQ-SHELL-005). The shell SHALL never draw widgets the page will not show.
 
 #### Scenario: A new user without a dashboard
+@e2e exclude covered by FirstPaintTemplateTest::testANewUserWithoutADashboardGetsNoFramesAndNoStatusLine (phpunit): the page HTML for a reader without a dashboard holds no frame and no status line; and src/views/__tests__/Views.loadingState.spec.js::renders the empty-state CTA once loading=false and activeDashboard is still null (vitest) for the empty state once the page has mounted
 
 - **GIVEN** Noor has no dashboard and no template applies to her
 - **WHEN** she opens the workspace
@@ -208,6 +211,17 @@ the layout shift from first paint to total. The workspace SHALL show its first u
 complete within the Nextcloud floor plus 150 ms, and SHALL have a layout shift of 0 between the shell and the mounted
 page.
 
+On a GitHub-hosted runner (the run has `GITHUB_ACTIONS` set) the first useful content limit SHALL be 400 ms instead of
+300 ms (Ruben, 24 Dec 2026): plain Nextcloud alone, with launchpad's bundles blocked, paints its first content at about
+334 ms there, so 300 ms cannot pass whatever launchpad does. Local and other runs keep 300 ms. The limit is one named
+constant in tests/e2e/support/firstPaintBudget.ts (`FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS`), and a failing run names the
+limit that was in force.
+
+A reading over any of these limits SHALL be measured once more, with the same two warm-up loads and the median of ten
+loads, before the check fails (Ruben, 24 Dec 2026, launchpad#4674; the ADR-124 page budget re-measures the same way). The
+check SHALL fail only when both readings are over, and its message SHALL name both readings and the limits that applied.
+A first reading within its limits is the only one taken.
+
 The floor carries the same core Nextcloud scripts as the workspace page (core-main, core-common, the unsupported-browser
 check and its parser chunk, notifications, user_status), so floor and workspace differ only by launchpad's own browser
 work (Ruben, 13 Dec 2026). The bare Dashboard floor it replaces runs a different set of core work, so the budget could carry up to about
@@ -222,8 +236,9 @@ tests/e2e/support/launchpadFreeFloor.ts.
 - **GIVEN** the reference stack, warm, with Mijn werkdag as the start page, and the floor measured in the same run on
   the workspace page with launchpad's own browser bundles blocked
 - **WHEN** the start page is opened ten times
-- **THEN** the median first useful content is at most 300 ms
+- **THEN** the median first useful content is at most 300 ms (400 ms on a GitHub-hosted runner)
 - **AND** the median total is at most the Nextcloud floor plus 150 ms, and the layout shift is 0
+- **AND** a reading over a limit is measured once more, and the start page fails only when both readings are over
 
 ### Requirement: REQ-FPS-007a The shell draws the title in the widget's weight
 
@@ -232,6 +247,7 @@ mounted heading paints the same box as the shell's heading and the page's first 
 paint (REQ-FPS-007).
 
 #### Scenario: A board whose largest text is its title
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.firstContent.style.spec.js::both title rules name the same font-weight (vitest)
 
 - **GIVEN** Hanneke's start board "Management information", whose title is the largest text on the first screen
 - **WHEN** the page loads and the title widget mounts over the shell
@@ -284,11 +300,15 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **WHEN** the first paint happens and when the page has taken over
 - **THEN** the shillinq frame shows rows and the opencatalogi frame shows a number block, both times
 
+@e2e exclude covered by tests/Unit/Service/FirstPaintShellPlaceholderTest.php::testTheShellResolvesTheFixture (first paint: the fixture cases "a Conduction Nextcloud widget declaring rows" and "... declaring counter") (phpunit) and src/components/__tests__/WidgetWrapper.declaredPlaceholder.spec.js (after the take-over: the mounted card hands CnWidgetWrapper rows for shillinq and counter for opencatalogi) (vitest)
+
 #### Scenario: Another vendor's widget draws rows
 
 - **GIVEN** Pieter's start page has the Nextcloud Talk widget, which declares nothing
 - **WHEN** the first paint happens
 - **THEN** its frame shows rows
+
+@e2e exclude covered by FirstPaintShellTest::testKindOf (phpunit)
 
 #### Scenario: A registry type uses the library's declaration
 
@@ -296,11 +316,15 @@ mounted page SHALL draw it through `CnWidgetWrapper`, so both show the same shap
 - **WHEN** the first paint happens and when the page has taken over
 - **THEN** the frame shows one block, both times
 
+@e2e exclude covered by tests/Unit/Service/FirstPaintShellPlaceholderTest.php::testTheShellResolvesTheFixture (first paint: the fixture case "a registry type uses the library's declaration", chart -> block) (phpunit) and src/components/__tests__/WidgetWrapper.declaredPlaceholder.spec.js (after the take-over: a chart card waits in one block) (vitest)
+
 #### Scenario: An invalid declaration falls back to rows
 
 - **GIVEN** a Nextcloud widget whose class returns `spinner` from `getPlaceholder()`
 - **WHEN** the catalogue is built
 - **THEN** its descriptor carries no placeholder and its frame shows rows
+
+@e2e exclude a server-side validation of a widget class's return value; pinned by tests/Unit/Service/WidgetFormatterTest.php::testInvalidPlaceholderIsDropped (a widget returning `spinner` gets no placeholder in its descriptor and draws rows)
 
 #### Scenario: The mounted card keeps the shell's shape
 
@@ -352,18 +376,21 @@ content region (for example thematiq's design systems, which paint it `--color-m
 without a content surface white) repaints the shell the same way.
 
 #### Scenario: A house style with square cards and a top line
+@e2e exclude covered by src/utils/__tests__/firstPaintShellHouseStyle.spec.js::draws square cards with the 4px line along the top on the style's content surface (vitest): the shell's inline card and ground rules resolved with and without the house-style custom properties
 
 - **GIVEN** a house style that sets `--lp-first-paint-card-radius: 0px` and `--lp-first-paint-card-accent: 4px solid <highlight>`
 - **WHEN** a start page loads and the shell shows "Widgets worden geladen"
 - **THEN** the shell's cards MUST be square with the 4px line along the top, on the style's content surface
 
 #### Scenario: A house style that sets nothing
+@e2e exclude covered by src/utils/__tests__/firstPaintShellHouseStyle.spec.js::keeps 12px corners and the 1px frame on --color-background-hover when the house style sets nothing (vitest): the shell's inline card and ground rules resolved with and without the house-style custom properties
 
 - **GIVEN** a house style that names neither option nor a content surface
 - **WHEN** the shell shows
 - **THEN** its cards MUST keep 12px corners and the 1px frame, on `--color-background-hover`
 
 #### Scenario: A house style that repaints the content region
+@e2e exclude covered by src/utils/__tests__/firstPaintShellGround.spec.js::draws the ground the mounted app root draws (pageGround) (vitest) and src/utils/__tests__/firstPaintShellGround.spec.js::carries the content region class, so a house style that repaints the loaded content region repaints the shell (vitest)
 
 - **GIVEN** a house style whose design system paints the app's content region (`.app-content`) itself, and that names no content surface (rijkshuisstijl: white)
 - **WHEN** a start page loads and the shell shows

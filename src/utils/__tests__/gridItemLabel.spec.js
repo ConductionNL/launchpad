@@ -10,6 +10,7 @@ import { describe, expect, it, vi } from 'vitest'
 vi.mock('@conduction/nextcloud-vue', () => ({
 	dashboardWidgetRegistry: {
 		text: { displayName: 'Text' },
+		stat: { displayName: 'Statistic / KPI' },
 	},
 }))
 
@@ -63,5 +64,35 @@ describe('gridItemLabel', () => {
 				{ editing: true, columns: 6, availableWidgets: [] },
 			),
 		).toBe('Widget: Notes, column 1 of 6, row 1, 1 columns wide, 1 rows tall')
+	})
+
+	it('names a stat card after its own label, not its widget type', () => {
+		const opts = { editing: false, columns: 12, availableWidgets: [] }
+		const cards = ['Omgevingen', 'Uren deze week'].map((label) =>
+			gridItemLabel({ widgetId: 'stat', content: { label } }, opts),
+		)
+		expect(cards).toEqual(['Widget: Omgevingen', 'Widget: Uren deze week'])
+	})
+
+	it("keeps a stat card's custom title ahead of its label", () => {
+		expect(
+			gridItemLabel(
+				{
+					widgetId: 'stat',
+					customTitle: 'Storingen',
+					content: { label: 'Omgevingen' },
+				},
+				{ editing: false, columns: 12, availableWidgets: [] },
+			),
+		).toBe('Widget: Storingen')
+	})
+
+	it('falls back to the type name for a stat card without a label', () => {
+		expect(
+			gridItemLabel(
+				{ widgetId: 'stat', content: {} },
+				{ editing: false, columns: 12, availableWidgets: [] },
+			),
+		).toBe('Widget: Statistic / KPI')
 	})
 })

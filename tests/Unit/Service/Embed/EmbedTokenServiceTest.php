@@ -230,7 +230,7 @@ class EmbedTokenServiceTest extends TestCase {
 		$service->reissueToken(id: $id, userId: 'admin');
 
 		$writes = $this->objects->saved['launchpad/embed_token'];
-		$this->assertGreaterThanOrEqual(expected: 4, actual: count($writes));
+		$this->assertGreaterThanOrEqual(4, actual: count($writes));
 		foreach ($writes as $write) {
 			$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{64}$/', string: (string)($write['tokenHash'] ?? ''));
 		}
@@ -357,6 +357,36 @@ class EmbedTokenServiceTest extends TestCase {
 		$this->assertNull($service->unrevokeToken(id: $created['id'])['revokedAt']);
 		$this->assertSame($created['id'], $service->validateToken(jwt: $created['jwt'])->id);
 	}//end testRevocationTakesEffectAndCanBeUndone()
+
+	/**
+	 * A revoked token is refused only after the same constant-time hash
+	 * comparison every other token passes: a revoked row whose stored hash
+	 * does not match is refused as invalid, not as revoked, so the revoked
+	 * answer cannot be told apart by skipping that comparison.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-24--revoked-token-returns-401-with-constant-time-comparison
+	 *
+	 * @return void
+	 */
+	public function testRevocationIsDecidedOnlyAfterTheConstantTimeHashComparison(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: 'creator');
+		$service->revokeToken(id: $created['id'], reason: 'no_longer_needed', notes: null, userId: 'admin');
+
+		try {
+			$service->validateToken(jwt: $created['jwt']);
+			$this->fail('a revoked token validated');
+		} catch (TokenRevokedException) {
+			$this->addToAssertionCount(1);
+		}
+
+		$row = $this->objects->objects['launchpad/embed_token'][$created['id']];
+		$row['tokenHash'] = str_repeat('f', 64);
+		$this->objects->objects['launchpad/embed_token'][$created['id']] = $row;
+
+		$this->expectException(InvalidTokenException::class);
+		$service->validateToken(jwt: $created['jwt']);
+	}//end testRevocationIsDecidedOnlyAfterTheConstantTimeHashComparison()
 
 	/**
 	 * A revocation written straight to the store is picked up once the cached

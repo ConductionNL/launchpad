@@ -192,7 +192,13 @@ test.describe('REQ-HDR-004 overlay rendering modes', () => {
 		expect(await cssOf(overlay, 'background-color')).toBe(rgb('#000000'))
 		expect(Number(await cssOf(overlay, 'opacity'))).toBeCloseTo(0.4, 5)
 		const [ob, bb] = [await overlay.boundingBox(), await b.boundingBox()]
-		expect(ob, 'the overlay covers the whole banner').toEqual(bb)
+		// Box edges can differ by a fraction of a pixel after layout rounding.
+		for (const edge of ['x', 'y', 'width', 'height'] as const) {
+			expect(
+				ob?.[edge],
+				`the overlay covers the whole banner (${edge})`,
+			).toBeCloseTo(bb?.[edge] ?? Number.NaN, 0)
+		}
 
 		// The title is what a pointer at its centre hits: it sits above the overlay.
 		const onTop = await b.locator('h2').evaluate((h2) => {

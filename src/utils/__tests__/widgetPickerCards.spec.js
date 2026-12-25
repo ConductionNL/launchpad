@@ -22,6 +22,7 @@ import {
 	sectionHint,
 	sectionLabel,
 	typeLine,
+	typeSynonyms,
 } from '../widgetPickerCards.js'
 
 const t = (_app, text) => text
@@ -240,6 +241,28 @@ describe('counting and filtering', () => {
 			['Clock'],
 		)
 		expect(filterCards(cards, 'people', 'clock')).toEqual([])
+	})
+
+	it('finds the layout widgets that replaced the multi-tile when searching for tiles', () => {
+		expect(typeSynonyms('tile', t)).toEqual(['Tiles'])
+		expect(typeSynonyms('container', t)).toEqual(['Tiles'])
+		expect(typeSynonyms('tabs', t)).toEqual(['Tiles'])
+		expect(typeSynonyms('clock', t)).toEqual([])
+		const layout = pickerCards(
+			{
+				customTypes: [
+					{ type: 'tabs', title: 'Tabs' },
+					{ type: 'clock', title: 'Clock' },
+				],
+			},
+			t,
+		)
+		expect(layout.find((card) => card.key === 'type:tabs').synonyms).toEqual([
+			'Tiles',
+		])
+		expect(filterCards(layout, 'all', 'tiles').map((card) => card.key)).toEqual([
+			'type:tabs',
+		])
 	})
 })
 

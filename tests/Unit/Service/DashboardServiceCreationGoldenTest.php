@@ -52,6 +52,7 @@ use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -228,13 +229,12 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 		return (new ReflectionMethod(DashboardService::class, $method))->invoke($service, $userId);
 	}
 
-	public function testProvisionWithATemplateHandsItToTheResolver(): void {
+	/** REQ-DASH-040: an applicable template is never served or copied on a read. */
+	public function testProvisionWithATemplateServesNothing(): void {
 		$template = new Dashboard();
 		$this->settingMapper->method('getValue')->willReturn(false);
-		$this->templateService->method('getApplicableTemplate')->willReturn($template);
-		$this->resolver->expects($this->once())->method('handleTemplateResult')->with($template, false, 'alice')->willReturn(['from' => 'template']);
 
-		$this->assertSame(['from' => 'template'], $this->call($this->service(), 'tryCreateFromTemplate', 'alice'));
+		$this->assertNull($this->call($this->service(), 'tryCreateFromTemplate', 'alice'));
 	}
 
 	public function testNoTemplateAndNoPersonalDashboardsProvisionsNothing(): void {
@@ -267,9 +267,8 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 	 * @param bool $withRoles Whether the role service is there (without a layout for the user).
 	 *
 	 * @return void
-	 *
-	 * @dataProvider noRoleLayout
 	 */
+	#[DataProvider('noRoleLayout')]
 	public function testWithoutARoleLayoutAReadProvisionsNothing(bool $withRoles): void {
 		$this->settingMapper->method('getValue')->willReturn(true);
 		if ($withRoles === false) {
@@ -288,9 +287,8 @@ class DashboardServiceCreationGoldenTest extends TestCase {
 	 * @param string $placements Which placements the result carries: 'found' or 'defaults'.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider roleSeeds
 	 */
+	#[DataProvider('roleSeeds')]
 	public function testProvisionedDashboardPlacements(int $seeded, string $placements): void {
 		$this->settingMapper->method('getValue')->willReturn(true);
 		$this->roles->method('hasRoleLayoutDefaultsFor')->willReturn(true);

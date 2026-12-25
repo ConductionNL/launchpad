@@ -32,13 +32,13 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\ProfileFieldsController
- * @uses   \OCA\LaunchPad\Controller\ActionCaller
- */
+#[CoversClass(\OCA\LaunchPad\Controller\ProfileFieldsController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
 class ProfileFieldsControllerGuardTest extends TestCase {
 	private ProfileFieldService&MockObject $service;
 

@@ -248,6 +248,8 @@ language as fallback, as it does for the summary sentence.
 - **WHEN** the frontend registry is loaded
 - **THEN** the `title` entry declares the same translatable paths
 
+@e2e exclude covered by src/constants/__tests__/widgetTextPaths.spec.js 'every type declares the paths the server knows' (vitest; `title` is one of the compared types)
+
 ### Requirement: The title widget chooses how the page's More button reads
 The title widget's `content.menuButton` SHALL choose the label and icon of the button that opens the page's More menu:
 `more` (default) shows dots and "More", `customize` shows a pencil and "Customize widgets". The menu it opens and its
@@ -408,6 +410,8 @@ The `title` widget SHALL resolve each figure's `note` and its `dateLineContext` 
 - **WHEN** the frontend registry is loaded
 - **THEN** the `title` entry declares the same translatable paths
 
+@e2e exclude covered by src/constants/__tests__/widgetTextPaths.spec.js 'every type declares the paths the server knows' (vitest; `title` is one of the compared types)
+
 ### Requirement: A title can size its figures' note lines
 
 The title widget SHALL accept `content.figureNoteSize`, a number of pixels from 8 to 24. When it is set and the title
@@ -532,6 +536,8 @@ non-blank `kindText` SHALL be drawn as the kind chip instead of the computed kin
 - WHEN the Permits team dashboard opens
 - THEN its title row shows the name and the chip "Department dashboard · shared by Marieke Jansen", not the greeting
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testThePermitsTeamTitleNamesItsKind (phpunit, the seeded title) and src/components/Widgets/Renderers/__tests__/TitleWidget.spec.js 'draws a configured kind text as the chip instead of the computed kind (REQ-TTL-017)' (vitest)
+
 ### Requirement: REQ-TTL-018 The space between the title and its line is configurable
 The title widget's content MAY carry `textGap`, a number of pixels from 0 to 48. The widget SHALL draw that space
 between the title and its line. An absent, non-numeric or out-of-range `textGap` SHALL keep the stylesheet's gap
@@ -562,3 +568,5 @@ When a header placement with `content.ground` true becomes the title placement, 
 - **GIVEN** a ground header with `blockOffset: "x"`
 - **WHEN** it becomes the title widget
 - **THEN** the title's content has no `blockOffset`
+
+@e2e exclude covered by TitlePlacementServiceTest::testAGroundGreetingKeepsItsTitleLayout (phpunit)

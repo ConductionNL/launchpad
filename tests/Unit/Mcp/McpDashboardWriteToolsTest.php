@@ -26,6 +26,8 @@ use OCA\LaunchPad\Mcp\McpDashboardWriteTools;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -35,19 +37,18 @@ use RuntimeException;
 /**
  * The dashboard write tools call DashboardService as the dashboardApi routes
  * do, behind their action and permission check.
- *
- * @covers \OCA\LaunchPad\Mcp\McpDashboardWriteTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Exception\DashboardHasChildrenException
- * @uses   \OCA\LaunchPad\Exception\PersonalDashboardsDisabledException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpDashboardWriteTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\PersonalDashboardsDisabledException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class McpDashboardWriteToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';
@@ -80,7 +81,7 @@ class McpDashboardWriteToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
 		$this->gate->method('requireAction')->willReturnCallback(
 			callback: function (string $action): ?array {
@@ -88,8 +89,8 @@ class McpDashboardWriteToolsTest extends TestCase {
 				return null;
 			}
 		);
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->versions   = $this->createMock(originalClassName: DashboardVersionService::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->versions   = $this->createMock(DashboardVersionService::class);
 	}//end setUp()
 
 	/**
@@ -103,9 +104,9 @@ class McpDashboardWriteToolsTest extends TestCase {
 			validator: new McpArgumentValidator(),
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			history: new DashboardApiHistory(
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
+				treeService: $this->createMock(DashboardTreeService::class),
 				versionService: $this->versions,
-				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
+				analyticsService: $this->createMock(AnalyticsServiceInterface::class),
 				logger: ($logger ?? new NullLogger())
 			)
 		);

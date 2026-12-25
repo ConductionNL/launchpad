@@ -30,16 +30,16 @@ use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\VersionsListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Listener\VersionsListener
- * @uses   \OCA\LaunchPad\Listener\DashboardCleanupListener
- * @uses   \OCA\LaunchPad\Event\DashboardDeletedEvent
- */
+#[CoversClass(\OCA\LaunchPad\Listener\VersionsListener::class)]
+#[UsesClass(\OCA\LaunchPad\Listener\DashboardCleanupListener::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
 class VersionsListenerTest extends TestCase {
 	/**
 	 * The version row mapper.

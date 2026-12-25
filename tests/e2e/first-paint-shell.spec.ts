@@ -18,6 +18,7 @@
  *   @e2e first-paint-shell::the-narrow-layout-is-the-grids-narrow-layout
  *   @e2e first-paint-shell::nothing-moves-when-the-page-takes-over
  *   @e2e first-paint-shell::the-scripts-do-not-arrive
+ *   @e2e first-paint-shell::a-normal-load-never-shows-the-message
  *   @e2e first-paint-shell::a-slow-widget-does-not-hold-up-the-others
  *   @e2e first-paint-shell::the-status-line-counts-down-and-goes
  *   @e2e first-paint-shell::no-shimmer-with-reduced-motion
@@ -392,6 +393,26 @@ test.describe('first paint against the mounted grid (first-paint-skeleton task 8
 		expect(box!.y + box!.height).toBeLessThanOrEqual(grid!.y + 1)
 		expect(Math.abs(box!.width - (grid!.width - 16))).toBeLessThanOrEqual(1)
 		await expect(page.locator('#launchpad-first-paint .lp-fp__s')).toBeHidden()
+	})
+
+	// @e2e first-paint-shell::a-normal-load-never-shows-the-message
+	test('with the scripts loaded the could-not-load message is gone before it could show and never appears', async ({
+		page,
+	}) => {
+		await page
+			.context()
+			.setHTTPCredentials({ username: ADMIN.user, password: ADMIN.pass })
+		await page.goto('/index.php/apps/launchpad/')
+		// The page took over: the shell is removed from the document.
+		await expect(page.locator('#launchpad-first-paint')).toHaveCount(0, {
+			timeout: 30_000,
+		})
+		// The notice is delayed 15 s by CSS; wait past it and watch it stay away.
+		await page.waitForTimeout(16_000)
+		await expect(page.locator('#launchpad-first-paint')).toHaveCount(0)
+		await expect(
+			page.getByText('Check your connection and reload the page.'),
+		).toHaveCount(0)
 	})
 
 	// @e2e first-paint-shell::a-slow-widget-does-not-hold-up-the-others

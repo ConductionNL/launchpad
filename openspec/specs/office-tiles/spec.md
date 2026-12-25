@@ -32,6 +32,8 @@ Clicking a "New ..." tile MUST ask for a name and folder, create the file from t
 - **THEN** `Documents/Notulen.docx` is created from the editor's blank template and opens in the editor
 - **AND WHEN** he does the same again, `Documents/Notulen (2).docx` is created and the first file is unchanged
 
+@e2e exclude covered by OfficeTilesServiceTest::testCreateMakesTheFileFromTheBlankTemplate and ::testAnExistingNameGetsTheNextFreeNumber (phpunit; the name and folder dialog is the tile's, the file and its name are the service's)
+
 #### Scenario: Unknown creator refused
 
 - **GIVEN** a request to `POST /api/office-tiles/create` naming a creator id the server does not register

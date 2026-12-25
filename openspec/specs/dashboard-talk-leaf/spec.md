@@ -22,6 +22,8 @@ The talk leaf MUST be declared declaratively, not in code. A new overlay file `l
 - **WHEN** `lib/Settings/launchpad_register.json` is inspected
 - **THEN** it MUST contain no `linkedTypes` key — the declaration lives only in `register.d/dashboard-talk-leaf.json`
 
+@e2e exclude covered by tests/Unit/Settings/DashboardTalkLeafDeclarationTest.php::testTheBaseRegisterDeclaresNoLinkedTypes (phpunit)
+
 ### Requirement: REQ-LEAF-002 Discussion surface renders only on shared dashboards
 
 The Talk discussion surface MUST render only for dashboards that are genuinely collaborative: `type === 'group_shared'`, or a dashboard with at least one active share (user/group shares via `DashboardShareService`, or a non-empty `sharedWith`). A personal dashboard with no shares MUST NOT show any discussion affordance — there is nobody to talk to.
@@ -62,17 +64,22 @@ Access to a dashboard's discussion MUST be gated by the same authorization the d
 - **THEN** the dashboard's OpenRegister object MUST carry `audienceUsers: ["alice", "bob"]` and `audienceGroups: ["finance"]`
 - **AND** the Dashboard schema's read rule MUST admit a reader only through those fields
 
+@e2e exclude covered by DashboardDiscussionMirrorTest::testASharedDashboardGetsAnObjectWithItsAudience and ImportLaunchpadRegisterTest::testTheShippedDashboardSchemaReadsFollowTheAudience (phpunit)
+
 #### Scenario: Revoking a share ends discussion access
 
 - **GIVEN** `alice` had a share on a dashboard and participated in its discussion
 - **WHEN** the owner revokes `alice`'s share
 - **THEN** `alice` MUST no longer be able to access the dashboard's discussion surface through launchpad
 
+@e2e exclude covered by DashboardDiscussionMirrorTest::testARevokedShareNarrowsTheObjectToTheOwner and ImportLaunchpadRegisterTest::testTheShippedDashboardSchemaReadsFollowTheAudience (phpunit; the object's audience loses the share, and the read rule admits only through the audience)
+
 ### Requirement: REQ-LEAF-004 Graceful degradation without Talk
 
 When the Talk app is not installed or is disabled, the leaf MUST degrade silently: no discussion affordance renders, no error is logged per page view, and every other dashboard function remains unaffected. LaunchPad MUST NOT hard-depend on Talk.
 
 #### Scenario: Talk absent
+@e2e exclude covered by src/views/__tests__/ViewsTalkDisabled.spec.js::renders the dashboard and its widgets, with no discussion and no error (vitest)
 
 - **GIVEN** an instance where Talk is not installed
 - **WHEN** a user opens a `group_shared` dashboard
@@ -87,6 +94,8 @@ Launchpad MUST NOT add controllers, routes or services that proxy Talk or the le
 - **GIVEN** the change is implemented
 - **WHEN** `appinfo/routes.php` and `lib/Controller/` are inspected
 - **THEN** no new Talk- or discussion-related route or controller MUST exist
+
+@e2e exclude covered by tests/Unit/Settings/DashboardTalkLeafDeclarationTest.php::testNoTalkOrDiscussionProxyExists (phpunit)
 
 ### Requirement: The conversation is switched on from the Sharing tab (REQ-LEAF-006)
 

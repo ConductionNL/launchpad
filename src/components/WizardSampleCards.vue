@@ -5,7 +5,8 @@
 
 <template>
 	<!-- Board LpSetup, step 3: one intro line and a compact card per
-	     wizard sample, each with Load or, once installed, a Loaded pill. -->
+	     wizard sample, each with Load or, once installed, a Loaded pill,
+	     centred at the bottom of the card. -->
 	<div class="wizard-samples" data-test="wizard-samples">
 		<p class="wizard-samples__intro">
 			{{
@@ -46,14 +47,22 @@
 				<p class="wizard-samples__count" data-test="wizard-sample-count">
 					{{ countLine(sample) }}
 				</p>
+				<p
+					v-if="errors[sample.id]"
+					class="wizard-samples__error"
+					role="alert"
+					data-test="wizard-sample-error">
+					{{ errors[sample.id] }}
+				</p>
 				<span
 					v-if="sample.isInstalled"
-					class="wizard-samples__pill"
+					class="wizard-samples__action wizard-samples__pill"
 					data-test="wizard-sample-loaded">
 					{{ t('launchpad', 'Loaded') }}
 				</span>
 				<NcButton
 					v-else
+					class="wizard-samples__action"
 					variant="secondary"
 					:disabled="busy[sample.id] === true"
 					:aria-busy="busy[sample.id] === true ? 'true' : 'false'"
@@ -71,13 +80,6 @@
 							: t('launchpad', 'Load')
 					}}
 				</NcButton>
-				<p
-					v-if="errors[sample.id]"
-					class="wizard-samples__error"
-					role="alert"
-					data-test="wizard-sample-error">
-					{{ errors[sample.id] }}
-				</p>
 			</li>
 		</ul>
 	</div>
@@ -289,6 +291,13 @@ export default {
 
 .wizard-samples__count {
 	color: var(--color-text-maxcontrast);
+}
+
+/* Board LpSetup: the action sits centred at the bottom of the card, on one
+   line across the row (the grid gives every card in a row the same height). */
+.wizard-samples__action {
+	align-self: center;
+	margin-top: auto;
 }
 
 .wizard-samples__pill {

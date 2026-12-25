@@ -107,20 +107,16 @@ export async function fetchCalendarEvents(placementId, args = {}) {
 	) {
 		return { events: [], failures: [] }
 	}
-	const [{ default: axios }, { generateUrl: genUrl }] = await Promise.all([
-		import('@nextcloud/axios'),
-		import('@nextcloud/router'),
-	])
-	const url = genUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
-		placementId,
+	// One request per placement and window, shared with the attention feed
+	// and every remount (live start page sent ~15 identical reads).
+	const { readCalendarEvents } = await import('./calendarEventsRequest.js')
+	const data = await readCalendarEvents(placementId, {
+		from: args.from,
+		to: args.to,
 	})
-	const response = await axios.get(url, {
-		params: { from: args.from, to: args.to },
-	})
-	const data = response?.data || {}
 	return {
-		events: Array.isArray(data.events) ? data.events : [],
-		failures: Array.isArray(data.failures) ? data.failures : [],
+		events: Array.isArray(data.events) ? [...data.events] : [],
+		failures: Array.isArray(data.failures) ? [...data.failures] : [],
 	}
 }
 

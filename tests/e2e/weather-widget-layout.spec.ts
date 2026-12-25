@@ -84,7 +84,50 @@ test.afterAll(async () => {
 	await restoreWidgetRestriction?.()
 })
 
+/**
+ * The workspace page without the weather readings it carries (#4515): the
+ * page then asks /api/weather/{id} itself and meets the reading below.
+ *
+ * @param html The page as the server sent it.
+ * @return The page.
+ */
+function withoutCarriedWeather(html: string): string {
+	return html.replace(
+		/(id="initial-state-launchpad-workspaceApiReads" value=")([^"]*)(")/,
+		(whole, before: string, value: string, after: string) => {
+			const reads = JSON.parse(Buffer.from(value, 'base64').toString('utf8'))
+			if (!Array.isArray(reads)) {
+				return whole
+			}
+			const kept = reads.filter(
+				(read) => !String(read?.path ?? '').startsWith('/api/weather/'),
+			)
+			return (
+				before
+				+ Buffer.from(JSON.stringify(kept), 'utf8').toString('base64')
+				+ after
+			)
+		},
+	)
+}
+
 test.beforeEach(async ({ page }) => {
+	// The server reads the weather while it renders the page and carries the
+	// answer; this instance has no provider, so drop that answer.
+	await page.route(
+		(url) => /\/apps\/launchpad\/?$/.test(url.pathname),
+		async (route) => {
+			if (route.request().resourceType() !== 'document') {
+				await route.fallback()
+				return
+			}
+			const response = await route.fetch()
+			await route.fulfill({
+				response,
+				body: withoutCarriedWeather(await response.text()),
+			})
+		},
+	)
 	// The reading for Zuiddrecht is -1 °C, clear.
 	await page.route('**/apps/launchpad/api/weather/*', (route) =>
 		route.fulfill({

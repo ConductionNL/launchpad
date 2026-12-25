@@ -55,7 +55,7 @@ class ScreenLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->screenLinks = $this->createMock(originalClassName: ScreenLinkService::class);
+		$this->screenLinks = $this->createMock(ScreenLinkService::class);
 	}//end setUp()
 
 	/**
@@ -67,9 +67,9 @@ class ScreenLinkControllerTest extends TestCase {
 	 */
 	private function controller(?string $userId='pieter'): ScreenLinkController {
 		return new ScreenLinkController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			screenLinks: $this->screenLinks,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			userId: $userId
 		);
 	}//end controller()
@@ -159,13 +159,13 @@ class ScreenLinkControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testPlaylistUpdateOnAScreenLinkAnswers400(): void {
-		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk = $this->createMock(KioskService::class);
 		$kiosk->method('updatePlaylist')->willThrowException(new InvalidArgumentException('A screen link cannot be edited.'));
 		$controller = new KioskController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			kioskService: $kiosk,
-			shareContext: $this->createMock(originalClassName: PublicShareContext::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			shareContext: $this->createMock(PublicShareContext::class),
+			logger: $this->createMock(LoggerInterface::class),
 			userId: 'pieter'
 		);
 

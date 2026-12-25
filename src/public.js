@@ -23,6 +23,7 @@ import DashboardPublicShareView from './views/DashboardPublicShareView.vue'
 import { hideCursorWhenIdle, isKioskMode, KIOSK_CLASS } from './utils/kioskMode.js'
 import { loadInitialState } from './utils/loadInitialState.js'
 import { publicPageToken } from './utils/publicStart.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 import './publicPath.js'
 import 'gridstack/dist/gridstack.min.css'
@@ -35,7 +36,10 @@ import './styles/public-start.css'
 registerBuiltinDashboardWidgets()
 // The library's own strings (the greeting header among them) in the
 // viewer's language. See main.js.
-registerTranslations()
+// With the app id, a library that reads its strings from launchpad's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+const libraryTranslationsReady = registerTranslations({ appId: 'launchpad' })
 
 // Vue 3 has no global Vue constructor — pinia and t/n are installed on the
 // app instance created below (`Vue.prototype.x` becomes an app-level mixin).
@@ -67,7 +71,7 @@ if (startPage) {
 
 app.mixin({ methods: { t, n } })
 app.use(pinia)
-app.mount('#public-share-vue')
+whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#public-share-vue'))
 
 // REQ-KIOSK-001: a public kiosk screen has no scrollbars and hides an idle cursor.
 if (isKioskMode()) {

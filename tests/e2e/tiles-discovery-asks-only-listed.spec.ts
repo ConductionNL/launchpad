@@ -3,16 +3,21 @@
  * SPDX-License-Identifier: EUPL-1.2
  *
  * "Only the listed addresses are asked" (tiles, REQ-TILE-044). The Services
- * to discover list holds Grafana at port 3000 and Uptime Kuma at port 3001,
+ * to discover list holds Grafana at port 3110 and Uptime Kuma at port 3111,
  * and only Grafana answers. Opening the form on "An app" asks those two
- * addresses and no other: a stand-in on port 3002 that is NOT on the list
+ * addresses and no other: a stand-in on port 3112 that is NOT on the list
  * and answers like a service counts every request and must see none, and the
- * Uptime Kuma stand-in (port 3001, answers 503) must see at least one. Grafana
+ * Uptime Kuma stand-in (port 3111, answers 503) must see at least one. Grafana
  * is listed with its port, Uptime Kuma is not.
  *
  * The stand-ins listen on this runner; Nextcloud reaches them at
  * `E2E_SERVICES_HOST` (default `http://localhost`). A runner where one of the
  * three ports is taken skips the test and says so.
+ *
+ * The ports are this spec's own: the server keeps each address's answer for
+ * five minutes (FoundServicesService::CACHE_TTL_SECONDS), so on the Grafana
+ * default 3000, which tiles-add-tiles-dialog.spec.ts also asks, an earlier
+ * spec's answer stood in for this one's request and no request was counted.
  *
  * Gate-19 @e2e traceability:
  *   @e2e tiles::only-the-listed-addresses-are-asked
@@ -37,9 +42,9 @@ import {
 import { adminContext, API } from './support/principals.ts'
 
 const HOST = process.env.E2E_SERVICES_HOST?.trim() || 'http://localhost'
-const GRAFANA_PORT = 3000
-const KUMA_PORT = 3001
-const UNLISTED_PORT = 3002
+const GRAFANA_PORT = 3110
+const KUMA_PORT = 3111
+const UNLISTED_PORT = 3112
 const DISCOVERABLE = `${API}/admin/discoverable-services`
 
 let own: OwnDashboard

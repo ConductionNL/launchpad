@@ -51,7 +51,7 @@ final class EmbedUsageEvent {
 	 *
 	 * @var integer
 	 */
-	private const MEDIUM_BELOW = 1200;
+	private const MEDIUM_BELOW = 1280;
 
 	/**
 	 * The stored event.
@@ -152,14 +152,16 @@ final class EmbedUsageEvent {
 	 */
 	public static function browser(string $userAgent): string {
 		// Order matters: Edge and Opera also say Chrome, Chrome also says Safari.
+		// A mobile Safari agent without Version/ is read by its iOS major.
 		$families = [
-			'Edge'    => '#Edg(?:e|A|iOS)?/(\d+)#',
-			'Opera'   => '#OPR/(\d+)#',
-			'Firefox' => '#(?:Firefox|FxiOS)/(\d+)#',
-			'Chrome'  => '#(?:Chrome|CriOS)/(\d+)#',
-			'Safari'  => '#Version/(\d+)[.\d]* (?:Mobile/\S+ )?Safari/#',
+			['Edge', '#Edg(?:e|A|iOS)?/(\d+)#'],
+			['Opera', '#OPR/(\d+)#'],
+			['Firefox', '#(?:Firefox|FxiOS)/(\d+)#'],
+			['Chrome', '#(?:Chrome|CriOS)/(\d+)#'],
+			['Safari', '#Version/(\d+)[.\d]* (?:Mobile/\S+ )?Safari/#'],
+			['Safari', '#(?:iPhone|iPad|iPod).* OS (\d+)_[\d_]* like Mac OS X.*Safari/#'],
 		];
-		foreach ($families as $family => $pattern) {
+		foreach ($families as [$family, $pattern]) {
 			if (preg_match($pattern, $userAgent, $match) === 1) {
 				return $family . ' ' . $match[1];
 			}

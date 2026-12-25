@@ -29,10 +29,19 @@ const TITLE = {
 	nl: `Onderhoud zaaksysteem ${STAMP}`,
 }
 const BODY = { en: 'You cannot open cases then.' }
+const PIETER_TITLE = {
+	en: `Planned downtime ${STAMP}`,
+	nl: `Geplande storing ${STAMP}`,
+}
+const PIETER_BODY = {
+	en: 'The portal is closed on Sunday morning.',
+	nl: 'Het portaal is zondagochtend gesloten.',
+}
 
 let admin: APIRequestContext
 let reader: Principal
 let uuid = ''
+let pieterUuid = ''
 
 /**
  * Set a user's Nextcloud language through the provisioning API.
@@ -74,8 +83,12 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
 	if (admin) {
-		if (uuid !== '') {
-			await admin.delete(`${API}/announcements/${uuid}`).catch(() => undefined)
+		for (const id of [uuid, pieterUuid]) {
+			if (id !== '') {
+				await admin
+					.delete(`${API}/announcements/${id}`)
+					.catch(() => undefined)
+			}
 		}
 		if (reader) {
 			await removePrincipal(admin, reader.username).catch(() => undefined)
@@ -119,6 +132,66 @@ test('a reader sees the notice in English, then in Dutch after changing their la
 		expect(payload.language).toBe('nl')
 		expect(payload.isFallback).toBe(true)
 		expect(JSON.stringify(payload)).not.toContain(TITLE.en)
+	} finally {
+		await context.close()
+	}
+})
+
+// @e2e announcement-texts-per-language::pieter-reads-in-english-then-in-dutch
+test('a notice with English and Dutch title and text reads in each language, with the read button translated', async ({
+	browser,
+}) => {
+	// One banner shows at a time: take the first test's notice away first.
+	await admin.delete(`${API}/announcements/${uuid}`)
+	uuid = ''
+	const until = new Date(Date.now() + 86_400_000).toISOString()
+	const both = await admin.post(`${API}/announcements`, {
+		data: {
+			kind: 'notice',
+			level: 'warning',
+			language: 'en',
+			title: PIETER_TITLE,
+			body: PIETER_BODY,
+			expiresAt: until,
+			targetGroups: [],
+		},
+	})
+	expect(both.status(), await both.text()).toBe(201)
+	pieterUuid = (await both.json()).uuid
+	const bothPublished = await admin.post(
+		`${API}/announcements/${pieterUuid}/publish`,
+	)
+	expect(bothPublished.status(), await bothPublished.text()).toBeLessThan(300)
+
+	const { context, page } = await loginAs(
+		browser,
+		reader.username,
+		reader.password,
+	)
+	try {
+		await setLanguage(reader.username, 'en')
+		await page.goto('/index.php/apps/launchpad/')
+		const banner = page
+			.locator('[data-test="notice-banner"]')
+			.filter({ hasText: PIETER_TITLE.en })
+		await expect(banner).toContainText(PIETER_TITLE.en, { timeout: 60_000 })
+		await expect(banner).toContainText(PIETER_BODY.en)
+		await expect(banner.locator('[data-test="notice-confirm"]')).toContainText(
+			'Read',
+		)
+
+		await setLanguage(reader.username, 'nl')
+		await page.reload()
+		const dutch = page
+			.locator('[data-test="notice-banner"]')
+			.filter({ hasText: PIETER_TITLE.nl })
+		await expect(dutch).toContainText(PIETER_TITLE.nl, { timeout: 60_000 })
+		await expect(dutch).toContainText(PIETER_BODY.nl)
+		await expect(dutch).not.toContainText(PIETER_TITLE.en)
+		await expect(dutch).not.toContainText(PIETER_BODY.en)
+		await expect(dutch.locator('[data-test="notice-confirm"]')).toContainText(
+			'Gelezen',
+		)
 	} finally {
 		await context.close()
 	}

@@ -21,13 +21,13 @@ declare(strict_types=1);
 namespace Unit\Service\Confluence;
 
 use OCA\LaunchPad\Service\Confluence\MacroRenderer;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Edge cases of the Confluence macro renderer.
- *
- * @covers \OCA\LaunchPad\Service\Confluence\MacroRenderer
  */
+#[CoversClass(\OCA\LaunchPad\Service\Confluence\MacroRenderer::class)]
 class MacroRendererEdgeCaseTest extends TestCase {
 
 	/**

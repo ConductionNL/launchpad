@@ -15,12 +15,12 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\LaunchPadAdminDelegation;
-use OCA\LaunchPad\Db\SettingDelegations;
-use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Controller\SetupStatusFirstLoad;
 use OCA\LaunchPad\Controller\ShellBootReads;
 use OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad;
+use OCA\LaunchPad\Db\SettingDelegations;
 use OCA\LaunchPad\Kernel\Contracts\DemoDataServiceInterface;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DemoSeedPreferences;
 use OCA\LaunchPad\Service\PreferenceKey;
 use OCA\LaunchPad\Service\SetupStatusDocument;
@@ -30,21 +30,21 @@ use OCP\IConfig;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\SetupStatusFirstLoad
- * @covers \OCA\LaunchPad\Controller\ShellBootReads
- * @covers \OCA\LaunchPad\Controller\LaunchPadAdminDelegation
- * @covers \OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad
- * @covers \OCA\LaunchPad\Service\PreferenceKey
- * @covers \OCA\LaunchPad\Service\FavouriteDashboardService
- * @covers \OCA\LaunchPad\Service\SetupStatusDocument
- * @uses \OCA\LaunchPad\Controller\MoreMenuFirstLoad
- */
+#[CoversClass(\OCA\LaunchPad\Controller\SetupStatusFirstLoad::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\LaunchPadAdminDelegation::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\WalkthroughPreferencesFirstLoad::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PreferenceKey::class)]
+#[CoversClass(\OCA\LaunchPad\Service\FavouriteDashboardService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\SetupStatusDocument::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\MoreMenuFirstLoad::class)]
 class ShellBootReadsTest extends TestCase {
 	/** @var IGroupManager&MockObject */
 	private IGroupManager $groups;
@@ -65,14 +65,14 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$demoData = $this->createMock(originalClassName: DemoDataServiceInterface::class);
+		$demoData = $this->createMock(DemoDataServiceInterface::class);
 		$demoData->method('listChoices')->willReturn([['id' => 'none']]);
 		$this->document = new SetupStatusDocument(appConfig: $appConfig, demoDataService: $demoData);
-		$this->groups = $this->createMock(originalClassName: IGroupManager::class);
-		$this->delegations = $this->createMock(originalClassName: SettingDelegations::class);
-		$this->userGroups = $this->createMock(originalClassName: AdminTemplateService::class);
+		$this->groups = $this->createMock(IGroupManager::class);
+		$this->delegations = $this->createMock(SettingDelegations::class);
+		$this->userGroups = $this->createMock(AdminTemplateService::class);
 	}//end setUp()
 
 	/**
@@ -81,8 +81,8 @@ class ShellBootReadsTest extends TestCase {
 	 * @return SetupStatusFirstLoad
 	 */
 	private function setupStatus(): SetupStatusFirstLoad {
-		$users = $this->createMock(originalClassName: IUserManager::class);
-		$users->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
+		$users = $this->createMock(IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(IUser::class));
 
 		return new SetupStatusFirstLoad(
 			document: $this->document,
@@ -162,7 +162,7 @@ class ShellBootReadsTest extends TestCase {
 	 */
 	public function testTheWalkthroughPreferencesAreReadAsTheEndpointReadsThem(): void {
 		$stored = ['pref_walkthroughcompletedversion' => '1.4.0'];
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')
 			->willReturnCallback(static fn (string $userId, string $app, string $key, string $default): string => $stored[$key] ?? $default);
 		$reads = new WalkthroughPreferencesFirstLoad(config: $config, keys: new PreferenceKey());
@@ -170,6 +170,32 @@ class ShellBootReadsTest extends TestCase {
 		$this->assertSame(expected: ['seen' => '1.4.0', 'progress' => null], actual: $reads->firstLoad(userId: 'marieke'));
 		$this->assertNull(actual: $reads->firstLoad(userId: ''));
 	}//end testTheWalkthroughPreferencesAreReadAsTheEndpointReadsThem()
+
+	/**
+	 * Every non-empty `pref_` value travels under its stored key; nothing stored is still an object; no user, nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/initial-state-contract/spec.md#REQ-INIT-015
+	 */
+	public function testEveryStoredPreferenceTravelsAsUserPreferences(): void {
+		$stored = [
+			'pref_cnsavedviewmenu' => '[{"id":"a"}]',
+			'pref_columnsapps'     => '["name"]',
+			'pref_emptyone'        => '',
+			'unrelated'            => 'x',
+		];
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserKeys')->willReturnMap([['marieke', 'launchpad', array_keys(array: $stored)], ['pieter', 'launchpad', []]]);
+		$config->method('getUserValue')
+			->willReturnCallback(static fn (string $userId, string $app, string $key, string $default): string => $stored[$key] ?? $default);
+		$reads = new WalkthroughPreferencesFirstLoad(config: $config, keys: new PreferenceKey());
+
+		$expected = ['values' => (object)['cnsavedviewmenu' => '[{"id":"a"}]', 'columnsapps' => '["name"]']];
+		$this->assertEquals(expected: $expected, actual: $reads->everyPreference(userId: 'marieke'));
+		$this->assertSame(expected: '{}', actual: json_encode(value: $reads->everyPreference(userId: 'pieter')['values']));
+		$this->assertNull(actual: $reads->everyPreference(userId: ''));
+	}//end testEveryStoredPreferenceTravelsAsUserPreferences()
 
 	/**
 	 * The stored key is the endpoint's: `pref_` plus the sanitised key.
@@ -202,7 +228,13 @@ class ShellBootReadsTest extends TestCase {
 		$this->userGroups->method('getUserGroupIdsFor')->willReturn([]);
 		$this->delegations->method('anyGiven')->willReturn(false);
 
-		$unwired = ['runtimeManifest' => null, 'walkthrough_preferences' => null, 'favouriteDashboards' => null, 'announcementsAccess' => null];
+		$unwired = [
+			'runtimeManifest'         => null,
+			'walkthrough_preferences' => null,
+			'user_preferences'        => null,
+			'favouriteDashboards'     => null,
+			'announcementsAccess'     => null,
+		];
 		$this->assertEquals(
 			expected: ['setup_status' => ['forbidden' => true]] + $unwired,
 			actual: (new ShellBootReads(setupStatus: $this->setupStatus()))->firstLoad(userId: 'marieke')

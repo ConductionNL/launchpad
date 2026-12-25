@@ -78,6 +78,31 @@ describe('dashboardLook', () => {
 		})
 	})
 
+	// platform-baseline 'Per-dashboard looks are separate' (REQ-PLB-003):
+	// a look sets only the variables of the fields it fills, scoped to the
+	// dashboard; every other value stays the organisation theme's.
+	it('leaves every value a look does not set to the organisation theme', () => {
+		const accentOnly = lookStyle({
+			themeAccent: '#1f5c3a',
+			themeBackgroundColor: null,
+			themeBackgroundResource: null,
+		})
+		expect(accentOnly).toEqual({
+			'--color-primary-element': '#1f5c3a',
+			'--color-primary-element-text': '#ffffff',
+		})
+		expect(Object.keys(accentOnly)).not.toContain('--color-main-text')
+		expect(Object.keys(accentOnly)).not.toContain('background-color')
+
+		const groundOnly = lookStyle({
+			themeAccent: null,
+			themeBackgroundColor: '#12301f',
+			themeBackgroundResource: null,
+		})
+		expect(Object.keys(groundOnly)).not.toContain('--color-primary-element')
+		expect(Object.keys(groundOnly)).not.toContain('background-image')
+	})
+
 	it('never turns a stored value into CSS it was not meant to be', () => {
 		const style = lookStyle({
 			themeAccent: 'red;}body{display:none',

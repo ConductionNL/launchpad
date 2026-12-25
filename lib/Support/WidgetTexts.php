@@ -57,11 +57,14 @@ final class WidgetTexts {
 
 	/**
 	 * Two-letter content keys that are not languages; an object made of only
-	 * these is never taken for a stray language map.
+	 * these is never taken for a stray language map. The comparison
+	 * operators of a source filter belong here too: `{"lt": "@now"}` is a
+	 * filter on a date, not a Lithuanian text (cloud's Klanttickets stat,
+	 * 20 Dec 2026, was refused with HTTP 400 on its `slaDeadline` filter).
 	 *
 	 * @var list<string>
 	 */
-	private const NOT_LANGUAGES = ['id', 'to', 'at', 'by', 'on', 'or', 'if', 'is', 'as', 'up', 'x', 'y'];
+	private const NOT_LANGUAGES = ['id', 'to', 'at', 'by', 'on', 'or', 'if', 'is', 'as', 'up', 'x', 'y', 'lt', 'gt', 'le', 'ge', 'eq', 'ne', 'in'];
 
 	/**
 	 * The decoded path list, per file.

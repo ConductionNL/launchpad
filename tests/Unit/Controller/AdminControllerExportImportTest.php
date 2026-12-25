@@ -71,14 +71,14 @@ class AdminControllerExportImportTest extends TestCase {
 	private AdminController $controller;
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->templateService = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->settingsService = $this->createMock(originalClassName: AdminSettingsService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->exportService = $this->createMock(originalClassName: ExportService::class);
-		$this->importService = $this->createMock(originalClassName: ImportService::class);
-		$this->footerService = $this->createMock(originalClassName: FooterService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->templateService = $this->createMock(AdminTemplateService::class);
+		$this->settingsService = $this->createMock(AdminSettingsService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->exportService = $this->createMock(ExportService::class);
+		$this->importService = $this->createMock(ImportService::class);
+		$this->footerService = $this->createMock(FooterService::class);
 
 		$this->controller = new AdminController(
 			request: $this->request,
@@ -86,32 +86,32 @@ class AdminControllerExportImportTest extends TestCase {
 				templateService: $this->templateService,
 				exportService: $this->exportService,
 				importService: $this->importService,
-				resyncService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\TemplateResyncService::class)
+				resyncService: $this->createMock(\OCA\LaunchPad\Service\TemplateResyncService::class)
 			),
 			settings: new AdminSettingsTools(
 				settingsService: $this->settingsService,
 				groupManager: $this->groupManager,
 				footerService: $this->footerService,
-				setupWizardService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\SetupWizardService::class)
+				setupWizardService: $this->createMock(\OCA\LaunchPad\Service\SetupWizardService::class)
 			),
 			context: new AdminContext(caller: new AdminCallerAndRoles(
-				roleService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\RoleService::class),
-				feedRefresh: $this->createMock(originalClassName: \OCA\LaunchPad\Service\FeedRefreshService::class),
+				roleService: $this->createMock(\OCA\LaunchPad\Service\RoleService::class),
+				feedRefresh: $this->createMock(\OCA\LaunchPad\Service\FeedRefreshService::class),
 				userSession: $this->userSession,
-				actionAuth: $this->createMock(originalClassName: \OCA\LaunchPad\Service\ActionAuthService::class)
+				actionAuth: $this->createMock(\OCA\LaunchPad\Service\ActionAuthService::class)
 			), responseHelper: new ResponseHelper(logger: new NullLogger()))
 		);
 	}
 
 	private function loginAsNonAdmin(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('bob');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with('bob')->willReturn(false);
 	}
 
 	private function loginAsAdmin(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with('alice')->willReturn(true);

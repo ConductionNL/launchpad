@@ -44,6 +44,9 @@ function makeHost(placements, isEditMode = false) {
 	Object.defineProperty(host, 'gridLayout', {
 		get: () => Views.computed.gridLayout.call(host),
 	})
+	Object.defineProperty(host, 'packsCardsUp', {
+		get: () => Views.computed.packsCardsUp.call(host),
+	})
 	return host
 }
 
@@ -116,5 +119,34 @@ describe('Views: a dashboard that fills the height', () => {
 		const editing = makeHost([below, tiles], true)
 		expect(editing.gridLayout[0]).toBe(below)
 		expect(editing.gridLayout[0].clear).toBeUndefined()
+	})
+
+	it('lets every card share its row on a dashboard that fills the screen, even one stored with sizeToContent', () => {
+		// Vandaag on cloud (beta.15): Mijn taken was seeded with sizeToContent
+		// before launchpad#4561 and ended at 183 px beside the full-height
+		// calendar and mail cards in its row.
+		const tasks = {
+			id: 7,
+			widgetId: 'object-list',
+			customTitle: 'Mijn taken',
+			content: { sizeToContent: true },
+		}
+		const calendar = { id: 8, widgetId: 'calendar', content: {} }
+		const host = makeHost([header, counter, tasks, calendar])
+		expect(host.fillsHeight).toBe(true)
+		expect(host.gridLayout[2].sizeToContent).toBeUndefined()
+		expect(host.gridLayout[3]).toBe(calendar)
+		expect(host.packsCardsUp).toBe(false)
+	})
+
+	it('still sizes such a card to its content, and packs up, on a dashboard that scrolls', () => {
+		const tasks = {
+			id: 7,
+			widgetId: 'object-list',
+			content: { sizeToContent: true },
+		}
+		const host = makeHost([tasks, tiles])
+		expect(host.gridLayout[0].sizeToContent).toBe(true)
+		expect(host.packsCardsUp).toBe(true)
 	})
 })

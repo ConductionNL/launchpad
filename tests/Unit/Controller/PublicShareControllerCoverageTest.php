@@ -29,16 +29,16 @@ use OCA\LaunchPad\Service\PublicShareContext;
 use OCA\LaunchPad\Service\PublicShareService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\PublicShareController
- * @uses   \OCA\LaunchPad\Exception\ShareNotFoundException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- */
+#[CoversClass(\OCA\LaunchPad\Controller\PublicShareController::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ShareNotFoundException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class PublicShareControllerCoverageTest extends TestCase {
 	private IRequest&MockObject $request;
 

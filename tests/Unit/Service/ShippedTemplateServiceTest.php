@@ -541,7 +541,7 @@ class ShippedTemplateServiceTest extends TestCase {
 
 		$listing = $service->listTemplates();
 
-		self::assertCount(5, $listing);
+		self::assertCount(8, $listing);
 		self::assertSame('mijn-werkdag', $listing[0]['id']);
 		self::assertSame('Mijn werkdag', $listing[0]['name']);
 		self::assertSame('nl', $listing[0]['language']);
@@ -557,14 +557,23 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame(['activity'], $listing[0]['missingWidgets']);
 		// REQ-TMPL-024, REQ-TMPL-025: the Conduction start and the Common Ground workspace.
 		self::assertSame(['conduction', 'Vandaag'], [$listing[2]['id'], $listing[2]['name']]);
-		self::assertSame(['pipelinq', 'dossiq', 'tasks', 'stackiq'], $listing[2]['registers']);
-		self::assertSame([], $listing[2]['missingWidgets']);
+		self::assertSame(['humaniq', 'pipelinq', 'stackiq', 'dossiq', 'tasks'], $listing[2]['registers']);
+		// Vandaag's Mail card is the Mail app's widget; this instance has no Mail, so the listing names it.
+		self::assertSame(['mail-unread'], $listing[2]['missingWidgets']);
 		self::assertSame(['commonground-werkplek', 'Start'], [$listing[3]['id'], $listing[3]['name']]);
 		self::assertSame(['dossiq'], $listing[3]['registers']);
 		// Board conduction/LpCommercial: the commercial dashboard, from configuration only.
 		self::assertSame(['commercieel', 'Commercieel'], [$listing[4]['id'], $listing[4]['name']]);
 		self::assertSame(['shillinq', 'pipelinq'], $listing[4]['registers']);
 		self::assertSame([], $listing[4]['missingWidgets']);
+		// Board conduction/LpSales, LpService and LpDevelopment: the team dashboards beside Vandaag.
+		self::assertSame(
+			[['conduction-sales', 'Sales'], ['conduction-service', 'Service'], ['conduction-development', 'Development']],
+			array_map(static fn (array $t): array => [$t['id'], $t['name']], array_slice($listing, 5))
+		);
+		self::assertSame(['pipelinq'], $listing[5]['registers']);
+		self::assertSame(['pipelinq', 'stackiq'], $listing[6]['registers']);
+		self::assertSame(['dossiq'], $listing[7]['registers']);
 	}
 
 	/**
@@ -605,7 +614,9 @@ class ShippedTemplateServiceTest extends TestCase {
 		// Nextcloud widgets whose provider implements IAPIWidget(V2), measured
 		// on Nextcloud 35 via /ocs/v2.php/apps/dashboard/api/v1/widgets
 		// (`item_api_versions` not empty). Add one only after measuring it.
-		$itemsApiWidgets = ['activity', 'recommendations', 'files-favorites', 'user_status'];
+		// mail-unread: measured 20 Dec 2026 on Nextcloud 35 with Mail 5 (item_api_versions [1, 2]),
+		// for the Mail card of the conduction Vandaag board.
+		$itemsApiWidgets = ['activity', 'recommendations', 'files-favorites', 'user_status', 'mail-unread'];
 		$schemas = [];
 		$enums = [];
 		foreach (glob(dirname(__DIR__, 2) . '/fixtures/registers/*.json') ?: [] as $file) {
@@ -700,7 +711,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			}
 		}
 
-		self::assertSame(19, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the five figures and two lists of Vandaag (tasks, tickets); the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads)');
+		self::assertSame(25, $listsChecked, 'the dossiq, pipelinq and decidiq tiles of Mijn werkdag; three dossiq figures and the deadlines list of Mijn team; the hours card (humaniq), the four figures and the tasks list of Vandaag; the cases list of the Common Ground workspace; the four figures of Commercieel (shillinq invoices, pipelinq leads); Leads and Mijn leads of Sales; Klanttickets, Omgevingen and the tickets list of Service; Issues and the open issues of Development');
 	}
 
 	/**

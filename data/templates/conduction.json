@@ -1,12 +1,12 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 15,
+	"templateVersion": 24,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
 		"name": "Vandaag",
-		"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je taken, je agenda, klanttickets en je team.",
-		"icon": null,
+		"description": "Je werkdag bij Conduction in één scherm: wat eerst moet, je cijfers, je taken, je agenda en je mail.",
+		"icon": "M7,10H12V15H7M19,19H5V8H19M19,3H18V1H16V3H8V1H6V3H5C3.89,3 3,3.9 3,5V19A2,2 0 0,0 5,21H19A2,2 0 0,0 21,19V5A2,2 0 0,0 19,3Z",
 		"type": "admin_template",
 		"userId": null,
 		"gridColumns": 12,
@@ -16,14 +16,14 @@
 		"sortOrder": 0,
 		"publicationStatus": "published",
 		"templateCategory": "Werkplek",
-		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet. Daaronder twee rijen cijfers: voor jou (je klanttickets, de open issues en je open taken) en voor Conduction (de actieve omgevingen en de open leads). Dan taken, agenda, klanttickets, het team en het laatste bericht. Elk cijfer opent zijn eigen overzicht; leads en omgevingen hebben hun eigen dashboard en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest pipelinq, stackiq, dossiq, Taken en Agenda.",
+		"templateDescription": "De startpagina van Conduction (board conduction/LpToday). Opent met een begroeting, één zin over je open taken en tickets en wat vandaag eerst moet, het weer en je uren deze week (geboekt en nog te boeken tot je contracturen). Daaronder één rij cijfers: je klanttickets, de open leads, de actieve omgevingen en de open issues. Dan je taken, je agenda en je ongelezen mail. Elk cijfer opent zijn eigen overzicht; tickets, leads en issues hebben hun eigen dashboard (Sales, Service, Development) en staan hier niet nog eens. Een cijfer van een app die er niet is, valt weg. Leest humaniq, pipelinq, stackiq, dossiq, Taken, Agenda en Mail.",
 		"widgets": [
 			{
 				"widgetId": "today-first",
 				"gridX": 0,
 				"gridY": 0,
-				"gridWidth": 12,
-				"gridHeight": 5,
+				"gridWidth": 8,
+				"gridHeight": 4,
 				"isCompulsory": 1,
 				"isVisible": 1,
 				"styleConfig": {},
@@ -58,11 +58,12 @@
 									"assignee": "@me",
 									"status": [
 										"new",
-										"in_progress"
+										"in_progress",
+										"awaiting_customer"
 									]
 								},
-								"one": "{n} klantticket dat op jou wacht",
-								"other": "{n} klanttickets die op jou wachten"
+								"one": "{n} open klantticket op jouw naam",
+								"other": "{n} open klanttickets op jouw naam"
 							}
 						]
 					},
@@ -166,48 +167,78 @@
 					],
 					"mesh": true,
 					"card": "light",
-					"accent": "#c64e0b"
+					"accent": "#c64e0b",
+					"fillHeight": true,
+					"fitRows": true
 				},
 				"showTitle": 0,
 				"sortOrder": 0
 			},
 			{
-				"widgetId": "section-heading",
-				"gridX": 0,
-				"gridY": 5,
-				"gridWidth": 12,
-				"gridHeight": 1,
+				"widgetId": "weather",
+				"gridX": 8,
+				"gridY": 0,
+				"gridWidth": 2,
+				"gridHeight": 4,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},
-				"customTitle": null,
+				"customTitle": "Weer",
 				"customIcon": null,
-				"content": {
-					"title": "Mijn werkplek",
-					"description": "",
-					"showRule": false,
-					"clear": true
-				},
 				"showTitle": 0,
-				"sortOrder": 1
+				"sortOrder": 1,
+				"content": {
+					"location": "Amsterdam",
+					"unitsOverride": "metric",
+					"showActions": false
+				}
 			},
 			{
-				"widgetId": "section-heading",
-				"gridX": 0,
-				"gridY": 6,
-				"gridWidth": 12,
-				"gridHeight": 1,
+				"widgetId": "stat",
+				"gridX": 10,
+				"gridY": 0,
+				"gridWidth": 2,
+				"gridHeight": 4,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},
 				"customTitle": null,
 				"customIcon": null,
 				"content": {
-					"title": "Voor jou",
-					"description": "",
-					"showRule": false,
-					"clear": true,
-					"style": "eyebrow"
+					"label": "Uren deze week",
+					"caption": "geboekt / nog te boeken",
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 1
+					},
+					"variant": "primary",
+					"source": {
+						"register": "humaniq",
+						"schema": "TimeEntry",
+						"metric": "sum",
+						"field": "hours",
+						"filter": {
+							"userId": "@me",
+							"date[gte]": "@weekStart",
+							"date[lt]": "@nextWeekStart"
+						}
+					},
+					"limitSource": {
+						"register": "humaniq",
+						"schema": "EmploymentContract",
+						"metric": "max",
+						"field": "hoursPerWeek",
+						"filter": {
+							"userId": "@me",
+							"startDate[lte]": "@today"
+						}
+					},
+					"limit": 40,
+					"limitStyle": "remaining",
+					"link": "/index.php/apps/humaniq/",
+					"hideWhenUnavailable": true,
+					"fitRows": true
 				},
 				"showTitle": 0,
 				"sortOrder": 2
@@ -215,8 +246,8 @@
 			{
 				"widgetId": "stat",
 				"gridX": 0,
-				"gridY": 7,
-				"gridWidth": 4,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -225,7 +256,32 @@
 				"customIcon": null,
 				"content": {
 					"label": "Klanttickets",
-					"caption": "open op jouw naam",
+					"caption": "{count} over de SLA",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "ticket",
+						"metric": "count",
+						"filter": {
+							"assignee": "@me",
+							"status": [
+								"new",
+								"in_progress",
+								"awaiting_customer"
+							],
+							"slaDeadline": {
+								"lt": "@now"
+							}
+						},
+						"zeroText": "open op jouw naam"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
@@ -253,158 +309,9 @@
 			},
 			{
 				"widgetId": "stat",
-				"gridX": 4,
-				"gridY": 7,
-				"gridWidth": 4,
-				"gridHeight": 2,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": null,
-				"customIcon": null,
-				"content": {
-					"label": "Issues",
-					"caption": "open issues",
-					"layout": "stacked",
-					"format": {
-						"style": "decimal",
-						"decimals": 0
-					},
-					"source": {
-						"register": "dossiq",
-						"schema": "case",
-						"metric": "count",
-						"filter": {
-							"caseTypeIdentifier": "conduction-issue",
-							"isFinalStatus": false,
-							"isDraft": false
-						}
-					},
-					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
-					"hideWhenUnavailable": true,
-					"fitRows": true
-				},
-				"showTitle": 0,
-				"sortOrder": 4
-			},
-			{
-				"widgetId": "stat",
-				"gridX": 8,
-				"gridY": 7,
-				"gridWidth": 4,
-				"gridHeight": 2,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": null,
-				"customIcon": null,
-				"content": {
-					"label": "Mijn taken",
-					"caption": "open op jouw naam",
-					"layout": "stacked",
-					"format": {
-						"style": "decimal",
-						"decimals": 0
-					},
-					"source": {
-						"register": "tasks",
-						"schema": "nc-task",
-						"metric": "count",
-						"filter": {
-							"status": [
-								"needs-action",
-								"in-process"
-							]
-						}
-					},
-					"link": "/index.php/apps/tasks/",
-					"hideWhenUnavailable": true,
-					"fitRows": true
-				},
-				"showTitle": 0,
-				"sortOrder": 5
-			},
-			{
-				"widgetId": "section-heading",
-				"gridX": 0,
-				"gridY": 9,
-				"gridWidth": 12,
-				"gridHeight": 1,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": null,
-				"customIcon": null,
-				"content": {
-					"title": "Voor Conduction",
-					"description": "",
-					"showRule": false,
-					"clear": true,
-					"style": "eyebrow"
-				},
-				"showTitle": 0,
-				"sortOrder": 6
-			},
-			{
-				"widgetId": "stat",
-				"gridX": 0,
-				"gridY": 10,
-				"gridWidth": 6,
-				"gridHeight": 2,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": null,
-				"customIcon": null,
-				"content": {
-					"label": "Omgevingen",
-					"caption": "{count} met een storing",
-					"captionFigure": true,
-					"captionSource": {
-						"register": "stackiq",
-						"schema": "environmentCheck",
-						"metric": "count",
-						"filter": {
-							"state": [
-								"failed",
-								"warning"
-							]
-						}
-					},
-					"captionVariantWhen": [
-						{
-							"op": "gt",
-							"value": 0,
-							"variant": "error"
-						}
-					],
-					"variant": "success",
-					"format": {
-						"style": "decimal",
-						"decimals": 0
-					},
-					"source": {
-						"register": "stackiq",
-						"schema": "environment",
-						"metric": "count",
-						"filter": {
-							"status": [
-								"active"
-							]
-						}
-					},
-					"link": "/index.php/apps/stackiq/omgevingen",
-					"hideWhenUnavailable": true,
-					"fitRows": true
-				},
-				"showTitle": 0,
-				"sortOrder": 7
-			},
-			{
-				"widgetId": "stat",
-				"gridX": 6,
-				"gridY": 10,
-				"gridWidth": 6,
+				"gridX": 3,
+				"gridY": 4,
+				"gridWidth": 3,
 				"gridHeight": 2,
 				"isCompulsory": 0,
 				"isVisible": 1,
@@ -413,7 +320,29 @@
 				"customIcon": null,
 				"content": {
 					"label": "Leads",
-					"caption": "open in de pijplijn",
+					"caption": "{count} over de sluitdatum",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "pipelinq",
+						"schema": "lead",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"open"
+							],
+							"expectedCloseDate": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open in de pijplijn"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
 					"layout": "stacked",
 					"format": {
 						"style": "decimal",
@@ -434,12 +363,127 @@
 					"fitRows": true
 				},
 				"showTitle": 0,
-				"sortOrder": 8
+				"sortOrder": 4
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 6,
+				"gridY": 4,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Omgevingen",
+					"caption": "{count} met een storing",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "stackiq",
+						"schema": "environmentCheck",
+						"metric": "count",
+						"filter": {
+							"service": [
+								"workplace"
+							],
+							"state": [
+								"failed"
+							]
+						}
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
+					"variant": "success",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "stackiq",
+						"schema": "clientEnvironment",
+						"metric": "count",
+						"filter": {
+							"status": [
+								"active"
+							]
+						}
+					},
+					"link": "/index.php/apps/stackiq/omgevingen",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 5
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 9,
+				"gridY": 4,
+				"gridWidth": 3,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Issues",
+					"caption": "{count} over de deadline",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false,
+							"deadline": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open issues"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false
+						}
+					},
+					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 6
 			},
 			{
 				"widgetId": "object-list",
 				"gridX": 0,
-				"gridY": 12,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -460,8 +504,16 @@
 						"field": "dueDate",
 						"dir": "asc"
 					},
+					"attentionWhen": [
+						{
+							"field": "dueDate",
+							"before": "now"
+						}
+					],
 					"limit": 5,
-					"allowCreate": false,
+					"allowCreate": true,
+					"addPlacement": "menu",
+					"addLabel": "Nieuwe taak",
 					"columns": [
 						{
 							"key": "title",
@@ -492,25 +544,31 @@
 							}
 						}
 					],
+					"rowCheck": {
+						"field": "status",
+						"doneValue": "completed",
+						"undoneValue": "needs-action",
+						"undo": true,
+						"endpoint": "/apps/openregister/api/tasks/{id}"
+					},
 					"rowTitle": "plain",
 					"hideHeader": true,
 					"hideWhenUnavailable": true,
 					"showActions": false,
 					"pager": false,
-					"sizeToContent": true,
+					"listHead": true,
 					"headerLink": {
 						"label": "Alle taken",
-						"href": "/index.php/apps/tasks/",
-						"placement": "header"
+						"href": "/index.php/apps/tasks/"
 					}
 				},
 				"showTitle": 1,
-				"sortOrder": 9
+				"sortOrder": 7
 			},
 			{
 				"widgetId": "calendar",
 				"gridX": 4,
-				"gridY": 12,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
@@ -523,6 +581,10 @@
 					"viewMode": "agenda",
 					"daysAhead": 0,
 					"agendaLayout": "start",
+					"joinAction": {
+						"field": "location",
+						"label": "Deelnemen"
+					},
 					"colorByCalendar": false,
 					"internalCalendars": [
 						"personal"
@@ -533,168 +595,40 @@
 					"showViewModes": false,
 					"headerLink": {
 						"label": "Agenda",
-						"href": "/index.php/apps/calendar/",
-						"placement": "header"
-					}
+						"href": "/index.php/apps/calendar/"
+					},
+					"attentionWithinMinutes": 30
 				},
 				"showTitle": 1,
-				"sortOrder": 10
+				"sortOrder": 8
 			},
 			{
-				"widgetId": "object-list",
+				"widgetId": "nc-widget",
 				"gridX": 8,
-				"gridY": 12,
+				"gridY": 6,
 				"gridWidth": 4,
 				"gridHeight": 6,
 				"isCompulsory": 0,
 				"isVisible": 1,
 				"styleConfig": {},
-				"customTitle": "Klanttickets",
+				"customTitle": "Mail",
 				"customIcon": null,
 				"content": {
-					"register": "pipelinq",
-					"schema": "ticket",
-					"filter": {
-						"assignee": "@me",
-						"status": [
-							"new",
-							"in_progress",
-							"awaiting_customer"
-						]
-					},
-					"sort": {
-						"field": "slaDeadline",
-						"dir": "asc"
-					},
-					"limit": 4,
-					"allowCreate": false,
-					"extend": [
-						"client"
-					],
-					"columns": [
-						{
-							"key": "title",
-							"label": "Ticket",
-							"secondary": "{reference} · {client.name}"
-						},
-						{
-							"key": "status",
-							"label": "Status",
-							"widget": "badge",
-							"align": "end",
-							"colorMap": {
-								"new": "secondary",
-								"in_progress": "primary",
-								"awaiting_customer": "secondary"
-							},
-							"valueWhen": [
-								{
-									"when": {
-										"field": "status",
-										"op": "eq",
-										"value": "new"
-									},
-									"value": "Nieuw"
-								},
-								{
-									"when": {
-										"field": "status",
-										"op": "eq",
-										"value": "in_progress"
-									},
-									"value": "In behandeling"
-								},
-								{
-									"when": {
-										"field": "status",
-										"op": "eq",
-										"value": "awaiting_customer"
-									},
-									"value": "Wacht op klant"
-								}
-							]
-						}
-					],
-					"rowTitle": "plain",
-					"hideHeader": true,
+					"title": "Mail",
+					"widgetId": "mail-unread",
+					"displayMode": "vertical",
+					"itemIcon": "initials",
+					"showActions": false,
+					"showHeader": false,
 					"hideWhenUnavailable": true,
-					"showActions": false,
-					"pager": false,
-					"sizeToContent": true,
 					"headerLink": {
-						"label": "Alle tickets",
-						"href": "/index.php/apps/pipelinq/tickets",
-						"placement": "header"
-					}
-				},
-				"showTitle": 1,
-				"sortOrder": 11
-			},
-			{
-				"widgetId": "people",
-				"gridX": 0,
-				"gridY": 18,
-				"gridWidth": 12,
-				"gridHeight": 5,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": "Team Dienstverlening",
-				"customIcon": null,
-				"content": {
-					"layout": "list",
-					"filters": [
-						{
-							"fieldName": "group",
-							"operator": "in",
-							"values": [
-								"conduction-dienstverlening"
-							]
-						}
-					],
-					"excludeDisabled": true,
-					"sortBy": "displayName",
-					"showFields": {
-						"role": true,
-						"status": true
+						"label": "Alle mail",
+						"href": "/index.php/apps/mail/"
 					},
-					"showActions": false,
-					"showSearch": false,
-					"listAvatar": "initials",
-					"avatarShape": "hex",
-					"profileLinks": false
+					"attentionWhen": true
 				},
 				"showTitle": 1,
-				"sortOrder": 12
-			},
-			{
-				"widgetId": "announcements",
-				"gridX": 0,
-				"gridY": 23,
-				"gridWidth": 12,
-				"gridHeight": 4,
-				"isCompulsory": 0,
-				"isVisible": 1,
-				"styleConfig": {},
-				"customTitle": "Van Conduction",
-				"customIcon": null,
-				"content": {
-					"category": "",
-					"limit": 1,
-					"showActions": false,
-					"display": "cards",
-					"columns": 1,
-					"cardMedia": false,
-					"cardMetaAuthor": false,
-					"cardCategory": "meta",
-					"headerLink": {
-						"label": "Alle berichten",
-						"href": "/index.php/apps/launchpad/",
-						"placement": "header"
-					}
-				},
-				"showTitle": 1,
-				"sortOrder": 13
+				"sortOrder": 9
 			}
 		]
 	}

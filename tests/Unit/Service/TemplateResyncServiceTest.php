@@ -53,6 +53,7 @@ use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Tests for {@see TemplateResyncService}.
@@ -429,9 +430,7 @@ class TemplateResyncServiceTest extends TestCase {
 	// Compulsory widgets reconciled under both strategies (REQ-RESYNC-004)
 	// ---------------------------------------------------------------
 
-	/**
-	 * @dataProvider strategyProvider
-	 */
+	#[DataProvider('strategyProvider')]
 	public function testCompulsoryWidgetRestoredUnderBothStrategies(string $strategy): void {
 		$template = $this->makeTemplate();
 		$this->dashboardMapper->method('find')->willReturn($template);
@@ -470,9 +469,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$this->assertSame(1, $result['affectedCount']);
 	}
 
-	/**
-	 * @dataProvider strategyProvider
-	 */
+	#[DataProvider('strategyProvider')]
 	public function testCompulsoryWidgetPositionAlignedUnderBothStrategies(string $strategy): void {
 		$template = $this->makeTemplate();
 		$this->dashboardMapper->method('find')->willReturn($template);
@@ -574,7 +571,7 @@ class TemplateResyncServiceTest extends TestCase {
 	 * @return IL10N The translations.
 	 */
 	private function englishL10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters)
 		);
@@ -657,7 +654,7 @@ class TemplateResyncServiceTest extends TestCase {
 	 */
 	public function testAReSyncedCopyGetsAVersionByTheTemplate(): void {
 		$copy     = $this->oneChangedCopy();
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('captureSnapshot')->with(
 			$copy,
 			'Template Marketing Dashboard',
@@ -680,9 +677,9 @@ class TemplateResyncServiceTest extends TestCase {
 	public function testAReSyncWritesADraftOnTheCopy(): void {
 		$copy        = $this->oneChangedCopy();
 		$version     = new DashboardVersion();
-		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturn($version);
-		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication = $this->createMock(DashboardPublicationService::class);
 		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', false);
 
 		$result = $this->mergeTemplateOne(service: $this->serviceWithVersions(versions: $versions, publication: $publication));
@@ -700,9 +697,9 @@ class TemplateResyncServiceTest extends TestCase {
 	public function testPublishAllCopiesPublishesEachCopy(): void {
 		$copy        = $this->oneChangedCopy();
 		$version     = new DashboardVersion();
-		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturn($version);
-		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication = $this->createMock(DashboardPublicationService::class);
 		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
 
 		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->applyResync(
@@ -724,9 +721,9 @@ class TemplateResyncServiceTest extends TestCase {
 	 */
 	public function testADryRunPublishesNothing(): void {
 		$this->oneChangedCopy();
-		$versions    = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->never())->method('captureSnapshot');
-		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication = $this->createMock(DashboardPublicationService::class);
 		$publication->expects($this->never())->method('afterSave');
 
 		$this->serviceWithVersions(versions: $versions, publication: $publication)->resync(
@@ -747,7 +744,7 @@ class TemplateResyncServiceTest extends TestCase {
 	 */
 	public function testTheTemplateVersionIsTranslated(): void {
 		$copy = $this->oneChangedCopy();
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters=[]): string => match ($text) {
 				'Template %s' => vsprintf('Sjabloon %s', $parameters),
@@ -755,7 +752,7 @@ class TemplateResyncServiceTest extends TestCase {
 				default => $text,
 			}
 		);
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('captureSnapshot')->with(
 			$copy,
 			'Sjabloon Marketing Dashboard',
@@ -775,7 +772,7 @@ class TemplateResyncServiceTest extends TestCase {
 	public function testALongTemplateNameIsCutToTheAuthorColumn(): void {
 		$this->oneChangedCopy(templateName: str_repeat('Ä', 80));
 		$author   = null;
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturnCallback(
 			static function (Dashboard $dashboard, string $createdBy) use (&$author) {
 				$author = $createdBy;
@@ -802,7 +799,7 @@ class TemplateResyncServiceTest extends TestCase {
 			[1, [$this->makePlacement(id: 10, dashboardId: 1, widgetId: 'links')]],
 			[101, [$this->makePlacement(id: 300, dashboardId: 101, widgetId: 'links', templatePlacementId: 10)]],
 		]);
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->never())->method('captureSnapshot');
 
 		$result = $this->mergeTemplateOne(service: $this->serviceWithVersions(versions: $versions));
@@ -819,7 +816,7 @@ class TemplateResyncServiceTest extends TestCase {
 	 */
 	public function testAFailedVersionWriteIsLoggedAndTheReSyncStillCounts(): void {
 		$this->oneChangedCopy();
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willThrowException(new \RuntimeException('versions down'));
 		$this->logger->expects($this->once())
 			->method('warning')

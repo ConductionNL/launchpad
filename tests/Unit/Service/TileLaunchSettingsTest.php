@@ -22,12 +22,11 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\TileLaunchSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TileLaunchSettings
- */
+#[CoversClass(\OCA\LaunchPad\Service\TileLaunchSettings::class)]
 class TileLaunchSettingsTest extends TestCase {
 
 	private const TEMPLATE = ['key' => 'portal', 'name' => 'Portal', 'urlTemplate' => 'https://sso.example.nl/launch/{appId}'];

@@ -23,11 +23,10 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\AnnouncementTargetGroups;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\AnnouncementTargetGroups
- */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementTargetGroups::class)]
 class AnnouncementTargetGroupsTest extends TestCase {
 
 	/**
@@ -38,7 +37,7 @@ class AnnouncementTargetGroupsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
 	 */
 	public function testListsEveryGroupSortedByDisplayName(): void {
-		$manager = $this->createMock(originalClassName: IGroupManager::class);
+		$manager = $this->createMock(IGroupManager::class);
 		$manager->expects($this->once())->method('search')->with('')->willReturn(
 			[
 				$this->group(gid: 'wonen', displayName: 'Wonen'),
@@ -66,7 +65,7 @@ class AnnouncementTargetGroupsTest extends TestCase {
 	 * @return IGroup
 	 */
 	private function group(string $gid, string $displayName): IGroup {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getGID')->willReturn($gid);
 		$group->method('getDisplayName')->willReturn($displayName);
 		return $group;

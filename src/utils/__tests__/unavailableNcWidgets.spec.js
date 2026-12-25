@@ -7,7 +7,10 @@
  */
 
 import { describe, expect, it } from 'vitest'
-import { withoutUnavailableNcWidgets } from '../unavailableNcWidgets.js'
+import {
+	withoutClosingUp,
+	withoutUnavailableNcWidgets,
+} from '../unavailableNcWidgets.js'
 
 function place(id, widgetId, gridX, gridWidth, extra = {}) {
 	return {
@@ -109,5 +112,57 @@ describe('withoutUnavailableNcWidgets', () => {
 		withoutUnavailableNcWidgets(startPage, [{ id: 'recommendations' }])
 		expect(calendar.gridX).toBe(4)
 		expect(calendar.gridWidth).toBe(4)
+	})
+})
+
+describe('withoutClosingUp', () => {
+	it('leaves out the given placements and widens the rest of their row', () => {
+		const a = place(2, 'stat', 0, 4)
+		const b = place(3, 'stat', 4, 4)
+		const c = place(4, 'stat', 8, 4)
+		const shown = withoutClosingUp([heading, a, b, c], new Set([b]))
+		expect(shown.map((p) => [p.id, p.gridX, p.gridWidth])).toEqual([
+			[1, 0, 12],
+			[2, 0, 6],
+			[4, 6, 6],
+		])
+	})
+
+	it('returns the placements themselves when none is left out', () => {
+		const list = [heading]
+		expect(withoutClosingUp(list, new Set())).toBe(list)
+	})
+
+	it('leaves the card above a hidden card its own rows (Vandaag: weather over the hours card)', () => {
+		// cloud Vandaag, 21 Dec: banner 0,2 10x4; weather 10,2 2x2; hours 10,4 2x2
+		// (hidden: humaniq not installed). The weather card keeps 2 rows.
+		const banner = {
+			id: 'b',
+			widgetId: 'today-first',
+			gridX: 0,
+			gridY: 2,
+			gridWidth: 10,
+			gridHeight: 4,
+		}
+		const weather = {
+			id: 'w',
+			widgetId: 'weather',
+			gridX: 10,
+			gridY: 2,
+			gridWidth: 2,
+			gridHeight: 2,
+		}
+		const hours = {
+			id: 'h',
+			widgetId: 'stat',
+			gridX: 10,
+			gridY: 4,
+			gridWidth: 2,
+			gridHeight: 2,
+		}
+		const shown = withoutClosingUp([banner, weather, hours], new Set([hours]))
+		expect(shown).toEqual([banner, weather])
+		expect(shown[1]).toBe(weather)
+		expect(shown[0]).toBe(banner)
 	})
 })

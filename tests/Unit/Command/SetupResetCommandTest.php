@@ -41,6 +41,28 @@ class SetupResetCommandTest extends TestCase {
 		$this->assertStringContainsString('Recommended step: 2', $tester->getDisplay());
 	}
 
+	/**
+	 * The admin UI offers no way back: only the occ command calls the reset,
+	 * and no route reaches a reset of the wizard (#3476).
+	 *
+	 * @spec openspec/specs/setup-wizard/spec.md
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheCommandResetsAFinishedSetup(): void {
+		$root    = dirname(__DIR__, 3);
+		$callers = [];
+		$files   = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root.'/lib', \FilesystemIterator::SKIP_DOTS));
+		foreach ($files as $file) {
+			if ($file->getExtension() === 'php' && str_contains((string) file_get_contents($file->getPathname()), '->resetWizard(') === true) {
+				$callers[] = substr($file->getPathname(), strlen($root) + 1);
+			}
+		}
+
+		$this->assertSame(['lib/Command/SetupResetCommand.php'], $callers);
+		$this->assertDoesNotMatchRegularExpression('/setup[A-Za-z]*#reset/i', (string) file_get_contents($root.'/appinfo/routes.php'));
+	}
+
 	public function testCommandName(): void {
 		$wizard = $this->createMock(SetupWizardServiceInterface::class);
 		$this->assertSame('launchpad:setup:reset', (new SetupResetCommand(wizardService: $wizard))->getName());

@@ -23,18 +23,19 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * The seeded Today banner gets the hex wave; what a user set is kept.
- *
- * @covers \OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ShowHexWaveOnSeededToday::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ShowHexWaveOnSeededTodayTest extends TestCase {
 
 	/**
@@ -51,7 +52,7 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 */
 	public function testMissingKeyIsSet(): void {
 		$banner = $this->banner(id: 1, content: ['showDate' => true]);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('1 Today banner(s) got the hex wave.');
 		$this->step(found: [$banner], slug: ShowHexWaveOnSeededToday::SEED_SLUG)->run($output);
 
@@ -69,7 +70,7 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 */
 	public function testTemplateBoardIsRecognisedByContent(): void {
 		$banner = $this->banner(id: 1, content: ['dateLineWeek' => true, 'summary' => ['text' => 'Je hebt {tasks} en {tickets}.']]);
-		$this->step(found: [$banner], slug: null)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$banner], slug: null)->run($this->createMock(IOutput::class));
 
 		$this->assertTrue(condition: $banner->getContentArray()['hexWave']);
 	}//end testTemplateBoardIsRecognisedByContent()
@@ -81,7 +82,7 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 */
 	public function testExplicitFalseIsKept(): void {
 		$banner = $this->banner(id: 1, content: ['hexWave' => false]);
-		$this->step(found: [$banner], slug: ShowHexWaveOnSeededToday::SEED_SLUG)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$banner], slug: ShowHexWaveOnSeededToday::SEED_SLUG)->run($this->createMock(IOutput::class));
 
 		$this->assertFalse(condition: $banner->getContentArray()['hexWave']);
 		$this->assertSame(expected: [], actual: $this->updated);
@@ -94,7 +95,7 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 */
 	public function testOtherBoardIsUntouched(): void {
 		$banner = $this->banner(id: 1, content: ['showDate' => true]);
-		$this->step(found: [$banner], slug: 'my-board')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$banner], slug: 'my-board')->run($this->createMock(IOutput::class));
 
 		$this->assertArrayNotHasKey(key: 'hexWave', array: $banner->getContentArray());
 		$this->assertSame(expected: [], actual: $this->updated);
@@ -106,14 +107,14 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 * @return void
 	 */
 	public function testOnlyTodayFirstIsQueried(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->expects($this->once())->method('findByWidgetId')->with('today-first')->willReturn([]);
 		$placements->expects($this->never())->method('update');
 		(new ShowHexWaveOnSeededToday(
 			placements: $placements,
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
-		))->run($this->createMock(originalClassName: IOutput::class));
+			dashboards: $this->createMock(DashboardMapper::class),
+			logger: $this->createMock(LoggerInterface::class)
+		))->run($this->createMock(IOutput::class));
 	}//end testOnlyTodayFirstIsQueried()
 
 	/**
@@ -124,9 +125,9 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	public function testSecondRunIsNoOp(): void {
 		$banner = $this->banner(id: 1, content: ['showDate' => true]);
 		$step   = $this->step(found: [$banner], slug: ShowHexWaveOnSeededToday::SEED_SLUG);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 		$this->updated = [];
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->updated);
 	}//end testSecondRunIsNoOp()
@@ -137,14 +138,14 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailureIsAWarning(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->willThrowException(new RuntimeException('db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		(new ShowHexWaveOnSeededToday(
 			placements: $placements,
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			dashboards: $this->createMock(DashboardMapper::class),
+			logger: $this->createMock(LoggerInterface::class)
 		))->run($output);
 	}//end testFailureIsAWarning()
 
@@ -157,7 +158,7 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 	 * @return ShowHexWaveOnSeededToday
 	 */
 	private function step(array $found, ?string $slug): ShowHexWaveOnSeededToday {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('today-first')->willReturn($found);
 		$placements->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
 			$this->updated[$p->getId()] = $p;
@@ -166,13 +167,13 @@ class ShowHexWaveOnSeededTodayTest extends TestCase {
 
 		$dashboard = new Dashboard();
 		$dashboard->setSlug($slug);
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 
 		return new ShowHexWaveOnSeededToday(
 			placements: $placements,
 			dashboards: $dashboards,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 

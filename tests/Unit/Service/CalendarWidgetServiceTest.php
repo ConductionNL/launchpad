@@ -484,11 +484,11 @@ class CalendarWidgetServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testInternalCalendarsMatchByUriAndName(): void {
-		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$personal = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$personal->method('getKey')->willReturn('7311');
 		$personal->method('getUri')->willReturn('personal');
 		$personal->method('getDisplayName')->willReturn('Personal');
-		$team = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$team = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$team->method('getKey')->willReturn('7325');
 		$team->method('getUri')->willReturn('team');
 		$team->method('getDisplayName')->willReturn('Team');
@@ -497,7 +497,7 @@ class CalendarWidgetServiceTest extends TestCase {
 			'UID' => [$title, []],
 			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-11-24T09:30:00+01:00'), []],
 		];
-		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([$personal, $team]);
 		$calendars->method('search')->willReturn([
 			['calendar-key' => '7311', 'objects' => [$event('Week planning')]],
@@ -531,11 +531,11 @@ class CalendarWidgetServiceTest extends TestCase {
 	 * @spec openspec/changes/conduction-cloud-r1-calendar/specs/calendar-widget/spec.md
 	 */
 	public function testAMissingNamedCalendarFallsBackToTheDefaultCalendar(): void {
-		$own = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$own = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$own->method('getKey')->willReturn('12');
 		$own->method('getUri')->willReturn('agenda');
 		$own->method('getDisplayName')->willReturn('Agenda');
-		$shared = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$shared = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$shared->method('getKey')->willReturn('13');
 		$shared->method('getUri')->willReturn('team_shared_by_x');
 		$shared->method('getDisplayName')->willReturn('Team');
@@ -544,11 +544,75 @@ class CalendarWidgetServiceTest extends TestCase {
 			'UID' => [$title, []],
 			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-14T09:30:00+01:00'), []],
 		];
-		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([$own, $shared]);
 		$calendars->method('search')->willReturn([
 			['calendar-key' => '12', 'objects' => [$event('Klantgesprek')]],
 			['calendar-key' => '13', 'objects' => [$event('Teamoverleg')]],
+		]);
+		$warnings = [];
+		$infos    = [];
+		$logger   = $this->createMock(LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			function (string $message) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		$logger->method('info')->willReturnCallback(
+			function (string $message) use (&$infos): void {
+				$infos[] = $message;
+			}
+		);
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $logger,
+			calendarMgr: $calendars
+		);
+
+		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-14', to: '2026-12-15');
+
+		$this->assertSame(expected: [], actual: $result['failures']);
+		$this->assertSame(expected: ['Klantgesprek'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertSame(expected: [], actual: $warnings);
+		$this->assertCount(expectedCount: 1, haystack: $infos);
+		$this->assertStringContainsString(needle: 'default calendar', haystack: $infos[0]);
+	}//end testAMissingNamedCalendarFallsBackToTheDefaultCalendar()
+
+	/**
+	 * One event that cannot be read is skipped and logged; the other events
+	 * of the same search are still listed and nothing is reported as a failure.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/conduction-cloud-r1-calendar/specs/calendar-widget/spec.md
+	 */
+	public function testOneUnreadableEventIsSkippedAndLogged(): void {
+		$own = $this->createMock(\OCP\Calendar\ICalendar::class);
+		$own->method('getKey')->willReturn('12');
+		$own->method('getUri')->willReturn('personal');
+		$own->method('getDisplayName')->willReturn('Personal');
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-14T09:30:00+01:00'), []],
+		];
+		$unreadable = new class {
+			/**
+			 * The summary cannot be turned into text.
+			 *
+			 * @return string
+			 */
+			public function __toString(): string {
+				throw new \RuntimeException('corrupt SUMMARY');
+			}//end __toString()
+		};
+		$broken = $event('Kapot');
+		$broken['SUMMARY'] = [$unreadable, []];
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$own]);
+		$calendars->method('search')->willReturn([
+			['calendar-key' => '12', 'objects' => [$event('Eerste'), $broken, $event('Derde')]],
 		]);
 		$warnings = [];
 		$logger   = $this->createMock(LoggerInterface::class);
@@ -567,9 +631,10 @@ class CalendarWidgetServiceTest extends TestCase {
 		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-14', to: '2026-12-15');
 
 		$this->assertSame(expected: [], actual: $result['failures']);
-		$this->assertSame(expected: ['Klantgesprek'], actual: array_column(array: $result['events'], column_key: 'title'));
-		$this->assertSame(expected: [], actual: $warnings);
-	}//end testAMissingNamedCalendarFallsBackToTheDefaultCalendar()
+		$this->assertSame(expected: ['Eerste', 'Derde'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertCount(expectedCount: 1, haystack: $warnings);
+		$this->assertStringContainsString(needle: 'corrupt SUMMARY', haystack: $warnings[0]);
+	}//end testOneUnreadableEventIsSkippedAndLogged()
 
 	/**
 	 * A subscribed calendar of the signed-in user, which IManager::search()
@@ -586,24 +651,24 @@ class CalendarWidgetServiceTest extends TestCase {
 			'UID' => [$title, []],
 			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-02T08:30:00+01:00'), []],
 		];
-		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$personal = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$personal->method('getKey')->willReturn('8');
 		$personal->method('getUri')->willReturn('personal');
 		$personal->method('getDisplayName')->willReturn('Personal');
 		$personal->expects($this->never())->method('search');
-		$timetable = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$timetable = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$timetable->method('getKey')->willReturn('4');
 		$timetable->method('getUri')->willReturn('Lesrooster');
 		$timetable->method('getDisplayName')->willReturn('Lesrooster');
-		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands')]]]);
+		$timetable->method('search')->willReturn([['objects' => [$event('Nederlands') + ['LOCATION' => ['Lokaal 2.14', []]]]]]);
 
-		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([$personal]);
 		$calendars->method('search')->willReturn([['calendar-key' => '8', 'objects' => [$event('Mentoruur voorbereiden')]]]);
 		$calendars->method('getCalendarsForPrincipal')->with('principals/users/vo-leerling-121')->willReturn([$personal, $timetable]);
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createMock(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('vo-leerling-121');
-		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session = $this->createMock(\OCP\IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$service = new CalendarWidgetService(
@@ -620,6 +685,16 @@ class CalendarWidgetServiceTest extends TestCase {
 
 		$this->assertSame(expected: ['Mentoruur voorbereiden', 'Nederlands'], actual: $titles(['personal', 'Lesrooster']));
 		$this->assertSame(expected: ['Mentoruur voorbereiden'], actual: $titles(['personal']));
+
+		// The lesson keeps its room.
+		$lessons = array_values(
+			array_filter(
+				$service->fetchInternalEvents(principals: ['personal', 'Lesrooster'], from: '2026-12-02', to: '2026-12-03')['events'],
+				static fn (array $item): bool => $item['title'] === 'Nederlands'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $lessons);
+		$this->assertSame(expected: 'Lokaal 2.14', actual: $lessons[0]['location']);
 	}//end testASubscribedCalendarIsSearchedToo()
 
 	/**
@@ -632,28 +707,28 @@ class CalendarWidgetServiceTest extends TestCase {
 	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
 	public function testACalendarOutsideTheScopeIsNotSearched(): void {
-		$personal = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$personal = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$personal->method('getKey')->willReturn('8');
 		$personal->method('getUri')->willReturn('personal');
 		$personal->method('getDisplayName')->willReturn('Personal');
-		$register = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$register = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$register->method('getKey')->willReturn('openregister-cases');
 		$register->method('getUri')->willReturn('cases');
 		$register->method('getDisplayName')->willReturn('Cases');
 		$register->expects($this->never())->method('search');
-		$byName = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$byName = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$byName->method('getKey')->willReturn('sub-2');
 		$byName->method('getUri')->willReturn('school');
 		$byName->method('getDisplayName')->willReturn('Lesrooster');
 		$byName->expects($this->once())->method('search')->willReturn([]);
 
-		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([$personal]);
 		$calendars->method('search')->willReturn([]);
 		$calendars->method('getCalendarsForPrincipal')->willReturn([$personal, $register, $byName]);
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createMock(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('ines');
-		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session = $this->createMock(\OCP\IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
@@ -661,22 +736,69 @@ class CalendarWidgetServiceTest extends TestCase {
 	}//end testACalendarOutsideTheScopeIsNotSearched()
 
 	/**
+	 * A widget that names only `personal`, on an instance where OpenRegister
+	 * offers register calendars to the viewer: no register calendar is
+	 * searched, and the widget lists the same personal events.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
+	 */
+	public function testAPersonalOnlyWidgetSearchesNoRegisterCalendar(): void {
+		$event = static fn (string $title): array => [
+			'SUMMARY' => [$title, []],
+			'UID' => [$title, []],
+			'DTSTART' => [new \DateTimeImmutable(datetime: '2026-12-02T09:30:00+01:00'), []],
+		];
+		$personal = $this->createMock(\OCP\Calendar\ICalendar::class);
+		$personal->method('getKey')->willReturn('8');
+		$personal->method('getUri')->willReturn('personal');
+		$personal->method('getDisplayName')->willReturn('Personal');
+		$register = $this->createMock(\OCP\Calendar\ICalendar::class);
+		$register->method('getKey')->willReturn('openregister-cases');
+		$register->method('getUri')->willReturn('cases');
+		$register->method('getDisplayName')->willReturn('Cases');
+		$register->expects($this->never())->method('search');
+
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
+		$calendars->method('getCalendars')->willReturn([$personal]);
+		$calendars->method('search')->willReturn([['calendar-key' => '8', 'objects' => [$event('Weekstart')]]]);
+		$calendars->method('getCalendarsForPrincipal')->with('principals/users/ines')->willReturn([$personal, $register]);
+		$user = $this->createMock(\OCP\IUser::class);
+		$user->method('getUID')->willReturn('ines');
+		$session = $this->createMock(\OCP\IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		$service = new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $this->urlValidator),
+			logger: $this->logger,
+			calendarMgr: $calendars,
+			subscriptions: new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session)
+		);
+		$result = $service->fetchInternalEvents(principals: ['personal'], from: '2026-12-02', to: '2026-12-03');
+
+		$this->assertSame(expected: ['Weekstart'], actual: array_column(array: $result['events'], column_key: 'title'));
+		$this->assertSame(expected: [], actual: $result['failures'] ?? []);
+	}//end testAPersonalOnlyWidgetSearchesNoRegisterCalendar()
+
+	/**
 	 * Without a scope every subscribed calendar is searched and tagged; without a user nothing is.
 	 *
 	 * @return void
 	 */
 	public function testWithoutAScopeEverySubscriptionIsSearched(): void {
-		$subscribed = $this->createMock(originalClassName: \OCP\Calendar\ICalendar::class);
+		$subscribed = $this->createMock(\OCP\Calendar\ICalendar::class);
 		$subscribed->method('getKey')->willReturn('sub-1');
 		$subscribed->method('getUri')->willReturn('school');
 		$subscribed->method('getDisplayName')->willReturn('Lesrooster');
 		$subscribed->expects($this->once())->method('search')->with('', [], ['timerange' => ['start' => 'x']])->willReturn([['id' => 'e1']]);
-		$calendars = $this->createMock(originalClassName: \OCP\Calendar\IManager::class);
+		$calendars = $this->createMock(\OCP\Calendar\IManager::class);
 		$calendars->method('getCalendars')->willReturn([]);
 		$calendars->method('getCalendarsForPrincipal')->with('principals/users/ines')->willReturn([$subscribed]);
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createMock(\OCP\IUser::class);
 		$user->method('getUID')->willReturn('ines');
-		$session = $this->createMock(originalClassName: \OCP\IUserSession::class);
+		$session = $this->createMock(\OCP\IUserSession::class);
 		$session->method('getUser')->willReturnOnConsecutiveCalls($user, null);
 		$search = new \OCA\LaunchPad\Service\SubscribedCalendarSearch(userSession: $session);
 
@@ -786,4 +908,76 @@ class CalendarWidgetServiceTest extends TestCase {
 		);
 		$this->assertSame(['Calendar widget URL not in allow-list: https://cal.example/a.ics'], $infos);
 	}//end testFetchExternalIcsEventsReportsUrlsOutsideTheAllowList()
+	/**
+	 * A feed that answers 302 to the server itself is not followed: the one
+	 * request is the feed's, nothing is cached and the widget is told the
+	 * target is blocked-private.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-redirect-to-a-private-address
+	 *
+	 * @return void
+	 */
+	public function testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate(): void {
+		$service = $this->serviceAnswering(status: 302, location: 'http://127.0.0.1:8080/');
+
+		$this->assertSame(
+			[
+				'events'   => [],
+				'failures' => ['external: redirect refused https://feeds.example.net/ics'],
+				'blocked'  => [['host' => '127.0.0.1', 'reason' => 'blocked-private']],
+			],
+			$service->fetchExternalIcsEvents(urls: ['https://feeds.example.net/ics'], from: '2026-05-01T00:00:00Z', to: '2026-05-31T23:59:59Z')
+		);
+	}//end testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate()
+
+	/**
+	 * A redirect to a public address is not followed either; it is a plain
+	 * fetch failure, without a blocked reason.
+	 *
+	 * @return void
+	 */
+	public function testARedirectToAPublicAddressIsNotFollowed(): void {
+		$service = $this->serviceAnswering(status: 301, location: '/elsewhere.ics');
+
+		$result = $service->fetchExternalIcsEvents(urls: ['https://feeds.example.net/ics'], from: '2026-05-01T00:00:00Z', to: '2026-05-31T23:59:59Z');
+
+		$this->assertSame(['events' => [], 'failures' => ['external: fetch failed https://feeds.example.net/ics']], $result);
+	}//end testARedirectToAPublicAddressIsNotFollowed()
+
+	/**
+	 * A service whose feed host answers one redirect, asked once, never cached.
+	 *
+	 * @param int    $status   The redirect status.
+	 * @param string $location The Location header.
+	 *
+	 * @return CalendarWidgetService
+	 */
+	private function serviceAnswering(int $status, string $location): CalendarWidgetService {
+		$validator = $this->createMock(UrlSafetyValidator::class);
+		$validator->method('isSafe')->willReturnCallback(
+			static fn (string $url): bool => str_starts_with($url, 'https://feeds.example.net/')
+		);
+		$validator->method('checkAllowList')->willReturn(true);
+
+		$response = $this->createMock(IResponse::class);
+		$response->method('getStatusCode')->willReturn($status);
+		$response->method('getHeader')->willReturnMap([['Location', $location]]);
+		$response->method('getBody')->willReturn('<html>moved</html>');
+
+		$client = $this->createMock(IClient::class);
+		$client->expects($this->once())
+			->method('get')
+			->with('https://feeds.example.net/ics', $this->callback(static fn (array $options): bool => $options['allow_redirects'] === false))
+			->willReturn($response);
+		$this->clientService->method('newClient')->willReturn($client);
+		$this->cache->method('get')->willReturn(null);
+		$this->cache->expects($this->never())->method('set');
+
+		return new CalendarWidgetService(
+			appConfig: $this->appConfig,
+			fetch: new FeedFetchTools(cacheFactory: $this->cacheFactory, clientService: $this->clientService, urlValidator: $validator),
+			logger: $this->logger,
+			calendarMgr: null
+		);
+	}//end serviceAnswering()
 }

@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Iestatīt atrašanās vietu",
         "check and x both count as read": "ķeksītis un krustiņš abi skaitās kā izlasīts",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} no {audience} kolēģiem apstiprināja",
         "Read, do not show again": "Izlasīts, vairs nerādīt",
@@ -1898,6 +1899,7 @@
         "Otherwise": "Citādi",
         "A person": "Persona",
         "Search for a person": "Meklēt personu",
+        "Pick or type a category": "Izvēlieties vai ierakstiet kategoriju",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Bez izvēles panelis tiek nodots kādam ar pilnām tiesībām uz to vai tiek dzēsts. Kopīgojumi paliek.",
         "Start date of new colleagues": "Jauno kolēģu sākuma datums",
         "A website or a page on this Nextcloud.": "Tīmekļa vietne vai lapa šajā Nextcloud.",
@@ -2962,6 +2964,7 @@
         "The link to this content has expired.": "Saite uz šo saturu ir beigusies.",
         "The link to this content has been withdrawn.": "Saite uz šo saturu ir atsaukta.",
         "This content cannot be shown on this website.": "Šo saturu nevar parādīt šajā tīmekļa vietnē.",
+        "Launchpad is not available for your account.": "Launchpad jūsu kontam nav pieejams.",
         "The content could not be loaded.": "Saturu nevarēja ielādēt.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n pieprasījumu ienāca pēc pilnvaras atsaukšanas.", "%n pieprasījums ienāca pēc pilnvaras atsaukšanas.", "%n pieprasījumi ienāca pēc pilnvaras atsaukšanas."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n iegulšanas pilnvaru izmanto šo motīvu un pāriet uz noklusējuma motīvu.", "%n iegulšanas pilnvara izmanto šo motīvu un pāriet uz noklusējuma motīvu.", "%n iegulšanas pilnvaras izmanto šo motīvu un pāriet uz noklusējuma motīvu."],
@@ -3746,6 +3749,17 @@
         "How long rendered files and run records are kept.": "Cik ilgi tiek glabāti izveidotie faili un izpildes ieraksti.",
         "When the export runs next.": "Kad eksports tiks izpildīts nākamreiz.",
         "When the export last ran.": "Kad eksports pēdējo reizi tika izpildīts.",
-        "How the last run went.": "Kā noritēja pēdējā izpilde."
+        "How the last run went.": "Kā noritēja pēdējā izpilde.",
+        "New from a template": "Jauns no veidnes",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Izvēlieties sākumpunktu. Jūs saņemat savu informācijas paneli ar tā logrīkiem un varat mainīt visu.",
+        "The templates could not be loaded.": "Veidnes neizdevās ielādēt.",
+        "There are no templates for you yet.": "Jums vēl nav veidņu.",
+        "Use the template {name}": "Izmantot veidni {name}",
+        "Use this template": "Izmantot šo veidni",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Grupas vadības panelis ir parasts vadības panelis, kas kopīgots ar grupu. Iestatiet vienu kā noklusējumu, un tas šai grupai atvērsies pirmais. Visas organizācijas noklusējums atveras ikvienam, kura grupām tāda nav.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Veidnes ir sākumpunkti. Kas izvēlas veidni sadaļā Jauns no veidnes, saņem savu vadības paneli. Ko atvērt pirmo, iestatiet cilnē Grupas vadības paneļi.",
+        "Whole organisation": "Visa organizācija",
+        "Give the tile a name.": "Piešķiriet elementam nosaukumu.",
+        "Enter the web address the tile opens.": "Ievadiet tīmekļa adresi, ko elements atver."
     }
 }

@@ -18,8 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Support\WidgetTexts;
 
 /**
@@ -71,7 +71,7 @@ class PlacementUpdater {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When the content holds a language map on a path that is not a widget text (HTTP 400).
+	 * @throws InvalidWidgetContentException When the content holds a language map on a path that is not a widget text (HTTP 400).
 	 *
 	 * @spec openspec/specs/widgets/spec.md
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
@@ -286,14 +286,14 @@ class PlacementUpdater {
 	 *
 	 * @return void
 	 *
-	 * @throws InvalidArgumentException When a map sits on another path (HTTP 400).
+	 * @throws InvalidWidgetContentException When a map sits on another path (HTTP 400, naming the field).
 	 *
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-a-widget-text-is-stored-per-language-in-the-one-tree-req-wtl-001
 	 */
 	public static function assertTextMapsOnTextPaths(string $widgetId, array $content): void {
 		$stray = WidgetTexts::strayMapPath(content: $content, paths: (new WidgetTexts())->paths(type: $widgetId));
 		if ($stray !== null) {
-			throw new InvalidArgumentException(message: 'content.' . $stray . ' is not a widget text and cannot hold a value per language');
+			throw new InvalidWidgetContentException(message: 'content.' . $stray . ' is not a widget text and cannot hold a value per language');
 		}
 	}//end assertTextMapsOnTextPaths()
 }//end class

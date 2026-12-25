@@ -81,11 +81,13 @@ describe('WidgetWrapper — showHeader (showTitle round-trip)', () => {
 })
 
 describe('WidgetWrapper — edit cog', () => {
-	it('renders the shared cog only in edit mode', () => {
+	it('renders the shared edit cog only in edit mode, the reader menu otherwise', () => {
 		const placement = { id: 3, widgetId: 'data', styleConfig: {} }
-		expect(
-			mountWrapper(placement, false).find('.launchpad-widget__cog').exists(),
-		).toBe(false)
+		const reading = mountWrapper(placement, false)
+		expect(reading.find('.launchpad-widget__cog').exists()).toBe(true)
+		expect(reading.find('.launchpad-widget__cog').classes()).toContain(
+			'launchpad-widget__cog--reader',
+		)
 		expect(
 			mountWrapper(placement, true).find('.launchpad-widget__cog').exists(),
 		).toBe(true)
@@ -103,6 +105,7 @@ describe('WidgetWrapper — edit cog', () => {
 					LazyMount: false,
 					// The real boundary passes the renderer through (REQ-WDG-046).
 					WidgetErrorBoundary: false,
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})
@@ -171,7 +174,8 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 		expect(wrapper.vm.headerLink).toEqual({
 			label: 'Pijplijn Uitbreidingen',
 			href: '/index.php/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten',
-			placement: 'header',
+			// 'header' is the library's 'actions' spot, right of the title.
+			placement: 'actions',
 		})
 	})
 
@@ -207,7 +211,12 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 	})
 
 	it('puts the link where content.headerLink.placement says', () => {
-		for (const placement of ['header', 'title', 'footer']) {
+		// The library's name for each spot: 'header' (right of the title) is its 'actions'.
+		for (const [placement, spot] of [
+			['header', 'actions'],
+			['title', 'title'],
+			['footer', 'footer'],
+		]) {
 			const wrapper = mountWrapper({
 				id: 6,
 				widgetId: 'calendar',
@@ -220,8 +229,24 @@ describe('WidgetWrapper — the card link (LpToday "Agenda openen")', () => {
 					},
 				},
 			})
-			expect(wrapper.vm.headerLink.placement).toBe(placement)
+			expect(wrapper.vm.headerLink.placement).toBe(spot)
 		}
+	})
+
+	it('keeps a placement named like an object member in the footer', () => {
+		const wrapper = mountWrapper({
+			id: 8,
+			widgetId: 'calendar',
+			showTitle: true,
+			content: {
+				headerLink: {
+					label: 'Open agenda',
+					href: '/index.php/apps/calendar/',
+					placement: 'toString',
+				},
+			},
+		})
+		expect(wrapper.vm.headerLink.placement).toBe('footer')
 	})
 
 	it('keeps the link in the footer for an unknown placement', () => {
@@ -430,8 +455,8 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 		expect(unplaced.vm.mountsAtOnce).toBe(false)
 	})
 
-	// @spec openspec/changes/archive/2026-12-16-widgets-within-reach-mount-at-once/tasks.md#task-2
-	it('mounts a widget one screen below at once, where the observer would mount it on its first report', () => {
+	// @spec openspec/changes/widgets-below-first-screen-wait-for-view/tasks.md#task-2
+	it('leaves a widget one screen below to the observer, which mounts it only when it is in view', () => {
 		const rows = Math.floor((1.5 * window.innerHeight) / 68)
 		const near = mountWrapper({
 			id: 23,
@@ -439,14 +464,15 @@ describe('WidgetWrapper — first screen (first-viewport-widgets)', () => {
 			gridY: rows,
 			styleConfig: {},
 		})
-		const far = mountWrapper({
+		const onScreen = mountWrapper({
 			id: 24,
 			widgetId: 'data',
-			gridY: Math.ceil((2 * window.innerHeight) / 68),
+			gridY: Math.floor((0.5 * window.innerHeight) / 68),
 			styleConfig: {},
 		})
-		expect(near.vm.mountsAtOnce).toBe(true)
-		expect(far.vm.mountsAtOnce).toBe(false)
+		expect(near.vm.mountsAtOnce).toBe(false)
+		expect(onScreen.vm.mountsAtOnce).toBe(true)
+		expect(near.vm.contentRootMargin).toBe('0px')
 	})
 })
 
@@ -469,6 +495,7 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 					CnWidgetWrapper: { template: '<div><slot /></div>' },
 					LazyMount: false,
 					WidgetErrorBoundary: false,
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})
@@ -499,6 +526,7 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 					},
 					LazyMount: false,
 					WidgetErrorBoundary: false,
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})

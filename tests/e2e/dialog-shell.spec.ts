@@ -9,7 +9,12 @@
  * one scroll area. Measured on the delete confirm (board LpDashboardVerwijderen)
  * opened from Dashboard settings.
  *
- * @e2e openspec/specs/dashboards/spec.md
+ *   @e2e dashboards::the-settings-window-scrolls-in-one-area-under-a-fixed-head
+ *   @e2e dashboards::the-delete-confirm-draws-the-shell
+ *   @e2e dashboards::the-versions-tab-ends-in-the-dialog-footer
+ *   @e2e dashboards::cancel-after-a-change-asks-discard-changes-with-discard-in-the-danger-colour
+ *   @e2e dashboards::restore-this-version-lists-what-changes-and-offers-undo
+ *   @e2e dashboards::with-unsaved-changes-the-restore-question-offers-save-first
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -64,6 +69,7 @@ async function openSettings(page: Page): Promise<void> {
 	await openDashboardSettings(page)
 }
 
+// @e2e dashboards::the-settings-window-scrolls-in-one-area-under-a-fixed-head
 test('Dashboard settings scrolls in one area', async ({ page }) => {
 	await openSettings(page)
 	const settings = page
@@ -84,6 +90,7 @@ test('Dashboard settings scrolls in one area', async ({ page }) => {
 	expect(scrollers, 'elements that scroll their content').toHaveLength(1)
 })
 
+// @e2e dashboards::the-delete-confirm-draws-the-shell
 test('the delete confirm draws the shell: header line, Cancel first, focus on Cancel, Escape closes', async ({
 	page,
 }) => {
@@ -147,6 +154,7 @@ test('the delete confirm draws the shell: header line, Cancel first, focus on Ca
 
 // Board LpVersions: Close, View this version and Restore this version are the
 // dialog's footer (its rule, 40 px buttons), not buttons in the tab's body.
+// @e2e dashboards::the-versions-tab-ends-in-the-dialog-footer
 test('the Versions tab ends in the dialog footer: Close, View this version, Restore this version', async ({
 	page,
 }) => {
@@ -191,6 +199,7 @@ test('the Versions tab ends in the dialog footer: Close, View this version, Rest
 // Discard changes?; Discard is outlined in the danger colour, Keep editing is
 // the primary. nextcloud-vue#3451: look-board's neutral secondary used to win
 // and draw Discard grey.
+// @e2e dashboards::cancel-after-a-change-asks-discard-changes-with-discard-in-the-danger-colour
 test('Cancel after a change asks Discard changes? with Discard outlined in the danger colour', async ({
 	page,
 }) => {
@@ -233,6 +242,7 @@ test('Cancel after a change asks Discard changes? with Discard outlined in the d
 // Board LpRestoreVersion: the question lists what the restore changes and
 // names the version the current state stays as; the message after it names
 // that version and offers Undo.
+// @e2e dashboards::restore-this-version-lists-what-changes-and-offers-undo
 test('Restore this version? lists what changes and names the version kept; the message offers Undo', async ({
 	page,
 }) => {
@@ -302,6 +312,7 @@ test('Restore this version? lists what changes and names the version kept; the m
 
 // Board LpRestoreVersion, draft variant: with unsaved changes in the edit
 // bar, Save first is the main action and saves the draft.
+// @e2e dashboards::with-unsaved-changes-the-restore-question-offers-save-first
 test('with unsaved changes the restore question offers Restore without saving and Save first', async ({
 	page,
 }) => {

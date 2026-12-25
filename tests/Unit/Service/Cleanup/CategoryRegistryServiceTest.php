@@ -52,16 +52,16 @@ class CategoryRegistryServiceTest extends TestCase {
 	protected function setUp(): void {
 		$this->registry = new CategoryRegistryService(
 			expiredLocks: new ExpiredLocksCategory(
-				lockMapper: $this->createMock(originalClassName: DashboardLockMapper::class)
+				lockMapper: $this->createMock(DashboardLockMapper::class)
 			),
 			orphanedShares: new OrphanedSharesCategory(
-				shareMapper: $this->createMock(originalClassName: DashboardShareMapper::class)
+				shareMapper: $this->createMock(DashboardShareMapper::class)
 			),
 			orphanedPlacements: new OrphanedWidgetPlacementsCategory(
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
+				placementMapper: $this->createMock(WidgetPlacementMapper::class)
 			),
 			orphanedRules: new OrphanedConditionalRulesCategory(
-				ruleMapper: $this->createMock(originalClassName: ConditionalRuleMapper::class)
+				ruleMapper: $this->createMock(ConditionalRuleMapper::class)
 			),
 		);
 	}

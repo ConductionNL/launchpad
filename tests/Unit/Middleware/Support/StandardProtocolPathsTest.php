@@ -18,15 +18,15 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Tests\Unit\Middleware\Support;
 
 use OCA\LaunchPad\Middleware\Support\StandardProtocolPaths;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A path is read relative to the app root, whether it arrives app-relative or
  * as a request path, and only the protocol paths match.
- *
- * @covers \OCA\LaunchPad\Middleware\Support\StandardProtocolPaths
  */
+#[CoversClass(\OCA\LaunchPad\Middleware\Support\StandardProtocolPaths::class)]
 class StandardProtocolPathsTest extends TestCase {
 
 	/**

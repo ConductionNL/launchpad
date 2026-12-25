@@ -46,21 +46,21 @@ class Version002025Date20261129130000Test extends TestCase {
 	 * @return ISchemaWrapper|null
 	 */
 	private function migrate(bool $hasTable, bool $hasColumn, array &$added): ?ISchemaWrapper {
-		$table = $this->createMock(originalClassName: ITable::class);
+		$table = $this->createMock(ITable::class);
 		$table->method('hasColumn')->with('transition')->willReturn($hasColumn);
 		$table->method('addColumn')->willReturnCallback(
 			function (string $name, string $type, array $options) use (&$added) {
 				$added[] = [$name, $type, $options['default'], $options['notnull'], $options['length']];
-				return $this->createMock(originalClassName: IColumn::class);
+				return $this->createMock(IColumn::class);
 			}
 		);
 
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('launchpad_kiosk_playlists')->willReturn($hasTable);
 		$schema->method('getTable')->willReturn($table);
 
 		return (new Version002025Date20261129130000())->changeSchema(
-			$this->createMock(originalClassName: IOutput::class),
+			$this->createMock(IOutput::class),
 			static fn () => $schema,
 			[]
 		);

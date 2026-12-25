@@ -71,22 +71,22 @@ class NewsWidgetServiceFetchTest extends TestCase {
 	private NewsWidgetService $service;
 
 	protected function setUp(): void {
-		$this->validator = $this->createMock(originalClassName: UrlSafetyValidator::class);
+		$this->validator = $this->createMock(UrlSafetyValidator::class);
 		$this->validator->method('isSafe')->willReturn(true);
 		$this->validator->method('checkAllowList')->willReturn(true);
-		$this->client = $this->createMock(originalClassName: IClient::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
+		$this->client = $this->createMock(IClient::class);
+		$this->clientService = $this->createMock(IClientService::class);
 		$this->clientService->method('newClient')->willReturn($this->client);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cache = $this->createMock(ICache::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturn(120);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->reporter = $this->createMock(originalClassName: ConnectionReporter::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->reporter = $this->createMock(ConnectionReporter::class);
 
 		$this->service = new NewsWidgetService(
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
 			fetch: new FeedFetchTools(
 				clientService: $this->clientService,
 				cacheFactory: $cacheFactory,
@@ -99,7 +99,7 @@ class NewsWidgetServiceFetchTest extends TestCase {
 	}//end setUp()
 
 	private function respond(int $status, string $body): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn($body);
 		$this->client->method('get')->willReturn($response);
@@ -209,14 +209,14 @@ class NewsWidgetServiceFetchTest extends TestCase {
 	}//end testCacheWriteExceptionIsTreatedAsFetchFailure()
 
 	public function testUnsafeAndDisallowedUrlsFailInOrder(): void {
-		$validator = $this->createMock(originalClassName: UrlSafetyValidator::class);
+		$validator = $this->createMock(UrlSafetyValidator::class);
 		$validator->method('isSafe')->willReturnCallback(static fn (string $url): bool => $url !== 'https://unsafe.example.com/');
 		$validator->method('checkAllowList')->willReturnCallback(static fn (string $url): bool => $url !== 'https://denied.example.com/');
 		$service = new NewsWidgetService(
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
 			fetch: new FeedFetchTools(
 				clientService: $this->clientService,
-				cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
+				cacheFactory: $this->createMock(ICacheFactory::class),
 				urlValidator: $validator
 			),
 			appConfig: $this->appConfig,

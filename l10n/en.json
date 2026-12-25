@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Set location",
         "check and x both count as read": "check and x both count as read",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} of {audience} colleagues confirmed",
         "Read, do not show again": "Read, do not show again",
@@ -2371,6 +2372,7 @@
         "Otherwise": "Otherwise",
         "A person": "A person",
         "Search for a person": "Search for a person",
+        "Pick or type a category": "Pick or type a category",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.",
         "Start date of new colleagues": "Start date of new colleagues",
         "A website or a page on this Nextcloud.": "A website or a page on this Nextcloud.",
@@ -2721,6 +2723,7 @@
         "The link to this content has expired.": "The link to this content has expired.",
         "The link to this content has been withdrawn.": "The link to this content has been withdrawn.",
         "This content cannot be shown on this website.": "This content cannot be shown on this website.",
+        "Launchpad is not available for your account.": "Launchpad is not available for your account.",
         "The content could not be loaded.": "The content could not be loaded.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n request arrived after the token was revoked.", "%n requests arrived after the token was revoked."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n embed token uses this theme and falls back to the default theme.", "%n embed tokens use this theme and fall back to the default theme."],
@@ -3714,6 +3717,15 @@
         "How long rendered files and run records are kept.": "How long rendered files and run records are kept.",
         "When the export runs next.": "When the export runs next.",
         "When the export last ran.": "When the export last ran.",
-        "How the last run went.": "How the last run went."
+        "How the last run went.": "How the last run went.",
+        "New from a template": "New from a template",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.",
+        "The templates could not be loaded.": "The templates could not be loaded.",
+        "There are no templates for you yet.": "There are no templates for you yet.",
+        "Use the template {name}": "Use the template {name}",
+        "Use this template": "Use this template",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.",
+        "Whole organisation": "Whole organisation"
     }
 }

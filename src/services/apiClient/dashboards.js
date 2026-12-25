@@ -216,6 +216,17 @@ export const dashboardApi = {
 	},
 
 	/**
+	 * The templates the gallery offers the current user (REQ-TMPL-014,
+	 * REQ-TMPL-018): starting points, forked with {@link forkDashboard}.
+	 *
+	 * @return {Promise} Axios response resolving to `{status, templates}`.
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-4
+	 */
+	getTemplateGallery() {
+		return axios.get(`${baseUrl}/api/templates/gallery`)
+	},
+
+	/**
 	 * Acquire the editing lock on a dashboard (REQ-LOCK-001). A 409 carries
 	 * `{error, code: 'lock_conflict', lock: {displayName, acquiredAt, ...}}`.
 	 *

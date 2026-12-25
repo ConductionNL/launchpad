@@ -63,15 +63,21 @@ widget MUST report "<n> open" (the number it lists) as the card's header note, p
 - WHEN four work packages are listed
 - THEN the card's header note reads "OpenProject · 4 open"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports the number listed as the header note after headerNote with noteOpenCount (REQ-WP-006)' (vitest)
+
 #### Scenario: The count alone without a headerNote
 - GIVEN a placement with `noteOpenCount` true and no `headerNote`
 - WHEN one work package is listed
 - THEN the card's header note reads "1 open"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports the count alone without a headerNote' (vitest)
+
 #### Scenario: No option or no read, no note
 - GIVEN a placement without `noteOpenCount`, or a read that failed
 - WHEN the widget has loaded
 - THEN the widget reports no header note
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports nothing without noteOpenCount, or when the read did not succeed' (vitest)
 
 ### Requirement: A placement chooses the row layout and due date wording (REQ-WP-007)
 A `work-packages` placement MAY set `content.badgePosition` (`end` or `below`) and `content.dueFormat` (`label` or
@@ -82,10 +88,14 @@ A `work-packages` placement MAY set `content.badgePosition` (`end` or `below`) a
 - WHEN the work packages are listed
 - THEN each status pill sits under its title and a due date of today reads "today"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.rowLayout.spec.js 'puts each status pill under its title and writes a due date of today as "today"' (vitest, renders nextcloud-vue's real CnStatusList)
+
 #### Scenario: Defaults stay
 - GIVEN a placement without these options, or with a value the list does not know
 - WHEN the work packages are listed
 - THEN each row keeps its pill at the end and its due date as "Due <date>"
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'keeps the list defaults without the options or with an unknown value' (vitest)
 
 ### Requirement: A placement colours a status by name (REQ-WP-005)
 A `work-packages` placement MAY set `content.statusVariants`, a map of status name to badge variant. The widget MUST
@@ -97,15 +107,21 @@ draw a status in the variant the map names for it when that is one of the badge'
 - WHEN a work package with status "New" is listed
 - THEN its status badge is drawn in the `default` variant
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'colours a status by name from content.statusVariants, info otherwise' (vitest)
+
 #### Scenario: Any other status keeps info
 - GIVEN the same placement
 - WHEN a work package with status "In progress" is listed
 - THEN its status badge is drawn in the `info` variant
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'colours a status by name from content.statusVariants, info otherwise' (vitest)
+
 #### Scenario: An unknown variant or no map changes nothing
 - GIVEN a placement whose `statusVariants` is absent, not a map, or names a variant the badge does not know
 - WHEN its work packages are listed
 - THEN every status badge is drawn in the `info` variant
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'keeps every status info when statusVariants is absent or not a map' and 'colours a status by name ...' (vitest)
 
 ### Requirement: A placement links the card to the list in OpenProject (REQ-WP-008)
 The work packages API MUST answer `listUrl`, the OpenProject page of the list it read, when the integration's instance
@@ -118,7 +134,11 @@ without a `listUrl`, or after a failed read it MUST report no link.
 - WHEN the person's work packages are listed
 - THEN the card ends in the link "Everything in OpenProject" to https://op.example/work_packages
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports a foot link to the list in OpenProject with listLink, beside the note (REQ-WP-008)', src/components/__tests__/WidgetWrapper.headNote.spec.js 'makes the link a widget reports the card foot link' and WorkPackagesServiceTest::testListsThePersonsOpenWorkPackagesDueDateFirst (listUrl) (vitest, phpunit)
+
 #### Scenario: No link without the option
 - GIVEN a placement without `listLink`
 - WHEN the work packages are listed
 - THEN the card shows no link, as before
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/WorkPackagesWidget.spec.js 'reports no link without listLink, without an OpenProject address, or after a failed read' (vitest)

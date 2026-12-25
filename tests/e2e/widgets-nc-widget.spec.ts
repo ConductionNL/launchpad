@@ -99,7 +99,9 @@ function isItemsRequestFor(req: Request, widgetId: string): boolean {
 }
 
 /**
- * Answer Nextcloud's widget-items endpoint for `widgetId` with `items`, and
+ * Answer the widget-items endpoint for `widgetId` with `items` (Launchpad's own
+ * `/api/widgets/items`, which the library's widget source reads since #4486, or
+ * the Dashboard app's OCS route), and
  * count the calls.
  *
  * @param page the page.
@@ -114,7 +116,9 @@ async function serveItems(
 ): Promise<Request[]> {
 	const seen: Request[] = []
 	await page.route(
-		(url) => url.pathname.endsWith(ITEMS_PATH),
+		(url) =>
+			url.pathname.endsWith(ITEMS_PATH)
+			|| url.pathname.endsWith(LP_ITEMS_PATH),
 		async (route) => {
 			if (!isItemsRequestFor(route.request(), widgetId)) {
 				return route.continue()
@@ -256,7 +260,8 @@ async function offerInCatalogue(page: Page, widgetId: string): Promise<void> {
 }
 
 /**
- * Every request either Nextcloud widget-items API (v1 or v2) receives for
+ * Every request a widget-items API (the Dashboard app's v1 or v2, or
+ * Launchpad's own `/api/widgets/items`) receives for
  * `widgetId`, collected from the moment of the call.
  *
  * @param page the page, before it navigates.
@@ -268,7 +273,8 @@ function watchBothItemsApis(page: Page, widgetId: string): string[] {
 	page.on('request', (req) => {
 		const url = new URL(req.url())
 		if (
-			/\/apps\/dashboard\/api\/v[12]\/widget-items$/.test(url.pathname)
+			(/\/apps\/dashboard\/api\/v[12]\/widget-items$/.test(url.pathname)
+				|| url.pathname.endsWith(LP_ITEMS_PATH))
 			&& decodeURIComponent(url.search).includes(widgetId)
 		) {
 			asked.push(req.url())
@@ -686,12 +692,14 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 		await enterEditMode(page)
 		await expect(gridItem(page, placement.id)).toBeVisible({ timeout: 20_000 })
 
+		// nextcloud-vue tells a widget whose app is not installed
+		// (`nc-widget-not-registered`) from one it cannot draw.
 		const cell = gridItem(page, placement.id).locator(CELL)
-		await expect(
-			cell.locator('[data-testid="nc-widget-unsupported"]'),
-		).toBeVisible({
-			timeout: 10_000,
-		})
+		const notRegistered = cell.locator(
+			'[data-testid="nc-widget-not-registered"]',
+		)
+		await expect(notRegistered).toBeVisible({ timeout: 10_000 })
+		await expect(notRegistered).toContainText('This widget is not available')
 		// Past the late-callback polling window, still nothing was asked.
 		await page.waitForTimeout(3_500)
 		expect(asked).toEqual([])

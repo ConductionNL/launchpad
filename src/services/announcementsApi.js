@@ -395,6 +395,21 @@ export const announcementsApi = {
 	},
 
 	/**
+	 * "Preview as": the people the targeting reaches whose name matches.
+	 *
+	 * @param {Array<string>} groups The target groups; none means everyone.
+	 * @param {string} query The typed text.
+	 * @return {Promise<Array<{id: string, displayName: string}>>}
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	async people(groups, query) {
+		return (
+			(await axios.get(`${base()}/people`, { params: { groups, query } })).data
+				.users ?? []
+		)
+	},
+
+	/**
 	 * "Preview as": the reach and whether the targeting reaches one person.
 	 *
 	 * @param {Array<string>} groups The target groups.

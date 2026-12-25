@@ -351,10 +351,7 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	 * @return array<int, string> Widget ids nothing here registers.
 	 */
 	private function findMissingWidgets(array $widgets): array {
-		$registered = [];
-		foreach ($this->platform->dashboardMgr->getWidgets() as $widget) {
-			$registered[$widget->getId()] = true;
-		}
+		$registered = $this->platform->registeredWidgetIds();
 
 		$missing = [];
 		foreach ($widgets as $widget) {

@@ -17,3 +17,5 @@ labels, without a norm mark, and with a track of 7 working days.
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** the first row is the fastest case type and the last "Buitenlandse rechtspersoon"
 - **AND** no track shows a norm mark, and a row past 5 working days is still drawn in the warning colour
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadLeadTimesReadFastToSlow (phpunit, the seeded placement)

@@ -159,6 +159,7 @@ import {
 	whenDate,
 } from '../../../services/attentionFeed.js'
 import { resolveTileCount } from '../../../services/tileCount.js'
+import { subscribeToSources } from '../../../services/widgetSubscriptions.js'
 import { HERO_DOCK_CLASS } from '../../../utils/headerActionsDock.js'
 import { logger } from '../../../utils/logger.js'
 import { meshHexPath } from '../../../utils/meshHexes.js'
@@ -353,7 +354,7 @@ export default {
 		 * Whether the banner draws the heartbeat hex grid (setting `hexWave`).
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md
+		 * @spec openspec/specs/today-first-widget/spec.md
 		 */
 		hexWave() {
 			return this.content?.hexWave === true
@@ -364,7 +365,7 @@ export default {
 		 * at the left, mid-height; above the greeting on a narrow screen.
 		 *
 		 * @return {{x: string, y: string}}
-		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveOrigin() {
 			return this.narrow ? { x: '50px', y: '54px' } : { x: '62px', y: '50%' }
@@ -375,7 +376,7 @@ export default {
 		 * web root), another root-relative path or an https address, else none.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+		 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 		 */
 		hexWaveEmblem() {
 			const emblem = String(this.content?.hexWaveEmblem ?? '').trim()
@@ -509,13 +510,14 @@ export default {
 			})
 			return
 		}
+		this.followSources()
 		await Promise.all([this.loadSummary(), this.loadItems()])
 	},
 
 	/**
 	 * Follow the narrow layout, where the origin cell moves above the greeting.
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	mounted() {
 		if (
@@ -531,12 +533,41 @@ export default {
 		}
 	},
 
+	/**
+	 * Stop following the narrow layout and the sources the card shows.
+	 *
+	 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+	 */
 	beforeUnmount() {
 		this.narrowQuery?.removeEventListener?.('change', this.onNarrow)
+		this.stopFollowing?.()
+		this.stopFollowing = null
 	},
 
 	methods: {
 		t,
+
+		/**
+		 * Read the counts and rows again when a source the card shows changes
+		 * elsewhere on the board: a task ticked in a list leaves the rows and
+		 * the sentence recounts, without a page reload.
+		 *
+		 * @spec openspec/changes/widget-subscriptions/specs/widget-subscriptions/spec.md#requirement-a-widget-reads-again-when-a-source-it-shows-changes
+		 */
+		followSources() {
+			this.stopFollowing = subscribeToSources(
+				() => [
+					...summaryCounts(this.content?.summary).filter(
+						(count) => count.type !== 'nc-widget',
+					),
+					...(Array.isArray(this.content?.sources)
+						? this.content.sources.map((s) => s?.source ?? s)
+						: []),
+					...(this.readSources ?? []),
+				],
+				() => Promise.all([this.loadSummary(), this.loadItems(true)]),
+			)
+		},
 
 		/**
 		 * Read every count the summary names.
@@ -567,11 +598,14 @@ export default {
 		 * Read the card's rows: one per record of each source, earliest first
 		 * when `order` is `when`, else as the sources rank them.
 		 *
+		 * @param {boolean} [quiet] Keep the rows shown while reading (a reread after a change).
 		 * @return {Promise<void>}
 		 * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md#requirement-req-tfw-004-the-card-lists-the-first-things-of-today
 		 */
-		async loadItems() {
-			this.loading = true
+		async loadItems(quiet = false) {
+			// A reread after a change keeps the rows on screen until the
+			// new ones arrive, so the card does not flash its loading state.
+			this.loading = !quiet
 			this.loadFailed = false
 			try {
 				const feed = await loadAttentionFeed({
@@ -580,6 +614,7 @@ export default {
 					placementId: this.placement?.id,
 					appSources: this.content?.appSources === true,
 				})
+				this.readSources = feed.read ?? []
 				const items = expandToRecords(feed.items, () =>
 					t('launchpad', 'Open'),
 				)
@@ -677,12 +712,19 @@ export default {
 	position: relative;
 	overflow: hidden;
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) minmax(280px, 40%);
-	gap: 32px;
+	/* Board conduction/TodayFirst (.cn-tf): the intro 1.3 parts, the card 1
+	   part and at least 360px wide. */
+	grid-template-columns: minmax(0, 1.3fr) minmax(360px, 1fr);
+	/* One row, held to the banner's height: a compact header (Ruben, 21 Dec;
+	   cloud Vandaag is 4 grid rows, 218px at 1728 wide). Its content never
+	   grows the row past the cell, so nothing is cut off at the bottom edge;
+	   a longer list scrolls inside the card instead. */
+	grid-template-rows: minmax(0, 1fr);
+	gap: 24px;
 	align-items: center;
 	height: 100%;
 	box-sizing: border-box;
-	padding: 40px 32px;
+	padding: 20px 28px;
 	border-radius: var(--border-radius-container-large, 12px);
 	background: var(--today-first-ground);
 	color: var(--today-first-text);
@@ -801,8 +843,8 @@ export default {
 	align-items: center;
 	gap: 8px;
 	font-family: var(--today-first-mono, ui-monospace, monospace);
-	margin: 0 0 8px;
-	font-size: 13px;
+	margin: 0 0 4px;
+	font-size: 12px;
 	font-weight: 600;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
@@ -811,31 +853,39 @@ export default {
 .today-first__greeting {
 	margin: 0;
 	font-family: var(--today-first-display, Figtree, var(--font-face, sans-serif));
-	font-size: 32px;
+	font-size: 26px;
 	font-weight: 700;
-	line-height: 1.2;
+	line-height: 1.15;
 	color: inherit;
 }
 
 .today-first__summary {
-	margin: 12px 0 0;
+	margin: 4px 0 0;
 	max-width: 60ch;
-	font-size: 16px;
-	line-height: 1.5;
+	font-size: 14px;
+	line-height: 1.4;
+}
+
+/* The intro sits in the row, vertically centred, and never taller than it. */
+.today-first__intro {
+	align-self: center;
+	min-height: 0;
 }
 
 .today-first__actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: 12px;
-	margin-top: 20px;
+	gap: 8px;
+	margin-top: 12px;
 }
 
+/* 36px buttons, inline on one line: the compact header. Still above the
+   24px target size of WCAG 2.2 (2.5.8). */
 .today-first__action {
 	display: inline-flex;
 	align-items: center;
-	min-height: 44px;
-	padding: 0 16px;
+	min-height: 36px;
+	padding: 0 14px;
 	border-radius: var(--border-radius-element, 6px);
 	border: 1px solid var(--today-first-text);
 	font-weight: 600;
@@ -887,7 +937,13 @@ export default {
 }
 
 .today-first__card {
-	padding: 20px 16px 16px;
+	display: flex;
+	flex-direction: column;
+	align-self: center;
+	box-sizing: border-box;
+	max-height: 100%;
+	min-height: 0;
+	padding: 12px 16px;
 	border-radius: var(--border-radius-container, 10px);
 	background: var(--today-first-card);
 }
@@ -904,9 +960,11 @@ export default {
 .today-first__list {
 	display: flex;
 	flex-direction: column;
-	gap: 8px;
+	gap: 6px;
+	min-height: 0;
 	margin: 0;
 	padding: 0;
+	overflow-y: auto;
 	list-style: none;
 }
 
@@ -915,8 +973,9 @@ export default {
 	grid-template-columns: 24px minmax(0, 1fr) auto;
 	gap: 12px;
 	align-items: center;
-	min-height: 44px;
-	padding: 8px 12px;
+	min-height: 36px;
+	padding: 4px 12px;
+	box-sizing: border-box;
 	border-radius: var(--border-radius-element, 6px);
 	background: var(--today-first-row);
 	color: inherit;
@@ -1008,12 +1067,16 @@ export default {
 	background: var(--color-primary-element);
 }
 
-/* The light card (REQ-TFW-007): main background and text, a hairline, the
-   number in a pointy-top hex in its severity colour, the per-record line in
-   a monospace face. The hero's ground and intro stay as they are. */
+/* The light card (REQ-TFW-007): main background and text, no frame (board
+   conduction/LpToday "Vandaag eerst": border 0, radius 10, 16px 20px in, the
+   rows flush with the label), rows parted by a hairline, the number in a
+   pointy-top hex in its severity colour, the per-record line in a monospace
+   face. The hero's ground and intro stay as they are. */
 .today-first--card-light .today-first__card {
+	padding: 16px 20px 6px;
+	border: 0;
+	border-radius: var(--today-first-card-radius, 10px);
 	background: var(--color-main-background);
-	border: 1px solid var(--color-border);
 }
 
 .today-first--card-light .today-first__card-title,
@@ -1022,14 +1085,30 @@ export default {
 	color: var(--color-main-text) !important;
 }
 
+/* The light card's label is an 11px mono eyebrow (board conduction/LpToday,
+   "Vandaag eerst"). A theme's heading rule sets the heading face with
+   `!important` on every h1-h6 (thematiq: --nldesign-component-heading-font-
+   family), which drew this label in the body face; `!important` on the face
+   is the only lever that outranks it from a scoped class. */
 .today-first--card-light .today-first__card-title {
-	font-family: var(--today-first-mono, ui-monospace, monospace);
+	font-family: var(--today-first-mono, ui-monospace, monospace) !important;
+	font-size: 11px;
 	font-weight: 500;
-	color: var(--color-text-maxcontrast) !important;
+	line-height: 1.2;
+	color: var(--today-first-label, var(--color-text-maxcontrast)) !important;
+	margin-bottom: 10px;
+}
+
+/* The label's hex is 12px wide with an 8px gap, so the label starts 40px in
+   (board: 20px padding + hex + gap). */
+.today-first--card-light .today-first__card-title::before {
+	width: 12px;
+	height: 14px;
 }
 
 .today-first--card-light .today-first__row {
 	grid-template-columns: 28px minmax(0, 1fr) auto;
+	padding-inline: 0;
 	background: transparent;
 	border-bottom: 1px solid var(--color-border);
 	border-radius: 0;
@@ -1080,6 +1159,7 @@ export default {
 @media (max-width: 900px) {
 	.today-first {
 		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: none;
 		padding: 24px 16px;
 		/* Stacked, the hero is as tall as its content (the grid cell follows). */
 		height: auto;
@@ -1109,8 +1189,12 @@ export default {
 	display: none;
 }
 
-.today-first:has(.today-first__controls:not(:empty)) {
-	padding-top: 56px;
+/* The docked menu (44px at 8px from the top) sits over the card's column
+   only, so only the card moves below it; padding the whole banner 56px on
+   top pushed the intro's buttons out of a 4-row header (cloud Vandaag). */
+.today-first:has(.today-first__controls:not(:empty)) .today-first__card {
+	align-self: end;
+	max-height: calc(100% - 36px);
 }
 
 .today-first__controls :deep(.button-vue),

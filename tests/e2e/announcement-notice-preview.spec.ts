@@ -9,7 +9,6 @@
  * The group holds exactly the admin account, so "Reaches 1 person" is an
  * exact figure. The group is created over OCS and deleted afterwards.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

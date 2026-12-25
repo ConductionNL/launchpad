@@ -71,7 +71,7 @@ class StorePublishServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->store = $this->createMock(originalClassName: StoreService::class);
+		$this->store = $this->createMock(StoreService::class);
 		$this->store->method('isAvailable')->willReturn(true);
 		$this->store->method('publish')->willReturnCallback(
 			function (array $item): array {
@@ -82,13 +82,13 @@ class StorePublishServiceTest extends TestCase {
 
 		$own = $this->dashboard(uuid: 'uuid-own', name: 'Raads- en collegewerk');
 		$template = $this->dashboard(uuid: 'uuid-template', name: 'Intranet');
-		$this->dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->dashboards = $this->createMock(DashboardMapper::class);
 		$this->dashboards->method('findByUserId')->willReturnCallback(
 			static fn (string $userId): array => array_filter([$own], static fn (): bool => $userId === 'admin')
 		);
 		$this->dashboards->method('findAdminTemplates')->willReturn([$template, $own]);
 
-		$this->export = $this->createMock(originalClassName: ExportService::class);
+		$this->export = $this->createMock(ExportService::class);
 		$this->export->method('serializeDashboard')->willReturn(
 			[
 				'uuid' => 'uuid-own',
@@ -107,7 +107,7 @@ class StorePublishServiceTest extends TestCase {
 			]
 		);
 
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->configValues[$key] ?? $default)
 		);
@@ -140,7 +140,7 @@ class StorePublishServiceTest extends TestCase {
 	 * @return StorePublishService
 	 */
 	private function service(): StorePublishService {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
 		return new StorePublishService(
@@ -318,7 +318,7 @@ class StorePublishServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedPublishIsNotRemembered(): void {
-		$store = $this->createMock(originalClassName: StoreService::class);
+		$store = $this->createMock(StoreService::class);
 		$store->method('isAvailable')->willReturn(true);
 		$store->method('publish')->willReturn(['outcome' => 'store_rejected', 'slug' => '']);
 		$this->store = $store;
@@ -338,7 +338,7 @@ class StorePublishServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheEngineThePublishIsNotConfigured(): void {
-		$store = $this->createMock(originalClassName: StoreService::class);
+		$store = $this->createMock(StoreService::class);
 		$store->method('isAvailable')->willReturn(false);
 		$store->expects($this->never())->method('publish');
 		$this->store = $store;
@@ -354,7 +354,7 @@ class StorePublishServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonArrayWidgetIsDroppedFromTheExport(): void {
-		$export = $this->createMock(originalClassName: ExportService::class);
+		$export = $this->createMock(ExportService::class);
 		$export->method('serializeDashboard')->willReturn(
 			[
 				'uuid' => 'uuid-own',

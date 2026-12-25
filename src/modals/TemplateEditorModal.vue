@@ -79,10 +79,6 @@
 					trackBy="id"
 					:clearable="false" />
 			</div>
-
-			<NcCheckboxRadioSwitch v-model="form.isDefault">
-				{{ t('launchpad', 'Set as default template') }}
-			</NcCheckboxRadioSwitch>
 		</div>
 		<template #actions>
 			<NcButton
@@ -99,13 +95,7 @@
 </template>
 
 <script>
-import {
-	CnDialog,
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcSelect,
-	NcTextField,
-} from '@conduction/nextcloud-vue'
+import { CnDialog, NcButton, NcSelect, NcTextField } from '@conduction/nextcloud-vue'
 import { t } from '@nextcloud/l10n'
 import { FLAG_PROP, NULLABLE_OBJECT_PROP } from '../constants/propDefinitions.js'
 import { api } from '../services/api.js'
@@ -124,7 +114,6 @@ function blankForm() {
 		description: '',
 		targetGroups: [],
 		permissionLevel: null,
-		isDefault: false,
 	}
 }
 
@@ -135,7 +124,6 @@ export default {
 		NcButton,
 		NcSelect,
 		NcTextField,
-		NcCheckboxRadioSwitch,
 		CnDialog,
 	},
 
@@ -287,7 +275,6 @@ export default {
 					description: this.form.description,
 					targetGroups: this.form.targetGroups,
 					permissionLevel: this.form.permissionLevel?.id,
-					isDefault: this.form.isDefault,
 				}
 
 				if (this.form.id) {

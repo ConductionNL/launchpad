@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Постави локацију",
         "check and x both count as read": "квачица и икс се оба рачунају као прочитано",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} од {audience} колега је потврдило",
         "Read, do not show again": "Прочитано, не приказуј више",
@@ -1898,6 +1899,7 @@
         "Otherwise": "Иначе",
         "A person": "Особа",
         "Search for a person": "Тражи особу",
+        "Pick or type a category": "Изаберите или унесите категорију",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Без избора контролна табла иде некоме са пуним правима на њу или се брише. Дељења остају.",
         "Start date of new colleagues": "Датум почетка нових колега",
         "A website or a page on this Nextcloud.": "Веб-сајт или страница на овом Nextcloud-у.",
@@ -2962,6 +2964,7 @@
         "The link to this content has expired.": "Веза ка овом садржају је истекла.",
         "The link to this content has been withdrawn.": "Веза ка овом садржају је повучена.",
         "This content cannot be shown on this website.": "Овај садржај не може да се прикаже на овом веб-сајту.",
+        "Launchpad is not available for your account.": "Launchpad није доступан за ваш налог.",
         "The content could not be loaded.": "Садржај није могао да се учита.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n захтев је стигао након што је токен опозван.", "%n захтева су стигла након што је токен опозван.", "%n захтева је стигло након што је токен опозван."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n токен за уградњу користи ову тему и враћа се на подразумевану тему.", "%n токена за уградњу користе ову тему и враћају се на подразумевану тему.", "%n токена за уградњу користи ову тему и враћа се на подразумевану тему."],
@@ -3746,6 +3749,17 @@
         "How long rendered files and run records are kept.": "Колико дуго се чувају направљене датотеке и записи извршавања.",
         "When the export runs next.": "Када се извоз следећи пут покреће.",
         "When the export last ran.": "Када је извоз последњи пут покренут.",
-        "How the last run went.": "Како је прошло последње извршавање."
+        "How the last run went.": "Како је прошло последње извршавање.",
+        "New from a template": "Ново из шаблона",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Изаберите полазну тачку. Добијате сопствену контролну таблу са њеним виџетима и можете све да промените.",
+        "The templates could not be loaded.": "Шаблони нису могли да се учитају.",
+        "There are no templates for you yet.": "За вас још нема шаблона.",
+        "Use the template {name}": "Користи шаблон {name}",
+        "Use this template": "Користи овај шаблон",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Групна контролна табла је обична контролна табла подељена са групом. Поставите једну као подразумевану и отвориће се прва за ту групу. Подразумевана табла целе организације отвара се свима чије групе је немају.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Шаблони су полазне тачке. Ко изабере шаблон под Ново из шаблона, добија сопствену контролну таблу. Шта се отвара прво, подешавате на картици Групне контролне табле.",
+        "Whole organisation": "Цела организација",
+        "Give the tile a name.": "Дајте плочици назив.",
+        "Enter the web address the tile opens.": "Унесите веб-адресу коју плочица отвара."
     }
 }

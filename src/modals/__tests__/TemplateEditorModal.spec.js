@@ -87,7 +87,6 @@ describe('TemplateEditorModal', () => {
 			description: '',
 			targetGroups: [],
 			permissionLevel: { id: 'add_only', label: 'Add only' },
-			isDefault: false,
 		})
 		expect(wrapper.vm.isEdit).toBe(false)
 		expect(wrapper.find('h2').text()).toBe('Create template')
@@ -159,17 +158,17 @@ describe('TemplateEditorModal', () => {
 			name: 'New',
 			description: 'desc',
 			targetGroups: ['g'],
-			isDefault: true,
 		})
 
 		await click(wrapper, 'Save')
 
+		// A template is a starting point only: there is no default template
+		// any more (organisation-default-is-a-normal-dashboard).
 		expect(api.createAdminTemplate).toHaveBeenCalledWith({
 			name: 'New',
 			description: 'desc',
 			targetGroups: ['g'],
 			permissionLevel: 'add_only',
-			isDefault: true,
 		})
 		expect(api.updateAdminTemplate).not.toHaveBeenCalled()
 		expect(wrapper.emitted('saved')).toHaveLength(1)
@@ -194,7 +193,6 @@ describe('TemplateEditorModal', () => {
 			description: '',
 			targetGroups: [],
 			permissionLevel: 'view_only',
-			isDefault: false,
 		})
 		expect(api.createAdminTemplate).not.toHaveBeenCalled()
 		expect(wrapper.emitted('saved')).toHaveLength(1)
@@ -227,7 +225,6 @@ describe('TemplateEditorModal', () => {
 				...stubs,
 				NcTextField: field('NcTextField'),
 				NcSelect: field('NcSelect'),
-				NcCheckboxRadioSwitch: field('NcCheckboxRadioSwitch'),
 			},
 		})
 
@@ -242,9 +239,9 @@ describe('TemplateEditorModal', () => {
 			id: 'view_only',
 			label: 'View only',
 		})
-		wrapper
-			.findComponent({ name: 'NcCheckboxRadioSwitch' })
-			.vm.$emit('update:modelValue', true)
+		expect(
+			wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).exists(),
+		).toBe(false)
 		await click(wrapper, 'Save')
 
 		expect(api.createAdminTemplate).toHaveBeenCalledWith({
@@ -252,7 +249,6 @@ describe('TemplateEditorModal', () => {
 			description: 'For new staff',
 			targetGroups: ['hr', 'it'],
 			permissionLevel: 'view_only',
-			isDefault: true,
 		})
 
 		wrapper.findComponent({ name: 'CnDialog' }).vm.$emit('closing')

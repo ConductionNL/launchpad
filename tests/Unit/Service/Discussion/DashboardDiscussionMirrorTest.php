@@ -82,10 +82,10 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store      = $this->createMock(originalClassName: ExportObjectStore::class);
-		$this->dashboards = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->shares     = $this->createMock(originalClassName: DashboardShareMapper::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->store      = $this->createMock(ExportObjectStore::class);
+		$this->dashboards = $this->createMock(DashboardMapper::class);
+		$this->shares     = $this->createMock(DashboardShareMapper::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->store->method('isAvailable')->willReturn(true);
 		$this->mirror = new DashboardDiscussionMirror(
 			store: $this->store,
@@ -96,20 +96,26 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	}//end setUp()
 
 	/**
-	 * A newly shared dashboard gets an object keyed by its uuid, with its audience.
+	 * A newly shared dashboard gets an object keyed by its uuid, with its audience: the owner and the
+	 * shared users, and the shared groups.
 	 *
 	 * @return void
 	 */
 	public function testASharedDashboardGetsAnObjectWithItsAudience(): void {
 		$this->dashboards->method('find')->willReturn($this->dashboard(id: 7, owner: 'alice'));
-		$this->shares->method('findByDashboardId')->willReturn([$this->share(type: DashboardShare::SHARE_TYPE_USER, with: 'bob')]);
+		$this->shares->method('findByDashboardId')->willReturn(
+			[
+				$this->share(type: DashboardShare::SHARE_TYPE_USER, with: 'bob'),
+				$this->share(type: DashboardShare::SHARE_TYPE_GROUP, with: 'finance'),
+			]
+		);
 		$this->store->method('find')->willReturn(null);
 		$this->store->expects($this->once())->method('save')->with(
 			'dashboard',
 			$this->callback(callback: fn (array $data): bool => $data['id'] === 'uuid-7'
 				&& $data['slug'] === 'uuid-7'
 				&& $data['audienceUsers'] === ['alice', 'bob']
-				&& $data['audienceGroups'] === []
+				&& $data['audienceGroups'] === ['finance']
 				&& $data['audienceEveryone'] === false)
 		)->willReturn([]);
 
@@ -165,7 +171,7 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingHappens(): void {
-		$store = $this->createMock(originalClassName: ExportObjectStore::class);
+		$store = $this->createMock(ExportObjectStore::class);
 		$store->method('isAvailable')->willReturn(false);
 		$store->expects($this->never())->method('find');
 		$store->expects($this->never())->method('save');

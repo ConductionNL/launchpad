@@ -167,6 +167,25 @@
 	white-space: nowrap;
 }
 
+/* The row check (`rowCheck`, Mijn taken) is a 44px button in a 44px column and
+   holds no text: it never clips with an ellipsis and keeps no padding. In the
+   board look nextcloud-vue pads every list cell (`.cn-look-board
+   .cn-table-container--board ... td`, 11px 12px), which outranks its own
+   check-cell reset; the button was squeezed again and the rule above drew a
+   stray "…" beside it (vandaag-cloud-polish-1221, cloud Vandaag beta.15).
+   This selector outranks both. */
+.launchpad-container
+	.cn-object-list-widget
+	table.cn-data-table
+	td.cn-table-col--check,
+.launchpad-container
+	.cn-object-list-widget
+	table.cn-data-table
+	th.cn-table-col--check {
+	padding: 0;
+	text-overflow: clip;
+}
+
 /* =========================================================
    A dashboard without a navigation panel (REQ-SHELL-009) runs from edge to
    edge, 28px in from the window: 20px here and the grid's own 8px item
@@ -883,23 +902,36 @@
    1024 px up. A browser without relative colours gets the plain gradient. */
 .launchpad-container .launchpad-widget--banner .cn-header-widget {
 	--lp-band-angle: 60deg;
-	--lp-band-skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23ffffff' fill-opacity='0.08' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E");
+	--lp-band-skyline: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1120 120' preserveAspectRatio='none'%3E%3Cpath fill='%23000' d='M0 120V80h60V50h40v30h50V30h30l20-20 20 20v90h40V60h70v60h30V40h20V20h40v100h60V70h50V45h60v75h40V55h30l30-25 30 25v65h60V35h40v85h50V65h70v55h50V50h40v70h60V75h40V30h50v90z'/%3E%3C/svg%3E");
 	border-radius: 12px;
 	background-color: var(--color-primary-element) !important;
-	background-image:
-		var(--lp-band-skyline),
-		linear-gradient(
-			var(--lp-band-angle),
-			var(--color-primary-element) 70%,
-			var(--color-primary-element-light) 140%
-		) !important;
+	background-image: linear-gradient(
+		var(--lp-band-angle),
+		var(--color-primary-element) 70%,
+		var(--color-primary-element-light) 140%
+	) !important;
 	background-repeat: no-repeat !important;
-	background-position:
-		left bottom,
-		center !important;
-	background-size:
-		100% 60%,
-		cover !important;
+	background-position: center !important;
+	background-size: cover !important;
+}
+
+/* The skyline along the banner's foot, 8% white. A mask, not a background
+   image: Chrome reports a background image as a largest-contentful-paint
+   candidate, and the banner's skyline (about 400 x 110 px) outgrew every text
+   of the first-paint shell, so the Workspace's first useful content read as
+   the moment the grid mounted instead of the shell's paint. A mask paints the
+   same and is no candidate. */
+.launchpad-container .launchpad-widget--banner .cn-header-widget::before {
+	content: '';
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 0;
+	height: 60%;
+	background: rgb(255 255 255 / 8%);
+	pointer-events: none;
+	-webkit-mask: var(--lp-band-skyline) left bottom / 100% 100% no-repeat;
+	mask: var(--lp-band-skyline) left bottom / 100% 100% no-repeat;
 }
 
 /* The text sits on the right in a right-to-left language. */
@@ -909,22 +941,20 @@
 
 @supports (color: rgb(from red r g b)) {
 	.launchpad-container .launchpad-widget--banner .cn-header-widget {
-		background-image:
-			var(--lp-band-skyline),
-			linear-gradient(
-				var(--lp-band-angle),
-				color-mix(
-						in srgb,
-						var(--color-primary-element) 65%,
-						rgb(
-							from var(--color-primary-element-text) calc(255 - r)
-								calc(255 - g) calc(255 - b)
-						)
+		background-image: linear-gradient(
+			var(--lp-band-angle),
+			color-mix(
+					in srgb,
+					var(--color-primary-element) 65%,
+					rgb(
+						from var(--color-primary-element-text) calc(255 - r)
+							calc(255 - g) calc(255 - b)
 					)
-					0%,
-				var(--color-primary-element) 70%,
-				var(--color-primary-element-light) 140%
-			) !important;
+				)
+				0%,
+			var(--color-primary-element) 70%,
+			var(--color-primary-element-light) 140%
+		) !important;
 	}
 }
 
@@ -986,6 +1016,10 @@
 		var(--nldesign-color-primary-hover, var(--color-primary-element))
 	) !important;
 	background-image: none !important;
+}
+
+.launchpad-container .launchpad-widget--banner-plain .cn-header-widget::before {
+	content: none;
 }
 
 .launchpad-container .launchpad-widget--banner-plain .cn-header-widget__content {
@@ -1939,4 +1973,84 @@
 	overflow: hidden;
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* =========================================================
+   One line under the title, border to border (widget-title-lines-1221).
+   A list card draws ONE hairline under its title, the header's, and it runs
+   from border to border; the rules between the rows do too (LpToday "Mijn
+   taken", "Mail"). The list sits against the card's sides and its rows keep
+   the card's 18px inset themselves, so the first row draws no rule of its
+   own: under the header's it read as a second, inset line.
+   ========================================================= */
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	> .cn-widget-wrapper--nc-dashboard
+	> .cn-widget-wrapper__content:has(
+		> .widget-renderer > :is(.cn-object-list-widget, .cn-nc-widget-widget)
+	) {
+	padding-inline: 0;
+}
+
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	.cn-object-list-widget
+	.cn-data-table
+	tbody
+	> tr:first-child
+	> td {
+	border-top: 0;
+}
+
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	.cn-object-list-widget
+	.cn-data-table
+	tr
+	> :is(th, td):first-child {
+	padding-inline-start: 18px;
+}
+
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	.cn-object-list-widget
+	.cn-data-table
+	tr
+	> :is(th, td):last-child {
+	padding-inline-end: 18px;
+}
+
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	.cn-nc-widget-widget__item--vertical {
+	padding-inline: 18px;
+	border-top: 1px solid var(--cn-board-hairline, var(--color-border));
+}
+
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	.cn-nc-widget-widget__item--vertical:first-child {
+	border-top: 0;
+}
+
+/* The row check keeps its 44px button: the board's cell padding (11px 12px)
+   outranks the library's reset of the check cell, and the fixed layout then
+   squeezed the button to 20px. The cell takes the card's inset beside it. */
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget--list-head
+	.cn-object-list-widget
+	.cn-data-table
+	tr
+	> :is(th, td).cn-table-col--check {
+	box-sizing: border-box;
+	width: 62px;
+	padding-block: 0;
+	padding-inline: 18px 0;
 }

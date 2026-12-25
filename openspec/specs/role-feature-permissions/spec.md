@@ -493,6 +493,8 @@ list is not written again.
 
 ---
 
+@e2e exclude covered by BroadenShippedGroupWidgetRulesTest::testAnOlderWidenedRuleGainsTheNewTypes (phpunit): the older widened rule gains the types added since, and the managers rule an administrator narrowed is kept as it was
+
 ## Non-Functional Requirements
 
 - **Security**: All permission checks MUST be enforced server-side in `RoleFeaturePermissionService`.

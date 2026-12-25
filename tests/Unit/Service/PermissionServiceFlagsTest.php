@@ -28,12 +28,11 @@ use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PermissionService
- */
+#[CoversClass(\OCA\LaunchPad\Service\PermissionService::class)]
 class PermissionServiceFlagsTest extends TestCase {
 
 	private AdminSettingMapper&MockObject $settings;
@@ -45,18 +44,18 @@ class PermissionServiceFlagsTest extends TestCase {
 	private PermissionService $service;
 
 	protected function setUp(): void {
-		$this->settings   = $this->createMock(originalClassName: AdminSettingMapper::class);
-		$this->dashboards = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->settings   = $this->createMock(AdminSettingMapper::class);
+		$this->dashboards = $this->createMock(DashboardMapper::class);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
 
 		$this->service = new PermissionService(
 			dashboardMapper: $this->dashboards,
 			placementMapper: $this->placements,
 			settingMapper: $this->settings,
-			shareService: $this->createMock(originalClassName: DashboardShareService::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			roleService: $this->createMock(originalClassName: RoleService::class),
+			shareService: $this->createMock(DashboardShareService::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
+			roleService: $this->createMock(RoleService::class),
 		);
 	}//end setUp()
 

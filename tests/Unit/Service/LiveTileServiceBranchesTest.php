@@ -36,6 +36,7 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -53,16 +54,16 @@ class LiveTileServiceBranchesTest extends TestCase {
 	private ConnectionReporter $reporter;
 
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->cache = $this->createMock(ICache::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->reporter = $this->createMock(originalClassName: ConnectionReporter::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->reporter = $this->createMock(ConnectionReporter::class);
 		$this->appConfig->method('getValueString')->willReturn(json_encode(['example.com']));
 	}//end setUp()
 
@@ -103,10 +104,10 @@ class LiveTileServiceBranchesTest extends TestCase {
 	 * @return void
 	 */
 	private function httpAnswers(int $status, string $body): void {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn($body);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 	}//end httpAnswers()
@@ -158,9 +159,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider sourceConfigs
-	 */
+	#[DataProvider('sourceConfigs')]
 	public function testValidateSourceConfig(array $config, array $expected): void {
 		$this->appManager->method('isInstalled')->willReturn(false);
 
@@ -205,9 +204,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider emptyConnectorAnswers
-	 */
+	#[DataProvider('emptyConnectorAnswers')]
 	public function testConnectorAnswerWithoutValueIsNull(mixed $answer): void {
 		$this->connectorWith(new class($answer) {
 			public function __construct(private mixed $answer) {
@@ -307,9 +304,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		return ['empty' => ['  '], 'bad scheme' => ['ftp://example.com/x']];
 	}
 
-	/**
-	 * @dataProvider unfetchableUrls
-	 */
+	#[DataProvider('unfetchableUrls')]
 	public function testUnfetchableUrlIsNullWithoutReport(string $url): void {
 		$this->placementWith(['sourceMode' => 'url', 'url' => $url, 'valueExpr' => '$.n']);
 		$this->clientService->expects($this->never())->method('newClient');
@@ -340,7 +335,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 
 	public function testTransportFailureIsLoggedAndReportedWithoutStatus(): void {
 		$this->placementWith(['sourceMode' => 'url', 'url' => 'https://example.com/api', 'valueExpr' => '$.n']);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('down'));
 		$this->clientService->method('newClient')->willReturn($client);
 		$this->logger->expects($this->once())->method('info')->with(
@@ -371,9 +366,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider valuelessResponses
-	 */
+	#[DataProvider('valuelessResponses')]
 	public function testResponseIsReportedWithStatusBeforeBeingRead(int $status, string $body): void {
 		$this->placementWith(['sourceMode' => 'url', 'url' => 'https://example.com/api', 'valueExpr' => '$.n']);
 		$this->httpAnswers($status, $body);
@@ -404,9 +397,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider expressions
-	 */
+	#[DataProvider('expressions')]
 	public function testExpressionExtraction(string $expr, mixed $expected): void {
 		$result = $this->urlTile($expr, '{"a":{"b":2},"list":[10,20]}');
 
@@ -438,9 +429,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider badges
-	 */
+	#[DataProvider('badges')]
 	public function testBadge(mixed $value, array $badge, mixed $expected): void {
 		$this->placementWith([
 			'sourceMode' => 'url',
@@ -461,7 +450,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		$this->cache->method('get')->willReturn(null);
 		$this->cache->expects($this->once())->method('set')->with(
 			$this->stringStartsWith('value_7_'),
-			$this->isType('string'),
+			$this->isString(),
 			LiveTileService::LAST_KNOWN_TTL_SECONDS
 		);
 
@@ -516,7 +505,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 	}
 
 	public function testFreshValueWithoutCacheIsServed(): void {
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->method('createDistributed')->willThrowException(new RuntimeException('no cache'));
 		$this->placementWith(['sourceMode' => 'url', 'url' => 'https://example.com/api', 'valueExpr' => '$.n']);
 		$this->httpAnswers(200, '{"n":6}');

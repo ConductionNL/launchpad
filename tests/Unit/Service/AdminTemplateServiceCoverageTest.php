@@ -39,6 +39,8 @@ use OCA\LaunchPad\Service\ResourceService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -46,13 +48,13 @@ use RuntimeException;
 /**
  * CRUD and preview-upload scenarios for AdminTemplateService.
  *
- * @covers \OCA\LaunchPad\Service\AdminTemplateService
- * @uses   \OCA\LaunchPad\Service\AdminTemplateStores
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors constructor.
  */
+#[CoversClass(\OCA\LaunchPad\Service\AdminTemplateService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminTemplateStores::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class AdminTemplateServiceCoverageTest extends TestCase {
 	/** @var DashboardMapper&MockObject */
 	private $dashboardMapper;

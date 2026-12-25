@@ -33,21 +33,26 @@ use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\ScheduledExport\InvalidFilterContextException;
 use OCA\LaunchPad\Service\ScheduledExport\RenderException;
 use OCA\LaunchPad\Service\ScheduledExport\SubjectTables;
+use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\SubjectTables
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleDetector
- * @uses \OCA\LaunchPad\Service\ScheduledExport\ExportCalculatedValues
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldEvaluator
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValues
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\SubjectTables::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ChartTable::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleDetector::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\ExportCalculatedValues::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldEvaluator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValues::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\TabularWriter::class)]
 class SubjectTablesTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboards;
@@ -179,6 +184,66 @@ class SubjectTablesTest extends TestCase {
 			$this->tables(type: 'widget', id: '21')
 		);
 	}//end testATextTableWithoutHeaderRowGetsNumberedColumns()
+
+	/**
+	 * A chart widget's CSV carries its figures, not a picture: one row per
+	 * category, a column per series, an `{x, y}` point read by its y.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#scenario-csv-of-a-chart-widget-contains-tabular-data
+	 */
+	public function testAChartWidgetGivesItsSeriesAsATable(): void {
+		$placement = self::placement(id: 41, title: 'Zaken per maand', content: ['chartKind' => 'bar', 'source' => 'manual', 'series' => [
+			['name' => 'Open', 'data' => [3, 5]],
+			['name' => 'Gesloten', 'data' => [['x' => 'jan', 'y' => 1], ['x' => 'feb', 'y' => 4]]],
+		], 'categories' => ['jan', 'feb']]);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(41)->willReturn($placement);
+
+		$this->assertSame(
+			[['title' => 'Zaken per maand', 'headers' => ['Category', 'Open', 'Gesloten'], 'rows' => [['jan', 3, 1], ['feb', 5, 4]]]],
+			$this->tables(type: 'widget', id: '41')
+		);
+	}//end testAChartWidgetGivesItsSeriesAsATable()
+
+	/**
+	 * Content that carries its own rows keeps the rows table even with a
+	 * series beside it, and a category given as a `{text}` cell reads by its
+	 * text.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#scenario-csv-of-a-chart-widget-contains-tabular-data
+	 */
+	public function testRowsWinOverASeriesAndCategoryCellsReadByText(): void {
+		$withRows = self::placement(id: 43, title: 'Rijen', content: ['series' => [['name' => 'Open', 'data' => [1]]], 'rows' => [['naam' => 'a']]]);
+		$cells    = self::placement(id: 44, title: 'Cellen', content: ['series' => [['name' => 'Open', 'data' => [2]]], 'categories' => [['text' => ' jan ']]]);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->willReturnMap([[43, $withRows], [44, $cells]]);
+
+		$this->assertSame([['title' => 'Rijen', 'headers' => ['naam'], 'rows' => [['a']]]], $this->tables(type: 'widget', id: '43'));
+		$this->assertSame([['title' => 'Cellen', 'headers' => ['Category', 'Open'], 'rows' => [['jan', 2]]]], $this->tables(type: 'widget', id: '44'));
+	}//end testRowsWinOverASeriesAndCategoryCellsReadByText()
+
+	/**
+	 * A donut's series is a flat list of numbers, one per label, read from
+	 * the apexcharts overrides in `props`.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#scenario-csv-of-a-chart-widget-contains-tabular-data
+	 */
+	public function testADonutGivesOneValuePerLabel(): void {
+		$placement = self::placement(id: 42, title: 'Status', content: ['chartKind' => 'donut', 'props' => ['series' => [7, 2], 'labels' => ['Open', 'Dicht']]]);
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(42)->willReturn($placement);
+
+		$this->assertSame(
+			[['title' => 'Status', 'headers' => ['Category', 'Value'], 'rows' => [['Open', 7], ['Dicht', 2]]]],
+			$this->tables(type: 'widget', id: '42')
+		);
+	}//end testADonutGivesOneValuePerLabel()
 
 	/**
 	 * An empty text table has no headers, and widget data that is not a
@@ -316,4 +381,23 @@ class SubjectTablesTest extends TestCase {
 
 		$this->assertSame(expected: ['title' => 'Bezwaren: calculated fields', 'headers' => ['Cases shown'], 'rows' => [[1]]], actual: $tables[1]);
 	}//end testCalculatedFieldsFollowTheirWidgetEvaluatedOverTheFilteredRows()
+	/**
+	 * A chart widget exported as CSV gives the chart's own data as a table,
+	 * its series keys as headers and one row per point, never a picture.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md
+	 */
+	public function testACsvOfAChartWidgetHoldsItsTabularData(): void {
+		$placement = self::placement(id: 41, title: 'Bezwaren per maand', content: ['chartType' => 'bar', 'data' => [['maand' => 'jan', 'aantal' => 12], ['maand' => 'feb', 'aantal' => 9]]]);
+		$placement->setWidgetId('chart');
+		$this->placements = $this->createMock(WidgetPlacementMapper::class);
+		$this->placements->method('find')->with(41)->willReturn($placement);
+
+		$tables = $this->tables(type: 'widget', id: '41');
+
+		$this->assertSame(expected: [['title' => 'Bezwaren per maand', 'headers' => ['maand', 'aantal'], 'rows' => [['jan', 12], ['feb', 9]]]], actual: $tables);
+		$this->assertSame(expected: "maand,aantal\njan,12\nfeb,9\n", actual: (new TabularWriter())->csv(tables: $tables));
+	}//end testACsvOfAChartWidgetHoldsItsTabularData()
 }//end class

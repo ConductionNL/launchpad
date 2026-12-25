@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Setează locația",
         "check and x both count as read": "bifa și x-ul contează ambele ca citit",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} din {audience} colegi au confirmat",
         "Read, do not show again": "Citit, nu mai afișa",
@@ -1898,6 +1899,7 @@
         "Otherwise": "Altfel",
         "A person": "O persoană",
         "Search for a person": "Caută o persoană",
+        "Pick or type a category": "Alegeți sau tastați o categorie",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Fără alegere, un tablou de bord merge la cineva cu drepturi depline asupra lui sau este șters. Partajările rămân.",
         "Start date of new colleagues": "Data de început a noilor colegi",
         "A website or a page on this Nextcloud.": "Un site web sau o pagină de pe acest Nextcloud.",
@@ -2962,6 +2964,7 @@
         "The link to this content has expired.": "Legătura către acest conținut a expirat.",
         "The link to this content has been withdrawn.": "Legătura către acest conținut a fost retrasă.",
         "This content cannot be shown on this website.": "Acest conținut nu poate fi afișat pe acest site.",
+        "Launchpad is not available for your account.": "Launchpad nu este disponibil pentru contul dvs.",
         "The content could not be loaded.": "Conținutul nu a putut fi încărcat.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n cerere a sosit după revocarea tokenului.", "%n cereri au sosit după revocarea tokenului.", "%n de cereri au sosit după revocarea tokenului."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token de încorporare folosește această temă și revine la tema implicită.", "%n tokenuri de încorporare folosesc această temă și revin la tema implicită.", "%n de tokenuri de încorporare folosesc această temă și revin la tema implicită."],
@@ -3746,6 +3749,17 @@
         "How long rendered files and run records are kept.": "Cât timp sunt păstrate fișierele generate și înregistrările rulărilor.",
         "When the export runs next.": "Când rulează exportul data viitoare.",
         "When the export last ran.": "Când a rulat exportul ultima dată.",
-        "How the last run went.": "Cum a decurs ultima rulare."
+        "How the last run went.": "Cum a decurs ultima rulare.",
+        "New from a template": "Nou dintr-un șablon",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Alege un punct de plecare. Primești propriul tablou de bord cu widgeturile lui și poți schimba totul.",
+        "The templates could not be loaded.": "Șabloanele nu au putut fi încărcate.",
+        "There are no templates for you yet.": "Încă nu există șabloane pentru tine.",
+        "Use the template {name}": "Folosește șablonul {name}",
+        "Use this template": "Folosește acest șablon",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Un tablou de bord de grup este un tablou de bord obișnuit, partajat cu un grup. Setează unul ca implicit și se va deschide primul pentru acel grup. Tabloul implicit al întregii organizații se deschide pentru oricine ale cărui grupuri nu au unul.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Șabloanele sunt puncte de plecare. Cine alege unul din Nou dintr-un șablon primește propriul tablou de bord. Ce se deschide primul setezi în fila Tablouri de bord de grup.",
+        "Whole organisation": "Întreaga organizație",
+        "Give the tile a name.": "Dă un nume dalei.",
+        "Enter the web address the tile opens.": "Introdu adresa web pe care o deschide dala."
     }
 }

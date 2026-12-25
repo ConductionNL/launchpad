@@ -32,18 +32,18 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\Lock\ILockingProvider;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedDashboards
- * @uses   \OCA\LaunchPad\Service\ShowcaseStores
- * @uses   \OCA\LaunchPad\Service\DemoSeedPreferences
- * @uses   \OCA\LaunchPad\Service\PlacementPayloadHydrator
- * @uses   \OCA\LaunchPad\Service\DashboardHierarchies
- * @uses   \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShowcaseStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedPreferences::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class DemoSeedDashboardsTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboardMapper;
@@ -57,21 +57,21 @@ class DemoSeedDashboardsTest extends TestCase {
 	private DemoSeedDashboards $writer;
 
 	protected function setUp(): void {
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
 		$this->dashboardMapper->method('findByUuid')->willThrowException(new DoesNotExistException('new'));
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->db              = $this->createMock(originalClassName: IDBConnection::class);
-		$this->shares          = $this->createMock(originalClassName: DashboardShareService::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->db              = $this->createMock(IDBConnection::class);
+		$this->shares          = $this->createMock(DashboardShareService::class);
 
 		$this->writer = new DemoSeedDashboards(
 			stores: new ShowcaseStores(
 				dashboardMapper: $this->dashboardMapper,
 				placementMapper: $this->placementMapper,
 				db: $this->db,
-				lockingProvider: $this->createMock(originalClassName: ILockingProvider::class)
+				lockingProvider: $this->createMock(ILockingProvider::class)
 			),
 			shares: $this->shares,
-			preferences: new DemoSeedPreferences(config: $this->createMock(originalClassName: IConfig::class))
+			preferences: new DemoSeedPreferences(config: $this->createMock(IConfig::class))
 		);
 	}//end setUp()
 

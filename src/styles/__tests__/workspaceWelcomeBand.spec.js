@@ -53,10 +53,29 @@ describe('workspace.css and the welcome banner (#3437)', () => {
 	})
 
 	it('draws the skyline at most 8% white', () => {
-		const opacities = band.match(/fill-opacity='([\d.]+)'/g)
-		expect(opacities).not.toBeNull()
-		for (const opacity of opacities) {
-			expect(Number(opacity.match(/[\d.]+/)[0])).toBeLessThanOrEqual(0.08)
-		}
+		const skyline = css
+			.match(/[^{}]*\{[^}]*\}/g)
+			?.find((block) =>
+				/\.launchpad-widget--banner \.cn-header-widget::before\s*\{/.test(
+					block,
+				),
+			)
+		expect(skyline).toBeDefined()
+		const alpha = skyline.match(/background: rgb\(255 255 255 \/ ([\d.]+)%\)/)
+		expect(alpha).not.toBeNull()
+		expect(Number(alpha[1])).toBeLessThanOrEqual(8)
+	})
+
+	it('masks the skyline in, never paints it as a background image (no largest-contentful-paint candidate)', () => {
+		const skyline = css
+			.match(/[^{}]*\{[^}]*\}/g)
+			?.find((block) =>
+				/\.launchpad-widget--banner \.cn-header-widget::before\s*\{/.test(
+					block,
+				),
+			)
+		expect(skyline).toMatch(/(^|[;{ ])mask: var\(--lp-band-skyline\)/)
+		expect(band).not.toMatch(/background-image:[^;]*--lp-band-skyline/)
+		expect(relativeBand).not.toMatch(/background-image:[^;]*--lp-band-skyline/)
 	})
 })

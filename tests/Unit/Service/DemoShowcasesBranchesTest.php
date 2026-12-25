@@ -47,19 +47,19 @@ class DemoShowcasesBranchesTest extends TestCase {
 	private string $fixtureDir;
 
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->dashboardManager = $this->createMock(originalClassName: IManager::class);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->dashboardManager = $this->createMock(IManager::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('imagePath')->willReturnCallback(
 			static fn (string $app, string $file): string => 'img:' . $file
 		);
 
 		$this->service = new DemoShowcasesService(
 			new ShowcaseStores(
-				$this->createMock(originalClassName: DashboardMapper::class),
-				$this->createMock(originalClassName: WidgetPlacementMapper::class),
-				$this->createMock(originalClassName: IDBConnection::class),
-				$this->createMock(originalClassName: ILockingProvider::class),
+				$this->createMock(DashboardMapper::class),
+				$this->createMock(WidgetPlacementMapper::class),
+				$this->createMock(IDBConnection::class),
+				$this->createMock(ILockingProvider::class),
 			),
 			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $urlGenerator),
 			new NullLogger(),
@@ -174,7 +174,7 @@ class DemoShowcasesBranchesTest extends TestCase {
 	}
 
 	public function testPartitionKeepsTilesOwnAndRegisteredTypesInOrder(): void {
-		$registered = $this->createMock(originalClassName: IWidget::class);
+		$registered = $this->createMock(IWidget::class);
 		$registered->method('getId')->willReturn('nc-registered');
 		$this->dashboardManager->method('getWidgets')->willReturn([$registered]);
 
@@ -239,12 +239,12 @@ class DemoShowcasesBranchesTest extends TestCase {
 	public function testTheDataDirDefaultsToTheShippedShowcases(): void {
 		$service = new DemoShowcasesService(
 			new ShowcaseStores(
-				$this->createMock(originalClassName: DashboardMapper::class),
-				$this->createMock(originalClassName: WidgetPlacementMapper::class),
-				$this->createMock(originalClassName: IDBConnection::class),
-				$this->createMock(originalClassName: ILockingProvider::class),
+				$this->createMock(DashboardMapper::class),
+				$this->createMock(WidgetPlacementMapper::class),
+				$this->createMock(IDBConnection::class),
+				$this->createMock(ILockingProvider::class),
 			),
-			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $this->createMock(originalClassName: IURLGenerator::class)),
+			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $this->createMock(IURLGenerator::class)),
 			new NullLogger(),
 		);
 

@@ -9,6 +9,9 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { describe, expect, it, vi } from 'vitest'
 import RecentWorkWidget, {
+	ACTIVITY_MAX,
+	ACTIVITY_PAGE,
+	readOwnActivity,
 	recentWhen,
 	recentWorkRows,
 } from '../RecentWorkWidget.vue'
@@ -431,5 +434,95 @@ describe('RecentWorkWidget', () => {
 		const rows = wrapper.findAll('[data-testid="recent-work-row"]')
 		expect(rows).toHaveLength(1)
 		expect(rows[0].text()).toContain('a.pdf')
+	})
+})
+
+describe('readOwnActivity', () => {
+	const URL = '/ocs/v2.php/apps/activity/api/v2/activity/self'
+	const entries = (from, count) =>
+		Array.from({ length: count }, (_, i) => ({ activity_id: from - i }))
+	const pageOf = (page, last) => ({
+		data: { ocs: { data: page } },
+		headers: last === undefined ? {} : { 'x-activity-last-given': String(last) },
+	})
+
+	it('reads one page of 50 when that fills the widget', async () => {
+		const http = {
+			get: vi.fn().mockResolvedValue(pageOf(entries(500, ACTIVITY_PAGE), 451)),
+		}
+		const read = await readOwnActivity({
+			http,
+			url: URL,
+			enough: (list) => list.length >= 6,
+		})
+
+		expect(read).toHaveLength(ACTIVITY_PAGE)
+		expect(http.get).toHaveBeenCalledTimes(1)
+		expect(http.get).toHaveBeenCalledWith(URL, {
+			params: { format: 'json', limit: 50 },
+		})
+	})
+
+	it('reads the next page after the last given id while the rows fall short', async () => {
+		const http = {
+			get: vi
+				.fn()
+				.mockResolvedValueOnce(pageOf(entries(500, ACTIVITY_PAGE), 451))
+				.mockResolvedValueOnce(pageOf(entries(450, 10), 441)),
+		}
+		const read = await readOwnActivity({ http, url: URL, enough: () => false })
+
+		expect(read).toHaveLength(ACTIVITY_PAGE + 10)
+		expect(http.get).toHaveBeenNthCalledWith(2, URL, {
+			params: { format: 'json', limit: 50, since: 451 },
+		})
+	})
+
+	it('falls back to the last entry id without the header', async () => {
+		const http = {
+			get: vi
+				.fn()
+				.mockResolvedValueOnce(pageOf(entries(500, ACTIVITY_PAGE)))
+				.mockResolvedValueOnce(pageOf([])),
+		}
+		await readOwnActivity({ http, url: URL, enough: () => false })
+
+		expect(http.get.mock.calls[1][1].params.since).toBe(451)
+	})
+
+	it('stops at 200 entries, the single read it replaced', async () => {
+		let next = 10000
+		const http = {
+			get: vi.fn().mockImplementation(() => {
+				const page = entries(next, ACTIVITY_PAGE)
+				next -= ACTIVITY_PAGE
+				return Promise.resolve(pageOf(page, next + 1))
+			}),
+		}
+		const read = await readOwnActivity({ http, url: URL, enough: () => false })
+
+		expect(read).toHaveLength(ACTIVITY_MAX)
+		expect(http.get).toHaveBeenCalledTimes(ACTIVITY_MAX / ACTIVITY_PAGE)
+	})
+
+	it('keeps what it read when a later page fails, and throws on the first', async () => {
+		const later = {
+			get: vi
+				.fn()
+				.mockResolvedValueOnce(pageOf(entries(500, ACTIVITY_PAGE), 451))
+				.mockRejectedValueOnce({ response: { status: 304 } }),
+		}
+		await expect(
+			readOwnActivity({ http: later, url: URL, enough: () => false }),
+		).resolves.toHaveLength(ACTIVITY_PAGE)
+
+		const first = {
+			get: vi.fn().mockRejectedValue({ response: { status: 404 } }),
+		}
+		await expect(
+			readOwnActivity({ http: first, url: URL, enough: () => false }),
+		).rejects.toEqual({
+			response: { status: 404 },
+		})
 	})
 })

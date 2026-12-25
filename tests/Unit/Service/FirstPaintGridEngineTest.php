@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintGridEngine;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintGridEngine.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintGridEngine
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
 class FirstPaintGridEngineTest extends TestCase {
 
 	/**

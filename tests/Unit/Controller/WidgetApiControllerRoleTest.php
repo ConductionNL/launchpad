@@ -109,12 +109,12 @@ class WidgetApiControllerRoleTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->widgetService = $this->createMock(originalClassName: WidgetService::class);
-		$this->roleFeaturePerm = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->widgetService = $this->createMock(WidgetService::class);
+		$this->roleFeaturePerm = $this->createMock(RoleFeaturePermissionService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -123,7 +123,7 @@ class WidgetApiControllerRoleTest extends TestCase {
 	 * @return WidgetApiController
 	 */
 	private function makeController(): WidgetApiController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -131,11 +131,11 @@ class WidgetApiControllerRoleTest extends TestCase {
 			request: $this->request,
 			sources: new WidgetApiSources(
 				widgetService: $this->widgetService,
-				newsWidgetService: $this->createMock(originalClassName: NewsWidgetService::class),
-				calendarService: $this->createMock(originalClassName: CalendarWidgetService::class),
-				placementService: $this->createMock(originalClassName: WidgetPlacementService::class)
+				newsWidgetService: $this->createMock(NewsWidgetService::class),
+				calendarService: $this->createMock(CalendarWidgetService::class),
+				placementService: $this->createMock(WidgetPlacementService::class)
 			),
-			access: new WidgetApiAccess(permissionService: $this->createMock(originalClassName: PermissionService::class), policy: new WidgetApiPolicy(
+			access: new WidgetApiAccess(permissionService: $this->createMock(PermissionService::class), policy: new WidgetApiPolicy(
 				roleFeaturePerm: $this->roleFeaturePerm,
 				logger: $this->logger
 			)),

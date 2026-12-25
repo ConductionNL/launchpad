@@ -1131,6 +1131,8 @@ The system MUST track dashboard publication state via three new database columns
 - AND a composite index `launchpad_dash_user_pub` on `(user_id, publication_status)` MUST be created
 - NOTE: New dashboards created after the migration default to `'draft'` via application logic in `DashboardFactory::create()`, NOT via the column default. The column default exists only to backfill pre-existing rows safely.
 
+@e2e exclude covered by PublicationColumnsMigrationTest::testExistingDashboardsDefaultToPublishedThroughTheColumnDefault and ::testThePublicationTimestampsAreNullable (phpunit)
+
 #### Scenario: Timestamp formats
 
 - GIVEN a dashboard with `publishAt` or `publishedAt` set
@@ -1253,6 +1255,7 @@ The publication-state migration MUST preserve the visibility of every dashboard 
 - WHEN `Version001011Date20260502130000::changeSchema()` runs
 - THEN the `publication_status` column MUST be added with `DEFAULT 'published'`
 - AND every existing row MUST acquire `'published'` via the column default — no explicit `UPDATE` statement is required (design D1)
+@e2e exclude covered by PublicationColumnsMigrationTest::testExistingDashboardsDefaultToPublishedThroughTheColumnDefault (phpunit): a schema migration is not reachable from a browser; the test runs changeSchema on a table double and asserts the NOT NULL column with default 'published' and the user/status index, and goes red when the default changes
 
 #### Scenario: New dashboards default to draft despite the column default
 
@@ -1260,6 +1263,8 @@ The publication-state migration MUST preserve the visibility of every dashboard 
 - WHEN any user creates a new dashboard via `POST /api/dashboard`
 - THEN the new dashboard MUST be persisted with `publicationStatus = 'draft'` because `DashboardFactory::create()` overrides the default before insertion
 - AND the dashboard MUST NOT appear in `GET /api/dashboards/visible` for any non-owner non-admin caller until explicitly published
+
+@e2e exclude covered by DashboardFactoryTest::testCreateSetsPublicationStatusToDraft and DashboardServiceSharedResolutionTest::testUnsharedDraftStaysHiddenFromNonOwners (phpunit)
 
 ### Requirement: REQ-DASH-036 Draft visibility restrictions
 
@@ -1498,6 +1503,8 @@ verifiable form per ADR-005's auth-attribute contract.
 - **THEN** the controller MUST reject the request with HTTP 403 before it
   reads the body or creates anything (REQ-DASH-014)
 - **AND** no dashboard MUST be created
+
+@e2e exclude covered by DashboardApiControllerGroupSharedTest::testCreateGroupReturns403WhenTheCallerMayNotCreateForTheGroup (phpunit)
 
 #### Scenario: Non-admin cannot update, delete, or set-default a group-shared dashboard
 
@@ -1775,6 +1782,8 @@ nothing MUST be replaced silently.
 - **THEN** the server MUST answer 403, neither change MUST be stored, and the member MUST stay in edit mode with the
   draft
 
+@e2e exclude covered by DraftSaveServiceTest::testARefusedRemovalStoresNothing and DashboardApiControllerUpdateAccessTest::testARefusedOrConflictingDraftAnswers403Or409 (phpunit), src/stores/__tests__/dashboard.draft.spec.js 'keeps the draft when the save is refused or a colleague was first' (vitest)
+
 ### Requirement: Leaving with unsaved changes asks first (REQ-EDIT-003)
 
 When the person leaves edit mode or the dashboard while the draft has changes, by any way other than Save or Cancel
@@ -1880,11 +1889,15 @@ next render reads the tokens again. When the token store cannot be read nothing 
 - **WHEN** she opens the page again within five minutes
 - **THEN** the render MUST answer REQ-PUB-002 without reading the embed tokens through OpenRegister
 
+@e2e exclude covered by DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce (phpunit)
+
 #### Scenario: A new embed token counts at once
 
 - **GIVEN** the same board and a kept list that does not name it
 - **WHEN** an administrator creates an embed token for "Mijn week" and Sanne then saves a change
 - **THEN** the board MUST have readers and the change MUST go to the draft flow
+
+@e2e exclude covered by EmbedObjectStoreTest::testATokenWriteDropsTheKeptSubjects, DashboardAudienceTest::testTheEmbedSubjectsAreReadOnce and DashboardPublicationServiceTest::testASaveWithoutReadersPublishes (phpunit)
 
 ### Requirement: Readers always get the published version (REQ-PUB-003)
 
@@ -1912,6 +1925,8 @@ MUST read the placement table directly.
 - **GIVEN** Sanne's new group dashboard "Open dag 2027" that has never been published
 - **WHEN** a group member lists dashboards and opens its link
 - **THEN** it MUST not be listed and the link MUST answer 404, while Sanne and administrators open it with the draft bar
+
+@e2e exclude pinned by PHPUnit per reader route in tests/Unit/Service/PlacementReaderTest.php::testNothingPublishedNothingToSee
 
 
 ### Requirement: Publishing can be scheduled on the draft (REQ-PUB-004)
@@ -2213,3 +2228,85 @@ change the editor makes MUST land in the draft only, and MUST NOT change a place
 - **GIVEN** the owner in edit mode
 - **WHEN** they choose Configure on a link tile
 - **THEN** the tile form MUST open, and on a text widget the widget settings window MUST open
+
+### Requirement: The dashboard settings window scrolls once and keeps its fields in line (REQ-DASH-047)
+
+The dashboard settings window (board `launchpad/LpDashboardSettings`) MUST have exactly one element that scrolls its
+content: the body under the tabs. The title and the tab strip MUST sit in the dialog's head and stay in place while the
+body scrolls, and the icon grid MUST wrap instead of scrolling sideways. On the Details tab every select MUST show its
+own label, not covered by its field; every hint MUST use one font size and start where its own field starts; the
+Default dashboard switch MUST show its hint under its label; the Display heading MUST have room under it before the
+Theme field; and a single select and a multiple select standing side by side (Opens in, Drill-down levels) MUST draw
+their labels and their field edges on one line. This holds at 1440 and at 1024 px.
+
+#### Scenario: The settings window scrolls in one area under a fixed head
+
+- **GIVEN** the owner of a dashboard opens Dashboard settings at 1280 x 720
+- **WHEN** they scroll the Details tab
+- **THEN** exactly one element in the window MUST scroll its content
+- **AND** the tab strip MUST be part of the dialog's head and MUST NOT move
+- **AND** nothing MUST scroll by above the title
+
+#### Scenario: Every Details field is labelled and its hint sits with it
+
+- **GIVEN** the Details tab of the dashboard settings
+- **WHEN** it renders
+- **THEN** the Drill-down levels select MUST show its label "Drill-down levels" on top of its field
+- **AND** the web address hint and the Parent dashboard hint MUST have the same font size, each starting where its own field starts
+- **AND** the Default dashboard switch's hint MUST sit under its label
+
+#### Scenario: The Display heading has room below it
+
+- **GIVEN** the Details tab at 1440 px or at 1024 px
+- **WHEN** it renders
+- **THEN** the Theme field MUST start at least 4 px under the Display heading
+
+#### Scenario: Opens in and Drill-down levels line up
+
+- **GIVEN** the Details tab at 1440 px or at 1024 px
+- **WHEN** Opens in (a single select) and Drill-down levels (a multiple select) stand side by side
+- **THEN** their labels MUST stand on one line, and their field edges MUST stand on one line
+
+### Requirement: Launchpad's dialogs use the shared dialog shell (REQ-DASH-048)
+
+Launchpad's dialogs MUST be drawn on the shared dialog shell of `@conduction/nextcloud-vue` (its change `dialog-shell`):
+the kicker above the title and the close button on the title's line in one header; Cancel before the primary action in
+the footer; a danger confirm opening with focus on Cancel; Escape closing the dialog without acting. A tab whose actions
+belong to the whole window (Versions) MUST put them in the dialog's footer, under its rule, and not in the tab's body.
+
+#### Scenario: The delete confirm draws the shell
+
+- **GIVEN** the owner in Dashboard settings
+- **WHEN** they choose Delete dashboard
+- **THEN** the confirm MUST show the kicker "Dashboard settings" above the title "Delete dashboard?", with the close button inside that header
+- **AND** Cancel MUST stand before Delete, and Delete MUST carry the trash icon
+- **AND** Cancel MUST have the focus
+- **AND** Escape MUST close the confirm and leave the dashboard in place
+
+#### Scenario: The Versions tab ends in the dialog footer
+
+- **GIVEN** a dashboard with two saved versions, and its owner on the Versions tab with the older one chosen
+- **WHEN** the tab renders
+- **THEN** the dialog's footer MUST hold Close, View this version and Restore this version, in that order, 40 px tall, under a 1 px rule
+- **AND** the tab's body MUST NOT hold its own Close button
+
+#### Scenario: Cancel after a change asks Discard changes? with Discard in the danger colour
+
+- **GIVEN** the owner in edit mode who changed the column count
+- **WHEN** they choose Cancel in the edit bar
+- **THEN** the question "Discard changes?" MUST show Discard outlined and written in the danger colour
+- **AND** Discard MUST close edit mode
+
+#### Scenario: Restore this version? lists what changes and offers Undo
+
+- **GIVEN** a dashboard whose older version has no Label widget and whose newest version has one
+- **WHEN** the owner restores the older version from the Versions tab
+- **THEN** the question MUST list "Widget Label disappears" and name the newest version as the one the current state stays as
+- **AND** after the restore the message MUST name that version and offer Undo
+
+#### Scenario: With unsaved changes the restore question offers Save first
+
+- **GIVEN** the owner in edit mode with one unsaved change
+- **WHEN** they restore a version from the Versions tab
+- **THEN** the question MUST say the unsaved changes will be lost and offer Restore without saving and Save first, and no plain Restore
+- **AND** Save first MUST store the draft and close edit mode

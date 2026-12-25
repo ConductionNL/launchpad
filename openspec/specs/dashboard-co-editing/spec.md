@@ -20,10 +20,14 @@ Rows: `build-edit-lock` (launchpad matrix).
 - **THEN** Sanne can edit it
 - **AND** Sanne sees that Marieke edits it too, since 10:42
 
+@e2e exclude covered by DashboardPresenceServiceTest::testASecondEditorSeesTheFirstAndSinceWhen (phpunit; joining is never refused and answers Marieke with her start), DashboardCoEditingTest::testChangesToDifferentWidgetsBothSurvive (phpunit; the second editor's save lands while the first edits) and src/components/Workspace/__tests__/CoEditorsBanner.spec.js 'names the colleague editing longest and since when, and lists every colleague by initials' (vitest; 'Marieke Jansen is also editing this dashboard, since 10:42')
+
 #### Scenario: Changes to different widgets both survive
 - **GIVEN** Marieke and Sanne edit the same dashboard
 - **WHEN** Marieke resizes the calendar widget and Sanne moves the news widget
 - **THEN** the saved dashboard has both changes
+
+@e2e exclude covered by DashboardCoEditingTest::testChangesToDifferentWidgetsBothSurvive (phpunit)
 
 ### Requirement: Two changes to the same widget SHALL NOT silently replace each other
 
@@ -40,6 +44,8 @@ Rows: `build-edit-lock` (launchpad matrix).
 - **THEN** Marieke's change is kept
 - **AND** Sanne sees Marieke's version and can apply her change again
 
+@e2e exclude covered by DashboardCoEditingTest::testTheLaterChangeToOneWidgetIsRefusedNotLost (phpunit): the refusal carries the colleague's version, and a save on top of it goes through
+
 ### Requirement: A new widget SHALL land on the first free spot
 
 When an editor adds a widget, the system SHALL place it on the first free spot in the saved
@@ -52,3 +58,5 @@ Rows: `build-edit-lock` (launchpad matrix).
 - **GIVEN** Marieke just moved a widget into the first free spot
 - **WHEN** Sanne adds a new widget
 - **THEN** the new widget goes to the next free spot and covers no other widget
+
+@e2e exclude covered by DashboardCoEditingTest::testANewWidgetAfterAColleaguesMoveTakesTheNextFreeSpot (phpunit)

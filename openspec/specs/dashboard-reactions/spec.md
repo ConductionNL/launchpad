@@ -265,6 +265,8 @@ Only users who can VIEW a dashboard MUST be able to react, retrieve reactions, o
 - WHEN she sends `POST /api/dashboards/dash-secret/reactions` with any body
 - THEN the system MUST return HTTP 403
 
+@e2e exclude covered by ReactionServiceTest::testAddReactionPermissionDenied and DashboardReactionApiControllerTest::testFailureAnswersOfEveryEndpoint (the refusal answers 403) (phpunit)
+
 #### Scenario: User in a group cannot react if group permissions revoked
 - GIVEN a group-shared dashboard `dash-group` that user "bob" could view
 - AND an admin revokes bob's group membership

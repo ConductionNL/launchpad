@@ -26,12 +26,16 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND nothing is loaded or stored
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
+@e2e exclude covered by SetupControllerTest::testAnUnknownPostedDatasetIsRefusedAndNothingLoads (phpunit)
+
 #### Scenario: A call without a body keeps working
 
 - GIVEN a dataset was stored through `/api/setup/config`
 - WHEN `/api/setup/action/load-demo-data` is called without a body
 - THEN the stored dataset is loaded
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
+
+@e2e exclude covered by SetupControllerTest::testLoadReportsHowMuchLanded (phpunit)
 
 #### Scenario: A failed load leaves the step open
 
@@ -53,6 +57,8 @@ The `demo-data` setup step MUST be a cards choice step with `loadAction: load-de
 - AND the retired load step is not reported
 - @e2e tests/e2e/spec-coverage/demo-data-setup-step.spec.ts
 
+@e2e exclude covered by SetupControllerTest::testStatusReportsEveryManifestStepId (phpunit)
+
 ### Requirement: The dataset step offers the demo seeds and shipped templates
 The first-time setup wizard's dataset step SHALL offer, besides "None" and the generated example data, one card per
 readable demo seed (id `seed:<seedId>`) and one per shipped template (id `template:<templateId>`). None of them SHALL be
@@ -63,6 +69,8 @@ preselected or loaded without an administrator picking it.
 - WHEN the administrator opens the setup wizard
 - THEN the dataset step shows a card for each demo seed and each shipped template
 - AND nothing has been loaded yet
+
+@e2e exclude covered by DemoDatasetChoicesTest::testEveryShippedSeedAndTemplateIsAChoice (phpunit)
 
 #### Scenario: An unknown dataset is refused
 - WHEN the wizard posts a dataset id no card answers to
@@ -79,6 +87,8 @@ serialised; a second load while one runs is refused.
 - WHEN the administrator clicks Load on a seed card
 - THEN the accounts the seed created are listed with their password in the response
 - AND the password is not written to app config
+
+@e2e exclude covered by DemoDatasetChoicesTest::testASeedLoadsWithAGeneratedPasswordShownForTheAccountsItCreated (phpunit; DemoDatasetChoices holds no config service, so the password can only leave in the answer)
 
 #### Scenario: Two loads at once
 - WHEN a load starts while another is running

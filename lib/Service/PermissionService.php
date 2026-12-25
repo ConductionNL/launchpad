@@ -72,6 +72,8 @@ class PermissionService {
 	 *                                 layered on top of the
 	 *                                 permissions capability
 	 *                                 (REQ-ROLE-007, REQ-ROLE-008).
+	 * @param AccessPolicies|null $policies Portal-only and group-admin answers
+	 *                                     (REQ-DASH-041, REQ-PERM-012).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -81,6 +83,7 @@ class PermissionService {
 		private readonly IGroupManager $groupManager,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly RoleService $roleService,
+		private readonly ?AccessPolicies $policies=null,
 	) {
 	}//end __construct()
 
@@ -95,8 +98,44 @@ class PermissionService {
 	 * @spec openspec/specs/permissions/spec.md
 	 */
 	public function canViewDashboard(string $userId, int $dashboardId): bool {
-		return $this->resolveAccessLevel(userId: $userId, dashboardId: $dashboardId) !== null;
+		$dashboard = $this->findDashboard(dashboardId: $dashboardId);
+		if ($dashboard === null) {
+			return false;
+		}
+
+		return $this->resolveAccessLevel(userId: $userId, dashboard: $dashboard) !== null;
 	}//end canViewDashboard()
+
+	/**
+	 * The access level on an admin template. A template is a starting point
+	 * in the gallery, never a live dashboard (REQ-TMPL-025, REQ-DASH-040):
+	 * nobody is served one, so only Nextcloud admins, who manage every
+	 * template (REQ-PERM-011), read its widgets. Members of its target
+	 * groups use it through "Use this template", which forks a normal
+	 * dashboard and needs no read of the template itself.
+	 *
+	 * The level is the template's own, capped at add_only. Editing stays
+	 * with Nextcloud admins through the template branches of the edit
+	 * checks, which return before this level is read.
+	 *
+	 * @param string    $userId   The user ID.
+	 * @param Dashboard $template The admin template.
+	 *
+	 * @return string|null The access level, or NULL for anyone but a Nextcloud admin.
+	 *
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/admin-templates/spec.md#requirement-req-tmpl-025-use-this-template-makes-a-normal-dashboard
+	 */
+	private function adminTemplateAccessLevel(string $userId, Dashboard $template): ?string {
+		if ($this->groupManager->isAdmin(userId: $userId) === false) {
+			return null;
+		}
+
+		if ($template->getPermissionLevel() === Dashboard::PERMISSION_ADD_ONLY) {
+			return Dashboard::PERMISSION_ADD_ONLY;
+		}
+
+		return Dashboard::PERMISSION_VIEW_ONLY;
+	}//end adminTemplateAccessLevel()
 
 	/**
 	 * Check if user can edit a dashboard (widgets, tiles, layout).
@@ -426,8 +465,14 @@ class PermissionService {
 	 * @return bool Whether the user can create dashboards.
 	 *
 	 * @spec openspec/specs/permissions/spec.md
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
 	 */
 	public function canCreateDashboard(string $userId): bool {
+		// REQ-DASH-041: a portal-only user gets no Launchpad dashboard, own ones included.
+		if ($this->policies?->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return false;
+		}
+
 		// REQ-ROLE-008: Viewer role explicitly blocks dashboard creation
 		// including personal dashboards (REQ-ROLE-003 scenario).
 		if ($this->roleService->isViewer(userId: $userId) === true) {
@@ -526,7 +571,8 @@ class PermissionService {
 
 	/**
 	 * REQ-ROLE-001 / REQ-ROLE-007: NC admin OR a LaunchPad Admin role
-	 * grants full permissions on group_shared dashboards. Editors get full
+	 * grants full permissions on group_shared dashboards, and so does being
+	 * a Nextcloud group admin of the dashboard's own group (REQ-DASH-014). Editors get full
 	 * access only when the underlying group membership check (in
 	 * `resolveAccessLevel`) has already succeeded — they edit through the
 	 * membership path, not an unconditional override.
@@ -543,11 +589,7 @@ class PermissionService {
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	private function groupSharedPermissionLevel(Dashboard $dashboard, ?string $userId): string {
-		if ($userId !== null
-			&& ($this->groupManager->isAdmin(userId: $userId) === true
-			|| $this->roleService->isAdmin(userId: $userId) === true
-			|| $this->roleService->isEditorOrHigher(userId: $userId) === true)
-		) {
+		if ($userId !== null && $this->editsGroupDashboard(userId: $userId, dashboard: $dashboard) === true) {
 			return Dashboard::PERMISSION_FULL;
 		}
 
@@ -557,6 +599,76 @@ class PermissionService {
 
 		return Dashboard::PERMISSION_VIEW_ONLY;
 	}//end groupSharedPermissionLevel()
+
+	/**
+	 * Whether the user edits a group-shared dashboard in full: a Nextcloud
+	 * admin, a LaunchPad Admin or Editor, or a group admin of its group.
+	 *
+	 * @param string    $userId    The user ID.
+	 * @param Dashboard $dashboard The group-shared dashboard.
+	 *
+	 * @return bool TRUE for full editing.
+	 */
+	private function editsGroupDashboard(string $userId, Dashboard $dashboard): bool {
+		return $this->groupManager->isAdmin(userId: $userId) === true
+			|| $this->roleService->isAdmin(userId: $userId) === true
+			|| $this->roleService->isEditorOrHigher(userId: $userId) === true
+			|| $this->managesDashboardGroup(userId: $userId, dashboard: $dashboard) === true;
+	}//end editsGroupDashboard()
+
+	/**
+	 * Whether the user is a Nextcloud group admin (subadmin) of the group a
+	 * group-shared dashboard belongs to. Only that group counts: a group
+	 * admin of another group gets nothing extra, and the default group,
+	 * which reaches everyone, is managed by admins only (REQ-DASH-014).
+	 *
+	 * @param string    $userId    The user ID.
+	 * @param Dashboard $dashboard The group-shared dashboard.
+	 *
+	 * @return bool TRUE when the user administers the dashboard's group.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	private function managesDashboardGroup(string $userId, Dashboard $dashboard): bool {
+		return $this->managesGroup(userId: $userId, groupId: (string)$dashboard->getGroupId());
+	}//end managesDashboardGroup()
+
+	/**
+	 * Whether the user is a Nextcloud group admin (subadmin) of a group,
+	 * as far as group dashboards go. The default group, which reaches
+	 * everyone, is managed by admins only (REQ-DASH-014), so it never
+	 * counts, and neither does an empty group ID.
+	 *
+	 * @param string $userId  The user ID.
+	 * @param string $groupId The group ID.
+	 *
+	 * @return bool TRUE when the user administers the group.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	public function managesGroup(string $userId, string $groupId): bool {
+		if ($groupId === '' || $groupId === Dashboard::DEFAULT_GROUP_ID) {
+			return false;
+		}
+
+		return $this->policies?->groupAdmins?->isGroupAdminOf(userId: $userId, groupId: $groupId) === true;
+	}//end managesGroup()
+
+	/**
+	 * Whether the user may rename a group dashboard or change its icon or
+	 * look: a Nextcloud admin or a LaunchPad Admin. Group admins edit a
+	 * group dashboard's layout and columns only (REQ-PERM-012).
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return bool TRUE for a Nextcloud admin or a LaunchPad Admin.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	public function administersGroupDashboards(string $userId): bool {
+		return $this->groupManager->isAdmin(userId: $userId) === true
+			|| $this->roleService->isAdmin(userId: $userId) === true;
+	}//end administersGroupDashboards()
 
 	/**
 	 * The permission level of the template a dashboard is based on; NULL
@@ -584,6 +696,8 @@ class PermissionService {
 	 * Resolve the effective permission level a user has on a dashboard:
 	 *  - If the user is the owner, returns the dashboard's effective level.
 	 *  - If a share applies (direct or via group), returns that share's level.
+	 *  - For an admin template served to the user, the template's level
+	 *    capped at add_only (never full).
 	 *  - Otherwise returns null (no access).
 	 *
 	 * Pass either a dashboard id or an already-loaded dashboard entity.
@@ -607,13 +721,14 @@ class PermissionService {
 		}
 
 		// Group-shared dashboards bypass the ownership-vs-share path:
-		// visibility is by group membership, not by per-row sharing.
-		// REQ-DASH-014.
-		if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED) {
-			return $this->groupSharedAccessLevel(userId: $userId, dashboard: $dashboard);
-		}
-
-		return $this->ownedOrSharedAccessLevel(userId: $userId, dashboard: $dashboard);
+		// visibility is by group membership, not by per-row sharing
+		// (REQ-DASH-014). An admin template is read by Nextcloud
+		// admins only: it is a starting point, never served.
+		return match ($dashboard->getType()) {
+			Dashboard::TYPE_GROUP_SHARED => $this->groupSharedAccessLevel(userId: $userId, dashboard: $dashboard),
+			Dashboard::TYPE_ADMIN_TEMPLATE => $this->adminTemplateAccessLevel(userId: $userId, template: $dashboard),
+			default => $this->ownedOrSharedAccessLevel(userId: $userId, dashboard: $dashboard),
+		};
 	}//end resolveAccessLevel()
 
 	/**
@@ -659,8 +774,8 @@ class PermissionService {
 
 	/**
 	 * Whether a user reaches a group-shared dashboard: it is shared with
-	 * the default group, the user is in its group, or the user is an NC
-	 * admin or a LaunchPad Admin.
+	 * the default group, the user is in its group or administers it, or the
+	 * user is an NC admin or a LaunchPad Admin.
 	 *
 	 * @param string    $userId    The user ID.
 	 * @param Dashboard $dashboard The group-shared dashboard.
@@ -679,7 +794,8 @@ class PermissionService {
 
 		return in_array(needle: $groupId, haystack: $userGroupIds, strict: true) === true
 			|| $this->groupManager->isAdmin(userId: $userId) === true
-			|| $this->roleService->isAdmin(userId: $userId) === true;
+			|| $this->roleService->isAdmin(userId: $userId) === true
+			|| $this->managesDashboardGroup(userId: $userId, dashboard: $dashboard) === true;
 	}//end reachesGroupDashboard()
 
 	/**

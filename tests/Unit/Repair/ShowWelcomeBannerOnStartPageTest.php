@@ -23,6 +23,8 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,12 +33,12 @@ use RuntimeException;
  * A start page with the seeded greeting header gets the welcome banner, and
  * nothing anyone changed is lost.
  *
- * @covers \OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ShowWelcomeBannerOnStartPage::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ShowWelcomeBannerOnStartPageTest extends TestCase {
 
 	/**
@@ -70,7 +72,7 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 			$this->tile(id: 6, title: 'Nextcloud', x: 8),
 		];
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('1 start page(s) got the welcome banner.');
 		$this->step(headers: [$header], page: $page, slug: 'start')->run($output);
 
@@ -105,7 +107,7 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 		];
 		$moved->setGridY(30);
 
-		$this->step(headers: [$header], page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(headers: [$header], page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [7, 0], actual: [$page[2]->getGridX(), $page[2]->getGridY()]);
 		$this->assertSame(expected: [3, 30], actual: [$moved->getGridX(), $moved->getGridY()]);
@@ -126,7 +128,7 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 		$wide->setGridHeight(3);
 		$page = [$header, $this->placement(id: 2, type: 'section-heading', grid: [6, 19, 6, 1]), $wide];
 
-		$this->step(headers: [$header], page: $page, slug: 'start')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(headers: [$header], page: $page, slug: 'start')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: 7, actual: $header->getGridWidth());
 		$this->assertSame(expected: [6, 20], actual: [$wide->getGridX(), $wide->getGridY()]);
@@ -144,13 +146,13 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 		$changed->setContentArray(content: array_merge($changed->getContentArray(), ['subtitle' => 'Welcome']));
 		$resized = $this->header(id: 2);
 		$resized->setGridHeight(3);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 start page(s) got the welcome banner.');
 		$this->step(headers: [$changed, $resized], page: [], slug: 'start')->run($output);
 
 		$this->updated = [];
 		$other = $this->header(id: 3);
-		$this->step(headers: [$other], page: [], slug: 'my-dashboard')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(headers: [$other], page: [], slug: 'my-dashboard')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->updated);
 		$this->assertSame(expected: 10, actual: $other->getGridWidth());
@@ -162,14 +164,14 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->willThrowException(new RuntimeException(message: 'db gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new ShowWelcomeBannerOnStartPage(
 			placements: $placements,
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			dashboards: $this->createMock(DashboardMapper::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$step->run($output);
@@ -186,7 +188,7 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 	 * @return ShowWelcomeBannerOnStartPage
 	 */
 	private function step(array $headers, array $page, string $slug): ShowWelcomeBannerOnStartPage {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('header')->willReturn($headers);
 		$placements->method('findByDashboardId')->willReturn($page);
 		$placements->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
@@ -200,13 +202,13 @@ class ShowWelcomeBannerOnStartPageTest extends TestCase {
 
 		$dashboard = new Dashboard();
 		$dashboard->setSlug($slug);
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 
 		return new ShowWelcomeBannerOnStartPage(
 			placements: $placements,
 			dashboards: $dashboards,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end step()
 

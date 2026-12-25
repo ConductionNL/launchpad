@@ -58,11 +58,11 @@ class DashboardServiceDefaultGridColumnsTest extends TestCase {
 	 * @return int|null The column count the factory received.
 	 */
 	private function columnsFor(mixed $stored, array $options = []): ?int {
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->method('getValue')->willReturn($stored);
 
 		$received = null;
-		$factory = $this->createMock(originalClassName: DashboardFactory::class);
+		$factory = $this->createMock(DashboardFactory::class);
 		$factory->method('create')->willReturnCallback(
 			static function (?string $userId, string $name, array $factoryOptions) use (&$received): Dashboard {
 				$received = $factoryOptions['gridColumns'] ?? null;
@@ -71,33 +71,33 @@ class DashboardServiceDefaultGridColumnsTest extends TestCase {
 				return $dashboard;
 			}
 		);
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('insert')->willReturnArgument(0);
 
 		$service = new DashboardService(
 			stores: new DashboardStores(
 				dashboardMapper: $mapper,
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class),
 				settingMapper: $settings
 			),
 			builders: new DashboardBuilders(
-				templateService: $this->createMock(originalClassName: TemplateService::class),
+				templateService: $this->createMock(TemplateService::class),
 				dashboardFactory: $factory,
-				dashResolver: $this->createMock(originalClassName: DashboardResolver::class),
-				adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class)
+				dashResolver: $this->createMock(DashboardResolver::class),
+				adminTemplateService: $this->createMock(AdminTemplateService::class)
 			),
 			structure: new DashboardStructure(
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				personalLayers: $this->createMock(originalClassName: PersonalLayerService::class),
-				footerService: $this->createMock(originalClassName: FooterService::class)
+				treeService: $this->createMock(DashboardTreeService::class),
+				personalLayers: $this->createMock(PersonalLayerService::class),
+				footerService: $this->createMock(FooterService::class)
 			),
 			platform: new DashboardPlatform(
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				config: $this->createMock(originalClassName: IConfig::class),
-				l10nFactory: $this->createMock(originalClassName: IFactory::class)
+				groupManager: $this->createMock(IGroupManager::class),
+				db: $this->createMock(IDBConnection::class),
+				config: $this->createMock(IConfig::class),
+				l10nFactory: $this->createMock(IFactory::class)
 			),
-			outlets: new DashboardOutlets(logger: $this->createMock(originalClassName: LoggerInterface::class))
+			outlets: new DashboardOutlets(logger: $this->createMock(LoggerInterface::class))
 		);
 		$service->createDashboard(userId: 'alice', name: 'My Dashboard', options: $options);
 

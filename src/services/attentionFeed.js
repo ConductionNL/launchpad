@@ -19,6 +19,7 @@
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
+import { readCalendarEvents } from './calendarEventsRequest.js'
 
 /** Most urgent first. */
 export const SEVERITIES = ['error', 'warning', 'info']
@@ -1034,12 +1035,7 @@ async function calendarEvents(source, ctx) {
 	}
 	const from = windowBound(source.from, ctx)
 	const to = windowBound(source.to, ctx)
-	const { data } = await axios.get(
-		generateUrl('/apps/launchpad/api/widgets/calendar/{placementId}/events', {
-			placementId: ctx.placementId,
-		}),
-		{ params: { from, to } },
-	)
+	const data = await readCalendarEvents(ctx.placementId, { from, to })
 	const events = data?.events
 	if (!Array.isArray(events)) {
 		throw new Error('the answer has no events')
@@ -1105,7 +1101,7 @@ function titleHolds(event, needle) {
  * the list could not be loaded.
  *
  * @param {{now?: Date, perSource?: number, sources?: Array<object>, appSources?: boolean, placementId?: number|string}} [ctx] When (default now), how many records to list per source (default 1, only counted), the sources the widget itself declares (`content.sources`, after the apps' own), whether the apps' own sources count (default true), and the widget's placement (for a calendar source). Who asks comes from the endpoint.
- * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, and how many sources were declared.
+ * @return {Promise<{items: Array<object>, failedApps: Array<string>, sourceCount: number, read: Array<{register: string, schema: string}>}>} The ranked items that need attention, the names of apps whose count failed or whose declaration is invalid, how many sources were declared, and the register and schema pairs read.
  * @spec openspec/specs/attention-feed/spec.md#req-att-005
  */
 export async function loadAttentionFeed(ctx = {}) {
@@ -1129,16 +1125,45 @@ export async function loadAttentionFeed(ctx = {}) {
 		sources.map((source) => checkSource(source, context)),
 	)
 
-	const failedApps = [
+	return {
+		items: rank(entries.filter((entry) => !entry.failed && entry.attention)),
+		failedApps: failedNames(entries, invalid),
+		sourceCount: sources.length + invalid.length,
+		// The register and schema pairs read, so a widget can follow them
+		// (widget-subscriptions).
+		read: readPairs(sources),
+	}
+}
+
+/**
+ * The names of the apps whose count failed or whose declaration is invalid,
+ * each once, sorted.
+ *
+ * @param {Array<object>} entries The checked entries.
+ * @param {Array<object>} invalid The invalid declarations.
+ * @return {Array<string>} The names.
+ */
+function failedNames(entries, invalid) {
+	const names = [
 		...entries.filter((entry) => entry.failed).map((entry) => entry.appName),
 		...invalid.map((entry) => entry.appName || entry.appId),
 	]
+	return [...new Set(names)].sort((a, b) => a.localeCompare(b))
+}
 
-	return {
-		items: rank(entries.filter((entry) => !entry.failed && entry.attention)),
-		failedApps: [...new Set(failedApps)].sort((a, b) => a.localeCompare(b)),
-		sourceCount: sources.length + invalid.length,
-	}
+/**
+ * The register and schema pairs a list of sources reads.
+ *
+ * @param {Array<object>} sources The checked sources.
+ * @return {Array<{register: string, schema: string}>} The pairs.
+ */
+function readPairs(sources) {
+	return sources
+		.filter((source) => source?.source?.schema)
+		.map((source) => ({
+			register: source.source.register,
+			schema: source.source.schema,
+		}))
 }
 
 /**
@@ -1250,6 +1275,7 @@ export function orderByWhen(items, fallback = '') {
 }
 
 const UNDATED_TIER = 1000
+const LATER_TIER = UNDATED_TIER - 1
 
 /**
  * The local midnight of a date, `days` later.
@@ -1281,7 +1307,8 @@ function createdAt(record) {
 
 /**
  * Where a record with a due date stands in the pick: overdue (tier 0), due
- * today (1), no due date (last, oldest first), due later (null).
+ * today (1), due on a later day (after the other sources, soonest first), no
+ * due date (last, oldest first).
  *
  * @param {{record: object, dueField: string}} item A feed item of a source with a `dueField`.
  * @param {Date} now Now.
@@ -1296,13 +1323,16 @@ function duePlace(item, now) {
 	if (at < midnight(now, 0)) {
 		return { tier: 0, at, overdue: true }
 	}
-	return at < midnight(now, 1) ? { tier: 1, at, overdue: false } : null
+	return at < midnight(now, 1)
+		? { tier: 1, at, overdue: false }
+		: { tier: LATER_TIER, at, overdue: false }
 }
 
 /**
  * Where an item stands in the pick, or null when it does not belong today.
  * A record of a source with a `dueField`: overdue (tier 0), due today (1),
- * no due date (last, oldest first), due later (left out). Every other item:
+ * due later (after the other sources, soonest first), no due date (last,
+ * oldest first). Every other item:
  * the tier of its source's declared position, after the due tiers.
  *
  * @param {object} item A feed item.
@@ -1326,10 +1356,9 @@ function firstPlace(item, now) {
 /**
  * The "Vandaag eerst" pick (`content.order: "first"`): overdue and due-today
  * records first, then the other sources in the order the widget declares them
- * (tickets waiting on you, today's agenda), earliest first within each; a
- * record without a due date only fills what is left, oldest first. A record
- * due on a later day is not for today and is left out. An overdue record is
- * marked urgent.
+ * (tickets waiting on you, today's agenda), earliest first within each; then
+ * records due on a later day, soonest first; a record without a due date only
+ * fills what is left, oldest first. An overdue record is marked urgent.
  *
  * @param {Array<object>} items The expanded feed items.
  * @param {Date} [now] Now.

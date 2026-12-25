@@ -26,27 +26,30 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Exception\StalePlacementException;
 use OCA\LaunchPad\Service\FreeSpotFinder;
 use OCA\LaunchPad\Service\PlacementService;
 use OCA\LaunchPad\Service\PlacementUpdater;
 use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\TileUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PlacementService
- * @covers \OCA\LaunchPad\Service\FreeSpotFinder
- * @covers \OCA\LaunchPad\Exception\StalePlacementException
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Service\PlacementUpdater
- * @uses   \OCA\LaunchPad\Service\PlacementUpdaters
- * @uses   \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Service\TileLinkTarget
- * @uses   \OCA\LaunchPad\Service\TileLinkValidator
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\FreeSpotFinder::class)]
+#[CoversClass(\OCA\LaunchPad\Exception\StalePlacementException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdaters::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
 class DashboardCoEditingTest extends TestCase {
 
 	/**
@@ -108,6 +111,28 @@ class DashboardCoEditingTest extends TestCase {
 		// On top of Marieke's version, Sanne's change goes through.
 		$service->updatePlacement(placementId: 1, data: ['version' => 4, 'customTitle' => 'Kalender']);
 		$this->assertSame(['Kalender', 5], [$this->saved[1]->getCustomTitle(), $this->saved[1]->getVersion()]);
+	}
+
+	/**
+	 * A change the updaters refuse (HTTP 400) claims no version: the corrected retry on the
+	 * same version goes through instead of being refused as stale (cloud's Vandaag, 20 Dec 2026).
+	 *
+	 * @return void
+	 */
+	public function testARefusedChangeLeavesTheVersionForTheRetry(): void {
+		$service = $this->service();
+
+		try {
+			$service->updatePlacement(placementId: 1, data: ['version' => 3, 'content' => ['url' => ['nl' => 'a', 'en' => 'b']]]);
+			$this->fail('A language map on a URL must be refused.');
+		} catch (InvalidWidgetContentException $e) {
+			$this->assertStringContainsString('content.url', $e->getMessage());
+		}
+
+		$this->assertSame(3, $this->saved[1]->getVersion());
+
+		$service->updatePlacement(placementId: 1, data: ['version' => 3, 'content' => ['url' => 'https://example.org']]);
+		$this->assertSame(4, $this->saved[1]->getVersion());
 	}
 
 	/**

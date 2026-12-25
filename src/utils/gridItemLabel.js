@@ -12,7 +12,7 @@
  */
 
 import { translate as t } from '@nextcloud/l10n'
-import { resolveWidgetTitle } from './widgetTitle.js'
+import { readerCardName } from './widgetTitle.js'
 
 /**
  * Build the accessible name of a placement on the grid.
@@ -26,7 +26,7 @@ import { resolveWidgetTitle } from './widgetTitle.js'
  * @spec openspec/specs/grid-layout/spec.md#req-grid-008
  */
 export function gridItemLabel(placement, { editing, columns, availableWidgets }) {
-	const title = resolveWidgetTitle(placement, availableWidgets)
+	const title = readerCardName(placement, availableWidgets)
 	if (!editing) {
 		return t('launchpad', 'Widget: {title}', { title })
 	}

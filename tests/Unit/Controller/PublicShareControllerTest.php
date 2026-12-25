@@ -326,7 +326,7 @@ class PublicShareControllerTest extends TestCase {
 		$this->shareService
 			->method('renderShareContent')
 			->willReturn(['share' => $share, 'dashboard' => new Dashboard(), 'placements' => [$placement]]);
-		$visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$visibility = $this->createMock(ConditionalServiceInterface::class);
 		$visibility->expects($this->once())
 			->method('visiblePlacements')
 			->with($this->callback(callback: static fn (array $placements): bool => $placements[0]['id'] === 9), '', false)
@@ -363,7 +363,7 @@ class PublicShareControllerTest extends TestCase {
 		$this->shareService
 			->method('renderShareContent')
 			->willReturn(['share' => $share, 'dashboard' => $dashboard, 'placements' => []]);
-		$texts = $this->createMock(originalClassName: \OCA\LaunchPad\Service\ReaderTexts::class);
+		$texts = $this->createMock(\OCA\LaunchPad\Service\ReaderTexts::class);
 		$texts->expects($this->once())
 			->method('resolvePayload')
 			->with(

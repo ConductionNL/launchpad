@@ -224,6 +224,7 @@ describe('WidgetWrapper mounts its content through LazyMount', () => {
 						name: 'WidgetErrorBoundary',
 						template: '<div><slot /></div>',
 					},
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})

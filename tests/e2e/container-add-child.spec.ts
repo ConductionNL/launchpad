@@ -15,7 +15,6 @@
  * dragged on the outer grid stays on the page (it used to drop itself into
  * its own inner grid and vanish).
  *
- * @e2e openspec/specs/container-widget/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

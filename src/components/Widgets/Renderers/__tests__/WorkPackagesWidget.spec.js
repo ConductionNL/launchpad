@@ -140,11 +140,17 @@ describe('WorkPackagesWidget', () => {
 	})
 
 	it('keeps every status info when statusVariants is absent or not a map', async () => {
-		expect(
-			(await mountWidget({ statusVariants: ['default'] }))
-				.getComponent(CnStatusList)
-				.props('items')[0].status.variant,
-		).toBe('info')
+		for (const content of [
+			{},
+			{ statusVariants: ['default'] },
+			{ statusVariants: 'default' },
+		]) {
+			expect(
+				(await mountWidget(content))
+					.getComponent(CnStatusList)
+					.props('items')[0].status.variant,
+			).toBe('info')
+		}
 	})
 
 	it('asks the person to connect OpenProject when their account is not connected', async () => {

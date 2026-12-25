@@ -1947,6 +1947,12 @@
 		"validator": false,
 		"default": ""
 	},
+	"../../components/Workspace/DashboardMoreMenu.vue | startUuid": {
+		"type": "String",
+		"required": false,
+		"validator": false,
+		"default": ""
+	},
 	"../../components/Workspace/DashboardMoreMenu.vue | canEdit": {
 		"type": "Boolean",
 		"required": false,
@@ -3133,6 +3139,11 @@
 		"required": false,
 		"validator": false,
 		"default": null
+	},
+	"../../modals/TemplateGalleryModal.vue | open": {
+		"type": "Boolean",
+		"required": true,
+		"validator": false
 	},
 	"../../modals/TemplateResyncModal.vue | open": {
 		"type": "Boolean",

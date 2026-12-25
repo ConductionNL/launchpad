@@ -98,11 +98,7 @@ class AdminTemplateService {
 			userGroups: $userGroups
 		);
 
-		if ($match === null) {
-			return Dashboard::DEFAULT_GROUP_ID;
-		}
-
-		return $match;
+		return ($match ?? Dashboard::DEFAULT_GROUP_ID);
 	}//end resolvePrimaryGroup()
 
 	/**

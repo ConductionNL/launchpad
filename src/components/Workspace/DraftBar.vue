@@ -251,13 +251,9 @@ export default {
 		 */
 		editorDetail() {
 			const who = this.ownerName
-				? t(
-						'launchpad',
-						'Only {name} or an administrator can publish.',
-						{
-							name: this.ownerName,
-						},
-					)
+				? t('launchpad', 'Only {name} or an administrator can publish.', {
+						name: this.ownerName,
+					})
 				: t('launchpad', 'Only an administrator can publish.')
 			return `${this.colleaguesStillSee} ${who}`
 		},

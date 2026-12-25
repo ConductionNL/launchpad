@@ -20,12 +20,13 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\ShippedTemplateArchive;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
- * @covers \OCA\LaunchPad\Service\ShippedTemplateArchive
  */
+#[CoversClass(\OCA\LaunchPad\Service\ShippedTemplateArchive::class)]
 class ShippedTemplateArchiveTest extends TestCase
 {
     public function testItWritesAManifestAndTheDashboardUnderItsUuid(): void

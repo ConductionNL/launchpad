@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\ShippedTemplateRegisters;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ShippedTemplateRegisters
  */
+#[CoversClass(\OCA\LaunchPad\Service\ShippedTemplateRegisters::class)]
 class ShippedTemplateRegistersTest extends TestCase
 {
     public function testAnObjectListReadsItsOwnRegister(): void

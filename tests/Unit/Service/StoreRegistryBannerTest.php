@@ -21,11 +21,12 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\StoreRegistryBanner;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\StoreRegistryBanner
  */
+#[CoversClass(\OCA\LaunchPad\Service\StoreRegistryBanner::class)]
 class StoreRegistryBannerTest extends TestCase
 {
     public function testAFullUrlKeepsSchemePortAndPathButDropsQueryAndFragment(): void

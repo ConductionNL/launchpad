@@ -150,7 +150,7 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testUpdateStatusFollowsTheReport(): void {
 		$this->signIn(uid: 'admin');
-		$updates = $this->createMock(originalClassName: StoreUpdateService::class);
+		$updates = $this->createMock(StoreUpdateService::class);
 		$updates->method('update')->willReturnOnConsecutiveCalls(
 			['success' => true, 'version' => '1.1.0'],
 			['success' => false, 'notInstalled' => true, 'message' => 'not installed'],
@@ -179,11 +179,11 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testInstallOfAnInstalledItemUpdatesInPlace(): void {
 		$this->signIn(uid: 'admin');
-		$installs = $this->createMock(originalClassName: StoreInstalls::class);
+		$installs = $this->createMock(StoreInstalls::class);
 		$record = ['version' => '1.0.0', 'dashboardId' => 41, 'dashboardUuid' => 'u', 'placementIds' => [1]];
 		$installs->method('all')->willReturn(['sociaal-domein' => $record]);
 		$installs->expects($this->never())->method('record');
-		$updates = $this->createMock(originalClassName: StoreUpdateService::class);
+		$updates = $this->createMock(StoreUpdateService::class);
 		$updates->expects($this->once())->method('update')->with('sociaal-domein', 'admin')
 			->willReturn(['success' => true, 'components' => [], 'version' => '1.1.0']);
 		$this->storeService->expects($this->never())->method('install');
@@ -207,9 +207,9 @@ class StoreControllerTest extends TestCase {
 	 */
 	public function testAFirstInstallStillCreates(): void {
 		$this->signIn(uid: 'admin');
-		$installs = $this->createMock(originalClassName: StoreInstalls::class);
+		$installs = $this->createMock(StoreInstalls::class);
 		$installs->method('all')->willReturn([]);
-		$updates = $this->createMock(originalClassName: StoreUpdateService::class);
+		$updates = $this->createMock(StoreUpdateService::class);
 		$updates->expects($this->never())->method('update');
 		$this->storeService->expects($this->once())->method('install')
 			->willReturn(['success' => true, 'message' => 'Installed 1 of 1.', 'components' => []]);
@@ -229,7 +229,7 @@ class StoreControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateWithoutAUserIsUnauthorized(): void {
-		$updates = $this->createMock(originalClassName: StoreUpdateService::class);
+		$updates = $this->createMock(StoreUpdateService::class);
 		$updates->expects($this->never())->method('update');
 		$controller = new StoreController(
 			request: $this->request,
@@ -475,7 +475,7 @@ class StoreControllerTest extends TestCase {
 		);
 
 		$seen = [];
-		$publications = $this->createMock(originalClassName: StorePublishService::class);
+		$publications = $this->createMock(StorePublishService::class);
 		$publications->method('publish')->willReturnCallback(
 			static function (array $item, array $objects, string $userId) use (&$seen): array {
 				$seen = [$item, $objects, $userId];
@@ -506,7 +506,7 @@ class StoreControllerTest extends TestCase {
 			'store_rejected' => Http::STATUS_OK,
 		];
 		foreach ($cases as $outcome => $status) {
-			$publications = $this->createMock(originalClassName: StorePublishService::class);
+			$publications = $this->createMock(StorePublishService::class);
 			$publications->method('publish')->willReturn(['outcome' => $outcome, 'slug' => '', 'message' => 'x']);
 
 			$response = $this->publishingController(publications: $publications)->publish();
@@ -526,7 +526,7 @@ class StoreControllerTest extends TestCase {
 	public function testPublishableListsTheAdministratorsDashboards(): void {
 		$this->signIn(uid: 'admin');
 		$objects = [['schema' => 'dashboard', 'id' => 'uuid-1', 'title' => 'Raads- en collegewerk']];
-		$publications = $this->createMock(originalClassName: StorePublishService::class);
+		$publications = $this->createMock(StorePublishService::class);
 		$publications->method('publishable')->willReturnCallback(
 			static fn (string $userId): array => array_filter($objects, static fn (): bool => $userId === 'admin')
 		);
@@ -547,7 +547,7 @@ class StoreControllerTest extends TestCase {
 		$this->signIn(uid: 'admin');
 		$this->request->method('getParam')->willReturn(null);
 		$this->storeService->method('search')->willReturn(['outcome' => 'ok', 'cards' => [['slug' => 'a']]]);
-		$publications = $this->createMock(originalClassName: StorePublishService::class);
+		$publications = $this->createMock(StorePublishService::class);
 		$publications->method('annotate')->willReturn([['slug' => 'a', 'typeName' => 'Own publication']]);
 
 		$data = $this->publishingController(publications: $publications)->search()->getData();

@@ -26,6 +26,7 @@ use OCP\ICacheFactory;
 use OCP\IURLGenerator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,7 +35,7 @@ use PHPUnit\Framework\TestCase;
  * revocation, pinned against a recording connection.
  */
 #[CoversClass(\OCA\LaunchPad\Db\PublicShareMapper::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\PublicShare::class)]
 class PublicShareMapperCoverageTest extends TestCase {
 

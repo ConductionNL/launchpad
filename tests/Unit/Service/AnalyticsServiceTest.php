@@ -201,8 +201,8 @@ class AnalyticsServiceTest extends TestCase {
 		$this->viewMapper->expects($this->once())
 			->method('upsertView')
 			->with(
-				$this->isType('string'),
-				$this->isType('string'),
+				self::isString(),
+				self::isString(),
 				1,
 				1
 			);
@@ -226,8 +226,8 @@ class AnalyticsServiceTest extends TestCase {
 		$this->viewMapper->expects($this->once())
 			->method('upsertView')
 			->with(
-				$this->isType('string'),
-				$this->isType('string'),
+				self::isString(),
+				self::isString(),
 				1,
 				0
 			);

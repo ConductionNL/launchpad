@@ -326,7 +326,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		));
 		$this->cache->expects($this->once())->method('set')->with(
 			$this->stringStartsWith('reading_'),
-			$this->isType('string'),
+			$this->isString(),
 			900
 		);
 
@@ -588,7 +588,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		));
 		$this->cache->expects($this->once())->method('set')->with(
 			$this->stringStartsWith('reading_'),
-			$this->isType('string'),
+			$this->isString(),
 			WeatherService::DEFAULT_CACHE_TTL
 		);
 

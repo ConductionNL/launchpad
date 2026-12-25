@@ -37,6 +37,7 @@ use OCP\IRequest;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -46,7 +47,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\LaunchPad\Controller\AdminController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[CoversClass(\OCA\LaunchPad\Service\AdminTemplateService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AdminTemplateStores::class)]

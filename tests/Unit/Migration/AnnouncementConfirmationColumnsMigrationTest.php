@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for Version002021Date20261124210000.
  */
-#[CoversClass(\OCA\LaunchPad\Migration\Version002021Date20261124210000::class)]
 class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 
 	/**

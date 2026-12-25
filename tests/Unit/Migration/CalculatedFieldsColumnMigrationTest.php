@@ -29,7 +29,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for Version002016Date20261117000000.
  */
-#[CoversClass(\OCA\LaunchPad\Migration\Version002016Date20261117000000::class)]
 class CalculatedFieldsColumnMigrationTest extends TestCase {
 
 	/**

@@ -34,7 +34,7 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
 		emits: ['refresh'],
 		template:
-			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="action-items" /></div>',
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="primary-items" /><slot name="action-items" /></div>',
 	},
 }))
 vi.mock('@nextcloud/vue', async (importOriginal) => ({

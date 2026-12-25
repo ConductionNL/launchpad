@@ -334,6 +334,8 @@ The grid MUST also adapt to the container width while maintaining the active col
 - AND "News and colleagues" MUST come below them, with both its cards under it (`w` 4 each)
 - AND the first-paint shell (`FirstPaintLayout`) MUST place them the same way (shared fixture `tests/fixtures/first-paint-layouts.json`)
 
+@e2e exclude covered by src/utils/__tests__/narrowGridLayout.spec.js 'keeps every start page widget under its own heading on 8 columns (#3436)', src/utils/__tests__/narrowGridLayout.fixture.spec.js and FirstPaintLayoutTest::testTheFixtureLayouts (vitest, phpunit)
+
 #### Scenario: App tiles four to a row on a phone
 
 - GIVEN viewport width is 390 px
@@ -479,6 +481,8 @@ The grid MUST be initialised with `cellHeight: 68` (px) and `margin: 8` (px), so
 - WHEN the screen renders
 - THEN the widget's cell MUST be 120 px tall (two 52 px rows and one 16 px gap)
 
+@e2e exclude CSS geometry of PublicDashboardGrid; pinned by src/components/__tests__/PublicDashboardGrid.pitch.spec.js
+
 ### Requirement: GridStack version pin (REQ-GRID-013)
 
 The system MUST pin `gridstack` to a major version that supports `columnOpts.breakpoints` and the `moveScale` layout (currently v10 or later, target v12+). Bumping the major version MUST be a deliberate change with a regression-test pass on this capability.
@@ -613,10 +617,14 @@ save error for it. In edit mode a reported layout MUST be handled as before.
 - THEN no layout is sent to the server
 - AND no "The layout could not be saved." message shows
 
+@e2e exclude covered by src/views/__tests__/Views.viewModeLayout.methods.spec.js "listens to nothing the read view's grid reports, so nothing is saved" (vitest)
+
 #### Scenario: a user moves a card while editing
 - GIVEN the dashboard in edit mode
 - WHEN the grid reports the moved layout
 - THEN it is handled as before
+
+@e2e exclude covered by src/views/__tests__/Views.viewModeLayout.methods.spec.js 'hands what the grid reports in edit mode to the page editor, as before' (vitest)
 
 ## Non-Functional Requirements
 
@@ -669,6 +677,8 @@ A placement whose `content.clear` is true SHALL, in view mode, start below the l
 - GIVEN the same dashboard
 - WHEN it is in edit mode
 - THEN the grid receives the placements unchanged, without `clear`
+
+@e2e exclude covered by src/views/__tests__/ViewsFillHeight.spec.js 'hands the placements over unchanged while editing' and 'marks a card that clears the rows above it, outside edit mode only' (vitest)
 
 #### Scenario: other dashboards are unchanged
 - GIVEN a dashboard with no placement that sets `content.clear`

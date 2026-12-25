@@ -73,11 +73,11 @@ class AdminTabCountsTest extends TestCase {
 	 * @return AdminTabCounts
 	 */
 	private function counter(): AdminTabCounts {
-		$this->announcements = $this->createMock(originalClassName: AnnouncementMapper::class);
-		$this->dashboards    = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->roleRules     = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
-		$this->playlists     = $this->createMock(originalClassName: KioskPlaylistMapper::class);
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->announcements = $this->createMock(AnnouncementMapper::class);
+		$this->dashboards    = $this->createMock(DashboardMapper::class);
+		$this->roleRules     = $this->createMock(RoleFeaturePermissionMapper::class);
+		$this->playlists     = $this->createMock(KioskPlaylistMapper::class);
+		$this->logger        = $this->createMock(LoggerInterface::class);
 
 		return new AdminTabCounts(
 			announcements: $this->announcements,

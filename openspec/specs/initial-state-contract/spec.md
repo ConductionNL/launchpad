@@ -261,11 +261,15 @@ When the workspace switches to another dashboard, the store SHOULD start `GET /a
 - **THEN** the reactions of "Team" and his personal layer on it are requested once, while the dashboard is read
 - **AND** the reactions bar and the "Hidden (n)" control show them without another request
 
+@e2e exclude covered by src/stores/__tests__/dashboard.switchReads.spec.js 'starts the reactions and the personal layer of a dashboard somebody else owns' and 'starts the follow-up reads before the dashboard read answers' (vitest; both start once, before the dashboard read answers) and src/utils/__tests__/carriedApiReads.early.spec.js 'answers the first matching GET from the early read, once' (vitest; the bar's own GET is answered from that read and not sent)
+
 #### Scenario: An early read nobody asks for expires
 
 - **GIVEN** Pieter switched to "Team" in edit mode, so the reactions bar is not shown
 - **WHEN** he leaves edit mode more than 5 seconds later
 - **THEN** the reactions bar requests the reactions from the server
+
+@e2e exclude covered by src/utils/__tests__/carriedApiReads.early.spec.js (vitest)
 
 ### Requirement: A reader page carries what image widgets may load from (REQ-INIT-013)
 
@@ -298,3 +302,22 @@ The manifest MUST list the dashboards the user owns AND the dashboards another u
 - GIVEN the recipient's manifest lists the granted dashboard
 - WHEN the administrator deletes the grant
 - THEN after the kept window the recipient's manifest MUST NOT list it any more
+
+### Requirement: The workspace carries the reader's stored preferences (REQ-INIT-015)
+
+The Workspace page SHOULD carry the optional key `user_preferences`: every
+preference the signed-in reader stored for LaunchPad, shaped
+`{values: {<stored key>: <value>}}`, each key as `GET /api/preferences/{key}`
+stores it without `pref_`, with `values` always a JSON object. A key never set
+MUST be absent. Without a user the key MUST be left out, so the shell asks the
+preferences endpoint as before. nextcloud-vue answers the saved-view menu and
+list-column reads from it instead of requesting them.
+
+@e2e exclude an initial-state payload with no visible surface of its own; pinned by tests/Unit/Controller/ShellBootReadsTest.php::testEveryStoredPreferenceTravelsAsUserPreferences (carried values, empty object, no user) and ::testTheShellReadsComeByInitialStateKey
+
+#### Scenario: The stored preferences come with the page
+
+- **GIVEN** Marieke stored a saved-view menu and the columns of a list
+- **WHEN** she opens the workspace
+- **THEN** the page carries both in `user_preferences.values` under their stored keys
+- **AND** the shell requests neither preference

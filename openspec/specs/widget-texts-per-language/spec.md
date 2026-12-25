@@ -33,16 +33,22 @@ a map on any other path MUST be refused with 400.
   `{"customTitle":{"nl":"Wachttijd KCC","en":"KCC waiting time"}}`
 - **AND** reading the placement MUST return the map as sent
 
+@e2e exclude covered by WidgetPlacementTextTranslationsTest::testTitleInTwoLanguagesRoundTrips (phpunit)
+
 #### Scenario: A plain string stays a plain string
 
 - **GIVEN** the same dashboard
 - **WHEN** she saves a text widget with `content.text` as a plain string
 - **THEN** it MUST be stored and returned unchanged
 
+@e2e exclude covered by tests/Unit/Service/PlacementUpdaterTest.php::testAPlainContentTextStaysAPlainString (phpunit)
+
 #### Scenario: A map on a URL is refused
 
 - **WHEN** a client sends `content.url` as `{ nl: '...', en: '...' }` on a link button
 - **THEN** the server MUST answer 400 naming the field
+
+@e2e exclude covered by tests/Unit/Controller/WidgetApiControllerRuleMatchTest.php::testAMapOnAUrlIsRefusedNamingTheField (phpunit)
 
 ### Requirement: The primary language is the primary variant (REQ-WTL-002)
 
@@ -58,6 +64,8 @@ so no text changes language.
 - **WHEN** Sanne makes English primary
 - **THEN** the header's title MUST be `{ nl: 'Welkom' }`, an English reader MUST still see "Welkom" (fallback) and a
   Dutch reader "Welkom"
+
+@e2e exclude covered by tests/Unit/Service/PlacementTextsTest.php::testAfterPromotionEveryReaderStillReadsThePinnedText (phpunit)
 
 ### Requirement: Every render path shows the reader's language with the primary as fallback (REQ-WTL-003)
 
@@ -124,20 +132,28 @@ rows' `widgetTreeJson` in place until REQ-WTL-005 drops the column.
 - **WHEN** the fold runs
 - **THEN** the header's title MUST be `{ nl: 'Welkom', en: 'Welcome' }`
 
+@e2e exclude covered by LanguageFoldTest::testDifferingTextsFoldOnce (phpunit)
+
 #### Scenario: Identical texts add nothing
 
 - **GIVEN** a copy whose texts equal the live ones
 - **THEN** the live placements MUST be unchanged and the report MUST say 0 texts folded
+
+@e2e exclude covered by LanguageFoldTest::testIdenticalTextsAddNothing (phpunit)
 
 #### Scenario: A widget only in the English copy
 
 - **GIVEN** the English copy holds a text widget that the live tree does not
 - **THEN** it MUST be appended hidden with `content.text` as `{ en: '...' }` and the report MUST name it
 
+@e2e exclude covered by LanguageFoldTest::testUnmatchedWidgetIsAppendedHidden (phpunit)
+
 #### Scenario: Second run
 
 - **WHEN** the fold runs again
 - **THEN** nothing MUST change and the report MUST say so
+
+@e2e exclude covered by LanguageFoldTest::testDifferingTextsFoldOnce and LanguageFoldTest::testUnmatchedWidgetIsAppendedHidden (phpunit): the second foldAll() reports 0 folded and 0 appended and adds no placement
 
 ### Requirement: widgetTreeJson is retired with a compatibility window (REQ-WTL-005)
 
@@ -151,10 +167,14 @@ are edited per language in the widget window. `copyFrom` MUST copy name and desc
 - **WHEN** a client sends `PUT /api/dashboards/{uuid}/translations/nl` with `widgetTreeJson`
 - **THEN** the server MUST answer 410 and change nothing
 
+@e2e exclude covered by DashboardTranslationApiControllerGuardsTest::testAWidgetTreeIsRetired (phpunit)
+
 #### Scenario: A read has no tree
 
 - **WHEN** `GET /api/dashboards/{uuid}/translations` is called
 - **THEN** no variant MUST carry `widgetTreeJson`
+
+@e2e exclude covered by DashboardTranslationTest::testJsonSerialize (phpunit; DashboardTranslationService::listVariantsWithCompleteness answers each variant's jsonSerialize)
 
 ### Requirement: The Languages tab shows how complete each language is (REQ-WTL-006)
 
@@ -192,6 +212,8 @@ every reader sees in their language.
 - **GIVEN** a version in which a header had `{ nl: 'Welkom', en: 'Welcome' }` and English was later removed
 - **WHEN** Sanne restores that version
 - **THEN** the header MUST hold both values again and English MUST be listed again
+
+@e2e exclude covered by DashboardVersionTextsTest::testRestoreKeepsBothLanguages (the placement keeps both values) and DashboardSnapshotTranslationsTest::testRestoringPutsBackEveryLanguage (the variant is listed again) (phpunit)
 
 ### Requirement: Launchpad's own widgets declare their translatable fields (REQ-WTL-008)
 

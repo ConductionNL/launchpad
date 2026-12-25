@@ -114,7 +114,7 @@ class FirstPaintPageTest extends TestCase {
 			'dashboard'  => ['uuid' => 'u-1', 'name' => 'Vandaag', 'gridColumns' => 12, 'isDefault' => 1],
 			'placements' => [self::placement(id: 1, widgetId: 'text')],
 		];
-		$user     = $this->createMock(originalClassName: IUser::class);
+		$user     = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn('Pieter Jansen');
 
 		$model = FirstPaintPage::model(

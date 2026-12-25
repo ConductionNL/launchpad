@@ -23,15 +23,16 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The audience of an announcement: everyone seen when it targets no group,
  * otherwise the members of its groups, deduplicated and sorted.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementAudience
- * @uses   \OCA\LaunchPad\Db\Announcement
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementAudience::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 class AnnouncementAudienceTest extends TestCase {
 
 	/**
@@ -93,4 +94,66 @@ class AnnouncementAudienceTest extends TestCase {
 
 		$this->assertSame(expected: ['42', 'alice', 'dave'], actual: $audience);
 	}//end testATargetedAnnouncementReachesItsGroupsMembersOnce()
+
+	/**
+	 * "Preview as" lists the people the targeting reaches, matched by name:
+	 * everyone without target groups, only members with them, each once,
+	 * sorted by name; a user without a display name shows the user id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	public function testSearchFollowsTheTargeting(): void {
+		$people = [
+			'sanne'  => 'Sanne de Vries',
+			'karin'  => 'Karin',
+			'pieter' => '',
+		];
+		$named  = function (array $uids) use ($people): array {
+			return array_map(function (string $uid) use ($people): IUser {
+				$user = $this->createMock(IUser::class);
+				$user->method('getUID')->willReturn($uid);
+				$user->method('getDisplayName')->willReturn($people[$uid]);
+				return $user;
+			}, $uids);
+		};
+		$matching = static fn (array $uids, string $query): array => array_values(
+			array_filter($uids, static fn (string $uid): bool => $query === '' || stripos(haystack: $uid, needle: $query) !== false)
+		);
+
+		$users = $this->createMock(IUserManager::class);
+		$users->method('search')->willReturnCallback(
+			fn (string $pattern, ?int $limit = null): array => $named($matching(array_keys($people), $pattern))
+		);
+		$staff = $this->createMock(IGroup::class);
+		$staff->method('searchUsers')->willReturnCallback(
+			fn (string $search, ?int $limit = null): array => $named($matching(['karin', 'pieter'], $search))
+		);
+		$front = $this->createMock(IGroup::class);
+		$front->method('searchUsers')->willReturnCallback(
+			fn (string $search, ?int $limit = null): array => $named($matching(['pieter'], $search))
+		);
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->method('get')->willReturnCallback(
+			static fn (string $gid): ?IGroup => ['Medewerkers' => $staff, 'Burgerzaken' => $front][$gid] ?? null
+		);
+
+		$audience = new AnnouncementAudience(groupManager: $groups, userManager: $users);
+
+		$this->assertSame(
+			expected: [
+				['id' => 'karin', 'displayName' => 'Karin'],
+				['id' => 'pieter', 'displayName' => 'pieter'],
+				['id' => 'sanne', 'displayName' => 'Sanne de Vries'],
+			],
+			actual: $audience->search(groups: [], query: '')
+		);
+		$this->assertSame(expected: ['sanne'], actual: array_column($audience->search(groups: [], query: 'san'), 'id'));
+		$this->assertSame(
+			expected: ['karin', 'pieter'],
+			actual: array_column($audience->search(groups: ['Medewerkers', 'Burgerzaken', 'Bestaat-niet'], query: ''), 'id')
+		);
+		$this->assertSame(expected: [], actual: $audience->search(groups: ['Medewerkers'], query: 'sanne'));
+	}//end testSearchFollowsTheTargeting()
 }//end class

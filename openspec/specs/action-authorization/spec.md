@@ -88,6 +88,8 @@ A label cell MUST be ticked when the group holds every id of the row, half-ticke
 - AND the table MUST redraw from the matrix the server returns
 - AND the message "Action matrix saved." MUST appear
 
+@e2e exclude covered by src/components/admin/__tests__/ActionAuthMatrix.spec.js 'sends the ticked group with admin, redraws from the saved matrix and says it is saved' (vitest)
+
 #### Scenario: A drawn label grants its actions together
 - GIVEN Fatima is an administrator on the Roles and permissions tab
 - WHEN she ticks the `redactie` column on the "Add widgets" row and presses "Save"
@@ -108,9 +110,8 @@ A label cell MUST be ticked when the group holds every id of the row, half-ticke
 
 On install, when the stored matrix is empty, the `InitializeActions` repair step MUST write the actions from `lib/actions.seed.json`, which grants the ordinary end-user actions to `@all` and keeps administrative actions at `["admin"]`. When the matrix already has entries it MUST leave them alone. The `ApplyActionBaseline` step SHALL, once per baseline version, widen only entries that still hold the untouched `["admin"]` default or are missing, and MUST leave every entry an administrator changed.
 
-@e2e exclude Install and upgrade repair steps; covered by tests/Unit/Repair/ApplyActionBaselineTest.php and tests/Unit/Service/ActionSeedCoverageTest.php.
-
 #### Scenario: Fresh install
+@e2e exclude Install repair step; covered by tests/Unit/Repair/ApplyActionBaselineTest.php and tests/Unit/Service/ActionSeedCoverageTest.php.
 - GIVEN LaunchPad is installed on an instance with no stored action matrix
 - WHEN the install repair steps run
 - THEN the matrix MUST equal the seed file's actions
@@ -124,6 +125,7 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - AND the admin surfaces MUST answer 403
 
 #### Scenario: An administrator's narrowing survives the upgrade
+@e2e exclude Upgrade repair step; covered by tests/Unit/Repair/ApplyActionBaselineTest.php.
 - GIVEN an administrator set `dashboard.list` to `["admin", "medewerkers"]`
 - WHEN a later version runs `ApplyActionBaseline`
 - THEN the entry for `dashboard.list` MUST still be `["admin", "medewerkers"]`

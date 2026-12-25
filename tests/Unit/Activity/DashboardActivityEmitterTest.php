@@ -32,6 +32,8 @@ use OCA\LaunchPad\Activity\Extension;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -39,14 +41,13 @@ use RuntimeException;
 
 /**
  * Unit tests for DashboardActivityEmitter.
- *
- * @covers \OCA\LaunchPad\Activity\DashboardActivityEmitter
- * @uses   \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
- * @uses   \OCA\LaunchPad\Activity\DebounceHelper
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardShare
  */
+#[CoversClass(\OCA\LaunchPad\Activity\DashboardActivityEmitter::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 class DashboardActivityEmitterTest extends TestCase {
 	/**
 	 * Publisher mock.
@@ -89,9 +90,9 @@ class DashboardActivityEmitterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->publisher   = $this->createMock(originalClassName: ActivityPublisher::class);
-		$this->shareMapper = $this->createMock(originalClassName: DashboardShareMapper::class);
-		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->publisher   = $this->createMock(ActivityPublisher::class);
+		$this->shareMapper = $this->createMock(DashboardShareMapper::class);
+		$this->logger      = $this->createMock(LoggerInterface::class);
 
 		$this->emitter = new DashboardActivityEmitter(
 			publisher: $this->publisher,

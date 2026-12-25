@@ -1,0 +1,51 @@
+{
+  "change": "widget-subscriptions",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4669,
+  "feature_branch": "feature/4669/widget-subscriptions",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`widgetSubscriptions.js`: `changeMatches`, `subscribeToSources` (folds bursts, forgets cached counts)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`tileCount.js`: `forgetTileCounts(change)`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`attentionFeed.js`: `loadAttentionFeed` returns the pairs it read (`read`)",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "TodayFirstWidget and AttentionWidget subscribe on mount, unsubscribe on unmount, reread quietly",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Vitest: `widgetSubscriptions.spec.js`; `TodayFirstWidget.spec.js` (ticked task leaves the rows and the sentence",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "nextcloud-vue: `CnObjectListWidget` and the stats block follow `cn:objects-changed` for their own pair (nextcloud-vue#3655)",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Banner and Klanttickets stat count the same thing: template v24 / seed v22 read `awaiting_customer` too, repair step",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Laptop: on the Vandaag board tick a task in Mijn taken; it leaves Vandaag eerst and the sentence recounts",
+      "status": "pending"
+    }
+  ]
+}

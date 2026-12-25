@@ -24,6 +24,7 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -31,9 +32,9 @@ use RuntimeException;
 /**
  * Untouched seeded brand tiles get the white logo on the brand colour.
  *
- * @covers \OCA\LaunchPad\Repair\RestyleSeededTiles
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-007-a-default-tile-is-the-brands-white-logo-on-the-brands-colour
  */
+#[CoversClass(\OCA\LaunchPad\Repair\RestyleSeededTiles::class)]
 class RestyleSeededTilesTest extends TestCase {
 
 	/**
@@ -53,7 +54,7 @@ class RestyleSeededTilesTest extends TestCase {
 	public function testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft(): void {
 		// One statement per legacy icon of every brand (six since #3320 added Sendent's third).
 		$patterns = array_sum(array: array_map(callback: 'count', array: SeedTileBrands::LEGACY_ICONS));
-		$output   = $this->createMock(originalClassName: IOutput::class);
+		$output   = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('Restyled '.$patterns.' seeded brand tile(s).');
 
 		$this->step(db: $this->db(changed: 1))->run($output);
@@ -140,7 +141,7 @@ class RestyleSeededTilesTest extends TestCase {
 	public function testTheStepIsNamed(): void {
 		$this->assertSame(
 			'Show the seeded brand tiles as a white logo on the brand color',
-			$this->step(db: $this->createMock(originalClassName: IDBConnection::class))->getName()
+			$this->step(db: $this->createMock(IDBConnection::class))->getName()
 		);
 	}//end testTheStepIsNamed()
 
@@ -150,9 +151,9 @@ class RestyleSeededTilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testADatabaseFailureIsAWarning(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException('gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The seeded brand tiles were not restyled: gone');
 		$output->expects($this->never())->method('info');
 
@@ -167,10 +168,10 @@ class RestyleSeededTilesTest extends TestCase {
 	 * @return RestyleSeededTiles
 	 */
 	private function step(IDBConnection $db): RestyleSeededTiles {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('imagePath')->willReturnCallback(static fn (string $app, string $file): string => '/apps/'.$app.'/img/'.$file);
 
-		return new RestyleSeededTiles($db, $urls, $this->createMock(originalClassName: LoggerInterface::class));
+		return new RestyleSeededTiles($db, $urls, $this->createMock(LoggerInterface::class));
 	}//end step()
 
 	/**
@@ -181,13 +182,13 @@ class RestyleSeededTilesTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(int $changed): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function () use ($changed): IQueryBuilder {
 			$index = count($this->statements);
 			$this->statements[$index] = ['set' => [], 'where' => []];
 			$params = [];
 
-			$expr = $this->createMock(originalClassName: IExpressionBuilder::class);
+			$expr = $this->createMock(IExpressionBuilder::class);
 			$expr->method('eq')->willReturnCallback(static function (string $x, string $y) use (&$params): string {
 				return $x.' = '.$params[$y];
 			});
@@ -195,7 +196,7 @@ class RestyleSeededTilesTest extends TestCase {
 				return $x.' LIKE '.$params[$y];
 			});
 
-			$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+			$qb = $this->createMock(IQueryBuilder::class);
 			$qb->method('expr')->willReturn($expr);
 			$qb->method('createNamedParameter')->willReturnCallback(static function (mixed $value) use (&$params): string {
 				$name = ':p'.count($params);

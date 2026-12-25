@@ -82,11 +82,11 @@ class AdminCleanupControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->cleanupService = $this->createMock(originalClassName: OrphanedDataCleanupService::class);
-		$this->registry = $this->createMock(originalClassName: CategoryRegistryService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->cleanupService = $this->createMock(OrphanedDataCleanupService::class);
+		$this->registry = $this->createMock(CategoryRegistryService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
 	}
 
 	/**
@@ -120,7 +120,7 @@ class AdminCleanupControllerTest extends TestCase {
 			return;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($userId);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturn($isAdmin);

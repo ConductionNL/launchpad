@@ -20,13 +20,14 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\TileLinkTarget;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\TileLinkTarget
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
  */
+#[CoversClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
 class TileLinkTargetTest extends TestCase {
 
 	/**

@@ -52,7 +52,7 @@ class AllowedSitesModeTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function configWith(array &$values): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return $values[$key] ?? $default;
@@ -121,6 +121,50 @@ class AllowedSitesModeTest extends TestCase {
 
 		$this->assertTrue(condition: $service->hasStoredMode());
 	}//end testModeReadsListUnlessSet()
+
+	/**
+	 * An upgrade stores no mode (the Allow all step runs on install only), so the install
+	 * keeps reading its list: both hosts with their purposes, and an unlisted host refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUpgradedInstallKeepsItsList(): void {
+		$values  = [
+			AllowedSitesService::CONFIG_KEY => '[{"host":"kcc-api.zuiddrecht.nl","embed":false,"fetch":true},'
+				. '{"host":"app.powerbi.com","embed":true,"fetch":false}]',
+		];
+		$service = new AllowedSitesService(appConfig: $this->configWith(values: $values));
+
+		$this->assertSame(expected: 'list', actual: $service->mode());
+		$this->assertSame(expected: ['kcc-api.zuiddrecht.nl'], actual: $service->hostsFor(purpose: 'fetch'));
+		$this->assertSame(expected: ['app.powerbi.com'], actual: $service->hostsFor(purpose: 'embed'));
+		$this->assertNull(actual: $service->refusal(url: 'https://app.powerbi.com/r', purpose: 'embed'));
+		$this->assertSame(
+			expected: AllowedSitesService::REASON_HOST_NOT_ALLOWED,
+			actual: $service->refusal(url: 'https://status.example.net/', purpose: 'fetch')
+		);
+	}//end testAnUpgradedInstallKeepsItsList()
+
+	/**
+	 * An upgraded install whose list was empty reads Only this list and admits no host.
+	 *
+	 * @return void
+	 */
+	public function testAnUpgradedInstallWithAnEmptyListAdmitsNothing(): void {
+		$values  = [AllowedSitesService::CONFIG_KEY => '[]'];
+		$service = new AllowedSitesService(appConfig: $this->configWith(values: $values));
+
+		$this->assertSame(expected: 'list', actual: $service->mode());
+		$this->assertSame(expected: [], actual: $service->getSites());
+		$this->assertSame(
+			expected: AllowedSitesService::REASON_HOST_NOT_ALLOWED,
+			actual: $service->refusal(url: 'https://app.powerbi.com/r', purpose: 'embed')
+		);
+		$this->assertSame(
+			expected: AllowedSitesService::REASON_HOST_NOT_ALLOWED,
+			actual: $service->refusal(url: 'https://www.example.com/', purpose: 'embed')
+		);
+	}//end testAnUpgradedInstallWithAnEmptyListAdmitsNothing()
 
 	/**
 	 * An unknown mode is refused and nothing is stored.
@@ -259,12 +303,12 @@ class AllowedSitesModeTest extends TestCase {
 	public function testEmbeddedPageFollowsTheMode(): void {
 		$values  = self::valuesFor(mode: 'all');
 		$config  = $this->configWith(values: $values);
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->expects($this->never())->method('newClient');
 		$iframe  = new IframeService(
 			appConfig: $config,
 			clientService: $clients,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			guard: $this->guard()
 		);
 

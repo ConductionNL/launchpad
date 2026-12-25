@@ -14,23 +14,24 @@ declare(strict_types=1);
 namespace Unit\Mcp;
 
 use OCA\LaunchPad\Exception\McpToolRefusedException;
-use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\LaunchPadToolProvider;
-use OCA\OpenRegister\Mcp\IMcpToolProvider;
-use PHPUnit\Framework\Attributes\DataProvider;
-use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\McpEngagementTools;
+use OCA\OpenRegister\Mcp\IMcpToolProvider;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+use Psr\Container\ContainerInterface;
 
 /**
  * The catalogue's ids and annotations, and dispatch.
- *
- * @covers \OCA\LaunchPad\Mcp\LaunchPadToolProvider
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Exception\McpToolRefusedException
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\LaunchPadToolProvider::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\McpToolRefusedException::class)]
 class LaunchPadToolProviderTest extends TestCase {
 
 	/**
@@ -93,12 +94,12 @@ class LaunchPadToolProviderTest extends TestCase {
 	 * @return LaunchPadToolProvider
 	 */
 	private function provider(array $handlers = []): LaunchPadToolProvider {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$handlers += [IUserSession::class => $session];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(callback: static fn (string $id): object => $handlers[$id]);
 
 		return new LaunchPadToolProvider(container: $container);
@@ -176,7 +177,7 @@ class LaunchPadToolProviderTest extends TestCase {
 	public function testEachToolDispatchesToItsHandler(): void {
 		$handlers = [];
 		foreach (LaunchPadToolProvider::TOOL_HANDLERS as $id => [$class, $method]) {
-			$handlers[$class] ??= $this->createMock(originalClassName: $class);
+			$handlers[$class] ??= $this->createMock($class);
 			$handlers[$class]->method($method)->willReturnCallback(
 				callback: static fn (array $args): array => ['tool' => $id, 'args' => $args]
 			);
@@ -234,7 +235,7 @@ class LaunchPadToolProviderTest extends TestCase {
 	#[DataProvider('refusals')]
 	public function testARefusalIsThrown(string $toolId, string $code): void {
 		[$class, $method] = LaunchPadToolProvider::TOOL_HANDLERS[$toolId];
-		$handler = $this->createMock(originalClassName: $class);
+		$handler = $this->createMock($class);
 		$handler->method($method)->willReturn(McpArgumentValidator::error(code: $code, message: 'Refused.'));
 
 		$refusal = $this->refusalOf(provider: $this->provider(handlers: [$class => $handler]), toolId: $toolId, arguments: ['dashboardId' => 3]);
@@ -269,7 +270,7 @@ class LaunchPadToolProviderTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWriteCarriesItsAuditRecord(): void {
-		$engagement = $this->createMock(originalClassName: McpEngagementTools::class);
+		$engagement = $this->createMock(McpEngagementTools::class);
 		$engagement->method('addReaction')->willReturn(['counts' => []]);
 		$engagement->method('removeReaction')->willReturn(['isError' => true, 'error' => 'forbidden', 'message' => 'No.']);
 		$provider = $this->provider(handlers: [McpEngagementTools::class => $engagement]);

@@ -19,6 +19,7 @@ use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\AdminSettingsService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class AdminSettingsServiceTest extends TestCase {
@@ -717,10 +718,10 @@ class AdminSettingsServiceTest extends TestCase {
 	}//end testUpdateSettingsSkipsNullQuicksearchFallbackTarget()
 
 	/**
-	 * @dataProvider provideValidQuicksearchFallbackTargets
 	 *
 	 * @param string $value the candidate value.
 	 */
+	#[DataProvider('provideValidQuicksearchFallbackTargets')]
 	public function testIsValidQuicksearchFallbackTargetAcceptsValidValues(string $value): void {
 		$this->assertTrue($this->service->isValidQuicksearchFallbackTarget($value));
 	}//end testIsValidQuicksearchFallbackTargetAcceptsValidValues()
@@ -738,10 +739,10 @@ class AdminSettingsServiceTest extends TestCase {
 	}//end provideValidQuicksearchFallbackTargets()
 
 	/**
-	 * @dataProvider provideInvalidQuicksearchFallbackTargets
 	 *
 	 * @param string|null $value the candidate value.
 	 */
+	#[DataProvider('provideInvalidQuicksearchFallbackTargets')]
 	public function testIsValidQuicksearchFallbackTargetRejectsInvalidValues(?string $value): void {
 		$this->assertFalse($this->service->isValidQuicksearchFallbackTarget($value));
 	}//end testIsValidQuicksearchFallbackTargetRejectsInvalidValues()

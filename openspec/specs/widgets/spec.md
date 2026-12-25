@@ -875,6 +875,7 @@ When a Nextcloud dashboard widget declares a reload interval above zero, LaunchP
 When a person places a widget that another Nextcloud app registers, such as the Mail app's mailbox widget or Deck's upcoming cards, LaunchPad MUST ask that app for the items it holds for the viewer and list them with their title, subtitle and icon. Each item MUST link to the item in its own app. When the app returns no items, the widget MUST show the app's own empty message.
 
 #### Scenario: A mailbox preview
+@e2e exclude covered by src/components/__tests__/WidgetRenderer.ncItems.spec.js::lists the latest messages with sender and subject, each opening in Mail (vitest): WidgetRenderer mounted on the app's item answer, the library's NcDashboardWidget stood in; the items list and empty slot are the library's
 
 - **GIVEN** the Mail app is enabled and Pieter placed its mailbox widget on "Mijn werkplek"
 - **WHEN** he opens the Workspace page
@@ -882,6 +883,7 @@ When a person places a widget that another Nextcloud app registers, such as the 
 - **AND** clicking a message opens it in Mail
 
 #### Scenario: Open tasks from a planning app
+@e2e exclude covered by src/components/__tests__/WidgetRenderer.ncItems.spec.js::lists the Deck cards assigned to the reader with their due dates, each opening in Deck (vitest): WidgetRenderer mounted on the app's item answer, the library's NcDashboardWidget stood in; the items list and empty slot are the library's
 
 - **GIVEN** Deck is enabled and Sanne placed its upcoming cards widget on her dashboard
 - **WHEN** she opens the Workspace page
@@ -889,6 +891,7 @@ When a person places a widget that another Nextcloud app registers, such as the 
 - **AND** clicking a card opens it in Deck
 
 #### Scenario: Nothing to show
+@e2e exclude covered by src/components/__tests__/WidgetRenderer.ncItems.spec.js::shows the empty message the app supplies when it returns no items (vitest): WidgetRenderer mounted on the app's item answer, the library's NcDashboardWidget stood in; the items list and empty slot are the library's
 
 - **GIVEN** Pieter's mailbox has no messages the Mail widget returns
 - **WHEN** he opens the Workspace page
@@ -1066,7 +1069,7 @@ A widget type the reader's role may not add (role feature permissions) SHALL be 
 
 ### Requirement: The assistant line (REQ-WDG-045)
 
-When the server has a text-to-text assistant for the reader (Nextcloud task processing, `core:text2text`), the picker SHALL show, above the search, a line "Describe what you need" with a field and an Ask button. Asking SHALL send the need and the cards the reader may add (key, name, what it does) and SHALL show the proposal as the proposed widget's name with one sentence why, and the button "Place it like this", which places that widget as Add widget does. The proposal SHALL always be one of the offered cards; any other answer SHALL be shown as "No widget fits; choose one below". Without an assistant the line SHALL NOT be shown. Nothing about the need SHALL be stored by Launchpad, and a proposal SHALL be rate limited per user.
+When the server has a text-to-text assistant for the reader (Nextcloud task processing, `core:text2text`), the picker SHALL show, above the search, a line "Describe what you need" with a field and an Ask button. Asking SHALL send the need and the cards the reader may add (key, name, what it does) and SHALL show the proposal as the proposed widget's name with one sentence why, and the button "Place it like this", which places that widget as Add widget does; a proposed app tile opens the App or link tile form (REQ-WDG-040) with its app ticked, as choosing the tile card does. The proposal SHALL always be one of the offered cards; any other answer SHALL be shown as "No widget fits; choose one below". Without an assistant the line SHALL NOT be shown. Nothing about the need SHALL be stored by Launchpad, and a proposal SHALL be rate limited per user.
 
 #### Scenario: Ask the assistant
 
@@ -1074,7 +1077,8 @@ When the server has a text-to-text assistant for the reader (Nextcloud task proc
 - **AND** Pieter opens Add widget on My workspace
 - **WHEN** he describes "where I handle my cases" and asks
 - **THEN** the line proposes the app tile Case system with one sentence why
-- **AND** Place it like this places a one-cell tile for Case system on My workspace
+- **AND** Place it like this opens the App or link tile form with Case system ticked
+- **AND** adding from that form places a one-cell tile for Case system on My workspace
 
 #### Scenario: No assistant
 
@@ -1155,6 +1159,8 @@ rows.
 - **WHEN** each type is rendered as a miniature
 - **THEN** each renders without a request, and a type without sample content fails the check
 
+@e2e exclude covered by src/components/__tests__/widgetMiniatures.registry.spec.js 'has sample content for every type' and 'draws %s from its sample with preview and sends no request' (vitest)
+
 ### Requirement: Add widget is the only way to add to a dashboard (REQ-WDG-049)
 
 Tiles SHALL be added through Add widget, kind Tiles and links (Ruben's review of 27 Nov 2026, item 9). The edit bar,
@@ -1168,21 +1174,24 @@ the empty state and the More menu SHALL NOT offer a separate "Add tiles" button 
 
 ### Requirement: The widget action menu follows the mode (REQ-WDG-050)
 
-In view mode a widget MUST show an action menu ("...") only when it has an action for the reader: its own user
-actions (such as refresh) or Hide for me on a dashboard the reader does not own. A widget without such an action, a
-tile among them, MUST show no action menu. "Create embed token" MUST NOT be offered in view mode.
+In view mode every card MUST show an action menu ("⋯") for every reader, on any dashboard, listing the items of
+REQ-WDG-061. A placement's `showActions: false` MUST NOT hide it. A tile, the title widget (REQ-TTL-003), the
+today-first hero (it holds the page's More at its top right) and the export render MUST show no action menu.
+"Create embed token" MUST NOT be offered in view mode.
 
 In edit mode every widget, at the top level and inside a well (container) or a tabs widget, MUST have an action menu
 with Configure, Duplicate, Create embed token and Remove. Create embed token MUST be offered only to people who may
 create embed tokens, MUST open the embed token form of launchpad's admin page with this widget chosen, MUST ask to
 save first when the draft has changes (REQ-EDIT-003), and MUST be disabled for a widget the draft added but has not
-saved. There is no board for this menu yet (Ruben's review of 27 Nov 2026, item 21).
+saved. The view-mode menu follows the WidgetChrome board; there is no board for the edit-mode menu yet (Ruben's
+review of 27 Nov 2026, item 21).
 
 #### Scenario: View mode shows no embed action
 
 - **GIVEN** an administrator views a dashboard with a tile, a text widget and a news widget
 - **WHEN** they hover over each widget
-- **THEN** the tile and the text widget MUST show no action menu
+- **THEN** the tile MUST show no action menu
+- **AND** the text widget and the news widget MUST each show an action menu that starts with Refresh
 - **AND** no widget MUST offer Create embed token
 
 #### Scenario: Edit mode offers the embed action
@@ -1318,11 +1327,15 @@ carried dashboard requests nothing at start.
 - **WHEN** launchpad-main starts
 - **THEN** the renderer chunks of the widgets on the first screen are requested before the dashboard view mounts
 
+@e2e exclude covered by src/utils/__tests__/firstViewport.spec.js 'starts the first-screen renderers of the dashboard the page carries' (vitest; src/main.js calls preloadFirstLoadRenderers before app.mount)
+
 #### Scenario: A page without a carried dashboard
 
 - **GIVEN** a page of launchpad-main that does not carry a dashboard (Marketplace, Reports)
 - **WHEN** launchpad-main starts
 - **THEN** no renderer chunk is requested at start
+
+@e2e exclude covered by src/utils/__tests__/firstViewport.spec.js 'starts nothing without a carried dashboard' (vitest)
 
 ### Requirement: REQ-WDG-055 A widget can lie on the page ground
 
@@ -1334,6 +1347,7 @@ outside edit mode, also in the board look, while keeping its title. In edit mode
 - **GIVEN** the board look and an announcements placement with `surface` `ground`
 - **WHEN** the page renders outside edit mode
 - **THEN** no hairline box stands around the title and the cards
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.chrome.spec.js 'drops the frame and body padding but keeps the title for styleConfig.surface "ground"' (vitest; an announcements placement on the ground is borderless and flush, with the title kept)
 
 ### Requirement: REQ-ATT-WHEN-001 An attention row's "when" is readable text
 An attention widget SHALL draw the "when" column of an error row in the theme's error TEXT colour
@@ -1344,10 +1358,12 @@ background colours (`--color-error`, `--color-warning`), so the date meets WCAG 
 - GIVEN an attention list in the list layout with an error row whose "when" reads "vandaag"
 - WHEN it renders on Nextcloud 34 with the default theme
 - THEN "vandaag" is drawn in #8A0000, not in #FFE7E7
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.colours.spec.js 'draws a warning or error "when" in the severity text colour' (vitest; the rule is --color-error-text, which Nextcloud 34 sets to #8A0000)
 
 #### Scenario: soon row
 - GIVEN a warning row whose "when" reads "5 dec"
 - THEN "5 dec" is drawn in the warning text colour (#664700 in the default theme)
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.colours.spec.js 'draws a warning or error "when" in the severity text colour' (vitest; the rule is --color-warning-text)
 
 ### Requirement: REQ-ATT-PLAIN-001 An attention list can draw its rows as text
 An attention widget with `content.layout: "list"` and `content.plainRows: true` SHALL draw each row's title in the main
@@ -1358,10 +1374,13 @@ Without `plainRows: true` the rows SHALL look as before.
 - GIVEN an attention placement with `layout: "list"` and `plainRows: true`
 - WHEN it renders under a theme that colours and underlines every link
 - THEN the titles are dark, the reasons grey, and nothing is underlined
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.colours.spec.js 'draws plain rows with dark titles, grey reasons and no underline' (vitest; the rules beat a theme's !important link colours)
 
 #### Scenario: option left out
 - GIVEN an attention placement without `plainRows`
 - THEN the widget has no `attention-widget--plain-rows` class and renders as before
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/AttentionWidget.spec.js 'draws plain rows only with plainRows true (REQ-ATT-PLAIN-001)' (vitest)
 
 ### Requirement: REQ-WDG-057 A placement can set its own header note
 A placement's `content.headerNote` SHALL show right of the card title, where a widget's reported note (REQ-WDG-056)
@@ -1374,6 +1393,8 @@ shows. A note the widget reports SHALL take its place.
 #### Scenario: reported note wins
 - GIVEN the same placement whose widget reports the note "3 open"
 - THEN the card head shows "3 open"
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'lets a reported note take its place' (vitest)
 
 ### Requirement: A card can keep the height of its content
 
@@ -1429,9 +1450,13 @@ the widget's header note right after the title. Without it the card MUST stay st
 - WHEN the people widget reports "11 collega's, 9 aanwezig"
 - THEN the card is single-row and the note sits after the title, not among the actions
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'passes singleRow on and puts the note after the title, not among the actions' (vitest)
+
 #### Scenario: Default (placement can lay its card out as one row)
 - GIVEN a placement without `singleRow`
 - THEN the card is stacked and the note sits among the header actions, as before
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'keeps the stacked card and the note among the actions by default' (vitest)
 
 ### Requirement: REQ-WDG-070 A section heading can carry a link and leave out its rule
 
@@ -1464,11 +1489,15 @@ event SHALL render as before.
 - **WHEN** the widget emits `header` with note "9 of 11 present"
 - **THEN** "9 of 11 present" shows in the card header right of the title
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'shows the note a widget reports in the header actions' (vitest)
+
 #### Scenario: The note clears
 
 - **GIVEN** a card showing a header note
 - **WHEN** the widget emits `header` with no note
 - **THEN** no note shows
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'clears the note on an empty or malformed payload' (vitest)
 
 ### Requirement: REQ-WDG-055 A placement can carry its own title icon
 
@@ -1509,10 +1538,38 @@ a reported one.
 - WHEN the card renders
 - THEN the link sits at the card foot under a rule
 
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'makes the link a widget reports the card foot link' (vitest; the rule above the foot is the library card's footer)
+
 #### Scenario: The placement link wins
 - GIVEN a placement with its own `headerLink`
 - WHEN its widget reports a different link
 - THEN the card keeps the placement's link
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.headNote.spec.js 'keeps the placement link over a reported one, and clears a reported one on a payload without it' (vitest)
+
+### Requirement: The reader menu follows the board order (REQ-WDG-061)
+
+In view mode a card's action menu ("⋯") MUST list, in this order: the actions the
+widget hands to the card's menu (such as an object list's Add with
+`content.addPlacement: "menu"`), Refresh, Hide for me where the reader may hide the
+widget, one separator, then Documentation, Request a feature and Report a bug.
+Refresh MUST be offered on every card that shows the menu and MUST reload that
+widget's content. The order follows the WidgetChrome board.
+
+#### Scenario: A task list puts its Add first
+
+- **GIVEN** the Mijn taken widget with `allowCreate: true` and `addPlacement: "menu"`
+- **WHEN** the reader opens its ⋯ menu
+- **THEN** the first item MUST be "Nieuwe taak", followed by Refresh
+- **AND** choosing "Nieuwe taak" MUST open the create form
+
+#### Scenario: Every card offers Refresh and the help items
+
+- **GIVEN** a weather widget on a shared dashboard
+- **WHEN** the reader opens its ⋯ menu
+- **THEN** it MUST list Refresh, Hide for me, a separator, Documentation, Request a feature and Report a bug, in that order
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.menuOrder.spec.js 'lists widget actions, Refresh, Hide for me, a separator, then the help items' and 'offers Refresh and Request a feature on a card that is not the people widget' (vitest), and checked live on Nextcloud 35 on 25 Dec 2026 (ConductionNL/nextcloud-vue#3663)
 
 ### Requirement: Add widget is the shared widget picker (REQ-WDG-071)
 
@@ -1538,7 +1595,8 @@ The assistant line (REQ-WDG-045) SHALL be launchpad's content in the picker's `#
 - **AND** Pieter opens Add widget on My workspace
 - **WHEN** he describes "where I handle my cases" and asks
 - **THEN** the line above the search proposes the app tile Case system with one sentence why
-- **AND** Place it like this places a one-cell tile for Case system in the draft
+- **AND** Place it like this opens the App or link tile form inside the window with Case system ticked
+- **AND** adding from that form places a one-cell tile for Case system in the draft
 
 #### Scenario: The tile form opens inside the window
 - **GIVEN** Add widget is open on Tiles and links

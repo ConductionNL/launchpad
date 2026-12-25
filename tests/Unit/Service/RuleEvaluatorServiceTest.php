@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
 use OCA\LaunchPad\Service\UserAttributeResolver;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -58,8 +59,8 @@ class RuleEvaluatorServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->adminTemplateService = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->attrResolver = $this->createMock(originalClassName: UserAttributeResolver::class);
+		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
+		$this->attrResolver = $this->createMock(UserAttributeResolver::class);
 		$this->service = new RuleEvaluatorService(
 			adminTemplateService: $this->adminTemplateService,
 			attrResolver: $this->attrResolver,
@@ -114,6 +115,22 @@ class RuleEvaluatorServiceTest extends TestCase {
 	}//end testGroupRuleDoesNotMatchADisjointUser()
 
 	/**
+	 * The groups are read at every evaluation: a group the sign-in adds counts at once, and one the identity provider
+	 * stops sending no longer does.
+	 *
+	 * @return void
+	 */
+	public function testAGroupRuleFollowsTheMembershipAtEveryEvaluation(): void {
+		$this->adminTemplateService->method('getUserGroupIdsFor')->with('pieter')
+			->willReturnOnConsecutiveCalls(['staff'], ['staff', 'KCC'], ['staff']);
+		$rule = $this->rule(type: ConditionalRule::TYPE_GROUP, config: ['groups' => ['KCC']]);
+
+		$this->assertFalse(condition: $this->service->evaluateRule(rule: $rule, userId: 'pieter'));
+		$this->assertTrue(condition: $this->service->evaluateRule(rule: $rule, userId: 'pieter'));
+		$this->assertFalse(condition: $this->service->evaluateRule(rule: $rule, userId: 'pieter'));
+	}//end testAGroupRuleFollowsTheMembershipAtEveryEvaluation()
+
+	/**
 	 * Group rule without target groups never matches.
 	 *
 	 * @return void
@@ -163,12 +180,12 @@ class RuleEvaluatorServiceTest extends TestCase {
 	}//end timeCases()
 
 	/**
-	 * @dataProvider timeCases
 	 * @param string $now Now.
 	 * @param array $config Config.
 	 * @param bool $expected Expected.
 	 * @return void
 	 */
+	#[DataProvider('timeCases')]
 	public function testTimeRule(string $now, array $config, bool $expected): void {
 		$this->assertSame(
 			expected: $expected,
@@ -197,12 +214,12 @@ class RuleEvaluatorServiceTest extends TestCase {
 	}//end dateCases()
 
 	/**
-	 * @dataProvider dateCases
 	 * @param string $now Now.
 	 * @param array $config Config.
 	 * @param bool $expected Expected.
 	 * @return void
 	 */
+	#[DataProvider('dateCases')]
 	public function testDateRule(string $now, array $config, bool $expected): void {
 		$this->assertSame(
 			expected: $expected,

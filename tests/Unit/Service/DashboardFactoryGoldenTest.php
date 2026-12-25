@@ -23,16 +23,17 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DashboardFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
 /**
  * The factory's entities, case by case.
- *
- * @covers \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
 class DashboardFactoryGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-factory.json';

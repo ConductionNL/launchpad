@@ -67,8 +67,8 @@ class AdminControllerSettingsValidationTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(originalClassName: AdminSettingsService::class);
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$this->settingsService = $this->createMock(AdminSettingsService::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => $this->params[$key] ?? $default
 		);
@@ -76,22 +76,22 @@ class AdminControllerSettingsValidationTest extends TestCase {
 		$this->controller = new AdminController(
 			request: $request,
 			templates: new AdminTemplateTools(
-				templateService: $this->createMock(originalClassName: AdminTemplateService::class),
-				exportService: $this->createMock(originalClassName: ExportService::class),
-				importService: $this->createMock(originalClassName: ImportService::class),
-				resyncService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\TemplateResyncService::class)
+				templateService: $this->createMock(AdminTemplateService::class),
+				exportService: $this->createMock(ExportService::class),
+				importService: $this->createMock(ImportService::class),
+				resyncService: $this->createMock(\OCA\LaunchPad\Service\TemplateResyncService::class)
 			),
 			settings: new AdminSettingsTools(
 				settingsService: $this->settingsService,
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				footerService: $this->createMock(originalClassName: FooterService::class),
-				setupWizardService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\SetupWizardService::class)
+				groupManager: $this->createMock(IGroupManager::class),
+				footerService: $this->createMock(FooterService::class),
+				setupWizardService: $this->createMock(\OCA\LaunchPad\Service\SetupWizardService::class)
 			),
 			context: new AdminContext(caller: new AdminCallerAndRoles(
-				roleService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\RoleService::class),
-				feedRefresh: $this->createMock(originalClassName: \OCA\LaunchPad\Service\FeedRefreshService::class),
-				userSession: $this->createMock(originalClassName: IUserSession::class),
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				roleService: $this->createMock(\OCA\LaunchPad\Service\RoleService::class),
+				feedRefresh: $this->createMock(\OCA\LaunchPad\Service\FeedRefreshService::class),
+				userSession: $this->createMock(IUserSession::class),
+				actionAuth: $this->createMock(ActionAuthService::class)
 			), responseHelper: new ResponseHelper(logger: new NullLogger()))
 		);
 	}//end setUp()

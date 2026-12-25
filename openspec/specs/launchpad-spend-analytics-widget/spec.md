@@ -42,6 +42,7 @@ the runtime GraphQL endpoints it consumes — never an entry in
 `manifest.dependencies`.
 
 #### Scenario: Widget type listed in registry completeness test
+@e2e exclude covered by src/constants/__tests__/widgetRegistry.completeness.spec.js (vitest): `spend-analytics` is in lib/widget-types.json (EXPECTED_TYPES); 'registry keys MUST equal EXPECTED_TYPES', 'listWidgetTypes() MUST surface every EXPECTED_TYPES entry with non-null form + renderer' and 'every registered entry MUST have displayName, defaultContent, and icon set' run green
 
 
 - **GIVEN** the registry completeness test (REQ-WDG-023 EXPECTED_TYPES)

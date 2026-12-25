@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageController;
+use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageSettingsSources;
 use OCA\LaunchPad\Controller\PageSources;
 use OCA\LaunchPad\Db\Dashboard;
@@ -38,24 +38,25 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\PageController
- * @uses   \OCA\LaunchPad\Controller\PageSources
- * @uses   \OCA\LaunchPad\Controller\PageSettingsSources
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Support\FleetAppId
- * @uses \OCA\LaunchPad\Controller\PageDashboards
- * @uses \OCA\LaunchPad\Controller\ShellBootReads
- * @uses \OCA\LaunchPad\Controller\VisibleDashboards
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- */
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceStylesheets::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\FleetAppId::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -165,9 +166,9 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntegrationAppIsAskedAboutForTheViewer(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId, $viewer): bool => $appId === 'openregister' && $viewer === $user
 		);
@@ -185,21 +186,21 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenamedFleetAppAnswersWithItsInstalledId(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$check = new ReflectionMethod(PageController::class, 'enabledFleetAppId');
 
-		$legacy = $this->createMock(originalClassName: IAppManager::class);
+		$legacy = $this->createMock(IAppManager::class);
 		$legacy->method('isInstalled')->willReturnCallback(static fn (string $appId): bool => $appId === 'procest');
 		$legacy->method('isEnabledForUser')->willReturn(true);
 		$this->assertSame(expected: 'procest', actual: $check->invoke($this->controllerWithApps(appManager: $legacy), 'dossiq'));
 
-		$disabled = $this->createMock(originalClassName: IAppManager::class);
+		$disabled = $this->createMock(IAppManager::class);
 		$disabled->method('isInstalled')->willReturn(true);
 		$disabled->method('isEnabledForUser')->willReturn(false);
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $disabled), 'dossiq'));
 
-		$absent = $this->createMock(originalClassName: IAppManager::class);
+		$absent = $this->createMock(IAppManager::class);
 		$absent->method('isInstalled')->willReturn(false);
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $absent), 'dossiq'));
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'dossiq'));
@@ -441,19 +442,59 @@ class PageControllerHelpersTest extends TestCase {
 		}
 	}
 	/**
-	 * The workspace, the public page and the kiosk screen link nextcloud-vue's
-	 * stylesheet ahead of the app's own, then the script's extracted component
-	 * styles; any other script keeps the app stylesheet only.
+	 * The public page and the kiosk screen link nextcloud-vue's stylesheet
+	 * ahead of the app's own, then the script's extracted component styles; the
+	 * Workspace links the app stylesheet only and preloads the other two in that
+	 * order, so they do not hold back the first-paint shell (REQ-FPS-007); any
+	 * other script keeps the app stylesheet only.
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
+	 * @spec openspec/specs/first-paint-shell/spec.md
 	 *
 	 * @return void
 	 */
 	public function testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst(): void {
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-main'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-main'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: PageController::stylesFor(script: 'launchpad-public'));
+		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-public'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
+		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-kiosk'));
 		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-embed'));
+		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
+
+	/**
+	 * The Workspace page carries a preload link for each deferred stylesheet,
+	 * in order; the public page carries none (REQ-FPS-007).
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md
+	 *
+	 * @return void
+	 */
+	public function testTheWorkspacePageCarriesAPreloadLinkPerDeferredSheet(): void {
+		$addAssets = new ReflectionMethod(PageController::class, 'addAssets');
+		$before    = \OC_Util::$headers;
+		try {
+			\OC_Util::$headers = [];
+			$addAssets->invoke($this->controller, 'launchpad-public');
+			$this->assertSame(expected: [], actual: \OC_Util::$headers);
+
+			$addAssets->invoke($this->controller, 'launchpad-main');
+			$styles = array_map(
+				static fn (array $header): string => (string) ($header['attributes']['data-launchpad-style'] ?? ''),
+				\OC_Util::$headers
+			);
+			$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: $styles);
+			foreach (\OC_Util::$headers as $header) {
+				$this->assertSame(expected: 'link', actual: $header['tag']);
+				$this->assertSame(expected: 'preload', actual: $header['attributes']['rel']);
+				$this->assertSame(expected: 'style', actual: $header['attributes']['as']);
+			}
+		} finally {
+			\OC_Util::$headers = $before;
+		}
+	}//end testTheWorkspacePageCarriesAPreloadLinkPerDeferredSheet()
+
 
 }

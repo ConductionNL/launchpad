@@ -27,19 +27,20 @@ use OCA\LaunchPad\Kernel\Contracts\AnnouncementServiceInterface;
 use OCA\LaunchPad\Service\AnnouncementAudience;
 use OCA\LaunchPad\Service\AnnouncementReceiptReport;
 use OCA\LaunchPad\Service\ReadReceiptPeople;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementReceiptReport.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementReceiptReport
- * @uses   \OCA\LaunchPad\Db\AnnouncementReceipt
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementReceiptReport::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AnnouncementReceipt::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class AnnouncementReceiptReportTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';
@@ -71,9 +72,9 @@ class AnnouncementReceiptReportTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->announcements = $this->createMock(originalClassName: AnnouncementServiceInterface::class);
-		$this->receipts      = $this->createMock(originalClassName: AnnouncementReceiptMapper::class);
-		$this->audience      = $this->createMock(originalClassName: AnnouncementAudience::class);
+		$this->announcements = $this->createMock(AnnouncementServiceInterface::class);
+		$this->receipts      = $this->createMock(AnnouncementReceiptMapper::class);
+		$this->audience      = $this->createMock(AnnouncementAudience::class);
 		$this->announcements->method('isAuthor')->willReturnCallback(static fn (string $userId): bool => $userId === 'femke');
 		$this->audience->method('members')->willReturn(['anna', 'bart', 'cor', 'dirk']);
 		$this->receipts->method('findByAnnouncement')->willReturn(
@@ -92,7 +93,7 @@ class AnnouncementReceiptReportTest extends TestCase {
 	 * @return AnnouncementReceiptReport
 	 */
 	private function service(): AnnouncementReceiptReport {
-		$people = $this->createMock(originalClassName: ReadReceiptPeople::class);
+		$people = $this->createMock(ReadReceiptPeople::class);
 		$people->method('withPeople')->willReturnCallback(static fn (array $report): array => $report + ['departmentLabel' => '']);
 
 		return new AnnouncementReceiptReport(

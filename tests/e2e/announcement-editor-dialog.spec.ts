@@ -11,7 +11,6 @@
  * visible texts are the English ones. The announcement the language tests
  * edit is created and published over the API and deleted afterwards.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'

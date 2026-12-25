@@ -35,15 +35,16 @@ use OCP\Files\IAppData;
 use OCP\Files\NotFoundException;
 use OCP\Files\SimpleFS\ISimpleFile;
 use OCP\Files\SimpleFS\ISimpleFolder;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * Coverage-focused tests for the org-wide navigation editor service.
- *
- * @covers \OCA\LaunchPad\Service\OrgNavigationService
  */
+#[CoversClass(\OCA\LaunchPad\Service\OrgNavigationService::class)]
 class OrgNavigationServiceCoverageTest extends TestCase {
 
 	/** @var IAppData&MockObject */
@@ -296,11 +297,11 @@ class OrgNavigationServiceCoverageTest extends TestCase {
 	}//end invalidTreeProvider()
 
 	/**
-	 * @dataProvider invalidTreeProvider
 	 *
 	 * @param array $tree The invalid tree.
 	 * @param string $message The expected exception message.
 	 */
+	#[DataProvider('invalidTreeProvider')]
 	public function testValidateTreeRejectsMalformedNodes(array $tree, string $message): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);

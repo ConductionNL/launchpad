@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\TileAnalyticsContext;
 use OCA\LaunchPad\Controller\TileAnalyticsController;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\TileAnalyticsService;
@@ -31,18 +33,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\TileAnalyticsContext;
 
-/**
- * @covers \OCA\LaunchPad\Controller\TileAnalyticsController
- * @uses   \OCA\LaunchPad\Controller\SessionActionCheck
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\TileAnalyticsContext
- */
+#[CoversClass(\OCA\LaunchPad\Controller\TileAnalyticsController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\SessionActionCheck::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\TileAnalyticsContext::class)]
 class TileAnalyticsControllerPeriodTest extends TestCase {
 	private TileAnalyticsService&MockObject $service;
 

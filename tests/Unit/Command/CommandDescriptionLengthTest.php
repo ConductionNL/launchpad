@@ -21,13 +21,13 @@ declare(strict_types=1);
 
 namespace Unit\Command;
 
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `occ list` description of every registered command (REQ-CLI-009).
- *
- * @coversNothing
  */
+#[CoversNothing]
 class CommandDescriptionLengthTest extends TestCase {
 
 	/**

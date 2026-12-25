@@ -108,6 +108,36 @@ class UsageTelemetryServiceTest extends TestCase {
 	}//end testARecordedEventHoldsNoPersonalData()
 
 	/**
+	 * The page view of the spec: a Chrome 124 visitor on a 1920 by 1080 window of www.zeist.nl is stored as the host
+	 * origin, "Chrome 124", the hash of the full user agent and the large bucket.
+	 *
+	 * @return void
+	 */
+	public function testAPageViewFromAWideChromeIsStoredWithItsBuckets(): void {
+		$chrome = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36';
+		$event  = $this->service()->record(
+			tokenId: 'token-id',
+			eventType: 'pageView',
+			origin: 'https://www.zeist.nl',
+			referer: 'https://www.zeist.nl/woo/requests-2026-05/?sort=date&limit=50',
+			userAgent: $chrome,
+			viewport: '1920x1080',
+			status: 200,
+			latencyMs: 87
+		);
+
+		$this->assertSame('pageView', $event['eventType']);
+		$this->assertSame('https://www.zeist.nl', $event['hostOrigin']);
+		$this->assertSame('Chrome 124', $event['userAgent']);
+		$this->assertSame(hash('sha256', $chrome), $event['userAgentHash']);
+		$this->assertSame('large', $event['viewportSize']);
+		$this->assertSame(200, $event['responseStatusCode']);
+		$this->assertSame(87, $event['responseLatencyMs']);
+		$this->assertSame('2026-05-22T14:30:00Z', $event['timestamp']);
+		$this->assertStringNotContainsString('requests-2026-05', (string)json_encode($this->objects->objects));
+	}//end testAPageViewFromAWideChromeIsStoredWithItsBuckets()
+
+	/**
 	 * Browser families, origins and viewport buckets are read conservatively.
 	 *
 	 * @return void
@@ -126,13 +156,39 @@ class UsageTelemetryServiceTest extends TestCase {
 
 		$this->assertSame('https://portal.example.com:8443', EmbedUsageEvent::hostOrigin(origin: 'HTTPS://Portal.Example.com:8443', referer: null));
 		$this->assertNull(EmbedUsageEvent::hostOrigin(origin: 'null', referer: 'file:///etc/passwd'));
-		$this->assertSame(['small', 'medium', 'large', 'large', 'unknown', 'unknown'], array_map(
+		$this->assertSame(['small', 'medium', 'medium', 'large', 'large', 'unknown', 'unknown'], array_map(
 			static fn (?string $v): string => EmbedUsageEvent::viewportBucket(viewport: $v),
-			['375', '768x1024', '1200', 'LARGE', 'huge', null]
+			['375', '768x1024', '1279', '1280', 'LARGE', 'huge', null]
 		));
 		$this->assertSame('pageView', EmbedUsageEvent::build('t', 'surprise', null, null, null, null, 200, -3, 'now')['eventType']);
 		$this->assertSame(0, EmbedUsageEvent::build('t', 'export', null, null, null, null, 200, -3, 'now')['responseLatencyMs']);
 	}//end testTheEventFieldsAreBucketed()
+
+	/**
+	 * The three agents of scenario 8.4 keep only their family and major
+	 * version, including a mobile Safari agent that carries no Version/;
+	 * the full agent is kept only as its hash.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-84--user-agent-family--major-version-only
+	 */
+	public function testTheScenarioAgentsKeepFamilyAndMajorOnly(): void {
+		$agents = [
+			'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/124.0.6367.60' => 'Chrome 124',
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) Mobile Safari/604.1'       => 'Safari 17',
+			'Mozilla/5.0 (X11; Linux x86_64; rv:125.0) Gecko/20100101 Firefox/125.0'            => 'Firefox 125',
+			'Mozilla/5.0 (iPad; CPU OS 16_2 like Mac OS X) Mobile Safari/604.1'                  => 'Safari 16',
+			'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4 like Mac OS X) CriOS/124.0 Mobile/15E148 Safari/604.1' => 'Chrome 124',
+		];
+		foreach ($agents as $agent => $family) {
+			$this->assertSame($family, EmbedUsageEvent::browser(userAgent: $agent));
+		}
+
+		$event = EmbedUsageEvent::build('t', 'pageView', null, null, array_key_first($agents), null, 200, 5, 'now');
+		$this->assertSame('Chrome 124', $event['userAgent']);
+		$this->assertSame(hash('sha256', (string) array_key_first($agents)), $event['userAgentHash']);
+	}//end testTheScenarioAgentsKeepFamilyAndMajorOnly()
 
 	/**
 	 * With telemetry off nothing is written; turning it off and on is audited

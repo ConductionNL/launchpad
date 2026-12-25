@@ -13,8 +13,9 @@ The kvk teamleider dashboard SHALL give its "Termijnen in gevaar" columns the bo
 company names are not cut off at the default even split.
 
 #### Scenario: The team lead views Mijn team in the kvk set
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadDeadlineColumnsHaveTheBoardsWidths (phpunit, the seeded placements): Zaak 240px, Onderneming 320px and the lead-time chart's headerNote 'werkdagen, afgesloten in november'
 
 - **GIVEN** the kvk-boards seed is loaded
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** the Zaak column is 240px wide and the Onderneming column 320px, as on board kvk/LpTeamLead
-- **AND** "Doorlooptijd per zaaktype" shows the grey note "werkdagen, afgesloten in de afgelopen maand" right of its title
+- **AND** "Doorlooptijd per zaaktype" shows the grey note "werkdagen, afgesloten in november" right of its title

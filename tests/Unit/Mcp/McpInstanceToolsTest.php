@@ -35,19 +35,19 @@ use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\ImportService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Mcp\McpInstanceTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Controller\AdminTemplateTools
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpInstanceTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminTemplateTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
 class McpInstanceToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';
@@ -86,11 +86,11 @@ class McpInstanceToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->templates  = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->resync     = $this->createMock(originalClassName: TemplateResyncServiceInterface::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->templates  = $this->createMock(AdminTemplateService::class);
+		$this->resync     = $this->createMock(TemplateResyncServiceInterface::class);
 
-		$gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$gate = $this->createMock(McpDashboardGate::class);
 		$gate->method('requireAdmin')->willReturn(null);
 		$gate->method('currentUserId')->willReturn('root');
 
@@ -101,8 +101,8 @@ class McpInstanceToolsTest extends TestCase {
 			templates: new AdminTemplateTools(
 				templateService: $this->templates,
 				resyncService: $this->resync,
-				exportService: $this->createMock(originalClassName: ExportServiceInterface::class),
-				importService: $this->createMock(originalClassName: ImportService::class)
+				exportService: $this->createMock(ExportServiceInterface::class),
+				importService: $this->createMock(ImportService::class)
 			)
 		);
 	}//end setUp()

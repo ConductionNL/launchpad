@@ -166,7 +166,7 @@ class DashboardServiceGroupSharedTest extends TestCase {
 	 */
 	public function testCreateGroupSharedLetsAnEditorInTheGroupCreate(): void {
 		$this->groupManager->method('isAdmin')->willReturn(false);
-		$creation = $this->createMock(originalClassName: GroupDashboardCreation::class);
+		$creation = $this->createMock(GroupDashboardCreation::class);
 		$creation->expects($this->once())
 			->method('allows')
 			->with('bob', 'engineering')
@@ -190,7 +190,7 @@ class DashboardServiceGroupSharedTest extends TestCase {
 	 */
 	public function testCreateGroupSharedRefusesWhomTheRoleServiceRefuses(): void {
 		$this->groupManager->method('isAdmin')->willReturn(false);
-		$creation = $this->createMock(originalClassName: GroupDashboardCreation::class);
+		$creation = $this->createMock(GroupDashboardCreation::class);
 		$creation->method('allows')->willReturn(false);
 		$this->dashboardMapper->expects($this->never())->method('insert');
 

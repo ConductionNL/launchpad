@@ -57,6 +57,19 @@ class WorkspaceApiReads {
 	public const MAX_FILES_WIDGETS = 4;
 
 	/**
+	 * At most this many weather widgets get their reading carried; the rest
+	 * ask, so a crowded dashboard cannot make the page itself slow.
+	 */
+	public const MAX_WEATHER_WIDGETS = 2;
+
+	/**
+	 * The widgets whose first read is GET /api/attention/sources: the
+	 * attention widget, and the Today hero (`today-first`), whose "First
+	 * thing today" card loads the same feed.
+	 */
+	public const ATTENTION_WIDGET_IDS = ['attention', 'today-first'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The app container; a controller is
@@ -88,7 +101,7 @@ class WorkspaceApiReads {
 	 * @return list<array{path: string, params: array<string, mixed>, data: mixed}>|null The reads, or null when none.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	public function firstLoad(string $userId, array $opening): ?array {
 		if ($userId === '' || ($opening['appPage'] ?? false) === true) {
@@ -118,7 +131,7 @@ class WorkspaceApiReads {
 				),
 				...$this->resolvedReads(dashboard: $dashboard, opening: $opening),
 				...$this->filesReads(layout: $layout),
-				...$this->attentionReads(layout: $layout),
+				...$this->widgetReads(userId: $userId, layout: $layout),
 			];
 		}
 
@@ -179,7 +192,7 @@ class WorkspaceApiReads {
 	 *
 	 * @return list<array|null> The read, or none.
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	private function resolvedReads(Dashboard $dashboard, array $opening): array {
 		$uuid = (string)$dashboard->getUuid();
@@ -272,18 +285,21 @@ class WorkspaceApiReads {
 	}//end filesPlacementIds()
 
 	/**
-	 * GET /api/attention/sources, which every attention widget asks first,
-	 * when the dashboard shows one.
+	 * GET /api/attention/sources, which every attention widget and the Today
+	 * hero (its "First thing today" card) ask first, when the dashboard shows
+	 * one of them.
 	 *
 	 * @param array $layout The dashboard's serialised placements.
 	 *
 	 * @return list<array|null> The read, or none.
 	 *
-	 * @spec openspec/changes/workspace-carries-its-boot-reads/specs/workspace-api-reads/spec.md
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
 	 */
 	private function attentionReads(array $layout): array {
 		foreach ($layout as $placement) {
-			if (($placement['widgetId'] ?? null) === 'attention' && (int)($placement['isVisible'] ?? 1) === 1) {
+			if (in_array(needle: $placement['widgetId'] ?? null, haystack: self::ATTENTION_WIDGET_IDS, strict: true) === true
+				&& (int)($placement['isVisible'] ?? 1) === 1
+			) {
 				return [
 					$this->read(
 						request: ['path' => '/api/attention/sources'],
@@ -295,6 +311,116 @@ class WorkspaceApiReads {
 
 		return [];
 	}//end attentionReads()
+
+	/**
+	 * The reads the dashboard's widgets ask while they mount: the attention
+	 * sources, the weather readings and the first-screen calendar events.
+	 *
+	 * @param string $userId The viewer.
+	 * @param array  $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The reads, null where one was left out.
+	 *
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+	 */
+	private function widgetReads(string $userId, array $layout): array {
+		return [
+			...$this->attentionReads(layout: $layout),
+			...$this->weatherReads(layout: $layout),
+			...$this->calendarReads(userId: $userId, layout: $layout),
+		];
+	}//end widgetReads()
+
+	/**
+	 * GET /api/widgets/calendar/{placementId}/events of each visible agenda
+	 * calendar widget on the first screen, at most
+	 * {@see CalendarBootWindows::MAX_CALENDAR_WIDGETS}, with the very window CnCalendarWidget
+	 * asks: today 00:00 to the last millisecond of today + daysAhead, in the
+	 * user's time zone, written as UTC ISO strings. When the browser's zone
+	 * differs from the stored one the key does not match and the browser
+	 * simply asks itself.
+	 *
+	 * @param string $userId The viewer.
+	 * @param array  $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The reads, null where one was left out.
+	 *
+	 * @spec openspec/changes/widgets-below-first-screen-wait-for-view/specs/widgets/spec.md#requirement-the-widgets-on-the-first-screen-render-in-the-first-pass-req-wdg-047
+	 */
+	private function calendarReads(string $userId, array $layout): array {
+		$windows = (new CalendarBootWindows(container: $this->container))->forLayout(userId: $userId, layout: $layout);
+		$reads = [];
+		foreach ($windows as $placementId => $params) {
+			$reads[] = $this->read(
+				request: ['path' => '/api/widgets/calendar/'.$placementId.'/events', 'params' => $params],
+				read: fn (): mixed => $this->container->get(WidgetApiController::class)->calendarEvents(
+					placementId: $placementId,
+					from: $params['from'],
+					to: $params['to']
+				)
+			);
+		}
+
+		return $reads;
+	}//end calendarReads()
+
+
+	/**
+	 * GET /api/weather/{placementId} of each visible weather widget on the
+	 * layout, at most {@see self::MAX_WEATHER_WIDGETS}: the request has no
+	 * query, so the page answers it exactly as the browser would ask it, and
+	 * the Workspace no longer waits on one more round trip while it loads.
+	 *
+	 * @param array $layout The dashboard's serialised placements.
+	 *
+	 * @return list<array|null> The reads, null where one was left out.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private function weatherReads(array $layout): array {
+		$reads = [];
+		foreach ($this->weatherPlacementIds(layout: $layout) as $placementId) {
+			$reads[] = $this->read(
+				request: ['path' => '/api/weather/'.$placementId],
+				read: fn (): mixed => $this->container->get(WeatherController::class)->show(placementId: $placementId)
+			);
+		}
+
+		return $reads;
+	}//end weatherReads()
+
+	/**
+	 * The ids of the visible weather widgets on the layout, at most
+	 * {@see self::MAX_WEATHER_WIDGETS}, in layout order.
+	 *
+	 * @param array $layout The serialised placements.
+	 *
+	 * @return list<int> The placement ids.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private function weatherPlacementIds(array $layout): array {
+		$visible = array_filter($layout, static fn (mixed $placement): bool => self::isVisibleWidget(placement: $placement, widgetId: 'weather'));
+
+		return array_slice(array_map(static fn (array $placement): int => (int)$placement['id'], array_values($visible)), 0, self::MAX_WEATHER_WIDGETS);
+	}//end weatherPlacementIds()
+
+	/**
+	 * Whether a serialised placement is a visible, stored widget of one type.
+	 *
+	 * @param mixed  $placement The placement.
+	 * @param string $widgetId  The widget type.
+	 *
+	 * @return bool True when it is.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-workspace-api-reads-from-initial-state/tasks.md#task-1
+	 */
+	private static function isVisibleWidget(mixed $placement, string $widgetId): bool {
+		return is_array($placement) === true
+			&& ($placement['widgetId'] ?? '') === $widgetId
+			&& (int)($placement['isVisible'] ?? 1) === 1
+			&& (int)($placement['id'] ?? 0) > 0;
+	}//end isVisibleWidget()
 
 	/**
 	 * Make one read; keep it only when it answered 200 (see CarriedApiRead).

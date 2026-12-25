@@ -109,6 +109,16 @@ class EgressGuardTest extends TestCase {
 	}//end testRefusesANameWithOnePrivateAddress()
 
 	/**
+	 * The name localhost is refused as blocked-private: it resolves to the server itself.
+	 *
+	 * @return void
+	 */
+	public function testRefusesLocalhostByName(): void {
+		$guard = $this->guard(dns: ['localhost' => ['127.0.0.1', '::1']]);
+		$this->assertSame(expected: 'blocked-private', actual: $guard->refusal(url: 'http://localhost:3000'));
+	}//end testRefusesLocalhostByName()
+
+	/**
 	 * The escape hatch lets a listed intranet host through, never in Allow all.
 	 *
 	 * @return void
@@ -118,7 +128,7 @@ class EgressGuardTest extends TestCase {
 		$this->assertNull(actual: $guard->refusal(url: 'https://kcc-api.intern/wachttijd', reachPrivate: true));
 
 		foreach ([['yes', 'list', true], ['yes', '', true], ['yes', 'all', false], ['', 'list', false]] as [$hatch, $mode, $expected]) {
-			$config = $this->createMock(originalClassName: IAppConfig::class);
+			$config = $this->createMock(IAppConfig::class);
 			$config->method('getValueString')->willReturnMap(
 				[
 					['launchpad', EgressGuard::CONFIG_REACH_PRIVATE, '', $hatch],
@@ -136,7 +146,7 @@ class EgressGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheGuardedGetRefusesBeforeConnecting(): void {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('get');
 		$get = new NoRedirectGet(connectTimeout: 2, timeout: 4, guard: $this->guard());
 		try {
@@ -147,8 +157,8 @@ class EgressGuardTest extends TestCase {
 			$this->assertStringNotContainsString(needle: 'secret', haystack: $exception->getMessage());
 		}
 
-		$response = $this->createMock(originalClassName: IResponse::class);
-		$open = $this->createMock(originalClassName: IClient::class);
+		$response = $this->createMock(IResponse::class);
+		$open = $this->createMock(IClient::class);
 		$open->expects($this->once())->method('get')->with(
 			'https://www.zuiddrecht.nl/',
 			$this->callback(callback: static fn (array $options): bool => $options['allow_redirects'] === false

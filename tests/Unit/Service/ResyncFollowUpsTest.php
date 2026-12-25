@@ -28,13 +28,13 @@ use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\PersonalLayerService;
 use OCA\LaunchPad\Service\ResyncFollowUps;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\ResyncFollowUps
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardVersion
- */
+#[CoversClass(\OCA\LaunchPad\Service\ResyncFollowUps::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
 class ResyncFollowUpsTest extends TestCase {
 
 	/**

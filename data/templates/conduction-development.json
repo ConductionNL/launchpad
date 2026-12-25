@@ -1,0 +1,166 @@
+{
+	"templateId": "conduction-development",
+	"templateVersion": 2,
+	"language": "nl",
+	"dashboard": {
+		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026122000b3",
+		"name": "Development",
+		"description": "De open issues van Conduction in één scherm.",
+		"icon": "M8,3A2,2 0 0,0 6,5V9A2,2 0 0,1 4,11H3V13H4A2,2 0 0,1 6,15V19A2,2 0 0,0 8,21H10V19H8V14A2,2 0 0,0 6,12A2,2 0 0,0 8,10V5H10V3M16,3A2,2 0 0,1 18,5V9A2,2 0 0,0 20,11H21V13H20A2,2 0 0,0 18,15V19A2,2 0 0,1 16,21H14V19H16V14A2,2 0 0,1 18,12A2,2 0 0,1 16,10V5H14V3H16Z",
+		"type": "admin_template",
+		"userId": null,
+		"gridColumns": 12,
+		"permissionLevel": "add_only",
+		"targetGroups": [],
+		"slug": null,
+		"sortOrder": 0,
+		"publicationStatus": "published",
+		"templateCategory": "Werkplek",
+		"templateDescription": "Het developmentdashboard van Conduction (board conduction/LpDevelopment). Bovenaan het laatste bericht van Conduction als smalle strook. Daaronder het aantal open issues en de lijst open issues uit dossiq (zaaktype Issue), de vroegste termijn eerst. Leest dossiq.",
+		"widgets": [
+			{
+				"widgetId": "announcements",
+				"gridX": 0,
+				"gridY": 0,
+				"gridWidth": 12,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Van Conduction",
+				"customIcon": null,
+				"content": {
+					"category": "",
+					"limit": 1,
+					"showActions": false,
+					"display": "list",
+					"cardMedia": false,
+					"cardMetaAuthor": false,
+					"cardCategory": "meta",
+					"headerLink": {
+						"label": "Alle berichten",
+						"href": "/index.php/apps/launchpad/"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 0
+			},
+			{
+				"widgetId": "stat",
+				"gridX": 0,
+				"gridY": 2,
+				"gridWidth": 4,
+				"gridHeight": 2,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": null,
+				"customIcon": null,
+				"content": {
+					"label": "Issues",
+					"caption": "{count} over de deadline",
+					"captionFigure": true,
+					"captionSource": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false,
+							"deadline": {
+								"lt": "@today"
+							}
+						},
+						"zeroText": "open issues"
+					},
+					"captionVariantWhen": [
+						{
+							"op": "gt",
+							"value": 0,
+							"variant": "error"
+						}
+					],
+					"layout": "stacked",
+					"format": {
+						"style": "decimal",
+						"decimals": 0
+					},
+					"source": {
+						"register": "dossiq",
+						"schema": "case",
+						"metric": "count",
+						"filter": {
+							"caseTypeIdentifier": "conduction-issue",
+							"isFinalStatus": false,
+							"isDraft": false
+						}
+					},
+					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
+					"hideWhenUnavailable": true,
+					"fitRows": true
+				},
+				"showTitle": 0,
+				"sortOrder": 1
+			},
+			{
+				"widgetId": "object-list",
+				"gridX": 4,
+				"gridY": 2,
+				"gridWidth": 8,
+				"gridHeight": 8,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Open issues",
+				"customIcon": null,
+				"content": {
+					"register": "dossiq",
+					"schema": "case",
+					"filter": {
+						"caseTypeIdentifier": "conduction-issue",
+						"isFinalStatus": false,
+						"isDraft": false
+					},
+					"sort": {
+						"field": "deadline",
+						"dir": "asc"
+					},
+					"limit": 8,
+					"allowCreate": false,
+					"columns": [
+						{
+							"key": "title",
+							"label": "Issue",
+							"secondary": "{identifier}"
+						},
+						{
+							"key": "priority",
+							"label": "Prioriteit",
+							"widget": "badge",
+							"align": "end"
+						}
+					],
+					"rowTitle": "plain",
+					"hideHeader": true,
+					"hideWhenUnavailable": true,
+					"showActions": false,
+					"pager": false,
+					"sizeToContent": true,
+					"footerLinks": [
+						{
+							"label": "Alle issues",
+							"href": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false"
+						}
+					],
+					"rowLink": {
+						"app": "dossiq",
+						"path": "/cases/{id}"
+					}
+				},
+				"showTitle": 1,
+				"sortOrder": 2
+			}
+		]
+	}
+}

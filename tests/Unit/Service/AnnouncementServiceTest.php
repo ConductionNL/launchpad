@@ -16,7 +16,6 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCP\L10N\IFactory;
 use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
@@ -33,19 +32,22 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementService.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementService
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses   \OCA\LaunchPad\Service\AnnouncementInput
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AnnouncementInput::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryList::class)]
 class AnnouncementServiceTest extends TestCase {
 
 	/**
@@ -161,7 +163,7 @@ class AnnouncementServiceTest extends TestCase {
 
 		if ($managers === null) {
 			// The former editor groups, as AnnouncementManagers reads them until the move to the delegation.
-			$managers = $this->createMock(originalClassName: AnnouncementManagers::class);
+			$managers = $this->createMock(AnnouncementManagers::class);
 			$managers->method('manages')->willReturnCallback(
 				fn (string $userId): bool => array_intersect($editorGroups, $this->groupsOf[$userId] ?? []) !== []
 			);
@@ -287,7 +289,7 @@ class AnnouncementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testADelegatedManagerAuthors(): void {
-		$managers = $this->createMock(originalClassName: AnnouncementManagers::class);
+		$managers = $this->createMock(AnnouncementManagers::class);
 		$managers->method('manages')->willReturnCallback(static fn (string $userId): bool => $userId === 'femke');
 		$service = $this->service(editorGroups: [], managers: $managers);
 

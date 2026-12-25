@@ -36,22 +36,22 @@ use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\QuotaService;
 use OCA\LaunchPad\Service\TileUpdater;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\PlacementService
- * @covers \OCA\LaunchPad\Service\QuotaService
- * @uses   \OCA\LaunchPad\Service\BookmarkImportPlan
- * @uses   \OCA\LaunchPad\Service\PlacementUpdaters
- * @uses   \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Exception\QuotaExceededException
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\TileLinkTarget
- * @uses   \OCA\LaunchPad\Service\TileLinkValidator
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\QuotaService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BookmarkImportPlan::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdaters::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\QuotaExceededException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 class PlacementServiceBookmarkImportTest extends TestCase {
 	/** @var WidgetPlacementMapper&MockObject */
 	private $placementMapper;

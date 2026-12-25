@@ -21,6 +21,7 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
+import { openedLegacyCopy } from './support/adminTemplates.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
 import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
@@ -85,6 +86,9 @@ test.beforeAll(async () => {
 	await api.put(`${API}/admin/templates/${templateId}`, {
 		data: { targetGroups: [group] },
 	})
+	// Opening LaunchPad no longer hands out a copy (#4547); the member holds
+	// one from before that change, and opens it.
+	await openedLegacyCopy(member, templateId!)
 })
 
 test.afterAll(async () => {

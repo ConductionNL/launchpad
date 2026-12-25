@@ -54,6 +54,18 @@ PASSWORD='Newman-Regular-Pw-123'
 # a booted Nextcloud. It defaults to the real thing.
 OCC="${OCC_CMD:-php occ}"
 
+# Brute-force headroom for the shared runner IP. All 19 collections call from
+# 127.0.0.1, and every made-up or revoked share/kiosk token they send counts as a
+# failed `launchpad_share_access` attempt for that one IP. Past Nextcloud's
+# default of 10 attempts the middleware answers 429 before the controller runs,
+# so the last collection's REAL share read (`page#publicShare data endpoint
+# serves the shared dashboard anonymously`) got a 429 HTML page on every full
+# run (main dispatches 50485363266, 50532477850, 50546328366, 50561217537). The
+# protection stays on and the throttling is still registered; only the cut-off
+# for this one test instance moves past what the suite itself produces.
+# Nextcloud 35 no longer sleeps below the cut-off, so this costs no run time.
+${OCC} config:system:set auth.bruteforce.max-attempts --type=integer --value=100
+
 if OC_PASS="$PASSWORD" ${OCC} user:add --password-from-env newman-regular; then
 	echo 'seeded newman-regular'
 	echo 'newman seed complete'

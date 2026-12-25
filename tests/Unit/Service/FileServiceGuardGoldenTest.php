@@ -35,6 +35,7 @@ use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\NotFoundException;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -84,9 +85,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusedWrites
-	 */
+	#[DataProvider('refusedWrites')]
 	public function testRefusedFilenameNeverReachesStorage(string $filename, string $dir): void {
 		$this->rootFolder->expects($this->never())->method('getUserFolder');
 		$this->expectException(InvalidFilenameException::class);
@@ -103,9 +102,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		return ['dot dot' => ['/a/../b'], 'null byte' => ["/a\0"]];
 	}
 
-	/**
-	 * @dataProvider refusedDirectories
-	 */
+	#[DataProvider('refusedDirectories')]
 	public function testRefusedDirectoryNeverReachesStorage(string $dir): void {
 		$this->rootFolder->expects($this->never())->method('getUserFolder');
 		$this->expectException(InvalidDirectoryException::class);
@@ -145,9 +142,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		return ['slash' => ['/'], 'empty' => [''], 'slashes' => ['///']];
 	}
 
-	/**
-	 * @dataProvider rootDirectories
-	 */
+	#[DataProvider('rootDirectories')]
 	public function testRootDirectoryWritesIntoTheUserFolder(string $dir): void {
 		$this->storedExtensions(null);
 		$this->userFolder->expects($this->never())->method('get');
@@ -178,9 +173,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider folderFailures
-	 */
+	#[DataProvider('folderFailures')]
 	public function testFolderFailureMessage(string $case, string $message): void {
 		$this->storedExtensions(null);
 		if ($case === 'file') {
@@ -242,9 +235,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		return ['folder in the way' => ['folder'], 'put fails' => ['put'], 'new fails' => ['new'], 'exists check fails' => ['exists']];
 	}
 
-	/**
-	 * @dataProvider writeFailures
-	 */
+	#[DataProvider('writeFailures')]
 	public function testWriteFailureMessage(string $case): void {
 		$this->storedExtensions(null);
 		$this->userFolder->method('nodeExists')->willReturnCallback(static function () use ($case): bool {
@@ -291,9 +282,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider storedLists
-	 */
+	#[DataProvider('storedLists')]
 	public function testStoredListReads(mixed $stored, array $expected): void {
 		$this->storedExtensions($stored);
 
@@ -313,9 +302,7 @@ class FileServiceGuardGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider savedLists
-	 */
+	#[DataProvider('savedLists')]
 	public function testSavedListIsNormalisedAndStored(array $saved, array $expected): void {
 		$this->settingMapper->expects($this->once())->method('setSetting')->with(
 			AdminSetting::KEY_LINK_CREATE_FILE_EXTENSIONS,

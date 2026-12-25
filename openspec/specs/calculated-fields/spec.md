@@ -16,18 +16,24 @@ The system SHALL parse a calculated-field expression into a canonical AST at sav
 - THEN the parser SHALL produce a `Binary` AST with operator `*` and SHALL store it in `compiledExpression`
 - AND the AST SHALL be deep-equal to any other parse of the same expression
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'parses the spec's ratio into a binary * at the root' and 'gives the same AST for spellings that differ only in whitespace' (vitest; the editor compiles the expression the server stores)
+
 #### Scenario: Parse error on mismatched parentheses
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'reports a parse error with its column' (vitest) and tests/Unit/Controller/WidgetApiControllerCalculatedFieldsTest.php::testAMistypedFieldAnswers400AndSavesNothing (phpunit)
+
 - GIVEN an expression with mismatched parentheses `(revenue - refunds`
-- WHEN the widget is saved
-- THEN the API SHALL respond 400 with a parse error that includes the column position (column 21)
-- AND SHALL NOT persist the widget
+- WHEN the editor compiles the expression
+- THEN the parser SHALL refuse it with a parse error that includes the column position (column 19), so no compiled expression is produced
+- AND the API SHALL respond 400 and SHALL NOT persist the widget when a field it receives does not check
 
 #### Scenario: Whitespace normalization in AST
 
 - GIVEN two expressions that differ only by whitespace: `(a+b)` and `( a + b )`
 - WHEN both are parsed
 - THEN their `compiledExpression` ASTs SHALL be deep-equal
+
+@e2e exclude covered by src/utils/calculatedFields/__tests__/parser.spec.js 'gives the same AST for spellings that differ only in whitespace' (vitest; the editor compiles the expression the server stores)
 
 ### Requirement: REQ-CALC-002 Type checking at save time
 
@@ -40,6 +46,8 @@ The system SHALL infer the type of every sub-expression at parse time and SHALL 
 - THEN the API SHALL respond 400 with a type error naming both operands
 - AND SHALL NOT persist the widget
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAMistypedFieldAnswers400AndSavesNothing (phpunit)
+
 #### Scenario: Function signature validation
 
 - GIVEN an expression `round(revenue, "two")` where `round` expects (number, integer)
@@ -47,12 +55,16 @@ The system SHALL infer the type of every sub-expression at parse time and SHALL 
 - THEN the API SHALL respond 400 with a function-signature error
 - AND SHALL NOT persist the widget
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAWrongArgumentTypeAnswers400 (phpunit)
+
 #### Scenario: Type inference through coalesce
 
 - GIVEN an expression `coalesce(null, revenue, 0)` where `revenue:number`
 - WHEN the widget is saved
 - THEN the inferred `returnType` SHALL be `number`
 - AND the widget SHALL persist successfully
+
+@e2e exclude covered by CalculatedFieldTypeCheckerTest::testCoalesceTakesTheTypeOfItsKnownArguments and typeChecker.spec.js (phpunit, vitest)
 
 ### Requirement: REQ-CALC-003 Client-side evaluator reactive to filter changes
 
@@ -80,6 +92,8 @@ The client-side evaluator SHALL recompute every `client` and `both` mode calcula
 - THEN W3's calculated field SHALL be recomputed after both W1 and W2 complete their refresh
 - AND the order of recomputation shall be deterministic (topological sort order)
 
+@e2e exclude covered by src/stores/__tests__/calculatedFields.filterChain.spec.js 'recomputes the calculated field from both refreshed widgets once both have reported', 'ends on the same value whichever source widget answers first' and 'evaluates in the same order whatever the widget order on the dashboard' (vitest)
+
 ### Requirement: REQ-CALC-004 Server-side evaluation via OpenRegister computed-fields
 
 The system SHALL, for every calculated field in `evaluationMode=server` or `both`, create a corresponding `computed-fields` entry on the underlying schema and SHALL keep the two in sync on widget save.
@@ -98,6 +112,8 @@ The system SHALL, for every calculated field in `evaluationMode=server` or `both
 - THEN the linked `computed-fields` entry SHALL be updated with the new expression in the same transaction
 - AND the update SHALL be atomic (no partial state visible to other readers)
 
+@e2e exclude covered by CalculatedFieldServerModeTest::testAChangedExpressionUpdatesTheProperty (phpunit)
+
 #### Scenario: Delete computed-field entry when widget is deleted
 
 - GIVEN a server-mode calculated field with `serverComputedFieldId="cf-123"`
@@ -115,6 +131,8 @@ Both evaluators SHALL produce identical results for every expression in the shar
 - WHEN evaluated by the TypeScript and PHP evaluators on identical input
 - THEN the two results SHALL be deep-equal OR equal to within 1e-9 of each other (accounting for IEEE 754 rounding)
 
+@e2e exclude covered by CalculatedFieldEvaluatorTest::testTheSharedCase (phpunit) and src/utils/calculatedFields/__tests__/evaluator.spec.js 'the shared evaluator suite (REQ-CALC-005)' (vitest): both run tests/fixtures/calculated-fields/shared-evaluator-test-suite.json and compare numbers to within 1e-9
+
 #### Scenario: Null propagation
 
 - GIVEN an expression `a + null` where `a` is any non-null value
@@ -122,11 +140,15 @@ Both evaluators SHALL produce identical results for every expression in the shar
 - THEN the result SHALL be `null`
 - AND SHALL NOT throw an exception
 
+@e2e exclude covered by the shared evaluator suite case 'null propagation add', run by CalculatedFieldEvaluatorTest::testTheSharedCase (phpunit) and src/utils/calculatedFields/__tests__/evaluator.spec.js (vitest); a case without an `error` must evaluate without throwing
+
 #### Scenario: Cross-evaluator test matrix
 
 - GIVEN the shared test suite contains 50+ test cases covering: literals, field refs, binary ops, unary ops, function calls, conditionals, null handling, type coercion at boundaries
 - WHEN the test suite runs against both evaluators
 - THEN 100% of tests SHALL pass on both
+
+@e2e exclude covered by CalculatedFieldEvaluatorTest::testTheSharedSuiteHoldsFiftyCasesWithErrors and CalculatedFieldEvaluatorTest::testTheSharedCase (phpunit) and src/utils/calculatedFields/__tests__/evaluator.spec.js (vitest), over the same 98-case fixture
 
 ### Requirement: REQ-CALC-006 Cross-widget references with cycle detection
 
@@ -139,6 +161,8 @@ The system SHALL allow a calculated field to reference fields on other widgets o
 - THEN the API SHALL respond 400 with a `cycleDetected` error naming both widgets
 - AND SHALL NOT persist
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testACycleWithANeighbourAnswers400 (phpunit)
+
 #### Scenario: Acyclic cross-widget reference accepted
 
 - GIVEN widget A's calculated field references `widget:B.x` where B has no calculated fields pointing back to A
@@ -146,12 +170,16 @@ The system SHALL allow a calculated field to reference fields on other widgets o
 - THEN the save SHALL succeed
 - AND A's calculated field SHALL re-evaluate whenever B refreshes (REQ-CALC-003)
 
+@e2e exclude covered by CalculatedFieldCycleDetectorTest::testOrdersAnAcyclicGraphDependenciesFirst (phpunit, the acyclic graph is ordered, not refused)
+
 #### Scenario: Self-reference rejected
 
 - GIVEN a calculated field named `x` with expression `widget:self.x` (self-referential)
 - WHEN the widget is saved
 - THEN the API SHALL respond 400 with a `cycleDetected` error
 - AND SHALL NOT persist
+
+@e2e exclude covered by tests/Unit/Controller/WidgetApiControllerCalculatedFieldsTest.php::testASelfReferenceAnswers400AndIsNotSaved (phpunit)
 
 ### Requirement: REQ-CALC-007 Cross-widget downgrade on source mismatch
 
@@ -164,12 +192,16 @@ When a `server` or `both` mode calculated field references a widget whose data d
 - THEN the field's `evaluationMode` SHALL be persisted as `client`
 - AND the API response SHALL include a warning: `{warning: 'downgraded_evaluation_mode', field: 'name', reason: 'Cross-register reference'}`
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testADowngradedFieldIsReportedInTheResponse and CalculatedFieldServiceTest::testDowngradesServerFieldsThatReadAnotherSource (phpunit)
+
 #### Scenario: Preserve server mode on same register
 
 - GIVEN a calculated field with `evaluationMode=server` that references a widget backed by the same register and schema
 - WHEN the widget is saved
 - THEN `evaluationMode` SHALL remain `server`
 - AND a `computed-fields` entry SHALL be created
+
+@e2e exclude covered by CalculatedFieldServerModeTest::testAServerFieldIsCreatedOnTheSourceSchema (phpunit)
 
 ### Requirement: REQ-CALC-008 Inline error display preserves dashboard usability
 
@@ -209,6 +241,8 @@ The parser SHALL accept only functions on the documented allowlist and SHALL rej
 - THEN the API SHALL respond 400 with `{error: 'unknownFunction', name: 'eval'}`
 - AND SHALL NOT persist
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAnUnknownFunctionAnswers400 (phpunit)
+
 #### Scenario: Variadic function accepted with correct args
 
 - GIVEN an expression `sum(revenue, cost, profit)` where `sum` accepts variadic numbers
@@ -216,11 +250,15 @@ The parser SHALL accept only functions on the documented allowlist and SHALL rej
 - THEN the parser SHALL validate that `sum` is on the allowlist and accepts variadic args
 - AND the widget SHALL persist successfully
 
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAVariadicCallIsStored and CalculatedFieldAstCheckerTest::testAcceptsAVariadicCall (phpunit)
+
 #### Scenario: Allowlist is per-instance configurable
 
 - GIVEN a LaunchPad instance with `allowedFunctions: ['abs', 'round', 'sum']` (restricted)
 - WHEN a user tries to save an expression using `now()` (not in allowlist)
 - THEN the API SHALL respond 400 with `{error: 'functionNotAllowed', name: 'now'}`
+
+@e2e exclude covered by WidgetApiControllerCalculatedFieldsTest::testAFunctionOutsideTheInstanceAllowlistAnswers400 (phpunit, the save endpoint with the instance allowlist in app config `calculated_fields_allowed_functions`)
 
 ### Requirement: REQ-CALC-010 Format options applied at render time
 
@@ -233,12 +271,15 @@ The system SHALL apply `formatOptions` only at render time on the client, and SH
 - THEN the displayed string SHALL be `€ 1.234,50`
 - AND the underlying value passed to alerting/export SHALL remain `1234.5` (not a string)
 
+@e2e exclude covered by src/utils/calculatedFields/__tests__/formatOptions.spec.js 'shows a Dutch euro amount as text while the value stays a number' (vitest)
+
 #### Scenario: Date formatting preserves ISO instant
 
 - GIVEN a calculated field with `returnType=date`, `formatOptions={pattern:'dd MMM yyyy', locale:'nl-NL'}`, evaluated value of `2026-05-22T14:30:00Z`
 - WHEN the widget renders
 - THEN the displayed string SHALL be `22 mei 2026`
 - AND the underlying value passed to filters/queries SHALL remain `2026-05-22T14:30:00Z` (ISO 8601)
+@e2e exclude covered by src/utils/calculatedFields/__tests__/formatOptions.spec.js 'shows a Dutch date as text while the value stays the ISO instant' (vitest; the options carry dateStyle, the pattern spelling of this example is not what the code reads)
 
 #### Scenario: Format options ignored at server-side evaluation
 
@@ -246,3 +287,4 @@ The system SHALL apply `formatOptions` only at render time on the client, and SH
 - WHEN the field is evaluated on the server
 - THEN the materialised value SHALL be the raw number/date (no formatting)
 - AND the format options SHALL be applied only by the widget renderer, not by OpenRegister
+@e2e exclude covered by CalculatedFieldMaterialiserTest::testFormatOptionsDoNotReachTheMaterialisedProperty (phpunit)

@@ -18,14 +18,15 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\MyAppsTiles;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The single tiles of "My apps" and the unpacking of the well.
  *
- * @covers \OCA\LaunchPad\Service\MyAppsTiles
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
+#[CoversClass(\OCA\LaunchPad\Service\MyAppsTiles::class)]
 class MyAppsTilesTest extends TestCase {
 
 	/**

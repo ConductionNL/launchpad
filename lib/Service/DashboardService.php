@@ -85,6 +85,14 @@ class DashboardService {
 	];
 
 	/**
+	 * Group-rung wildcard: a group-shared dashboard of any group the viewer
+	 * is in (REQ-DASH-040). Not a valid Nextcloud group id.
+	 *
+	 * @var string
+	 */
+	private const ANY_GROUP = '*';
+
+	/**
 	 * Seed set: the default widget bundle.
 	 *
 	 * @var string
@@ -391,7 +399,7 @@ class DashboardService {
 
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->withStartPageEditor(
-			result: $this->builders->dashResolver->buildResult(dashboard: $dashboard, placements: $layered),
+			result: $this->builders->dashResolver->forUser(userId: $userId)->buildResult(dashboard: $dashboard, placements: $layered),
 			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
@@ -511,6 +519,11 @@ class DashboardService {
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md
 	 */
 	public function getEffectiveDashboard(string $userId, array $visible=[]): ?array {
+		// REQ-DASH-041: a portal-only user gets no dashboard.
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return null;
+		}
+
 		$result = $this->resolveEffectiveDashboard(userId: $userId, visible: $visible);
 		if ($result === null || isset($result['placements']) === false) {
 			return $result;
@@ -670,7 +683,7 @@ class DashboardService {
 	 * @return array The built result.
 	 */
 	private function preferredResult(array $entry, string $userId): array {
-		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard']);
+		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard'], userId: $userId);
 		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
 			$result['permissionLevel'] = ($this->sharedPermissionLevel(dashboard: $entry['dashboard'], userId: $userId) ?? $result['permissionLevel']);
 		}
@@ -682,14 +695,15 @@ class DashboardService {
 	 * The resolver result for a dashboard with its placements loaded.
 	 *
 	 * @param Dashboard $dashboard The resolved dashboard.
+	 * @param string    $userId    The user the level is resolved for.
 	 *
 	 * @return array The built result.
 	 */
-	private function buildResultWithPlacements(Dashboard $dashboard): array {
+	private function buildResultWithPlacements(Dashboard $dashboard, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		return $this->builders->dashResolver->buildResult(
+		return $this->builders->dashResolver->forUser(userId: $userId)->buildResult(
 			dashboard: $dashboard,
 			placements: $placements
 		);
@@ -715,7 +729,7 @@ class DashboardService {
 			source: Dashboard::SOURCE_USER
 		);
 		if ($personal !== null) {
-			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard'], userId: $userId);
 		}
 
 		return $this->builders->dashResolver->tryActivateExistingDashboard(
@@ -764,15 +778,9 @@ class DashboardService {
 	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
 	private function resolveRoleLayoutOrDefaultGroupDashboard(string $userId, array $visible=[]): ?array {
-		// REQ-TMPL-019: a member who owns nothing yet gets the template meant
-		// for them, ahead of the dashboard everyone shares; the rung steps
-		// aside for whoever owns a personal dashboard. The page shell takes
-		// the same rung at the same place (resolveTemplateOrGroupShared).
-		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
-		if ($fromTemplate !== null) {
-			return $this->describeTemplateRung(rung: $fromTemplate);
-		}
-
+		// REQ-DASH-040: no admin template is served as a live dashboard; an
+		// organisation or group default is a normal group-shared dashboard
+		// (organisation-default-is-a-normal-dashboard).
 		// 🔴 ROLE DEFAULTS MUST BEAT THE INSTANCE-WIDE DEFAULT DASHBOARD.
 		// REQ-RFP-002 says a new user is seeded from their group's
 		// RoleLayoutDefault rows. Since #361 seeds one `default`
@@ -835,7 +843,7 @@ class DashboardService {
 			return null;
 		}
 
-		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard'], userId: $userId);
 	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**
@@ -1559,11 +1567,15 @@ class DashboardService {
 	/**
 	 * Update a group-shared dashboard.
 	 *
-	 * Admin-only. The path's `groupId` must match the record's `groupId`
+	 * The caller authorises the patch first: the layout and columns through
+	 * PermissionService::canEditDashboard(), which includes the group's
+	 * Nextcloud group admins, the name and description through
+	 * PermissionService::administersGroupDashboards() (REQ-PERM-012).
+	 * The path's `groupId` must match the record's `groupId`
 	 * — otherwise `DoesNotExistException` (treated as 404 by caller).
 	 * The `userId` field is intentionally never patched (REQ-DASH-014).
 	 *
-	 * @param string $actorUserId The acting user ID (for the admin check).
+	 * @param string $actorUserId The acting user ID (for the activity entry).
 	 * @param string $groupId The group ID from the URL.
 	 * @param string $uuid The dashboard UUID from the URL.
 	 * @param array $patch The patch data (name, description,
@@ -1571,10 +1583,10 @@ class DashboardService {
 	 *
 	 * @return Dashboard The updated dashboard.
 	 *
-	 * @throws Exception When the actor is not an administrator.
 	 * @throws DoesNotExistException On 404.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
 	 */
 	public function updateGroupShared(
 		string $actorUserId,
@@ -1582,10 +1594,6 @@ class DashboardService {
 		string $uuid,
 		array $patch,
 	): Dashboard {
-		if ($this->isAdmin(userId: $actorUserId) === false) {
-			throw new Exception(message: self::ERR_FORBIDDEN_NOT_ADMIN);
-		}
-
 		$dashboard = $this->findGroupDashboard(
 			groupId: $groupId,
 			uuid: $uuid
@@ -1826,8 +1834,14 @@ class DashboardService {
 	 *                                                                 List of {dashboard, source} pairs.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-041-portal-only-users-get-no-launchpad-dashboard
 	 */
 	public function getVisibleToUser(string $userId): array {
+		// REQ-DASH-041: a portal-only user is offered no dashboard, the organisation default included.
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return [];
+		}
+
 		$this->materialiseScheduledDashboards();
 
 		$userGroupIds = $this->builders->adminTemplateService->getUserGroupIdsFor(
@@ -2121,6 +2135,11 @@ class DashboardService {
 		?string $primaryGroupId,
 		?array $visible=null,
 	): ?array {
+		// REQ-DASH-041: a portal-only user gets no dashboard and no default.
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return null;
+		}
+
 		// Normalise the sentinel so steps 2-5 can rely on it.
 		$groupId = $this->normalisedGroupId(primaryGroupId: $primaryGroupId);
 
@@ -2136,15 +2155,10 @@ class DashboardService {
 			return $preferred;
 		}
 
-		// Steps 2-3: group-shared with isDefault = 1.
-		// Steps 4-5: first group-shared (sortOrder ASC, createdAt ASC).
-		// Step 1b (REQ-TMPL-019) sits in front of them: the admin template
-		// meant for a user who owns no dashboard yet.
-		$groupShared = $this->resolveTemplateOrGroupShared(
-			userId: $userId,
-			visible: $visible,
-			groupId: $groupId
-		);
+		// Steps 2-3: group-shared with isDefault = 1 (primary group, then the
+		// organisation). Steps 4-5: first group-shared (sortOrder ASC,
+		// createdAt ASC). REQ-DASH-040: no admin-template rung in front.
+		$groupShared = $this->resolveGroupSharedDashboard(visible: $visible, groupId: $groupId);
 		if ($groupShared !== null) {
 			return $groupShared;
 		}
@@ -2294,166 +2308,6 @@ class DashboardService {
 	}//end resolvePreferredDashboard()
 
 	/**
-	 * Step 1b, then steps 2-5, of the page shell's chain.
-	 *
-	 * Without step 1b the page never looked at templates at all: a group
-	 * dashboard for everyone (one is seeded on install) always won, and with
-	 * none the page said "No dashboards available" while `GET /api/dashboard`
-	 * held the template.
-	 *
-	 * @param string $userId The user.
-	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible set.
-	 * @param string $groupId The normalised primary group.
-	 *
-	 * @return array{dashboard: Dashboard, source: string}|NULL The hit, or NULL to fall through.
-	 *
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
-	 */
-	private function resolveTemplateOrGroupShared(string $userId, array $visible, string $groupId): ?array {
-		$fromTemplate = $this->resolveTemplateRung(userId: $userId);
-		if ($fromTemplate === null) {
-			return $this->resolveGroupSharedDashboard(visible: $visible, groupId: $groupId);
-		}
-
-		$source = Dashboard::SOURCE_USER;
-		if ($fromTemplate['viewOnly'] === true) {
-			$source = Dashboard::SOURCE_GROUP;
-		}
-
-		return ['dashboard' => $fromTemplate['dashboard'], 'source' => $source];
-	}//end resolveTemplateOrGroupShared()
-
-	/**
-	 * The template rung of both resolution chains (REQ-TMPL-019).
-	 *
-	 * Answers for a user who owns no personal dashboard and has no saved
-	 * choice the caller could honour. Such a user gets the admin template
-	 * that applies to them: one that targets a group of theirs, else the
-	 * default template.
-	 *
-	 * A template that targets the user's group outranks every group
-	 * dashboard. The default template outranks the dashboards of the
-	 * `default` group (everyone), and steps aside for a default dashboard of
-	 * the user's own primary group, which is the more specific of the two.
-	 *
-	 * With personal dashboards allowed the user receives a copy, once, and it
-	 * becomes their start dashboard, so every later visit resolves it through
-	 * the start-dashboard step and this rung stays silent (it only fires for a
-	 * user who owns nothing). With personal dashboards off no copy may be
-	 * made (REQ-ASET-003), and the template itself is shown, view only.
-	 *
-	 * @param string $userId The user.
-	 *
-	 * @return array{dashboard: Dashboard, viewOnly: bool}|null The dashboard to show, or null to fall through.
-	 *
-	 * @spec openspec/specs/admin-templates/spec.md#req-tmpl-019
-	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
-	 */
-	private function resolveTemplateRung(string $userId): ?array {
-		$template = $this->builders->templateService->getApplicableTemplate(userId: $userId);
-		if ($template === null || $this->templateStepsAside(userId: $userId, template: $template) === true) {
-			return null;
-		}
-
-		if ($this->getAllowUserDashboards() === false) {
-			return ['dashboard' => $template, 'viewOnly' => true];
-		}
-
-		return ['dashboard' => $this->copyTemplateFor(userId: $userId, template: $template), 'viewOnly' => false];
-	}//end resolveTemplateRung()
-
-	/**
-	 * Whether the applicable template is not this user's start: they own
-	 * a dashboard already, chose a start dashboard, or the template targets
-	 * no group and their primary group has a default of its own.
-	 *
-	 * "Already using launchpad" means: owns a personal dashboard or chose a
-	 * start dashboard. Which dashboard they looked at last does not count.
-	 *
-	 * @param string    $userId   The user.
-	 * @param Dashboard $template The applicable template.
-	 *
-	 * @return bool True when the template is not shown.
-	 *
-	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
-	 */
-	private function templateStepsAside(string $userId, Dashboard $template): bool {
-		return $this->stores->dashboardMapper->findByUserId(userId: $userId) !== []
-			|| $this->getDefaultPreference(userId: $userId) !== ''
-			|| ($template->getTargetGroupsArray() === []
-			&& $this->hasPrimaryGroupDefault(userId: $userId) === true);
-	}//end templateStepsAside()
-
-	/**
-	 * Copy the template for the user and make the copy their start
-	 * dashboard (`default_dashboard_uuid`), so later visits find it through
-	 * step 1 of REQ-DASH-018.
-	 *
-	 * @param string    $userId   The user.
-	 * @param Dashboard $template The applicable template.
-	 *
-	 * @return Dashboard The copy.
-	 *
-	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/admin-templates/spec.md
-	 */
-	private function copyTemplateFor(string $userId, Dashboard $template): Dashboard {
-		$copy = $this->builders->templateService->createDashboardFromTemplate(
-			userId: $userId,
-			template: $template
-		);
-		$this->setDefaultPreference(userId: $userId, uuid: (string)$copy->getUuid());
-
-		return $copy;
-	}//end copyTemplateFor()
-
-	/**
-	 * Whether the user's primary group has a default group dashboard.
-	 *
-	 * @param string $userId The user.
-	 *
-	 * @return bool True when one exists.
-	 */
-	private function hasPrimaryGroupDefault(string $userId): bool {
-		$groupId = $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId);
-		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
-			return false;
-		}
-
-		return $this->findFirstGroupSharedWhere(
-			visible: $this->getVisibleToUser(userId: $userId),
-			groupId: $groupId,
-			source: Dashboard::SOURCE_GROUP,
-			requireDefault: true
-		) !== null;
-	}//end hasPrimaryGroupDefault()
-
-	/**
-	 * Shape the template rung's answer for `GET /api/dashboard`.
-	 *
-	 * @param array{dashboard: Dashboard, viewOnly: bool} $rung The rung's answer.
-	 *
-	 * @return array The dashboard result.
-	 */
-	private function describeTemplateRung(array $rung): array {
-		$placements = $this->stores->placementMapper->findByDashboardId(
-			dashboardId: $rung['dashboard']->getId()
-		);
-
-		if ($rung['viewOnly'] === true) {
-			return [
-				'dashboard' => $rung['dashboard'],
-				'placements' => $placements,
-				'permissionLevel' => Dashboard::PERMISSION_VIEW_ONLY,
-			];
-		}
-
-		return $this->builders->dashResolver->buildResult(
-			dashboard: $rung['dashboard'],
-			placements: $placements
-		);
-	}//end describeTemplateRung()
-
-	/**
 	 * Resolve steps 2-5 of the active-dashboard ladder: the group-shared
 	 * candidates.
 	 *
@@ -2496,7 +2350,12 @@ class DashboardService {
 	 */
 	private static function groupSharedRungs(string $groupId): array {
 		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
+			// REQ-DASH-040: no configured group order names one of the
+			// viewer's groups, so "their group's default" is the default of
+			// any group they are in (first in list order), still ahead of the
+			// organisation default.
 			return [
+				[self::ANY_GROUP, Dashboard::SOURCE_GROUP, true],
 				[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, true],
 				[Dashboard::DEFAULT_GROUP_ID, Dashboard::SOURCE_DEFAULT, false],
 			];
@@ -2601,6 +2460,29 @@ class DashboardService {
 			value: $uuid
 		);
 	}//end setDefaultPreference()
+
+	/**
+	 * The dashboard `/apps/launchpad` opens for this user: their pin, else
+	 * their group's default, else the organisation default, else their own
+	 * (REQ-DASH-040). The dashboard list puts its default badge here.
+	 *
+	 * @param string $userId The user ID.
+	 *
+	 * @return string The UUID, or '' when nothing opens.
+	 *
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/specs/dashboards/spec.md#requirement-req-dash-040-one-resolution-order-for-the-page-and-the-api
+	 */
+	public function getStartUuid(string $userId): string {
+		$active = $this->resolveActiveDashboard(
+			userId: $userId,
+			primaryGroupId: $this->builders->adminTemplateService->resolvePrimaryGroup(userId: $userId)
+		);
+		if ($active === null) {
+			return '';
+		}
+
+		return (string)$active['dashboard']->getUuid();
+	}//end getStartUuid()
 
 	/**
 	 * Read the user's explicit default-dashboard pin (wave3.7).
@@ -3526,13 +3408,13 @@ class DashboardService {
 	 * Whether a dashboard is a group-shared dashboard of the given group.
 	 *
 	 * @param Dashboard $dashboard The dashboard.
-	 * @param string    $groupId   The group ID.
+	 * @param string    $groupId   The group ID, or {@see self::ANY_GROUP}.
 	 *
 	 * @return bool True when it is.
 	 */
 	private static function isGroupSharedIn(Dashboard $dashboard, string $groupId): bool {
 		return $dashboard->getType() === Dashboard::TYPE_GROUP_SHARED
-			&& $dashboard->getGroupId() === $groupId;
+			&& ($groupId === self::ANY_GROUP || $dashboard->getGroupId() === $groupId);
 	}//end isGroupSharedIn()
 
 	/**
@@ -3600,18 +3482,9 @@ class DashboardService {
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	private function tryCreateFromTemplate(string $userId): ?array {
-		$allowUserDashboards = $this->getAllowUserDashboards();
-		$template = $this->builders->templateService->getApplicableTemplate(userId: $userId);
-
-		if ($template !== null) {
-			return $this->builders->dashResolver->handleTemplateResult(
-				template: $template,
-				allowUserDashboards: $allowUserDashboards,
-				userId: $userId
-			);
-		}
-
-		if ($allowUserDashboards === true
+		// REQ-DASH-040: a template is a starting point only; it is never
+		// copied or served behind the user's back on a read.
+		if ($this->getAllowUserDashboards() === true
 			&& $this->limits->roleFeaturePerm?->hasRoleLayoutDefaultsFor(userId: $userId) === true
 		) {
 			return $this->provisionPersonalDashboard(userId: $userId);
@@ -3919,10 +3792,9 @@ class DashboardService {
 	 *   row 0..2 : Conduction (0..3) | Sendent (4..7) | Nextcloud (8..11)
 	 *   row 3..7 : Files (0..11)
 	 *
-	 * Admin-created template dashboards skip this seed — templates run
-	 * through the resolver path
-	 * ({@see self::dashResolver::handleTemplateResult()}) and ship the
-	 * widget set their author intended.
+	 * A dashboard made from a template skips this seed: "Use this template"
+	 * forks the template ({@see self::forkAsPersonal()}) and ships the
+	 * widget set its author intended.
 	 *
 	 * The tile content is persisted via the legacy flat
 	 * `tile{Title,Icon,IconType,BackgroundColor,TextColor,LinkType,LinkValue}`

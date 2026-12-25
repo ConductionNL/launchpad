@@ -75,7 +75,7 @@ class NewColleaguesTest extends TestCase {
 	 * @return NewColleagues The service.
 	 */
 	private function colleagues(array $definitions, ?PeopleWidgetService $people=null): NewColleagues {
-		$fields = $this->createMock(originalClassName: ProfileFieldService::class);
+		$fields = $this->createMock(ProfileFieldService::class);
 		$fields->method('getDefinitions')->willReturn($definitions);
 		$fields->method('canSee')->willReturnCallback(
 			fn (?string $viewerId, string $ownerId): bool => $ownerId !== 'ella'
@@ -83,7 +83,7 @@ class NewColleaguesTest extends TestCase {
 		$fields->method('scopeAllows')->willReturnCallback(
 			fn (?string $scope): bool => $scope !== 'private'
 		);
-		$values = $this->createMock(originalClassName: ProfileValueMapper::class);
+		$values = $this->createMock(ProfileValueMapper::class);
 		$values->method('findDatesBetween')->willReturnCallback(
 			function (string $fieldKey, array $range): array {
 				$this->askedRange = $range;
@@ -97,14 +97,14 @@ class NewColleaguesTest extends TestCase {
 				];
 			}
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(function (string $uid): ?IUser {
 			$names = ['yasmina' => 'Yasmina El Amrani', 'lotte' => 'Lotte Verhoeven', 'thomas' => 'Thomas Brouwer', 'gone' => 'Gone'];
 			if (isset($names[$uid]) === false) {
 				return null;
 			}
 
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getDisplayName')->willReturn($names[$uid]);
 			$user->method('isEnabled')->willReturn($uid !== 'gone');
 			return $user;
@@ -143,7 +143,7 @@ class NewColleaguesTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachNewColleagueCarriesPhotoRoleAndTeam(): void {
-		$people = $this->createMock(originalClassName: PeopleWidgetService::class);
+		$people = $this->createMock(PeopleWidgetService::class);
 		$people->method('buildUserProfile')
 			->with($this->anything(), false, 'pieter')
 			->willReturn(
@@ -203,18 +203,18 @@ class NewColleaguesTest extends TestCase {
 	 * @return NewColleaguesController The controller.
 	 */
 	private function controller(?string $userId, bool $allowed, ?UserEnumerationScope $enumeration=null): NewColleaguesController {
-		$user = $this->createMock(originalClassName: IUser::class);
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$user = $this->createMock(IUser::class);
+		$session = $this->createMock(IUserSession::class);
 		if ($userId !== null) {
 			$session->method('getUser')->willReturn($user);
 		}
-		$auth = $this->createMock(originalClassName: ActionAuthService::class);
+		$auth = $this->createMock(ActionAuthService::class);
 		if ($allowed === false) {
 			$auth->method('requireAction')->willThrowException(new OCSForbiddenException());
 		}
 
 		return new NewColleaguesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			colleagues: $this->colleagues(definitions: [['key' => 'joined', 'startDate' => true]]),
 			context: new ActorResponses(
 				actor: new RequestActor(userSession: $session, actionAuth: $auth),
@@ -247,7 +247,7 @@ class NewColleaguesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRouteListsOnlyWhomTheCallerMaySee(): void {
-		$scope = $this->createMock(originalClassName: UserEnumerationScope::class);
+		$scope = $this->createMock(UserEnumerationScope::class);
 		$scope->expects($this->once())->method('visibleOnly')->willReturnCallback(
 			static fn (?string $viewerId, array $people): array => array_values(
 				array_filter($people, static fn (array $person): bool => $viewerId === 'pieter' && $person['id'] === 'lotte')

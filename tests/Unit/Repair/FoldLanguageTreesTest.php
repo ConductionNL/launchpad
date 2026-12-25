@@ -20,15 +20,17 @@ namespace Unit\Repair;
 use OCA\LaunchPad\Repair\FoldLanguageTrees;
 use OCA\LaunchPad\Service\LanguageFold;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The fold step prints one line per folded dashboard (REQ-WTL-004).
  *
- * @covers \OCA\LaunchPad\Repair\FoldLanguageTrees
- * @uses   \OCA\LaunchPad\Service\LanguageFold
  * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-per-language-tree-copies-are-folded-into-the-one-tree-req-wtl-004
  */
+#[CoversClass(\OCA\LaunchPad\Repair\FoldLanguageTrees::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LanguageFold::class)]
 class FoldLanguageTreesTest extends TestCase {
 
 	/**

@@ -206,6 +206,8 @@ the reader's language. The five organisation showcases stay NL-only.
 - **THEN** the dashboard MUST have a translation row `en` "Case handler", primary, and a row `nl` "Zaakbehandelaar"
 - **AND** a reader whose Nextcloud language is Dutch MUST see "Zaakbehandelaar", "Mijn zaken", "Nieuwe zaak" and "Agenda openen"
 
+@e2e exclude covered by `tests/Unit/Service/DemoShowcasesServiceTest.php::testInstallWritesTheManifestTranslationsAsDashboardRows` (phpunit); the install writes the translation rows and the Dutch texts the widgets resolve by reader language
+
 #### Scenario: A role showcase installs as a read-only group dashboard
 - **GIVEN** showcase `case-handler`
 - **WHEN** an admin installs it
@@ -605,6 +607,7 @@ that type is registered, and SHALL otherwise be skipped and reported. A seed til
 enabled and the `app-tile` type is registered, and a launcher tile in the tile's colour otherwise.
 
 #### Scenario: The wiki widget is not built yet
+@e2e exclude covered by tests/Unit/Service/DemoSeedWidgetsTest.php::testUnregisteredTypeUsesItsFallbackOrIsSkipped (phpunit): without a `wiki` type the entry is not placed and is reported as `wiki (Wiki)`; with the type registered the same entries place it
 
 - **GIVEN** no `wiki` widget type is registered
 - **WHEN** the seed runs
@@ -686,6 +689,8 @@ The seed `kvk-boards` SHALL open the registratie start page (board kvk/LpStart) 
 - **WHEN** an English reader opens the page
 - **THEN** the figure captions read in English
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testEveryKvkFigureCaptionHasAnEnglishString (phpunit, the English seed strings)
+
 ### Requirement: REQ-DEMO-025 The kvk workload chart names people, not accounts
 
 The workload chart of the kvk demo seed MUST group the cases by `assignee` with `groupBy.users: true`, so each bar
@@ -696,6 +701,8 @@ reads the colleague's display name, and MUST count assigned cases only, so unass
 - **WHEN** Ruud Hofstede opens the team lead's start page
 - **THEN** the bars read "Yusuf Demir", "Sanne Verhoeven" and "Iris Brouwer", not "yusuf.demir" or "iris.brouwer"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkWorkloadChartNamesPeopleAndCountsAssignedCasesOnly (phpunit, the seeded chart)
+
 ### Requirement: REQ-DEMO-026 The kvk KCC page lists have no pager
 
 The kvk-boards seed's kcc page MUST set `content.pager` to false on its object lists ("Mijn werk" and "Vragen van het
@@ -705,6 +712,8 @@ KCC"), so each list shows its first rows without a pager or more line, as board 
 - **GIVEN** the kvk-boards seed is loaded and esmee.vos has 5 open KCC questions
 - **WHEN** she opens her start page
 - **THEN** "Vragen van het KCC" shows its first rows and no pager
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkStartPageListsHaveNoPager (phpunit, the seeded lists)
 
 ### Requirement: REQ-DEMO-027 The team lead's lead time chart refuses quietly
 
@@ -728,6 +737,8 @@ translation of seed `<id>`, not as a seed. `occ launchpad:demo:load` without `--
 - **WHEN** an administrator runs `occ launchpad:demo:load --seed kvk-boards`
 - **THEN** that seed is loaded
 - **AND** `kvk-boards.en.json` is offered as its English translation, not as a seed
+
+@e2e exclude covered by DemoSeedServiceTest::testSeedsAreTheFilesOfTheDataFolder (phpunit): kvk-boards is listed as a seed and kvk-boards.en is not
 
 ### Requirement: REQ-DEMO-015 A seed may use accounts another installer made
 
@@ -773,6 +784,8 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **WHEN** `occ launchpad:demo:load --seed zuiddrecht-college-boards` runs
 - **THEN** it stops and names the missing accounts, and writes nothing
 
+@e2e exclude covered by DemoSeedServiceTest::testASeedOnExistingAccountsRefusesAMissingOne (phpunit): a seed on existing accounts stops, names the missing account and writes no dashboard (shown with kvk-boards, which goes through the same check)
+
 ### Requirement: REQ-DEMO-041 The school's Mijn werk is a row of live count tiles
 
 The seed `zuiddrecht-college-boards` SHALL draw "Mijn werk" on the teachers' page and on the mentor's page as board
@@ -791,11 +804,15 @@ caption. The title band keeps only the figures no tile shows.
   and Mentorgesprekken (gepland), each with its note in the reader's language
 - **AND** the title band shows no figures
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeMentorWorkIsARowOfFourCountTiles (phpunit, the seeded tiles and English notes)
+
 #### Scenario: A teacher opens launchpad (school's Mijn werk is a row of live count)
 
 - **GIVEN** the same install
 - **WHEN** `vo-docent-03` opens `/apps/launchpad/`
 - **THEN** "Mijn werk" shows three tiles: Lessen, Nakijken and Afwezig (vandaag)
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeTeachersWorkIsARowOfThreeCountTiles (phpunit, the seeded tiles)
 
 ### Requirement: REQ-DEMO-042 The school's Vandaag eerst lists one row per topic
 
@@ -815,6 +832,8 @@ A source's title, reason and action label, and the widget's header note, are rea
 - **GIVEN** the same install and `vo-docent-03` reads in English
 - **THEN** the rows read "Mark work" and "handed-in pieces wait to be marked"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeMarkingRowReadsInEnglish (phpunit, the English seed strings)
+
 ### Requirement: REQ-DEMO-029 Kvk Mijn werk tags draw at the board's weight
 The kvk seed's "Mijn werk" object-list placement MUST set `--cn-board-tag-font-weight` to 500 in its
 styleConfig.cssVars, so its case-type tags draw at 500 as on board kvk/Dashboard.
@@ -823,6 +842,8 @@ styleConfig.cssVars, so its case-type tags draw at 500 as on board kvk/Dashboard
 - GIVEN the kvk demo seed is installed
 - WHEN the "Mijn werk" placement is read
 - THEN its styleConfig.cssVars `--cn-board-tag-font-weight` is 500
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkMijnWerkTitleFitsAndItsTagsWeigh500 (phpunit, the seeded placement)
 
 ### Requirement: REQ-DEMO-030 Recente bestanden shows the board's three files
 
@@ -858,6 +879,8 @@ The kvk teamleider "Termijnen in gevaar" Behandelaar column MUST set `widgetProp
 - GIVEN an open case at risk assigned to iris.brouwer
 - WHEN ruud.hofstede opens the start page
 - THEN its Behandelaar cell reads "Iris Brouwer" without an initials badge
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadBehandelaarShowsAPlainName (phpunit, the seeded column)
 
 ### Requirement: REQ-DEMO-034 The kvk team lead team card marks presence with a coloured dot
 The kvk teamleider "Team vandaag" placement MUST set `statusMarker: "dot"`, `statusIcons: false` and `statusTones` with
@@ -933,6 +956,8 @@ The kvk example set's teamleider page SHALL show the figure notes, header note a
 - WHEN ruud.hofstede opens the team lead start page
 - THEN the figures read "+3 sinds vrijdag", "norm 5, vorige maand 3,9", "2 al over tijd", "klok staat stil" and "3 inschrijvingen" under their numbers
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkTeamLeadFiguresCarryTheBoardsNotes (phpunit)
+
 #### Scenario: Doorlooptijd notes
 - GIVEN the same page
 - THEN Doorlooptijd per zaaktype shows "werkdagen, afgesloten in november" beside its title and the board's footnote below
@@ -977,6 +1002,8 @@ The kvk-boards seed SHALL give the KCC Dashboard's Mail placement `itemTitle` `[
 - **GIVEN** the kvk-boards seed
 - **THEN** the Mail placement's title template reads "{title}: {subtitle}" and its meta template the sent time
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkMailIsOneLine (phpunit, the seeded placement)
+
 ### Requirement: The kvk registratie Werkinstructies descriptions use a normal line height
 The kvk-boards seed SHALL set the registratie "Werkinstructies" placement's
 `--cn-links-widget-text-card-description-line-height` to `normal`.
@@ -1010,6 +1037,8 @@ The kvk-boards seed SHALL give the KCC Dashboard's Mijn werk placement `fitWidth
 - **GIVEN** the kvk-boards seed
 - **THEN** the Mijn werk placement's content has `fitWidth` true, so its title column grows and the pill keeps one line
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkMijnWerkTitleFitsAndItsTagsWeigh500 (phpunit, the seeded placement)
+
 ### Requirement: The kvk team lead's band figures carry the board's second lines
 
 The kvk-boards seed SHALL give the teamleider band figures the notes "+3 sinds vrijdag", "norm 5, vorige maand 3,9",
@@ -1021,6 +1050,8 @@ kvk-boards.en.json.
 - **THEN** the band figures' notes are those five texts in that order
 - **AND** each note is a key of kvk-boards.en.json's strings
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkTeamLeadFiguresCarryTheBoardsNotes (phpunit)
+
 ### Requirement: The kvk Dashboard marks a case waiting on the company grey
 The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWhen` on `pauseWaitingOn` not empty.
 
@@ -1028,6 +1059,8 @@ The kvk story's Dashboard "Mijn werk" placement SHALL configure `rowMark.mutedWh
 - **GIVEN** a case of the user with `pauseWaitingOn` "initiator" and a deadline within 7 days
 - **WHEN** the kvk Dashboard renders Mijn werk
 - **THEN** that row draws the muted bar, not the warning bar
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccMarksACaseWaitingOnTheCompanyGrey (phpunit, the seeded rowMark)
 
 ### Requirement: A demo seed marks the current tour seen for its whole cast
 `launchpad:demo:load` SHALL mark the getting-started tour as seen for every user the seed lists and every member of every group the seed declares, except a first-run user, at the newer of the seed's `walkthroughSeenVersion` and `src/manifest.json`'s `walkthrough.version` (the manifest's alone when the seed names none). It SHALL NOT lower a version a user already has.
@@ -1106,10 +1139,14 @@ placement variables only.
 - WHEN the kvk Dashboard renders
 - THEN its Mijn werk bar is the kvk negative colour (#bc3f38)
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccRowBarsFollowTheBoard (phpunit, the seeded row-mark tokens)
+
 #### Scenario: an urgent KCC question
 - GIVEN Sanne has a ticket whose SLA deadline has passed
 - WHEN the kvk Dashboard renders
 - THEN its Vragen van het KCC bar is the kvk warning colour (#f56600)
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccRowBarsFollowTheBoard (phpunit, the seeded row-mark tokens)
 
 ### Requirement: The kvk KCC page is reachable for the registratie colleague its board shows
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST be a page of esmee.vos shared with group kvk-kcc (add_only) and
@@ -1145,6 +1182,8 @@ het KCC.
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens the KCC page
 - THEN neither list shows an Add button
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccListsDrawNoAddButton (phpunit, the seeded lists)
 
 ### Requirement: The kvk KCC page lists draw no column header
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.hideHeader: true` on its object lists, so the
@@ -1183,6 +1222,8 @@ header holds only its title, icon and header link, as the board draws it.
 - GIVEN the kvk-boards seed is loaded
 - WHEN esmee.vos opens her start page
 - THEN no card shows the overflow (three dots) menu outside edit mode
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccCardsCarryNoOverflowMenu (phpunit, the seeded placement)
 
 ### Requirement: REQ-DEMO-021 The kvk registratie page keeps its board's column proportions
 
@@ -1247,9 +1288,13 @@ The kvk `kcc` page's Mijn werk placement SHALL extend each case with its case ty
 - **GIVEN** the kvk example set seeded and a case of type "Inschrijving eenmanszaak" for "Bakkerij De Gouden Korst"
 - **THEN** its Mijn werk row reads "Inschrijving eenmanszaak, Bakkerij De Gouden Korst" with the badge "Inschrijven"
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccMijnWerkRowsNameCaseTypeCompanyAndAction (phpunit, the seeded columns)
+
 #### Scenario: An uitschrijving case
 - **GIVEN** a case of type `kvk-uitschrijving-onderneming`
 - **THEN** its badge reads "Uitschrijven"
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccMijnWerkRowsNameCaseTypeCompanyAndAction (phpunit, the seeded badge values)
 
 ### Requirement: The kvk registratie Agenda shows start times
 The kvk-boards seed's registratie page MUST set the Agenda's `agendaLayout` to `start`, MUST NOT give Vandaag eerst a
@@ -1259,6 +1304,8 @@ second heading in its content, and MUST hide the team strip's overflow menu.
 - GIVEN the kvk-boards seed is loaded and sanne.verhoeven has a meeting today at 09:30
 - WHEN she opens her start page
 - THEN the Agenda row starts with "09:30" in the time column, without an end time
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkRegistratieAgendaShowsStartTimes (phpunit, the seeded agenda)
 
 ### Requirement: The kvk registratie start page counts the balie appointments of today
 The kvk-boards seed's `registratie` title widget (board kvk/LpStart) MUST show the figures "zaken op mijn naam",
@@ -1287,6 +1334,8 @@ The kvk-boards seed's `registratie` dashboard (board kvk/LpStart) MUST set `them
 - WHEN sanne.verhoeven opens her start page
 - THEN the page below the band is KVK grey (rgb 239), as on the KCC dashboard
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkRegistratiePageSitsOnKvkGrey (phpunit, the seeded page)
+
 ### Requirement: The kvk registratie work queue rows carry a due mark
 The kvk-boards seed's registratie page (board kvk/LpStart) MUST set `content.rowMark` on "Mijn werkvoorraad" to
 `deadline` with its due column's variant rules, and MUST hide the column header and the overflow menu.
@@ -1295,6 +1344,8 @@ The kvk-boards seed's registratie page (board kvk/LpStart) MUST set `content.row
 - GIVEN the kvk-boards seed is loaded and a case assigned to sanne.verhoeven is past its deadline
 - WHEN she opens her start page
 - THEN its row in "Mijn werkvoorraad" starts with a bar in the error colour and the list shows no column header
+
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkRegistratieWorkQueueRowsCarryAMark (phpunit)
 
 ### Requirement: The kvk registratie work list draws the board's plain rows
 The kvk-boards seed's `registratie` page (board kvk/LpStart) MUST draw "Mijn werkvoorraad" with `rowTitle: "plain"`,
@@ -1305,6 +1356,8 @@ one column whose secondary line is the row's meta line, at most four rows, no pa
 - WHEN she opens her start page
 - THEN "Mijn werkvoorraad" shows at most four rows, each with a dark title and under it "<identifier> · termijn <date>"
 - AND the list shows no due column, no pager and no "Toevoegen" button
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkWorkListDrawsPlainRows (phpunit, the seeded placement)
 
 ### Requirement: The team lead's agenda is a ruled list
 
@@ -1355,6 +1408,8 @@ template and every other seed unchanged.
 - **WHEN** `ruud.hofstede` opens Launchpad
 - **THEN** "Termijnen in gevaar" spans the full width with the column "Onderneming" and the link "Open in Dossiq"
 - **AND** "Team vandaag", "Agenda" and "Nieuws van KVK" share the last row, a third each
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadPageFollowsTheBoardsLayout (phpunit, the seeded layout)
 
 #### Scenario: Other stories keep their pages
 
@@ -1410,6 +1465,8 @@ The seed `kvk-boards` SHALL open the team lead start page (board kvk/LpTeamLead)
 - **WHEN** an English reader opens the page
 - **THEN** the figure captions read in English
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testEveryKvkFigureCaptionHasAnEnglishString (phpunit, the English seed strings)
+
 ### Requirement: The kvk lead time per case type counts the cases closed in the past month
 The kvk team lead's "Doorlooptijd per zaaktype" widget MUST read dossiq's metrics with `breakdownClosedWithin=1m`.
 
@@ -1441,6 +1498,8 @@ The kvk-boards seed SHALL set `allowCreate: false` on the teamleider "Termijnen 
 - **THEN** "Termijnen in gevaar" shows its rows and the "Open in Dossiq" link
 - **AND** no "Toevoegen" button is drawn under the table
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadDeadlinesAreReadOnly (phpunit, the seeded placement)
+
 ### Requirement: The team lead's cards carry no overflow menu
 
 The kvk-boards seed SHALL set `showActions: false` on every card of the teamleider dashboard, so no card draws the
@@ -1466,6 +1525,8 @@ Card links on that dashboard SHALL sit in the card header.
 - **THEN** the page opens with "Goedemorgen, Ruud" as its heading and a sentence starting "Het team heeft"
 - **AND** "Werkvoorraad per medewerker" shows "Herverdelen in Dossiq" in its header
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadPageOpensOnTheGreetingBand (phpunit, the seeded band and header link)
+
 ### Requirement: The kvk registratie Werkinstructies are compact cards with dark titles
 The kvk-boards seed's registratie "Werkinstructies" placement MUST set the text-card line height to `normal` and the
 label colour to the main text colour.
@@ -1475,6 +1536,8 @@ label colour to the main text colour.
 - WHEN sanne.verhoeven opens her start page
 - THEN all four Werkinstructies cards show in full, with dark titles
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkWerkinstructiesAreCompactWithDarkTitles (phpunit, the seeded placement)
+
 ### Requirement: kvk KCC second-row cards open their body at the board's distance
 The kvk `kcc` page's Nieuws van KVK, Mail and Recente bestanden placements MUST set `--cn-widget-header-gap` to 9px,
 11px and 11px, so their first marked row sits 30.8px under the card title as on board kvk/Dashboard.
@@ -1483,6 +1546,8 @@ The kvk `kcc` page's Nieuws van KVK, Mail and Recente bestanden placements MUST 
 - GIVEN the kvk demo seed is installed
 - WHEN the kcc page's placements 5 to 7 are read
 - THEN their styleConfig.cssVars `--cn-widget-header-gap` are 9px, 11px and 11px
+
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkKccPageFollowsItsBoard (phpunit)
 
 ### Requirement: A demo seed dashboard can set its background colour
 A demo seed dashboard MAY carry `themeBackgroundColor` as a `#rrggbb` (or `#rgb`) colour; loading the seed MUST store it
@@ -1502,6 +1567,8 @@ their due column reads, with that column's variant rules.
 - GIVEN the kvk-boards seed is loaded and a ticket assigned to esmee.vos is past its callback time
 - WHEN she opens her start page
 - THEN its row in "Vragen van het KCC" starts with a bar in the error colour
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkKccListRowsCarryADueMark (phpunit, the seeded rowMark)
 
 ### Requirement: REQ-DEMO-024 The La Frankendesk Today page opens on a greeting band with figures
 
@@ -1618,6 +1685,7 @@ The demo seed's `files` entry MAY carry `modified`, a map from file name to a ti
 - THEN the first file changed on 5 October at 10:12 and the last on 25 September at 09:20
 
 #### Scenario: no entry
+@e2e exclude covered by tests/Unit/Service/DemoSeedFilesTest.php::testModifiedEntriesDateTheFiles (phpunit): Agenda.md, without a `modified` entry, is never touched while Plan.md and Notulen.md are dated
 - GIVEN a file without a `modified` entry
 - THEN its change time is not touched
 
@@ -1668,6 +1736,7 @@ MUST keep their profile unchanged.
 - THEN the profile role is "Adviseur vergunningen"
 
 #### Scenario: A re-run writes nothing new
+@e2e exclude covered by tests/Unit/Service/DemoSeedAccountsTest.php::testAUsersProfileFieldsAreWrittenToTheAccount (phpunit): the second ensureUsers() with the same seed and language leaves updateAccount at one call
 - GIVEN the profile already holds the seeded values
 - WHEN the seed loads again
 - THEN the account is not updated

@@ -48,6 +48,8 @@ The system MUST expose POST /api/dashboards/{uuid}/versions to allow users to ex
 - THEN the system MUST create the explicit snapshot immediately (debounce does NOT apply)
 - AND the response MUST return HTTP 201
 
+@e2e exclude covered by DashboardVersionServiceTest::testExplicitSnapshotBypassesDebounce and DashboardVersionApiControllerTest::testCreateVersionReturns201WithThePersistedRow (phpunit)
+
 #### Scenario: Empty note is valid
 
 - GIVEN a user creates an explicit snapshot
@@ -470,6 +472,8 @@ Restoring a version (REQ-VERS-005) MUST bring back everything it holds, language
 - **WHEN** the owner renames the English variant in the Languages tab and saves
 - **THEN** the new version's snapshot MUST hold both variants with the new English name, and restoring the version
   before it MUST bring the old English name back
+
+@e2e exclude covered by DashboardSnapshotTranslationsTest::testASnapshotHoldsEveryLanguage and DashboardSnapshotTranslationsTest::testRestoringPutsBackEveryLanguage (phpunit)
 
 
 #### Scenario: A failed save makes no version

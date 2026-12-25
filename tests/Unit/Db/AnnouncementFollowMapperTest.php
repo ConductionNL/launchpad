@@ -18,15 +18,17 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\AnnouncementFollowMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries behind following an announcement category.
- *
- * @covers \OCA\LaunchPad\Db\AnnouncementFollowMapper
- * @uses   \OCA\LaunchPad\Db\AnnouncementFollow
- * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
  */
+#[CoversClass(\OCA\LaunchPad\Db\AnnouncementFollowMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AnnouncementFollow::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class AnnouncementFollowMapperTest extends TestCase {
 
 	/**

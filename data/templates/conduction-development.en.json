@@ -1,0 +1,19 @@
+{
+	"_comment": [
+		"English texts of the shipped template conduction-development.json. At install every translatable text of a widget becomes a language map: the Dutch text and its English value here (ShippedTemplateService::withLanguages).",
+		"Each key is a Dutch text of conduction-development.json; the same texts and values as data/demo-seed/conduction-boards.en.json."
+	],
+	"language": "en",
+	"strings": {
+		"Alle berichten": "All messages",
+		"Alle issues": "All issues",
+		"De open issues van Conduction in één scherm.": "Conduction's open issues on one screen.",
+		"Issue": "Issue",
+		"Issues": "Issues",
+		"Open issues": "Open issues",
+		"Prioriteit": "Priority",
+		"Van Conduction": "From Conduction",
+		"open issues": "open issues",
+		"{count} over de deadline": "{count} past the deadline"
+	}
+}

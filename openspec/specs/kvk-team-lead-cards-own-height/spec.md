@@ -17,7 +17,11 @@ edit mode each card is as tall as its content and the cards under it pack upward
 - WHEN ruud.hofstede opens the start page
 - THEN Doorlooptijd per zaaktype ends below its footnote instead of stretching to the height of Werkvoorraad
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadCardsKeepTheirContentHeight (phpunit, the seeded placement)
+
 #### Scenario: Termijnen in gevaar shows all six rows
 - GIVEN six open cases whose deadline falls within seven days
 - WHEN ruud.hofstede opens the start page
 - THEN Termijnen in gevaar shows all six rows without cutting off the last one
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadCardsKeepTheirContentHeight (phpunit, the seeded placement)

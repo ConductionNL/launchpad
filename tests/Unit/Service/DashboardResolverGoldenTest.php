@@ -25,8 +25,13 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Db\AdminSettingMapper;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardResolver;
-use OCA\LaunchPad\Service\TemplateService;
+use OCA\LaunchPad\Service\DashboardShareService;
+use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Service\RoleService;
+use OCP\IGroupManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
@@ -76,16 +81,18 @@ class DashboardResolverGoldenTest extends TestCase {
 			return [$placement];
 		});
 
-		$templates = $this->createMock(TemplateService::class);
-		$templates->method('createDashboardFromTemplate')->willReturnCallback(function (string $userId, Dashboard $template): Dashboard {
-			$this->log[] = 'createFromTemplate ' . $userId . ' ' . $template->getId();
-			return self::dashboard(55, (int)$template->getId(), Dashboard::PERMISSION_FULL);
-		});
-
 		$this->resolver = new DashboardResolver(
 			dashboardMapper: $dashboards,
 			placementMapper: $placements,
-			templateService: $templates
+			permissions: new PermissionService(
+				dashboardMapper: $dashboards,
+				placementMapper: $placements,
+				settingMapper: $this->createMock(AdminSettingMapper::class),
+				shareService: $this->createMock(DashboardShareService::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				adminTemplateService: $this->createMock(AdminTemplateService::class),
+				roleService: $this->createMock(RoleService::class),
+			)
 		);
 	}
 
@@ -128,18 +135,6 @@ class DashboardResolverGoldenTest extends TestCase {
 		$this->assertSame(
 			[[3, 1, [3], Dashboard::PERMISSION_ADD_ONLY], ['findByUser alice', 'setActive 3 alice', 'placements 3', 'find 90']],
 			$this->record(fn () => $this->resolver->tryActivateExistingDashboard('alice'))
-		);
-	}
-
-	public function testTemplateRung(): void {
-		$template = self::dashboard(90, null, Dashboard::PERMISSION_ADD_ONLY);
-		$this->assertSame(
-			[[55, 0, [55], Dashboard::PERMISSION_ADD_ONLY], ['createFromTemplate alice 90', 'placements 55', 'find 90']],
-			$this->record(fn () => $this->resolver->handleTemplateResult(template: $template, allowUserDashboards: true, userId: 'alice'))
-		);
-		$this->assertSame(
-			[[90, 0, [90], Dashboard::PERMISSION_VIEW_ONLY], ['placements 90']],
-			$this->record(fn () => $this->resolver->handleTemplateResult(template: $template, allowUserDashboards: false, userId: 'alice'))
 		);
 	}
 }

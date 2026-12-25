@@ -119,9 +119,9 @@ class ExtensionTest extends TestCase {
 			apcu_clear_cache();
 		}
 
-		$this->manager = $this->createMock(originalClassName: IManager::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
+		$this->manager = $this->createMock(IManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userManager = $this->createMock(IUserManager::class);
 
 		// Bind the debounce window to a controllable in-memory clock.
 		$this->now = 1000;
@@ -442,7 +442,7 @@ class ExtensionTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublishToGroupResolvesMembers(): void {
-		$group = $this->createMock(originalClassName: \OCP\IGroup::class);
+		$group = $this->createMock(\OCP\IGroup::class);
 		$group->method('getUsers')
 			->willReturn(
 				value: [
@@ -662,15 +662,15 @@ class ExtensionTest extends TestCase {
 	 * @return Extension The extension under test.
 	 */
 	private function createExtension(): Extension {
-		$l10nFactory = $this->createMock(originalClassName: IFactory::class);
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l10nFactory = $this->createMock(IFactory::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')
 			->willReturnArgument(0);
 		$l10nFactory
 			->method('get')
 			->willReturn($l);
 
-		$url = $this->createMock(originalClassName: IURLGenerator::class);
+		$url = $this->createMock(IURLGenerator::class);
 		$imageCb = static fn (string $appName, string $file): string => '/apps/' . $appName . '/img/' . $file;
 		$absoluteCb = static fn (string $path): string => 'https://nc.example' . $path;
 		$url->method('imagePath')->willReturnCallback($imageCb);
@@ -690,7 +690,7 @@ class ExtensionTest extends TestCase {
 	 * @return \OCP\IUser&MockObject The user mock.
 	 */
 	private function makeUser(string $uid): \OCP\IUser {
-		$user = $this->createMock(originalClassName: \OCP\IUser::class);
+		$user = $this->createMock(\OCP\IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		return $user;
 	}//end makeUser()

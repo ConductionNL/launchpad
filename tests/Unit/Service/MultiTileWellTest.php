@@ -16,13 +16,13 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\MultiTileWell;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for MultiTileWell.
- *
- * @covers \OCA\LaunchPad\Service\MultiTileWell
  */
+#[CoversClass(\OCA\LaunchPad\Service\MultiTileWell::class)]
 class MultiTileWellTest extends TestCase {
 
 	/**

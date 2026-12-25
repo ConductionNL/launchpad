@@ -44,21 +44,23 @@ use OCP\IAppConfig;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\DeliveryDispatcher
- * @covers \OCA\LaunchPad\Service\ScheduledExport\DeliveryContext
- * @covers \OCA\LaunchPad\Service\ScheduledExport\DeliveryChannels
- * @uses   \OCA\LaunchPad\Service\RetryHandler
- * @uses   \OCA\LaunchPad\Service\RetryAttempt
- * @uses   \OCA\LaunchPad\Service\HostAllowList
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
- * @uses \OCA\LaunchPad\Service\SiteRefusal
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryDispatcher::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryContext::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryChannels::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryHandler::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryAttempt::class)]
+#[UsesClass(\OCA\LaunchPad\Service\HostAllowList::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
 class DeliveryDispatcherTest extends TestCase {
 
 	private IMailer&MockObject $mailer;
@@ -121,6 +123,55 @@ class DeliveryDispatcherTest extends TestCase {
 		$this->assertSame('r1', $deliveries[0]['recipientId']);
 		$this->assertMatchesRegularExpression('/^mail-[0-9a-f]{32}$/', $deliveries[0]['providerMessageId']);
 	}//end testEmailGoesToAllAddressesWithTheAttachment()
+
+	/**
+	 * One PDF to two recipients: two deliveries, each a success with its own provider message id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md
+	 */
+	public function testOnePdfToTwoRecipientsGivesTwoSuccessfulDeliveries(): void {
+		$this->mailer->method('createMessage')->willReturnCallback(fn (): IMessage => $this->createMock(IMessage::class));
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
+		$this->mailer->expects($this->exactly(2))->method('send')->willReturn([]);
+
+		$deliveries = $this->dispatcher->dispatch(
+			context: $this->context,
+			recipients: [
+				'r1' => ['channel' => 'email', 'channelConfig' => ['addresses' => ['a@gemeente.nl']]],
+				'r2' => ['channel' => 'email', 'channelConfig' => ['addresses' => ['b@gemeente.nl']]],
+			]
+		);
+
+		$this->assertSame(['r1', 'r2'], array_column($deliveries, 'recipientId'));
+		$this->assertSame(['success', 'success'], array_column($deliveries, 'status'));
+		$ids = array_column($deliveries, 'providerMessageId');
+		$this->assertCount(2, array_filter($ids, static fn ($id): bool => is_string($id) && $id !== ''));
+	}//end testOnePdfToTwoRecipientsGivesTwoSuccessfulDeliveries()
+
+	/**
+	 * A delivery that failed twice and succeeds on the third attempt is a success after three attempts.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess(): void {
+		$message = $this->createMock(IMessage::class);
+		$this->mailer->method('createMessage')->willReturn($message);
+		$this->mailer->method('validateMailAddress')->willReturn(true);
+		$this->mailer->method('createAttachment')->willReturn($this->createMock(IAttachment::class));
+		$this->mailer->expects($this->once())->method('send')->with($message)->willReturn([]);
+
+		$delivery = $this->dispatcher->deliver(
+			delivery: ['recipientId' => 'r1', 'attemptCount' => 2, 'status' => 'retrying'],
+			recipient: ['channel' => 'email', 'channelConfig' => ['addresses' => ['a@gemeente.nl']], 'retryPolicy' => ['maxAttempts' => 5]],
+			context: $this->context
+		);
+
+		$this->assertSame('success', $delivery['status']);
+		$this->assertSame(3, $delivery['attemptCount']);
+	}//end testADeliveryThatSucceedsOnTheThirdAttemptIsASuccess()
 
 	/**
 	 * An invalid address fails the attempt with the address, and it is scheduled for a retry.

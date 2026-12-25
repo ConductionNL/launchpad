@@ -15,9 +15,11 @@ declare(strict_types=1);
 namespace Unit\Repair;
 
 use OCA\LaunchPad\Repair\ImportLaunchpadRegister;
+use OCA\LaunchPad\Service\OpenRegisterAppImport;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
@@ -26,6 +28,7 @@ use Psr\Log\NullLogger;
  * Runs the real repair step over the shipped descriptor and fragments.
  */
 #[CoversClass(ImportLaunchpadRegister::class)]
+#[UsesClass(OpenRegisterAppImport::class)]
 class DashboardMcpOverlayTest extends TestCase {
 
 	/**
@@ -54,13 +57,13 @@ class DashboardMcpOverlayTest extends TestCase {
 				$this->runs[] = [$data, $version];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($importer);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn(dirname(__DIR__, 3));
 
 		(new ImportLaunchpadRegister(container: $container, appManager: $apps, logger: new NullLogger()))
-			->run(output: $this->createMock(originalClassName: IOutput::class));
+			->run(output: $this->createMock(IOutput::class));
 
 		[$data, $version] = $importer->runs[0];
 		return [$data['components']['schemas']['Dashboard']['configuration']['x-openregister-mcp'], $version];

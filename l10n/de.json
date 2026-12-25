@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Standort festlegen",
         "check and x both count as read": "Haken und Kreuz zählen beide als gelesen",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} von {audience} Kolleginnen und Kollegen haben bestätigt",
         "Read, do not show again": "Gelesen, nicht mehr anzeigen",
@@ -2003,6 +2004,7 @@
         "Otherwise": "Andernfalls",
         "A person": "Eine Person",
         "Search for a person": "Person suchen",
+        "Pick or type a category": "Kategorie wählen oder eingeben",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Ohne Auswahl geht ein Dashboard an jemanden mit vollen Rechten darauf oder wird gelöscht. Freigaben bleiben.",
         "Start date of new colleagues": "Eintrittsdatum neuer Kolleginnen und Kollegen",
         "A website or a page on this Nextcloud.": "Eine Website oder eine Seite auf dieser Nextcloud.",
@@ -2972,6 +2974,7 @@
         "The link to this content has expired.": "Der Link zu diesem Inhalt ist abgelaufen.",
         "The link to this content has been withdrawn.": "Der Link zu diesem Inhalt wurde zurückgezogen.",
         "This content cannot be shown on this website.": "Dieser Inhalt kann auf dieser Website nicht angezeigt werden.",
+        "Launchpad is not available for your account.": "Launchpad ist für Ihr Konto nicht verfügbar.",
         "The content could not be loaded.": "Der Inhalt konnte nicht geladen werden.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n Anfrage kam nach dem Widerruf des Tokens an.", "%n Anfragen kamen nach dem Widerruf des Tokens an."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n Einbettungstoken verwendet dieses Theme und fällt auf das Standard-Theme zurück.", "%n Einbettungstoken verwenden dieses Theme und fallen auf das Standard-Theme zurück."],
@@ -3743,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Wie lange erstellte Dateien und Laufprotokolle aufbewahrt werden.",
         "When the export runs next.": "Wann der Export das nächste Mal läuft.",
         "When the export last ran.": "Wann der Export zuletzt lief.",
-        "How the last run went.": "Wie der letzte Lauf verlief."
+        "How the last run went.": "Wie der letzte Lauf verlief.",
+        "New from a template": "Neu aus einer Vorlage",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Wähle einen Ausgangspunkt. Du bekommst ein eigenes Dashboard mit seinen Widgets und kannst alles ändern.",
+        "The templates could not be loaded.": "Die Vorlagen konnten nicht geladen werden.",
+        "There are no templates for you yet.": "Für dich gibt es noch keine Vorlagen.",
+        "Use the template {name}": "Vorlage {name} verwenden",
+        "Use this template": "Diese Vorlage verwenden",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Ein Gruppen-Dashboard ist ein normales Dashboard, das mit einer Gruppe geteilt wird. Machen Sie eines zum Standard, dann öffnet es sich für diese Gruppe zuerst. Der Standard der gesamten Organisation öffnet sich für alle, deren Gruppen keinen haben.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Vorlagen sind Ausgangspunkte. Wer eine unter Neu aus einer Vorlage auswählt, erhält ein eigenes Dashboard. Was sich zuerst öffnet, legen Sie im Tab Gruppen-Dashboards fest.",
+        "Whole organisation": "Gesamte Organisation",
+        "Give the tile a name.": "Geben Sie der Kachel einen Namen.",
+        "Enter the web address the tile opens.": "Geben Sie die Webadresse ein, die die Kachel öffnet."
     }
 }

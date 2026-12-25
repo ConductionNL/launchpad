@@ -462,10 +462,10 @@ class DashboardVersionApiControllerTest extends TestCase {
 				'modeSupported' => true,
 			]
 		);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('getDisplayName')->willReturnMap([['alice', 'Alice Jansen'], ['template', null]]);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 		$controller = new DashboardVersionApiController(
@@ -473,7 +473,7 @@ class DashboardVersionApiControllerTest extends TestCase {
 			sources: new VersionApiSources(
 				dashboardMapper: $this->dashboardMapper,
 				versionService: $this->versionService,
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				logger: $this->createMock(LoggerInterface::class),
 				userManager: $users
 			),
 			caller: new ActionCaller(actionAuth: $this->actionAuth, userSession: $this->userSession),

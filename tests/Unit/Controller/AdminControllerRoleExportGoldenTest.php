@@ -62,38 +62,38 @@ class AdminControllerRoleExportGoldenTest extends TestCase {
 	private bool $callerIsAdmin = true;
 
 	protected function setUp(): void {
-		$this->roleService = $this->createMock(originalClassName: RoleService::class);
-		$this->exportService = $this->createMock(originalClassName: ExportService::class);
-		$this->importService = $this->createMock(originalClassName: ImportService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->roleService = $this->createMock(RoleService::class);
+		$this->exportService = $this->createMock(ExportService::class);
+		$this->importService = $this->createMock(ImportService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$userSession = $this->createMock(originalClassName: IUserSession::class);
+		$userSession = $this->createMock(IUserSession::class);
 		$userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->willReturnCallback(
 			fn (string $uid): bool => ($uid === 'alice' && $this->callerIsAdmin === true)
 		);
 
 		$this->controller = new AdminController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			templates: new AdminTemplateTools(
-				templateService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\AdminTemplateService::class),
+				templateService: $this->createMock(\OCA\LaunchPad\Service\AdminTemplateService::class),
 				exportService: $this->exportService,
 				importService: $this->importService,
-				resyncService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\TemplateResyncService::class)
+				resyncService: $this->createMock(\OCA\LaunchPad\Service\TemplateResyncService::class)
 			),
 			settings: new AdminSettingsTools(
-				settingsService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\AdminSettingsService::class),
+				settingsService: $this->createMock(\OCA\LaunchPad\Service\AdminSettingsService::class),
 				groupManager: $this->groupManager,
-				footerService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\FooterService::class),
-				setupWizardService: $this->createMock(originalClassName: \OCA\LaunchPad\Service\SetupWizardService::class)
+				footerService: $this->createMock(\OCA\LaunchPad\Service\FooterService::class),
+				setupWizardService: $this->createMock(\OCA\LaunchPad\Service\SetupWizardService::class)
 			),
 			context: new AdminContext(caller: new AdminCallerAndRoles(
 				roleService: $this->roleService,
-				feedRefresh: $this->createMock(originalClassName: \OCA\LaunchPad\Service\FeedRefreshService::class),
+				feedRefresh: $this->createMock(\OCA\LaunchPad\Service\FeedRefreshService::class),
 				userSession: $userSession,
-				actionAuth: $this->createMock(originalClassName: \OCA\LaunchPad\Service\ActionAuthService::class)
+				actionAuth: $this->createMock(\OCA\LaunchPad\Service\ActionAuthService::class)
 			), responseHelper: new ResponseHelper(logger: new NullLogger()))
 		);
 	}
@@ -114,7 +114,7 @@ class AdminControllerRoleExportGoldenTest extends TestCase {
 	}
 
 	public function testCreateRoleAnswers(): void {
-		$assignment = $this->createMock(originalClassName: RoleAssignment::class);
+		$assignment = $this->createMock(RoleAssignment::class);
 		$assignment->method('jsonSerialize')->willReturn(['id' => 3, 'role' => 'editor']);
 		$this->roleService->expects($this->exactly(3))->method('assignRole')
 			->willReturnCallback(
@@ -147,8 +147,8 @@ class AdminControllerRoleExportGoldenTest extends TestCase {
 	}
 
 	public function testExportAnswers(): void {
-		$site = $this->createMock(originalClassName: StreamResponse::class);
-		$one = $this->createMock(originalClassName: StreamResponse::class);
+		$site = $this->createMock(StreamResponse::class);
+		$one = $this->createMock(StreamResponse::class);
 		$this->exportService->method('exportSite')->with('alice')->willReturn($site);
 		$this->exportService->method('exportDashboard')->willReturnCallback(
 			static function (string $dashboardUuid, string $currentUserId) use ($one) {

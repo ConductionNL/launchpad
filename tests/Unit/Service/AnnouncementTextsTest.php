@@ -222,7 +222,7 @@ class AnnouncementTextsTest extends TestCase {
 	 */
 	public function testAReminderNamesTheAnnouncementInTheRecipientsLanguage(): void {
 		$announcement = $this->written(input: ['title' => ['en' => 'Maintenance', 'nl' => 'Onderhoud']]);
-		$mapper       = $this->createMock(originalClassName: AnnouncementMapper::class);
+		$mapper       = $this->createMock(AnnouncementMapper::class);
 		$mapper->method('findByUuid')->willReturnCallback(static function (string $uuid) use ($announcement): Announcement {
 			if ($uuid !== 'a-1') {
 				throw new DoesNotExistException('gone');
@@ -230,20 +230,30 @@ class AnnouncementTextsTest extends TestCase {
 
 			return $announcement;
 		});
-		$l = $this->createMock(originalClassName: IL10N::class);
-		$l->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
-		$factory = $this->createMock(originalClassName: IFactory::class);
-		$factory->method('get')->willReturn($l);
+		// The recipient's language comes with the shipped catalogue: Dutch from l10n/nl.json, English as written.
+		$dutch = json_decode(json: (string)file_get_contents(__DIR__ . '/../../../l10n/nl.json'), associative: true)['translations'];
+		$catalogues = [];
+		foreach (['nl' => $dutch, 'en' => []] as $code => $translations) {
+			$catalogues[$code] = $this->createMock(IL10N::class);
+			$catalogues[$code]->method('t')->willReturnCallback(
+				static fn (string $text, array $params = []): string => vsprintf((string)($translations[$text] ?? $text), $params)
+			);
+		}
+
+		$factory = $this->createMock(IFactory::class);
+		$factory->method('get')->willReturnCallback(
+			static fn (string $app, ?string $lang = null): IL10N => $catalogues[$lang] ?? $catalogues['en']
+		);
 		$notifier = new Notifier(
 			l10nFactory: $factory,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 			announcements: $mapper
 		);
 
 		$subjects = [];
 		foreach ([['a-1', 'nl'], ['a-1', 'en'], ['gone', 'nl']] as [$uuid, $language]) {
-			$notification = $this->createMock(originalClassName: INotification::class);
+			$notification = $this->createMock(INotification::class);
 			$notification->method('getApp')->willReturn('launchpad');
 			$notification->method('getSubject')->willReturn('announcement_reminder');
 			$notification->method('getObjectId')->willReturn($uuid);
@@ -257,9 +267,9 @@ class AnnouncementTextsTest extends TestCase {
 
 		self::assertSame(
 			expected: [
-				'Please confirm you have read: Onderhoud',
+				'Bevestig dat je dit hebt gelezen: Onderhoud',
 				'Please confirm you have read: Maintenance',
-				'Please confirm you have read: Maintenance (as sent)',
+				'Bevestig dat je dit hebt gelezen: Maintenance (as sent)',
 			],
 			actual: $subjects
 		);
@@ -273,7 +283,7 @@ class AnnouncementTextsTest extends TestCase {
 	 */
 	public function testTheMigrationPinsTheInstanceDefault(): void {
 		foreach (['nl_NL' => 'nl', '' => 'en', 'de' => 'de'] as $configured => $expected) {
-			$config = $this->createMock(originalClassName: IConfig::class);
+			$config = $this->createMock(IConfig::class);
 			$config->method('getSystemValueString')->with('default_language', '')->willReturn($configured);
 			self::assertSame(expected: $expected, actual: Version002028Date20261201080000::instanceLanguage(config: $config));
 		}

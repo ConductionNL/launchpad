@@ -24,6 +24,7 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingKey;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class AdminSettingKeyTest extends TestCase {
@@ -60,9 +61,8 @@ class AdminSettingKeyTest extends TestCase {
 	 * @param AdminSettingKey $enumCase The corresponding AdminSettingKey enum case.
 	 *
 	 * @return void
-	 *
-	 * @dataProvider bcAliasProvider
 	 */
+	#[DataProvider('bcAliasProvider')]
 	public function testBcAliasMatchesEnumValue(string $constant, AdminSettingKey $enumCase): void {
 		$this->assertSame(expected: $enumCase->value, actual: $constant, message: "AdminSetting::{$enumCase->name} alias does not match enum value.");
 	}//end testBcAliasMatchesEnumValue()

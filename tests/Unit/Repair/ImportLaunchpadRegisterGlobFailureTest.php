@@ -25,13 +25,14 @@ use OCA\LaunchPad\Repair\ImportLaunchpadRegister;
 use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Repair\ImportLaunchpadRegister
- */
+#[CoversClass(\OCA\LaunchPad\Repair\ImportLaunchpadRegister::class)]
+#[UsesClass(\OCA\LaunchPad\Service\OpenRegisterAppImport::class)]
 class ImportLaunchpadRegisterGlobFailureTest extends TestCase {
 
 	protected function tearDown(): void {
@@ -65,11 +66,11 @@ class ImportLaunchpadRegisterGlobFailureTest extends TestCase {
 				$this->runs[] = $data;
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($importer);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn(dirname(__DIR__, 3));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->never())->method('warning');
 
 		(new ImportLaunchpadRegister(container: $container, appManager: $apps, logger: new NullLogger()))->run(output: $output);

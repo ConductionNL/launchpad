@@ -31,6 +31,7 @@ use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
+use OCA\LaunchPad\Service\PortalUserPolicy;
 use OCA\LaunchPad\Support\FleetAppId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -61,12 +62,15 @@ class PageController extends Controller {
 	 * @param PageSources         $sources The initial state, widget, dashboard and admin template services.
 	 * @param IUserSession        $userSession Active user session.
 	 * @param PageSettingsSources $settings The role feature, tree and admin settings services and the logger.
+	 * @param PortalUserPolicy|null $portalUsers Whether the reader signs in to a portal only, who gets
+	 *                                          the not-available page (REQ-DASH-041).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PageSources $sources,
 		private readonly IUserSession $userSession,
 		private readonly PageSettingsSources $settings,
+		private readonly ?PortalUserPolicy $portalUsers=null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -122,16 +126,28 @@ class PageController extends Controller {
 	 * @spec openspec/changes/shell-boot-reads-from-initial-state/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function index(string $deepLink = ''): TemplateResponse {
+		// REQ-DASH-041: a portal-only user who opens the app by its address gets
+		// one plain line, not the empty workspace with its create button and tour.
+		$userId = $this->resolveUserId();
+		if ($userId !== '' && $this->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return new TemplateResponse(
+				appName: Application::APP_ID,
+				templateName: 'not-available',
+				params: [],
+				renderAs: TemplateResponse::RENDER_AS_USER
+			);
+		}
+
 		$this->addAssets(script: 'launchpad-main');
 
 		// Settings are read once and reused below; getSettings() resolves every
 		// safe default, so neither read throws on an unset key.
 		$settings = $this->settings->adminSettingsService->getSettings();
-		$userId = $this->resolveUserId();
 		$allowedWidgets = $this->allowedWidgets(userId: $userId);
 		$widgets = AllowedWidgetFilter::permitted(
 			widgets: $this->resolveWidgetCatalogue(settings: $settings),
@@ -900,12 +916,18 @@ class PageController extends Controller {
 		foreach (self::stylesFor(script: $script) as $style) {
 			Util::addStyle(application: Application::APP_ID, file: $style);
 		}
+
+		$preloads = new WorkspaceStylesheets(urlGenerator: $this->settings->urlGenerator, appManager: $this->settings->appManager);
+		foreach ($preloads->preloads(script: $script) as $link) {
+			Util::addHeader(tag: 'link', attributes: $link);
+		}
 	}//end addAssets()
 
 	/**
 	 * The app stylesheets a page with this script links, in order.
 	 *
-	 * The workspace, the public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
+	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
+	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
 	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
 	 * as text from JavaScript: the browser keeps a linked sheet parsed between
 	 * page loads, which took ~30-100 ms off every warm Workspace load. The
@@ -919,7 +941,11 @@ class PageController extends Controller {
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	public static function stylesFor(string $script): array {
-		if (in_array(needle: $script, haystack: ['launchpad-main', 'launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
+		if ($script === 'launchpad-main') {
+			return ['launchpad'];
+		}
+
+		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
 			return ['nextcloud-vue', 'launchpad', $script];
 		}
 

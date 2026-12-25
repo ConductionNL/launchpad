@@ -22,15 +22,14 @@ use OCA\LaunchPad\Service\ProfileFieldService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\BackgroundJob\ProfileFieldsSyncJob
- */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\ProfileFieldsSyncJob::class)]
 class ProfileFieldsSyncJobTest extends TestCase {
 	private IUserManager&MockObject $users;
 	private ProfileFieldService&MockObject $fields;

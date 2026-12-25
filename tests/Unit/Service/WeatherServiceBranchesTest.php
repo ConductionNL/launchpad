@@ -37,6 +37,7 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -62,16 +63,16 @@ class WeatherServiceBranchesTest extends TestCase {
 	private string $template = 'https://provider.example/w?q={location}&k={apiKey}&u={units}&l={lang}';
 
 	protected function setUp(): void {
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->config = $this->createMock(originalClassName: IConfig::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$this->reporter = $this->createMock(originalClassName: ConnectionReporter::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->config = $this->createMock(IConfig::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->cache = $this->createMock(ICache::class);
+		$this->reporter = $this->createMock(ConnectionReporter::class);
 
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
 		$this->appConfig->method('getValueInt')->willReturn(900);
@@ -109,7 +110,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	 * @return void
 	 */
 	private function placementWith(array $content): void {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('getContentArray')->willReturn($content);
 		$this->placementMapper->method('find')->willReturn($placement);
 	}//end placementWith()
@@ -142,10 +143,10 @@ class WeatherServiceBranchesTest extends TestCase {
 	 * @return IClient The client mock.
 	 */
 	private function providerAnswers(int $status, string $body): IClient {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn($body);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -268,9 +269,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unusableForecasts
-	 */
+	#[DataProvider('unusableForecasts')]
 	public function testUnusableForecastGivesUnavailable(mixed $forecast): void {
 		$this->placementWith([]);
 		$this->weatherStatus($this->forecastService($forecast, []));
@@ -376,7 +375,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	}
 
 	public function testFreshReadingWithoutCacheIsServedUncached(): void {
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->method('createDistributed')->willThrowException(new RuntimeException('no cache'));
 		$this->placementWith([]);
 		$this->weatherStatus($this->forecastService(
@@ -419,7 +418,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	public function testTransportFailureIsLoggedAndReportedWithoutStatus(): void {
 		$this->placementWith(['location' => 'Den Haag']);
 		$this->providerTemplate($this->template);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('down'));
 		$this->clientService->method('newClient')->willReturn($client);
 		$this->logger->expects($this->once())->method('info')->with(
@@ -446,9 +445,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		return ['199' => [199], '300' => [300], '404' => [404], '500' => [500]];
 	}
 
-	/**
-	 * @dataProvider failingStatuses
-	 */
+	#[DataProvider('failingStatuses')]
 	public function testNonSuccessStatusIsReportedWithStatus(int $status): void {
 		$this->placementWith(['location' => 'Utrecht']);
 		$this->providerTemplate($this->template);
@@ -479,9 +476,7 @@ class WeatherServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider unreadableBodies
-	 */
+	#[DataProvider('unreadableBodies')]
 	public function testUnreadableBodyIsReported(string $body): void {
 		$this->placementWith(['location' => 'Utrecht']);
 		$this->providerTemplate($this->template);
@@ -552,7 +547,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	}
 
 	public function testSystemLocaleDecidesUnitsWhenUserHasNone(): void {
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(IConfig::class);
 		$this->config->method('getUserValue')->willReturn('');
 		$this->config->method('getSystemValue')->willReturnCallback(
 			static fn (string $key, $default = '') => $key === 'default_locale' ? 'en-LR' : $default
@@ -567,7 +562,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	}
 
 	public function testLocaleWithoutTerritoryIsMetric(): void {
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(IConfig::class);
 		$this->config->method('getUserValue')->willReturnCallback(
 			static fn (string $uid, string $app, string $key, $default = '') => $key === 'locale' ? 'nl' : ''
 		);
@@ -584,7 +579,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	}
 
 	public function testNonPositiveTtlFallsBackToTheDefault(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueInt')->willReturn(0);
 		$this->placementWith([]);
 		$this->weatherStatus($this->forecastService(
@@ -603,7 +598,7 @@ class WeatherServiceBranchesTest extends TestCase {
 	}
 
 	public function testDistributedCacheIsCreatedOncePerService(): void {
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->expects($this->once())->method('createDistributed')->willReturn($this->cache);
 		$this->placementWith([]);
 		$this->weatherStatus($this->forecastService(

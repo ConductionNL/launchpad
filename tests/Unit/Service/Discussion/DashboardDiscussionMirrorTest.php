@@ -82,10 +82,10 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->store      = $this->createMock(originalClassName: ExportObjectStore::class);
-		$this->dashboards = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->shares     = $this->createMock(originalClassName: DashboardShareMapper::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->store      = $this->createMock(ExportObjectStore::class);
+		$this->dashboards = $this->createMock(DashboardMapper::class);
+		$this->shares     = $this->createMock(DashboardShareMapper::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
 		$this->store->method('isAvailable')->willReturn(true);
 		$this->mirror = new DashboardDiscussionMirror(
 			store: $this->store,
@@ -171,7 +171,7 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutOpenRegisterNothingHappens(): void {
-		$store = $this->createMock(originalClassName: ExportObjectStore::class);
+		$store = $this->createMock(ExportObjectStore::class);
 		$store->method('isAvailable')->willReturn(false);
 		$store->expects($this->never())->method('find');
 		$store->expects($this->never())->method('save');

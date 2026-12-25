@@ -8,7 +8,6 @@
  * the card there. The expected spot is found by a row-by-row scan of the
  * other placements.
  *
- * @e2e openspec/specs/widgets/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

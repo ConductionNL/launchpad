@@ -37,14 +37,15 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Additional unit tests for OrphanedDataCleanupService.
- *
- * @covers \OCA\LaunchPad\Service\OrphanedDataCleanupService
- * @uses   \OCA\LaunchPad\Db\CleanupResult
- * @uses   \OCA\LaunchPad\Service\CleanupReporting
  */
+#[CoversClass(\OCA\LaunchPad\Service\OrphanedDataCleanupService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\CleanupResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CleanupReporting::class)]
 class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 	/**
 	 * Registry mock.

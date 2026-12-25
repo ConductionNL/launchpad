@@ -32,16 +32,16 @@ use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\LaunchPad\Activity\ActivityPublisher
- * @uses   \OCA\LaunchPad\Activity\DebounceHelper
- * @uses   \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
- * @uses   \OCA\LaunchPad\Activity\PublisherTools
- */
+#[CoversClass(\OCA\LaunchPad\Activity\ActivityPublisher::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\PublisherTools::class)]
 class ActivityPublisherTest extends TestCase {
 
 	/**

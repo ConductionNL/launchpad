@@ -264,7 +264,7 @@ class AdminTemplateServiceGalleryTest extends TestCase {
 	 * @return void
 	 */
 	private function aliceIsIn(array $groups): void {
-		$alice = $this->createMock(originalClassName: IUser::class);
+		$alice = $this->createMock(IUser::class);
 		$this->userManager->method('get')->willReturn($alice);
 		$this->groupManager->method('getUserGroupIds')->willReturn($groups);
 	}//end aliceIsIn()

@@ -42,6 +42,8 @@ use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -49,12 +51,12 @@ use RuntimeException;
 require_once __DIR__ . '/../../Stubs/OpenRegisterSystemStubs.php';
 
 /**
- * @covers \OCA\LaunchPad\Controller\ScheduledExportController
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\FireTrigger
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-10
  */
+#[CoversClass(\OCA\LaunchPad\Controller\ScheduledExportController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\FireTrigger::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
 class ScheduledExportControllerTest extends TestCase {
 
 	private IRequest&MockObject $request;

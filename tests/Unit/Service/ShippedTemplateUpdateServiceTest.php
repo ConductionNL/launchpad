@@ -171,8 +171,8 @@ class ShippedTemplateUpdateServiceTest extends TestCase {
 				notificationManager: $this->createMock(INotificationManager::class),
 				logger: new NullLogger(),
 				followUps: new \OCA\LaunchPad\Service\ResyncFollowUps(
-					personalLayers: $this->createMock(originalClassName: \OCA\LaunchPad\Service\PersonalLayerService::class),
-					l10n: $this->createMock(originalClassName: \OCP\IL10N::class)
+					personalLayers: $this->createMock(\OCA\LaunchPad\Service\PersonalLayerService::class),
+					l10n: $this->createMock(\OCP\IL10N::class)
 				)
 			)
 		);

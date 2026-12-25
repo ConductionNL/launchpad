@@ -25,6 +25,8 @@ use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation;
 use OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -32,10 +34,9 @@ use RuntimeException;
 
 /**
  * Tests for MoveAnnouncementEditorsToDelegation.
- *
- * @covers \OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation
- * @uses \OCA\LaunchPad\Db\AdminSetting
  */
+#[CoversClass(\OCA\LaunchPad\Repair\MoveAnnouncementEditorsToDelegation::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 
 	/** @var list<array{0: string, 1: string}> Delegations written. */
@@ -53,7 +54,7 @@ class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 	 */
 	private function step(mixed $groups, bool $service, bool $fails, ?bool &$cleared): MoveAnnouncementEditorsToDelegation {
 		$cleared = false;
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->method('getValue')->willReturn($groups);
 		$settings->method('setSetting')->willReturnCallback(function (string $key, mixed $value) use (&$cleared) {
 			$cleared = ($key === 'announcement_editor_groups' && $value === []);
@@ -81,11 +82,11 @@ class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 				$this->test->created[] = [$groupId, $class];
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn($service);
 		$container->method('get')->willReturn($delegation);
 
-		return new MoveAnnouncementEditorsToDelegation($settings, $container, $this->createMock(originalClassName: LoggerInterface::class));
+		return new MoveAnnouncementEditorsToDelegation($settings, $container, $this->createMock(LoggerInterface::class));
 	}//end step()
 
 	/**
@@ -95,7 +96,7 @@ class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 	 */
 	public function testEditorGroupsBecomeDelegatedGroups(): void {
 		$step = $this->step(groups: ['redactie', '', 'communicatie'], service: true, fails: false, cleared: $cleared);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(
 			expected: [['redactie', LaunchPadAnnouncementsAdmin::class], ['communicatie', LaunchPadAnnouncementsAdmin::class]],
@@ -110,11 +111,11 @@ class MoveAnnouncementEditorsToDelegationTest extends TestCase {
 	 * @return void
 	 */
 	public function testNothingChangesWithoutTheDelegationService(): void {
-		$this->step(groups: ['redactie'], service: false, fails: false, cleared: $cleared)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(groups: ['redactie'], service: false, fails: false, cleared: $cleared)->run($this->createMock(IOutput::class));
 		$this->assertFalse(condition: $cleared);
-		$this->step(groups: ['redactie'], service: true, fails: true, cleared: $cleared)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(groups: ['redactie'], service: true, fails: true, cleared: $cleared)->run($this->createMock(IOutput::class));
 		$this->assertFalse(condition: $cleared);
-		$this->step(groups: [], service: true, fails: false, cleared: $cleared)->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(groups: [], service: true, fails: false, cleared: $cleared)->run($this->createMock(IOutput::class));
 		$this->assertFalse(condition: $cleared);
 		$this->assertSame(expected: [], actual: $this->created);
 	}//end testNothingChangesWithoutTheDelegationService()

@@ -30,6 +30,7 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -91,10 +92,10 @@ class ActionMatrixControllerTest extends TestCase {
 	}//end adminEndpoints()
 
 	/**
-	 * @dataProvider adminEndpoints
 	 * @param string $method Method.
 	 * @return void
 	 */
+	#[DataProvider('adminEndpoints')]
 	public function testEndpointIsGatedByTheAdminSetting(string $method): void {
 		$attributes = (new ReflectionMethod(ActionMatrixController::class, $method))
 			->getAttributes(AuthorizedAdminSetting::class);

@@ -304,7 +304,7 @@ class Announcement extends Entity implements JsonSerializable {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 	 */
 	public function getCategoryList(): array {
 		$decoded = json_decode((string) $this->categories, true);
@@ -328,7 +328,7 @@ class Announcement extends Entity implements JsonSerializable {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 	 */
 	public function setCategoryList(array $categories): void {
 		$list = array_values(array_unique($categories));

@@ -23,11 +23,10 @@ use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IWidget;
 use OCP\Dashboard\Model\WidgetItem;
 use OCP\Dashboard\Model\WidgetItems;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\WidgetItemLoader
- */
+#[CoversClass(\OCA\LaunchPad\Service\WidgetItemLoader::class)]
 class WidgetItemLoaderTest extends TestCase {
 	private function item(string $title): WidgetItem {
 		return new WidgetItem($title, 'sub', '/link/' . $title, '/icon.svg', '2026');

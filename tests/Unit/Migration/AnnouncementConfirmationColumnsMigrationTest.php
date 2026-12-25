@@ -23,13 +23,13 @@ use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for Version002021Date20261124210000.
- *
- * @covers \OCA\LaunchPad\Migration\Version002021Date20261124210000
  */
+#[CoversClass(\OCA\LaunchPad\Migration\Version002021Date20261124210000::class)]
 class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 
 	/**
@@ -41,7 +41,7 @@ class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 	 */
 	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
 		return (new Version002021Date20261124210000())->changeSchema(
-			$this->createMock(originalClassName: IOutput::class),
+			$this->createMock(IOutput::class),
 			static fn (): ISchemaWrapper => $schema,
 			[]
 		);
@@ -55,7 +55,7 @@ class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 	 * @return ISchemaWrapper The schema.
 	 */
 	private function schemaWith(ITable $table): ISchemaWrapper {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('launchpad_announcements')->willReturn(true);
 		$schema->method('getTable')->with('launchpad_announcements')->willReturn($table);
 
@@ -69,12 +69,12 @@ class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 	 */
 	public function testBothColumnsAreAdded(): void {
 		$added = [];
-		$table = $this->createMock(originalClassName: ITable::class);
+		$table = $this->createMock(ITable::class);
 		$table->method('hasColumn')->willReturn(false);
 		$table->expects($this->exactly(count: 2))->method('addColumn')->willReturnCallback(
 			function (string $name, string $type, array $options) use (&$added): IColumn {
 				$added[$name] = [$type, $options];
-				return $this->createMock(originalClassName: IColumn::class);
+				return $this->createMock(IColumn::class);
 			}
 		);
 
@@ -93,7 +93,7 @@ class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testExistingColumnsAreLeftAlone(): void {
-		$table = $this->createMock(originalClassName: ITable::class);
+		$table = $this->createMock(ITable::class);
 		$table->method('hasColumn')->willReturn(true);
 		$table->expects($this->never())->method('addColumn');
 
@@ -106,7 +106,7 @@ class AnnouncementConfirmationColumnsMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingTableChangesNothing(): void {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(false);
 		$schema->expects($this->never())->method('getTable');
 

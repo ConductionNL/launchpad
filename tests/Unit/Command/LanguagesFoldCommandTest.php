@@ -18,15 +18,16 @@ namespace Unit\Command;
 
 use OCA\LaunchPad\Command\LanguagesFoldCommand;
 use OCA\LaunchPad\Service\LanguageFold;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Tests for LanguagesFoldCommand.
- *
- * @covers \OCA\LaunchPad\Command\LanguagesFoldCommand
- * @uses \OCA\LaunchPad\Service\LanguageFold
  */
+#[CoversClass(\OCA\LaunchPad\Command\LanguagesFoldCommand::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LanguageFold::class)]
 class LanguagesFoldCommandTest extends TestCase {
 
 	/**

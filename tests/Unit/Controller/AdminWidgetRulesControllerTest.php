@@ -18,18 +18,18 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AdminWidgetRulesController;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Service\ConditionalService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AdminWidgetRulesController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminWidgetRulesController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 class AdminWidgetRulesControllerTest extends TestCase {
 	public function testRulesAreReturnedAsIs(): void {
 		$service = $this->createMock(ConditionalService::class);

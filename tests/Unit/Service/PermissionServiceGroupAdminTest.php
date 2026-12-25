@@ -41,6 +41,7 @@ use OCP\IGroup;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -192,10 +193,9 @@ class PermissionServiceGroupAdminTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @dataProvider teamDashboardLevels
-	 *
 	 * @spec openspec/specs/permissions/spec.md
 	 */
+	#[DataProvider('teamDashboardLevels')]
 	public function testTheTeamDashboardLevelPerUser(string $userId, string $stored, string $expected): void {
 		$this->withLevel(level: $stored);
 

@@ -23,15 +23,16 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\TileClick;
 use OCA\LaunchPad\Db\TileClickMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The queries and results of the tile click mapper.
- *
- * @covers \OCA\LaunchPad\Db\TileClickMapper
- * @uses   \OCA\LaunchPad\Db\TileClick
- * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
  */
+#[CoversClass(\OCA\LaunchPad\Db\TileClickMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\TileClick::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class TileClickMapperCoverageTest extends TestCase {
 
 	/**

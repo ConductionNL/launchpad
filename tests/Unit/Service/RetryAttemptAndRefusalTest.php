@@ -24,12 +24,11 @@ namespace Unit\Service;
 use DateTimeImmutable;
 use OCA\LaunchPad\Service\RetryAttempt;
 use OCA\LaunchPad\Service\StorageReport\StorageReportRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\RetryAttempt
- * @covers \OCA\LaunchPad\Service\StorageReport\StorageReportRefusedException
- */
+#[CoversClass(\OCA\LaunchPad\Service\RetryAttempt::class)]
+#[CoversClass(\OCA\LaunchPad\Service\StorageReport\StorageReportRefusedException::class)]
 class RetryAttemptAndRefusalTest extends TestCase {
 
 	public function testAnAttemptCarriesWhatHappened(): void {

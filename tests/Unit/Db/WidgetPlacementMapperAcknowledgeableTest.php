@@ -24,15 +24,16 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for WidgetPlacementMapper::findAcknowledgeableByDashboardIds().
- *
- * @covers \OCA\LaunchPad\Db\WidgetPlacementMapper
- * @covers \OCA\LaunchPad\Db\AcknowledgeablePlacementQueries
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\AcknowledgeablePlacementQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class WidgetPlacementMapperAcknowledgeableTest extends TestCase {
 
 	/**

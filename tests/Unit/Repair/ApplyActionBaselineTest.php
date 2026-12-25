@@ -605,7 +605,7 @@ class ApplyActionBaselineTest extends TestCase {
 		$version = 9;
 		$writes  = 0;
 
-		$auth = $this->createMock(originalClassName: ActionAuthService::class);
+		$auth = $this->createMock(ActionAuthService::class);
 		$auth->method('getMatrix')->willReturnCallback(
 			function () use (&$matrix): array {
 				return $matrix;
@@ -617,7 +617,7 @@ class ApplyActionBaselineTest extends TestCase {
 				$writes++;
 			}
 		);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueInt')->willReturnCallback(
 			function () use (&$version): int {
 				return $version;
@@ -632,7 +632,7 @@ class ApplyActionBaselineTest extends TestCase {
 		$step = new ApplyActionBaseline(
 			actionAuth: $auth,
 			appConfig: $config,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 
 		$step->run($this->output);

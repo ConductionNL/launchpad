@@ -30,14 +30,16 @@ use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\L10N\IFactory;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Notification\Notifier
- * @uses   \OCA\LaunchPad\Notification\NotificationCopy
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-006-retry-with-exponential-backoff-and-dead-letter
  */
+#[CoversClass(\OCA\LaunchPad\Notification\Notifier::class)]
+#[UsesClass(\OCA\LaunchPad\Notification\NotificationCopy::class)]
 class NotifierScheduledExportTest extends TestCase {
 
 	/**

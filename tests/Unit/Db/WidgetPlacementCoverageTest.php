@@ -23,15 +23,16 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\WidgetPlacement;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Column alias tests for the placement entity.
- *
- * @covers \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  */
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 class WidgetPlacementCoverageTest extends TestCase {
 
 	/**

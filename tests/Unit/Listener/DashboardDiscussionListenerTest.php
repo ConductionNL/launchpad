@@ -41,7 +41,7 @@ class DashboardDiscussionListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachEventReachesItsMirrorCall(): void {
-		$mirror = $this->createMock(originalClassName: DashboardDiscussionMirror::class);
+		$mirror = $this->createMock(DashboardDiscussionMirror::class);
 		$mirror->expects($this->once())->method('syncDashboard')->with(7);
 		$mirror->expects($this->once())->method('syncOwnedBy')->with('alice');
 		$mirror->expects($this->once())->method('remove')->with('uuid-7');

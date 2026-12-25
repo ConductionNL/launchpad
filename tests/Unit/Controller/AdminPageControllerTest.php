@@ -31,16 +31,17 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for AdminPageController.
- *
- * @covers \OCA\LaunchPad\Controller\AdminPageController
- * @uses   \OCA\LaunchPad\Settings\AdminTabs
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminPageController::class)]
+#[UsesClass(\OCA\LaunchPad\Settings\AdminTabs::class)]
 class AdminPageControllerTest extends TestCase {
 
 	/**

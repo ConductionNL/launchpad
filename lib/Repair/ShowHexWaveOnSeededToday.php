@@ -39,7 +39,7 @@ use Throwable;
  * without a `hexWave` key changes: an explicit `hexWave: false` stays false.
  * Idempotent, since the second run finds the key.
  *
- * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+ * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
  */
 class ShowHexWaveOnSeededToday implements IRepairStep {
 	/**
@@ -83,7 +83,7 @@ class ShowHexWaveOnSeededToday implements IRepairStep {
 	 *
 	 * @return string The step name.
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	#[\Override]
 	public function getName(): string {
@@ -97,7 +97,7 @@ class ShowHexWaveOnSeededToday implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

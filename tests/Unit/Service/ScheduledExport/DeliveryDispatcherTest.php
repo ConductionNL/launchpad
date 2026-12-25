@@ -44,21 +44,23 @@ use OCP\IAppConfig;
 use OCP\Mail\IAttachment;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\DeliveryDispatcher
- * @covers \OCA\LaunchPad\Service\ScheduledExport\DeliveryContext
- * @covers \OCA\LaunchPad\Service\ScheduledExport\DeliveryChannels
- * @uses   \OCA\LaunchPad\Service\RetryHandler
- * @uses   \OCA\LaunchPad\Service\RetryAttempt
- * @uses   \OCA\LaunchPad\Service\HostAllowList
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-23
- * @uses \OCA\LaunchPad\Service\SiteRefusal
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryDispatcher::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryContext::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryChannels::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryHandler::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryAttempt::class)]
+#[UsesClass(\OCA\LaunchPad\Service\HostAllowList::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
 class DeliveryDispatcherTest extends TestCase {
 
 	private IMailer&MockObject $mailer;

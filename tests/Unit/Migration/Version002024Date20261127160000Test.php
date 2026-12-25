@@ -46,11 +46,11 @@ class Version002024Date20261127160000Test extends TestCase {
 	 * @return void
 	 */
 	private function migrate(bool $hasReceipts, bool $hasColumn, array &$calls): void {
-		$receipts = $this->createMock(originalClassName: ITable::class);
+		$receipts = $this->createMock(ITable::class);
 		$receipts->method('addColumn')->willReturnCallback(
 			function (string $name) use (&$calls) {
 				$calls[] = 'column '.$name;
-				return $this->createMock(originalClassName: \OCP\DB\Schema\IColumn::class);
+				return $this->createMock(\OCP\DB\Schema\IColumn::class);
 			}
 		);
 		$receipts->method('addUniqueIndex')->willReturnCallback(
@@ -62,26 +62,26 @@ class Version002024Date20261127160000Test extends TestCase {
 		$receipts->method('addIndex')->willReturnSelf();
 		$receipts->method('setPrimaryKey')->willReturnSelf();
 
-		$announcements = $this->createMock(originalClassName: ITable::class);
+		$announcements = $this->createMock(ITable::class);
 		$announcements->method('hasColumn')->with('reminded_at')->willReturn($hasColumn);
 		$announcements->method('addColumn')->willReturnCallback(
 			function (string $name) use (&$calls) {
 				$calls[] = 'announcements '.$name;
-				return $this->createMock(originalClassName: \OCP\DB\Schema\IColumn::class);
+				return $this->createMock(\OCP\DB\Schema\IColumn::class);
 			}
 		);
 
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => $name === 'launchpad_announcements' || $hasReceipts
 		);
 		$schema->method('createTable')->with('launchpad_ann_receipts')->willReturn($receipts);
 		$schema->method('getTable')->with('launchpad_announcements')->willReturn($announcements);
 
-		$migration = new Version002024Date20261127160000(db: $this->createMock(originalClassName: IDBConnection::class));
+		$migration = new Version002024Date20261127160000(db: $this->createMock(IDBConnection::class));
 		$this->assertSame(
 			expected: $schema,
-			actual: $migration->changeSchema($this->createMock(originalClassName: IOutput::class), static fn () => $schema, [])
+			actual: $migration->changeSchema($this->createMock(IOutput::class), static fn () => $schema, [])
 		);
 	}//end migrate()
 
@@ -117,12 +117,12 @@ class Version002024Date20261127160000Test extends TestCase {
 	 * @return void
 	 */
 	public function testNoCarryOverWithoutTheOldTable(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('tableExists')->willReturn(false);
 		$db->expects($this->never())->method('getQueryBuilder');
 
 		(new Version002024Date20261127160000(db: $db))->postSchemaChange(
-			$this->createMock(originalClassName: IOutput::class),
+			$this->createMock(IOutput::class),
 			static fn () => null,
 			[]
 		);

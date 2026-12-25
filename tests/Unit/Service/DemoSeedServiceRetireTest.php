@@ -26,17 +26,17 @@ use OCA\LaunchPad\Service\DemoSeedPublishing;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCP\App\IAppManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedService
- * @uses   \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedService::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DemoSeedServiceRetireTest extends TestCase {
 
 	public function testOnlyInstalledBundledShowcasesAreRetired(): void {
 		$installed = [DemoShowcasesService::BUNDLED_IDS[0], DemoShowcasesService::BUNDLED_IDS[2]];
-		$showcases = $this->createMock(originalClassName: DemoShowcasesService::class);
+		$showcases = $this->createMock(DemoShowcasesService::class);
 		$showcases->method('getInstalledUuid')->willReturnCallback(
 			static fn (string $showcaseId): string => in_array($showcaseId, $installed, true) ? 'uuid-' . $showcaseId : ''
 		);
@@ -48,11 +48,11 @@ class DemoSeedServiceRetireTest extends TestCase {
 		);
 
 		$service = new DemoSeedService(
-			parts: $this->createMock(originalClassName: DemoSeedParts::class),
-			content: $this->createMock(originalClassName: DemoSeedContent::class),
+			parts: $this->createMock(DemoSeedParts::class),
+			content: $this->createMock(DemoSeedContent::class),
 			showcases: $showcases,
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			publishing: $this->createMock(originalClassName: DemoSeedPublishing::class)
+			appManager: $this->createMock(IAppManager::class),
+			publishing: $this->createMock(DemoSeedPublishing::class)
 		);
 
 		$this->assertSame(expected: $installed, actual: $service->retireShowcases());

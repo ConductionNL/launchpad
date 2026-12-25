@@ -27,6 +27,7 @@ use OCA\LaunchPad\Service\RoleService;
 use OCP\EventDispatcher\Event;
 use OCP\Group\Events\GroupDeletedEvent;
 use OCP\IGroup;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -34,9 +35,8 @@ use RuntimeException;
 
 /**
  * Tests for GroupDeletedListener.
- *
- * @covers \OCA\LaunchPad\Listener\GroupDeletedListener
  */
+#[CoversClass(\OCA\LaunchPad\Listener\GroupDeletedListener::class)]
 class GroupDeletedListenerTest extends TestCase {
 
 	/** @var RoleService&MockObject */

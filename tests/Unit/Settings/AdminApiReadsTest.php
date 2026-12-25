@@ -21,6 +21,7 @@ use OCA\LaunchPad\Settings\AdminApiReads;
 use OCA\LaunchPad\Settings\AdminPageAccess;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -29,10 +30,9 @@ use RuntimeException;
 
 /**
  * Tests for {@see AdminApiReads}.
- *
- * @covers \OCA\LaunchPad\Settings\AdminApiReads
- * @covers \OCA\LaunchPad\Controller\CarriedApiRead
  */
+#[CoversClass(\OCA\LaunchPad\Settings\AdminApiReads::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\CarriedApiRead::class)]
 class AdminApiReadsTest extends TestCase {
 	/** @var AdminController&MockObject */
 	private AdminController $admin;
@@ -59,21 +59,21 @@ class AdminApiReadsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->admin = $this->createMock(originalClassName: AdminController::class);
+		$this->admin = $this->createMock(AdminController::class);
 		$this->admin->method('getSettings')->willReturn(new JSONResponse(['status' => 'success', 'data' => ['allowUserDashboards' => true]]));
 		$this->admin->method('getWizardState')->willReturn(new JSONResponse(['status' => 'success', 'data' => ['complete' => true]]));
 		$this->admin->method('getFooterSettings')->willReturn(new JSONResponse(['status' => 'success', 'data' => ['contact' => '']]));
-		$this->orgNavigation = $this->createMock(originalClassName: AdminOrgNavigationController::class);
+		$this->orgNavigation = $this->createMock(AdminOrgNavigationController::class);
 		$this->orgNavigation->method('getOrgNavigation')->willReturn(new JSONResponse(['dashboardUuid' => 'd-1'], Http::STATUS_GONE));
-		$this->dashboards = $this->createMock(originalClassName: DashboardApiController::class);
+		$this->dashboards = $this->createMock(DashboardApiController::class);
 		$this->dashboards->method('listGroup')->willReturnCallback(
 			static fn (string $groupId): JSONResponse => new JSONResponse(['group' => $groupId])
 		);
-		$this->preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$this->preferences = $this->createMock(PreferencesController::class);
 		$this->preferences->method('getPreference')->willReturnCallback(
 			static fn (string $key): JSONResponse => new JSONResponse(['value' => (['admin-walkthrough-completed-version' => '1.2.0'][$key] ?? null)])
 		);
-		$this->access = $this->createMock(originalClassName: AdminPageAccess::class);
+		$this->access = $this->createMock(AdminPageAccess::class);
 	}//end setUp()
 
 	/**
@@ -88,7 +88,7 @@ class AdminApiReadsTest extends TestCase {
 			DashboardApiController::class => $this->dashboards,
 			PreferencesController::class => $this->preferences,
 		];
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) use ($controllers): object {
 				$this->built[] = $id;
@@ -171,10 +171,10 @@ class AdminApiReadsTest extends TestCase {
 	 */
 	public function testARefusedOrFailingReadIsLeftOut(): void {
 		$this->access->method('allows')->willReturn(true);
-		$this->admin = $this->createMock(originalClassName: AdminController::class);
+		$this->admin = $this->createMock(AdminController::class);
 		$this->admin->method('getSettings')->willThrowException(new RuntimeException('down'));
 		$this->admin->method('getWizardState')->willReturn(new JSONResponse(['error' => 'Admin required'], Http::STATUS_FORBIDDEN));
-		$this->orgNavigation = $this->createMock(originalClassName: AdminOrgNavigationController::class);
+		$this->orgNavigation = $this->createMock(AdminOrgNavigationController::class);
 		$this->orgNavigation->method('getOrgNavigation')->willReturn(new JSONResponse(['message' => 'refused'], Http::STATUS_FORBIDDEN));
 
 		$paths = self::paths(reads: $this->reads()->firstLoad(configuredGroups: []));

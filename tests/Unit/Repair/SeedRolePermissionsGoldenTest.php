@@ -28,17 +28,18 @@ use OCA\LaunchPad\Repair\SeedRolePermissions;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\Entity;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The seeded rows, case by case.
- *
- * @covers \OCA\LaunchPad\Repair\SeedRolePermissions
- * @uses   \OCA\LaunchPad\Db\RoleFeaturePermission
- * @uses   \OCA\LaunchPad\Db\RoleLayoutDefault
- * @uses   \OCA\LaunchPad\Support\WidgetTypeList
  */
+#[CoversClass(\OCA\LaunchPad\Repair\SeedRolePermissions::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleLayoutDefault::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
 class SeedRolePermissionsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/seed-role-permissions.json';
@@ -106,10 +107,10 @@ class SeedRolePermissionsGoldenTest extends TestCase {
 				. ' stamped ' . json_encode($row['createdAt'] !== null && $row['createdAt'] === $row['updatedAt']);
 			return $entity;
 		};
-		$perms = $this->getMockBuilder(className: RoleFeaturePermissionMapper::class)->disableOriginalConstructor()->getMock();
+		$perms = $this->getMockBuilder(RoleFeaturePermissionMapper::class)->disableOriginalConstructor()->getMock();
 		$perms->method('findAll')->willReturn($existing);
 		$perms->method('insert')->willReturnCallback($insert);
-		$defaults = $this->getMockBuilder(className: RoleLayoutDefaultMapper::class)->disableOriginalConstructor()->getMock();
+		$defaults = $this->getMockBuilder(RoleLayoutDefaultMapper::class)->disableOriginalConstructor()->getMock();
 		$defaults->method('insert')->willReturnCallback($insert);
 		$defaults->method('findByGroupAndWidget')->willReturnCallback(
 			static function (string $groupId, string $widgetId) use ($existingDefaults): RoleLayoutDefault {
@@ -120,11 +121,11 @@ class SeedRolePermissionsGoldenTest extends TestCase {
 				return new RoleLayoutDefault();
 			}
 		);
-		$output = $this->getMockBuilder(className: IOutput::class)->getMock();
+		$output = $this->getMockBuilder(IOutput::class)->getMock();
 		$output->method('info')->willReturnCallback(static function (string $message) use (&$log): void {
 			$log[] = 'output ' . $message;
 		});
-		$logger = $this->getMockBuilder(className: LoggerInterface::class)->getMock();
+		$logger = $this->getMockBuilder(LoggerInterface::class)->getMock();
 		foreach (['debug', 'info'] as $level) {
 			$logger->method($level)->willReturnCallback(static function (string $message) use ($level, &$log): void {
 				$log[] = 'log ' . $level . ' ' . $message;

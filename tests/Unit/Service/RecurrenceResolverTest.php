@@ -28,14 +28,15 @@ use DateTimeInterface;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\RecurrenceResolver;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\RecurrenceResolver
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-001-recurrence-editor-produces-deterministic-next-run-timestamps
  */
+#[CoversClass(\OCA\LaunchPad\Service\RecurrenceResolver::class)]
 class RecurrenceResolverTest extends TestCase {
 
 	private const ZONE = 'Europe/Amsterdam';

@@ -20,18 +20,19 @@ use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\VersionStores;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * Tests for the per-language texts in DashboardVersionService::hydratePlacement().
- *
- * @covers \OCA\LaunchPad\Service\DashboardVersionService
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardVersionService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DashboardVersionTextsTest extends TestCase {
 
 	/**

@@ -42,20 +42,20 @@ class PurgeViewsJobTest extends TestCase {
 	private PurgeViewsJob $job;
 
 	protected function setUp(): void {
-		$this->time = $this->createMock(originalClassName: ITimeFactory::class);
+		$this->time = $this->createMock(ITimeFactory::class);
 		$this->time->method('getTime')->willReturn(time());
 
 		$this->analyticsService = $this->createMock(
-			originalClassName: AnalyticsService::class
+			AnalyticsService::class
 		);
 		$this->viewMapper = $this->createMock(
-			originalClassName: DashboardViewMapper::class
+			DashboardViewMapper::class
 		);
 		$this->tileClickMapper = $this->createMock(
-			originalClassName: TileClickMapper::class
+			TileClickMapper::class
 		);
 		$this->logger = $this->createMock(
-			originalClassName: LoggerInterface::class
+			LoggerInterface::class
 		);
 
 		$this->job = new PurgeViewsJob(

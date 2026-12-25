@@ -35,6 +35,8 @@ use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
@@ -42,10 +44,9 @@ use RuntimeException;
 
 /**
  * Unit tests for ConnectionReporter.
- *
- * @covers \OCA\LaunchPad\Service\Connection\ConnectionReporter
- * @uses \OCA\LaunchPad\Service\Connection\ConnectionObservations
  */
+#[CoversClass(\OCA\LaunchPad\Service\Connection\ConnectionReporter::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Connection\ConnectionObservations::class)]
 class ConnectionReporterTest extends TestCase {
 	use ConnectionReporterFixture;
 
@@ -73,7 +74,7 @@ class ConnectionReporterTest extends TestCase {
 	 * @return ConnectionReporter
 	 */
 	private function reporterWithoutIntegriq(IEventDispatcher $dispatcher, IAppConfig $appConfig, LoggerInterface $logger): ConnectionReporter {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 
 		return new class($dispatcher, $appConfig, $time, $logger) extends ConnectionReporter {
 
@@ -138,15 +139,15 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnknownCallKeySendsNothing(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		// A typo is refused up front, not by a TypeError the catch-all logs.
 		$logger->expects($this->never())->method('warning');
 		$reporter = new ConnectionReporter(
 			eventDispatcher: $dispatcher,
 			appConfig: $this->backedAppConfig(),
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			timeFactory: $this->createMock(ITimeFactory::class),
 			logger: $logger,
 		);
 
@@ -344,9 +345,9 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutIntegriqNothingIsReadSentStoredOrLogged(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
-		$appConfig  = $this->createMock(originalClassName: IAppConfig::class);
-		$logger     = $this->createMock(originalClassName: LoggerInterface::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
+		$appConfig  = $this->createMock(IAppConfig::class);
+		$logger     = $this->createMock(LoggerInterface::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 		$appConfig->expects($this->never())->method('getValueString');
 		$appConfig->expects($this->never())->method('setValueString');
@@ -404,16 +405,16 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingListenerNeverEscapes(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willThrowException(new RuntimeException('registry down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->exactly(count: 2))->method('warning')
 			->with($this->stringContains(string: 'could not send'), $this->arrayHasKey(key: 'key'));
 
 		$reporter = new ConnectionReporter(
 			eventDispatcher: $dispatcher,
 			appConfig: $this->backedAppConfig(),
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			timeFactory: $this->createMock(ITimeFactory::class),
 			logger: $logger,
 		);
 
@@ -429,16 +430,16 @@ class ConnectionReporterTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingAppConfigNeverEscapes(): void {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willThrowException(new RuntimeException('type conflict'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with($this->stringContains(string: 'could not report'), $this->arrayHasKey(key: 'exception'));
 
 		$reporter = new ConnectionReporter(
-			eventDispatcher: $this->createMock(originalClassName: IEventDispatcher::class),
+			eventDispatcher: $this->createMock(IEventDispatcher::class),
 			appConfig: $appConfig,
-			timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
+			timeFactory: $this->createMock(ITimeFactory::class),
 			logger: $logger,
 		);
 

@@ -9,9 +9,9 @@
 	Renders the shared nc-vue `CnWidgetWrapper` (header, content, footer,
 	styleConfig) so launchpad widgets match the OpenBuild widget surface, and
 	overlays the single shared `WidgetEditCog` (Edit / Delete) in edit mode.
-	The wrapper's own overflow actions menu holds no Request-a-feature and no
-	Refresh, except Refresh on a people card (REQ-PPL-012: the board look draws
-	the search field without its inline refresh button).
+	In view mode the reader menu follows the board order (REQ-WDG-061): the
+	widget's own actions, Refresh, Hide for me, then Documentation, Request a
+	feature and Report a bug.
 -->
 
 <template>
@@ -136,20 +136,24 @@
 			     created and reads beside the question (REQ-TMPL-022b). -->
 			<LazyMount :eager="mountsAtOnce" :rootMargin="contentRootMargin">
 				<WidgetErrorBoundary @failed="contentLoaded = true">
-					<WidgetRenderer
-						ref="renderer"
-						:widget="widget"
-						:placement="placement"
-						:editMode="editMode"
-						@loaded="contentLoaded = true"
-						@unavailable="unavailable = true"
-						@status="onRendererStatus"
-						@header="onRendererHeader"
-						@editRequest="$emit('edit', placement)"
-						@addChild="(target) => $emit('addChild', placement, target)"
-						@childLayout="
-							(content) => $emit('childLayout', placement, content)
-						" />
+					<WidgetMenuActionsRelay @change="widgetMenuActions = $event">
+						<WidgetRenderer
+							ref="renderer"
+							:widget="widget"
+							:placement="placement"
+							:editMode="editMode"
+							@loaded="contentLoaded = true"
+							@unavailable="unavailable = true"
+							@status="onRendererStatus"
+							@header="onRendererHeader"
+							@editRequest="$emit('edit', placement)"
+							@addChild="
+								(target) => $emit('addChild', placement, target)
+							"
+							@childLayout="
+								(content) => $emit('childLayout', placement, content)
+							" />
+					</WidgetMenuActionsRelay>
 				</WidgetErrorBoundary>
 			</LazyMount>
 		</CnWidgetWrapper>
@@ -169,9 +173,9 @@
 		     reader; Create embed token lives in the edit menu below. -->
 		<!-- REQ-WDG-050: in view mode every reader gets the card's menu, at
 		     rest, whatever the dashboard (an admin template, a published group
-		     dashboard, their own). Documentation and Report a bug are always
-		     there; Hide for me only where the reader may hide the widget, and
-		     Refresh only on a people card (REQ-PPL-012). -->
+		     dashboard, their own). Refresh, Documentation, Request a feature
+		     and Report a bug are always there; Hide for me only where the reader
+		     may hide the widget (REQ-WDG-061). -->
 		<div
 			v-if="showReaderMenu"
 			class="launchpad-widget__cog launchpad-widget__cog--reader">
@@ -185,12 +189,35 @@
 				:surface="`widget:${placement && placement.widgetId ? placement.widgetId : ''}`"
 				:documentationUrl="widgetDocsUrl"
 				:docsAnchor="widgetDocsAnchor(placement && placement.widgetId)"
-				:showRefresh="refreshesFromMenu"
-				:showRequestFeature="false"
-				testidBase="widget-reader"
-				@refresh="onMenuRefresh">
-				<template v-if="showHideForMe" #action-items>
+				:showRefresh="false"
+				testidBase="widget-reader">
+				<!-- REQ-WDG-061: the board order (WidgetChrome): the widget's own
+				     actions, Refresh, Hide for me, one separator, then the help
+				     items CnActionsMenu draws (Documentation, Request a feature,
+				     Report a bug). -->
+				<template #primary-items>
 					<NcActionButton
+						v-for="entry in widgetMenuActions"
+						:key="entry.key"
+						:closeAfterClick="true"
+						:data-testid="`widget-reader-menu-action-${entry.key}`"
+						@click="entry.run()">
+						<template v-if="entry.icon" #icon>
+							<CnIcon :name="entry.icon" :size="20" />
+						</template>
+						{{ entry.label }}
+					</NcActionButton>
+					<NcActionButton
+						:closeAfterClick="true"
+						data-testid="widget-reader-action-refresh"
+						@click="onMenuRefresh">
+						<template #icon>
+							<Refresh :size="20" />
+						</template>
+						{{ t('launchpad', 'Refresh') }}
+					</NcActionButton>
+					<NcActionButton
+						v-if="showHideForMe"
 						:closeAfterClick="true"
 						data-testid="widget-hide-for-me"
 						@click="$emit('hideForMe', placement)">
@@ -199,6 +226,7 @@
 						</template>
 						{{ t('launchpad', 'Hide for me') }}
 					</NcActionButton>
+					<NcActionSeparator />
 				</template>
 			</CnActionsMenu>
 		</div>
@@ -274,16 +302,20 @@
 import {
 	CnActionsMenu,
 	CnDashboardIcon,
+	CnIcon,
 	CnWidgetWrapper,
 	NcActionButton,
+	NcActionSeparator,
 } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
+import Refresh from 'vue-material-design-icons/Refresh.vue'
 import AcknowledgementPrompt from './AcknowledgementPrompt.vue'
 import LazyMount from './LazyMount.vue'
 import WidgetErrorBoundary from './WidgetErrorBoundary.vue'
+import WidgetMenuActionsRelay from './WidgetMenuActionsRelay.vue'
 import WidgetRenderer from './WidgetRenderer.vue'
 import WidgetEditMenu from './Widgets/WidgetEditMenu.vue'
 import {
@@ -384,11 +416,15 @@ export default {
 	components: {
 		CnActionsMenu,
 		CnDashboardIcon,
+		CnIcon,
 		CnWidgetWrapper,
 		DragVertical,
 		EyeOff,
 		LockOutline,
 		NcActionButton,
+		NcActionSeparator,
+		Refresh,
+		WidgetMenuActionsRelay,
 		WidgetRenderer,
 		WidgetEditMenu,
 		AcknowledgementPrompt,
@@ -482,6 +518,8 @@ export default {
 			unavailable: false,
 			headNote: '',
 			headLink: null,
+			// REQ-WDG-061: the actions the widget hands to the card's ⋯ menu.
+			widgetMenuActions: [],
 			headCount: null,
 			// Whether the widget says it holds something needing action
 			// (`header` event `attention`, a list's `content.attentionWhen`).

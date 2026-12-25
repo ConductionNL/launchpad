@@ -43,19 +43,21 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ExportFire
- * @covers \OCA\LaunchPad\Service\ScheduledExport\FireSupport
- * @uses   \OCA\LaunchPad\Service\RetryHandler
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\FireTrigger
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\DeliveryContext
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-25
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ExportFire::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\FireSupport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryHandler::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\FireTrigger::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryContext::class)]
 class ExportFireTest extends TestCase {
 
 	private ScheduledExportService&MockObject $exports;

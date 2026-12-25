@@ -35,15 +35,17 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IGroupManager;
 use OCP\Security\ICrypto;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ScheduledExportService
- * @uses   \OCA\LaunchPad\Service\RecurrenceResolver
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-21
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ScheduledExportService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RecurrenceResolver::class)]
 class ScheduledExportServiceTest extends TestCase {
 
 	private ExportObjectStore&MockObject $store;

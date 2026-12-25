@@ -23,12 +23,12 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DemoSeedVariants;
 use OCA\LaunchPad\Service\ShowcaseTranslations;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\ShowcaseTranslations
- * @uses   \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\ShowcaseTranslations::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class ShowcaseTranslationsTest extends TestCase {
 
 	private function dashboard(): Dashboard {

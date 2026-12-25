@@ -25,6 +25,8 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -33,11 +35,11 @@ use RuntimeException;
  * Every Markdown widget becomes a Text widget in Markdown mode with the same
  * text (#3777).
  *
- * @covers \OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText
  * @spec openspec/specs/widgets/spec.md
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ConvertMarkdownWidgetsToText::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class ConvertMarkdownWidgetsToTextTest extends TestCase {
 
 	/**
@@ -58,7 +60,7 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 		$translated = $this->markdown(id: 2, content: ['markdown' => ['nl' => 'Hallo', 'en' => 'Hello']]);
 		$empty      = $this->markdown(id: 3, content: []);
 
-		$this->step(found: [$plain, $translated, $empty])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(found: [$plain, $translated, $empty])->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [1, 2, 3], actual: array_keys($this->updated));
 		$this->assertSame(expected: 'text', actual: $plain->getWidgetId());
@@ -76,7 +78,7 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutMarkdownWidgetsNothingChanges(): void {
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 Markdown widget(s) are Text widgets in Markdown mode.');
 
 		$this->step(found: [])->run($output);
@@ -90,12 +92,12 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->willThrowException(new RuntimeException(message: 'db gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new ConvertMarkdownWidgetsToText(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			placements: $placements
 		);
 
@@ -111,7 +113,7 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 	 * @return ConvertMarkdownWidgetsToText
 	 */
 	private function step(array $found): ConvertMarkdownWidgetsToText {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('markdown')->willReturn($found);
 		$placements->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
 			$this->updated[$p->getId()] = $p;
@@ -119,7 +121,7 @@ class ConvertMarkdownWidgetsToTextTest extends TestCase {
 		});
 
 		return new ConvertMarkdownWidgetsToText(
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			placements: $placements
 		);
 	}//end step()

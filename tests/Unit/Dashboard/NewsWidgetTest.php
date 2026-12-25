@@ -25,17 +25,18 @@ use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IIconWidget;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `launchpad_news` Nextcloud dashboard widget.
- *
- * @covers \OCA\LaunchPad\Dashboard\NewsWidget
- * @covers \OCA\LaunchPad\Dashboard\LaunchPadApiWidget
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\NewsWidgetService
  */
+#[CoversClass(\OCA\LaunchPad\Dashboard\NewsWidget::class)]
+#[CoversClass(\OCA\LaunchPad\Dashboard\LaunchPadApiWidget::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsWidgetService::class)]
 class NewsWidgetTest extends TestCase {
 
 	private WidgetPlacementMapper&MockObject $mapper;

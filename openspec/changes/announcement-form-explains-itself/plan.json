@@ -1,0 +1,36 @@
+{
+  "change": "announcement-form-explains-itself",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4658,
+  "feature_branch": "feature/4658/announcement-form-explains-itself",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Default \"Show until\" (30 days) and the reason next to a disabled Publish in `AnnouncementDialog.vue`",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "\"Confirm before (optional)\" label",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`AnnouncementService::reachedPeople`, `GET /api/announcements/people`, `announcementsApi.people`; \"Preview as\" uses it",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Unit tests: `announcements.spec.js`, `AnnouncementServiceTest`, `AnnouncementControllerTest`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Live check on a NC35: title and text only, Publish enabled; \"Preview as\" finds a user",
+      "status": "pending"
+    }
+  ]
+}

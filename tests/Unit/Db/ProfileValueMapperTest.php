@@ -24,15 +24,16 @@ use OCA\LaunchPad\Db\ProfileFieldValues;
 use OCA\LaunchPad\Db\ProfileValue;
 use OCA\LaunchPad\Db\ProfileValueMapper;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\ProfileValueMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\ProfileFieldValues
- * @uses \OCA\LaunchPad\Db\ProfileValue
- */
+#[CoversClass(\OCA\LaunchPad\Db\ProfileValueMapper::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ProfileFieldValues::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ProfileValue::class)]
 class ProfileValueMapperTest extends TestCase {
 
 	/**

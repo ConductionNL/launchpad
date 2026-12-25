@@ -33,14 +33,14 @@ class CalendarBootWindowsTest extends TestCase {
 	 * @return ContainerInterface
 	 */
 	private function container(?string $timezone): ContainerInterface {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		if ($timezone === null) {
 			$config->method('getUserValue')->willThrowException(new RuntimeException('config unavailable'));
 		} else {
 			$config->method('getUserValue')->willReturn($timezone);
 		}
 
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($config);
 
 		return $container;

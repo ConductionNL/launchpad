@@ -33,6 +33,7 @@ use OCP\App\IAppManager;
 use OCP\IAppConfig;
 use OCP\IDBConnection;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,13 +41,12 @@ use ReflectionMethod;
 
 /**
  * Repair-step names, seed decoding and the unreadable-seed report.
- *
- * @covers \OCA\LaunchPad\Repair\ApplyActionBaseline
- * @covers \OCA\LaunchPad\Repair\ImportLaunchpadRegister
- * @covers \OCA\LaunchPad\Repair\InitializeActions
- * @covers \OCA\LaunchPad\Repair\PurgeOrphanedCascadeData
- * @covers \OCA\LaunchPad\Repair\SeedRolePermissions
  */
+#[CoversClass(\OCA\LaunchPad\Repair\ApplyActionBaseline::class)]
+#[CoversClass(\OCA\LaunchPad\Repair\ImportLaunchpadRegister::class)]
+#[CoversClass(\OCA\LaunchPad\Repair\InitializeActions::class)]
+#[CoversClass(\OCA\LaunchPad\Repair\PurgeOrphanedCascadeData::class)]
+#[CoversClass(\OCA\LaunchPad\Repair\SeedRolePermissions::class)]
 class RepairStepReportsTest extends TestCase {
 
 	/**

@@ -97,8 +97,8 @@ class LaunchPadSearchProviderTest extends TestCase {
 				l10nFactory: $this->l10nFactory,
 				urlGenerator: $this->urlGenerator,
 				subline: new DashboardSubline(
-					userManager: $this->createMock(originalClassName: IUserManager::class),
-					groupManager: $this->createMock(originalClassName: IGroupManager::class),
+					userManager: $this->createMock(IUserManager::class),
+					groupManager: $this->createMock(IGroupManager::class),
 					placementMapper: $this->placementMapper
 				)
 			)

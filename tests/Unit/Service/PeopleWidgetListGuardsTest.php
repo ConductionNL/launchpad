@@ -31,6 +31,7 @@ use OCP\Accounts\IAccountManager;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PeopleWidgetListGuardsTest extends TestCase {
@@ -50,20 +51,18 @@ class PeopleWidgetListGuardsTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider refusals
-	 */
+	#[DataProvider('refusals')]
 	public function testRefusalMessage(string $sortBy, int $limit, int $offset, ?string $search, string $message, string $class): void {
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->expects($this->never())->method('search');
 		$userManager->expects($this->never())->method('searchDisplayName');
 		$service = new PeopleWidgetService(
 			$userManager,
-			$this->createMock(originalClassName: IGroupManager::class),
-			$this->createMock(originalClassName: IAccountManager::class),
-			$this->createMock(originalClassName: IURLGenerator::class),
-			$this->createMock(originalClassName: AdminTemplateService::class),
-			$this->createMock(originalClassName: ProfileFieldService::class),
+			$this->createMock(IGroupManager::class),
+			$this->createMock(IAccountManager::class),
+			$this->createMock(IURLGenerator::class),
+			$this->createMock(AdminTemplateService::class),
+			$this->createMock(ProfileFieldService::class),
 		);
 
 		$this->expectException($class);

@@ -22,7 +22,11 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\ActorResponses;
 use OCA\LaunchPad\Controller\PeopleWidgetController;
+use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\PeopleWidgetService;
@@ -38,31 +42,29 @@ use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
-use Unit\Support\OpenEnumeration;
 use Psr\Log\LoggerInterface;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\RequestActor;
-use OCA\LaunchPad\Controller\UserResponses;
+use Unit\Support\OpenEnumeration;
 
 /**
  * Directory pages, viewer by viewer.
- *
- * @covers \OCA\LaunchPad\Controller\PeopleWidgetController
- * @covers \OCA\LaunchPad\Service\PeopleWidgetService
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Service\PeopleQuery
- * @uses   \OCA\LaunchPad\Service\PeoplePage
- * @uses   \OCA\LaunchPad\Service\DisplayNamePageCollector
- * @uses   \OCA\LaunchPad\Controller\ActorResponses
- * @uses   \OCA\LaunchPad\Controller\RequestActor
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Service\Birthdate
- * @uses \OCA\LaunchPad\Service\UserEnumerationScope
  */
+#[CoversClass(\OCA\LaunchPad\Controller\PeopleWidgetController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PeopleWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PeopleQuery::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PeoplePage::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DisplayNamePageCollector::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Birthdate::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UserEnumerationScope::class)]
 class PeopleDirectoryGoldenTest extends TestCase {
 	use OpenEnumeration;
 
@@ -160,7 +162,7 @@ class PeopleDirectoryGoldenTest extends TestCase {
 		$log = [];
 		$users = [];
 		foreach (self::USERS as $uid => [$name, $enabled, $email]) {
-			$user = $this->getMockBuilder(className: IUser::class)->getMock();
+			$user = $this->getMockBuilder(IUser::class)->getMock();
 			$user->method('getUID')->willReturn($uid);
 			$user->method('getDisplayName')->willReturn($name);
 			$user->method('isEnabled')->willReturn($enabled);
@@ -171,7 +173,7 @@ class PeopleDirectoryGoldenTest extends TestCase {
 		$byName = $users;
 		uasort($byName, static fn (IUser $a, IUser $b): int => strcasecmp($a->getDisplayName(), $b->getDisplayName()));
 
-		$directory = $this->getMockBuilder(className: IUserManager::class)->getMock();
+		$directory = $this->getMockBuilder(IUserManager::class)->getMock();
 		$directory->method('search')->willReturnCallback(static function (string $pattern, ?int $limit=null, ?int $offset=null) use (&$log, $users): array {
 			$log[] = ['search', $pattern, $limit, $offset];
 			return array_values(array_filter($users, static fn (IUser $user): bool => $pattern === '' || stripos($user->getDisplayName(), $pattern) !== false));
@@ -184,29 +186,29 @@ class PeopleDirectoryGoldenTest extends TestCase {
 		$directory->method('countUsersTotal')->willReturn(count($users));
 		$directory->method('countDisabledUsers')->willReturn(2);
 
-		$groups = $this->getMockBuilder(className: IGroupManager::class)->getMock();
+		$groups = $this->getMockBuilder(IGroupManager::class)->getMock();
 		$groups->method('get')->willReturnCallback(function (string $gid) use ($users): ?IGroup {
 			$members = array_values(array_filter($users, static fn (IUser $user): bool => in_array($gid, self::USERS[$user->getUID()][3], true)));
 			if ($members === []) {
 				return null;
 			}
 
-			$group = $this->getMockBuilder(className: IGroup::class)->getMock();
+			$group = $this->getMockBuilder(IGroup::class)->getMock();
 			$group->method('getUsers')->willReturn($members);
 			return $group;
 		});
 
-		$accounts = $this->getMockBuilder(className: IAccountManager::class)->getMock();
+		$accounts = $this->getMockBuilder(IAccountManager::class)->getMock();
 		$accounts->method('getAccount')->willReturnCallback(function (IUser $user): IAccount {
 			[, , , , $scope, $birthdate] = self::USERS[$user->getUID()];
-			$account = $this->getMockBuilder(className: IAccount::class)->getMock();
+			$account = $this->getMockBuilder(IAccount::class)->getMock();
 			$account->method('getProperty')->willReturnCallback(function (string $property) use ($scope, $birthdate, $user): IAccountProperty {
 				$values = [IAccountManager::PROPERTY_PHONE => '+31 ' . $user->getUID(), IAccountManager::PROPERTY_BIRTHDATE => $birthdate, IAccountManager::PROPERTY_ROLE => ''];
 				if (array_key_exists($property, $values) === false) {
 					throw new \OCP\Accounts\PropertyDoesNotExistException($property);
 				}
 
-				$prop = $this->getMockBuilder(className: IAccountProperty::class)->getMock();
+				$prop = $this->getMockBuilder(IAccountProperty::class)->getMock();
 				$prop->method('getValue')->willReturn((string)$values[$property]);
 				$prop->method('getScope')->willReturn($scope);
 				return $prop;
@@ -214,13 +216,13 @@ class PeopleDirectoryGoldenTest extends TestCase {
 			return $account;
 		});
 
-		$urls = $this->getMockBuilder(className: IURLGenerator::class)->getMock();
+		$urls = $this->getMockBuilder(IURLGenerator::class)->getMock();
 		$urls->method('linkToRouteAbsolute')->willReturnCallback(static fn (string $route, array $args=[]): string => $route . '?' . http_build_query($args));
 
-		$templates = $this->getMockBuilder(className: AdminTemplateService::class)->disableOriginalConstructor()->getMock();
+		$templates = $this->getMockBuilder(AdminTemplateService::class)->disableOriginalConstructor()->getMock();
 		$templates->method('getUserGroupIdsFor')->willReturnCallback(static fn (string $userId): array => self::USERS[$userId][3]);
 
-		$fields = $this->getMockBuilder(className: ProfileFieldService::class)->disableOriginalConstructor()->getMock();
+		$fields = $this->getMockBuilder(ProfileFieldService::class)->disableOriginalConstructor()->getMock();
 		$fields->method('scopeAllows')->willReturnCallback(static fn (?string $scope, ?string $viewerId, string $ownerId): bool => $viewerId === $ownerId || ($viewerId !== null && $scope !== 'v2-private'));
 		$fields->method('findMatchingUserIds')->willReturnCallback(static function (?string $viewerId, string $query) use (&$log): array {
 			$log[] = ['findMatchingUserIds', $viewerId, $query];
@@ -240,10 +242,10 @@ class PeopleDirectoryGoldenTest extends TestCase {
 			profileFields: $fields
 		);
 
-		$session = $this->getMockBuilder(className: IUserSession::class)->getMock();
+		$session = $this->getMockBuilder(IUserSession::class)->getMock();
 		$session->method('getUser')->willReturn($users[$viewer] ?? ($viewer === 'blocked' ? $this->blockedUser() : null));
 
-		$auth = $this->getMockBuilder(className: ActionAuthService::class)->disableOriginalConstructor()->getMock();
+		$auth = $this->getMockBuilder(ActionAuthService::class)->disableOriginalConstructor()->getMock();
 		$auth->method('requireAction')->willReturnCallback(static function (IUser $user, string $action) use (&$log): void {
 			$log[] = ['requireAction', $user->getUID(), $action];
 			if ($user->getUID() === 'blocked') {
@@ -252,7 +254,7 @@ class PeopleDirectoryGoldenTest extends TestCase {
 		});
 
 		$controller = new PeopleWidgetController(
-			request: $this->getMockBuilder(className: IRequest::class)->getMock(),
+			request: $this->getMockBuilder(IRequest::class)->getMock(),
 			service: $service,
 			context: new ActorResponses(actor: new RequestActor(
 				userSession: $session,
@@ -275,7 +277,7 @@ class PeopleDirectoryGoldenTest extends TestCase {
 	 * @return IUser
 	 */
 	private function blockedUser(): IUser {
-		$user = $this->getMockBuilder(className: IUser::class)->getMock();
+		$user = $this->getMockBuilder(IUser::class)->getMock();
 		$user->method('getUID')->willReturn('blocked');
 		return $user;
 	}

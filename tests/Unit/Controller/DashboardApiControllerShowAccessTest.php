@@ -31,6 +31,8 @@ use OCA\LaunchPad\Service\PermissionService;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -38,17 +40,16 @@ use Psr\Log\NullLogger;
 
 /**
  * The status of a read that finds nothing for the caller.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardApiController
- * @uses \OCA\LaunchPad\Controller\ActorResponses
- * @uses \OCA\LaunchPad\Controller\DashboardApiAccess
- * @uses \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses \OCA\LaunchPad\Controller\RequestActor
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
 class DashboardApiControllerShowAccessTest extends TestCase {
 
 	/**
@@ -71,8 +72,8 @@ class DashboardApiControllerShowAccessTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->visibility = $this->createMock(ConditionalServiceInterface::class);
 		$this->dashboards->method('getDashboardForUser')->willReturn(null);
 	}//end setUp()
 
@@ -82,28 +83,28 @@ class DashboardApiControllerShowAccessTest extends TestCase {
 	 * @return DashboardApiController The controller.
 	 */
 	private function controller(): DashboardApiController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DashboardApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			services: new DashboardApiServices(
 				dashboardService: $this->dashboards,
 				widgets: new DashboardApiWidgets(visibility: $this->visibility)
 			),
 			access: new DashboardApiAccess(
-				permissionService: $this->createMock(originalClassName: PermissionService::class),
+				permissionService: $this->createMock(PermissionService::class),
 				history: new DashboardApiHistory(
-					treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-					versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-					analyticsService: $this->createMock(originalClassName: AnalyticsService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					treeService: $this->createMock(DashboardTreeService::class),
+					versionService: $this->createMock(DashboardVersionService::class),
+					analyticsService: $this->createMock(AnalyticsService::class),
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			),
 			context: new ActorResponses(
-				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(originalClassName: ActionAuthService::class)),
+				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(ActionAuthService::class)),
 				responses: new UserResponses(userId: 'alice', responseHelper: new ResponseHelper(logger: new NullLogger()))
 			)
 		);

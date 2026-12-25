@@ -25,14 +25,14 @@ use DateTimeImmutable;
 use OCA\LaunchPad\Db\KioskPlaylistMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\ScreenLinksListener;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
-/**
- * @covers \OCA\LaunchPad\Listener\ScreenLinksListener
- * @uses \OCA\LaunchPad\Event\DashboardDeletedEvent
- * @uses \OCA\LaunchPad\Listener\DashboardCleanupListener
- */
+#[CoversClass(\OCA\LaunchPad\Listener\ScreenLinksListener::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(\OCA\LaunchPad\Listener\DashboardCleanupListener::class)]
 class ScreenLinksListenerTest extends TestCase {
 
 	/**
@@ -41,12 +41,12 @@ class ScreenLinksListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeletingADashboardRevokesItsScreenLink(): void {
-		$mapper = $this->createMock(originalClassName: KioskPlaylistMapper::class);
+		$mapper = $this->createMock(KioskPlaylistMapper::class);
 		$mapper->expects($this->once())->method('revokeScreenLinksOf')->with('dash-kantine')->willReturn(1);
 
 		$listener = new ScreenLinksListener(
 			playlistMapper: $mapper,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$listener->handle(
 			new DashboardDeletedEvent(

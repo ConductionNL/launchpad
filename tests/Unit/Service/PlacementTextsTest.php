@@ -25,18 +25,19 @@ use OCA\LaunchPad\Service\DashboardLanguages;
 use OCA\LaunchPad\Service\PlacementTexts;
 use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for PlacementTexts.
- *
- * @covers \OCA\LaunchPad\Service\PlacementTexts
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\ReaderTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ReaderTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class PlacementTextsTest extends TestCase {
 
 	/**

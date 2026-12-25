@@ -27,15 +27,16 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementReadController.
- *
- * @covers \OCA\LaunchPad\Controller\AnnouncementReadController
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementReadController::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 class AnnouncementReadControllerTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';
@@ -74,8 +75,8 @@ class AnnouncementReadControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->confirmations = $this->createMock(originalClassName: AnnouncementReadConfirmations::class);
-		$this->report        = $this->createMock(originalClassName: AnnouncementReceiptReport::class);
+		$this->confirmations = $this->createMock(AnnouncementReadConfirmations::class);
+		$this->report        = $this->createMock(AnnouncementReceiptReport::class);
 	}//end setUp()
 
 	/**
@@ -87,10 +88,10 @@ class AnnouncementReadControllerTest extends TestCase {
 	 * @return AnnouncementReadController
 	 */
 	private function controller(array $refused = [], bool $signedIn = true): AnnouncementReadController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
 
-		$guard = $this->createMock(originalClassName: RequestGuard::class);
+		$guard = $this->createMock(RequestGuard::class);
 		$guard->method('actionRefusal')->willReturnCallback(function (string $action) use ($refused): ?JSONResponse {
 			$this->checked[] = $action;
 			if (in_array(needle: $action, haystack: $refused, strict: true) === true) {
@@ -106,7 +107,7 @@ class AnnouncementReadControllerTest extends TestCase {
 
 		$guard->method('sessionUser')->willReturn($session);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key, mixed $default = null): mixed => $this->params[$key] ?? $default);
 
 		return new AnnouncementReadController(

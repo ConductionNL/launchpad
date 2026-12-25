@@ -27,11 +27,10 @@ use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AnnouncementGroupsController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementGroupsController::class)]
 class AnnouncementGroupsControllerTest extends TestCase {
 
 	/**
@@ -45,11 +44,11 @@ class AnnouncementGroupsControllerTest extends TestCase {
 	 */
 	private function controller(bool $author = true, bool $refused = false, mixed $user = null): AnnouncementGroupsController {
 		if ($user === null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('pieter');
 		}
 
-		$guard = $this->createMock(originalClassName: RequestGuard::class);
+		$guard = $this->createMock(RequestGuard::class);
 		$refusal = null;
 		if ($refused === true) {
 			$refusal = new JSONResponse(['error' => 'Forbidden'], 403);
@@ -58,14 +57,14 @@ class AnnouncementGroupsControllerTest extends TestCase {
 		$guard->method('actionRefusal')->with('announcement.manage')->willReturn($refusal);
 		$guard->method('sessionUser')->willReturn($user);
 
-		$announcements = $this->createMock(originalClassName: AnnouncementService::class);
+		$announcements = $this->createMock(AnnouncementService::class);
 		$announcements->method('isAuthor')->with('pieter')->willReturn($author);
 
-		$groups = $this->createMock(originalClassName: AnnouncementTargetGroups::class);
+		$groups = $this->createMock(AnnouncementTargetGroups::class);
 		$groups->method('all')->willReturn([['id' => 'burgerzaken', 'displayName' => 'Burgerzaken']]);
 
 		return new AnnouncementGroupsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			announcements: $announcements,
 			guard: $guard,
 			targetGroups: $groups

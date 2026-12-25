@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -38,6 +38,7 @@
  *
  * @spec openspec/specs/live-data-tile-widget/spec.md
  */
+
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 import type { Server } from 'node:http'
 import type { AddressInfo } from 'node:net'

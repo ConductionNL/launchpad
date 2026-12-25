@@ -19,7 +19,7 @@
  * Relays `cnWidgetMenuActions` from the widget inside to the host as a
  * `change` event carrying `[{ key, label, icon?, run }]`.
  *
- * @spec openspec/changes/widget-menu-board-order/specs/widgets/spec.md
+ * @spec openspec/specs/widgets/spec.md
  */
 export default {
 	name: 'WidgetMenuActionsRelay',
@@ -28,7 +28,7 @@ export default {
 	 * Provides `cnWidgetMenuActions` to the widget inside.
 	 *
 	 * @return {object}
-	 * @spec openspec/changes/widget-menu-board-order/specs/widgets/spec.md
+	 * @spec openspec/specs/widgets/spec.md
 	 */
 	provide() {
 		return {

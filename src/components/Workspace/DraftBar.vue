@@ -219,7 +219,9 @@ export default {
 				return (day
 					? t('launchpad', 'Colleagues still see the version of {when}.', { when: day })
 					: t('launchpad', 'Colleagues do not see this dashboard until it is published.'))
-					+ ' ' + t('launchpad', 'Only {name} or an administrator can publish.', { name: this.ownerName })
+					+ ' ' + (this.ownerName
+						? t('launchpad', 'Only {name} or an administrator can publish.', { name: this.ownerName })
+						: t('launchpad', 'Only an administrator can publish.'))
 			default:
 				return day
 					? t('launchpad', 'Colleagues still see the version of {when} until you publish.', { when: day })

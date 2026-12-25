@@ -1864,6 +1864,14 @@ publish MUST get 403 on these actions and MUST see the draft bar without its but
 - **THEN** the save MUST succeed as a draft, the publish MUST answer 403, and his bar MUST read "Only Femke de Wit
   or an administrator can publish"
 
+#### Scenario: A group dashboard has no owner to name
+
+- **GIVEN** a group admin may change the group dashboard "Sales" and may not publish it
+- **WHEN** the draft bar renders
+- **THEN** it MUST read "Only an administrator can publish", since a group dashboard has no owner
+
+@e2e exclude pinned by the DraftBar unit test on a dashboard without an owner
+
 #### Scenario: Save and publish refused as one
 
 - **GIVEN** the same Pieter in edit mode with changes

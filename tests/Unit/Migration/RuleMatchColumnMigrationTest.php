@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for Version002018Date20261124000000.
  */
-#[CoversClass(\OCA\LaunchPad\Migration\Version002018Date20261124000000::class)]
 class RuleMatchColumnMigrationTest extends TestCase {
 
 	/**
@@ -40,7 +39,7 @@ class RuleMatchColumnMigrationTest extends TestCase {
 	 */
 	private function migrate(ISchemaWrapper $schema): ?ISchemaWrapper {
 		return (new Version002018Date20261124000000())->changeSchema(
-			$this->createMock(originalClassName: IOutput::class),
+			$this->createMock(IOutput::class),
 			static fn (): ISchemaWrapper => $schema,
 			[]
 		);
@@ -52,15 +51,15 @@ class RuleMatchColumnMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheColumnIsAddedNullable(): void {
-		$table = $this->createMock(originalClassName: ITable::class);
+		$table = $this->createMock(ITable::class);
 		$table->expects($this->once())->method('hasColumn')->with('rule_match')->willReturn(false);
 		$table->expects($this->once())->method('addColumn')->with(
 			'rule_match',
 			Types::STRING,
 			$this->callback(callback: static fn (array $options): bool => $options['default'] === 'any' && $options['length'] === 8)
-		)->willReturn($this->createMock(originalClassName: IColumn::class));
+		)->willReturn($this->createMock(IColumn::class));
 
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->with('launchpad_widget_placements')->willReturn(true);
 		$schema->method('getTable')->with('launchpad_widget_placements')->willReturn($table);
 
@@ -73,11 +72,11 @@ class RuleMatchColumnMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExistingColumnIsLeftAlone(): void {
-		$table = $this->createMock(originalClassName: ITable::class);
+		$table = $this->createMock(ITable::class);
 		$table->method('hasColumn')->willReturn(true);
 		$table->expects($this->never())->method('addColumn');
 
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(true);
 		$schema->method('getTable')->willReturn($table);
 
@@ -90,7 +89,7 @@ class RuleMatchColumnMigrationTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMissingTableChangesNothing(): void {
-		$schema = $this->createMock(originalClassName: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturn(false);
 		$schema->expects($this->never())->method('getTable');
 

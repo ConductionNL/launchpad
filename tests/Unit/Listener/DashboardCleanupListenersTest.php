@@ -175,7 +175,8 @@ class DashboardCleanupListenersTest extends TestCase {
 	public function testAnEventWithANumericIdStillCleansUpByUuid(
 		string $listenerClass,
 		string $mapperClass,
-		string $method
+		string $method,
+		string $message
 	): void {
 		$mapper = $this->createMock($mapperClass);
 		$mapper->expects($this->once())
@@ -202,7 +203,8 @@ class DashboardCleanupListenersTest extends TestCase {
 	public function testAMapperFailureIsLoggedAndSwallowed(
 		string $listenerClass,
 		string $mapperClass,
-		string $method
+		string $method,
+		string $message
 	): void {
 		$mapper = $this->createMock($mapperClass);
 		$mapper->method($method)->willThrowException(new RuntimeException('table locked'));
@@ -233,7 +235,8 @@ class DashboardCleanupListenersTest extends TestCase {
 	public function testOtherEventsAreIgnored(
 		string $listenerClass,
 		string $mapperClass,
-		string $method
+		string $method,
+		string $message
 	): void {
 		$mapper = $this->createMock($mapperClass);
 		$mapper->expects($this->never())->method($method);

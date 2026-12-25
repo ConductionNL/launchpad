@@ -103,15 +103,15 @@ class LiveTileServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->appManager = $this->createMock(originalClassName: IAppManager::class);
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->appManager = $this->createMock(IAppManager::class);
+		$this->container = $this->createMock(ContainerInterface::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->cache = new InMemoryFakeCache();
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new LiveTileService(
 			sources: new ReadingSources(
@@ -170,7 +170,7 @@ class LiveTileServiceTest extends TestCase {
 	}//end allowHost()
 
 	private function mockHttpResponse(int $status, array $body): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn(json_encode($body));
 		return $response;
@@ -190,7 +190,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['data' => ['count' => 42]]));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -210,7 +210,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn(
 			$this->mockHttpResponse(status: 200, body: ['items' => [['name' => 'first'], ['name' => 'second']]])
 		);
@@ -231,7 +231,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['data' => ['count' => 1]]));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -255,7 +255,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())
 			->method('get')
 			->willReturn($this->mockHttpResponse(status: 200, body: ['count' => 7]));
@@ -285,7 +285,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnOnConsecutiveCalls(
 			$this->mockHttpResponse(status: 200, body: ['count' => 9]),
 			$this->mockHttpResponse(status: 500, body: [])
@@ -324,7 +324,7 @@ class LiveTileServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 21, config: $config);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
 			$this->mockHttpResponse(status: 503, body: []),
 			$this->mockHttpResponse(status: 200, body: ['count' => 12])
@@ -365,7 +365,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->exactly(count: 2))->method('get')->willReturnOnConsecutiveCalls(
 			$this->mockHttpResponse(status: 200, body: ['count' => 9]),
 			$this->mockHttpResponse(status: 500, body: [])
@@ -395,7 +395,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['count' => 9]));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -417,7 +417,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 500, body: []));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -458,7 +458,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('get');
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -479,7 +479,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('get');
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -526,7 +526,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['count' => 1234]));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -552,7 +552,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['count' => 99]));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -687,7 +687,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())->method('get')->willReturn($this->mockHttpResponse(status: 200, body: ['count' => 1]));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -729,7 +729,7 @@ class LiveTileServiceTest extends TestCase {
 		]);
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())->method('get')->with(
 			'https://example.com/api',
 			['connect_timeout' => 10, 'timeout' => 15, 'http_errors' => false, 'allow_redirects' => false, 'nextcloud' => ['allow_local_address' => false]]

@@ -8,7 +8,6 @@
  * stored placement sits where a row-by-row scan of the other placements finds
  * the first free spot for its size.
  *
- * @e2e openspec/specs/widgets/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

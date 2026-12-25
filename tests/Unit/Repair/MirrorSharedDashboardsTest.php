@@ -30,9 +30,9 @@ use PHPUnit\Framework\TestCase;
 class MirrorSharedDashboardsTest extends TestCase {
 
 	public function testTheStepMirrorsEverySharedDashboardAndReportsTheCount(): void {
-		$mirror = $this->createMock(originalClassName: DashboardDiscussionMirror::class);
+		$mirror = $this->createMock(DashboardDiscussionMirror::class);
 		$mirror->expects($this->once())->method('syncAllShared')->willReturn(4);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')
 			->with('LaunchPad: 4 shared dashboard(s) checked for a discussion object.');
 

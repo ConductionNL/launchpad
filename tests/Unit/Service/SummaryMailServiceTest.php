@@ -291,7 +291,7 @@ class SummaryMailServiceTest extends TestCase {
 	 * @return SummaryMailService
 	 */
 	private function service(?callable $usersFor=null): SummaryMailService {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default='') => ($this->values["$user|$app|$key"] ?? $default)
 		);
@@ -302,10 +302,10 @@ class SummaryMailServiceTest extends TestCase {
 		);
 		$config->method('getUsersForUserValue')->willReturnCallback($usersFor ?? static fn (): array => []);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(fn (string $uid): ?IUser => $this->user(uid: $uid));
 
-		$content = $this->createMock(originalClassName: SummaryMailContent::class);
+		$content = $this->createMock(SummaryMailContent::class);
 		$content->method('collect')->willReturnCallback(function (string $userId, \DateTimeInterface $since): array {
 			$this->since[] = $since->format(DATE_ATOM);
 			return $this->lines;
@@ -336,7 +336,7 @@ class SummaryMailServiceTest extends TestCase {
 			$email = null;
 		}
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getDisplayName')->willReturn(ucfirst($uid));
 		$user->method('getEMailAddress')->willReturn($email);
@@ -351,21 +351,21 @@ class SummaryMailServiceTest extends TestCase {
 	 */
 	private function sender(): SummaryMailSender {
 		$items = [];
-		$template = $this->createMock(originalClassName: IEMailTemplate::class);
+		$template = $this->createMock(IEMailTemplate::class);
 		$template->method('addBodyListItem')->willReturnCallback(
 			function (string $text) use (&$items): void {
 				$items[] = $text;
 			}
 		);
 
-		$mailer = $this->createMock(originalClassName: IMailer::class);
+		$mailer = $this->createMock(IMailer::class);
 		$mailer->method('createEMailTemplate')->willReturnCallback(
 			function () use ($template, &$items): IEMailTemplate {
 				$items = [];
 				return $template;
 			}
 		);
-		$mailer->method('createMessage')->willReturn($this->createMock(originalClassName: IMessage::class));
+		$mailer->method('createMessage')->willReturn($this->createMock(IMessage::class));
 		$mailer->method('send')->willReturnCallback(
 			function () use (&$items): array {
 				if ($this->mailerFails === true) {
@@ -377,13 +377,13 @@ class SummaryMailServiceTest extends TestCase {
 			}
 		);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 		$factory->method('getUserLanguage')->willReturn('en');
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturn('/apps/launchpad/');
 		$urls->method('getAbsoluteURL')->willReturnArgument(0);
 
@@ -391,7 +391,7 @@ class SummaryMailServiceTest extends TestCase {
 			mailer: $mailer,
 			l10n: $factory,
 			urls: $urls,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end sender()
 }//end class

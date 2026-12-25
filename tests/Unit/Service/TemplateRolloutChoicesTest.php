@@ -65,14 +65,14 @@ class TemplateRolloutChoicesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
-		$notification  = $this->createMock(originalClassName: INotification::class);
+		$notifications = $this->createMock(INotificationManager::class);
+		$notification  = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturnSelf();
 		}
@@ -83,13 +83,13 @@ class TemplateRolloutChoicesTest extends TestCase {
 			stores: new ResyncStores(
 				dashboardMapper: $this->dashboardMapper,
 				placementMapper: $this->placementMapper,
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				jobList: $this->createMock(originalClassName: IJobList::class)
+				db: $this->createMock(IDBConnection::class),
+				jobList: $this->createMock(IJobList::class)
 			),
-			activityPublisher: $this->createMock(originalClassName: ActivityPublisher::class),
+			activityPublisher: $this->createMock(ActivityPublisher::class),
 			notificationManager: $notifications,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			followUps: new ResyncFollowUps(personalLayers: $this->createMock(originalClassName: PersonalLayerService::class), l10n: $l10n)
+			logger: $this->createMock(LoggerInterface::class),
+			followUps: new ResyncFollowUps(personalLayers: $this->createMock(PersonalLayerService::class), l10n: $l10n)
 		);
 
 		$template = new Dashboard();

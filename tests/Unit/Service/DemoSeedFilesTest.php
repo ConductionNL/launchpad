@@ -71,10 +71,10 @@ class DemoSeedFilesTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->rootFolder = $this->createMock(originalClassName: IRootFolder::class);
-		$this->shares     = $this->createMock(originalClassName: IShareManager::class);
-		$this->logger     = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->home       = $this->createMock(originalClassName: Folder::class);
+		$this->rootFolder = $this->createMock(IRootFolder::class);
+		$this->shares     = $this->createMock(IShareManager::class);
+		$this->logger     = $this->createMock(LoggerInterface::class);
+		$this->home       = $this->createMock(Folder::class);
 		$this->rootFolder->method('getUserFolder')->with('pieter')->willReturn($this->home);
 	}//end setUp()
 
@@ -95,7 +95,7 @@ class DemoSeedFilesTest extends TestCase {
 	 * @return Folder&MockObject
 	 */
 	private function teamFolder(array $existing = []): Folder {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->method('nodeExists')->willReturnCallback(callback: static fn (string $path): bool => in_array($path, $existing, true));
 		return $folder;
 	}//end teamFolder()
@@ -109,9 +109,9 @@ class DemoSeedFilesTest extends TestCase {
 		$folder = $this->teamFolder();
 		$this->home->method('nodeExists')->with('Team')->willReturn(false);
 		$this->home->expects($this->once())->method('newFolder')->with('Team')->willReturn($folder);
-		$folder->expects($this->exactly(count: 2))->method('newFile')->willReturn($this->createMock(originalClassName: File::class));
+		$folder->expects($this->exactly(count: 2))->method('newFile')->willReturn($this->createMock(File::class));
 
-		$share = $this->createMock(originalClassName: IShare::class);
+		$share = $this->createMock(IShare::class);
 		$this->shares->method('getSharesBy')->with('pieter', IShare::TYPE_GROUP, $folder)->willReturn([]);
 		$this->shares->method('newShare')->willReturn($share);
 		$share->expects($this->once())->method('setNode')->with($folder)->willReturnSelf();
@@ -141,7 +141,7 @@ class DemoSeedFilesTest extends TestCase {
 		$this->home->expects($this->never())->method('newFolder');
 		$folder->expects($this->once())->method('newFile')->with('Notulen.md', '');
 
-		$existingShare = $this->createMock(originalClassName: IShare::class);
+		$existingShare = $this->createMock(IShare::class);
 		$existingShare->method('getSharedWith')->willReturn('medewerkers');
 		$this->shares->method('getSharesBy')->willReturn([$existingShare]);
 		$this->shares->expects($this->never())->method('createShare');
@@ -161,7 +161,7 @@ class DemoSeedFilesTest extends TestCase {
 	public function testAFileWithTheFolderNameIsNotUsedAsTheFolder(): void {
 		$folder = $this->teamFolder();
 		$this->home->method('nodeExists')->willReturn(true);
-		$this->home->method('get')->willReturn($this->createMock(originalClassName: File::class));
+		$this->home->method('get')->willReturn($this->createMock(File::class));
 		$this->home->expects($this->once())->method('newFolder')->with('Team')->willReturn($folder);
 		$this->shares->expects($this->never())->method('getSharesBy');
 
@@ -179,8 +179,8 @@ class DemoSeedFilesTest extends TestCase {
 	public function testFilesAreCopiesOfTheShippedDocuments(): void {
 		$name     = 'Besluit kapvergunning Molenweg 4.docx';
 		$shipped  = DemoSeedFiles::shippedContent(directory: 'files/zuiddrecht-boards', name: $name);
-		$empty    = $this->createMock(originalClassName: File::class);
-		$filled   = $this->createMock(originalClassName: File::class);
+		$empty    = $this->createMock(File::class);
+		$filled   = $this->createMock(File::class);
 		$folder   = $this->teamFolder(existing: ['Planning Havenpark Q4.xlsx', 'Checklist omgevingsvergunning.xlsx']);
 		$empty->method('getSize')->willReturn(0);
 		$filled->method('getSize')->willReturn(2048);
@@ -189,7 +189,7 @@ class DemoSeedFilesTest extends TestCase {
 		);
 		$this->home->method('nodeExists')->willReturn(false);
 		$this->home->method('newFolder')->willReturn($folder);
-		$folder->expects($this->once())->method('newFile')->with($name, $shipped)->willReturn($this->createMock(originalClassName: File::class));
+		$folder->expects($this->once())->method('newFile')->with($name, $shipped)->willReturn($this->createMock(File::class));
 		$empty->expects($this->once())->method('putContent')->with(
 			DemoSeedFiles::shippedContent(directory: 'files/zuiddrecht-boards', name: 'Planning Havenpark Q4.xlsx')
 		);
@@ -215,9 +215,9 @@ class DemoSeedFilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testModifiedEntriesDateTheFiles(): void {
-		$new      = $this->createMock(originalClassName: File::class);
-		$existing = $this->createMock(originalClassName: File::class);
-		$plain    = $this->createMock(originalClassName: File::class);
+		$new      = $this->createMock(File::class);
+		$existing = $this->createMock(File::class);
+		$plain    = $this->createMock(File::class);
 		$folder   = $this->teamFolder(existing: ['Notulen.md']);
 		$folder->method('get')->willReturn($existing);
 		$folder->method('newFile')->willReturnCallback(

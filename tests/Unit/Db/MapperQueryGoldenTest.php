@@ -155,7 +155,7 @@ class MapperQueryGoldenTest extends TestCase {
 				continue;
 			}
 
-			$args[] = $this->getMockBuilder(className: $name)->disableOriginalConstructor()->getMock();
+			$args[] = $this->getMockBuilder($name)->disableOriginalConstructor()->getMock();
 		}
 
 		return $args;

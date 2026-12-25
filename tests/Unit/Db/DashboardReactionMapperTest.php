@@ -25,13 +25,14 @@ use DateTimeInterface;
 use OCA\LaunchPad\Db\DashboardReactionMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries DashboardReactionMapper composes.
  */
 #[CoversClass(\OCA\LaunchPad\Db\DashboardReactionMapper::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardReaction::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardUuidCondition::class)]
 class DashboardReactionMapperTest extends TestCase {

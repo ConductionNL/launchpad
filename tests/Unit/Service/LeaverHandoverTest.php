@@ -47,9 +47,9 @@ class LeaverHandoverTest extends TestCase {
 	 * @return LeaverHandover The handover.
 	 */
 	private function handover(): LeaverHandover {
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->method('getValue')->willReturnCallback(fn (): mixed => $this->stored);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('userExists')->willReturnCallback(
 			fn (string $uid): bool => in_array(needle: $uid, haystack: $this->accounts, strict: true)
 		);
@@ -66,7 +66,7 @@ class LeaverHandoverTest extends TestCase {
 	 * @return IUser The person.
 	 */
 	private function person(string $uid, array $managers=[]): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getManagerUids')->willReturn($managers);
 
@@ -156,7 +156,7 @@ class LeaverHandoverTest extends TestCase {
 	public function testTheListenerHandsTheDashboardsOver(): void {
 		$this->stored = ['manager' => true, 'fallbackUid' => 'femke'];
 		$transferred = [];
-		$shares = $this->createMock(originalClassName: DashboardShareService::class);
+		$shares = $this->createMock(DashboardShareService::class);
 		$shares->method('ownedDashboards')->with('pieter')->willReturn(
 			[self::dashboard(id: 1), self::dashboard(id: 2, template: 9), self::dashboard(id: 3), self::dashboard(id: 4)]
 		);
@@ -170,7 +170,7 @@ class LeaverHandoverTest extends TestCase {
 			}
 		);
 		$shares->expects($this->exactly(count: 2))->method('notifyOwnershipTransferred');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error');
 
 		$listener = new LeaverHandoverListener(handover: $this->handover(), shares: $shares, logger: $logger);
@@ -185,13 +185,13 @@ class LeaverHandoverTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheListenerLeavesTheRestToTheDeletion(): void {
-		$shares = $this->createMock(originalClassName: DashboardShareService::class);
+		$shares = $this->createMock(DashboardShareService::class);
 		$shares->expects($this->never())->method('ownedDashboards');
 		$shares->expects($this->never())->method('transferOwnership');
 		$listener = new LeaverHandoverListener(
 			handover: $this->handover(),
 			shares: $shares,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		$listener->handle(event: new BeforeUserDeletedEvent(user: $this->person(uid: 'pieter', managers: ['marieke'])));
@@ -205,7 +205,7 @@ class LeaverHandoverTest extends TestCase {
 	 */
 	public function testTheSettingIsStoredNormalised(): void {
 		$written = [];
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('setSetting')->willReturnCallback(function (string $key, mixed $value) use (&$written): AdminSetting {
 			$written[$key] = $value;
 			return new AdminSetting();
@@ -219,7 +219,7 @@ class LeaverHandoverTest extends TestCase {
 		$this->assertSame(expected: ['manager' => true, 'fallbackUid' => 'femke'], actual: $written['leaver_handover']);
 
 		$controller = new \OCA\LaunchPad\Controller\SharingPolicyController(
-			request: $this->createMock(originalClassName: \OCP\IRequest::class),
+			request: $this->createMock(\OCP\IRequest::class),
 			settings: $service,
 			responseHelper: new \OCA\LaunchPad\Controller\ResponseHelper(logger: new \Psr\Log\NullLogger())
 		);

@@ -40,7 +40,7 @@ class BlockedSiteReasonTest extends TestCase {
 	 * @return BlockedSiteReason
 	 */
 	private function reasons(string $mode, array $addresses): BlockedSiteReason {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($mode): string {
 				if ($key === 'allowed_sites_mode') {

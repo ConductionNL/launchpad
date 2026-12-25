@@ -25,7 +25,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the carrier value objects without a Db or file dependency.
- *
  */
 #[CoversClass(\OCA\LaunchPad\Controller\GroupDashboardTarget::class)]
 #[CoversClass(\OCA\LaunchPad\Service\ShowcaseInstallOptions::class)]

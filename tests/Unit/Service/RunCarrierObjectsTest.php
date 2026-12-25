@@ -27,7 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the run carrier value objects.
- *
  */
 #[CoversClass(\OCA\LaunchPad\Service\SubtreeDeletion::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FilesWidgetUploadTarget::class)]

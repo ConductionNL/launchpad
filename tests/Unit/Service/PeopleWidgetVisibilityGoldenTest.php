@@ -37,6 +37,7 @@ use OCP\IGroupManager;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
@@ -101,9 +102,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider directoryPages
-	 */
+	#[DataProvider('directoryPages')]
 	public function testDirectoryPage(string $directory, bool $excludeDisabled, int $limit, int $offset, array $page, array $calls): void {
 		$users = $directory === '' ? [] : array_map(
 			fn (string $name): IUser => $this->user(rtrim($name, '-'), str_ends_with($name, '-') === false),
@@ -178,9 +177,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider candidateFilters
-	 */
+	#[DataProvider('candidateFilters')]
 	public function testCandidates(array $filters, ?array $groupFilter, ?array $expected): void {
 		$this->withGroups(['sales' => ['ann', 'bob'], 'hr' => ['cat']]);
 		$this->userManager->method('search')->willReturn([$this->user('everyone')]);
@@ -253,9 +250,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider accountFields
-	 */
+	#[DataProvider('accountFields')]
 	public function testAccountFields(array $values, array $private, bool $showBirthdays, array $expected): void {
 		$this->accountManager->method('getAccount')->willReturn($this->account($values, $private));
 		$this->profileFields->method('scopeAllows')->willReturnCallback(static fn (?string $scope, ?string $viewerId, string $ownerId): bool => $scope !== 'private');

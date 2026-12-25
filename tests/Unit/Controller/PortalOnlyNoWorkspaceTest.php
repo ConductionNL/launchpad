@@ -32,6 +32,7 @@ use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
+use OCA\LaunchPad\Service\AccessPolicies;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardShareService;
@@ -66,7 +67,7 @@ class PortalOnlyNoWorkspaceTest extends TestCase {
 	 * @return PortalUserPolicy The policy.
 	 */
 	private function policy(bool $portalOnly): PortalUserPolicy {
-		$policy = $this->createMock(originalClassName: PortalUserPolicy::class);
+		$policy = $this->createMock(PortalUserPolicy::class);
 		$policy->method('isPortalOnly')->willReturn($portalOnly);
 
 		return $policy;
@@ -81,28 +82,28 @@ class PortalOnlyNoWorkspaceTest extends TestCase {
 	 * @return PageController The controller.
 	 */
 	private function controller(PortalUserPolicy $policy, DashboardService $dashboards): PageController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('resident');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new class(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			sources: new PageSources(
-				initialState: $this->createMock(originalClassName: IInitialState::class),
-				widgetService: $this->createMock(originalClassName: WidgetService::class),
+				initialState: $this->createMock(IInitialState::class),
+				widgetService: $this->createMock(WidgetService::class),
 				dashboards: new PageDashboards(dashboardService: $dashboards),
-				adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class)
+				adminTemplateService: $this->createMock(AdminTemplateService::class)
 			),
 			userSession: $session,
 			settings: new PageSettingsSources(
-				roleFeaturePerm: $this->createMock(originalClassName: RoleFeaturePermissionService::class),
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				adminSettingsService: $this->createMock(originalClassName: AdminSettingsService::class),
-				publicStartPage: $this->createMock(originalClassName: PublicStartPage::class),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
+				roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
+				treeService: $this->createMock(DashboardTreeService::class),
+				logger: $this->createMock(LoggerInterface::class),
+				adminSettingsService: $this->createMock(AdminSettingsService::class),
+				publicStartPage: $this->createMock(PublicStartPage::class),
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				searchShortcuts: $this->createMock(SearchShortcutService::class),
 			),
 			portalUsers: $policy
 		) extends PageController {
@@ -125,7 +126,7 @@ class PortalOnlyNoWorkspaceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPortalOnlyUserGetsTheNotAvailablePage(): void {
-		$dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$dashboards = $this->createMock(DashboardService::class);
 		$dashboards->expects($this->never())->method('getVisibleToUser');
 
 		$response = $this->controller(policy: $this->policy(portalOnly: true), dashboards: $dashboards)->index();
@@ -143,19 +144,19 @@ class PortalOnlyNoWorkspaceTest extends TestCase {
 	 * @return PermissionService The service.
 	 */
 	private function permissions(?PortalUserPolicy $policy): PermissionService {
-		$roles = $this->createMock(originalClassName: RoleService::class);
+		$roles = $this->createMock(RoleService::class);
 		$roles->method('isViewer')->willReturn(false);
 		$roles->method('isEditorOrHigher')->willReturn(true);
 
 		return new PermissionService(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			settingMapper: $this->createMock(originalClassName: AdminSettingMapper::class),
-			shareService: $this->createMock(originalClassName: DashboardShareService::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			settingMapper: $this->createMock(AdminSettingMapper::class),
+			shareService: $this->createMock(DashboardShareService::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
 			roleService: $roles,
-			portalUsers: $policy,
+			policies: new AccessPolicies(portalUsers: $policy),
 		);
 	}//end permissions()
 

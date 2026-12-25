@@ -32,6 +32,7 @@
  */
 
 use OCA\LaunchPad\Controller\FirstPaintPage;
+use OCA\LaunchPad\Service\FirstPaintBanner;
 use OCA\LaunchPad\Service\FirstPaintGreeting;
 use OCA\LaunchPad\Service\FirstPaintMeta;
 use OCA\LaunchPad\Service\FirstPaintPhoneNotice;
@@ -99,6 +100,12 @@ if (is_array($fp) === false) {
 	$kindIcon = FirstPaintMeta::kindIcon(source: (string) ($fp['source'] ?? ''));
 
 	$greeting = $fp['reader'] + ['content' => $header['content'], 'locale' => $l->getLocaleCode()];
+	// The organisation's name, the welcome banner's kicker (OC.theme.name in welcomeBanner.js).
+	$organisation = '';
+	if (isset($theme) === true && is_object($theme) === true && method_exists($theme, 'getName') === true) {
+		$organisation = trim((string) $theme->getName());
+	}
+
 	$rest     = FirstPaintMeta::rest(
 		l: $l,
 		input: [
@@ -231,6 +238,22 @@ align-items:start;gap:20px 24px}.lp-fp__f--ghb.lp-fp__f--ghn .lp-fp__d{grid-temp
 color:var(--color-primary-element-light-text);font-weight:600}
 .lp-fp__at{margin:8px 0 4px;font-size:17px;font-weight:600;line-height:1.3}
 .lp-fp__ab{display:-webkit-box;margin:0;overflow:hidden;-webkit-line-clamp:3;-webkit-box-orient:vertical;white-space:pre-line}
+		</style>
+		<?php endif; ?>
+		<?php if (array_filter(array_column($fp['frames'], 'banner')) !== []) :
+			// A welcome banner as the mounted header widget draws it (workspace.css .launchpad-widget--banner), only on
+			// such a page. The heading wraps as the mounted one does, so the mounted heading is never the larger paint.
+			?>
+		<style>
+.lp-fp__f--bn .lp-fp__d{justify-content:flex-end;gap:4px;padding:16px 24px;border:0;background:var(--color-primary-element);
+color:var(--color-primary-element-text)}
+.lp-fp__bk{margin:0;font-size:14px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+color:color-mix(in srgb,var(--color-primary-element-text) 85%,transparent)}
+.lp-fp__bh{margin:0;font-size:30px;font-weight:700;line-height:1.2;color:var(--color-primary-element-text);overflow-wrap:anywhere}
+.lp-fp__bs{margin:0;font-size:16px;color:color-mix(in srgb,var(--color-primary-element-text) 85%,transparent)}
+.lp-fp__f--bnp .lp-fp__d{justify-content:center;gap:6px;padding:18px 20px;
+background:var(--sc-primary-deep,var(--nldesign-color-primary-hover,var(--color-primary-element)))}
+.lp-fp__f--bnp .lp-fp__bk{font-size:13px}.lp-fp__f--bnp .lp-fp__bh{font-size:24px}.lp-fp__f--bnp .lp-fp__bs{font-size:14px}
 		</style>
 		<?php endif; ?>
 		<?php if (($fp['notices'] ?? []) !== []) :
@@ -400,6 +423,25 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 					$classes .= ' lp-fp__f--an';
 				}
 
+				// A welcome banner's kicker, greeting and line as text (REQ-DWB-008).
+				$banner = (new FirstPaintBanner())->texts(
+					l: $l,
+					input: [
+						'widgetId'     => $frame['widgetId'],
+						'content'      => (array) ($frame['banner'] ?? []),
+						'name'         => (string) ($fp['reader']['name'] ?? ''),
+						'timezone'     => (string) ($fp['reader']['timezone'] ?? ''),
+						'locale'       => $l->getLocaleCode(),
+						'organisation' => $organisation,
+					]
+				);
+				if ($banner !== null) {
+					$classes .= ' lp-fp__f--bn';
+					if ($banner['plain'] === true) {
+						$classes .= ' lp-fp__f--bnp';
+					}
+				}
+
 				if ($frame['phoneHidden'] === true) {
 					$classes .= ' lp-fp__f--ph';
 				}
@@ -491,6 +533,16 @@ background:var(--color-primary-element-light);color:var(--color-primary-element-
 							<p class="lp-fp__tx"><?php p(FirstPaintGreeting::line(l: $l, input: $greeting)); ?></p>
 						</div>
 						<?php $actions(); ?>
+					<?php elseif ($banner !== null) : ?>
+						<?php if ($banner['kicker'] !== '') : ?>
+							<p class="lp-fp__bk"><?php p($banner['kicker']); ?></p>
+						<?php endif; ?>
+						<?php if ($banner['heading'] !== '') : ?>
+							<h2 class="lp-fp__bh"><?php p($banner['heading']); ?></h2>
+						<?php endif; ?>
+						<?php if ($banner['line'] !== '') : ?>
+							<p class="lp-fp__bs"><?php p($banner['line']); ?></p>
+						<?php endif; ?>
 					<?php else : ?>
 						<?php if ($frame['title'] !== '') : ?>
 							<p class="lp-fp__ft"><?php p($frame['title']); ?></p>

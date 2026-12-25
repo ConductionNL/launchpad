@@ -13,18 +13,19 @@ declare(strict_types=1);
 
 namespace Unit\Mcp;
 
-use OCA\LaunchPad\Mcp\McpArgumentValidator;
-use PHPUnit\Framework\TestCase;
 use OCA\LaunchPad\Exception\ForbiddenException;
+use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
 
 /**
  * Each check refuses with a structured error and accepts a valid value.
- *
- * @covers \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Exception\ResourceException
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class McpArgumentValidatorTest extends TestCase {
 
 	/**

@@ -11,7 +11,7 @@
 import { flushPromises, mount } from '@vue/test-utils'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', async (importOriginal) => ({
 	...(await importOriginal()),
@@ -43,8 +43,10 @@ vi.mock('../../../../services/attentionFeed.js', async (importOriginal) => {
 })
 
 const resolveTileCount = vi.fn()
+const forgetTileCounts = vi.fn()
 vi.mock('../../../../services/tileCount.js', () => ({
 	resolveTileCount: (...args) => resolveTileCount(...args),
+	forgetTileCounts: (...args) => forgetTileCounts(...args),
 }))
 
 // The hex grid is nextcloud-vue's; here only what the banner hands it is checked.
@@ -103,6 +105,12 @@ function row(key, title, severity, record = null, reason = '') {
 	return { key, title, severity, href: `/index.php/apps/x/${key}`, record, reason }
 }
 
+// A card listens for changes until it unmounts; unmount each after its test.
+const mounted = []
+afterEach(() => {
+	mounted.splice(0).forEach((wrapper) => wrapper.unmount())
+})
+
 async function mountWith(feed, content = CONTENT) {
 	if (feed instanceof Error) {
 		loadAttentionFeed.mockRejectedValue(feed)
@@ -112,6 +120,7 @@ async function mountWith(feed, content = CONTENT) {
 	const wrapper = mount(TodayFirstWidget, {
 		props: { content, now: NOW, placement: { id: 42 } },
 	})
+	mounted.push(wrapper)
 	await flushPromises()
 	return wrapper
 }
@@ -417,6 +426,51 @@ describe('TodayFirstWidget', () => {
 			'--today-first-index: 0;',
 			'--today-first-index: 1;',
 		])
+	})
+})
+
+describe('TodayFirstWidget follows the sources it shows (widget-subscriptions)', () => {
+	const change = (detail) =>
+		window.dispatchEvent(new CustomEvent('cn:objects-changed', { detail }))
+
+	it('drops a task ticked elsewhere and recounts the sentence, without a reload', async () => {
+		loadAttentionFeed.mockResolvedValueOnce({
+			items: [row('a', 'Gherson en Johan bij dossiq betrekken', 'info')],
+			read: [{ register: 'tasks', schema: 'nc-task' }],
+		})
+		const wrapper = await mountWith({ items: [], read: [] })
+		await flushPromises()
+		expect(wrapper.text()).toContain('1 open task')
+
+		loadAttentionFeed.mockResolvedValue({ items: [], read: [] })
+		resolveTileCount.mockImplementation((source) =>
+			Promise.resolve(source.type === 'nc-widget' ? 12 : 0),
+		)
+		change({ register: 'tasks', schema: 'nc-task', id: 'a' })
+		await flushPromises()
+
+		expect(forgetTileCounts).toHaveBeenCalledWith({
+			register: 'tasks',
+			schema: 'nc-task',
+			id: 'a',
+		})
+		expect(wrapper.text()).not.toContain('Gherson en Johan bij dossiq betrekken')
+		expect(wrapper.get('[data-testid="today-first-summary"]').text()).toBe(
+			'You have 0 open tasks and 12 unread mails.',
+		)
+	})
+
+	it('ignores a change of a source it does not show, and stops listening once unmounted', async () => {
+		const wrapper = await mountWith({ items: [], read: [] })
+		const reads = loadAttentionFeed.mock.calls.length
+		change({ register: 'crm', schema: 'lead', id: 'x' })
+		await flushPromises()
+		expect(loadAttentionFeed.mock.calls.length).toBe(reads)
+
+		wrapper.unmount()
+		change({ register: 'tasks', schema: 'nc-task', id: 'a' })
+		await flushPromises()
+		expect(loadAttentionFeed.mock.calls.length).toBe(reads)
 	})
 })
 

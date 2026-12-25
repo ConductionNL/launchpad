@@ -63,6 +63,13 @@ class WorkspaceApiReads {
 	public const MAX_WEATHER_WIDGETS = 2;
 
 	/**
+	 * The widgets whose first read is GET /api/attention/sources: the
+	 * attention widget, and the Today hero (`today-first`), whose "First
+	 * thing today" card loads the same feed.
+	 */
+	public const ATTENTION_WIDGET_IDS = ['attention', 'today-first'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container The app container; a controller is
@@ -278,8 +285,9 @@ class WorkspaceApiReads {
 	}//end filesPlacementIds()
 
 	/**
-	 * GET /api/attention/sources, which every attention widget asks first,
-	 * when the dashboard shows one.
+	 * GET /api/attention/sources, which every attention widget and the Today
+	 * hero (its "First thing today" card) ask first, when the dashboard shows
+	 * one of them.
 	 *
 	 * @param array $layout The dashboard's serialised placements.
 	 *
@@ -289,7 +297,9 @@ class WorkspaceApiReads {
 	 */
 	private function attentionReads(array $layout): array {
 		foreach ($layout as $placement) {
-			if (($placement['widgetId'] ?? null) === 'attention' && (int)($placement['isVisible'] ?? 1) === 1) {
+			if (in_array(needle: $placement['widgetId'] ?? null, haystack: self::ATTENTION_WIDGET_IDS, strict: true) === true
+				&& (int)($placement['isVisible'] ?? 1) === 1
+			) {
 				return [
 					$this->read(
 						request: ['path' => '/api/attention/sources'],

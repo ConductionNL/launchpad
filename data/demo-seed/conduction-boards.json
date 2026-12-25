@@ -6,7 +6,7 @@
 		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
 	],
 	"seedId": "conduction-boards",
-	"seedVersion": 21,
+	"seedVersion": 22,
 	"language": "nl",
 	"defaultPassword": "Conduction-demo-2026!",
 	"walkthroughSeenVersion": "3",
@@ -185,11 +185,12 @@
 										"assignee": "@me",
 										"status": [
 											"new",
-											"in_progress"
+											"in_progress",
+											"awaiting_customer"
 										]
 									},
-									"one": "{n} klantticket dat op jou wacht",
-									"other": "{n} klanttickets die op jou wachten"
+									"one": "{n} open klantticket op jouw naam",
+									"other": "{n} open klanttickets op jouw naam"
 								}
 							]
 						},
@@ -308,7 +309,7 @@
 					"customTitle": "Weer",
 					"showTitle": 0,
 					"content": {
-						"location": "",
+						"location": "Amsterdam",
 						"unitsOverride": "metric",
 						"showActions": false
 					}

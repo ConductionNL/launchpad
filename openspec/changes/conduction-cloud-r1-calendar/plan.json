@@ -1,0 +1,31 @@
+{
+  "change": "conduction-cloud-r1-calendar",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4660,
+  "feature_branch": "feature/4660/conduction-cloud-r1-calendar",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "1.1 Fall back to the default calendar when no named calendar exists",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "1.2 Reading results never fails the widget; real error logged",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "1.3 PHPUnit: fallback, and the exact scope while a named calendar exists",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "2.1 Check on cloud.conduction.nl with the affected account (coordinator)",
+      "status": "pending"
+    }
+  ]
+}

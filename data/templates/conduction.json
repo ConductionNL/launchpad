@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 23,
+	"templateVersion": 24,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -58,11 +58,12 @@
 									"assignee": "@me",
 									"status": [
 										"new",
-										"in_progress"
+										"in_progress",
+										"awaiting_customer"
 									]
 								},
-								"one": "{n} klantticket dat op jou wacht",
-								"other": "{n} klanttickets die op jou wachten"
+								"one": "{n} open klantticket op jouw naam",
+								"other": "{n} open klanttickets op jouw naam"
 							}
 						]
 					},
@@ -187,7 +188,7 @@
 				"showTitle": 0,
 				"sortOrder": 1,
 				"content": {
-					"location": "",
+					"location": "Amsterdam",
 					"unitsOverride": "metric",
 					"showActions": false
 				}

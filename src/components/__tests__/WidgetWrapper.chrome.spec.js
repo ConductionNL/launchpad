@@ -430,3 +430,34 @@ describe('WidgetWrapper — the action menu names the card the reader sees', () 
 		expect(titled.vm.menuName).toBe('Mijn taken')
 	})
 })
+
+describe('WidgetWrapper — the region name of a headerless card', () => {
+	it('names a stat card region after its label, not the widget type', () => {
+		const titles = ['Omgevingen', 'Uren deze week'].map((label) => {
+			const wrapper = mountWrapper({
+				id: 1,
+				widgetId: 'stat',
+				showTitle: false,
+				content: { label },
+			})
+			return wrapper.vm.wrapperTitle
+		})
+		expect(titles).toEqual(['Omgevingen', 'Uren deze week'])
+	})
+
+	it('keeps the header text as the title while the header shows', () => {
+		const wrapper = mountWrapper({
+			id: 1,
+			widgetId: 'data',
+			customTitle: 'Leads',
+			showTitle: true,
+			content: { label: 'Body label' },
+		})
+		expect(wrapper.vm.wrapperTitle).toBe('Leads')
+	})
+
+	it('falls back to the widget type when a headerless card names nothing', () => {
+		const wrapper = mountWrapper({ id: 1, widgetId: 'data', showTitle: false })
+		expect(wrapper.vm.wrapperTitle).toBe(wrapper.vm.widgetTitle)
+	})
+})

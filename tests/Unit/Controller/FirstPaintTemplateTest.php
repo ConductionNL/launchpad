@@ -22,31 +22,33 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\FirstPaintPage;
 use OCA\LaunchPad\Service\FirstPaintLook;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 require_once __DIR__.'/fixtures/template-functions.php';
 
 /**
  * Tests for the shell's look, custom CSS and fill height.
- *
- * @covers \OCA\LaunchPad\Controller\FirstPaintPage
- * @covers \OCA\LaunchPad\Service\FirstPaintLook
- * @uses   \OCA\LaunchPad\Service\FirstPaintShell
- * @uses   \OCA\LaunchPad\Service\FirstPaintProse
- * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
- * @uses   \OCA\LaunchPad\Service\FirstPaintGridEngine
- * @uses   \OCA\LaunchPad\Service\FirstPaintPlaceholder
- * @uses   \OCA\LaunchPad\Service\FirstPaintFill
- * @uses   \OCA\LaunchPad\Service\FirstPaintNotices
- * @uses   \OCA\LaunchPad\Service\DashboardLook
- * @uses   \OCA\LaunchPad\Service\FirstPaintMeta
- * @uses   \OCA\LaunchPad\Service\FirstPaintGreeting
- * @uses   \OCA\LaunchPad\Service\FirstPaintTitleHeading
- * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
- * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\FirstPaintPage::class)]
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPlaceholder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintMeta::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGreeting::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintTitleHeading::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 class FirstPaintTemplateTest extends TestCase {
 
 	/**
@@ -77,7 +79,7 @@ class FirstPaintTemplateTest extends TestCase {
 	 * @return string The HTML.
 	 */
 	private function render(array $params): string {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnArgument(0);
 		$l->method('getLocaleCode')->willReturn('en');
 		// The template's own names: Nextcloud hands the parameters over as $_ and the translator as $l.
@@ -130,7 +132,7 @@ class FirstPaintTemplateTest extends TestCase {
 
 		$this->assertSame(expected: 1, actual: substr_count($html, '<style id="launchpad-custom-css">'));
 		$this->assertStringContainsString(needle: '.launchpad-workspace a{color:red}\3c /style>\3c b></style>', haystack: $html);
-		$this->assertLessThan(expected: strpos($html, 'id="launchpad-first-paint"'), actual: strpos($html, 'id="launchpad-custom-css"'));
+		$this->assertLessThan(strpos($html, 'id="launchpad-first-paint"'), actual: strpos($html, 'id="launchpad-custom-css"'));
 		$region = '<div class="lp-fp__c app-content" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
 		$this->assertStringContainsString(needle: $region, haystack: $html);
 
@@ -142,8 +144,8 @@ class FirstPaintTemplateTest extends TestCase {
 				.'<a class="lp-fp__xb" href="/apps/launchpad/team"><svg[^>]*aria-hidden="true">.*?</svg>Reload</a>#s',
 			string: $html
 		);
-		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
-		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertLessThan(strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertGreaterThan(strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__x"'));
 
 		$plain = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'launchpad-custom-css', haystack: $plain);
@@ -219,7 +221,7 @@ class FirstPaintTemplateTest extends TestCase {
 
 		$this->assertStringContainsString(needle: '<div class="lp-fp__n lp-fp__n--w">', haystack: $html);
 		$this->assertStringContainsString(needle: '<b>&lt;i&gt;Down&lt;/i&gt;</b>', haystack: $html);
-		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__n'));
+		$this->assertLessThan(strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__n'));
 
 		$none = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__n', haystack: $none);
@@ -330,6 +332,49 @@ class FirstPaintTemplateTest extends TestCase {
 	}//end testAGreetingHeadingIsPrintedAsTheMountedTitleWidget()
 
 	/**
+	 * A welcome banner is printed as text in its frame: the kicker, the
+	 * greeting as an h2 that wraps and the date line, with its rules only on
+	 * such a page; the plain look gets its own class.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	public function testAWelcomeBannerIsPrintedAsText(): void {
+		$banner  = ['id' => 7, 'widgetId' => 'header', 'gridX' => 0, 'gridY' => 0, 'gridWidth' => 6, 'gridHeight' => 3, 'isVisible' => 1,
+			'content' => ['title' => 'Today', 'banner' => true, 'greeting' => true, 'showDate' => true, 'showWeek' => true, 'kicker' => 'Intranet']];
+		$context = ['user' => null, 'timezone' => 'Europe/Amsterdam'];
+
+		$html  = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Vandaag'], placements: [$banner]), context: $context)
+		);
+		$frame = substr($html, (int) strpos($html, 'lp-fp__f lp-fp__f--'));
+
+		$this->assertMatchesRegularExpression(pattern: '#^lp-fp__f [^"]*lp-fp__f--bn"#', string: $frame);
+		$this->assertMatchesRegularExpression(
+			pattern: '#<p class="lp-fp__bk">Intranet</p>\s*<h2 class="lp-fp__bh">Good (morning|afternoon|evening)</h2>\s*'
+				.'<p class="lp-fp__bs">[^<]+ · week \d+</p>#',
+			string: $frame
+		);
+		$this->assertStringNotContainsString(needle: 'class="lp-fp__ft"', haystack: $frame);
+		$this->assertMatchesRegularExpression(pattern: '#\.lp-fp__bh\{margin:0;font-size:30px;#', string: $html);
+
+		$banner['content']['bannerLook'] = 'plain';
+		$html = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Vandaag'], placements: [$banner]), context: $context)
+		);
+		$this->assertStringContainsString(needle: 'lp-fp__f--bn lp-fp__f--bnp', haystack: $html);
+
+		// A header without the banner flag prints no banner rules and keeps its skeleton.
+		unset($banner['content']['banner']);
+		$html = $this->render(
+			params: FirstPaintPage::params(page: self::page(dashboard: ['name' => 'Vandaag'], placements: [$banner]), context: $context)
+		);
+		$this->assertStringNotContainsString(needle: '.lp-fp__bh{', haystack: $html);
+		$this->assertStringNotContainsString(needle: 'lp-fp__f--bn', haystack: $html);
+	}//end testAWelcomeBannerIsPrintedAsText()
+
+	/**
 	 * Render a dashboard of this name with one title placement.
 	 *
 	 * @param string               $name    The dashboard's name.
@@ -399,8 +444,8 @@ class FirstPaintTemplateTest extends TestCase {
 		$this->assertStringContainsString(needle: '<script nonce="n0nce">', haystack: $html);
 		$this->assertStringContainsString(needle: "localStorage.getItem('launchpad.installBanner.notNowAt')", haystack: $html);
 		$this->assertStringContainsString(needle: 'Date.now()-t<2592e6', haystack: $html);
-		$this->assertLessThan(expected: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__ib"'));
-		$this->assertGreaterThan(expected: strpos($html, 'class="lp-fp__h"'), actual: strpos($html, 'class="lp-fp__ib"'));
+		$this->assertLessThan(strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__ib"'));
+		$this->assertGreaterThan(strpos($html, 'class="lp-fp__h"'), actual: strpos($html, 'class="lp-fp__ib"'));
 		$this->assertStringContainsString(needle: '@media (max-width:767.98px) and (display-mode:browser){.lp-fp__ib{display:block}}', haystack: $html);
 
 		$kiosk = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: ['kiosk' => true]));
@@ -427,11 +472,11 @@ class FirstPaintTemplateTest extends TestCase {
 		$offer = strpos($html, 'class="lp-fp__ib"');
 		$next  = strpos($html, 'data-placement-id="6"');
 		$this->assertSame(expected: 1, actual: substr_count($html, 'class="lp-fp__ib"'));
-		$this->assertGreaterThan(expected: $frame, actual: $offer);
-		$this->assertLessThan(expected: $next, actual: $offer);
+		$this->assertGreaterThan($frame, actual: $offer);
+		$this->assertLessThan($next, actual: $offer);
 		$this->assertMatchesRegularExpression(pattern: '#class="lp-fp__f lp-fp__f--[a-z]+ lp-fp__f--bt"[^>]*data-placement-id="6"#', string: $html);
 		$this->assertStringContainsString(needle: FirstPaintPage::TITLE_FIT_SCRIPT, haystack: $html);
-		$this->assertGreaterThan(expected: $next, actual: strpos($html, FirstPaintPage::TITLE_FIT_SCRIPT));
+		$this->assertGreaterThan($next, actual: strpos($html, FirstPaintPage::TITLE_FIT_SCRIPT));
 	}//end testWithATitleWidgetThePhoneOfferIsInTheTitleFrame()
 
 	/**

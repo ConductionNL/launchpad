@@ -19,15 +19,16 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\TemplateAudience;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who an admin template is offered to (REQ-TMPL-018).
- *
- * @covers \OCA\LaunchPad\Service\TemplateAudience
- * @uses \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Service\TemplateAudience::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class TemplateAudienceTest extends TestCase {
 
 	/**
@@ -42,6 +43,7 @@ class TemplateAudienceTest extends TestCase {
 			'one of the user\'s groups' => [['finance', 'sales'], ['sales'], true],
 			'none of the user\'s groups' => [['finance'], ['sales'], false],
 			'a user without groups' => [['finance'], [], false],
+			'a group nobody is in: no user' => [['nonexistent-group'], ['sales', 'finance'], false],
 		];
 	}//end audiences()
 

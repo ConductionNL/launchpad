@@ -25,7 +25,13 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Db\AdminSettingMapper;
+use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardResolver;
+use OCA\LaunchPad\Service\DashboardShareService;
+use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Service\RoleService;
+use OCP\IGroupManager;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 
@@ -77,7 +83,16 @@ class DashboardResolverGoldenTest extends TestCase {
 
 		$this->resolver = new DashboardResolver(
 			dashboardMapper: $dashboards,
-			placementMapper: $placements
+			placementMapper: $placements,
+			permissions: new PermissionService(
+				dashboardMapper: $dashboards,
+				placementMapper: $placements,
+				settingMapper: $this->createMock(AdminSettingMapper::class),
+				shareService: $this->createMock(DashboardShareService::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				adminTemplateService: $this->createMock(AdminTemplateService::class),
+				roleService: $this->createMock(RoleService::class),
+			)
 		);
 	}
 

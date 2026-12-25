@@ -141,6 +141,29 @@ export function visibleCardName(placement) {
 }
 
 /**
+ * The name a card goes by for a screen-reader user: its own title (a custom
+ * title, a launcher tile's title), else the name its body shows (a stat
+ * card's label: "Omgevingen"), and only then the catalog or widget type
+ * name. Five KPI cards are then five distinct landmarks, not five times
+ * "Statistic / KPI" (stat-region-name, 21 Dec 2026).
+ *
+ * @param {object} placement The widget placement.
+ * @param {Array<object>} availableWidgets The Nextcloud Dashboard widget catalog.
+ * @return {string} The accessible card name.
+ * @spec openspec/specs/grid-layout/spec.md#req-grid-008
+ */
+export function readerCardName(placement, availableWidgets) {
+	if (!placement) {
+		return resolveWidgetTitle(placement, availableWidgets)
+	}
+	return (
+		ownTitle(placement)
+		|| visibleCardName(placement)
+		|| resolveWidgetTitle(placement, availableWidgets)
+	)
+}
+
+/**
  * A launcher tile's own title, or the generic word "Tile"; null for a
  * placement that is no launcher tile.
  *

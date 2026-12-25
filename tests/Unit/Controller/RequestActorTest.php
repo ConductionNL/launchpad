@@ -26,13 +26,13 @@ use OCA\LaunchPad\Service\ActionAuthService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for RequestActor.
- *
- * @covers \OCA\LaunchPad\Controller\RequestActor
  */
+#[CoversClass(\OCA\LaunchPad\Controller\RequestActor::class)]
 class RequestActorTest extends TestCase {
 	public function testAnAnonymousCallerIsUnauthorizedWithoutAnActionCheck(): void {
 		$session = $this->createMock(IUserSession::class);

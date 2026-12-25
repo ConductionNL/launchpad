@@ -28,10 +28,20 @@ use OCP\AppFramework\Db\DoesNotExistException;
  */
 class DashboardResolver {
 	/**
+	 * The user whose permission level buildResult() reports; NULL for none.
+	 *
+	 * @var string|null
+	 */
+	private ?string $userId = null;
+
+	/**
 	 * Constructor
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
+	 * @param PermissionService $permissions The one implementation of the
+	 *                                       effective permission level a
+	 *                                       user holds on a dashboard.
 	 * @param DashboardShareService|null $shareService Share service used to
 	 *                                                 resolve dashboards
 	 *                                                 shared WITH the user
@@ -46,6 +56,7 @@ class DashboardResolver {
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
+		private readonly PermissionService $permissions,
 		private readonly ?DashboardShareService $shareService = null,
 	) {
 	}//end __construct()
@@ -65,7 +76,7 @@ class DashboardResolver {
 				userId: $userId
 			);
 
-			return $this->resultWithPlacements(dashboard: $dashboard);
+			return $this->resultWithPlacements(dashboard: $dashboard, userId: $userId);
 		} catch (DoesNotExistException) {
 			return null;
 		}
@@ -95,7 +106,7 @@ class DashboardResolver {
 		);
 		$dashboard->setIsActive(1);
 
-		return $this->resultWithPlacements(dashboard: $dashboard);
+		return $this->resultWithPlacements(dashboard: $dashboard, userId: $userId);
 	}//end tryActivateExistingDashboard()
 
 	/**
@@ -192,10 +203,30 @@ class DashboardResolver {
 	}//end sharedDashboard()
 
 	/**
-	 * Build a standard dashboard result array.
+	 * A copy of this resolver whose results report the permission level the
+	 * given user holds. The resolver itself is left as it was.
 	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 * @param array $placements The placements.
+	 * @param string $userId The acting user.
+	 *
+	 * @return static The copy bound to the user.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 */
+	public function forUser(string $userId): static {
+		$bound         = clone $this;
+		$bound->userId = $userId;
+
+		return $bound;
+	}//end forUser()
+
+	/**
+	 * Build a standard dashboard result array. The permission level is the
+	 * one the bound user holds (see forUser()), so a group dashboard reads
+	 * `full` for a Nextcloud admin, a LaunchPad Admin or Editor and the
+	 * group's admins (REQ-PERM-012), the same answer the write checks give.
+	 *
+	 * @param Dashboard $dashboard  The dashboard.
+	 * @param array     $placements The placements.
 	 *
 	 * @return array The result array.
 	 *
@@ -205,8 +236,9 @@ class DashboardResolver {
 		Dashboard $dashboard,
 		array $placements,
 	): array {
-		$permissionLevel = $this->getEffectivePermissionLevel(
-			dashboard: $dashboard
+		$permissionLevel = $this->permissions->getEffectivePermissionLevel(
+			dashboard: $dashboard,
+			userId: $this->userId
 		);
 
 		return [
@@ -221,11 +253,12 @@ class DashboardResolver {
 	 * permission level.
 	 *
 	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The acting user.
 	 *
 	 * @return array{dashboard: Dashboard, placements: array, permissionLevel: string}
 	 */
-	private function resultWithPlacements(Dashboard $dashboard): array {
-		return $this->buildResult(
+	private function resultWithPlacements(Dashboard $dashboard, string $userId): array {
+		return $this->forUser(userId: $userId)->buildResult(
 			dashboard: $dashboard,
 			placements: $this->placementsOf(dashboard: $dashboard)
 		);
@@ -243,36 +276,4 @@ class DashboardResolver {
 			dashboardId: $dashboard->getId()
 		);
 	}//end placementsOf()
-
-	/**
-	 * Get the effective permission level for a dashboard.
-	 *
-	 * Delegating thin wrapper — the authoritative implementation lives in
-	 * {@see \OCA\LaunchPad\Service\PermissionService::getEffectivePermissionLevel()}.
-	 * This copy resolves the template chain inline for the resolver's
-	 * `buildResult()` path; it MUST stay behaviourally equivalent to the
-	 * canonical implementation.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return string The effective permission level.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-24
-	 */
-	public function getEffectivePermissionLevel(
-		Dashboard $dashboard,
-	): string {
-		if ($dashboard->getBasedOnTemplate() !== null) {
-			try {
-				$template = $this->dashboardMapper->find(
-					id: $dashboard->getBasedOnTemplate()
-				);
-				return $template->getPermissionLevel();
-			} catch (DoesNotExistException) {
-				// Template was deleted, use full permissions.
-			}
-		}
-
-		return $dashboard->getPermissionLevel();
-	}//end getEffectivePermissionLevel()
 }//end class

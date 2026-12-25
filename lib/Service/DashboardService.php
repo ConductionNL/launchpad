@@ -399,7 +399,7 @@ class DashboardService {
 
 		// The page's first paint names the kind of dashboard from `source` (REQ-FPS-001).
 		return $this->withStartPageEditor(
-			result: $this->builders->dashResolver->buildResult(dashboard: $dashboard, placements: $layered),
+			result: $this->builders->dashResolver->forUser(userId: $userId)->buildResult(dashboard: $dashboard, placements: $layered),
 			userId: $userId
 		) + ['source' => (string)$entry['source']];
 	}//end getDashboardForUser()
@@ -683,7 +683,7 @@ class DashboardService {
 	 * @return array The built result.
 	 */
 	private function preferredResult(array $entry, string $userId): array {
-		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard']);
+		$result = $this->buildResultWithPlacements(dashboard: $entry['dashboard'], userId: $userId);
 		if ((string)$entry['source'] === Dashboard::SOURCE_SHARED) {
 			$result['permissionLevel'] = ($this->sharedPermissionLevel(dashboard: $entry['dashboard'], userId: $userId) ?? $result['permissionLevel']);
 		}
@@ -695,14 +695,15 @@ class DashboardService {
 	 * The resolver result for a dashboard with its placements loaded.
 	 *
 	 * @param Dashboard $dashboard The resolved dashboard.
+	 * @param string    $userId    The user the level is resolved for.
 	 *
 	 * @return array The built result.
 	 */
-	private function buildResultWithPlacements(Dashboard $dashboard): array {
+	private function buildResultWithPlacements(Dashboard $dashboard, string $userId): array {
 		$placements = $this->stores->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		return $this->builders->dashResolver->buildResult(
+		return $this->builders->dashResolver->forUser(userId: $userId)->buildResult(
 			dashboard: $dashboard,
 			placements: $placements
 		);
@@ -728,7 +729,7 @@ class DashboardService {
 			source: Dashboard::SOURCE_USER
 		);
 		if ($personal !== null) {
-			return $this->buildResultWithPlacements(dashboard: $personal['dashboard']);
+			return $this->buildResultWithPlacements(dashboard: $personal['dashboard'], userId: $userId);
 		}
 
 		return $this->builders->dashResolver->tryActivateExistingDashboard(
@@ -842,7 +843,7 @@ class DashboardService {
 			return null;
 		}
 
-		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard']);
+		return $this->buildResultWithPlacements(dashboard: $groupShared['dashboard'], userId: $userId);
 	}//end resolveGroupSharedEffectiveDashboard()
 
 	/**
@@ -1566,11 +1567,15 @@ class DashboardService {
 	/**
 	 * Update a group-shared dashboard.
 	 *
-	 * Admin-only. The path's `groupId` must match the record's `groupId`
+	 * The caller authorises the patch first: the layout and columns through
+	 * PermissionService::canEditDashboard(), which includes the group's
+	 * Nextcloud group admins, the name and description through
+	 * PermissionService::administersGroupDashboards() (REQ-PERM-012).
+	 * The path's `groupId` must match the record's `groupId`
 	 * — otherwise `DoesNotExistException` (treated as 404 by caller).
 	 * The `userId` field is intentionally never patched (REQ-DASH-014).
 	 *
-	 * @param string $actorUserId The acting user ID (for the admin check).
+	 * @param string $actorUserId The acting user ID (for the activity entry).
 	 * @param string $groupId The group ID from the URL.
 	 * @param string $uuid The dashboard UUID from the URL.
 	 * @param array $patch The patch data (name, description,
@@ -1578,10 +1583,10 @@ class DashboardService {
 	 *
 	 * @return Dashboard The updated dashboard.
 	 *
-	 * @throws Exception When the actor is not an administrator.
 	 * @throws DoesNotExistException On 404.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
 	 */
 	public function updateGroupShared(
 		string $actorUserId,
@@ -1589,10 +1594,6 @@ class DashboardService {
 		string $uuid,
 		array $patch,
 	): Dashboard {
-		if ($this->isAdmin(userId: $actorUserId) === false) {
-			throw new Exception(message: self::ERR_FORBIDDEN_NOT_ADMIN);
-		}
-
 		$dashboard = $this->findGroupDashboard(
 			groupId: $groupId,
 			uuid: $uuid

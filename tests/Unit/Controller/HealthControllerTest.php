@@ -20,12 +20,11 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\HealthController;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\HealthController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\HealthController::class)]
 class HealthControllerTest extends TestCase {
 	private function loader(bool $cors, ?\Throwable $fail = null): object {
 		return new class($cors, $fail) {

@@ -20,6 +20,7 @@ use OCA\LaunchPad\Service\AnnouncementDelegation;
 use OCA\LaunchPad\Settings\LaunchPadAnnouncementsAdmin;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -27,9 +28,8 @@ use RuntimeException;
 
 /**
  * Tests for AnnouncementDelegation.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementDelegation
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementDelegation::class)]
 class AnnouncementDelegationTest extends TestCase {
 
 	/**
@@ -40,17 +40,17 @@ class AnnouncementDelegationTest extends TestCase {
 	 * @return AnnouncementDelegation
 	 */
 	private function delegation(?object $service): AnnouncementDelegation {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn($service !== null);
 		$container->method('get')->willReturn($service);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('groupExists')->willReturnCallback(static fn (string $groupId): bool => $groupId !== 'gone');
 		$groups->method('get')->willReturnCallback(function (string $groupId): ?IGroup {
 			if ($groupId === 'gone') {
 				return null;
 			}
 
-			$group = $this->createMock(originalClassName: IGroup::class);
+			$group = $this->createMock(IGroup::class);
 			$group->method('getDisplayName')->willReturn(ucfirst($groupId));
 			return $group;
 		});
@@ -58,7 +58,7 @@ class AnnouncementDelegationTest extends TestCase {
 		return new AnnouncementDelegation(
 			container: $container,
 			groupManager: $groups,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end delegation()
 
@@ -232,12 +232,12 @@ class AnnouncementDelegationTest extends TestCase {
 				throw new RuntimeException('database is locked');
 			}
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(true);
 		$container->method('get')->willReturn($service);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('groupExists')->willReturn(true);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with('Could not delegate the announcements setting: database is locked');
 

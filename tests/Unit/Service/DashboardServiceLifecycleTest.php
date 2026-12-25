@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Activity\DashboardActivityEmitter;
 use OCA\LaunchPad\Db\AdminSettingMapper;
@@ -52,6 +51,8 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,25 +63,25 @@ use RuntimeException;
  * activation, lookups, preferences, publication input, forking and the
  * effective-dashboard rungs that write.
  *
- * @covers \OCA\LaunchPad\Service\DashboardService
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Exception\DashboardHasChildrenException
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Service\DashboardBuilders
- * @uses   \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Service\DashboardLimits
- * @uses   \OCA\LaunchPad\Service\DashboardOutlets
- * @uses   \OCA\LaunchPad\Service\DashboardPlatform
- * @uses   \OCA\LaunchPad\Service\DashboardStores
- * @uses   \OCA\LaunchPad\Service\DashboardStructure
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\StartPageWidgetSeeds
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardBuilders::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardOutlets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStructure::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 class DashboardServiceLifecycleTest extends TestCase {
 
 	/** @var DashboardMapper&MockObject */
@@ -145,6 +146,8 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->placementMapper      = $this->createMock(WidgetPlacementMapper::class);
 		$this->settingMapper        = $this->createMock(AdminSettingMapper::class);
 		$this->dashResolver         = $this->createMock(DashboardResolver::class);
+		// The resolver bound to a user is the same double (DashboardResolver::forUser).
+		$this->dashResolver->method('forUser')->willReturnSelf();
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 		$this->templateService      = $this->createMock(TemplateService::class);
 		$this->treeService          = $this->createMock(DashboardTreeService::class);
@@ -396,18 +399,24 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testTheReaderLayerLeavesTheOwnersDashboardAlone()
 
 	/**
-	 * Only an administrator updates a group-shared dashboard.
+	 * The caller authorises a group-shared patch, so the service saves one
+	 * from a user who is not a Nextcloud admin, such as the group's group
+	 * admin changing its columns (REQ-PERM-012).
 	 *
 	 * @return void
 	 */
-	public function testANonAdminCannotUpdateAGroupSharedDashboard(): void {
-		$this->dashboardMapper->expects($this->never())->method('update');
+	public function testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5', owner: null);
+		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
+		$dashboard->setGroupId('sales');
+		$dashboard->setGridColumns(12);
+		$this->dashboardMapper->method('findByUuid')->with(uuid: 'u-5')->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage(DashboardService::ERR_FORBIDDEN_NOT_ADMIN);
+		$saved = $this->service()->updateGroupShared(actorUserId: 'alice', groupId: 'sales', uuid: 'u-5', patch: ['gridColumns' => 8]);
 
-		$this->service()->updateGroupShared(actorUserId: 'alice', groupId: 'sales', uuid: 'u-5', patch: ['name' => 'X']);
-	}//end testANonAdminCannotUpdateAGroupSharedDashboard()
+		$this->assertSame(expected: 8, actual: $saved->getGridColumns());
+	}//end testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved()
 
 	/**
 	 * Group access: administrators always, others by membership.

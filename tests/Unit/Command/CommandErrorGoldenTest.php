@@ -32,6 +32,8 @@ use OCA\LaunchPad\Service\CommandService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -44,13 +46,12 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * The printed failures, case by case.
- *
- * @covers \OCA\LaunchPad\Command\CommandBase
- * @covers \OCA\LaunchPad\Command\DashboardDeleteCommand
- * @uses   \OCA\LaunchPad\Command\DeleteCommandStores
- * @uses   \OCA\LaunchPad\Service\CommandService
- * @uses   \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Command\CommandBase::class)]
+#[CoversClass(\OCA\LaunchPad\Command\DashboardDeleteCommand::class)]
+#[UsesClass(\OCA\LaunchPad\Command\DeleteCommandStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CommandService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class CommandErrorGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/command-error.json';
@@ -192,7 +193,7 @@ class CommandErrorGoldenTest extends TestCase {
 	public function testSuccessAndThrownEnvelopesPrintUnderQuietStreams(): void {
 		foreach (['ok' => CommandService::EXIT_SUCCESS, 'boom' => CommandService::EXIT_ERROR] as $mode => $expected) {
 			$service = new CommandService(logger: new NullLogger());
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$command = new class (commandService: $service, userSession: $session, mode: $mode) extends CommandBase {
 				/**
 				 * @param CommandService $commandService The service.

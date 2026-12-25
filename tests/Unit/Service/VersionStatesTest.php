@@ -20,11 +20,10 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\VersionStates;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\VersionStates
- */
+#[CoversClass(\OCA\LaunchPad\Service\VersionStates::class)]
 class VersionStatesTest extends TestCase {
 
 	/**

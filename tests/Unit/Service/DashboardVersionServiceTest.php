@@ -991,7 +991,7 @@ class DashboardVersionServiceTest extends TestCase {
 			),
 			groupManager: $this->groupManager,
 			cacheFactory: $this->cacheFactory,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end serviceWithDb()
 
@@ -1025,7 +1025,7 @@ class DashboardVersionServiceTest extends TestCase {
 			}
 		);
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->once())->method('commit');
 		$db->expects($this->never())->method('rollBack');
@@ -1057,7 +1057,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->cache->method('hasKey')->willReturn(true);
 		$this->versionMapper->expects($this->exactly(count: 2))->method('insert')->willReturnArgument(0);
 
-		$db      = $this->createMock(originalClassName: IDBConnection::class);
+		$db      = $this->createMock(IDBConnection::class);
 		$service = $this->serviceWithDb(db: $db);
 		$service->saveWithVersion(dashboardId: 7, createdBy: 'alice', save: static fn (): Dashboard => $dashboard);
 		$service->saveWithVersion(dashboardId: 7, createdBy: 'alice', save: static fn (): Dashboard => $dashboard);
@@ -1080,7 +1080,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->versionMapper->method('insert')->willReturnArgument(0);
 		$seen = [];
 
-		$this->serviceWithDb(db: $this->createMock(originalClassName: IDBConnection::class))->saveWithVersion(
+		$this->serviceWithDb(db: $this->createMock(IDBConnection::class))->saveWithVersion(
 			dashboardId: 7,
 			createdBy: 'alice',
 			save: static fn (): Dashboard => $dashboard,
@@ -1104,7 +1104,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->placementMapper->method('findByDashboardId')->willReturn([]);
 		$this->versionMapper->expects($this->never())->method('insert');
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->once())->method('beginTransaction');
 		$db->expects($this->never())->method('commit');
 		$db->expects($this->once())->method('rollBack');
@@ -1135,7 +1135,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->versionMapper->method('findMaxVersionNumber')->willReturn(3);
 		$this->versionMapper->method('insert')->willThrowException(new \RuntimeException('db down'));
 
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->never())->method('commit');
 		$db->expects($this->once())->method('rollBack');
 
@@ -1230,7 +1230,7 @@ class DashboardVersionServiceTest extends TestCase {
 		$this->dashboardMapper->method('find')->willReturn($dashboard);
 		$this->placementMapper->method('findByDashboardId')->willReturn([]);
 		$this->versionMapper->expects($this->never())->method('insert');
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->expects($this->once())->method('commit');
 		$ran = false;
 

@@ -82,8 +82,8 @@ class KioskPlaylistTransitionTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->playlistMapper = $this->createMock(originalClassName: KioskPlaylistMapper::class);
-		$this->dashMapper     = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->playlistMapper = $this->createMock(KioskPlaylistMapper::class);
+		$this->dashMapper     = $this->createMock(DashboardMapper::class);
 		$this->dashMapper->method('findByUuid')->willReturnCallback(
 			function (string $uuid): Dashboard {
 				if (isset($this->names[$uuid]) === false) {
@@ -98,19 +98,19 @@ class KioskPlaylistTransitionTest extends TestCase {
 		);
 		$this->playlistMapper->method('insert')->willReturnArgument(0);
 
-		$random = $this->createMock(originalClassName: ISecureRandom::class);
+		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturn(str_repeat('a', 64));
 
 		$this->service = new KioskService(
 			stores: new KioskStores(
 				playlistMapper: $this->playlistMapper,
 				dashMapper: $this->dashMapper,
-				shareService: $this->createMock(originalClassName: PublicShareService::class),
-				placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class)
+				shareService: $this->createMock(PublicShareService::class),
+				placementMapper: $this->createMock(WidgetPlacementMapper::class)
 			),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			secureRandom: $random,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}
 

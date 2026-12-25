@@ -23,14 +23,15 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Db\ConditionalRuleMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\ConditionalRuleMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\OrphanRowQueries
- * @uses \OCA\LaunchPad\Db\ConditionalRule
- */
+#[CoversClass(\OCA\LaunchPad\Db\ConditionalRuleMapper::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
 class ConditionalRuleMapperTest extends TestCase {
 
 	/**

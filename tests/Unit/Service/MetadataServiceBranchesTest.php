@@ -31,6 +31,7 @@ use OCA\LaunchPad\Exception\InvalidMetadataFieldException;
 use OCA\LaunchPad\Service\MetadataService;
 use OCA\LaunchPad\Service\MetadataValidationService;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -114,9 +115,7 @@ class MetadataServiceBranchesTest extends TestCase {
 		return ['one' => [1, 1], 'true' => [true, 1], 'two' => [2, 0], 'zero' => ['0', 0], 'text' => ['yes', 0]];
 	}
 
-	/**
-	 * @dataProvider requiredValues
-	 */
+	#[DataProvider('requiredValues')]
 	public function testRequiredIsOneOnlyForOne(mixed $required, int $stored): void {
 		$field = $this->patched($this->field(1, 'k', MetadataField::TYPE_TEXT, null, 1), ['required' => $required]);
 
@@ -149,9 +148,7 @@ class MetadataServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider invalidPatches
-	 */
+	#[DataProvider('invalidPatches')]
 	public function testInvalidPatchIsRefused(string $type, ?array $options, array $patch, string $message): void {
 		$this->fieldMapper->method('findById')->willReturn($this->field(1, 'k', $type, $options));
 		$this->fieldMapper->expects($this->never())->method('update');
@@ -256,9 +253,7 @@ class MetadataServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider numberCriteria
-	 */
+	#[DataProvider('numberCriteria')]
 	public function testNumberCriteria(mixed $criterion, array $kept): void {
 		$this->assertSame($kept, $this->filterBy(MetadataField::TYPE_NUMBER, ['a' => '1', 'b' => '5', 'c' => '9', 'x' => 'n/a'], $criterion));
 	}
@@ -278,9 +273,7 @@ class MetadataServiceBranchesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider dateCriteria
-	 */
+	#[DataProvider('dateCriteria')]
 	public function testDateCriteria(mixed $criterion, array $kept): void {
 		$this->assertSame($kept, $this->filterBy(MetadataField::TYPE_DATE, ['a' => '2026-01-01', 'b' => '2026-02-01', 'c' => '2026-03-01'], $criterion));
 	}
@@ -353,9 +346,8 @@ class MetadataServiceBranchesTest extends TestCase {
 
 	/**
 	 * A JSON array is matched by membership; a non-JSON value by substring.
-	 *
-	 * @dataProvider multiSelectCriteria
 	 */
+	#[DataProvider('multiSelectCriteria')]
 	public function testMultiSelectCriteria(mixed $criterion, array $kept): void {
 		$this->assertSame($kept, $this->filterBy(
 			MetadataField::TYPE_MULTI_SELECT,

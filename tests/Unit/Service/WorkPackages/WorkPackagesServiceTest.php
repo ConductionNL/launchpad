@@ -60,11 +60,11 @@ class WorkPackagesServiceTest extends TestCase {
 	 */
 	private function service(bool $enabled=true): WorkPackagesService {
 		$this->api = new OpenProjectAPIService();
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturn($enabled);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('https://op.zuiddrecht.example/');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnMap(
 			[
 				[ICacheFactory::class, $this->cacheFactory()],
@@ -76,7 +76,7 @@ class WorkPackagesServiceTest extends TestCase {
 			appManager: $apps,
 			appConfig: $config,
 			container: $container,
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 	}//end service()
 
@@ -87,7 +87,7 @@ class WorkPackagesServiceTest extends TestCase {
 	 */
 	private function cacheFactory(): ICacheFactory {
 		$this->cache = $this->cache ?? new ArrayCacheDouble();
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($this->cache);
 		return $factory;
 	}//end cacheFactory()
@@ -238,11 +238,11 @@ class WorkPackagesServiceTest extends TestCase {
 	 * @return WorkPackagesService
 	 */
 	private function serviceWithApi(mixed $api, ?LoggerInterface $logger=null): WorkPackagesService {
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturn(true);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('https://op.zuiddrecht.example/');
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($api): mixed {
 				if ($id === ICacheFactory::class) {
@@ -261,7 +261,7 @@ class WorkPackagesServiceTest extends TestCase {
 			appManager: $apps,
 			appConfig: $config,
 			container: $container,
-			logger: $logger ?? $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end serviceWithApi()
 
@@ -296,7 +296,7 @@ class WorkPackagesServiceTest extends TestCase {
 				throw new RuntimeException('timeout');
 			}
 		};
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with('OpenProject work packages could not be read: timeout', ['app' => 'launchpad']);
@@ -344,7 +344,7 @@ class WorkPackagesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAServiceThatCannotBeBuiltIsNotInstalled(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('warning')
 			->with('The OpenProject integration could not be loaded: broken', ['app' => 'launchpad']);

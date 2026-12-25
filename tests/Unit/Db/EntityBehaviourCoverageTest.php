@@ -35,22 +35,22 @@ use OCA\LaunchPad\Db\RoleAssignment;
 use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Behaviour tests for the small Db entity / value classes.
- *
- * @covers \OCA\LaunchPad\Db\DashboardShare
- * @covers \OCA\LaunchPad\Db\RoleAssignment
- * @covers \OCA\LaunchPad\Db\RoleFeaturePermission
- * @covers \OCA\LaunchPad\Db\MetadataValue
- * @covers \OCA\LaunchPad\Db\DashboardUuidCondition
- * @covers \OCA\LaunchPad\Db\DashboardLock
- * @covers \OCA\LaunchPad\Db\FeedCache
- * @covers \OCA\LaunchPad\Db\MetadataField
- * @covers \OCA\LaunchPad\Db\PersonalLayer
- * @covers \OCA\LaunchPad\Db\PublicShare
  */
+#[CoversClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[CoversClass(\OCA\LaunchPad\Db\RoleAssignment::class)]
+#[CoversClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
+#[CoversClass(\OCA\LaunchPad\Db\MetadataValue::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardUuidCondition::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardLock::class)]
+#[CoversClass(\OCA\LaunchPad\Db\FeedCache::class)]
+#[CoversClass(\OCA\LaunchPad\Db\MetadataField::class)]
+#[CoversClass(\OCA\LaunchPad\Db\PersonalLayer::class)]
+#[CoversClass(\OCA\LaunchPad\Db\PublicShare::class)]
 class EntityBehaviourCoverageTest extends TestCase {
 	/**
 	 * DashboardShare serialises every column under its camelCase key.

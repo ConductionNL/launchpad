@@ -11,7 +11,6 @@
  * The admin writes and places the widgets; a throwaway member reads, on a
  * dashboard the admin shares with them.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

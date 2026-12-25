@@ -39,8 +39,8 @@ class ReactionsListenerTest extends TestCase {
 	 * with the UUID from the event. REQ-RXN-009.
 	 */
 	public function testHandleInvokesServiceWithEventUuid(): void {
-		$service = $this->createMock(originalClassName: ReactionService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$service = $this->createMock(ReactionService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$service->expects($this->once())
 			->method('deleteReactionsByDashboard')
@@ -67,8 +67,8 @@ class ReactionsListenerTest extends TestCase {
 	 * short-circuits before the service is touched.
 	 */
 	public function testIgnoresForeignEventTypes(): void {
-		$service = $this->createMock(originalClassName: ReactionService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$service = $this->createMock(ReactionService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$service->expects($this->never())
 			->method('deleteReactionsByDashboard');
@@ -90,8 +90,8 @@ class ReactionsListenerTest extends TestCase {
 	 * cascade siblings).
 	 */
 	public function testServiceFailureIsLoggedAndSwallowed(): void {
-		$service = $this->createMock(originalClassName: ReactionService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$service = $this->createMock(ReactionService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		$service->method('deleteReactionsByDashboard')
 			->willThrowException(new RuntimeException(message: 'boom'));

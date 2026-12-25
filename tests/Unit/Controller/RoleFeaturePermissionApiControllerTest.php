@@ -75,8 +75,8 @@ class RoleFeaturePermissionApiControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(RoleFeaturePermissionService::class);
 
 		$this->controller = new RoleFeaturePermissionApiController(
 			request: $this->request,

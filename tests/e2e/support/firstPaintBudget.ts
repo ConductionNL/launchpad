@@ -56,6 +56,34 @@ export interface FirstPaintResult {
 	samples: FirstPaintSample[]
 }
 
+/**
+ * The first useful content limit on a GitHub-hosted runner, in ms (Ruben,
+ * 24 Dec 2026). Plain Nextcloud alone, with launchpad's bundles blocked, paints
+ * first content at about 334 ms there, so the reference 300 ms of the budget
+ * entry cannot pass whatever launchpad does. Local and other runs keep the
+ * entry's own limit.
+ */
+export const FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS = 400
+
+/**
+ * The first useful content limit in force for a run, before the run factor:
+ * the budget entry's own, or FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS when the run
+ * is on GitHub Actions (`GITHUB_ACTIONS` set) and the entry asks for less.
+ *
+ * @param entry The budget entry.
+ * @param env The environment of the run (process.env).
+ * @return The limit in ms.
+ */
+export function firstContentLimitMs(
+	entry: FirstPaintEntry,
+	env: Record<string, string | undefined>,
+): number {
+	const onGitHubRunner = String(env.GITHUB_ACTIONS ?? '').trim() !== ''
+	return onGitHubRunner
+		? Math.max(entry.firstContentMs, FIRST_CONTENT_LIMIT_GITHUB_RUNNER_MS)
+		: entry.firstContentMs
+}
+
 /** The page whose content counts for the layout shift: the shell and the mounted page. */
 export const FIRST_PAINT_REGION = '#launchpad-first-paint, #workspace-vue'
 
@@ -258,5 +286,109 @@ export function summaryLine(result: FirstPaintResult): string {
 		+ `first useful content ${ms(result.firstContentMs)} (limit ${result.limits.firstContentMs} ms); `
 		+ `total ${ms(result.totalMs)} (floor ${result.floorMs} ms, limit ${result.limits.totalMs} ms); `
 		+ `layout shift ${result.layoutShift ?? 'n/a'} (limit ${result.limits.layoutShift})`
+	)
+}
+
+/** The verdict of the first-paint rule over one or two readings (REQ-FPS-007). */
+export interface FirstPaintVerdict {
+	/** The readings taken: one when the first is within its limits, else two. */
+	readings: FirstPaintResult[]
+	/** The reading that counts: the first, or the re-measured one. */
+	result: FirstPaintResult
+	/** Empty when the rule is met; else what is over, both readings named first. */
+	over: string[]
+}
+
+/**
+ * Judges the first-paint rule, measuring once more before failing (Ruben,
+ * 24 Dec 2026, launchpad#4674; the ADR-124 page budget does the same). A
+ * reading within its limits is the only one taken. A reading over a limit is
+ * measured again with the same warm-ups and loads, and the rule fails only
+ * when both readings are over; the failure names both readings and the
+ * limits that applied.
+ *
+ * @param measure Takes one reading: the warm-ups and the median of the loads.
+ * @return The verdict.
+ */
+export async function judgeWithOneRemeasure(
+	measure: () => Promise<FirstPaintResult>,
+): Promise<FirstPaintVerdict> {
+	const first = await measure()
+	if (failures(first).length === 0) {
+		return { readings: [first], result: first, over: [] }
+	}
+	const second = await measure()
+	const over = failures(second)
+	if (over.length === 0) {
+		return { readings: [first, second], result: second, over: [] }
+	}
+	return {
+		readings: [first, second],
+		result: second,
+		over: [
+			`over its limit on both readings: first ${summaryLine(first)}`,
+			`re-measured ${summaryLine(second)}`,
+			...failures(first).map((line) => `first reading: ${line}`),
+			...over.map((line) => `re-measured: ${line}`),
+		],
+	}
+}
+
+/** One largest-contentful-paint candidate of a measured load, described. */
+export interface LargestPaint {
+	/** When the browser painted it, in ms from navigation start. */
+	ms: number
+	/** The element: tag, the nearest data-testid and its first class. */
+	element: string
+	/** Its painted box, `width x height` in CSS px. */
+	box: string
+	/** The length of its text, 0 for an image or an empty box. */
+	textLength: number
+}
+
+/**
+ * In the page: every largest-contentful-paint candidate the library's paint
+ * recorder (`window.__cnPerfPaint`) kept for the loaded document, oldest
+ * first, so a red first useful content names the element it waited on.
+ * Self-contained, because Playwright runs its source in the page.
+ *
+ * @return The candidates, empty without the recorder.
+ */
+export function readLargestPaints(): LargestPaint[] {
+	const store = (
+		window as unknown as {
+			__cnPerfPaint?: { lcp: Array<{ t: number; el: Element | null }> }
+		}
+	).__cnPerfPaint
+	const describe = (el: Element | null): string => {
+		if (!el) {
+			return 'removed'
+		}
+		const owner = el.closest('[data-testid]')
+		const testId = owner ? owner.getAttribute('data-testid') : 'none'
+		const firstClass = (el.getAttribute('class') ?? '').split(' ')[0]
+		return `${el.tagName.toLowerCase()}${firstClass ? '.' + firstClass : ''} in [data-testid=${testId}]`
+	}
+	return (store?.lcp ?? []).map((entry) => {
+		const box = entry.el ? entry.el.getBoundingClientRect() : null
+		return {
+			ms: Math.round(entry.t),
+			element: describe(entry.el),
+			box: box ? `${Math.round(box.width)}x${Math.round(box.height)}` : 'n/a',
+			textLength: (entry.el?.textContent ?? '').trim().length,
+		}
+	})
+}
+
+/**
+ * One line per candidate, for the log of a red run.
+ *
+ * @param paints The candidates of one load.
+ * @return The lines, prefixed so they are easy to find in a CI log.
+ */
+export function largestPaintLines(paints: LargestPaint[]): string[] {
+	return paints.map(
+		(p) =>
+			`largest paint candidate ${p.ms} ms: ${p.element} (${p.box}, text ${p.textLength})`,
 	)
 }

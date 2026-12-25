@@ -18,14 +18,15 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the one query that reads a user's placements of one widget type.
- *
- * @covers \OCA\LaunchPad\Db\WidgetPlacementMapper
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class WidgetPlacementMapperOwnedTest extends TestCase {
 
 	public function testOwnedPlacementsAreOneJoinOnTheUsersPersonalDashboards(): void {

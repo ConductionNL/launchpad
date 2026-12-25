@@ -55,6 +55,7 @@ import { widgetBridge } from './services/widgetBridge.js'
 import { appBase } from './utils/bootPath.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { applyCustomCss, GLOBAL_STYLE_ID } from './utils/customCss.js'
+import { linkDeferredStyles } from './utils/deferredStyles.js'
 import {
 	handOverOffTheWorkspace,
 	holdMountWhileShellShows,
@@ -68,6 +69,7 @@ import { mergeManifestFragments } from './utils/mergeManifestFragments.js'
 import { configureNcWidgetSource } from './utils/ncWidgetSource.js'
 import { currentPermissions } from './utils/permissions.js'
 import { runtimeManifestRequest } from './utils/runtimeManifestRequest.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 import './publicPath.js'
 // Captures the browser's install prompt early, for the phone install banner
@@ -75,8 +77,8 @@ import './publicPath.js'
 import './utils/installPrompt.js'
 import 'gridstack/dist/gridstack.min.css'
 // The library's own stylesheet (board look, widgets, dialogs) is not imported
-// here: the build copies it to css/nextcloud-vue.css and the page links it
-// (PageController::stylesFor), so the browser keeps it parsed between loads
+// here: the build copies it to css/nextcloud-vue.css and the page preloads it
+// (PageController::deferredStylesFor; linked by linkDeferredStyles), so the browser keeps it parsed between loads
 // instead of this bundle inserting ~1 MB of CSS text on every page load.
 import './styles/workspace.css'
 import './styles/motion.css'
@@ -93,7 +95,10 @@ configureNcWidgetSource()
 // domain, which only exists once the app registers it. Without this call a
 // Dutch start page greeted in English.
 // @spec openspec/changes/archive/2026-11-24-start-page-board-sync/specs/lpvandaag-start-page/spec.md#requirement-the-start-page-greets-the-reader
-registerTranslations()
+// With the app id, a library that reads its strings from launchpad's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+const libraryTranslationsReady = registerTranslations({ appId: 'launchpad' })
 
 // Populate the shared CnIcon registry with the MDI icons LaunchPad's
 // manifests name (ADR-077 rule 3).
@@ -301,7 +306,10 @@ app.provide('manifestLoading', manifestLoading)
 
 // first-paint-skeleton D4: while the server's shell shows, the mounted page
 // is laid out but hidden; the grid's first layout hands over (Views.vue).
-holdMountWhileShellShows()
-app.mount('#workspace-vue')
+// The page's big stylesheets load after the shell's first paint (deferredStyles.js).
+linkDeferredStyles().then(() => {
+	holdMountWhileShellShows()
+	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#workspace-vue'))
+})
 
 export default app

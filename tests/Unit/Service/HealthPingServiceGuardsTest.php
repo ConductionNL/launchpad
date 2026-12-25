@@ -26,6 +26,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AllowedSitesService;
+use OCA\LaunchPad\Service\EgressGuard;
 use OCA\LaunchPad\Service\HealthPingService;
 use OCA\LaunchPad\Service\PingSettings;
 use OCA\LaunchPad\Service\PingTransport;
@@ -35,22 +36,26 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\HealthPingService
- * @uses   \OCA\LaunchPad\Service\PingTransport
- * @uses   \OCA\LaunchPad\Service\PingSettings
- * @uses   \OCA\LaunchPad\Service\HostAllowList
- * @uses   \OCA\LaunchPad\Service\AllowedSitesService
- * @uses   \OCA\LaunchPad\Service\SiteRefusal
- * @uses   \OCA\LaunchPad\Service\PublicAddressGuard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- */
+#[CoversClass(\OCA\LaunchPad\Service\HealthPingService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PingTransport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PingSettings::class)]
+#[UsesClass(\OCA\LaunchPad\Service\HostAllowList::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PublicAddressGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NoRedirectGet::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\BlockedSiteException::class)]
 #[Small]
 class HealthPingServiceGuardsTest extends TestCase {
 
@@ -68,10 +73,10 @@ class HealthPingServiceGuardsTest extends TestCase {
 	private array $ints = [];
 
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				HealthPingService::CONFIG_KEY_ALLOWED_HOSTS => json_encode(value: ['example.com']),
@@ -81,7 +86,7 @@ class HealthPingServiceGuardsTest extends TestCase {
 		$this->appConfig->method('getValueInt')->willReturnCallback(
 			fn (string $app, string $key, int $default = 0): int => $this->ints[$key] ?? $default
 		);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	private function service(): HealthPingService {
@@ -113,7 +118,7 @@ class HealthPingServiceGuardsTest extends TestCase {
 	 * @param array<string,string> $store The backing store, shared by reference.
 	 */
 	private function memoryCache(array &$store): void {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(static function (string $key) use (&$store): mixed {
 			return $store[$key] ?? null;
 		});
@@ -128,14 +133,14 @@ class HealthPingServiceGuardsTest extends TestCase {
 	 * @param list<int> $statuses Answers in order; 0 throws.
 	 */
 	private function clientAnswering(array $statuses): IClient&MockObject {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(function () use (&$statuses): IResponse {
 			$status = array_shift($statuses);
 			if ($status === 0) {
 				throw new RuntimeException('connection refused');
 			}
 
-			$response = $this->createMock(originalClassName: IResponse::class);
+			$response = $this->createMock(IResponse::class);
 			$response->method('getStatusCode')->willReturn($status);
 			return $response;
 		});
@@ -156,7 +161,7 @@ class HealthPingServiceGuardsTest extends TestCase {
 	}//end testRefreshWithUnreadablePlacementsLogsAndRefreshesNothing()
 
 	public function testRefreshIsolatesAFailingPlacement(): void {
-		$broken = $this->createMock(originalClassName: WidgetPlacement::class);
+		$broken = $this->createMock(WidgetPlacement::class);
 		$broken->method('getContentArray')->willThrowException(new RuntimeException('bad content'));
 		$broken->method('__call')->willReturn(5);
 		$store = [];
@@ -183,7 +188,7 @@ class HealthPingServiceGuardsTest extends TestCase {
 
 	public function testANonHttpUrlIsNeverPingedAndServedStale(): void {
 		$this->placementMapper->method('find')->willReturn($this->placement(id: 3, config: $this->config(overrides: ['healthUrl' => 'ftp://example.com/x'])));
-		$this->cacheFactory->method('createDistributed')->willReturn($this->createMock(originalClassName: ICache::class));
+		$this->cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
 		$this->clientService->expects($this->never())->method('newClient');
 		$this->logger->expects($this->never())->method('warning');
 
@@ -264,4 +269,63 @@ class HealthPingServiceGuardsTest extends TestCase {
 		$this->assertSame(expected: 'online', actual: $result['state']);
 		$this->assertFalse($result['stale']);
 	}//end testCacheSubsystemFailureFallsBackToADirectPing()
+
+	/**
+	 * Answer the app config with an allow-list holding a private literal host and the given escape hatch.
+	 *
+	 * @param string $hatch The `allowed_sites_reach_private` value.
+	 *
+	 * @return void
+	 */
+	private function allowingPrivateHost(string $hatch): void {
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = '') => match ($key) {
+				HealthPingService::CONFIG_KEY_ALLOWED_HOSTS => json_encode(value: ['10.0.0.5']),
+				EgressGuard::CONFIG_REACH_PRIVATE => $hatch,
+				default => $default,
+			}
+		);
+		$this->appConfig->method('getValueInt')->willReturnCallback(
+			static fn (string $app, string $key, int $default = 0): int => $default
+		);
+	}//end allowingPrivateHost()
+
+	/**
+	 * The escape hatch decides whether a listed private host is pinged.
+	 *
+	 * @return void
+	 */
+	public function testAPrivateHostIsPingedOnlyWhenTheEscapeHatchIsOn(): void {
+		$this->allowingPrivateHost(hatch: 'yes');
+		$this->placementMapper->method('find')->willReturn($this->placement(
+			id: 11,
+			config: $this->config(overrides: ['healthUrl' => 'https://10.0.0.5/health'])
+		));
+		$this->cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$client = $this->clientAnswering(statuses: [200]);
+		$client->expects($this->once())->method('get');
+
+		$result = $this->service()->resolveForPlacement(placementId: 11);
+		$this->assertSame(expected: 'online', actual: $result['state']);
+	}//end testAPrivateHostIsPingedOnlyWhenTheEscapeHatchIsOn()
+
+	/**
+	 * Without the escape hatch a listed private host is never reached.
+	 *
+	 * @return void
+	 */
+	public function testAPrivateHostIsNeverReachedWithoutTheEscapeHatch(): void {
+		$this->allowingPrivateHost(hatch: '');
+		$this->placementMapper->method('find')->willReturn($this->placement(
+			id: 12,
+			config: $this->config(overrides: ['healthUrl' => 'https://10.0.0.5/health'])
+		));
+		$this->cacheFactory->method('createDistributed')->willReturn($this->createMock(ICache::class));
+		$client = $this->clientAnswering(statuses: [200]);
+		$client->expects($this->never())->method('get');
+
+		$result = $this->service()->resolveForPlacement(placementId: 12);
+		$this->assertNotSame(expected: 'online', actual: $result['state']);
+	}//end testAPrivateHostIsNeverReachedWithoutTheEscapeHatch()
 }//end class

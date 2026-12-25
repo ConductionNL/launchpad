@@ -39,6 +39,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Drives the share endpoints (list, add, remove, replace) through the real
@@ -46,17 +48,16 @@ use Throwable;
  * and body the client gets, the user the owner check ran for, and what was
  * written and logged. Dashboard 1 belongs to alice. The fixture was
  * recorded with LAUNCHPAD_GOLDEN_RECORD=1.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardShareApiController
- * @covers \OCA\LaunchPad\Service\DashboardShareService
- * @covers \OCA\LaunchPad\Service\ShareNotifier
- * @covers \OCA\LaunchPad\Controller\ShareApiTools
- * @uses \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Exception\ResourceException
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\DashboardShare
- * @uses \OCA\LaunchPad\Service\ShareGrant
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardShareApiController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\DashboardShareService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ShareNotifier::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\ShareApiTools::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShareGrant::class)]
 class DashboardShareFailureGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/dashboard-share-failures.json';

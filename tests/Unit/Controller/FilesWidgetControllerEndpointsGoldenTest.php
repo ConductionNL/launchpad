@@ -122,7 +122,7 @@ class FilesWidgetControllerEndpointsGoldenTest extends TestCase {
 		$_FILES = [];
 		foreach ($cases as $name => [$uid, $placementId, $length, $status, $error]) {
 			$this->served = [];
-			$request      = $this->createMock(originalClassName: IRequest::class);
+			$request      = $this->createMock(IRequest::class);
 			$request->method('getHeader')->willReturnCallback(
 				static function (string $header) use ($length): string {
 					if ($header === 'Content-Length') {
@@ -252,7 +252,7 @@ class FilesWidgetControllerEndpointsGoldenTest extends TestCase {
 		);
 
 		return new FilesWidgetController(
-			request: ($request ?? $this->createMock(originalClassName: IRequest::class)),
+			request: ($request ?? $this->createMock(IRequest::class)),
 			sources: new FilesWidgetSources(service: $service, placementMapper: $placements, logger: $logger),
 			permissionService: $permissions,
 			userSession: $session

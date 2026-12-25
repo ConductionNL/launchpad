@@ -26,25 +26,25 @@ use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\PublicShareContext;
 use OCA\LaunchPad\Service\QuotaService;
 use OCA\LaunchPad\Service\TileUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PlacementService
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\PlacementUpdater
- * @uses   \OCA\LaunchPad\Service\PlacementUpdaters
- * @uses   \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Service\VideoContent
- * @uses   \OCA\LaunchPad\Service\PublicShareContext
- * @uses   \OCA\LaunchPad\Exception\ShareReadOnlyException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses   \OCA\LaunchPad\Service\FreeSpotFinder
- * @uses   \OCA\LaunchPad\Service\TileLinkTarget
- * @uses   \OCA\LaunchPad\Service\TileLinkValidator
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdaters::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PublicShareContext::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ShareReadOnlyException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FreeSpotFinder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class PlacementServiceCrudTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $mapper;
 	private PublicShareContext $shareContext;

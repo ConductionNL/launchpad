@@ -21,11 +21,10 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\PublicationPayload;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PublicationPayload
- */
+#[CoversClass(\OCA\LaunchPad\Service\PublicationPayload::class)]
 class PublicationPayloadTest extends TestCase {
 
 	/**

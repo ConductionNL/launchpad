@@ -22,14 +22,14 @@ namespace Unit\Command;
 
 use OCA\LaunchPad\Command\MigrateOrgMenuCommand;
 use OCA\LaunchPad\Service\OrgMenuMigration;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Tests for MigrateOrgMenuCommand.
- *
- * @covers \OCA\LaunchPad\Command\MigrateOrgMenuCommand
  */
+#[CoversClass(\OCA\LaunchPad\Command\MigrateOrgMenuCommand::class)]
 class MigrateOrgMenuCommandTest extends TestCase {
 
 	/**

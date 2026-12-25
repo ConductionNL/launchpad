@@ -1,0 +1,51 @@
+{
+  "change": "commercial-dashboard-template",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4659,
+  "feature_branch": "feature/4659/commercial-dashboard-template",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Pin `@conduction/nextcloud-vue` 2.312.0-dev.133 (the widget options of board conduction/LpCommercial)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`ChartHost` passes `barListWeighted`, `referenceLines` and `emptyAction` through; `ChartPresets.spec.js`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "`hideWhenUnavailable` on chart, gauge and object-table, browser and server (REQ-TMPL-031); `sourceAvailability.spec.js`, `HideableSourceAnswersTest`",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Reader texts of the new options on both sides; `widgetTextPaths.spec.js`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Shipped template `commercieel` with English strings, register fixture `shillinq-ARInvoice` (REQ-TMPL-032); `ShippedTemplateServiceTest`",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Render against the board (coordinator, Docker)",
+      "status": "pending"
+    },
+    {
+      "id": 7,
+      "title": "Ruben: install `commercieel` on cloud.conduction.nl for `conduction-medewerkers`",
+      "status": "pending"
+    },
+    {
+      "id": 8,
+      "title": "The gaps of the proposal, each its own change",
+      "status": "pending"
+    }
+  ]
+}

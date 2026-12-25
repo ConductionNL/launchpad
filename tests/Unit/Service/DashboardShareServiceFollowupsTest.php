@@ -105,12 +105,10 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 		string $userId,
 		string $name = 'Test',
 	): Dashboard {
-		$d = $this->getMockBuilder(Dashboard::class)
-			->addMethods(['getId', 'getUserId', 'getName'])
-			->getMock();
-		$d->method('getId')->willReturn($id);
-		$d->method('getUserId')->willReturn($userId);
-		$d->method('getName')->willReturn($name);
+		$d = new Dashboard();
+		$d->setId($id);
+		$d->setUserId($userId);
+		$d->setName($name);
 		return $d;
 	}//end makeDashboard()
 
@@ -133,20 +131,13 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 		string $permissionLevel = 'view_only',
 	): DashboardShare {
 		$s = $this->getMockBuilder(DashboardShare::class)
-			->addMethods([
-				'getId',
-				'getDashboardId',
-				'getShareType',
-				'getShareWith',
-				'getPermissionLevel',
-			])
 			->onlyMethods(['jsonSerialize'])
 			->getMock();
-		$s->method('getId')->willReturn($id);
-		$s->method('getDashboardId')->willReturn($dashboardId);
-		$s->method('getShareType')->willReturn($shareType);
-		$s->method('getShareWith')->willReturn($shareWith);
-		$s->method('getPermissionLevel')->willReturn($permissionLevel);
+		$s->setId($id);
+		$s->setDashboardId($dashboardId);
+		$s->setShareType($shareType);
+		$s->setShareWith($shareWith);
+		$s->setPermissionLevel($permissionLevel);
 		$s->method('jsonSerialize')->willReturn([
 			'id' => $id,
 			'dashboardId' => $dashboardId,

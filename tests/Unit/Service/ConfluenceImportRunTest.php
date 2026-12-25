@@ -13,16 +13,16 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\Confluence\ParsedPage;
 use OCA\LaunchPad\Service\ConfluenceImportRun;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The bookkeeping of one Confluence import: created pages, skipped pages and the summary.
- *
- * @covers \OCA\LaunchPad\Service\ConfluenceImportRun
- *
- * @uses \OCA\LaunchPad\Service\Confluence\ParsedPage
  */
+#[CoversClass(\OCA\LaunchPad\Service\ConfluenceImportRun::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedPage::class)]
 class ConfluenceImportRunTest extends TestCase {
 
 	/**

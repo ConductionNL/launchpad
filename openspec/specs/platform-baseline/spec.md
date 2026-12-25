@@ -7,7 +7,7 @@ What LaunchPad takes from the Nextcloud it runs on instead of building itself: s
 
 ### Requirement: LaunchPad has no login of its own (REQ-PLB-001)
 
-LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, password store or token flow of its own. Every LaunchPad page and API route MUST require a signed-in Nextcloud user, except the routes that exist to serve visitors without an account: a public dashboard share (`PageController::publicShare`, `PublicShareController`), a kiosk link (`KioskController::render`) and the health check (`HealthController::index`). Single sign-on therefore comes from whatever Nextcloud is set up with (user_oidc, user_saml or LDAP), without a LaunchPad setting.
+LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, password store or token flow of its own. Every LaunchPad page and API route MUST require a signed-in Nextcloud user, except the routes that exist to serve visitors without an account: a public dashboard share (`PageController::publicShare`, `PublicShareController::show` and `::unlock`), the public start page (`PageController::start`), a kiosk link (`KioskController::render` and `::renderEntry`), the live widgets of a public link or kiosk screen (`PublicWidgetController::share` and `::kiosk`), an embedded widget or dashboard (`EmbedController::render` and `::data`, `EmbedSdkController::bundle`), the OpenAPI document (`OpenApiController::show`) and the health check (`HealthController::index`). Single sign-on therefore comes from whatever Nextcloud is set up with (user_oidc, user_saml or LDAP), without a LaunchPad setting.
 
 #### Scenario: Signed in once, no second prompt
 
@@ -30,7 +30,9 @@ LaunchPad MUST run in the Nextcloud session and MUST NOT offer a login form, pas
 
 - **GIVEN** the LaunchPad controllers
 - **WHEN** their routes are listed with their auth attributes
-- **THEN** only the public share, kiosk and health routes carry `#[PublicPage]`
+- **THEN** only the public share, start page, kiosk, public live widget, embed, OpenAPI document and health routes carry `#[PublicPage]` or `@PublicPage`
+
+@e2e exclude covered by OnlyVisitorRoutesArePublicTest::testOnlyTheVisitorRoutesArePublic and ::testEveryPublicMethodIsARoute (phpunit; walks every controller in lib/Controller and pins the full list of public methods)
 
 ### Requirement: LaunchPad runs on the organisation's own servers (REQ-PLB-002)
 
@@ -130,7 +132,7 @@ LaunchPad pages MUST use Nextcloud's theme variables for every surface, text and
 
 ### Requirement: Outbound requests use the server's proxy setting (REQ-PLB-008)
 
-Every server-side request LaunchPad sends to another site, for news feeds, calendar feeds, live tiles, weather, health pings and embed checks, MUST go through Nextcloud's HTTP client (`IClientService`), so the proxy an administrator set in `config.php` (`proxy`, `proxyuserpwd`, `noproxy`) applies without a LaunchPad setting. LaunchPad MUST NOT open its own connections with `curl_*`, `file_get_contents` on a URL, or a client it builds itself.
+Every server-side request LaunchPad sends to another site, for news feeds, calendar feeds, live tiles, weather, health pings and embed checks, MUST go through Nextcloud's HTTP client (`IClientService`), so the proxy an administrator set in `config.php` (`proxy`, `proxyuserpwd`, `noproxy`) applies without a LaunchPad setting. LaunchPad MUST NOT open its own connections with `curl_*`, `file_get_contents` on a URL, or a client it builds itself. The one exception is the SFTP delivery channel of scheduled exports (`SftpUploader`), because `IClientService` cannot carry SFTP: it uses libcurl and MUST take the same three settings itself, tunnelling through `proxy` with CONNECT, sending `proxyuserpwd` and reaching the hosts on `noproxy` directly.
 
 #### Scenario: A live tile behind the organisation's proxy
 
@@ -149,7 +151,18 @@ Every server-side request LaunchPad sends to another site, for news feeds, calen
 
 - **GIVEN** the LaunchPad `lib/` tree
 - **WHEN** it is searched for `curl_`, `file_get_contents(` on a URL and `new Client(`
-- **THEN** there are no matches
+- **THEN** there are no matches outside the SFTP channel
+
+@e2e exclude covered by NoConnectionOfItsOwnTest::testOnlyTheSftpChannelCallsCurl and ::testNoOwnClientAndNoUrlRead (phpunit; scans every PHP file under lib/ with comments stripped)
+
+#### Scenario: An SFTP export behind the organisation's proxy
+
+- **GIVEN** the Nextcloud server has `proxy` set to `proxy.gemeente.local:3128`, `proxyuserpwd` set and `noproxy` listing `intranet.gemeente.local`
+- **WHEN** a scheduled export is delivered over SFTP
+- **THEN** the transfer is tunnelled through `proxy.gemeente.local:3128` with those credentials, and `intranet.gemeente.local` is reached directly
+- **AND** without a `proxy` the transfer goes direct
+
+@e2e exclude covered by SftpUploaderTest::testTheTransferGoesThroughTheServersProxy, ::testAProxyWithoutCredentialsSendsNone and ::testNoProxyConfiguredMeansADirectTransfer (phpunit; asserts the curl options both transfers use)
 
 ### Requirement: A phone offers to put LaunchPad on the home screen (REQ-PLB-009)
 

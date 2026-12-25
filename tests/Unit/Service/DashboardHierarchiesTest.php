@@ -18,14 +18,14 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\DashboardHierarchies;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for DashboardHierarchies.
- *
- * @covers \OCA\LaunchPad\Service\DashboardHierarchies
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
 class DashboardHierarchiesTest extends TestCase {
 
 	/**

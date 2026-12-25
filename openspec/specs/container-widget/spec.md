@@ -112,6 +112,27 @@ In edit mode, the container's inner grid MUST become editable independently of t
 - **THEN** the container's inner grid MUST NOT take the tile (a child enters a container only through its own add-widget affordance)
 - **AND** the tile MUST stay drawn on the dashboard grid, and no placement MUST be lost after save and reload
 
+#### Scenario: A child moved inside the container stays there
+
+- **GIVEN** a container in edit mode with two child widgets and a widget beside the container
+- **WHEN** the user drags the first child to another cell of the container's grid and saves
+- **THEN** the child MUST be stored at its new position inside the container's `content.placements[]`, not on the dashboard grid
+- **AND** the widget beside the container MUST keep its position and size
+- **AND** after a reload the child MUST be drawn at its new position
+
+#### Scenario: A child resized inside the container keeps its new size
+
+- **GIVEN** a container in edit mode with a child widget
+- **WHEN** the user drags the child's resize handle and saves
+- **THEN** the stored child MUST carry the new size
+- **AND** the container MUST keep its position on the dashboard grid
+
+#### Scenario: A child removed from its menu is gone after Save
+
+- **GIVEN** a container in edit mode with two child widgets
+- **WHEN** the user removes the second child from its menu and saves
+- **THEN** the container's `content.placements[]` MUST hold only the first child
+
 ### Requirement: REQ-CONT-006 Maximum nesting depth of 3
 
 Containers MAY hold containers, but the maximum nesting depth is **3 levels**. The server MUST validate placement payloads on `POST /api/dashboards/{uuid}/widgets` and `PUT /api/dashboards/{uuid}/widgets/{id}`, rejecting any payload whose `content.placements[]` (recursively) exceeds depth 3 with HTTP 400 and envelope `{status: 'error', error: 'container_depth_exceeded', maxDepth: 3}`.
@@ -266,9 +287,11 @@ In edit mode a Container SHALL offer **Add widget here**: as an empty state when
 
 ### Requirement: REQ-CONT-011 The picker respects the nesting limit
 
-The picker opened by Add widget here SHALL NOT offer a Container or Tabs when the holder already sits at the nesting limit of REQ-CONT-006, so a child that the server would refuse cannot be chosen.
+The picker opened by Add widget here SHALL NOT offer a Container or Tabs when the holder already sits at the nesting limit of REQ-CONT-006, so a child that the server would refuse cannot be chosen. As shipped, only a container or tabs widget on the dashboard itself offers Add widget here; a container nested in another has no page handler and offers none (REQ-CONT-010), so a child is added at most one level down from the editor and a holder at the limit never opens the picker.
 
 #### Scenario: A third-level container offers no container
-- **GIVEN** a Container inside a Container inside a Container
-- **WHEN** Pieter chooses Add widget here in the innermost one
-- **THEN** the picker shows no Container and no Tabs card
+- **GIVEN** a Container inside a Container inside a Container, in edit mode
+- **WHEN** Pieter looks for Add widget here in the innermost one
+- **THEN** the innermost container offers no Add widget here, so no Container and no Tabs can be chosen in it
+
+@e2e exclude covered by ContainerChild.spec.js 'a container nested in a container gets no addable, so it offers no Add widget here' and ContainerWidget.addHere.spec.js 'shows nothing for a container the page cannot fill (nested in another)' (vitest)

@@ -32,6 +32,8 @@ use OCA\LaunchPad\Service\StoreService;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -40,12 +42,10 @@ use ReflectionProperty;
 use RuntimeException;
 use stdClass;
 
-/**
- * @covers \OCA\LaunchPad\AppInfo\Registrations
- * @uses   \OCA\LaunchPad\Controller\HealthController
- * @uses   \OCA\LaunchPad\Controller\MetricsController
- * @uses   \OCA\LaunchPad\Service\StoreService
- */
+#[CoversClass(\OCA\LaunchPad\AppInfo\Registrations::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\HealthController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\MetricsController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StoreService::class)]
 class ApplicationServiceFactoriesTest extends TestCase {
 
 	/** @var array<string, callable> Factories by service id. */
@@ -189,7 +189,7 @@ class ApplicationServiceFactoriesTest extends TestCase {
 	public function testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister(): void {
 		$event      = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];

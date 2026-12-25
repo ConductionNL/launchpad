@@ -24,12 +24,11 @@ namespace Unit\Settings;
 use OCA\LaunchPad\Settings\AdminTabs;
 use OCA\LaunchPad\Settings\LaunchPadSectionSettings;
 use OCP\AppFramework\Http\TemplateResponse;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Settings\LaunchPadSectionSettings
- * @covers \OCA\LaunchPad\Settings\AdminTabs
- */
+#[CoversClass(\OCA\LaunchPad\Settings\LaunchPadSectionSettings::class)]
+#[CoversClass(\OCA\LaunchPad\Settings\AdminTabs::class)]
 class LaunchPadSectionSettingsTest extends TestCase {
 
 	public function testEverySectionSettingSitsInTheLaunchpadSectionWithoutAppConfig(): void {

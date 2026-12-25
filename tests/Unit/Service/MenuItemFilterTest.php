@@ -21,17 +21,17 @@ use OCA\LaunchPad\Service\ConditionalService;
 use OCA\LaunchPad\Service\MenuItemFilter;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
 use OCA\LaunchPad\Service\VisibilityChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Which menu items a reader, a visitor and an editor get.
- *
- * @covers \OCA\LaunchPad\Service\MenuItemFilter
- * @covers \OCA\LaunchPad\Service\ConditionalService
- *
- * @uses \OCA\LaunchPad\Service\VisibilityChecker
- * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
  */
+#[CoversClass(\OCA\LaunchPad\Service\MenuItemFilter::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ConditionalService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleEvaluatorService::class)]
 class MenuItemFilterTest extends TestCase {
 
 	/**
@@ -47,7 +47,7 @@ class MenuItemFilterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnMap(valueMap: [['sanne', ['kcc']], ['piet', []], ['gone', []]]);
 
 		$this->filter = new MenuItemFilter(templates: $templates);
@@ -174,15 +174,15 @@ class MenuItemFilterTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheRenderPayloadFiltersForViewersOnly(): void {
-		$rules = $this->createMock(originalClassName: ConditionalRuleMapper::class);
+		$rules = $this->createMock(ConditionalRuleMapper::class);
 		$rules->method('findByPlacementIds')->willReturn([]);
-		$evaluator = $this->createMock(originalClassName: RuleEvaluatorService::class);
+		$evaluator = $this->createMock(RuleEvaluatorService::class);
 		$service   = new ConditionalService(
 			ruleMapper: $rules,
 			ruleEvaluator: $evaluator,
 			visibilityChecker: new VisibilityChecker(ruleEvaluator: $evaluator, menuFilter: $this->filter),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 		);
 		$placements = [['id' => 7, 'widgetId' => 'menu', 'content' => ['items' => self::menu()]]];
 

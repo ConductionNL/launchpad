@@ -21,12 +21,18 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\ActorResponses;
+use OCA\LaunchPad\Controller\DashboardApiAccess;
 use OCA\LaunchPad\Controller\DashboardApiController;
 use OCA\LaunchPad\Controller\DashboardApiHistory;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\DashboardApiWidgets;
 use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Exception\DraftConflictException;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AnalyticsService;
@@ -35,48 +41,44 @@ use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
 use OCA\LaunchPad\Service\DraftSaveService;
-use OCA\LaunchPad\Exception\DraftConflictException;
-use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\PermissionService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\DashboardApiAccess;
-use OCA\LaunchPad\Controller\UserResponses;
+use RuntimeException;
 
 /**
  * The update() guards, case by case.
- *
- * @covers \OCA\LaunchPad\Controller\DashboardApiController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Controller\RequestActor
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Controller\ActorResponses
- * @uses   \OCA\LaunchPad\Controller\DashboardApiAccess
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- * @uses \OCA\LaunchPad\Controller\DashboardPayloads
- * @uses \OCA\LaunchPad\Db\DashboardVersion
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\DashboardDraft
- * @uses \OCA\LaunchPad\Service\DashboardPublicationGuard
- * @uses \OCA\LaunchPad\Service\DashboardPublicationService
- * @uses \OCA\LaunchPad\Service\PublicationPayload
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Exception\DraftConflictException
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources
  */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardPayloads::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardDraft::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPublicationGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPublicationService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PublicationPayload::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\DraftConflictException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources::class)]
 class DashboardApiControllerUpdateAccessTest extends TestCase {
 
 	/**
@@ -190,7 +192,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 
 		if ($versions === null) {
 			// The version service runs the save it wraps (REQ-VERS-010).
-			$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+			$versions = $this->createMock(DashboardVersionService::class);
 			$versions->method('saveWithVersion')->willReturnCallback(
 				static fn (int $dashboardId, string $createdBy, \Closure $save): Dashboard => $save()
 			);
@@ -449,7 +451,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateSavesWithItsVersion(): void {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('saveWithVersion')
 			->with(7, 'alice', $this->isInstanceOf(className: \Closure::class))
 			->willReturnCallback(static fn (int $dashboardId, string $createdBy, \Closure $save): Dashboard => $save());
@@ -466,7 +468,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedUpdateRecordsNoSnapshot(): void {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->never())->method('saveWithVersion');
 		$versions->expects($this->never())->method('captureSnapshot');
 
@@ -508,7 +510,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
 	 */
 	public function testADraftBodyGoesToTheDraftSave(): void {
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->once())->method('save')
 			->with($this->callback(callback: static fn ($draft): bool => $draft->dashboardId === 7 && $draft->userId === 'alice'
 				&& $draft->gridColumns === 8 && $draft->placements === [['id' => 1, 'gridY' => 2]]))
@@ -545,10 +547,10 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$plain->setId(6);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->method('save')->willReturn(['dashboard' => new Dashboard(), 'placements' => [], 'removed' => [$withFields, $plain]]);
 
-		$fields = $this->createMock(originalClassName: CalculatedFieldService::class);
+		$fields = $this->createMock(CalculatedFieldService::class);
 		$fields->method('hasServerFields')->willReturnCallback(static fn ($stored): bool => is_array($stored) && $stored !== []);
 		$fields->expects($this->once())->method('cleanupServerFields')
 			->with(['id' => '5', 'source' => 'zaken/zaak'])
@@ -569,7 +571,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlacementsListWithoutTheDraftMarkStaysAPositionPatch(): void {
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->never())->method('save');
 
 		$response = $this->controller(sessionUid: 'alice', userId: 'alice', draftSave: $draftSave)
@@ -588,7 +590,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
 	 */
 	public function testARefusedOrConflictingDraftAnswers403Or409(): void {
-		$refused = $this->createMock(originalClassName: DraftSaveService::class);
+		$refused = $this->createMock(DraftSaveService::class);
 		$refused->method('save')->willThrowException(new ForbiddenException(message: 'This widget is required'));
 		$response = $this->controller(sessionUid: 'alice', userId: 'alice', body: ['draft' => true], draftSave: $refused)
 			->update(7, placements: []);
@@ -597,7 +599,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$newer = new WidgetPlacement();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$newer->setId(5);
-		$conflict = $this->createMock(originalClassName: DraftSaveService::class);
+		$conflict = $this->createMock(DraftSaveService::class);
 		$conflict->method('save')->willThrowException(new DraftConflictException(current: [$newer]));
 		$response = $this->controller(sessionUid: 'alice', userId: 'alice', body: ['draft' => true], draftSave: $conflict)
 			->update(7, placements: [['id' => 5, 'gridY' => 1, 'version' => 1]]);
@@ -616,25 +618,25 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$version = new \OCA\LaunchPad\Db\DashboardVersion();
 		$version->setId(15);
 		$version->setVersionNumber(15);
-		$versions = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardVersionMapper::class);
+		$versions = $this->createMock(\OCA\LaunchPad\Db\DashboardVersionMapper::class);
 		$versions->method('findLatestByDashboard')->willReturn([$version]);
 		$versions->method('findById')->willReturn($version);
 		$versions->method('update')->willReturnArgument(0);
-		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards = $this->createMock(\OCA\LaunchPad\Db\DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 		$dashboards->method('update')->willReturnArgument(0);
-		$groups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$groups = $this->createMock(\OCP\IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
-		$audience = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardAudience::class);
+		$audience = $this->createMock(\OCA\LaunchPad\Service\DashboardAudience::class);
 		$audience->method('hasReaders')->willReturn(true);
 
 		return new \OCA\LaunchPad\Service\DashboardPublicationService(
 			dashboards: $dashboards,
 			versions: $versions,
-			versioning: $this->createMock(originalClassName: DashboardVersionService::class),
+			versioning: $this->createMock(DashboardVersionService::class),
 			guard: new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $groups, dashboards: $dashboards),
 			audience: $audience,
-			payload: new \OCA\LaunchPad\Service\PublicationPayload(users: $this->createMock(originalClassName: \OCP\IUserManager::class))
+			payload: new \OCA\LaunchPad\Service\PublicationPayload(users: $this->createMock(\OCP\IUserManager::class))
 		);
 	}//end publication()
 
@@ -648,7 +650,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	public function testSaveAndPublishByAMemberIsRefusedAsOne(): void {
 		$dashboard = new Dashboard();
 		$dashboard->setUserId('femke');
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->never())->method('save');
 
 		$response = $this->controller(
@@ -674,7 +676,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$dashboard->setUuid('intranet');
 		$dashboard->setUserId('alice');
 		$steps = [];
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->exactly(count: 2))->method('save')
 			->willReturnCallback(static function ($draft) use (&$steps, $dashboard): array {
 				$steps[] = $draft->afterVersion;

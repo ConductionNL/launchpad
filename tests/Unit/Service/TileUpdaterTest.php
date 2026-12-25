@@ -22,16 +22,16 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Service\TileLinkValidator;
 use OCA\LaunchPad\Service\TileUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\TileLinkValidator
- * @uses   \OCA\LaunchPad\Service\TileLinkTarget
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class TileUpdaterTest extends TestCase {
 	public function testApplyTileConfigFillsDefaultsForAnEmptyPayload(): void {
 		$placement = new WidgetPlacement();
@@ -428,7 +428,7 @@ class TileUpdaterTest extends TestCase {
 			'linkValue' => 'https://typed.example/',
 			'sso'       => ['template' => 'entra', 'appId' => 'a1b2c3'],
 		];
-		$links = $this->createMock(originalClassName: TileLinkValidator::class);
+		$links = $this->createMock(TileLinkValidator::class);
 		$links->expects($this->once())->method('check')
 			->with('sso', 'https://typed.example/', $content)
 			->willReturn('https://launcher.myapps.microsoft.com/api/signin/a1b2c3');
@@ -498,7 +498,7 @@ class TileUpdaterTest extends TestCase {
 			'linkValue' => '',
 			'remote'    => ['mode' => 'gateway', 'url' => 'https://desktop.gemeente.nl/'],
 		];
-		$links = $this->createMock(originalClassName: TileLinkValidator::class);
+		$links = $this->createMock(TileLinkValidator::class);
 		$links->expects($this->once())->method('check')
 			->with('remote-desktop', '', $content)
 			->willReturn('https://desktop.gemeente.nl/');

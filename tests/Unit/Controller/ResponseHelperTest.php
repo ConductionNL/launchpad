@@ -23,15 +23,15 @@ namespace OCA\LaunchPad\Tests\Unit\Controller;
 
 use OCA\LaunchPad\Controller\ResponseHelper;
 use OCP\AppFramework\Http;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
 
 /**
  * The envelopes of the injected ResponseHelper (REQ-DASH-040) and the
  * logging of every exception passed to error() (REQ-DASH-041).
- *
- * @covers \OCA\LaunchPad\Controller\ResponseHelper
  */
+#[CoversClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 class ResponseHelperTest extends TestCase {
 
 	/**

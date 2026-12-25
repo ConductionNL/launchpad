@@ -25,10 +25,14 @@ namespace Unit\Controller;
 
 use Exception;
 use InvalidArgumentException;
+use OCA\LaunchPad\Controller\ActorResponses;
+use OCA\LaunchPad\Controller\DashboardApiAccess;
 use OCA\LaunchPad\Controller\DashboardApiController;
 use OCA\LaunchPad\Controller\DashboardApiHistory;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Exception\PersonalDashboardsDisabledException;
 use OCA\LaunchPad\Exception\QuotaExceededException;
@@ -43,15 +47,12 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Psr\Log\NullLogger;
 use ReflectionMethod;
 use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
-use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\DashboardApiAccess;
-use OCA\LaunchPad\Controller\UserResponses;
 
 /**
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors the controller constructor.
@@ -87,7 +88,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($this->sessionUser ? $user : null);
 
 		return new DashboardApiController(
-			request: $request ?? $this->createMock(originalClassName: IRequest::class),
+			request: $request ?? $this->createMock(IRequest::class),
 			services: new DashboardApiServices($this->dashboardService),
 			access: new DashboardApiAccess(permissionService: $this->permissionService, history: new DashboardApiHistory(
 				$this->treeService,
@@ -97,7 +98,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 			)),
 			context: new ActorResponses(actor: new RequestActor(
 				$session,
-				$this->createMock(originalClassName: ActionAuthService::class)
+				$this->createMock(ActionAuthService::class)
 			), responses: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(
 				logger: new NullLogger()
 			)))
@@ -209,7 +210,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		$this->dashboardService->method('findPlacements')->willReturn([]);
 
 		foreach (['starters', 'none', 'other'] as $choice) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(IRequest::class);
 			$request->method('getParam')->willReturnMap([['widgets', null, $choice]]);
 			$this->controller(userId: 'alice', request: $request)->create(name: 'x');
 		}
@@ -368,9 +369,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider createParams
-	 */
+	#[DataProvider('createParams')]
 	public function testCreateParameterResolution(mixed $name, array $flat, array $expected): void {
 		$method = new ReflectionMethod(DashboardApiController::class, 'resolveCreateParams');
 
@@ -392,9 +391,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider updateGuards
-	 */
+	#[DataProvider('updateGuards')]
 	public function testUpdateGuard(?array $placements, bool $metadata, bool $full, string $expected): void {
 		$this->permissionService->method('canEditDashboardMetadata')->willReturn($metadata);
 		$this->permissionService->method('canEditDashboard')->willReturn($full);
@@ -415,6 +412,9 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 	}
 
 	public function testGroupUpdateOutcomes(): void {
+		// An admin with edit rights (REQ-PERM-012); the group-admin cases are in DashboardApiControllerGroupAdminTest.
+		$this->permissionService->method('canEditDashboard')->willReturn(true);
+		$this->permissionService->method('administersGroupDashboards')->willReturn(true);
 		$this->dashboardService->expects($this->exactly(3))->method('updateGroupShared')->willReturnCallback(
 			function (string $actorUserId, string $groupId, string $uuid, array $patch): Dashboard {
 				if ($uuid === 'gone') {
@@ -540,7 +540,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 	 * @return DashboardVersionService The mock.
 	 */
 	private function versionServiceRunningSaves(): DashboardVersionService {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('saveWithVersion')->willReturnCallback(
 			static fn (int $dashboardId, string $createdBy, \Closure $save): \OCA\LaunchPad\Db\Dashboard => $save()
 		);

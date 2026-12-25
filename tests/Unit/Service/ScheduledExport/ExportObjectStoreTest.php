@@ -25,6 +25,7 @@ namespace Unit\Service\ScheduledExport;
 
 use OCA\LaunchPad\Service\ScheduledExport\ExportObjectStore;
 use OCA\OpenRegister\Service\SystemOperationContext;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -33,10 +34,10 @@ require_once __DIR__ . '/../../../Stubs/OpenRegisterValueStubs.php';
 require_once __DIR__ . '/../../../Stubs/OpenRegisterSystemStubs.php';
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ExportObjectStore
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-3
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ExportObjectStore::class)]
 class ExportObjectStoreTest extends TestCase {
 
 	/**

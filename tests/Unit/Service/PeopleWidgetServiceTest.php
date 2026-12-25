@@ -99,11 +99,11 @@ class PeopleWidgetServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->accountManager = $this->createMock(originalClassName: IAccountManager::class);
-		$this->urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
-		$this->adminTemplateService = $this->createMock(originalClassName: AdminTemplateService::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->accountManager = $this->createMock(IAccountManager::class);
+		$this->urlGenerator = $this->createMock(IURLGenerator::class);
+		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 
 		$this->urlGenerator->method('linkToRouteAbsolute')
 			->willReturnCallback(
@@ -114,7 +114,7 @@ class PeopleWidgetServiceTest extends TestCase {
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
 
 		// The real profile field service, over in-memory values and settings.
-		$settingMapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settingMapper = $this->createMock(AdminSettingMapper::class);
 		$settingMapper->method('getValue')->willReturnCallback(
 			callback: fn (string $key, mixed $default = null): mixed => $this->settings[$key] ?? $default
 		);
@@ -130,11 +130,11 @@ class PeopleWidgetServiceTest extends TestCase {
 			valueMapper: $this->profileValues,
 			sources: new ProfileSources(
 				accountManager: $this->accountManager,
-				ldapProviderFactory: $this->createMock(originalClassName: ILDAPProviderFactory::class)
+				ldapProviderFactory: $this->createMock(ILDAPProviderFactory::class)
 			),
 			tools: new ProfileFieldTools(
 				adminTemplateService: $this->adminTemplateService,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			)
 		);
 
@@ -380,10 +380,10 @@ class PeopleWidgetServiceTest extends TestCase {
 		$bob = $this->makeUser(uid: 'bob', display: 'Bob');
 		$carol = $this->makeUser(uid: 'carol', display: 'Carol');
 
-		$mgmt = $this->createMock(originalClassName: IGroup::class);
+		$mgmt = $this->createMock(IGroup::class);
 		$mgmt->method('getUsers')->willReturn([$alice, $bob]);
 
-		$prod = $this->createMock(originalClassName: IGroup::class);
+		$prod = $this->createMock(IGroup::class);
 		$prod->method('getUsers')->willReturn([$bob, $carol]);
 
 		$this->groupManager->method('get')
@@ -690,7 +690,7 @@ class PeopleWidgetServiceTest extends TestCase {
 		$pieter = $this->makeUser(uid: 'pieter', display: 'Pieter');
 		$karin = $this->makeUser(uid: 'karin', display: 'Karin');
 		$this->userManager->method('search')->willReturn([$pieter, $karin]);
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getUsers')->willReturn([$karin]);
 		$this->groupManager->method('get')->willReturn($group);
 		$this->accountManager->method('getAccount')->willReturn($this->emptyAccount());
@@ -819,7 +819,7 @@ class PeopleWidgetServiceTest extends TestCase {
 		string $email = '',
 		bool $enabled = true,
 	): IUser {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$user->method('getDisplayName')->willReturn($display);
 		$user->method('getEMailAddress')->willReturn($email === '' ? null : $email);
@@ -845,11 +845,11 @@ class PeopleWidgetServiceTest extends TestCase {
 	 * @return IAccount&MockObject
 	 */
 	private function makeAccount(array $properties, array $scopes = []): IAccount {
-		$account = $this->createMock(originalClassName: IAccount::class);
+		$account = $this->createMock(IAccount::class);
 		$account->method('getProperty')
 			->willReturnCallback(
 				callback: function (string $name) use ($properties, $scopes): IAccountProperty {
-					$prop = $this->createMock(originalClassName: IAccountProperty::class);
+					$prop = $this->createMock(IAccountProperty::class);
 					$prop->method('getValue')->willReturn($properties[$name] ?? '');
 					$prop->method('getName')->willReturn($name);
 					$prop->method('getScope')->willReturn($scopes[$name] ?? IAccountManager::SCOPE_LOCAL);

@@ -38,20 +38,22 @@ use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Service\NewsWidgetService
- * @uses   \OCA\LaunchPad\Service\FeedFetchTools
- * @uses   \OCA\LaunchPad\Service\FeedSource
- * @uses   \OCA\LaunchPad\Service\AllowedSitesService
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\NewsWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FeedFetchTools::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FeedSource::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
+#[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
 #[Small]
 class NewsWidgetServicePlacementTest extends TestCase {
 
@@ -77,20 +79,20 @@ class NewsWidgetServicePlacementTest extends TestCase {
 	private DashboardMapper&MockObject $dashboards;
 
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		// Allow all websites, so checkAllowList() passes every host.
 		$this->appConfig->method('getValueString')->willReturn('all');
 		$this->appConfig->method('getValueInt')->willReturn(60);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->metadata = $this->createMock(originalClassName: MetadataService::class);
-		$this->dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->metadata = $this->createMock(MetadataService::class);
+		$this->dashboards = $this->createMock(DashboardMapper::class);
 	}//end setUp()
 
 	private function service(bool $withMetadata = true): NewsWidgetService {
-		$validator = $this->createMock(originalClassName: UrlSafetyValidator::class);
+		$validator = $this->createMock(UrlSafetyValidator::class);
 		$validator->method('isSafe')->willReturn(true);
 
 		return new NewsWidgetService(
@@ -116,7 +118,7 @@ class NewsWidgetServicePlacementTest extends TestCase {
 	}//end placement()
 
 	private function cacheHolding(?string $payload): ICache&MockObject {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn($payload);
 		$this->cacheFactory->method('createDistributed')->willReturn($cache);
 
@@ -219,10 +221,10 @@ class NewsWidgetServicePlacementTest extends TestCase {
 			->with('launchpad_news_')->willThrowException($exception);
 		$this->logger->expects($this->exactly(2))->method('info')
 			->with('NewsWidget: cache subsystem unavailable, falling back to direct fetch', ['exception' => $exception]);
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn(200);
 		$response->method('getBody')->willReturn(self::RSS);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->exactly(2))->method('get')->willReturn($response);
 		$this->clientService->method('newClient')->willReturn($client);
 

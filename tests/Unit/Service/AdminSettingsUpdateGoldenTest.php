@@ -25,16 +25,17 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\AdminSettingsService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The written setting rows, case by case.
- *
- * @covers \OCA\LaunchPad\Service\AdminSettingsService
- * @uses   \OCA\LaunchPad\Db\AdminSetting
- * @uses   \OCA\LaunchPad\Service\QueryUrlTemplate
- * @uses \OCA\LaunchPad\Service\AdminSettingsValidator
  */
+#[CoversClass(\OCA\LaunchPad\Service\AdminSettingsService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
+#[UsesClass(\OCA\LaunchPad\Service\QueryUrlTemplate::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
 class AdminSettingsUpdateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/admin-settings-update.json';

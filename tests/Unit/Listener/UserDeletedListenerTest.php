@@ -122,12 +122,10 @@ class UserDeletedListenerTest extends TestCase {
 		string $userId,
 		string $name = 'Test Dashboard',
 	): Dashboard {
-		$dashboard = $this->getMockBuilder(Dashboard::class)
-			->addMethods(['getId', 'getUserId', 'getName'])
-			->getMock();
-		$dashboard->method('getId')->willReturn($id);
-		$dashboard->method('getUserId')->willReturn($userId);
-		$dashboard->method('getName')->willReturn($name);
+		$dashboard = new Dashboard();
+		$dashboard->setId($id);
+		$dashboard->setUserId($userId);
+		$dashboard->setName($name);
 		return $dashboard;
 	}//end makeDashboard()
 
@@ -149,20 +147,12 @@ class UserDeletedListenerTest extends TestCase {
 		string $permissionLevel = 'full',
 		string $createdAt = '2026-01-01 00:00:00',
 	): DashboardShare {
-		$share = $this->getMockBuilder(DashboardShare::class)
-			->addMethods([
-				'getDashboardId',
-				'getShareType',
-				'getShareWith',
-				'getPermissionLevel',
-				'getCreatedAt',
-			])
-			->getMock();
-		$share->method('getDashboardId')->willReturn($dashboardId);
-		$share->method('getShareType')->willReturn($shareType);
-		$share->method('getShareWith')->willReturn($shareWith);
-		$share->method('getPermissionLevel')->willReturn($permissionLevel);
-		$share->method('getCreatedAt')->willReturn($createdAt);
+		$share = new DashboardShare();
+		$share->setDashboardId($dashboardId);
+		$share->setShareType($shareType);
+		$share->setShareWith($shareWith);
+		$share->setPermissionLevel($permissionLevel);
+		$share->setCreatedAt($createdAt);
 		return $share;
 	}//end makeShare()
 

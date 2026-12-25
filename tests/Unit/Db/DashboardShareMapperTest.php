@@ -24,16 +24,18 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Pins the queries DashboardShareMapper composes.
- *
- * @covers \OCA\LaunchPad\Db\DashboardShareMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\OrphanRowQueries
- * @uses \OCA\LaunchPad\Db\DashboardShare
  */
+#[CoversClass(\OCA\LaunchPad\Db\DashboardShareMapper::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 class DashboardShareMapperTest extends TestCase {
 
 	/**

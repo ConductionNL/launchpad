@@ -40,7 +40,7 @@ class MergeAllowedSitesTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function configWith(array &$values): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return $values[$key] ?? $default;
@@ -68,7 +68,7 @@ class MergeAllowedSitesTest extends TestCase {
 		$step = new MergeAllowedSites(
 			appConfig: $config,
 			allowedSites: new AllowedSitesService(appConfig: $config),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertNotSame(expected: '', actual: $step->getName());
 		$step->run(output: $output);
@@ -88,7 +88,7 @@ class MergeAllowedSitesTest extends TestCase {
 			'calendar_widget_allowed_ics_hosts' => '{not json',
 		];
 		$config = $this->configWith(values: $values);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('5 host(s) merged into the allowed websites list.');
 
 		$this->runStep(config: $config, output: $output);
@@ -116,7 +116,7 @@ class MergeAllowedSitesTest extends TestCase {
 		$values = [MergeAllowedSites::DONE_KEY => '1', 'livetile_allowed_hosts' => '["kcc-api.zuiddrecht.nl"]'];
 		$config = $this->configWith(values: $values);
 
-		$this->runStep(config: $config, output: $this->createMock(originalClassName: IOutput::class));
+		$this->runStep(config: $config, output: $this->createMock(IOutput::class));
 
 		$this->assertArrayNotHasKey(key: 'allowed_sites', array: $values);
 	}//end testRunsOnlyOnce()
@@ -127,7 +127,7 @@ class MergeAllowedSitesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarningAndLeavesTheStepToRunAgain(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default = ''): string => match ($key) {
 				'iframe_allowed_hosts' => '["app.powerbi.com"]',
@@ -135,7 +135,7 @@ class MergeAllowedSitesTest extends TestCase {
 			}
 		);
 		$config->method('setValueString')->willThrowException(new RuntimeException('database gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')
 			->with('The host lists were not merged into the allowed websites: database gone');
 		$output->expects($this->never())->method('info');

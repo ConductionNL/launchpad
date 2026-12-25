@@ -24,17 +24,18 @@ use OCA\LaunchPad\Repair\SeedRolePermissions;
 use OCA\LaunchPad\Support\WidgetTypeList;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
 /**
  * An untouched shipped group widget rule is widened, an edited one is kept.
- *
- * @covers \OCA\LaunchPad\Repair\BroadenShippedGroupWidgetRules
- * @uses \OCA\LaunchPad\Db\RoleFeaturePermission
- * @uses \OCA\LaunchPad\Support\WidgetTypeList
  */
+#[CoversClass(\OCA\LaunchPad\Repair\BroadenShippedGroupWidgetRules::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
 class BroadenShippedGroupWidgetRulesTest extends TestCase {
 	/**
 	 * A group rule with the given lists.
@@ -62,7 +63,7 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 	 * @return void
 	 */
 	private function runStep(array $rules, array &$updated): void {
-		$mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper = $this->createMock(RoleFeaturePermissionMapper::class);
 		$mapper->method('findByGroupId')->willReturnCallback(static function (string $groupId) use ($rules): RoleFeaturePermission {
 			if (isset($rules[$groupId]) === false) {
 				throw new DoesNotExistException('none');
@@ -74,8 +75,8 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 			return $rule;
 		});
 
-		(new BroadenShippedGroupWidgetRules($mapper, $this->createMock(originalClassName: LoggerInterface::class)))
-			->run($this->createMock(originalClassName: IOutput::class));
+		(new BroadenShippedGroupWidgetRules($mapper, $this->createMock(LoggerInterface::class)))
+			->run($this->createMock(IOutput::class));
 	}//end runStep()
 
 	/**
@@ -131,7 +132,7 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarningAndTheRestRuns(): void {
-		$mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper = $this->createMock(RoleFeaturePermissionMapper::class);
 		$managers = SeedRolePermissions::SHIPPED_GROUP_RULES['managers'];
 		$mapper->method('findByGroupId')->willReturnCallback(static function (string $groupId) use ($managers): RoleFeaturePermission {
 			if ($groupId === 'medewerkers') {
@@ -143,10 +144,10 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 			throw new DoesNotExistException('none');
 		});
 		$mapper->expects($this->once())->method('update')->willReturnArgument(0);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'db gone'));
 
-		(new BroadenShippedGroupWidgetRules($mapper, $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new BroadenShippedGroupWidgetRules($mapper, $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testAFailureIsAWarningAndTheRestRuns()
 	/**
 	 * The step names what it does in the repair output.
@@ -155,8 +156,8 @@ class BroadenShippedGroupWidgetRulesTest extends TestCase {
 	 */
 	public function testTheStepNamesWhatItDoes(): void {
 		$step = new BroadenShippedGroupWidgetRules(
-			$this->createMock(originalClassName: RoleFeaturePermissionMapper::class),
-			$this->createMock(originalClassName: LoggerInterface::class)
+			$this->createMock(RoleFeaturePermissionMapper::class),
+			$this->createMock(LoggerInterface::class)
 		);
 
 		$this->assertSame(expected: 'Let the members of the shipped group widget rules keep Launchpad widgets', actual: $step->getName());

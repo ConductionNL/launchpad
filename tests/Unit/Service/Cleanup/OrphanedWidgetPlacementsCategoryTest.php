@@ -24,14 +24,14 @@ namespace Unit\Service\Cleanup;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\Cleanup\CleanupCategoryInterface;
 use OCA\LaunchPad\Service\Cleanup\OrphanedWidgetPlacementsCategory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for OrphanedWidgetPlacementsCategory.
- *
- * @covers \OCA\LaunchPad\Service\Cleanup\OrphanedWidgetPlacementsCategory
  */
+#[CoversClass(\OCA\LaunchPad\Service\Cleanup\OrphanedWidgetPlacementsCategory::class)]
 class OrphanedWidgetPlacementsCategoryTest extends TestCase {
 	/**
 	 * The mapper mock the category delegates to.
@@ -53,7 +53,7 @@ class OrphanedWidgetPlacementsCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->mapper   = $this->createMock(WidgetPlacementMapper::class);
 		$this->category = new OrphanedWidgetPlacementsCategory(placementMapper: $this->mapper);
 	}
 

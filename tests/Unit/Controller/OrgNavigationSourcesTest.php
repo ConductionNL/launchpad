@@ -23,12 +23,11 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\OrgNavigationSources;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Service\OrgNavigationService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\OrgNavigationSources
- */
+#[CoversClass(\OCA\LaunchPad\Controller\OrgNavigationSources::class)]
 class OrgNavigationSourcesTest extends TestCase {
 
 	/**
@@ -51,11 +50,11 @@ class OrgNavigationSourcesTest extends TestCase {
 
 	#[DataProvider('storedPositions')]
 	public function testPositionReadsTheSettingOrTheDefault(mixed $stored, string $expected): void {
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->expects($this->once())->method('getValue')
 			->with('org_navigation_position', 'hidden')
 			->willReturn($stored);
-		$service = $this->createMock(originalClassName: OrgNavigationService::class);
+		$service = $this->createMock(OrgNavigationService::class);
 
 		$sources = new OrgNavigationSources(service: $service, settings: $settings);
 

@@ -58,8 +58,8 @@ class DashboardSharesListenerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->shareMapper = $this->createMock(originalClassName: DashboardShareMapper::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->shareMapper = $this->createMock(DashboardShareMapper::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -163,7 +163,7 @@ class DashboardSharesListenerTest extends TestCase {
 	 */
 	public function testIsRegisteredForDashboardDeletedEvent(): void {
 		$registered = [];
-		$context = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			static function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];

@@ -22,14 +22,15 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Service\DashboardPublicationGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Who may publish a dashboard named by id (REQ-PUB-005).
- *
- * @covers \OCA\LaunchPad\Service\DashboardPublicationGuard
- * @uses   \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardPublicationGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class DashboardPublicationGuardTest extends TestCase {
 
 	/**

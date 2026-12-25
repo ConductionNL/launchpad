@@ -57,7 +57,7 @@ class ImageHostControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => $this->stored[$key] ?? $default
 		);
@@ -74,7 +74,7 @@ class ImageHostControllerTest extends TestCase {
 		]);
 
 		$this->controller = new ImageHostController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			imageHosts: new ImageHostService(appConfig: $config),
 		);
 	}//end setUp()

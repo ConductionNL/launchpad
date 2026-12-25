@@ -23,6 +23,8 @@ use OCA\LaunchPad\Service\HealthPingService;
 use OCA\LaunchPad\Service\LiveTileService;
 use OCA\LaunchPad\Service\WeatherService;
 use OCP\ICache;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
@@ -32,13 +34,12 @@ use ReflectionMethod;
  * Pins what the cache and placement-config readers of the weather, live
  * tile and health ping services return for each kind of stored value.
  * The fixture was recorded with LAUNCHPAD_GOLDEN_RECORD=1.
- *
- * @covers \OCA\LaunchPad\Service\HealthPingService
- * @covers \OCA\LaunchPad\Service\LiveTileService
- * @covers \OCA\LaunchPad\Service\WeatherService
- * @covers \OCA\LaunchPad\Service\ReadsJsonCache
- * @covers \OCA\LaunchPad\Service\ReadsPlacementContent
  */
+#[CoversClass(\OCA\LaunchPad\Service\HealthPingService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\LiveTileService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\WeatherService::class)]
+#[CoversTrait(\OCA\LaunchPad\Service\ReadsJsonCache::class)]
+#[CoversTrait(\OCA\LaunchPad\Service\ReadsPlacementContent::class)]
 class WidgetReadingHelpersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/widget-reading-helpers.json';

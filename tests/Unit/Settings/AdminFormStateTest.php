@@ -35,18 +35,19 @@ use OCA\LaunchPad\Settings\AdminPageSources;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IGroup;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AdminFormState.
- *
- * @covers \OCA\LaunchPad\Settings\AdminFormState
- * @covers \OCA\LaunchPad\Settings\AdminPageSources
- * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
- * @uses   \OCA\LaunchPad\Service\InitialState\Page
- * @uses \OCA\LaunchPad\Service\AdminPageStateBuilder
  */
+#[CoversClass(\OCA\LaunchPad\Settings\AdminFormState::class)]
+#[CoversClass(\OCA\LaunchPad\Settings\AdminPageSources::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialStateBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialState\Page::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminPageStateBuilder::class)]
 class AdminFormStateTest extends TestCase {
 
 	/** @var AdminSettingsService&MockObject */
@@ -83,24 +84,24 @@ class AdminFormStateTest extends TestCase {
 	 * @return AdminFormState
 	 */
 	private function state(): AdminFormState {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			function (string $key, mixed $value): void {
 				$this->provided[$key] = $value;
 			}
 		);
 
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->settingsService = $this->createMock(originalClassName: AdminSettingsService::class);
-		$this->settingMapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->settingsService = $this->createMock(AdminSettingsService::class);
+		$this->settingMapper = $this->createMock(AdminSettingMapper::class);
 
-		$widgets = $this->createMock(originalClassName: WidgetService::class);
+		$widgets = $this->createMock(WidgetService::class);
 		$this->widgets = $widgets;
-		$dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$dashboards = $this->createMock(DashboardService::class);
 		$dashboards->method('getAllowUserDashboards')->willReturn(false);
-		$files = $this->createMock(originalClassName: FileService::class);
+		$files = $this->createMock(FileService::class);
 		$files->method('getAllowedExtensions')->willReturn(['docx', 'md']);
-		$this->apiReads = $this->createMock(originalClassName: AdminApiReads::class);
+		$this->apiReads = $this->createMock(AdminApiReads::class);
 
 		return new AdminFormState(
 			initialState: $initialState,
@@ -125,7 +126,7 @@ class AdminFormStateTest extends TestCase {
 	 * @return IGroup
 	 */
 	private function group(string $gid, string $name): IGroup {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getGID')->willReturn($gid);
 		$group->method('getDisplayName')->willReturn($name);
 		return $group;

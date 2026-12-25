@@ -20,8 +20,6 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\ConfluenceDashboardWriters;
-use OCA\LaunchPad\Service\ConfluencePageReaders;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
@@ -30,26 +28,29 @@ use OCA\LaunchPad\Service\Confluence\HtmlSanitizer;
 use OCA\LaunchPad\Service\Confluence\LinkRewriter;
 use OCA\LaunchPad\Service\Confluence\MacroRenderer;
 use OCA\LaunchPad\Service\Confluence\ParsedPage;
+use OCA\LaunchPad\Service\ConfluenceDashboardWriters;
 use OCA\LaunchPad\Service\ConfluenceImportService;
+use OCA\LaunchPad\Service\ConfluencePageReaders;
 use OCA\LaunchPad\Service\DashboardFactory;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCP\IDBConnection;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
 /**
  * The importer's page dashboards, case by case.
- *
- * @covers \OCA\LaunchPad\Service\ConfluenceImportService
- * @uses   \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Service\Confluence\ParsedPage
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\ConfluencePageReaders
- * @uses   \OCA\LaunchPad\Service\ConfluenceDashboardWriters
  */
+#[CoversClass(\OCA\LaunchPad\Service\ConfluenceImportService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Confluence\ParsedPage::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ConfluencePageReaders::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ConfluenceDashboardWriters::class)]
 class ConfluencePageDashboardGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/confluence-page-dashboard.json';

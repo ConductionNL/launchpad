@@ -37,7 +37,9 @@ use OCA\LaunchPad\Listener\PublicSharesListener;
 use OCA\LaunchPad\Listener\TranslationsListener;
 use OCA\LaunchPad\Listener\ViewAnalyticsListener;
 use OCP\EventDispatcher\Event;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -45,15 +47,14 @@ use RuntimeException;
 
 /**
  * The cleanup listeners that delegate to exactly one mapper method.
- *
- * @covers \OCA\LaunchPad\Listener\LocksListener
- * @covers \OCA\LaunchPad\Listener\MetadataValuesListener
- * @covers \OCA\LaunchPad\Listener\PublicSharesListener
- * @covers \OCA\LaunchPad\Listener\TranslationsListener
- * @covers \OCA\LaunchPad\Listener\ViewAnalyticsListener
- * @uses   \OCA\LaunchPad\Listener\DashboardCleanupListener
- * @uses   \OCA\LaunchPad\Event\DashboardDeletedEvent
  */
+#[CoversClass(\OCA\LaunchPad\Listener\LocksListener::class)]
+#[CoversClass(\OCA\LaunchPad\Listener\MetadataValuesListener::class)]
+#[CoversClass(\OCA\LaunchPad\Listener\PublicSharesListener::class)]
+#[CoversClass(\OCA\LaunchPad\Listener\TranslationsListener::class)]
+#[CoversClass(\OCA\LaunchPad\Listener\ViewAnalyticsListener::class)]
+#[UsesClass(\OCA\LaunchPad\Listener\DashboardCleanupListener::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
 class DashboardCleanupListenersTest extends TestCase {
 
 	/**
@@ -174,7 +175,8 @@ class DashboardCleanupListenersTest extends TestCase {
 	public function testAnEventWithANumericIdStillCleansUpByUuid(
 		string $listenerClass,
 		string $mapperClass,
-		string $method
+		string $method,
+		string $message
 	): void {
 		$mapper = $this->createMock($mapperClass);
 		$mapper->expects($this->once())
@@ -201,7 +203,8 @@ class DashboardCleanupListenersTest extends TestCase {
 	public function testAMapperFailureIsLoggedAndSwallowed(
 		string $listenerClass,
 		string $mapperClass,
-		string $method
+		string $method,
+		string $message
 	): void {
 		$mapper = $this->createMock($mapperClass);
 		$mapper->method($method)->willThrowException(new RuntimeException('table locked'));
@@ -232,7 +235,8 @@ class DashboardCleanupListenersTest extends TestCase {
 	public function testOtherEventsAreIgnored(
 		string $listenerClass,
 		string $mapperClass,
-		string $method
+		string $method,
+		string $message
 	): void {
 		$mapper = $this->createMock($mapperClass);
 		$mapper->expects($this->never())->method($method);

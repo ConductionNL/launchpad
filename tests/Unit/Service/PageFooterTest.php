@@ -47,7 +47,7 @@ class PageFooterTest extends TestCase {
 	 * @return PageFooter
 	 */
 	private function pageFooter(?string $primary): PageFooter {
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->method('getValue')->willReturnCallback(
 			static fn (string $key, mixed $default): mixed => match ($key) {
 				AdminSetting::KEY_FOOTER_ENABLED => true,
@@ -56,7 +56,7 @@ class PageFooterTest extends TestCase {
 			}
 		);
 
-		$translations = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$translations = $this->createMock(DashboardTranslationMapper::class);
 		$variant      = null;
 		if ($primary !== null) {
 			$variant = new DashboardTranslation();
@@ -66,10 +66,10 @@ class PageFooterTest extends TestCase {
 
 		$translations->method('findPrimaryByDashboardUuid')->willReturn($variant);
 
-		$user  = $this->createMock(originalClassName: IUser::class);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$user  = $this->createMock(IUser::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnMap([['jan', $user], ['', null]]);
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('getUserLanguage')->willReturn('nl');
 
 		return new PageFooter(

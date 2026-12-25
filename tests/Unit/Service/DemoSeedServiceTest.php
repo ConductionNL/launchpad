@@ -111,11 +111,11 @@ class DemoSeedServiceTest extends TestCase {
 		$stores = new ShowcaseStores(
 			dashboardMapper: $this->dashboardMapper(),
 			placementMapper: $this->placementMapper(),
-			db: $this->createMock(originalClassName: IDBConnection::class),
-			lockingProvider: $this->createMock(originalClassName: ILockingProvider::class)
+			db: $this->createMock(IDBConnection::class),
+			lockingProvider: $this->createMock(ILockingProvider::class)
 		);
 		$preferences    = new DemoSeedPreferences(config: $this->config());
-		$this->accounts = $this->createMock(originalClassName: DemoSeedAccounts::class);
+		$this->accounts = $this->createMock(DemoSeedAccounts::class);
 
 		$this->service = new DemoSeedService(
 			parts: new DemoSeedParts(
@@ -129,12 +129,12 @@ class DemoSeedServiceTest extends TestCase {
 					stores: $stores,
 					preferences: $preferences,
 					platform: new ShowcasePlatform(
-						appConfig: $this->createMock(originalClassName: IAppConfig::class),
-						dashboardManager: $this->createMock(originalClassName: IManager::class),
-						urlGenerator: $this->createMock(originalClassName: IURLGenerator::class)
+						appConfig: $this->createMock(IAppConfig::class),
+						dashboardManager: $this->createMock(IManager::class),
+						urlGenerator: $this->createMock(IURLGenerator::class)
 					)
 				),
-				files: $this->createMock(originalClassName: DemoSeedFiles::class),
+				files: $this->createMock(DemoSeedFiles::class),
 				variants: new DemoSeedVariants(mapper: $this->translationMapper())
 			),
 			content: new DemoSeedContent(
@@ -144,7 +144,7 @@ class DemoSeedServiceTest extends TestCase {
 			),
 			showcases: $this->showcases(),
 			appManager: $this->appManager(),
-			publishing: $this->createMock(originalClassName: DemoSeedPublishing::class)
+			publishing: $this->createMock(DemoSeedPublishing::class)
 		);
 	}//end setUp()
 
@@ -245,7 +245,7 @@ class DemoSeedServiceTest extends TestCase {
 		}
 
 		// Seven or eight: Continue where you were falls back to nc-widget where recent-work is absent.
-		$this->assertGreaterThanOrEqual(expected: 7, actual: $checked);
+		$this->assertGreaterThanOrEqual(7, actual: $checked);
 	}//end testStartCardsKeepTheirContentHeight()
 
 	/**
@@ -1039,15 +1039,15 @@ class DemoSeedServiceTest extends TestCase {
 	 */
 	public function testStartPageIsSwitchedOnOnlyWhenTheSeedAsks(): void {
 		foreach ([true => 1, false => 0] as $asks => $calls) {
-			$publishing = $this->createMock(originalClassName: DemoSeedPublishing::class);
+			$publishing = $this->createMock(DemoSeedPublishing::class);
 			$publishing->expects($this->once())->method('publishStartPage')->willReturn('token');
 			$publishing->expects($this->exactly(count: $calls))->method('enableStartPage');
 
 			$service = new DemoSeedService(
-				parts: $this->createMock(originalClassName: DemoSeedParts::class),
-				content: $this->createMock(originalClassName: DemoSeedContent::class),
-				showcases: $this->createMock(originalClassName: DemoShowcasesService::class),
-				appManager: $this->createMock(originalClassName: IAppManager::class),
+				parts: $this->createMock(DemoSeedParts::class),
+				content: $this->createMock(DemoSeedContent::class),
+				showcases: $this->createMock(DemoShowcasesService::class),
+				appManager: $this->createMock(IAppManager::class),
 				publishing: $publishing
 			);
 			$publish = new \ReflectionMethod(objectOrMethod: $service, method: 'publish');
@@ -1396,7 +1396,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return DashboardMapper
 	 */
 	private function dashboardMapper(): DashboardMapper {
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('findByUuid')->willReturnCallback(function (string $uuid): Dashboard {
 			foreach ($this->dashboards as $dashboard) {
 				if ($dashboard->getUuid() === $uuid) {
@@ -1430,7 +1430,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return WidgetPlacementMapper
 	 */
 	private function placementMapper(): WidgetPlacementMapper {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('insert')->willReturnCallback(function (WidgetPlacement $placement): WidgetPlacement {
 			$placement->setId($this->nextId++);
 			$this->placements[$placement->getId()] = $placement;
@@ -1448,7 +1448,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return DashboardTranslationMapper
 	 */
 	private function translationMapper(): DashboardTranslationMapper {
-		$mapper = $this->createMock(originalClassName: DashboardTranslationMapper::class);
+		$mapper = $this->createMock(DashboardTranslationMapper::class);
 		$mapper->method('findByDashboardUuid')->willReturnCallback(fn (string $uuid): array => array_values(array: array_filter(
 			array: $this->translationRows,
 			callback: fn (DashboardTranslation $row): bool => $row->getDashboardUuid() === $uuid
@@ -1510,7 +1510,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return DashboardShareService
 	 */
 	private function shareService(): DashboardShareService {
-		$service = $this->createMock(originalClassName: DashboardShareService::class);
+		$service = $this->createMock(DashboardShareService::class);
 		$service->method('replaceShares')->willReturnCallback(function (int $dashboardId, array $shares, string $userId): array {
 			$this->shares = array_filter(array: $this->shares, callback: fn (DashboardShare $s): bool => $s->getDashboardId() !== $dashboardId);
 			foreach ($shares as $grant) {
@@ -1534,7 +1534,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return IConfig
 	 */
 	private function config(): IConfig {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('setUserValue')->willReturnCallback(function (string $user, string $app, string $key, string $value): void {
 			$this->prefs[$user . '/' . $key] = $value;
 		});
@@ -1550,7 +1550,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return IAppConfig
 	 */
 	private function appConfig(): IAppConfig {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default=''): string => $this->appValues[$key] ?? $default
 		);
@@ -1567,7 +1567,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return DemoShowcasesService
 	 */
 	private function showcases(): DemoShowcasesService {
-		$showcases = $this->createMock(originalClassName: DemoShowcasesService::class);
+		$showcases = $this->createMock(DemoShowcasesService::class);
 		$showcases->method('renderableWidgetTypes')->willReturn(array_fill_keys(keys: (new WidgetTypeList())->types(), value: true));
 		return $showcases;
 	}//end showcases()
@@ -1578,7 +1578,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return CatalogueService
 	 */
 	private function catalogue(): CatalogueService {
-		$catalogue = $this->createMock(originalClassName: CatalogueService::class);
+		$catalogue = $this->createMock(CatalogueService::class);
 		$catalogue->method('listAll')->willReturnCallback(fn (): array => array_values(array: $this->catalogue));
 		$catalogue->method('create')->willReturnCallback(function (array $input): CatalogueApp {
 			$app = new CatalogueApp();
@@ -1602,7 +1602,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return AnnouncementMapper
 	 */
 	private function announcements(): AnnouncementMapper {
-		$mapper = $this->createMock(originalClassName: AnnouncementMapper::class);
+		$mapper = $this->createMock(AnnouncementMapper::class);
 		$mapper->method('findByUuid')->willReturnCallback(function (string $uuid): Announcement {
 			if (isset($this->announcementRows[$uuid]) === false) {
 				throw new DoesNotExistException('none');
@@ -1624,7 +1624,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @return IAppManager
 	 */
 	private function appManager(): IAppManager {
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('getEnabledApps')->willReturn(['files', 'launchpad']);
 		return $appManager;
 	}//end appManager()
@@ -1638,11 +1638,11 @@ class DemoSeedServiceTest extends TestCase {
 	 */
 	public function testTheSourceLanguageIsNotShippedAsATranslation(): void {
 		$service = new DemoSeedService(
-			parts: $this->createMock(originalClassName: DemoSeedParts::class),
-			content: $this->createMock(originalClassName: DemoSeedContent::class),
-			showcases: $this->createMock(originalClassName: DemoShowcasesService::class),
-			appManager: $this->createMock(originalClassName: IAppManager::class),
-			publishing: $this->createMock(originalClassName: DemoSeedPublishing::class)
+			parts: $this->createMock(DemoSeedParts::class),
+			content: $this->createMock(DemoSeedContent::class),
+			showcases: $this->createMock(DemoShowcasesService::class),
+			appManager: $this->createMock(IAppManager::class),
+			publishing: $this->createMock(DemoSeedPublishing::class)
 		);
 
 		$this->assertSame(expected: [], actual: $service->shippedTranslations(seedId: 'kvk-boards', source: 'en'));

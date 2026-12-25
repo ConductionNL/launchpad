@@ -55,10 +55,10 @@ class KeyContainerChildrenTest extends TestCase {
 			['id' => 14, 'content' => json_encode(value: ['tabs' => [['id' => 't', 'placements' => [['type' => 'clock']]]]])],
 			['id' => 15, 'content' => 'not json'],
 		];
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('2 well(s) or tabs widget(s) got keys for their widgets.');
 
-		$step = new KeyContainerChildren(db: $this->db(rows: $rows), logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new KeyContainerChildren(db: $this->db(rows: $rows), logger: $this->createMock(LoggerInterface::class));
 		$this->assertSame(expected: 'Give every widget inside a well or tabs widget a key of its own', actual: $step->getName());
 		$step->run(output: $output);
 
@@ -74,12 +74,12 @@ class KeyContainerChildrenTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarningNotAFailedUpgrade(): void {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willThrowException(new RuntimeException(message: 'db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The widgets inside wells were not given keys: db down');
 
-		(new KeyContainerChildren(db: $db, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
+		(new KeyContainerChildren(db: $db, logger: $this->createMock(LoggerInterface::class)))->run(output: $output);
 	}//end testAFailureIsAWarningNotAFailedUpgrade()
 
 	/**
@@ -90,15 +90,15 @@ class KeyContainerChildrenTest extends TestCase {
 	 * @return IDBConnection
 	 */
 	private function db(array $rows): IDBConnection {
-		$db = $this->createMock(originalClassName: IDBConnection::class);
+		$db = $this->createMock(IDBConnection::class);
 		$db->method('getQueryBuilder')->willReturnCallback(function () use ($rows): IQueryBuilder {
 			$params = [];
 			$set    = [];
-			$expr   = $this->createMock(originalClassName: IExpressionBuilder::class);
+			$expr   = $this->createMock(IExpressionBuilder::class);
 			$expr->method('eq')->willReturnCallback(static fn (string $x, string $y): string => $y);
 			$expr->method('in')->willReturn('widget_id IN');
 
-			$qb = $this->createMock(originalClassName: IQueryBuilder::class);
+			$qb = $this->createMock(IQueryBuilder::class);
 			$qb->method('expr')->willReturn($expr);
 			$qb->method('createNamedParameter')->willReturnCallback(static function (mixed $value) use (&$params): string {
 				$name          = ':p' . count($params);
@@ -123,7 +123,7 @@ class KeyContainerChildrenTest extends TestCase {
 				$this->written[$set['id']] = json_decode(json: $set['content'], associative: true);
 				return 1;
 			});
-			$result = $this->createMock(originalClassName: IResult::class);
+			$result = $this->createMock(IResult::class);
 			$result->method('fetch')->willReturnOnConsecutiveCalls(...[...$rows, false]);
 			$qb->method('executeQuery')->willReturn($result);
 

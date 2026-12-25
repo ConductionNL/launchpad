@@ -63,7 +63,7 @@ class TileApiControllerTest extends TestCase {
 		$this->actionAuth = $this->createMock(ActionAuthService::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->discovery = $this->createMock(ServiceDiscoveryService::class);
-		$this->foundServices = $this->createMock(originalClassName: FoundServicesService::class);
+		$this->foundServices = $this->createMock(FoundServicesService::class);
 		$this->l10n->method('t')->willReturnArgument(0);
 	}
 

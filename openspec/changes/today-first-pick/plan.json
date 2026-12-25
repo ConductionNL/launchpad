@@ -1,0 +1,36 @@
+{
+  "change": "today-first-pick",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4668,
+  "feature_branch": "feature/4668/today-first-pick",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`orderFirst` in `src/services/attentionFeed.js`; `dueField`, `perSource` and the declared position carried on widget sources; `recordPath: \"/\"` accepted",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "`TodayFirstWidget` uses `orderFirst` for `order: \"first\"`",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Template `conduction` and seed `conduction-boards`: `tasks-due` source, `order: \"first\"`, versions bumped",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Unit tests: `attentionFeed.first.spec.js`, `TodayFirstWidget.spec.js`",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Laptop: render the conduction dashboard for Noor and check overdue, due-today and ticket rows",
+      "status": "pending"
+    }
+  ]
+}

@@ -80,39 +80,39 @@ class PageControllerStartTest extends TestCase {
 	 * @return PageController
 	 */
 	private function controller(?PublicShare $active, bool $signedIn=false): PageController {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(function (string $key, mixed $value): void {
 			$this->state[$key] = $value;
 		});
 
-		$startPage = $this->createMock(originalClassName: PublicStartPage::class);
+		$startPage = $this->createMock(PublicStartPage::class);
 		$startPage->method('active')->willReturn($active);
 
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			static fn (string $route, array $arguments = []): string => '/index.php/' . $route . '?' . http_build_query($arguments)
 		);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('isLoggedIn')->willReturn($signedIn);
 
 		return new class(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			sources: new PageSources(
 				initialState: $initialState,
-				widgetService: $this->createMock(originalClassName: WidgetService::class),
-				dashboards: new PageDashboards(dashboardService: $this->createMock(originalClassName: DashboardService::class)),
-				adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class)
+				widgetService: $this->createMock(WidgetService::class),
+				dashboards: new PageDashboards(dashboardService: $this->createMock(DashboardService::class)),
+				adminTemplateService: $this->createMock(AdminTemplateService::class)
 			),
 			userSession: $session,
 			settings: new PageSettingsSources(
-				roleFeaturePerm: $this->createMock(originalClassName: RoleFeaturePermissionService::class),
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				adminSettingsService: $this->createMock(originalClassName: AdminSettingsService::class),
+				roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
+				treeService: $this->createMock(DashboardTreeService::class),
+				logger: $this->createMock(LoggerInterface::class),
+				adminSettingsService: $this->createMock(AdminSettingsService::class),
 				publicStartPage: $startPage,
 				urlGenerator: $urls,
-				searchShortcuts: $this->createMock(originalClassName: \OCA\LaunchPad\Service\SearchShortcutService::class)
+				searchShortcuts: $this->createMock(\OCA\LaunchPad\Service\SearchShortcutService::class)
 			)
 		) extends PageController {
 			/**

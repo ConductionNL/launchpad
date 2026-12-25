@@ -24,6 +24,12 @@
 export default {
 	name: 'WidgetMenuActionsRelay',
 
+	/**
+	 * Provides `cnWidgetMenuActions` to the widget inside.
+	 *
+	 * @return {object}
+	 * @spec openspec/changes/widget-menu-board-order/specs/widgets/spec.md
+	 */
 	provide() {
 		return {
 			cnWidgetMenuActions: (list) => {

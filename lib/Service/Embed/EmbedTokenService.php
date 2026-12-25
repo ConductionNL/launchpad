@@ -428,16 +428,9 @@ class EmbedTokenService {
 			return self::refusal(error: 'invalid_name', message: 'Give the token a name.', field: 'name');
 		}
 
-		$subject = ($input['subject'] ?? null);
-		if (is_array($subject) === false || in_array($subject['type'] ?? null, ['widget', 'dashboard'], true) === false
-			|| is_string($subject['id'] ?? null) === false || $subject['id'] === ''
-		) {
-			return self::refusal(error: 'invalid_subject', message: 'The subject is a widget or a dashboard with an id.', field: 'subject');
-		}
-
-		$scopeRefusal = self::scopeRefusal(scope: $input['scope'] ?? []);
-		if ($scopeRefusal !== null) {
-			return $scopeRefusal;
+		$refusal = self::subjectRefusal(subject: $input['subject'] ?? null) ?? self::scopeRefusal(scope: $input['scope'] ?? []);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$originRefusal = (new HostOriginRefusal(csp: $this->csp))->refusal(origins: $input['hostOrigins'] ?? null);
@@ -448,6 +441,23 @@ class EmbedTokenService {
 		return self::policyRefusal(policy: $input['rateLimitPolicy'] ?? null)
 			?? self::expiryRefusal(expiresAt: $input['tokenExpiresAt'] ?? null, now: $this->time->getTime());
 	}//end refusalFor()
+
+	/**
+	 * Why a subject is refused, or null: a widget or a dashboard with an id.
+	 *
+	 * @param mixed $subject The subject.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function subjectRefusal(mixed $subject): ?array {
+		if (is_array($subject) === false || in_array($subject['type'] ?? null, ['widget', 'dashboard'], true) === false
+			|| is_string($subject['id'] ?? null) === false || $subject['id'] === ''
+		) {
+			return self::refusal(error: 'invalid_subject', message: 'The subject is a widget or a dashboard with an id.', field: 'subject');
+		}
+
+		return null;
+	}//end subjectRefusal()
 
 	/**
 	 * Why a scope is refused, or null.

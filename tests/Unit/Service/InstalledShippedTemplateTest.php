@@ -25,9 +25,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\LaunchPad\Db\Dashboard
- */
 #[CoversClass(\OCA\LaunchPad\Service\InstalledShippedTemplate::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class InstalledShippedTemplateTest extends TestCase

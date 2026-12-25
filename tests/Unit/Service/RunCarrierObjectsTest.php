@@ -27,9 +27,6 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the run carrier value objects.
- *
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Service\InstalledShippedTemplate
  */
 #[CoversClass(\OCA\LaunchPad\Service\SubtreeDeletion::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FilesWidgetUploadTarget::class)]

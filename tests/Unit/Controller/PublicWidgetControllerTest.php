@@ -59,12 +59,12 @@ class PublicWidgetControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
+		$this->request = $this->createMock(IRequest::class);
 		$this->request->method('getRemoteAddress')->willReturn(value: '10.0.0.1');
-		$this->reads = $this->createMock(originalClassName: PublicWidgetReadService::class);
-		$this->shares = $this->createMock(originalClassName: PublicShareService::class);
-		$this->kiosk = $this->createMock(originalClassName: KioskService::class);
-		$this->shareContext = $this->createMock(originalClassName: PublicShareContext::class);
+		$this->reads = $this->createMock(PublicWidgetReadService::class);
+		$this->shares = $this->createMock(PublicShareService::class);
+		$this->kiosk = $this->createMock(KioskService::class);
+		$this->shareContext = $this->createMock(PublicShareContext::class);
 	}//end setUp()
 
 	/**

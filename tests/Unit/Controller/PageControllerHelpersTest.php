@@ -137,9 +137,9 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntegrationAppIsAskedAboutForTheViewer(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId, $viewer): bool => $appId === 'openregister' && $viewer === $user
 		);
@@ -156,20 +156,20 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenamedFleetAppAnswersWithItsInstalledId(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 
-		$legacy = $this->createMock(originalClassName: IAppManager::class);
+		$legacy = $this->createMock(IAppManager::class);
 		$legacy->method('isInstalled')->willReturnCallback(static fn (string $appId): bool => $appId === 'procest');
 		$legacy->method('isEnabledForUser')->willReturn(true);
 		$this->assertSame(expected: 'procest', actual: $this->viewerApps(appManager: $legacy)->enabledFleetAppId(canonical: 'dossiq'));
 
-		$disabled = $this->createMock(originalClassName: IAppManager::class);
+		$disabled = $this->createMock(IAppManager::class);
 		$disabled->method('isInstalled')->willReturn(true);
 		$disabled->method('isEnabledForUser')->willReturn(false);
 		$this->assertFalse(condition: $this->viewerApps(appManager: $disabled)->enabledFleetAppId(canonical: 'dossiq'));
 
-		$absent = $this->createMock(originalClassName: IAppManager::class);
+		$absent = $this->createMock(IAppManager::class);
 		$absent->method('isInstalled')->willReturn(false);
 		$this->assertFalse(condition: $this->viewerApps(appManager: $absent)->enabledFleetAppId(canonical: 'dossiq'));
 		$this->assertFalse(condition: $this->viewerApps(appManager: null)->enabledFleetAppId(canonical: 'dossiq'));

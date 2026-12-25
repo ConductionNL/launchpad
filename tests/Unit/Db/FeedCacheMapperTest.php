@@ -26,10 +26,11 @@ use OCA\LaunchPad\Db\FeedCache;
 use OCA\LaunchPad\Db\FeedCacheMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Db\FeedCacheMapper::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\FeedCache::class)]
 class FeedCacheMapperTest extends TestCase {
 

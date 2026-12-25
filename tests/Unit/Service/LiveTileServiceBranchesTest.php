@@ -450,7 +450,7 @@ class LiveTileServiceBranchesTest extends TestCase {
 		$this->cache->method('get')->willReturn(null);
 		$this->cache->expects($this->once())->method('set')->with(
 			$this->stringStartsWith('value_7_'),
-			$this->isType('string'),
+			$this->isString(),
 			LiveTileService::LAST_KNOWN_TTL_SECONDS
 		);
 

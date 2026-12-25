@@ -169,7 +169,7 @@ class DashboardShareWriteGoldenTest extends TestCase {
 			$rows["$dashboardId:$type:$with"] = $row;
 		}
 
-		$shares = $this->getMockBuilder(className: DashboardShareMapper::class)->disableOriginalConstructor()->getMock();
+		$shares = $this->getMockBuilder(DashboardShareMapper::class)->disableOriginalConstructor()->getMock();
 		$shares->method('findShare')->willReturnCallback(static function (int $dashboardId, string $shareType, string $shareWith) use (&$rows, &$log): ?DashboardShare {
 			$log[] = "findShare $dashboardId $shareType $shareWith";
 			return $rows["$dashboardId:$shareType:$shareWith"] ?? null;
@@ -206,7 +206,7 @@ class DashboardShareWriteGoldenTest extends TestCase {
 			return array_values(array_filter($rows, static fn (DashboardShare $row): bool => $row->getDashboardId() === $dashboardId));
 		});
 
-		$dashboards = $this->getMockBuilder(className: DashboardMapper::class)->disableOriginalConstructor()->getMock();
+		$dashboards = $this->getMockBuilder(DashboardMapper::class)->disableOriginalConstructor()->getMock();
 		$dashboards->method('find')->willReturnCallback(static function (int $id) use (&$log): Dashboard {
 			$log[] = "find $id";
 			if ($id === 3) {
@@ -220,7 +220,7 @@ class DashboardShareWriteGoldenTest extends TestCase {
 			return $dashboard;
 		});
 
-		$groups = $this->getMockBuilder(className: IGroupManager::class)->getMock();
+		$groups = $this->getMockBuilder(IGroupManager::class)->getMock();
 		$groups->method('get')->willReturnCallback(function (string $gid) use (&$log): ?IGroup {
 			$log[] = "group $gid";
 			if ($gid !== 'staff') {
@@ -229,17 +229,17 @@ class DashboardShareWriteGoldenTest extends TestCase {
 
 			$members = [];
 			foreach (['alice', 'bob', 'carol'] as $uid) {
-				$member = $this->getMockBuilder(className: IUser::class)->getMock();
+				$member = $this->getMockBuilder(IUser::class)->getMock();
 				$member->method('getUID')->willReturn($uid);
 				$members[] = $member;
 			}
 
-			$group = $this->getMockBuilder(className: IGroup::class)->getMock();
+			$group = $this->getMockBuilder(IGroup::class)->getMock();
 			$group->method('getUsers')->willReturn($members);
 			return $group;
 		});
 
-		$db = $this->getMockBuilder(className: IDBConnection::class)->getMock();
+		$db = $this->getMockBuilder(IDBConnection::class)->getMock();
 		foreach (['beginTransaction', 'commit', 'rollBack'] as $step) {
 			$db->method($step)->willReturnCallback(static function () use (&$log, $step, &$commitFails): bool {
 				$log[] = $step;
@@ -251,11 +251,11 @@ class DashboardShareWriteGoldenTest extends TestCase {
 			});
 		}
 
-		$notifications = $this->getMockBuilder(className: INotificationManager::class)->getMock();
+		$notifications = $this->getMockBuilder(INotificationManager::class)->getMock();
 		$notifications->method('createNotification')->willReturnCallback(function () use (&$log): INotification {
 			$entry = count($log);
 			$log[$entry] = ['notification'];
-			$notification = $this->getMockBuilder(className: INotification::class)->getMock();
+			$notification = $this->getMockBuilder(INotification::class)->getMock();
 			foreach (['setApp', 'setUser', 'setObject', 'setSubject'] as $setter) {
 				$notification->method($setter)->willReturnCallback(static function (...$args) use (&$log, $entry, $setter, &$notification): INotification {
 					$log[$entry][] = [$setter, ...$args];
@@ -270,7 +270,7 @@ class DashboardShareWriteGoldenTest extends TestCase {
 			$log[] = 'notify';
 		});
 
-		$activity = $this->getMockBuilder(className: DashboardActivityEmitter::class)->disableOriginalConstructor()->getMock();
+		$activity = $this->getMockBuilder(DashboardActivityEmitter::class)->disableOriginalConstructor()->getMock();
 		$activity->method('shared')->willReturnCallback(static function (
 			Dashboard $dashboard,
 			array $shares,
@@ -290,17 +290,17 @@ class DashboardShareWriteGoldenTest extends TestCase {
 			notifier: new ShareNotifier(
 				notificationManager: $notifications,
 				groupManager: $groups,
-				logger: $this->getMockBuilder(className: LoggerInterface::class)->getMock(),
+				logger: $this->getMockBuilder(LoggerInterface::class)->getMock(),
 				activity: $activity
 			)
 		);
 		$controller = new DashboardShareApiController(
-			request: $this->getMockBuilder(className: IRequest::class)->getMock(),
+			request: $this->getMockBuilder(IRequest::class)->getMock(),
 			shareService: $service,
 			tools: new ShareApiTools(
-				userManager: $this->getMockBuilder(className: IUserManager::class)->getMock(),
+				userManager: $this->getMockBuilder(IUserManager::class)->getMock(),
 				groupManager: $groups,
-				logger: $this->getMockBuilder(className: LoggerInterface::class)->getMock()
+				logger: $this->getMockBuilder(LoggerInterface::class)->getMock()
 			),
 			userId: $caller
 		);

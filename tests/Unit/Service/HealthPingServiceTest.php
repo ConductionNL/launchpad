@@ -608,7 +608,7 @@ class HealthPingServiceTest extends TestCase {
 
 		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())->method('get')->with(
-			$this->isType('string'),
+			$this->isString(),
 			['connect_timeout' => 5, 'timeout' => 10, 'http_errors' => false, 'allow_redirects' => false, 'nextcloud' => ['allow_local_address' => false]]
 		)->willReturn($this->mockHttpResponse(status: 200));
 		$this->clientService->method('newClient')->willReturn($client);

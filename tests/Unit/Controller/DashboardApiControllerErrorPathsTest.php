@@ -53,6 +53,7 @@ use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
@@ -75,7 +76,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]

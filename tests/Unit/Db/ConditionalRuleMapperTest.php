@@ -25,11 +25,12 @@ use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Db\ConditionalRuleMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Db\ConditionalRuleMapper::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
-#[UsesClass(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
 class ConditionalRuleMapperTest extends TestCase {
 

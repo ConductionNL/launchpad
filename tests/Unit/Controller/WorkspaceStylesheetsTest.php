@@ -43,9 +43,9 @@ final class WorkspaceStylesheetsTest extends TestCase
 	 * @return WorkspaceStylesheets
 	 */
 	private function sheets(string ...$versions): WorkspaceStylesheets {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkTo')->willReturnCallback(static fn (string $app, string $file): string => '/apps/'.$app.'/'.$file);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppVersion')->willReturnOnConsecutiveCalls(...$versions);
 
 		return new WorkspaceStylesheets(urlGenerator: $urls, appManager: $apps);
@@ -104,7 +104,7 @@ final class WorkspaceStylesheetsTest extends TestCase
 	 * @return void
 	 */
 	public function testWithoutAnAppManagerTheAddressStillHasAVersion(): void {
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkTo')->willReturn('/apps/launchpad/css/nextcloud-vue.css');
 
 		$href = (new WorkspaceStylesheets(urlGenerator: $urls))->href(style: 'nextcloud-vue');

@@ -105,6 +105,7 @@ describe('WidgetWrapper — edit cog', () => {
 					LazyMount: false,
 					// The real boundary passes the renderer through (REQ-WDG-046).
 					WidgetErrorBoundary: false,
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})
@@ -494,6 +495,7 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 					CnWidgetWrapper: { template: '<div><slot /></div>' },
 					LazyMount: false,
 					WidgetErrorBoundary: false,
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})
@@ -524,6 +526,7 @@ describe('WidgetWrapper — holdContent (REQ-TMPL-022)', () => {
 					},
 					LazyMount: false,
 					WidgetErrorBoundary: false,
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})

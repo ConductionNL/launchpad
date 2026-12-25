@@ -18,6 +18,10 @@ Story: ConductionNL/nextcloud-vue#3663.
 - Refresh is offered on every card, not only on the people widget.
 - A new `WidgetMenuActionsRelay` provides `cnWidgetMenuActions` around the widget
   renderer and hands the list to the reader menu.
+- REQ-WDG-050 is brought in line with the code: in view mode every card shows the
+  menu for every reader (Ruben, 20 Dec 2026, "widgets are missing their ⋯"); a
+  tile, the title widget, the today-first hero and the export render show none.
+  The living text still said a card without a reader action shows no menu.
 
 ## Out of scope
 

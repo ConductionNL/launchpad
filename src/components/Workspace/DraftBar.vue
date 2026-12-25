@@ -225,25 +225,41 @@ export default {
 				return this.scheduledDetail
 			}
 			if (this.situation === 'edit') {
-				const save = t(
-					'launchpad',
-					'Save keeps your changes in the draft; publish afterwards, or both at once.',
-				)
-				return `${this.colleaguesStillSee} ${save}`
+				return this.editDetail
 			}
 			if (this.situation === 'editor') {
-				const who = this.ownerName
-					? t(
-							'launchpad',
-							'Only {name} or an administrator can publish.',
-							{
-								name: this.ownerName,
-							},
-						)
-					: t('launchpad', 'Only an administrator can publish.')
-				return `${this.colleaguesStillSee} ${who}`
+				return this.editorDetail
 			}
 			return this.untilYouPublish
+		},
+
+		/**
+		 * @return {string} What colleagues see, and what Save does, in edit mode.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		editDetail() {
+			const save = t(
+				'launchpad',
+				'Save keeps your changes in the draft; publish afterwards, or both at once.',
+			)
+			return `${this.colleaguesStillSee} ${save}`
+		},
+
+		/**
+		 * @return {string} What colleagues see, and who can publish, for an editor who is not the owner.
+		 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
+		 */
+		editorDetail() {
+			const who = this.ownerName
+				? t(
+						'launchpad',
+						'Only {name} or an administrator can publish.',
+						{
+							name: this.ownerName,
+						},
+					)
+				: t('launchpad', 'Only an administrator can publish.')
+			return `${this.colleaguesStillSee} ${who}`
 		},
 
 		/**

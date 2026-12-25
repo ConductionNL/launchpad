@@ -96,7 +96,7 @@ class OnlyVisitorRoutesArePublicTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheControllersAreInspected(): void {
-		$this->assertGreaterThan(minimum: 100, actual: count(value: glob(pattern: __DIR__ . '/../../../lib/Controller/*.php')));
+		$this->assertGreaterThan(100, actual: count(value: glob(pattern: __DIR__ . '/../../../lib/Controller/*.php')));
 		$this->assertNotSame(expected: [], actual: $this->publicMethods());
 	}//end testTheControllersAreInspected()
 

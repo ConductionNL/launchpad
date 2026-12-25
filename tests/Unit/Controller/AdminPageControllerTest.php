@@ -52,11 +52,11 @@ class AdminPageControllerTest extends TestCase {
 	 * @return AdminPageController
 	 */
 	private function controller(array $query = []): AdminPageController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key): ?string => $query[$key] ?? null
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->with('settings.AdminSettings.index', ['section' => 'launchpad'])
 			->willReturn('/index.php/settings/admin/launchpad');
 

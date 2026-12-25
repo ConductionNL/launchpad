@@ -39,11 +39,11 @@ class WeatherControllerTest extends TestCase {
 	private LoggerInterface $logger;
 
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->weatherService = $this->createMock(originalClassName: WeatherService::class);
-		$this->permissionService = $this->createMock(originalClassName: PermissionService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->weatherService = $this->createMock(WeatherService::class);
+		$this->permissionService = $this->createMock(PermissionService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -68,7 +68,7 @@ class WeatherControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end loginAs()

@@ -49,7 +49,7 @@ class AnnouncementManagerControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->acknowledgements = $this->createMock(originalClassName: AcknowledgementServiceInterface::class);
+		$this->acknowledgements = $this->createMock(AcknowledgementServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -62,9 +62,9 @@ class AnnouncementManagerControllerTest extends TestCase {
 	 * @return AnnouncementManagerController
 	 */
 	private function controller(AnnouncementReminder $reminder, array $refused = [], bool $signedIn = true): AnnouncementManagerController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('femke');
-		$guard = $this->createMock(originalClassName: RequestGuard::class);
+		$guard = $this->createMock(RequestGuard::class);
 		$guard->method('actionRefusal')->willReturnCallback(
 			static function (string $action) use ($refused): ?JSONResponse {
 				if (in_array(needle: $action, haystack: $refused, strict: true) === true) {
@@ -82,7 +82,7 @@ class AnnouncementManagerControllerTest extends TestCase {
 		$guard->method('sessionUser')->willReturn($session);
 
 		return new AnnouncementManagerController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			reminder: $reminder,
 			guard: $guard,
 			acknowledgements: $this->acknowledgements
@@ -95,7 +95,7 @@ class AnnouncementManagerControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testRemindIsForManagersOnceADay(): void {
-		$reminder = $this->createMock(originalClassName: AnnouncementReminder::class);
+		$reminder = $this->createMock(AnnouncementReminder::class);
 		$reminder->method('remind')->with('femke', self::UUID)->willReturnOnConsecutiveCalls(
 			['uuid' => self::UUID, 'sent' => 3, 'remindedAt' => '2026-11-27T16:00:00+00:00'],
 			$this->throwException(exception: new InvalidArgumentException('A reminder was already sent in the last 24 hours'))
@@ -115,7 +115,7 @@ class AnnouncementManagerControllerTest extends TestCase {
 	 */
 	public function testWidgets(): void {
 		$this->acknowledgements->method('listAcknowledged')->willReturn([['announcementKey' => 'ak-1']]);
-		$reminder = $this->createMock(originalClassName: AnnouncementReminder::class);
+		$reminder = $this->createMock(AnnouncementReminder::class);
 
 		$this->assertSame(expected: ['widgets' => [['announcementKey' => 'ak-1']]], actual: $this->controller(reminder: $reminder)->widgets()->getData());
 		$this->assertSame(expected: 403, actual: $this->controller(reminder: $reminder, refused: ['announcement.manage'])->widgets()->getStatus());

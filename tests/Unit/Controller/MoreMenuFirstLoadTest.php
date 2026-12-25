@@ -33,7 +33,7 @@ class MoreMenuFirstLoadTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
 	 */
 	public function testTheFavouritesComeWithTheVisibleEntries(): void {
-		$favourites = $this->createMock(originalClassName: FavouriteDashboardService::class);
+		$favourites = $this->createMock(FavouriteDashboardService::class);
 		$favourites->expects($this->once())->method('forPage')
 			->with('marieke', [['dashboard' => 'x']])
 			->willReturn(['u-1']);
@@ -51,7 +51,7 @@ class MoreMenuFirstLoadTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-10
 	 */
 	public function testTheAnnouncementsAccessComesForALoggedInViewer(): void {
-		$announcements = $this->createMock(originalClassName: AnnouncementService::class);
+		$announcements = $this->createMock(AnnouncementService::class);
 		$announcements->expects($this->exactly(count: 2))->method('isAuthor')
 			->with('marieke')
 			->willReturnOnConsecutiveCalls(true, false);

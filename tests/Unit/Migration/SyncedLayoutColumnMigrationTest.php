@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for Version002020Date20261124200000.
  */
-#[CoversClass(\OCA\LaunchPad\Migration\Version002020Date20261124200000::class)]
 class SyncedLayoutColumnMigrationTest extends TestCase {
 
 	/**

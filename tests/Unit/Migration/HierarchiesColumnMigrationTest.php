@@ -28,7 +28,6 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for Version002017Date20261121000000.
  */
-#[CoversClass(\OCA\LaunchPad\Migration\Version002017Date20261121000000::class)]
 class HierarchiesColumnMigrationTest extends TestCase {
 
 	/**

@@ -70,9 +70,9 @@ class ActionMatrixControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 
 		$this->controller = new ActionMatrixController(
 			request: $this->request,
@@ -117,9 +117,9 @@ class ActionMatrixControllerTest extends TestCase {
 			'zz.custom-action'    => ['editors'],
 			'admin.get-my-role'   => ['@all'],
 		]);
-		$admin = $this->createMock(originalClassName: IGroup::class);
+		$admin = $this->createMock(IGroup::class);
 		$admin->method('getGID')->willReturn(value: 'admin');
-		$editors = $this->createMock(originalClassName: IGroup::class);
+		$editors = $this->createMock(IGroup::class);
 		$editors->method('getGID')->willReturn(value: 'editors');
 		$this->groupManager->method('search')->with('')->willReturn(value: [$admin, $editors]);
 

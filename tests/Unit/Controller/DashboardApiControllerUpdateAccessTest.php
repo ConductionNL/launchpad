@@ -48,6 +48,7 @@ use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -58,7 +59,7 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
@@ -191,7 +192,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 
 		if ($versions === null) {
 			// The version service runs the save it wraps (REQ-VERS-010).
-			$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+			$versions = $this->createMock(DashboardVersionService::class);
 			$versions->method('saveWithVersion')->willReturnCallback(
 				static fn (int $dashboardId, string $createdBy, \Closure $save): Dashboard => $save()
 			);
@@ -450,7 +451,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUpdateSavesWithItsVersion(): void {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('saveWithVersion')
 			->with(7, 'alice', $this->isInstanceOf(className: \Closure::class))
 			->willReturnCallback(static fn (int $dashboardId, string $createdBy, \Closure $save): Dashboard => $save());
@@ -467,7 +468,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedUpdateRecordsNoSnapshot(): void {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->never())->method('saveWithVersion');
 		$versions->expects($this->never())->method('captureSnapshot');
 
@@ -509,7 +510,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
 	 */
 	public function testADraftBodyGoesToTheDraftSave(): void {
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->once())->method('save')
 			->with($this->callback(callback: static fn ($draft): bool => $draft->dashboardId === 7 && $draft->userId === 'alice'
 				&& $draft->gridColumns === 8 && $draft->placements === [['id' => 1, 'gridY' => 2]]))
@@ -546,10 +547,10 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$plain->setId(6);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->method('save')->willReturn(['dashboard' => new Dashboard(), 'placements' => [], 'removed' => [$withFields, $plain]]);
 
-		$fields = $this->createMock(originalClassName: CalculatedFieldService::class);
+		$fields = $this->createMock(CalculatedFieldService::class);
 		$fields->method('hasServerFields')->willReturnCallback(static fn ($stored): bool => is_array($stored) && $stored !== []);
 		$fields->expects($this->once())->method('cleanupServerFields')
 			->with(['id' => '5', 'source' => 'zaken/zaak'])
@@ -570,7 +571,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @return void
 	 */
 	public function testAPlacementsListWithoutTheDraftMarkStaysAPositionPatch(): void {
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->never())->method('save');
 
 		$response = $this->controller(sessionUid: 'alice', userId: 'alice', draftSave: $draftSave)
@@ -589,7 +590,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
 	 */
 	public function testARefusedOrConflictingDraftAnswers403Or409(): void {
-		$refused = $this->createMock(originalClassName: DraftSaveService::class);
+		$refused = $this->createMock(DraftSaveService::class);
 		$refused->method('save')->willThrowException(new ForbiddenException(message: 'This widget is required'));
 		$response = $this->controller(sessionUid: 'alice', userId: 'alice', body: ['draft' => true], draftSave: $refused)
 			->update(7, placements: []);
@@ -598,7 +599,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$newer = new WidgetPlacement();
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$newer->setId(5);
-		$conflict = $this->createMock(originalClassName: DraftSaveService::class);
+		$conflict = $this->createMock(DraftSaveService::class);
 		$conflict->method('save')->willThrowException(new DraftConflictException(current: [$newer]));
 		$response = $this->controller(sessionUid: 'alice', userId: 'alice', body: ['draft' => true], draftSave: $conflict)
 			->update(7, placements: [['id' => 5, 'gridY' => 1, 'version' => 1]]);
@@ -617,25 +618,25 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$version = new \OCA\LaunchPad\Db\DashboardVersion();
 		$version->setId(15);
 		$version->setVersionNumber(15);
-		$versions = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardVersionMapper::class);
+		$versions = $this->createMock(\OCA\LaunchPad\Db\DashboardVersionMapper::class);
 		$versions->method('findLatestByDashboard')->willReturn([$version]);
 		$versions->method('findById')->willReturn($version);
 		$versions->method('update')->willReturnArgument(0);
-		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards = $this->createMock(\OCA\LaunchPad\Db\DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 		$dashboards->method('update')->willReturnArgument(0);
-		$groups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$groups = $this->createMock(\OCP\IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
-		$audience = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardAudience::class);
+		$audience = $this->createMock(\OCA\LaunchPad\Service\DashboardAudience::class);
 		$audience->method('hasReaders')->willReturn(true);
 
 		return new \OCA\LaunchPad\Service\DashboardPublicationService(
 			dashboards: $dashboards,
 			versions: $versions,
-			versioning: $this->createMock(originalClassName: DashboardVersionService::class),
+			versioning: $this->createMock(DashboardVersionService::class),
 			guard: new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $groups, dashboards: $dashboards),
 			audience: $audience,
-			payload: new \OCA\LaunchPad\Service\PublicationPayload(users: $this->createMock(originalClassName: \OCP\IUserManager::class))
+			payload: new \OCA\LaunchPad\Service\PublicationPayload(users: $this->createMock(\OCP\IUserManager::class))
 		);
 	}//end publication()
 
@@ -649,7 +650,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 	public function testSaveAndPublishByAMemberIsRefusedAsOne(): void {
 		$dashboard = new Dashboard();
 		$dashboard->setUserId('femke');
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->never())->method('save');
 
 		$response = $this->controller(
@@ -675,7 +676,7 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 		$dashboard->setUuid('intranet');
 		$dashboard->setUserId('alice');
 		$steps = [];
-		$draftSave = $this->createMock(originalClassName: DraftSaveService::class);
+		$draftSave = $this->createMock(DraftSaveService::class);
 		$draftSave->expects($this->exactly(count: 2))->method('save')
 			->willReturnCallback(static function ($draft) use (&$steps, $dashboard): array {
 				$steps[] = $draft->afterVersion;

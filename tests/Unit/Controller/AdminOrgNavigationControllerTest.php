@@ -65,14 +65,14 @@ class AdminOrgNavigationControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->migration    = $this->createMock(originalClassName: OrgMenuMigration::class);
-		$this->dashboards   = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->userSession  = $this->createMock(originalClassName: IUserSession::class);
-		$this->actionAuth   = $this->createMock(originalClassName: ActionAuthService::class);
+		$this->migration    = $this->createMock(OrgMenuMigration::class);
+		$this->dashboards   = $this->createMock(DashboardMapper::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->userSession  = $this->createMock(IUserSession::class);
+		$this->actionAuth   = $this->createMock(ActionAuthService::class);
 
 		$this->controller = new AdminOrgNavigationController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			migration: $this->migration,
 			dashboards: $this->dashboards,
 			guard: new RequestGuard(userSession: $this->userSession, groupManager: $this->groupManager, actionAuth: $this->actionAuth),
@@ -88,7 +88,7 @@ class AdminOrgNavigationControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function loginAs(string $uid, bool $admin): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 		$this->groupManager->method('isAdmin')->with($uid)->willReturn($admin);

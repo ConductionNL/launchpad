@@ -64,10 +64,10 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboardService = $this->createMock(originalClassName: DashboardService::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->dashboardService = $this->createMock(DashboardService::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
 
 	/**
@@ -94,8 +94,8 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return \OCA\LaunchPad\Service\DashboardPublicationService The service.
 	 */
 	private function readerOnly(): \OCA\LaunchPad\Service\DashboardPublicationService {
-		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
-		$groups      = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$publication = $this->createMock(\OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$groups      = $this->createMock(\OCP\IGroupManager::class);
 		$groups->method('isAdmin')->willReturn(false);
 		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
 		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $groups));
@@ -109,7 +109,7 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return IFactory The factory.
 	 */
 	private function dutch(): IFactory {
-		$l10n = $this->createMock(originalClassName: \OCP\IL10N::class);
+		$l10n = $this->createMock(\OCP\IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => [
 			'Today'                  => 'Vandaag',
 			self::START_DESCRIPTION  => 'Het dashboard waarmee iedereen begint. Pas het aan om te veranderen wat de hele organisatie ziet.',
@@ -118,7 +118,7 @@ class DashboardPayloadsTest extends TestCase {
 			'Calendar and where you left off' => 'Agenda en waar je gebleven was',
 			'Find a colleague'       => 'Vind een collega',
 		][$text] ?? $text);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('findLanguage')->willReturn('nl');
 		$factory->method('get')->willReturn($l10n);
 		return $factory;
@@ -203,11 +203,11 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVisibleListNamesDashboardsInTheReadersLanguage(): void {
-		$names = $this->createMock(originalClassName: DashboardReaderNames::class);
+		$names = $this->createMock(DashboardReaderNames::class);
 		$names->expects($this->once())->method('namesInLanguage')
 			->with(['a', 'b'], 'nl')
 			->willReturn(['a' => 'Vandaag']);
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn('nl');
 
 		$payloads = new DashboardPayloads(
@@ -233,7 +233,7 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVisibleListNamesTheStartPageInTheReadersLanguage(): void {
-		$names = $this->createMock(originalClassName: DashboardReaderNames::class);
+		$names = $this->createMock(DashboardReaderNames::class);
 		$names->method('namesInLanguage')->willReturn([]);
 		$payloads = new DashboardPayloads(
 			services: new DashboardApiServices(dashboardService: $this->dashboardService, l10nFactory: $this->dutch(), readerNames: $names)
@@ -373,9 +373,9 @@ class DashboardPayloadsTest extends TestCase {
 	 */
 	public function testAStartPageSeededInTheInstanceLanguageReadsInEnglish(): void {
 		$dutch   = $this->dutch()->get(app: 'launchpad');
-		$english = $this->createMock(originalClassName: \OCP\IL10N::class);
+		$english = $this->createMock(\OCP\IL10N::class);
 		$english->method('t')->willReturnArgument(0);
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('findLanguage')->willReturn('en');
 		$factory->method('findGenericLanguage')->willReturn('nl');
 		$factory->method('get')->willReturnCallback(static fn (string $app, ?string $lang=null): \OCP\IL10N => $lang === 'nl' ? $dutch : $english);
@@ -426,7 +426,7 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testVisibleListWithQuotaCarriesTheEnvelope(): void {
-		$quota = $this->createMock(originalClassName: QuotaServiceInterface::class);
+		$quota = $this->createMock(QuotaServiceInterface::class);
 		$quota->method('getQuotaStatus')->with('alice')->willReturn(['maxDashboards' => 5]);
 
 		$list = $this->payloads(quota: $quota)->visibleList(
@@ -456,7 +456,7 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testActiveEnvelopeTagsOwnershipAndPlacements(): void {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('jsonSerialize')->willReturn(['id' => 7]);
 		$this->dashboardService->method('getEffectiveDashboard')->with('alice')->willReturn([
 			'dashboard' => $this->dashboard(uuid: 'g', userId: 'bob'),
@@ -491,7 +491,7 @@ class DashboardPayloadsTest extends TestCase {
 			$variants[] = $variant;
 		}
 
-		$translations = $this->createMock(originalClassName: DashboardTranslationService::class);
+		$translations = $this->createMock(DashboardTranslationService::class);
 		$translations->expects($this->once())->method('listVariants')->with('g')->willReturn($variants);
 		$this->dashboardService->method('getEffectiveDashboard')->willReturn([
 			'dashboard' => $this->dashboard(uuid: 'g', userId: 'alice'),
@@ -518,7 +518,7 @@ class DashboardPayloadsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
 	 */
 	public function testFirstLoadCarriesTheDashboardTheAddressNames(): void {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('jsonSerialize')->willReturn(['id' => 9]);
 		$this->dashboardService->expects($this->never())->method('getEffectiveDashboard');
 		$opening = [
@@ -579,14 +579,14 @@ class DashboardPayloadsTest extends TestCase {
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-022c-the-page-answers-a-source-whose-register-does-not-exist
 	 */
 	public function testFirstLoadCarriesTheAbsentSourceAnswers(): void {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'object-list']);
 		$this->dashboardService->method('getEffectiveDashboard')->willReturn([
 			'dashboard' => $this->dashboard(uuid: 'g', userId: 'alice'),
 			'placements' => [$placement],
 			'permissionLevel' => Dashboard::PERMISSION_FULL,
 		]);
-		$answers = $this->createMock(originalClassName: HideableSourceAnswers::class);
+		$answers = $this->createMock(HideableSourceAnswers::class);
 		$answers->expects(self::exactly(count: 2))->method('absent')
 			->with([['id' => 7, 'widgetId' => 'object-list']])
 			->willReturnOnConsecutiveCalls(['decidiq/decision' => false], []);
@@ -648,17 +648,17 @@ class DashboardPayloadsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function testAReaderGetsThePublishedVersion(): void {
-		$working = $this->createMock(originalClassName: WidgetPlacement::class);
+		$working = $this->createMock(WidgetPlacement::class);
 		$working->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'draft']);
-		$published = $this->createMock(originalClassName: WidgetPlacement::class);
+		$published = $this->createMock(WidgetPlacement::class);
 		$published->method('jsonSerialize')->willReturn(['id' => 7, 'widgetId' => 'live']);
-		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader = $this->createMock(\OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->method('forViewer')->willReturn([$published]);
 		$this->dashboardService->method('withReaderLayer')->willReturnArgument(0);
 		$reader->method('dashboardFieldsForViewer')->willReturn(['name' => 'Published name']);
-		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$publication = $this->createMock(\OCA\LaunchPad\Service\DashboardPublicationService::class);
 		$publication->method('describe')->willReturn([]);
-		$guardGroups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$guardGroups = $this->createMock(\OCP\IGroupManager::class);
 		$guardGroups->method('isAdmin')->willReturn(false);
 		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
 		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $guardGroups));
@@ -689,13 +689,13 @@ class DashboardPayloadsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function testForCallerGivesAReaderThePublishedVersion(): void {
-		$working   = $this->createMock(originalClassName: WidgetPlacement::class);
-		$published = $this->createMock(originalClassName: WidgetPlacement::class);
-		$reader    = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$working   = $this->createMock(WidgetPlacement::class);
+		$published = $this->createMock(WidgetPlacement::class);
+		$reader    = $this->createMock(\OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->method('forViewer')->willReturn([$published]);
 		$reader->method('dashboardFieldsForViewer')->willReturn(['name' => 'Published name']);
-		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
-		$guardGroups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$publication = $this->createMock(\OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$guardGroups = $this->createMock(\OCP\IGroupManager::class);
 		$guardGroups->method('isAdmin')->willReturn(false);
 		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
 		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $guardGroups));
@@ -724,13 +724,13 @@ class DashboardPayloadsTest extends TestCase {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function testForCallerLaysTheReadersLayerOverThePublishedVersion(): void {
-		$published = $this->createMock(originalClassName: WidgetPlacement::class);
-		$hidden    = $this->createMock(originalClassName: WidgetPlacement::class);
-		$reader    = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$published = $this->createMock(WidgetPlacement::class);
+		$hidden    = $this->createMock(WidgetPlacement::class);
+		$reader    = $this->createMock(\OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->method('forViewer')->willReturn([$published, $hidden]);
 		$reader->method('dashboardFieldsForViewer')->willReturn([]);
-		$publication = $this->createMock(originalClassName: \OCA\LaunchPad\Service\DashboardPublicationService::class);
-		$guardGroups = $this->createMock(originalClassName: \OCP\IGroupManager::class);
+		$publication = $this->createMock(\OCA\LaunchPad\Service\DashboardPublicationService::class);
+		$guardGroups = $this->createMock(\OCP\IGroupManager::class);
 		$guardGroups->method('isAdmin')->willReturn(false);
 		$reflection = new \ReflectionProperty(\OCA\LaunchPad\Service\DashboardPublicationService::class, 'guard');
 		$reflection->setValue($publication, new \OCA\LaunchPad\Service\DashboardPublicationGuard(groupManager: $guardGroups));
@@ -754,7 +754,7 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReaderGetsThePublishedLanguages(): void {
-		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader = $this->createMock(\OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->method('forViewer')->willReturn([]);
 		$reader->method('dashboardFieldsForViewer')->willReturn([]);
 		$reader->expects($this->once())->method('languagesForViewer')->willReturn(['primary' => 'nl', 'available' => ['nl', 'en']]);
@@ -781,14 +781,14 @@ class DashboardPayloadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRenderedPlacementsApplyTheRoleFilterThenTheVisibilityRules(): void {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('jsonSerialize')->willReturn(['id' => 1, 'widgetId' => 'a']);
-		$roles = $this->createMock(originalClassName: \OCA\LaunchPad\Service\RoleFeaturePermissionService::class);
+		$roles = $this->createMock(\OCA\LaunchPad\Service\RoleFeaturePermissionService::class);
 		$roles->expects($this->exactly(2))
 			->method('hideUnpermittedPlacements')
 			->with([['id' => 1, 'widgetId' => 'a']], 'alice')
 			->willReturn([['id' => 1, 'widgetId' => 'a', 'isVisible' => 0]]);
-		$visibility = $this->createMock(originalClassName: \OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface::class);
+		$visibility = $this->createMock(\OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface::class);
 		$visibility->expects($this->exactly(2))
 			->method('visiblePlacements')
 			->willReturnCallback(static fn (array $placements, string $userId, bool $canEdit): array => [['canEdit' => $canEdit, 'from' => $placements]]);

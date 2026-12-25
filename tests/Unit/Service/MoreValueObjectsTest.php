@@ -19,17 +19,20 @@ use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use OCA\LaunchPad\Service\TemplateResyncTally;
 use OCA\LaunchPad\Service\WeatherProviderCall;
 use OCA\LaunchPad\Service\WeatherQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the carrier value objects without a Db or file dependency.
  *
- * @covers \OCA\LaunchPad\Controller\GroupDashboardTarget
- * @covers \OCA\LaunchPad\Service\ShowcaseInstallOptions
- * @covers \OCA\LaunchPad\Service\TemplateResyncTally
- * @covers \OCA\LaunchPad\Service\WeatherProviderCall
  * @uses \OCA\LaunchPad\Service\WeatherQuery
  */
+#[CoversClass(\OCA\LaunchPad\Controller\GroupDashboardTarget::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ShowcaseInstallOptions::class)]
+#[CoversClass(\OCA\LaunchPad\Service\TemplateResyncTally::class)]
+#[CoversClass(\OCA\LaunchPad\Service\WeatherProviderCall::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WeatherQuery::class)]
 final class MoreValueObjectsTest extends TestCase
 {
     public function testShowcaseInstallOptionsKeepsItsArguments(): void

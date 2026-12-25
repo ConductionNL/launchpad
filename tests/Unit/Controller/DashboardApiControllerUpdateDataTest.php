@@ -149,7 +149,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 		$permissions->method('canEditDashboardMetadata')->willReturn($mayEdit);
 
 		return new DashboardApiController(
-			request: ($request ?? $this->createMock(originalClassName: IRequest::class)),
+			request: ($request ?? $this->createMock(IRequest::class)),
 			services: new DashboardApiServices(
 				dashboardService: $service
 			),
@@ -199,7 +199,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 * @spec openspec/specs/dashboard-locking/spec.md#requirement-req-lock-008-lock-lifecycle-on-dashboard-deletion
 	 */
 	public function testASaveOnADeletedDashboardIsNotFound(): void {
-		$service = $this->createMock(originalClassName: DashboardService::class);
+		$service = $this->createMock(DashboardService::class);
 		$service->method('dashboardExists')->willReturn(false);
 		$service->expects($this->never())->method('updateDashboard');
 
@@ -216,7 +216,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 * @return void
 	 */
 	public function testASaveWithoutTheRightStaysForbidden(): void {
-		$service = $this->createMock(originalClassName: DashboardService::class);
+		$service = $this->createMock(DashboardService::class);
 		$service->method('dashboardExists')->willReturn(true);
 
 		$response = $this->controller(service: $service, mayEdit: false)->update(id: 7, name: 'bob saves');
@@ -231,7 +231,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 */
 	public function testUpdateSendsTheRequestedColumnCount(): void {
 		$patch   = null;
-		$service = $this->createMock(originalClassName: DashboardService::class);
+		$service = $this->createMock(DashboardService::class);
 		$service->method('updateDashboard')->willReturnCallback(
 			function (int $dashboardId, string $userId, array $data) use (&$patch): Dashboard {
 				$patch = $data;
@@ -253,7 +253,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 */
 	public function testUpdateSendsTheFooterOverride(): void {
 		$patch   = null;
-		$service = $this->createMock(originalClassName: DashboardService::class);
+		$service = $this->createMock(DashboardService::class);
 		$service->method('updateDashboard')->willReturnCallback(
 			function (int $dashboardId, string $userId, array $data) use (&$patch): Dashboard {
 				$patch = $data;
@@ -277,7 +277,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateRefusesAnUnofferedColumnCount(): void {
-		$service = $this->createMock(originalClassName: DashboardService::class);
+		$service = $this->createMock(DashboardService::class);
 		$service->expects($this->never())->method('updateDashboard');
 
 		$response = $this->controller(service: $service, request: $this->requestWith(params: ['gridColumns' => 5]))->update(id: 7);
@@ -294,7 +294,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 * @return IRequest
 	 */
 	private function requestWith(array $params): IRequest {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
@@ -345,7 +345,7 @@ class DashboardApiControllerUpdateDataTest extends TestCase {
 	 * @return DashboardVersionService The mock.
 	 */
 	private function versionServiceRunningSaves(): DashboardVersionService {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('saveWithVersion')->willReturnCallback(
 			static fn (int $dashboardId, string $createdBy, \Closure $save): \OCA\LaunchPad\Db\Dashboard => $save()
 		);

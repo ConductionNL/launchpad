@@ -14,8 +14,15 @@ import DraftBar from '../DraftBar.vue'
 
 vi.mock('@nextcloud/l10n', () => ({
 	getCanonicalLocale: () => 'en-GB',
+	// Like @nextcloud/l10n, an object value is read through its `value`, so null throws.
 	t: (_app, text, vars = {}) =>
-		text.replace(/\{(\w+)\}/g, (_m, k) => vars[k] ?? `{${k}}`),
+		text.replace(/\{(\w+)\}/g, (_m, k) =>
+			k in vars
+				? typeof vars[k] === 'object'
+					? `${vars[k].value}`
+					: `${vars[k]}`
+				: `{${k}}`,
+		),
 }))
 
 vi.mock('@conduction/nextcloud-vue', () => ({
@@ -86,6 +93,18 @@ describe('DraftBar', () => {
 		expect(wrapper.find('[data-testid="draft-bar-publish"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="draft-bar-schedule"]').exists()).toBe(false)
 		expect(wrapper.find('[data-testid="draft-bar-view-published"]').exists()).toBe(true)
+	})
+
+	it('on a group dashboard without an owner someone who may not publish reads that an administrator can', () => {
+		const wrapper = mountBar({
+			dashboard: dashboard({
+				canPublish: false,
+				userId: null,
+				ownerDisplayName: null,
+			}),
+		})
+		expect(wrapper.attributes('data-situation')).toBe('editor')
+		expect(wrapper.text()).toContain('Only an administrator can publish.')
 	})
 
 	it('a scheduled draft names its moment and offers Change schedule and Publish now', () => {

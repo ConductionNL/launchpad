@@ -339,17 +339,20 @@ The group dashboard routes MUST follow the same rule. A Nextcloud group admin of
 - GIVEN group dashboard `D` for group "team" stored as `view_only`
 - WHEN a Nextcloud administrator opens it
 - THEN `permissionLevel` MUST be "full" and the page MUST be editable
+@e2e exclude backend permission rule, needs a sysadmin plus a stored view_only group row; pinned by tests/Unit/Service/PermissionServiceGroupAdminTest.php testTheTeamDashboardLevelPerUser (sysadmin) and testTheEnvelopeLevelMatchesTheEditCheck (phpunit)
 
 #### Scenario: The group's admin edits its group dashboard
 - GIVEN group dashboard `D` for group "team" stored as `view_only`
 - AND "lead" is a Nextcloud group admin of "team"
 - WHEN "lead" opens `D` or adds a widget to it
 - THEN `permissionLevel` MUST be "full" and the widget MUST be added
+@e2e exclude needs a Nextcloud subadmin of a group, which the CI instance does not seed; pinned by tests/Unit/Service/PermissionServiceGroupAdminTest.php testTheTeamDashboardLevelPerUser (group admin of the team), testTheGroupAdminAddsWidgets and testTheEnvelopeLevelMatchesTheEditCheck (phpunit)
 
 #### Scenario: A group admin of another group cannot edit
 - GIVEN "saleslead" is a Nextcloud group admin of "sales" only
 - WHEN "saleslead" tries to edit group dashboard `D` of "team"
 - THEN the system MUST refuse with HTTP 403
+@e2e exclude needs a Nextcloud subadmin of another group, which the CI instance does not seed; pinned by tests/Unit/Controller/DashboardApiControllerGroupAdminTest.php testOtherGroupAdminAndMemberAreRefused (403) and tests/Unit/Service/PermissionServiceGroupAdminTest.php testAGroupAdminOfAnotherGroupCannotEdit (phpunit)
 
 #### Scenario: The group's admin saves the layout and columns but does not rename
 - GIVEN group dashboard `D` for group "team" and "lead", a group admin of "team" who is not a member
@@ -357,18 +360,21 @@ The group dashboard routes MUST follow the same rule. A Nextcloud group admin of
 - THEN the system MUST save it and answer HTTP 200
 - AND WHEN "lead" sends a body that sets `name` or `description`
 - THEN the system MUST refuse with HTTP 403 and write nothing
+@e2e exclude needs a Nextcloud subadmin who is not a member, which the CI instance does not seed; pinned by tests/Unit/Controller/DashboardApiControllerGroupAdminTest.php testGroupAdminSavesLayoutAndColumns and testGroupAdminDoesNotRename (phpunit)
 
 #### Scenario: The group's admin reads the group's dashboards
 - GIVEN "lead" is a group admin of "team" but not a member
 - WHEN "lead" requests `GET /api/dashboards/group/team/{uuid}`
 - THEN the system MUST answer HTTP 200
 - AND a group admin of another group MUST get HTTP 403
+@e2e exclude needs a Nextcloud subadmin who is not a member, which the CI instance does not seed; pinned by tests/Unit/Controller/DashboardApiControllerGroupAdminTest.php testGroupAdminReadsTheGroupsDashboards (phpunit)
 
 #### Scenario: The default group dashboard stays read-only for group admins
 - GIVEN a group dashboard for the `default` group stored as `view_only`
 - AND "lead" is a group admin of some group
 - WHEN "lead" opens it
 - THEN `permissionLevel` MUST be "view_only"
+@e2e exclude needs a Nextcloud subadmin, which the CI instance does not seed; pinned by tests/Unit/Service/PermissionServiceGroupAdminTest.php testTheDefaultGroupDashboardStaysReadOnlyForAGroupAdmin (phpunit)
 
 ## Non-Functional Requirements
 

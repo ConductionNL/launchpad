@@ -45,6 +45,20 @@ A `bar-list` chart placement SHALL pass `barListFilter`, `barListTotal` and `foo
 - **GIVEN** the drilldown showcase with Utrecht chosen
 - **THEN** the Provincies card reads "Totaal 50.000 meldingen" over twelve rows, Utrecht is bold with a darker bar, and the caption "Klik op een provincie: de gemeenten, wijken en statussen volgen." sits under a rule
 
+#### Scenario: A cut filter list still totals every group
+
+- **GIVEN** a bar-list filter over 45 meldingen in six provinces, cut after four rows
+- **WHEN** it renders at 1440 px
+- **THEN** the total line MUST read "Totaal 45 meldingen" over four rows
+- **AND** each row MUST be 32 px tall with a 150 px label and an 18 px bar
+- **AND** the caption MUST stand under the rows, under a 1 px rule
+
+#### Scenario: The chosen row is bold with a darker bar and no ring
+
+- **GIVEN** the same bar-list filter
+- **WHEN** a reader clicks the first row
+- **THEN** that row MUST be bold, its bar darker than before, and it MUST NOT draw a ring
+
 ### Requirement: A bar list can show an initials avatar per row
 
 A content-based chart placement with `chartKind: 'bar-list'` and `content.barListAvatars: true` SHALL hand

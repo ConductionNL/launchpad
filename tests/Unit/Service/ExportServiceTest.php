@@ -58,9 +58,9 @@ class ExportServiceTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 
 		$this->service = new ExportService(
 			dashboardMapper: $this->dashboardMapper,
@@ -291,9 +291,9 @@ class ExportServiceTest extends TestCase {
 	 */
 	public function testExportSiteCollectsGroupDashboardsOnce(): void {
 		$template = $this->makeDashboard(id: 1, uuid: 'tpl-1');
-		$groupA = $this->createMock(originalClassName: IGroup::class);
+		$groupA = $this->createMock(IGroup::class);
 		$groupA->method('getGID')->willReturn('staff');
-		$groupB = $this->createMock(originalClassName: IGroup::class);
+		$groupB = $this->createMock(IGroup::class);
 		$groupB->method('getGID')->willReturn('hr');
 
 		$this->dashboardMapper->method('findAdminTemplates')->willReturn([$template]);
@@ -345,7 +345,7 @@ class ExportServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnencodablePayloadIsWrittenAsAnEmptyObject(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('error')
 			->with($this->stringStartsWith('Failed to encode export payload: '));

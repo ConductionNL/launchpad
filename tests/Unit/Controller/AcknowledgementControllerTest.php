@@ -81,11 +81,11 @@ class AcknowledgementControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: AcknowledgementService::class);
-		$this->roleService = $this->createMock(originalClassName: AnnouncementManagers::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(AcknowledgementService::class);
+		$this->roleService = $this->createMock(AnnouncementManagers::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 	}
 
 	/**
@@ -403,7 +403,7 @@ class AcknowledgementControllerTest extends TestCase {
 	public function testReportRowsCarryTheNameAndDepartment(): void {
 		$this->groupManager->method('isAdmin')->willReturn(true);
 		$this->service->method('report')->willReturn(['rows' => [['userId' => 'sanne', 'status' => 'pending', 'acknowledgedAt' => null]]]);
-		$people = $this->createMock(originalClassName: \OCA\LaunchPad\Service\ReadReceiptPeople::class);
+		$people = $this->createMock(\OCA\LaunchPad\Service\ReadReceiptPeople::class);
 		$people->expects($this->once())->method('withPeople')
 			->with(['rows' => [['userId' => 'sanne', 'status' => 'pending', 'acknowledgedAt' => null]]], 'alice')
 			->willReturn(['rows' => [['userId' => 'sanne', 'displayName' => 'Sanne de Vries', 'department' => 'KCC']], 'departmentLabel' => 'Afdeling']);

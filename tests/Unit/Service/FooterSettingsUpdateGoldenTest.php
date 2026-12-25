@@ -77,7 +77,7 @@ class FooterSettingsUpdateGoldenTest extends TestCase {
 		$actual = [];
 		foreach ($patches as $name => $patch) {
 			$stored = [];
-			$mapper = $this->getMockBuilder(className: AdminSettingMapper::class)->disableOriginalConstructor()->getMock();
+			$mapper = $this->getMockBuilder(AdminSettingMapper::class)->disableOriginalConstructor()->getMock();
 			$mapper->method('setSetting')->willReturnCallback(static function (string $key, mixed $value) use (&$stored): AdminSetting {
 				$stored[] = [$key, $value];
 				return new AdminSetting();

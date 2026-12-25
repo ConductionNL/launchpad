@@ -302,12 +302,12 @@ class WidgetApiControllerServerFieldsTest extends TestCase {
 				)
 			),
 			access: new WidgetApiAccess(permissionService: $permissions, policy: new WidgetApiPolicy(
-				$this->createMock(originalClassName: RoleFeaturePermissionService::class),
-				$this->createMock(originalClassName: LoggerInterface::class)
+				$this->createMock(RoleFeaturePermissionService::class),
+				$this->createMock(LoggerInterface::class)
 			)),
 			context: new ActorResponses(actor: new RequestActor(
 				$session,
-				$this->createMock(originalClassName: ActionAuthService::class)
+				$this->createMock(ActionAuthService::class)
 			), responses: new UserResponses(userId: 'alice', responseHelper: new ResponseHelper(
 				logger: new NullLogger()
 			)))

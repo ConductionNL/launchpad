@@ -142,7 +142,7 @@ class MoveSeededViewAllLinksToFooterTest extends TestCase {
 		$mine    = $this->placement(id: 2, widgetId: 'object-list', content: self::link(label: 'Bekijk', href: '/x'));
 		$agenda  = $this->placement(id: 3, widgetId: 'calendar', content: self::link(label: 'Agenda', href: '/index.php/apps/calendar/'));
 		$byType  = ['object-list' => [$tasks, $mine], 'calendar' => [$agenda], 'announcements' => []];
-		$mapper  = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper  = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findByWidgetId')->willReturnCallback(fn (string $widgetId): array => $byType[$widgetId] ?? []);
 		$mapper->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
 			$this->updated[$p->getId()] = $p;
@@ -150,7 +150,7 @@ class MoveSeededViewAllLinksToFooterTest extends TestCase {
 		});
 		$step = new MoveSeededViewAllLinksToFooter(placements: $mapper);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('2 seeded view-all link(s) moved into the footer.');
 		$step->run($output);
 		$this->assertSame(expected: [1, 3], actual: array_keys($this->updated));
@@ -158,7 +158,7 @@ class MoveSeededViewAllLinksToFooterTest extends TestCase {
 		$this->assertSame(expected: 'header', actual: $mine->getContentArray()['headerLink']['placement']);
 
 		$this->updated = [];
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 		$this->assertSame(expected: [], actual: $this->updated);
 	}//end testRunUpdatesShippedPlacementsOnce()
 
@@ -168,9 +168,9 @@ class MoveSeededViewAllLinksToFooterTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailureIsAWarning(): void {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findByWidgetId')->willThrowException(new RuntimeException('db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new MoveSeededViewAllLinksToFooter(placements: $mapper);
 		$step->run($output);

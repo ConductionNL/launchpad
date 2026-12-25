@@ -135,7 +135,7 @@ class SummaryMailControllerTest extends TestCase {
 	 * @return SummaryMailPreference
 	 */
 	private function preference(): SummaryMailPreference {
-		$config = $this->createMock(originalClassName: IConfig::class);
+		$config = $this->createMock(IConfig::class);
 		$config->method('getUserValue')->willReturnCallback(
 			fn (string $user, string $app, string $key, $default='') => ($this->values["$user|$app|$key"] ?? $default)
 		);
@@ -159,16 +159,16 @@ class SummaryMailControllerTest extends TestCase {
 	private function controller(?string $uid, string $email='pieter@zuiddrecht.example'): SummaryMailController {
 		$user = null;
 		if ($uid !== null) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$user->method('getEMailAddress')->willReturn($email);
 		}
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new SummaryMailController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $session,
 			preference: $this->preference()
 		);

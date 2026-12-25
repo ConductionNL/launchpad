@@ -95,13 +95,13 @@ class HealthPingServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->cache = new HealthPingInMemoryFakeCache();
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->service = new HealthPingService(
 			transport: new PingTransport(
@@ -164,7 +164,7 @@ class HealthPingServiceTest extends TestCase {
 	 * @param list<int> $statuses The answers in order.
 	 */
 	private function clientAnswering(array $statuses): void {
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(function () use (&$statuses) {
 			$status = array_shift($statuses);
 			if ($status === 0) {
@@ -177,7 +177,7 @@ class HealthPingServiceTest extends TestCase {
 	}//end clientAnswering()
 
 	private function mockHttpResponse(int $status): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		return $response;
 	}//end mockHttpResponse()
@@ -191,7 +191,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 1, config: $this->baseConfig());
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -209,7 +209,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 2, config: $this->baseConfig());
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(function () {
 			usleep(5000);
 			return $this->mockHttpResponse(status: 200);
@@ -227,7 +227,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 3, config: $this->baseConfig(overrides: ['expectedStatus' => 200]));
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 503));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -242,7 +242,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 4, config: $this->baseConfig());
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new \Exception('connection refused'));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -263,7 +263,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 5, config: $this->baseConfig(overrides: ['healthUrl' => 'https://not-allowed.example.com/health']));
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('get');
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -306,7 +306,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 6, config: $this->baseConfig(overrides: ['pingInterval' => 300]));
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())
 			->method('get')
 			->willReturn($this->mockHttpResponse(status: 200));
@@ -332,7 +332,7 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 7, config: $this->baseConfig(overrides: ['pingInterval' => 30]));
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturn($this->mockHttpResponse(status: 200));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -344,12 +344,12 @@ class HealthPingServiceTest extends TestCase {
 		// configured — expire the cache entry so the next call re-attempts
 		// the (now fail-closed refused) ping.
 		$this->expireCacheEntryFor(placementId: 7);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
 		// Rebuild the service with a fresh appConfig mock reporting an
 		// empty allow-list, but the SAME cache instance (constructor takes
 		// an ICacheFactory, not the cache directly, so a fresh factory
 		// pointed at the same in-memory store keeps state).
-		$cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$cacheFactory->method('createDistributed')->willReturn($this->cache);
 		$this->appConfig->method('getValueString')->willReturn('');
 		$this->appConfig->method('getValueInt')->willReturn(HealthPingService::DEFAULT_LATENCY_THRESHOLD_MS);
@@ -546,7 +546,7 @@ class HealthPingServiceTest extends TestCase {
 		// Pre-seed a fresh (not-due) cache entry for placement 11.
 		$this->cache->set('badge_11', json_encode(['state' => 'online', 'latencyMs' => 5, 'checkedAtTs' => time()]));
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())->method('get')->willReturn($this->mockHttpResponse(status: 200));
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -564,7 +564,7 @@ class HealthPingServiceTest extends TestCase {
 		$due = $this->placementWithConfig(id: 20, config: $this->baseConfig(overrides: ['pingInterval' => 15]));
 		$this->placementMapper->method('findAll')->willReturn([$due]);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->never())->method('get');
 		$this->clientService->method('newClient')->willReturn($client);
 
@@ -606,9 +606,9 @@ class HealthPingServiceTest extends TestCase {
 		$placement = $this->placementWithConfig(id: 1, config: $this->baseConfig());
 		$this->placementMapper->method('find')->willReturn($placement);
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->expects($this->once())->method('get')->with(
-			$this->isType('string'),
+			$this->isString(),
 			['connect_timeout' => 5, 'timeout' => 10, 'http_errors' => false, 'allow_redirects' => false, 'nextcloud' => ['allow_local_address' => false]]
 		)->willReturn($this->mockHttpResponse(status: 200));
 		$this->clientService->method('newClient')->willReturn($client);

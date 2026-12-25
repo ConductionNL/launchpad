@@ -58,9 +58,9 @@ class SetupCommandTest extends TestCase {
 		parent::setUp();
 		$this->wizard = $this->createMock(SetupWizardService::class);
 		$this->settings = $this->createMock(AdminSettingsService::class);
-		$this->showcases = $this->createMock(originalClassName: DemoShowcasesService::class);
-		$this->roles = $this->createMock(originalClassName: RoleService::class);
-		$this->footer = $this->createMock(originalClassName: FooterService::class);
+		$this->showcases = $this->createMock(DemoShowcasesService::class);
+		$this->roles = $this->createMock(RoleService::class);
+		$this->footer = $this->createMock(FooterService::class);
 	}
 
 	/**

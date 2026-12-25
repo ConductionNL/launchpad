@@ -24,10 +24,11 @@ use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Db\RoleFeaturePermissionMapper::class)]
-#[UsesClass(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\GroupIdFilter::class)]
 #[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
 class RoleFeaturePermissionMapperTest extends TestCase {

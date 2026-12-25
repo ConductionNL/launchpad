@@ -28,14 +28,14 @@ trait OpenEnumeration {
 	 * @return UserEnumerationScope The scope.
 	 */
 	protected function openEnumeration(): UserEnumerationScope {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static fn (string $app, string $key, string $default=''): string => $default
 		);
 
 		return new UserEnumerationScope(
 			config: $config,
-			templates: $this->createMock(originalClassName: AdminTemplateService::class)
+			templates: $this->createMock(AdminTemplateService::class)
 		);
 	}//end openEnumeration()
 }//end trait

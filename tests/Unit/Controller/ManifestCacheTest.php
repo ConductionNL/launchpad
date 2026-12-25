@@ -53,9 +53,9 @@ class ManifestCacheTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
 
 	/**
@@ -66,17 +66,17 @@ class ManifestCacheTest extends TestCase {
 	 * @return ManifestCache The cache.
 	 */
 	private function cache(bool $available=true): ManifestCache {
-		$store = $this->createMock(originalClassName: ICache::class);
+		$store = $this->createMock(ICache::class);
 		$store->method('get')->willReturnCallback(fn (string $key): mixed => ($this->stored[$key] ?? null));
 		$store->method('set')->willReturnCallback(function (string $key, mixed $value, int $ttl): bool {
 			$this->stored[$key] = $value;
 			$this->stored['ttl:'.$key] = $ttl;
 			return true;
 		});
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('isAvailable')->willReturn($available);
 		$factory->method('createDistributed')->willReturn($store);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppVersion')->willReturn('1.2.3');
 
 		return new ManifestCache(cacheFactory: $factory, appManager: $apps);
@@ -138,11 +138,11 @@ class ManifestCacheTest extends TestCase {
 	public function testTheEndpointAnswersFromTheKeptManifest(): void {
 		$cache = $this->cache();
 		$cache->set(userId: 'pieter', manifest: ['$schema' => 'kept']);
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->expects(self::never())->method('get');
 
 		$controller = new ManifestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tools: new ManifestTools(container: $container, logger: new NullLogger(), cache: $cache),
 			caller: new ActionCaller(actionAuth: $this->actionAuth, userSession: $this->userSession),
 			userId: 'pieter'
@@ -170,7 +170,7 @@ class ManifestCacheTest extends TestCase {
 				return [];
 			}//end findAll()
 		};
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(static function (string $id) use ($objectService): object {
 			if ($id === 'OCA\OpenRegister\Service\ObjectService') {
 				return $objectService;
@@ -180,7 +180,7 @@ class ManifestCacheTest extends TestCase {
 		});
 
 		$controller = new ManifestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tools: new ManifestTools(container: $container, logger: new NullLogger(), cache: $cache),
 			caller: new ActionCaller(actionAuth: $this->actionAuth, userSession: $this->userSession),
 			userId: 'pieter'
@@ -199,11 +199,11 @@ class ManifestCacheTest extends TestCase {
 	 */
 	public function testAManifestBuiltWithoutOpenRegisterIsKept(): void {
 		$cache = $this->cache();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new \RuntimeException('not installed'));
 
 		$controller = new ManifestController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			tools: new ManifestTools(container: $container, logger: new NullLogger(), cache: $cache),
 			caller: new ActionCaller(actionAuth: $this->actionAuth, userSession: $this->userSession),
 			userId: 'pieter'

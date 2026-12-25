@@ -59,8 +59,8 @@ class RuleEvaluatorServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->adminTemplateService = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->attrResolver = $this->createMock(originalClassName: UserAttributeResolver::class);
+		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
+		$this->attrResolver = $this->createMock(UserAttributeResolver::class);
 		$this->service = new RuleEvaluatorService(
 			adminTemplateService: $this->adminTemplateService,
 			attrResolver: $this->attrResolver,

@@ -90,11 +90,11 @@ class AdminSettingsSearchShortcutsTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			guard: new RequestGuard(userSession: $session, groupManager: $groups, actionAuth: $auth),
 			sources: new AdminSettingsSources(
-				settingsService: $this->createMock(originalClassName: AdminSettingsService::class),
+				settingsService: $this->createMock(AdminSettingsService::class),
 				shortcuts: $service
 			),
 			context: new AdminSettingsContext(
-				css: $this->createMock(originalClassName: CustomCssService::class),
+				css: $this->createMock(CustomCssService::class),
 				responseHelper: new ResponseHelper(logger: new NullLogger())
 			)
 		);

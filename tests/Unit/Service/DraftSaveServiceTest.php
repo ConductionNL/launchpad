@@ -71,12 +71,12 @@ class DraftSaveServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->widgets     = $this->createMock(originalClassName: WidgetService::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
-		$this->roleWidgets = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
-		$this->dashboards  = $this->createMock(originalClassName: DashboardService::class);
-		$this->versions    = $this->createMock(originalClassName: DashboardVersionService::class);
-		$this->rules       = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$this->widgets     = $this->createMock(WidgetService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
+		$this->roleWidgets = $this->createMock(RoleFeaturePermissionService::class);
+		$this->dashboards  = $this->createMock(DashboardService::class);
+		$this->versions    = $this->createMock(DashboardVersionService::class);
+		$this->rules       = $this->createMock(ConditionalServiceInterface::class);
 
 		$this->widgets->method('getDashboardPlacements')->willReturn([
 			$this->placement(id: 1, gridY: 0),
@@ -151,7 +151,7 @@ class DraftSaveServiceTest extends TestCase {
 			guard: new DraftSaveGuard(
 				permissions: $this->permissions,
 				roleWidgets: $this->roleWidgets,
-				placements: $this->createMock(originalClassName: WidgetPlacementService::class),
+				placements: $this->createMock(WidgetPlacementService::class),
 				rules: new DraftRules(rules: $this->rules, permissions: $this->permissions)
 			),
 			dashboards: $this->dashboards,
@@ -195,7 +195,7 @@ class DraftSaveServiceTest extends TestCase {
 		$title = $this->placement(id: 3, gridY: 0);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$title->setWidgetId('title');
-		$this->widgets = $this->createMock(originalClassName: WidgetService::class);
+		$this->widgets = $this->createMock(WidgetService::class);
 		$this->widgets->method('getDashboardPlacements')->willReturn([$title, $this->placement(id: 1, gridY: 2)]);
 
 		$plan = $this->service()->plan(draft: $this->draft(placements: []));
@@ -322,7 +322,7 @@ class DraftSaveServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedRemovalStoresNothing(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canRemoveWidget')->willReturn(false);
 		$permissions->method('canAddWidget')->willReturn(true);
 		$permissions->method('widgetRefusal')->willReturn('This widget is required');
@@ -343,7 +343,7 @@ class DraftSaveServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAWidgetTheRoleMayNotAddRefusesTheSave(): void {
-		$roleWidgets = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roleWidgets = $this->createMock(RoleFeaturePermissionService::class);
 		$roleWidgets->method('isWidgetAllowed')->willReturn(false);
 		$this->roleWidgets = $roleWidgets;
 		$this->versions->expects($this->never())->method('saveWithVersion');

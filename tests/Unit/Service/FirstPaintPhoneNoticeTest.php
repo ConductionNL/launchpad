@@ -41,7 +41,7 @@ class FirstPaintPhoneNoticeTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(array $words=[]): IL10N {
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			callback: static fn (string $text): string => ($words[$text] ?? $text)
 		);

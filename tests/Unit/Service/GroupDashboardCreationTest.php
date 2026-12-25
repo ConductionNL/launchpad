@@ -54,19 +54,19 @@ class GroupDashboardCreationTest extends TestCase {
 			$direct[] = $assignment;
 		}
 
-		$mapper = $this->createMock(originalClassName: RoleAssignmentMapper::class);
+		$mapper = $this->createMock(RoleAssignmentMapper::class);
 		$mapper->method('findByUser')->willReturn($direct);
 		$mapper->method('findByGroupIds')->willReturn([]);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($kind === 'nc-admin');
 
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturn(['engineering']);
 
 		$roles = new RoleService(
 			mapper: $mapper,
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(IUserManager::class),
 			groupManager: $groups,
 			adminTemplateService: $templates,
 		);

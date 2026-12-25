@@ -110,7 +110,7 @@ class VisibilityRuleSetGoldenTest extends TestCase {
 			$matches[10 + $i] = $kind[1] === '+';
 		}
 
-		$evaluator = $this->getMockBuilder(className: RuleEvaluatorService::class)->disableOriginalConstructor()->getMock();
+		$evaluator = $this->getMockBuilder(RuleEvaluatorService::class)->disableOriginalConstructor()->getMock();
 		$evaluator->method('evaluateRule')->willReturnCallback(static function (ConditionalRule $rule, string $userId, ?array $groupsOverride=null, ?DateTimeInterface $nowOverride=null) use (&$log, $matches): bool {
 			$log[] = [$rule->getId(), $userId, $groupsOverride, $nowOverride?->format(DATE_ATOM)];
 			return $matches[$rule->getId()];

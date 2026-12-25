@@ -69,9 +69,9 @@ class WidgetProposalControllerTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->request     = $this->createMock(originalClassName: IRequest::class);
-		$this->proposals   = $this->createMock(originalClassName: WidgetProposalService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request     = $this->createMock(IRequest::class);
+		$this->proposals   = $this->createMock(WidgetProposalService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -84,13 +84,13 @@ class WidgetProposalControllerTest extends TestCase {
 	private function controller(bool $signedIn=true): WidgetProposalController {
 		$user = null;
 		if ($signedIn === true) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn('pieter');
 		}
 
 		$this->userSession->method('getUser')->willReturn($user);
 
-		$session = new SessionLog(userSession: $this->userSession, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$session = new SessionLog(userSession: $this->userSession, logger: $this->createMock(LoggerInterface::class));
 
 		return new WidgetProposalController(request: $this->request, proposals: $this->proposals, session: $session);
 	}//end controller()

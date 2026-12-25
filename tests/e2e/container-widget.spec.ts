@@ -18,7 +18,6 @@
  * The sorting scenarios of this capability live in
  * container-tile-sorting.spec.ts.
  *
- * @e2e openspec/specs/container-widget/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

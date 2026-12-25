@@ -62,14 +62,14 @@ class McpCatalogueToolsTilesTest extends TestCase {
 	private function tools(): McpCatalogueTools {
 		return new McpCatalogueTools(
 			gate: $this->gate,
-			services: new DashboardApiServices(dashboardService: $this->createMock(originalClassName: DashboardService::class)),
+			services: new DashboardApiServices(dashboardService: $this->createMock(DashboardService::class)),
 			history: new DashboardApiHistory(
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
+				treeService: $this->createMock(DashboardTreeService::class),
+				versionService: $this->createMock(DashboardVersionService::class),
+				analyticsService: $this->createMock(AnalyticsServiceInterface::class),
 				logger: new NullLogger()
 			),
-			sources: new McpCatalogueSources(templates: $this->createMock(originalClassName: AdminTemplateService::class), tiles: $this->tiles)
+			sources: new McpCatalogueSources(templates: $this->createMock(AdminTemplateService::class), tiles: $this->tiles)
 		);
 	}//end tools()
 

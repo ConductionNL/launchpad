@@ -88,7 +88,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		$session->method('getUser')->willReturn($this->sessionUser ? $user : null);
 
 		return new DashboardApiController(
-			request: $request ?? $this->createMock(originalClassName: IRequest::class),
+			request: $request ?? $this->createMock(IRequest::class),
 			services: new DashboardApiServices($this->dashboardService),
 			access: new DashboardApiAccess(permissionService: $this->permissionService, history: new DashboardApiHistory(
 				$this->treeService,
@@ -98,7 +98,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 			)),
 			context: new ActorResponses(actor: new RequestActor(
 				$session,
-				$this->createMock(originalClassName: ActionAuthService::class)
+				$this->createMock(ActionAuthService::class)
 			), responses: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(
 				logger: new NullLogger()
 			)))
@@ -210,7 +210,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 		$this->dashboardService->method('findPlacements')->willReturn([]);
 
 		foreach (['starters', 'none', 'other'] as $choice) {
-			$request = $this->createMock(originalClassName: IRequest::class);
+			$request = $this->createMock(IRequest::class);
 			$request->method('getParam')->willReturnMap([['widgets', null, $choice]]);
 			$this->controller(userId: 'alice', request: $request)->create(name: 'x');
 		}
@@ -540,7 +540,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 	 * @return DashboardVersionService The mock.
 	 */
 	private function versionServiceRunningSaves(): DashboardVersionService {
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->method('saveWithVersion')->willReturnCallback(
 			static fn (int $dashboardId, string $createdBy, \Closure $save): \OCA\LaunchPad\Db\Dashboard => $save()
 		);

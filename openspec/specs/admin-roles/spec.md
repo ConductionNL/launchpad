@@ -223,7 +223,6 @@ NOTE: Direct user assignment is the canonical explicit override — if an admin 
 - THEN the return value MUST be "admin"
 - AND the role source MUST be "nc-admin"
 - AND no assignment lookup is performed (NC admin is an unconditional override)
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testNcAdminAlwaysGetsAdminRole (phpunit)
 
 #### Scenario: Non-admin with direct user assignment
 - GIVEN a non-admin user "bob" with assignment `userId = "bob"`, `role = "editor"`
@@ -231,7 +230,6 @@ NOTE: Direct user assignment is the canonical explicit override — if an admin 
 - THEN the return value MUST be "editor"
 - AND the role source MUST be "user-assigned"
 - AND group assignments are NOT consulted
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testDirectUserAssignmentUsedAsIs and ::testDirectAssignmentBeatsHigherGroupRole (phpunit)
 
 #### Scenario: Multiple group memberships, highest role wins
 - GIVEN a user "charlie" who is a member of groups "engineering" and "sales"
@@ -242,7 +240,6 @@ NOTE: Direct user assignment is the canonical explicit override — if an admin 
 - THEN the return value MUST be "editor"
 - AND the role source MUST be "group-assigned:engineering"
 - NOTE: "editor" (rank 1) is higher privilege than "viewer" (rank 0); highest-rank group assignment wins. If sources are equally ranked, implementation may return any; spec does not mandate specific tie-breaking.
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testHighestGroupRoleWins (phpunit)
 
 #### Scenario: Direct user assignment used as-is, group assignments skipped
 - GIVEN a user "david" who is a member of group "engineering"
@@ -252,7 +249,6 @@ NOTE: Direct user assignment is the canonical explicit override — if an admin 
 - THEN the return value MUST be "admin"
 - AND the role source MUST be "user-assigned"
 - NOTE: The direct user assignment is used as-is. Group assignments are not consulted when a direct user assignment exists.
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testDirectAssignmentBeatsHigherGroupRole (phpunit)
 
 #### Scenario: No assignment, user has no role
 - GIVEN a user "eve" with no role assignment and not an NC admin
@@ -410,7 +406,6 @@ NOTE: This "direct-assignment-wins" rule is not a rank comparison — a direct "
 - THEN the role MUST be "viewer"
 - AND the source MUST be "user-assigned"
 - NOTE: The direct user assignment is used as-is. The system does NOT compare its rank against group assignments — group assignments are skipped entirely because a direct user assignment is present. A "viewer" direct assignment intentionally overrides a "admin" group assignment.
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testDirectAssignmentBeatsHigherGroupRole (phpunit)
 
 #### Scenario: Highest group role wins
 - GIVEN a user "charlie" who is a member of groups "engineering" and "sales"
@@ -419,7 +414,6 @@ NOTE: This "direct-assignment-wins" rule is not a rank comparison — a direct "
 - WHEN the system resolves charlie's effective role
 - THEN the role MUST be "editor"
 - AND the source MUST be "group-assigned:engineering" (or implementation-specific choice if equally ranked)
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testHighestGroupRoleWins (phpunit)
 
 #### Scenario: NC admin overrides all assignments
 - GIVEN a Nextcloud admin "admin-user"
@@ -428,7 +422,6 @@ NOTE: This "direct-assignment-wins" rule is not a rank comparison — a direct "
 - THEN the role MUST be "admin"
 - AND the source MUST be "nc-admin"
 - NOTE: NC admin status is the ultimate override; explicit assignments do not restrict NC admins
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testNcAdminAlwaysGetsAdminRole (phpunit)
 
 ### Requirement: REQ-ROLE-010 Cascade on User Deletion
 

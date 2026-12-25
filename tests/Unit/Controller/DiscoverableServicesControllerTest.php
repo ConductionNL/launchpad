@@ -39,10 +39,10 @@ class DiscoverableServicesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testShowAnswersTheList(): void {
-		$services = $this->createMock(originalClassName: FoundServicesService::class);
+		$services = $this->createMock(FoundServicesService::class);
 		$services->method('getServices')->willReturn([['name' => 'Grafana', 'url' => 'http://localhost:3000']]);
 
-		$response = (new DiscoverableServicesController(request: $this->createMock(originalClassName: IRequest::class), foundServices: $services))->show();
+		$response = (new DiscoverableServicesController(request: $this->createMock(IRequest::class), foundServices: $services))->show();
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 		self::assertSame(expected: ['services' => [['name' => 'Grafana', 'url' => 'http://localhost:3000']]], actual: $response->getData());
@@ -55,11 +55,11 @@ class DiscoverableServicesControllerTest extends TestCase {
 	 */
 	public function testUpdateStoresTheList(): void {
 		$submitted = [['name' => 'Grafana', 'url' => 'HTTP://localhost:3000/']];
-		$services = $this->createMock(originalClassName: FoundServicesService::class);
+		$services = $this->createMock(FoundServicesService::class);
 		$services->expects($this->once())->method('setServices')->with($submitted)
 			->willReturn([['name' => 'Grafana', 'url' => 'http://localhost:3000']]);
 
-		$response = (new DiscoverableServicesController(request: $this->createMock(originalClassName: IRequest::class), foundServices: $services))
+		$response = (new DiscoverableServicesController(request: $this->createMock(IRequest::class), foundServices: $services))
 			->update(services: $submitted);
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
@@ -72,11 +72,11 @@ class DiscoverableServicesControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testUpdateRefusesAnInvalidList(): void {
-		$services = $this->createMock(originalClassName: FoundServicesService::class);
+		$services = $this->createMock(FoundServicesService::class);
 		$refusal = new InvalidArgumentException(message: '"ftp://a" is not a web address starting with http:// or https://.');
 		$services->method('setServices')->willThrowException($refusal);
 
-		$response = (new DiscoverableServicesController(request: $this->createMock(originalClassName: IRequest::class), foundServices: $services))
+		$response = (new DiscoverableServicesController(request: $this->createMock(IRequest::class), foundServices: $services))
 			->update(services: [['name' => 'x', 'url' => 'ftp://a']]);
 
 		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());

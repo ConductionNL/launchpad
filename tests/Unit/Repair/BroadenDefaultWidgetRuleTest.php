@@ -60,8 +60,8 @@ class BroadenDefaultWidgetRuleTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
-		$this->output = $this->createMock(originalClassName: IOutput::class);
+		$this->mapper = $this->createMock(RoleFeaturePermissionMapper::class);
+		$this->output = $this->createMock(IOutput::class);
 	}//end setUp()
 
 	/**
@@ -70,7 +70,7 @@ class BroadenDefaultWidgetRuleTest extends TestCase {
 	 * @return BroadenDefaultWidgetRule
 	 */
 	private function step(): BroadenDefaultWidgetRule {
-		return new BroadenDefaultWidgetRule($this->mapper, $this->createMock(originalClassName: LoggerInterface::class));
+		return new BroadenDefaultWidgetRule($this->mapper, $this->createMock(LoggerInterface::class));
 	}//end step()
 
 	/**
@@ -170,12 +170,12 @@ class BroadenDefaultWidgetRuleTest extends TestCase {
 		$this->output->expects($this->once())->method('warning')->with($this->stringContains(string: 'db gone'));
 		$this->step()->run($this->output);
 
-		$mapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
+		$mapper = $this->createMock(RoleFeaturePermissionMapper::class);
 		$mapper->method('findByGroupId')->willReturn(self::rule(allowed: ['activity', 'recommendations']));
 		$mapper->method('update')->willThrowException(new RuntimeException('read-only'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with($this->stringContains(string: 'read-only'));
-		(new BroadenDefaultWidgetRule($mapper, $this->createMock(originalClassName: LoggerInterface::class)))->run($output);
+		(new BroadenDefaultWidgetRule($mapper, $this->createMock(LoggerInterface::class)))->run($output);
 	}//end testFailuresAreWarnings()
 	/**
 	 * A rule an older version widened to its own-type list gains the types
@@ -214,14 +214,14 @@ class BroadenDefaultWidgetRuleTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableTypeListIsAWarning(): void {
-		$rule = $this->createMock(originalClassName: RoleFeaturePermission::class);
+		$rule = $this->createMock(RoleFeaturePermission::class);
 		$rule->method('getAllowedWidgetsDecoded')->willThrowException(new RuntimeException('widget type list malformed'));
 		$this->mapper->method('findByGroupId')->willReturn($rule);
 		$this->mapper->expects($this->never())->method('update');
 		$this->output->expects($this->never())->method('info');
 		$this->output->expects($this->once())->method('warning')
 			->with('The default widget rule was not widened: widget type list malformed');
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')
 			->with(message: '[BroadenDefaultWidgetRule] could not read the widget type lists: widget type list malformed');
 

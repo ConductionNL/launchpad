@@ -74,11 +74,11 @@ class SharingPolicyTest extends TestCase {
 	 * @return SharingLimits The limits.
 	 */
 	private function limits(): SharingLimits {
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('getValue')->willReturnCallback(
 			fn (string $key, mixed $default = null): mixed => $this->storedValue(key: $key, default: $default)
 		);
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnCallback(
 			fn (string $userId): array => $this->memberships[$userId] ?? []
 		);
@@ -213,7 +213,7 @@ class SharingPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSettingsAreReadWithTheirDefaults(): void {
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('getAllAsArray')->willReturnOnConsecutiveCalls(
 			[],
 			['sharing_allowed_groups' => ['sales']],
@@ -240,7 +240,7 @@ class SharingPolicyTest extends TestCase {
 	 */
 	public function testTheSettingsAreWrittenWhenGiven(): void {
 		$written = [];
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('setSetting')->willReturnCallback(function (string $key, mixed $value) use (&$written): AdminSetting {
 			$written[$key] = $value;
 			return new AdminSetting();
@@ -268,16 +268,16 @@ class SharingPolicyTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheCreateRouteAppliesThePolicy(): void {
-		$service = $this->createMock(originalClassName: PublicShareService::class);
+		$service = $this->createMock(PublicShareService::class);
 		$share = new PublicShare();
 		$service->expects($this->once())->method('createPublicShare')
 			->with('dash-uuid', 'pieter', null, '2026-12-31')
 			->willReturn($share);
 		$controller = new PublicShareController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			shareService: $service,
 			shareContext: new PublicShareContext(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			userId: 'pieter',
 			rules: new PublicShareRules(limits: $this->limits()),
 		);
@@ -287,10 +287,10 @@ class SharingPolicyTest extends TestCase {
 
 		$this->stored = ['public_links_allowed' => false];
 		$off = new PublicShareController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			shareService: $service,
 			shareContext: new PublicShareContext(),
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 			userId: 'pieter',
 			rules: new PublicShareRules(limits: $this->limits()),
 		);
@@ -305,13 +305,13 @@ class SharingPolicyTest extends TestCase {
 	 */
 	public function testTheAdminEndpointStoresThePolicy(): void {
 		$written = [];
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('setSetting')->willReturnCallback(function (string $key, mixed $value) use (&$written): AdminSetting {
 			$written[$key] = $value;
 			return new AdminSetting();
 		});
 		$controller = new SharingPolicyController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			settings: new AdminSettingsService(settingMapper: $mapper),
 			responseHelper: new ResponseHelper(logger: new NullLogger()),
 		);
@@ -333,13 +333,13 @@ class SharingPolicyTest extends TestCase {
 	 */
 	public function testTheAdminEndpointStoresTheScreenLinkSwitch(): void {
 		$written = [];
-		$mapper = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$mapper = $this->createMock(AdminSettingMapper::class);
 		$mapper->method('setSetting')->willReturnCallback(function (string $key, mixed $value) use (&$written): AdminSetting {
 			$written[$key] = $value;
 			return new AdminSetting();
 		});
 		$controller = new SharingPolicyController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			settings: new AdminSettingsService(settingMapper: $mapper),
 			responseHelper: new ResponseHelper(logger: new NullLogger()),
 		);

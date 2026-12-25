@@ -219,7 +219,7 @@ class CallerGuardGoldenTest extends TestCase {
 					$name === ActionCaller::class => new ActionCaller(actionAuth: $auth, userSession: $session),
 					$name === RequestActor::class && $target === ActorResponses::class => new RequestActor(userSession: $session, actionAuth: $auth),
 					$name === MetadataApiCaller::class => new MetadataApiCaller(
-						sources: $this->createMock(originalClassName: \OCA\LaunchPad\Controller\MetadataSources::class),
+						sources: $this->createMock(\OCA\LaunchPad\Controller\MetadataSources::class),
 						actionAuth: $auth,
 						userSession: $session
 					),
@@ -240,7 +240,7 @@ class CallerGuardGoldenTest extends TestCase {
 						],
 						true
 					) => $build($name),
-					default => $this->createMock(originalClassName: $name),
+					default => $this->createMock($name),
 				};
 			}
 

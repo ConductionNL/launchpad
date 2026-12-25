@@ -194,6 +194,8 @@ class PermissionServiceGroupAdminTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/permissions/spec.md
+	 * @spec openspec/specs/permissions/spec.md#scenario-a-sysadmin-edits-a-view-only-group-dashboard
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-group-s-admin-edits-its-group-dashboard
 	 */
 	#[DataProvider('teamDashboardLevels')]
 	public function testTheTeamDashboardLevelPerUser(string $userId, string $stored, string $expected): void {
@@ -214,6 +216,8 @@ class PermissionServiceGroupAdminTest extends TestCase {
 	 * of a group they are no member of.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-a-group-admin-of-another-group-cannot-edit
 	 */
 	public function testAGroupAdminOfAnotherGroupCannotEdit(): void {
 		$this->withLevel(level: Dashboard::PERMISSION_VIEW_ONLY);
@@ -226,6 +230,8 @@ class PermissionServiceGroupAdminTest extends TestCase {
 	 * The group's admin adds widgets to its dashboard, like a sysadmin.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-group-s-admin-edits-its-group-dashboard
 	 */
 	public function testTheGroupAdminAddsWidgets(): void {
 		$this->withLevel(level: Dashboard::PERMISSION_VIEW_ONLY);
@@ -240,6 +246,8 @@ class PermissionServiceGroupAdminTest extends TestCase {
 	 * grants nothing: only sysadmins edit its dashboard.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-default-group-dashboard-stays-read-only-for-group-admins
 	 */
 	public function testTheDefaultGroupDashboardStaysReadOnlyForAGroupAdmin(): void {
 		$this->withLevel(level: Dashboard::PERMISSION_VIEW_ONLY);
@@ -260,6 +268,8 @@ class PermissionServiceGroupAdminTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/permissions/spec.md
+	 * @spec openspec/specs/permissions/spec.md#scenario-a-sysadmin-edits-a-view-only-group-dashboard
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-group-s-admin-edits-its-group-dashboard
 	 */
 	public function testTheEnvelopeLevelMatchesTheEditCheck(): void {
 		$this->withLevel(level: Dashboard::PERMISSION_VIEW_ONLY);

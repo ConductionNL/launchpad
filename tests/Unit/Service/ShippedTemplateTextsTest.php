@@ -24,11 +24,6 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Service\DemoSeedLanguages
- * @uses \OCA\LaunchPad\Service\DemoSeedTranslation
- */
 #[CoversClass(\OCA\LaunchPad\Service\ShippedTemplateTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DemoSeedLanguages::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DemoSeedTranslation::class)]

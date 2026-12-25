@@ -13,29 +13,29 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AcknowledgementController;
 use OCA\LaunchPad\Controller\AcknowledgementTools;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\AnnouncementManagers;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\UserResponses;
+use ReflectionMethod;
 
 /**
  * Who may download an acknowledgement report as CSV, and what the file holds.
- *
- * @covers \OCA\LaunchPad\Controller\AcknowledgementController
- *
- * @uses \OCA\LaunchPad\Controller\AcknowledgementTools
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\UserResponses
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AcknowledgementController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AcknowledgementTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class AcknowledgementControllerCsvTest extends TestCase {
 
 	/**
@@ -66,7 +66,7 @@ class AcknowledgementControllerCsvTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		$this->service = $this->createMock(AcknowledgementService::class);
-		$this->roles = $this->createMock(originalClassName: AnnouncementManagers::class);
+		$this->roles = $this->createMock(AnnouncementManagers::class);
 		$this->groups = $this->createMock(IGroupManager::class);
 	}//end setUp()
 
@@ -83,7 +83,7 @@ class AcknowledgementControllerCsvTest extends TestCase {
 			tools: new AcknowledgementTools(
 				acknowledgements: $this->service,
 				managers: $this->roles,
-				logger: $this->createMock(originalClassName: LoggerInterface::class)
+				logger: $this->createMock(LoggerInterface::class)
 			),
 			groupManager: $this->groups,
 			context: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(logger: new NullLogger()))

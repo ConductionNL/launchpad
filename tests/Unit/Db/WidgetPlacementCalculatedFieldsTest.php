@@ -19,15 +19,16 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\PlacementUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the calculated-fields column of WidgetPlacement and its update path.
- *
- * @covers \OCA\LaunchPad\Db\WidgetPlacement
- * @covers \OCA\LaunchPad\Service\PlacementUpdater
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class WidgetPlacementCalculatedFieldsTest extends TestCase {
 
 	/**

@@ -249,7 +249,7 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 		$this->assertSame(expected: [], actual: $captured[6]->getContentArray());
 		foreach ($captured as $placement) {
 			$this->assertNull(actual: $placement->getTileType());
-			$this->assertLessThanOrEqual(expected: 12, actual: $placement->getGridX() + $placement->getGridWidth());
+			$this->assertLessThanOrEqual(12, actual: $placement->getGridX() + $placement->getGridWidth());
 		}
 	}//end testStarterSeedSetInsertsTheStarterWidgets()
 
@@ -501,9 +501,9 @@ class DashboardServiceCreateDefaultsTest extends TestCase {
 	 * @return IFactory
 	 */
 	private function englishL10n(): IFactory {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return $factory;

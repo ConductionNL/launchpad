@@ -51,7 +51,7 @@ class StoreInstallsTest extends TestCase {
 	 * @return StoreInstalls The record.
 	 */
 	private function installs(?StoreOpenLinks $links=null): StoreInstalls {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -123,7 +123,7 @@ class StoreInstallsTest extends TestCase {
 		$installs->record(slug: 'intranet-gemeente', version: '2.3.0', dashboard: ['id' => 41, 'uuid' => 'uuid-41']);
 		$installs->record(slug: 'managementinfo', version: '1.0.0', dashboard: ['id' => 52, 'uuid' => 'uuid-52']);
 
-		$listener = new StoreInstallsListener(installs: $installs, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$listener = new StoreInstallsListener(installs: $installs, logger: $this->createMock(LoggerInterface::class));
 		$listener->handle(
 			event: new DashboardDeletedEvent(
 				dashboardUuid: 'uuid-41',
@@ -147,7 +147,7 @@ class StoreInstallsTest extends TestCase {
 		$installs = $this->installs();
 		$installs->record(slug: 'intranet-gemeente', version: '2.3.0', dashboard: ['id' => 41, 'uuid' => 'uuid-41']);
 
-		$listener = new StoreInstallsListener(installs: $installs, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$listener = new StoreInstallsListener(installs: $installs, logger: $this->createMock(LoggerInterface::class));
 		$listener->handle(
 			event: new DashboardDeletedEvent(
 				dashboardUuid: 'uuid-41',
@@ -168,7 +168,7 @@ class StoreInstallsTest extends TestCase {
 	 */
 	public function testTheControllerRecordsAndAnnotates(): void {
 		$installs = $this->installs();
-		$service = $this->createMock(originalClassName: StoreService::class);
+		$service = $this->createMock(StoreService::class);
 		$service->method('install')->willReturnOnConsecutiveCalls(
 			[
 				'success' => true, 'message' => 'Installed 2 of 2.', 'components' => [], 'version' => '2.3.0', 'dashboardIds' => [41, 42],
@@ -179,12 +179,12 @@ class StoreInstallsTest extends TestCase {
 		$service->method('search')->willReturn(
 			['outcome' => 'ok', 'cards' => [['slug' => 'intranet-gemeente', 'version' => '2.3.0']]]
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('admin');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$controller = new StoreController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			storeService: $service,
 			userSession: $session,
 			flow: new StoreInstallFlow(installs: $installs)
@@ -209,9 +209,9 @@ class StoreInstallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInstalledCardOpensItsDashboard(): void {
-		$tree = $this->createMock(originalClassName: DashboardTreeService::class);
+		$tree = $this->createMock(DashboardTreeService::class);
 		$tree->method('computePath')->willReturnMap([['uuid-41', '/intranet'], ['uuid-52', '']]);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->willReturnCallback(
 			fn (string $routeName, array $arguments=[]): string => '/index.php/apps/launchpad/'.($arguments['deepLink'] ?? '')
 		);
@@ -235,7 +235,7 @@ class StoreInstallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheInstalledPlacementIdsAreRecorded(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -247,7 +247,7 @@ class StoreInstallsTest extends TestCase {
 		$first->setId(7);
 		$second = new WidgetPlacement();
 		$second->setId(9);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturnCallback(
 			static fn (int $dashboardId): array => match ($dashboardId) {
 				41 => [$first, $second],
@@ -281,9 +281,9 @@ class StoreInstallsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadablePathOpensNothing(): void {
-		$tree = $this->createMock(originalClassName: DashboardTreeService::class);
+		$tree = $this->createMock(DashboardTreeService::class);
 		$tree->method('computePath')->willThrowException(new \RuntimeException('gone'));
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->expects($this->never())->method('linkToRoute');
 
 		$this->assertSame(expected: '', actual: (new StoreOpenLinks(urls: $urls, tree: $tree))->openUrl(uuid: 'uuid-9'));

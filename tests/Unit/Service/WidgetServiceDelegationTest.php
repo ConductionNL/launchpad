@@ -31,20 +31,20 @@ use OCP\Dashboard\IManager;
 use OCP\Dashboard\IWidget;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\WidgetService
- * @uses   \OCA\LaunchPad\Service\WidgetPlatform
- * @uses   \OCA\LaunchPad\Service\WidgetRendering
- * @uses   \OCA\LaunchPad\Service\MenuService
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\LinksContentValidator
- * @uses   \OCA\LaunchPad\Service\TextTableValidator
- * @uses   \OCA\LaunchPad\Service\MapContentValidator
- * @uses   \OCA\LaunchPad\Service\BookmarkImportPlan
- */
+#[CoversClass(\OCA\LaunchPad\Service\WidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WidgetPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WidgetRendering::class)]
+#[UsesClass(\OCA\LaunchPad\Service\MenuService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LinksContentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TextTableValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\MapContentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BookmarkImportPlan::class)]
 class WidgetServiceDelegationTest extends TestCase {
 	private IManager&MockObject $manager;
 	private IUserSession&MockObject $session;

@@ -69,18 +69,18 @@ class DashboardShareAudienceEventTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->service = $this->createMock(originalClassName: DashboardShareService::class);
-		$dispatcher    = $this->createMock(originalClassName: IEventDispatcher::class);
+		$this->service = $this->createMock(DashboardShareService::class);
+		$dispatcher    = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(function (object $event): void {
 			$this->events[] = $event;
 		});
 		$this->controller = new DashboardShareApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			shareService: $this->service,
 			tools: new ShareApiTools(
-				userManager: $this->createMock(originalClassName: IUserManager::class),
-				groupManager: $this->createMock(originalClassName: IGroupManager::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				userManager: $this->createMock(IUserManager::class),
+				groupManager: $this->createMock(IGroupManager::class),
+				logger: $this->createMock(LoggerInterface::class),
 				events: $dispatcher
 			),
 			userId: 'alice'

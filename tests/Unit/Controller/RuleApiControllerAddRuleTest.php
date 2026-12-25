@@ -17,7 +17,11 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\ActionCaller;
+use OCA\LaunchPad\Controller\CallerResponses;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Controller\RuleApiController;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\ConditionalService;
@@ -27,23 +31,19 @@ use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
-use OCA\LaunchPad\Controller\ResponseHelper;
-use OCA\LaunchPad\Controller\ActionCaller;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\CallerResponses;
-use OCA\LaunchPad\Controller\UserResponses;
+use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\RuleApiController
- * @uses   \OCA\LaunchPad\Controller\ActionCaller
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Db\ConditionalRule
- * @uses   \OCA\LaunchPad\Controller\CallerResponses
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- */
+#[CoversClass(\OCA\LaunchPad\Controller\RuleApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\CallerResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class RuleApiControllerAddRuleTest extends TestCase {
 	private ConditionalService&MockObject $rules;
 	private PermissionService&MockObject $permissions;

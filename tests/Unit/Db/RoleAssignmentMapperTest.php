@@ -22,14 +22,15 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\RoleAssignmentMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\RoleAssignmentMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\GroupIdFilter
- * @uses \OCA\LaunchPad\Db\RoleAssignment
- */
+#[CoversClass(\OCA\LaunchPad\Db\RoleAssignmentMapper::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\GroupIdFilter::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleAssignment::class)]
 class RoleAssignmentMapperTest extends TestCase {
 
 	/**

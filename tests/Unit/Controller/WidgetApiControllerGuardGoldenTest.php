@@ -195,7 +195,7 @@ class WidgetApiControllerGuardGoldenTest extends TestCase {
 						],
 						true
 					) => $build($name),
-					default => $this->createMock(originalClassName: $name),
+					default => $this->createMock($name),
 				};
 			}
 

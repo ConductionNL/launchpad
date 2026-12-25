@@ -18,11 +18,11 @@ declare(strict_types=1);
 namespace Unit\BackgroundJob;
 
 use OCA\LaunchPad\BackgroundJob\TemplateResyncRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\BackgroundJob\TemplateResyncRequest
- */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\TemplateResyncRequest::class)]
 class TemplateResyncRequestTest extends TestCase {
 	public function testACompleteArgumentIsParsed(): void {
 		$request = new TemplateResyncRequest(['templateId' => '12', 'strategy' => 'merge', 'actingAdminId' => 'admin']);
@@ -33,9 +33,7 @@ class TemplateResyncRequestTest extends TestCase {
 		$this->assertTrue($request->isComplete());
 	}
 
-	/**
-	 * @dataProvider incompleteArguments
-	 */
+	#[DataProvider('incompleteArguments')]
 	public function testIncompleteArgumentsAreNotComplete(mixed $argument): void {
 		$this->assertFalse((new TemplateResyncRequest($argument))->isComplete());
 	}

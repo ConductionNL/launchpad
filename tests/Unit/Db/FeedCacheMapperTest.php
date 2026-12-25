@@ -24,13 +24,14 @@ namespace Unit\Db;
 use DateTimeImmutable;
 use OCA\LaunchPad\Db\FeedCache;
 use OCA\LaunchPad\Db\FeedCacheMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\FeedCacheMapper
- * @uses \OCA\LaunchPad\Db\ColumnMatchQueries
- * @uses \OCA\LaunchPad\Db\FeedCache
- */
+#[CoversClass(\OCA\LaunchPad\Db\FeedCacheMapper::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
+#[UsesClass(\OCA\LaunchPad\Db\FeedCache::class)]
 class FeedCacheMapperTest extends TestCase {
 
 	/**

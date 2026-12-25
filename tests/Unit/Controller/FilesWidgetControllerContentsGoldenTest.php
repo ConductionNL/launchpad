@@ -38,22 +38,23 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The endpoint answers, case by case.
- *
- * @covers \OCA\LaunchPad\Controller\FilesWidgetController
- * @uses   \OCA\LaunchPad\Controller\FilesWidgetSources
- * @uses   \OCA\LaunchPad\Controller\FilesWidgetAccess
- * @uses   \OCA\LaunchPad\Service\FilesWidgetService
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Exception\FolderNotFoundException
- * @uses   \OCA\LaunchPad\Exception\NoAccessException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
  */
+#[CoversClass(\OCA\LaunchPad\Controller\FilesWidgetController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\FilesWidgetSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\FilesWidgetAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FilesWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\FolderNotFoundException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\NoAccessException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 class FilesWidgetControllerContentsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/files-widget-contents.json';

@@ -44,20 +44,20 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Controller\ActionMatrixController
- * @covers \OCA\LaunchPad\Controller\EmbedSdkController
- * @covers \OCA\LaunchPad\Controller\ResourceController
- * @covers \OCA\LaunchPad\Controller\ResourceServeController
- * @covers \OCA\LaunchPad\Controller\RoleFeaturePermissionApiController
- * @uses   \OCA\LaunchPad\Controller\ResourceTools
- * @uses   \OCA\LaunchPad\Controller\ServeTools
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Db\RoleFeaturePermission
- */
+#[CoversClass(\OCA\LaunchPad\Controller\ActionMatrixController::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\EmbedSdkController::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\ResourceController::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\ResourceServeController::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\RoleFeaturePermissionApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResourceTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ServeTools::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleFeaturePermission::class)]
 class ControllerIoFailureArmsTest extends TestCase {
 
 	protected function tearDown(): void {

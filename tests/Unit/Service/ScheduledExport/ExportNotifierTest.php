@@ -29,14 +29,15 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ExportNotifier
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-006-retry-with-exponential-backoff-and-dead-letter
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ExportNotifier::class)]
 class ExportNotifierTest extends TestCase {
 
 	/**

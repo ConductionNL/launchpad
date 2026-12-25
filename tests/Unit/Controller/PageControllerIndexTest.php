@@ -26,29 +26,30 @@ use OCA\LaunchPad\Controller\AnnouncementController;
 use OCA\LaunchPad\Controller\AnnouncementReadController;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\DashboardPayloads;
-use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageController;
+use OCA\LaunchPad\Controller\PageDashboards;
+use OCA\LaunchPad\Controller\PageSettingsSources;
+use OCA\LaunchPad\Controller\PageSources;
 use OCA\LaunchPad\Controller\PreferencesController;
 use OCA\LaunchPad\Controller\RequestActor;
 use OCA\LaunchPad\Controller\WorkspaceApiReads;
-use OCA\LaunchPad\Service\ActionAuthService;
-use OCA\LaunchPad\Controller\PageSettingsSources;
-use OCA\LaunchPad\Controller\PageSources;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
+use OCA\LaunchPad\Service\AnalyticsService;
 use OCA\LaunchPad\Service\CustomCssService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\PageFooter;
 use OCA\LaunchPad\Service\PublicStartPage;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
-use OCA\LaunchPad\Service\AnalyticsService;
 use OCA\LaunchPad\Service\SearchShortcutService;
 use OCA\LaunchPad\Service\SharingLimits;
 use OCA\LaunchPad\Service\WidgetService;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IConfig;
@@ -56,50 +57,49 @@ use OCP\IRequest;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
-use OCP\AppFramework\Http\JSONResponse;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\PageController
- * @uses   \OCA\LaunchPad\Controller\AllowedWidgetFilter
- * @uses   \OCA\LaunchPad\Controller\PageSettingsSources
- * @uses   \OCA\LaunchPad\Controller\PageSources
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\InitialStateBuilder
- * @uses   \OCA\LaunchPad\Support\FleetAppId
- * @uses \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- * @uses \OCA\LaunchPad\Controller\DashboardPayloads
- * @uses \OCA\LaunchPad\Controller\FirstPaintPage
- * @uses \OCA\LaunchPad\Controller\MoreMenuFirstLoad
- * @uses \OCA\LaunchPad\Controller\PageDashboards
- * @uses \OCA\LaunchPad\Controller\RequestActor
- * @uses \OCA\LaunchPad\Controller\ShellBootReads
- * @uses \OCA\LaunchPad\Controller\VisibleDashboards
- * @uses \OCA\LaunchPad\Service\FirstPaintAnnouncement
- * @uses \OCA\LaunchPad\Service\FirstPaintBanner
- * @uses \OCA\LaunchPad\Service\FirstPaintFill
- * @uses \OCA\LaunchPad\Service\FirstPaintGridEngine
- * @uses \OCA\LaunchPad\Service\FirstPaintLayout
- * @uses \OCA\LaunchPad\Service\FirstPaintLook
- * @uses \OCA\LaunchPad\Service\FirstPaintNotices
- * @uses \OCA\LaunchPad\Service\FirstPaintProse
- * @uses \OCA\LaunchPad\Service\FirstPaintShell
- * @uses \OCA\LaunchPad\Service\StartPageReaderTexts
- * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Controller\WorkspaceApiReads
- * @uses \OCA\LaunchPad\Service\UnavailableNcWidgets
- * @uses \OCA\LaunchPad\Controller\CarriedApiRead
- * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
- */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AllowedWidgetFilter::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\InitialStateBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Support\FleetAppId::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardPayloads::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\FirstPaintPage::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\MoreMenuFirstLoad::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageReaderTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceApiReads::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\CarriedApiRead::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
 	private array $params = [];
@@ -194,16 +194,16 @@ class PageControllerIndexTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboards    = $this->createMock(originalClassName: DashboardService::class);
-		$this->widgets       = $this->createMock(originalClassName: WidgetService::class);
-		$this->templates     = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->permissions   = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
-		$this->tree          = $this->createMock(originalClassName: DashboardTreeService::class);
-		$this->adminSettings = $this->createMock(originalClassName: AdminSettingsService::class);
-		$this->appManager    = $this->createMock(originalClassName: IAppManager::class);
-		$this->config        = $this->createMock(originalClassName: IConfig::class);
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->session       = $this->createMock(originalClassName: IUserSession::class);
+		$this->dashboards    = $this->createMock(DashboardService::class);
+		$this->widgets       = $this->createMock(WidgetService::class);
+		$this->templates     = $this->createMock(AdminTemplateService::class);
+		$this->permissions   = $this->createMock(RoleFeaturePermissionService::class);
+		$this->tree          = $this->createMock(DashboardTreeService::class);
+		$this->adminSettings = $this->createMock(AdminSettingsService::class);
+		$this->appManager    = $this->createMock(IAppManager::class);
+		$this->config        = $this->createMock(IConfig::class);
+		$this->logger        = $this->createMock(LoggerInterface::class);
+		$this->session       = $this->createMock(IUserSession::class);
 
 		$this->widgets->method('getWidgetCatalogue')->willReturn([['id' => 'notes'], ['id' => 'calendar']]);
 		$this->config->method('getUserValue')->willReturnCallback(
@@ -233,16 +233,16 @@ class PageControllerIndexTest extends TestCase {
 		?PageFooter $footer=null,
 		?AnalyticsService $analytics=null
 	): PageController {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			callback: function (string $key, mixed $value): void {
 				$this->state[$key] = json_decode((string) json_encode($value), true);
 			}
 		);
-		$css = $this->createMock(originalClassName: CustomCssService::class);
+		$css = $this->createMock(CustomCssService::class);
 		$css->method('getGlobalCss')->willReturn('.x{}');
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default=null): mixed => ($this->params[$key] ?? $default)
 		);
@@ -261,9 +261,9 @@ class PageControllerIndexTest extends TestCase {
 				treeService: $this->tree,
 				logger: $this->logger,
 				adminSettingsService: $this->adminSettings,
-				publicStartPage: $this->createMock(originalClassName: PublicStartPage::class),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
+				publicStartPage: $this->createMock(PublicStartPage::class),
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				searchShortcuts: $this->createMock(SearchShortcutService::class),
 				customCss: $css,
 				appManager: $this->appManager,
 				config: $this->config,
@@ -298,7 +298,7 @@ class PageControllerIndexTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -373,7 +373,7 @@ class PageControllerIndexTest extends TestCase {
 	 */
 	public function testThePageCarriesWhetherViewAnalyticsIsOn(): void {
 		$this->signIn(uid: 'pieter');
-		$analytics = $this->createMock(originalClassName: AnalyticsService::class);
+		$analytics = $this->createMock(AnalyticsService::class);
 		$analytics->method('isGloballyEnabled')->willReturn(false);
 
 		$this->controller(analytics: $analytics)->index();
@@ -530,7 +530,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 
@@ -581,7 +581,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 
@@ -651,7 +651,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 
@@ -708,7 +708,7 @@ class PageControllerIndexTest extends TestCase {
 			actual: $this->state['sharingPolicy']
 		);
 
-		$sharing = $this->createMock(originalClassName: SharingLimits::class);
+		$sharing = $this->createMock(SharingLimits::class);
 		$sharing->method('mayShare')->with('pieter')->willReturn(false);
 		$sharing->method('publicLinksAllowed')->willReturn(false);
 		// REQ-KIOSK-007: the screen link switch rides along.
@@ -736,7 +736,7 @@ class PageControllerIndexTest extends TestCase {
 		$this->assertNull(actual: $this->state['effectiveFooter']);
 		$this->assertSame(expected: 'en', actual: $this->state['viewerLocale']);
 
-		$footer = $this->createMock(originalClassName: PageFooter::class);
+		$footer = $this->createMock(PageFooter::class);
 		$footer->method('footerFor')->willReturn(['mode' => 'global', 'html' => '<p>F</p>']);
 		$footer->method('viewerLocale')->with('pieter')->willReturn('nl');
 		$this->controller(footer: $footer)->index();
@@ -771,13 +771,13 @@ class PageControllerIndexTest extends TestCase {
 	public function testAnAppPageCarriesNoWorkspaceApiReads(): void {
 		$this->signIn(uid: 'pieter');
 		$this->adminSettings->method('getSettings')->willReturn([]);
-		$announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$announcements = $this->createMock(AnnouncementController::class);
 		$announcements->expects($this->once())->method('index')->willReturn(new JSONResponse(['announcements' => []]));
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(PreferencesController::class);
 		$preferences->method('getPreference')->willReturn(new JSONResponse(['value' => '[]']));
-		$readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$readState = $this->createMock(AnnouncementReadController::class);
 		$readState->method('state')->willReturn(new JSONResponse(['confirmed' => [], 'receipts' => []]));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => [
 				AnnouncementController::class     => $announcements,
@@ -854,7 +854,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 

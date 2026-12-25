@@ -54,12 +54,12 @@ class WorkspaceBootReadsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->tiles = $this->createMock(originalClassName: TileService::class);
-		$this->acknowledgements = $this->createMock(originalClassName: AcknowledgementServiceInterface::class);
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->tiles = $this->createMock(TileService::class);
+		$this->acknowledgements = $this->createMock(AcknowledgementServiceInterface::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
 
 	/**

@@ -26,13 +26,14 @@ use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * Tests for AnnouncementReminder.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementReminder
- * @uses   \OCA\LaunchPad\Db\Announcement
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementReminder::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 class AnnouncementReminderTest extends TestCase {
 
 	private const UUID = '11111111-2222-4333-8444-555555555555';
@@ -64,9 +65,9 @@ class AnnouncementReminderTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->report        = $this->createMock(originalClassName: AnnouncementReceiptReport::class);
-		$this->store         = $this->createMock(originalClassName: AnnouncementMapper::class);
-		$this->notifications = $this->createMock(originalClassName: INotificationManager::class);
+		$this->report        = $this->createMock(AnnouncementReceiptReport::class);
+		$this->store         = $this->createMock(AnnouncementMapper::class);
+		$this->notifications = $this->createMock(INotificationManager::class);
 		$this->report->method('unconfirmed')->willReturn(['cor', 'dirk']);
 		$this->report->method('mayRemind')->willReturnCallback(
 			static fn (Announcement $announcement): bool => $announcement->getRemindedAt() === null || $announcement->getRemindedAt() < new DateTime('-1 day')
@@ -110,7 +111,7 @@ class AnnouncementReminderTest extends TestCase {
 		$announcement = $this->announcement();
 		$users        = [];
 		$this->notifications->method('createNotification')->willReturnCallback(function () use (&$users): INotification {
-			$notification = $this->createMock(originalClassName: INotification::class);
+			$notification = $this->createMock(INotification::class);
 			foreach (['setApp', 'setDateTime', 'setObject'] as $setter) {
 				$notification->method($setter)->willReturnSelf();
 			}

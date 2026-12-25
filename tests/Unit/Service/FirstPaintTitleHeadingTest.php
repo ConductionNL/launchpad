@@ -10,15 +10,16 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintTitleHeading;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Where the shell puts the title's greeting heading, as the mounted TitleWidget does.
  *
- * @covers \OCA\LaunchPad\Service\FirstPaintTitleHeading
  *
  * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintTitleHeading::class)]
 class FirstPaintTitleHeadingTest extends TestCase {
 
 	/**

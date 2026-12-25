@@ -24,17 +24,17 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Service\AnnouncementInput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\AnnouncementInput
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryList
- */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementInput::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryList::class)]
 class AnnouncementInputTest extends TestCase {
 
 	/**

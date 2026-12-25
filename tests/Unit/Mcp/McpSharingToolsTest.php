@@ -19,19 +19,20 @@ use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\McpDashboardGate;
 use OCA\LaunchPad\Mcp\McpSharingTools;
 use OCA\LaunchPad\Service\DashboardShareService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * listShares answers what the share service gives the caller,
  * and nothing when the caller is refused.
- *
- * @covers \OCA\LaunchPad\Mcp\McpSharingTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Db\DashboardShare
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpSharingTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class McpSharingToolsTest extends TestCase {
 
 	/**
@@ -50,9 +51,9 @@ class McpSharingToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
-		$this->shares = $this->createMock(originalClassName: DashboardShareService::class);
+		$this->shares = $this->createMock(DashboardShareService::class);
 	}//end setUp()
 
 	/**

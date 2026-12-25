@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace Unit\Exception;
 
 use OCA\LaunchPad\Exception\McpToolRefusedException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Exception\McpToolRefusedException
- */
+#[CoversClass(\OCA\LaunchPad\Exception\McpToolRefusedException::class)]
 class McpToolRefusedExceptionTest extends TestCase {
 
 	/**

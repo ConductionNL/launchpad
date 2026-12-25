@@ -31,16 +31,18 @@ use OCA\LaunchPad\Service\ScheduledExport\ExportObjectStore;
 use OCA\LaunchPad\Service\ScheduledExport\FireTrigger;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Security\ISecureRandom;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\AuditLog
- * @covers \OCA\LaunchPad\Service\ScheduledExport\FireTrigger
- * @uses   \OCA\LaunchPad\Service\RetryHandler
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-7
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\AuditLog::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\FireTrigger::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryHandler::class)]
 class AuditLogTest extends TestCase {
 
 	private ExportObjectStore&MockObject $store;

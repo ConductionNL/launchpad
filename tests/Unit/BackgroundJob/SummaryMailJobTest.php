@@ -24,12 +24,11 @@ use DateTimeImmutable;
 use OCA\LaunchPad\BackgroundJob\SummaryMailJob;
 use OCA\LaunchPad\Service\SummaryMailService;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-/**
- * @covers \OCA\LaunchPad\BackgroundJob\SummaryMailJob
- */
+#[CoversClass(\OCA\LaunchPad\BackgroundJob\SummaryMailJob::class)]
 class SummaryMailJobTest extends TestCase {
 
 	/**
@@ -39,8 +38,8 @@ class SummaryMailJobTest extends TestCase {
 	 */
 	public function testRunsEveryHour(): void {
 		$job = new SummaryMailJob(
-			time: $this->createMock(originalClassName: ITimeFactory::class),
-			summary: $this->createMock(originalClassName: SummaryMailService::class)
+			time: $this->createMock(ITimeFactory::class),
+			summary: $this->createMock(SummaryMailService::class)
 		);
 
 		$this->assertSame(3600, $job->getInterval());
@@ -52,9 +51,9 @@ class SummaryMailJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testRunSendsTheSummariesDueNow(): void {
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(1798000000);
-		$summary = $this->createMock(originalClassName: SummaryMailService::class);
+		$summary = $this->createMock(SummaryMailService::class);
 		$summary->expects($this->once())
 			->method('sendDue')
 			->with($this->callback(

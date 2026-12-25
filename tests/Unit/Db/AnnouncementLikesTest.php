@@ -22,11 +22,10 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\AnnouncementLikes;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\AnnouncementLikes
- */
+#[CoversClass(\OCA\LaunchPad\Db\AnnouncementLikes::class)]
 class AnnouncementLikesTest extends TestCase {
 
 	/**

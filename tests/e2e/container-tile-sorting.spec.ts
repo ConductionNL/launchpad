@@ -15,7 +15,6 @@
  * from the DOM order, because the inner grid places each tile by its own
  * inline position and a DOM order alone does not prove what Pieter sees.
  *
- * @e2e openspec/specs/container-widget/spec.md
  */
 
 import type {

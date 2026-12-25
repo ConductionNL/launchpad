@@ -24,7 +24,9 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Controller\AnalyticsContext;
 use OCA\LaunchPad\Controller\AnalyticsController;
+use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AnalyticsService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -32,18 +34,16 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\AnalyticsContext;
 
-/**
- * @covers \OCA\LaunchPad\Controller\AnalyticsController
- * @uses   \OCA\LaunchPad\Controller\SessionActionCheck
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\AnalyticsContext
- */
+#[CoversClass(\OCA\LaunchPad\Controller\AnalyticsController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\SessionActionCheck::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AnalyticsContext::class)]
 class AnalyticsControllerCoverageTest extends TestCase {
 	private AnalyticsService&MockObject $analytics;
 

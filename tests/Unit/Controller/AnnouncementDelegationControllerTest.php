@@ -21,13 +21,13 @@ use OCA\LaunchPad\Controller\AnnouncementDelegationController;
 use OCA\LaunchPad\Service\AnnouncementDelegation;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The groups holding the announcements setting, as the service reads them.
- *
- * @covers \OCA\LaunchPad\Controller\AnnouncementDelegationController
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AnnouncementDelegationController::class)]
 class AnnouncementDelegationControllerTest extends TestCase {
 
 	/**

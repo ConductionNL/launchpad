@@ -27,14 +27,14 @@ use OCA\LaunchPad\Controller\VideoWidgetController;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\VideoFileService;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
-/**
- * @covers \OCA\LaunchPad\Controller\VideoWidgetController
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- */
+#[CoversClass(\OCA\LaunchPad\Controller\VideoWidgetController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class VideoWidgetControllerTest extends TestCase {
 
 	/**

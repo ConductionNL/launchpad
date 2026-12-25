@@ -44,10 +44,10 @@ class MetNoPlaceForecastTest extends TestCase {
 	private array $stored = [];
 
 	protected function setUp(): void {
-		$this->client = $this->createMock(originalClassName: IClient::class);
-		$this->cache = $this->createMock(originalClassName: ICache::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->client = $this->createMock(IClient::class);
+		$this->cache = $this->createMock(ICache::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->cacheFactory->method('createDistributed')->willReturn($this->cache);
 		$this->cache->method('get')->willReturnCallback(fn (string $key) => $this->stored[$key] ?? null);
 		$this->cache->method('set')->willReturnCallback(function (string $key, $value) {
@@ -57,14 +57,14 @@ class MetNoPlaceForecastTest extends TestCase {
 	}//end setUp()
 
 	private function forecast(): MetNoPlaceForecast {
-		$clientService = $this->createMock(originalClassName: IClientService::class);
+		$clientService = $this->createMock(IClientService::class);
 		$clientService->method('newClient')->willReturn($this->client);
 
 		return new MetNoPlaceForecast($clientService, $this->cacheFactory, $this->logger);
 	}//end forecast()
 
 	private function response(int $status, string $body): IResponse {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn($body);
 
@@ -153,7 +153,7 @@ class MetNoPlaceForecastTest extends TestCase {
 	}
 
 	public function testWithoutACacheItStillAnswers(): void {
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->cacheFactory->method('createDistributed')->willThrowException(new RuntimeException('no cache'));
 		$this->answers(
 			$this->response(200, json_encode([['lat' => '52.37', 'lon' => '4.89']])),

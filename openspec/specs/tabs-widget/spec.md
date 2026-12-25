@@ -57,13 +57,18 @@ widget SHALL keep at least one tab.
 ### Requirement: Tabs and wells nest at most three deep (REQ-TABS-005)
 
 A Tabs widget SHALL count as one level of the well's depth limit (container-widget REQ-CONT-006): wells and tabs inside
-each other SHALL go at most three levels deep, and the picker SHALL refuse to place a fourth.
+each other SHALL go at most three levels deep, and the picker SHALL refuse to place a fourth. As shipped the editor
+cannot reach a fourth level: only a well or Tabs on the dashboard itself offers Add widget here (container-widget
+REQ-CONT-010, REQ-CONT-011), a Tabs nested in a well passes no Add widget here to its tabs, and the server refuses a
+deeper placement with `container_depth_exceeded` (REQ-CONT-006).
 
 #### Scenario: A fourth level is refused
 
-- **GIVEN** a well inside a Tabs widget inside a well
-- **WHEN** the editor tries to add Tabs inside the inner well
-- **THEN** the picker says the maximum depth is reached and places nothing
+- **GIVEN** a well inside a Tabs widget inside a well, in edit mode
+- **WHEN** the editor looks for Add widget here in the inner well
+- **THEN** neither the nested Tabs' open tab nor the inner well offers Add widget here, so no fourth level can be placed
+
+@e2e exclude covered by TabsWidget.spec.js 'a nested Tabs (not addable) keeps its open tab closed to adding' and ContainerChild.spec.js 'a container nested in a container gets no addable, so it offers no Add widget here' (vitest)
 
 ### Requirement: Add a widget into a tab (REQ-TABS-006)
 

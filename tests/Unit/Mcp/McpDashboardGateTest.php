@@ -15,20 +15,21 @@ namespace Unit\Mcp;
 
 use OCA\LaunchPad\Mcp\McpDashboardGate;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\PermissionService;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
-use OCA\LaunchPad\Service\PermissionService;
 
 /**
  * The gate allows only what the guards allow, and denies on any failure.
- *
- * @covers \OCA\LaunchPad\Mcp\McpDashboardGate
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpDashboardGate::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
 class McpDashboardGateTest extends TestCase {
 
 	/**
@@ -55,7 +56,7 @@ class McpDashboardGateTest extends TestCase {
 			userSession: $session,
 			actionAuth: $auth,
 			groupManager: $groups,
-			permissions: ($permissions ?? $this->createMock(originalClassName: PermissionService::class))
+			permissions: ($permissions ?? $this->createMock(PermissionService::class))
 		);
 	}//end gate()
 
@@ -130,8 +131,8 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireUserNeedsASession(): void {
-		$auth   = $this->createMock(originalClassName: ActionAuthService::class);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$auth   = $this->createMock(ActionAuthService::class);
+		$groups = $this->createMock(IGroupManager::class);
 
 		$this->assertSame(expected: 'unauthenticated', actual: $this->gate(uid: null, auth: $auth, groups: $groups)->requireUser()['error']);
 		$this->assertNull(actual: $this->gate(uid: 'alice', auth: $auth, groups: $groups)->requireUser());
@@ -143,14 +144,14 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireViewAsksPermissionService(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canViewDashboard')->willReturnCallback(
 			callback: static fn (string $userId, int $dashboardId): bool => ($userId === 'alice' && $dashboardId === 7)
 		);
 		$gate = $this->gate(
 			uid: 'alice',
-			auth: $this->createMock(originalClassName: ActionAuthService::class),
-			groups: $this->createMock(originalClassName: IGroupManager::class),
+			auth: $this->createMock(ActionAuthService::class),
+			groups: $this->createMock(IGroupManager::class),
 			permissions: $permissions
 		);
 
@@ -164,12 +165,12 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingViewCheckDenies(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canViewDashboard')->willThrowException(exception: new \RuntimeException('db down'));
 		$gate = $this->gate(
 			uid: 'alice',
-			auth: $this->createMock(originalClassName: ActionAuthService::class),
-			groups: $this->createMock(originalClassName: IGroupManager::class),
+			auth: $this->createMock(ActionAuthService::class),
+			groups: $this->createMock(IGroupManager::class),
 			permissions: $permissions
 		);
 
@@ -182,7 +183,7 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireMetadataEditAsksPermissionService(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canEditDashboardMetadata')->willReturnCallback(
 			callback: static fn (string $userId, int $dashboardId): bool => match ($dashboardId) {
 				7 => $userId === 'alice',
@@ -191,8 +192,8 @@ class McpDashboardGateTest extends TestCase {
 		);
 		$gate = $this->gate(
 			uid: 'alice',
-			auth: $this->createMock(originalClassName: ActionAuthService::class),
-			groups: $this->createMock(originalClassName: IGroupManager::class),
+			auth: $this->createMock(ActionAuthService::class),
+			groups: $this->createMock(IGroupManager::class),
 			permissions: $permissions
 		);
 
@@ -205,10 +206,10 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testAViewerIsRefusedDeletingDashboards(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canDeleteDashboards')->willReturnCallback(static fn (string $uid): bool => $uid !== 'charlie');
-		$auth   = $this->createMock(originalClassName: ActionAuthService::class);
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$auth   = $this->createMock(ActionAuthService::class);
+		$groups = $this->createMock(IGroupManager::class);
 
 		$this->assertSame(expected: 'forbidden', actual: $this->gate(uid: 'charlie', auth: $auth, groups: $groups, permissions: $permissions)->requireDeleteDashboards()['error']);
 		$this->assertNull(actual: $this->gate(uid: 'alice', auth: $auth, groups: $groups, permissions: $permissions)->requireDeleteDashboards());
@@ -224,8 +225,8 @@ class McpDashboardGateTest extends TestCase {
 	private function aliceGate(PermissionService $permissions): McpDashboardGate {
 		return $this->gate(
 			uid: 'alice',
-			auth: $this->createMock(originalClassName: ActionAuthService::class),
-			groups: $this->createMock(originalClassName: IGroupManager::class),
+			auth: $this->createMock(ActionAuthService::class),
+			groups: $this->createMock(IGroupManager::class),
 			permissions: $permissions
 		);
 	}//end aliceGate()
@@ -236,7 +237,7 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireWidgetPermissionAsksTheOperationsCheck(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->expects($this->exactly(2))->method('canAddWidget')->willReturnCallback(
 			callback: static fn (string $userId, int $dashboardId): bool => ($userId === 'alice' && $dashboardId === 3)
 		);
@@ -260,7 +261,7 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireCreateDashboardChecksTheMultipleRightOnlyForAnother(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canCreateDashboard')->with('alice')->willReturn(true);
 		$permissions->expects($this->once())->method('canHaveMultipleDashboards')->willReturn(false);
 		$gate = $this->aliceGate(permissions: $permissions);
@@ -278,7 +279,7 @@ class McpDashboardGateTest extends TestCase {
 	 * @return void
 	 */
 	public function testRequireCreateDashboardRefusesWithoutTheCreateRight(): void {
-		$permissions = $this->createMock(originalClassName: PermissionService::class);
+		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canCreateDashboard')->willReturn(false);
 		$permissions->expects($this->never())->method('canHaveMultipleDashboards');
 

@@ -22,6 +22,8 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\UnpackMyAppsWell;
 use OCP\App\IAppManager;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -29,12 +31,12 @@ use RuntimeException;
 /**
  * A seeded "My apps" well becomes single App or link tiles at its place.
  *
- * @covers \OCA\LaunchPad\Repair\UnpackMyAppsWell
- * @covers \OCA\LaunchPad\Service\MyAppsTiles
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\UnpackMyAppsWell::class)]
+#[CoversClass(\OCA\LaunchPad\Service\MyAppsTiles::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class UnpackMyAppsWellTest extends TestCase {
 
 	/**
@@ -68,7 +70,7 @@ class UnpackMyAppsWellTest extends TestCase {
 			'appList' => ['pinned' => ['notes'], 'exclude' => ['launchpad'], 'mostUsedLimit' => 6, 'showFilter' => false],
 		]);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('1 My apps well(s) became single app tiles.');
 		$this->step(wells: [$well], enabled: ['files', 'mail', 'calendar', 'deck', 'notes'])->run($output);
 
@@ -98,7 +100,7 @@ class UnpackMyAppsWellTest extends TestCase {
 	public function testTilesBeyondTheWellsWidthWrap(): void {
 		$content = ['placements' => [], 'appList' => ['pinned' => [], 'exclude' => ['launchpad'], 'mostUsedLimit' => 4]];
 		$well = $this->well(id: 5, content: $content, width: 2);
-		$this->step(wells: [$well], enabled: ['files', 'mail', 'calendar', 'spreed'])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(wells: [$well], enabled: ['files', 'mail', 'calendar', 'spreed'])->run($this->createMock(IOutput::class));
 
 		$all = array_merge($this->updated, $this->inserted);
 		$cells = array_map(static fn (WidgetPlacement $p): array => [$p->getGridX(), $p->getGridY()], $all);
@@ -118,7 +120,7 @@ class UnpackMyAppsWellTest extends TestCase {
 			$this->well(id: 3, content: ['placements' => [], 'appList' => ['exclude' => [], 'mostUsedLimit' => 4]]),
 		];
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 My apps well(s) became single app tiles.');
 		$this->step(wells: $wells, enabled: ['files'])->run($output);
 
@@ -133,12 +135,12 @@ class UnpackMyAppsWellTest extends TestCase {
 	 */
 	public function testASecondRunChangesNothing(): void {
 		$well = $this->well(id: 9, content: ['placements' => [], 'appList' => ['pinned' => [], 'exclude' => ['launchpad'], 'mostUsedLimit' => 2]]);
-		$this->step(wells: [$well], enabled: ['files', 'mail'])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(wells: [$well], enabled: ['files', 'mail'])->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: 'tile', actual: $well->getWidgetId());
 		$this->updated = [];
 		$this->inserted = [];
-		$this->step(wells: [], enabled: ['files', 'mail'])->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(wells: [], enabled: ['files', 'mail'])->run($this->createMock(IOutput::class));
 		$this->assertSame(expected: [], actual: array_merge($this->updated, $this->inserted));
 	}//end testASecondRunChangesNothing()
 
@@ -148,15 +150,15 @@ class UnpackMyAppsWellTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findByWidgetId')->willThrowException(new RuntimeException('db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 
 		(new UnpackMyAppsWell(
 			placements: $mapper,
-			apps: $this->createMock(originalClassName: IAppManager::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			apps: $this->createMock(IAppManager::class),
+			logger: $this->createMock(LoggerInterface::class)
 		))->run($output);
 	}//end testAFailureIsAWarning()
 
@@ -167,7 +169,7 @@ class UnpackMyAppsWellTest extends TestCase {
 	 */
 	public function testASeededWellWithNothingToShowStaysAWell(): void {
 		$well = $this->well(id: 11, content: ['placements' => [], 'appList' => ['pinned' => [], 'exclude' => ['launchpad'], 'mostUsedLimit' => 4]]);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('0 My apps well(s) became single app tiles.');
 
 		$step = $this->step(wells: [$well], enabled: []);
@@ -211,7 +213,7 @@ class UnpackMyAppsWellTest extends TestCase {
 	 * @return UnpackMyAppsWell
 	 */
 	private function step(array $wells, array $enabled): UnpackMyAppsWell {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findByWidgetId')->with('container')->willReturn($wells);
 		$mapper->method('update')->willReturnCallback(function (WidgetPlacement $p): WidgetPlacement {
 			$this->updated[] = $p;
@@ -222,9 +224,9 @@ class UnpackMyAppsWellTest extends TestCase {
 			return $p;
 		});
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForAnyone')->willReturnCallback(static fn (string $id): bool => in_array($id, $enabled, true));
 
-		return new UnpackMyAppsWell(placements: $mapper, apps: $apps, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		return new UnpackMyAppsWell(placements: $mapper, apps: $apps, logger: $this->createMock(LoggerInterface::class));
 	}//end step()
 }//end class

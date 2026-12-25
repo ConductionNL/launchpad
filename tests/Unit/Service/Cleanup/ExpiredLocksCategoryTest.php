@@ -24,14 +24,14 @@ namespace Unit\Service\Cleanup;
 use OCA\LaunchPad\Db\DashboardLockMapper;
 use OCA\LaunchPad\Service\Cleanup\CleanupCategoryInterface;
 use OCA\LaunchPad\Service\Cleanup\ExpiredLocksCategory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for ExpiredLocksCategory.
- *
- * @covers \OCA\LaunchPad\Service\Cleanup\ExpiredLocksCategory
  */
+#[CoversClass(\OCA\LaunchPad\Service\Cleanup\ExpiredLocksCategory::class)]
 class ExpiredLocksCategoryTest extends TestCase {
 	/**
 	 * The mapper mock the category delegates to.
@@ -53,7 +53,7 @@ class ExpiredLocksCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: DashboardLockMapper::class);
+		$this->mapper   = $this->createMock(DashboardLockMapper::class);
 		$this->category = new ExpiredLocksCategory(lockMapper: $this->mapper);
 	}
 

@@ -22,13 +22,14 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\AnnouncementReceiptMapper;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Db\AnnouncementReceiptMapper
- * @uses   \OCA\LaunchPad\Db\AnnouncementReceipt
- * @uses   \OCA\LaunchPad\Db\ColumnMatchQueries
- */
+#[CoversClass(\OCA\LaunchPad\Db\AnnouncementReceiptMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AnnouncementReceipt::class)]
+#[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class AnnouncementReceiptMapperTest extends TestCase {
 
 	/**

@@ -18,15 +18,16 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DashboardLanguages;
 use OCA\LaunchPad\Service\ReaderTexts;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for ReaderTexts.
- *
- * @covers \OCA\LaunchPad\Service\ReaderTexts
- * @covers \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Service\ReaderTexts::class)]
+#[CoversClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class ReaderTextsTest extends TestCase {
 
 	/**
@@ -115,12 +116,12 @@ class ReaderTextsTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function testAReaderReadsThePublishedLanguages(): void {
-		$languages = $this->createMock(originalClassName: DashboardLanguages::class);
+		$languages = $this->createMock(DashboardLanguages::class);
 		$languages->method('primaryFor')->willReturn('nl');
 		$languages->method('availableFor')->willReturn(['nl', 'en']);
-		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader = $this->createMock(\OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->method('languagesForViewer')->willReturn(['primary' => 'nl', 'available' => ['nl']]);
-		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards = $this->createMock(\OCA\LaunchPad\Db\DashboardMapper::class);
 		$dashboards->method('find')->willReturn(new \OCA\LaunchPad\Db\Dashboard());
 		$texts = new ReaderTexts(languages: $languages, reader: $reader, dashboards: $dashboards);
 
@@ -136,12 +137,12 @@ class ReaderTextsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnUnreadableDashboardFallsBackToItsOwnLanguages(): void {
-		$languages = $this->createMock(originalClassName: DashboardLanguages::class);
+		$languages = $this->createMock(DashboardLanguages::class);
 		$languages->method('primaryFor')->willReturn('nl');
 		$languages->method('availableFor')->willReturn(['nl', 'en']);
-		$reader = $this->createMock(originalClassName: \OCA\LaunchPad\Service\PlacementReader::class);
+		$reader = $this->createMock(\OCA\LaunchPad\Service\PlacementReader::class);
 		$reader->expects($this->never())->method('languagesForViewer');
-		$dashboards = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashboards = $this->createMock(\OCA\LaunchPad\Db\DashboardMapper::class);
 		$dashboards->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
 		$texts = new ReaderTexts(languages: $languages, reader: $reader, dashboards: $dashboards);
 

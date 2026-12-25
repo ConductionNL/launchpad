@@ -66,15 +66,15 @@ class ConvertTilesToAppOrLinkTilesTest extends TestCase {
 	 */
 	private function runOver(array $placements, string $info): array {
 		$written = [];
-		$mapper  = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper  = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findAll')->willReturn($placements);
 		$mapper->method('update')->willReturnCallback(function ($entity) use (&$written) {
 			$written[] = $entity;
 			return $entity;
 		});
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with($info);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$step   = new ConvertTilesToAppOrLinkTiles(placements: $mapper, tileMode: new TileModeNode(), logger: $logger);
 		$this->assertSame(expected: 'Turn app tiles and link tiles into App or link tiles', actual: $step->getName());
 		$step->run(output: $output);
@@ -154,13 +154,13 @@ class ConvertTilesToAppOrLinkTilesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findAll')->willThrowException(new RuntimeException('database gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The tiles were not turned into App or link tiles: database gone');
 		$output->expects($this->never())->method('info');
 
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		(new ConvertTilesToAppOrLinkTiles(placements: $mapper, tileMode: new TileModeNode(), logger: $logger))->run(output: $output);
 	}//end testAFailureIsAWarning()
 }//end class

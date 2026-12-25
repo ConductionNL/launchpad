@@ -34,21 +34,22 @@ use OCA\LaunchPad\Service\VisibilityChecker;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Preview as a person.
- *
- * @covers \OCA\LaunchPad\Controller\VisibilityPreviewController
- * @uses \OCA\LaunchPad\Db\ConditionalRule
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\ConditionalService
- * @uses \OCA\LaunchPad\Service\RuleEvaluatorService
- * @uses \OCA\LaunchPad\Service\RuleSetContext
- * @uses \OCA\LaunchPad\Service\ViewAsGuard
- * @uses \OCA\LaunchPad\Service\VisibilityChecker
  */
+#[CoversClass(\OCA\LaunchPad\Controller\VisibilityPreviewController::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ConditionalService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleEvaluatorService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ViewAsGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
 class VisibilityPreviewControllerViewAsTest extends TestCase {
 
 	/**
@@ -73,22 +74,22 @@ class VisibilityPreviewControllerViewAsTest extends TestCase {
 	 * @return VisibilityPreviewController
 	 */
 	private function controller(): VisibilityPreviewController {
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnMap([['sanne', ['KCC']], ['alice', []]]);
 		$evaluator = new RuleEvaluatorService(
 			adminTemplateService: $templates,
-			attrResolver: $this->createMock(originalClassName: UserAttributeResolver::class)
+			attrResolver: $this->createMock(UserAttributeResolver::class)
 		);
 		$service = new ConditionalService(
-			ruleMapper: $this->createMock(originalClassName: ConditionalRuleMapper::class),
+			ruleMapper: $this->createMock(ConditionalRuleMapper::class),
 			ruleEvaluator: $evaluator,
 			visibilityChecker: new VisibilityChecker(ruleEvaluator: $evaluator),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 		);
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(fn (string $key): mixed => ($this->body[$key] ?? null));
 
 		return new VisibilityPreviewController(

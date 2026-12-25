@@ -24,12 +24,11 @@ use OCP\IAppConfig;
 use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\WidgetTitleCache
- * @covers \OCA\LaunchPad\Service\WidgetFormatter
- */
+#[CoversClass(\OCA\LaunchPad\Service\WidgetTitleCache::class)]
+#[CoversClass(\OCA\LaunchPad\Service\WidgetFormatter::class)]
 class WidgetTitleCacheTest extends TestCase {
 	/** @var array<string, mixed> What the fake local cache holds. */
 	private array $store = [];
@@ -42,13 +41,13 @@ class WidgetTitleCacheTest extends TestCase {
 	 * @return ICacheFactory The factory.
 	 */
 	private function cacheFactory(bool $available=true): ICacheFactory {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturnCallback(fn (string $key): mixed => ($this->store[$key] ?? null));
 		$cache->method('set')->willReturnCallback(function (string $key, mixed $value): bool {
 			$this->store[$key] = $value;
 			return true;
 		});
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('isLocalCacheAvailable')->willReturn($available);
 		$factory->method('createLocal')->willReturn($cache);
 		return $factory;
@@ -64,9 +63,9 @@ class WidgetTitleCacheTest extends TestCase {
 	 * @return WidgetTitleCache The cache.
 	 */
 	private function titles(string $language, array $versions, bool $available=true): WidgetTitleCache {
-		$l10n = $this->createMock(originalClassName: IFactory::class);
+		$l10n = $this->createMock(IFactory::class);
 		$l10n->method('findLanguage')->willReturn($language);
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getAppInstalledVersions')->willReturn($versions);
 		return new WidgetTitleCache(cacheFactory: $this->cacheFactory(available: $available), l10nFactory: $l10n, appConfig: $config);
 	}//end titles()
@@ -80,7 +79,7 @@ class WidgetTitleCacheTest extends TestCase {
 	 * @return IWidget The widget.
 	 */
 	private function widget(string $title, int $calls): IWidget {
-		$widget = $this->createMock(originalClassName: IWidget::class);
+		$widget = $this->createMock(IWidget::class);
 		$widget->method('getId')->willReturn('cases');
 		$widget->expects($this->exactly(count: $calls))->method('getTitle')->willReturn($title);
 		return $widget;

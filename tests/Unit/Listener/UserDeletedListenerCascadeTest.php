@@ -40,6 +40,8 @@ use OCP\IGroupManager;
 use OCP\IUser;
 use OCP\IUserManager;
 use OCP\User\Events\UserDeletedEvent;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -48,13 +50,13 @@ use RuntimeException;
 /**
  * Failure handling and event hand-off of UserDeletedListener.
  *
- * @covers \OCA\LaunchPad\Listener\UserDeletedListener
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardShare
- * @uses   \OCA\LaunchPad\Event\DashboardDeletedEvent
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\LaunchPad\Listener\UserDeletedListener::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
 class UserDeletedListenerCascadeTest extends TestCase {
 
 	/** @var DashboardShareMapper&MockObject */

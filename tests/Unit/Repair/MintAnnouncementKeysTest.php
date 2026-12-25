@@ -40,13 +40,13 @@ class MintAnnouncementKeysTest extends TestCase {
 	public function testSavesEveryPlacementWithoutAKey(): void {
 		$first  = new WidgetPlacement();
 		$second = new WidgetPlacement();
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findAcknowledged')->willReturn([$first, $second]);
 		$mapper->expects($this->exactly(count: 2))->method('update')->willReturnArgument(0);
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('2 widget(s) got an announcement key.');
 
-		$step = new MintAnnouncementKeys(placements: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$step = new MintAnnouncementKeys(placements: $mapper, logger: $this->createMock(LoggerInterface::class));
 		$this->assertNotSame(expected: '', actual: $step->getName());
 		$step->run(output: $output);
 	}//end testSavesEveryPlacementWithoutAKey()
@@ -57,12 +57,12 @@ class MintAnnouncementKeysTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('findAcknowledged')->willThrowException(new RuntimeException('database gone'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning')->with('The announcement keys were not given: database gone');
 		$output->expects($this->never())->method('info');
 
-		(new MintAnnouncementKeys(placements: $mapper, logger: $this->createMock(originalClassName: LoggerInterface::class)))->run(output: $output);
+		(new MintAnnouncementKeys(placements: $mapper, logger: $this->createMock(LoggerInterface::class)))->run(output: $output);
 	}//end testAFailureIsAWarning()
 }//end class

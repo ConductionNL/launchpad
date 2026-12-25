@@ -36,6 +36,8 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -44,17 +46,16 @@ use PHPUnit\Framework\TestCase;
  * row a COUNT query can yield, how many cursors they close, and the shape
  * of every bound value (a `*_at` stamp shows as its format). The fixture
  * was recorded with LAUNCHPAD_GOLDEN_RECORD=1.
- *
- * @covers \OCA\LaunchPad\Db\AcknowledgementMapper
- * @covers \OCA\LaunchPad\Db\DashboardMapper
- * @covers \OCA\LaunchPad\Db\DashboardReactionMapper
- * @covers \OCA\LaunchPad\Db\DashboardTranslationMapper
- * @covers \OCA\LaunchPad\Db\KioskPlaylistMapper
- * @covers \OCA\LaunchPad\Db\MetadataFieldMapper
- * @covers \OCA\LaunchPad\Db\PublicShareMapper
- * @covers \OCA\LaunchPad\Db\WidgetPlacementMapper
- * @covers \OCA\LaunchPad\Db\ColumnMatchQueries
  */
+#[CoversClass(\OCA\LaunchPad\Db\AcknowledgementMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardReactionMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\KioskPlaylistMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\MetadataFieldMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\PublicShareMapper::class)]
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacementMapper::class)]
+#[CoversTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 class MapperCountAndStampGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/mapper-count-and-stamp.json';

@@ -30,15 +30,15 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\DashboardPresenceApiController
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- */
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardPresenceApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 class DashboardPresenceApiControllerTest extends TestCase {
 
 	/**

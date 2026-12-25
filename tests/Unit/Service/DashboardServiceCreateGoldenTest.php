@@ -22,16 +22,14 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Controller\DashboardApiServices;
-use OCA\LaunchPad\Controller\DashboardApiHistory;
-use OCA\LaunchPad\Controller\RequestActor;
-use OCA\LaunchPad\Service\DashboardOutlets;
-use OCA\LaunchPad\Service\DashboardLimits;
-use OCA\LaunchPad\Service\DashboardPlatform;
-use OCA\LaunchPad\Service\DashboardStructure;
-use OCA\LaunchPad\Service\DashboardBuilders;
-use OCA\LaunchPad\Service\DashboardStores;
+use OCA\LaunchPad\Controller\ActorResponses;
+use OCA\LaunchPad\Controller\DashboardApiAccess;
 use OCA\LaunchPad\Controller\DashboardApiController;
+use OCA\LaunchPad\Controller\DashboardApiHistory;
+use OCA\LaunchPad\Controller\DashboardApiServices;
+use OCA\LaunchPad\Controller\RequestActor;
+use OCA\LaunchPad\Controller\ResponseHelper;
+use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\AdminSettingMapper;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
@@ -40,60 +38,64 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\AnalyticsService;
+use OCA\LaunchPad\Service\DashboardBuilders;
 use OCA\LaunchPad\Service\DashboardFactory;
+use OCA\LaunchPad\Service\DashboardLimits;
+use OCA\LaunchPad\Service\DashboardOutlets;
+use OCA\LaunchPad\Service\DashboardPlatform;
 use OCA\LaunchPad\Service\DashboardResolver;
 use OCA\LaunchPad\Service\DashboardService;
+use OCA\LaunchPad\Service\DashboardStores;
+use OCA\LaunchPad\Service\DashboardStructure;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
-use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\GroupDashboardCreation;
+use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\PersonalLayerService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\TemplateService;
 use OCP\IConfig;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
-use OCP\IL10N;
 use OCP\L10N\IFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
-use OCA\LaunchPad\Controller\ResponseHelper;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Controller\ActorResponses;
-use OCA\LaunchPad\Controller\DashboardApiAccess;
-use OCA\LaunchPad\Controller\UserResponses;
+use ReflectionMethod;
 
 /**
  * The create paths' rows, case by case.
- *
- * @covers \OCA\LaunchPad\Service\DashboardService
- * @covers \OCA\LaunchPad\Controller\DashboardApiController
- * @uses   \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\DashboardStores
- * @uses   \OCA\LaunchPad\Service\DashboardBuilders
- * @uses   \OCA\LaunchPad\Service\DashboardStructure
- * @uses   \OCA\LaunchPad\Service\DashboardPlatform
- * @uses   \OCA\LaunchPad\Service\DashboardLimits
- * @uses   \OCA\LaunchPad\Service\DashboardOutlets
- * @uses   \OCA\LaunchPad\Controller\RequestActor
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Controller\ActorResponses
- * @uses   \OCA\LaunchPad\Controller\DashboardApiAccess
- * @uses   \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Service\StartPageWidgetSeeds
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardService::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\DashboardApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardBuilders::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStructure::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardOutlets::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 class DashboardServiceCreateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-service-create.json';
@@ -236,7 +238,7 @@ class DashboardServiceCreateGoldenTest extends TestCase {
 		$permissions = $this->createMock(PermissionService::class);
 		$permissions->method('canCreateDashboard')->willReturn(true);
 		$permissions->method('canHaveMultipleDashboards')->willReturn(true);
-		$groupCreation = $this->createMock(originalClassName: GroupDashboardCreation::class);
+		$groupCreation = $this->createMock(GroupDashboardCreation::class);
 		$groupCreation->method('allows')->willReturn(true);
 
 		return new DashboardApiController(
@@ -303,7 +305,7 @@ class DashboardServiceCreateGoldenTest extends TestCase {
 		$bootstrap = new ReflectionMethod(DashboardService::class, 'tryCreateFromTemplate');
 		// A read provisions only for a user whose groups carry a role layout
 		// (REQ-SHELL-005); this one carries an empty one, so the bundle is placed.
-		$roles = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roles = $this->createMock(RoleFeaturePermissionService::class);
 		$roles->method('hasRoleLayoutDefaultsFor')->willReturn(true);
 		$roles->method('seedLayoutFromRoleDefaults')->willReturn(0);
 		$bootstrap->invoke($this->service(limits: new DashboardLimits(roleFeaturePerm: $roles)), 'dave');
@@ -375,9 +377,9 @@ class DashboardServiceCreateGoldenTest extends TestCase {
 	 * @return IFactory
 	 */
 	private function englishL10n(): IFactory {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters=[]): string => vsprintf($text, $parameters));
-		$factory = $this->createMock(originalClassName: IFactory::class);
+		$factory = $this->createMock(IFactory::class);
 		$factory->method('get')->willReturn($l10n);
 
 		return $factory;

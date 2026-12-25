@@ -40,7 +40,7 @@ class AllowedSitesControllerTest extends TestCase {
 	 * @return AllowedSitesController
 	 */
 	private function controllerWith(array &$values): AllowedSitesController {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return $values[$key] ?? $default;
@@ -54,7 +54,7 @@ class AllowedSitesControllerTest extends TestCase {
 		);
 
 		return new AllowedSitesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			allowedSites: new AllowedSitesService(appConfig: $config)
 		);
 	}//end controllerWith()

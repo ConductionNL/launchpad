@@ -87,9 +87,9 @@ class ConnectionCallersTest extends TestCase {
 	 * @return ICacheFactory
 	 */
 	private function emptyCacheFactory(): ICacheFactory {
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
-		$factory = $this->createMock(originalClassName: ICacheFactory::class);
+		$factory = $this->createMock(ICacheFactory::class);
 		$factory->method('createDistributed')->willReturn($cache);
 
 		return $factory;
@@ -104,11 +104,11 @@ class ConnectionCallersTest extends TestCase {
 	 * @return IClientService
 	 */
 	private function answeringClients(int $status, int &$calls): IClientService {
-		$response = $this->createMock(originalClassName: IResponse::class);
+		$response = $this->createMock(IResponse::class);
 		$response->method('getStatusCode')->willReturn($status);
 		$response->method('getBody')->willReturn('');
 
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willReturnCallback(
 			static function () use ($response, &$calls): IResponse {
 				$calls++;
@@ -116,7 +116,7 @@ class ConnectionCallersTest extends TestCase {
 			}
 		);
 
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		return $clients;
@@ -132,14 +132,14 @@ class ConnectionCallersTest extends TestCase {
 	 * @return StoreService
 	 */
 	private function store(IAppConfig $appConfig, ?ConnectionReporter $reporter, array $outcomes): StoreService {
-		$discovery = $this->createMock(originalClassName: GenericStoreService::class);
+		$discovery = $this->createMock(GenericStoreService::class);
 		$discovery->method('search')->willReturnOnConsecutiveCalls(
 			...array_map(static fn (string $outcome): array => ['outcome' => $outcome, 'cards' => []], $outcomes)
 		);
 
 		return new StoreService(
 			discovery: $discovery,
-			importService: $this->createMock(originalClassName: ImportService::class),
+			importService: $this->createMock(ImportService::class),
 			appConfig: $appConfig,
 			logger: new NullLogger(),
 			connectionReporter: $reporter,
@@ -168,7 +168,7 @@ class ConnectionCallersTest extends TestCase {
 				'pingInterval'      => 60,
 			]
 		);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('find')->willReturn($placement);
 
 		return new HealthPingService(
@@ -234,7 +234,7 @@ class ConnectionCallersTest extends TestCase {
 	public function testAStoreWithoutOpenRegisterReportsUnavailable(): void {
 		$store = new StoreService(
 			discovery: null,
-			importService: $this->createMock(originalClassName: ImportService::class),
+			importService: $this->createMock(ImportService::class),
 			appConfig: $this->backedAppConfig(),
 			logger: new NullLogger(),
 			connectionReporter: $this->recordingReporter(),
@@ -260,11 +260,11 @@ class ConnectionCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutIntegriqTheStoreAnswersAndSavesAndSendsNothing(): void {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->never())->method('dispatchTyped');
 		$appConfig = $this->backedAppConfig();
 
-		$time     = $this->createMock(originalClassName: ITimeFactory::class);
+		$time     = $this->createMock(ITimeFactory::class);
 		$reporter = new class($dispatcher, $appConfig, $time, new NullLogger()) extends ConnectionReporter {
 
 			/**
@@ -331,7 +331,7 @@ class ConnectionCallersTest extends TestCase {
 		$this->configStore['healthping_allowed_hosts'] = '["svc.example.nl"]';
 		$this->configStore['healthping_offline_after_failures'] = '1';
 		$appConfig  = $this->backedAppConfig();
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->expects($this->once())->method('dispatchTyped')->willThrowException(new RuntimeException('integriq down'));
 		$calls = 0;
 
@@ -341,8 +341,8 @@ class ConnectionCallersTest extends TestCase {
 			reporter: new ConnectionReporter(
 				eventDispatcher: $dispatcher,
 				appConfig: $appConfig,
-				timeFactory: $this->createMock(originalClassName: ITimeFactory::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
+				timeFactory: $this->createMock(ITimeFactory::class),
+				logger: $this->createMock(LoggerInterface::class),
 			)
 		);
 
@@ -386,11 +386,11 @@ class ConnectionCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedCalendarFetchReportsAndStillThrows(): void {
-		$validator = $this->createMock(originalClassName: UrlSafetyValidator::class);
+		$validator = $this->createMock(UrlSafetyValidator::class);
 		$validator->method('isSafe')->willReturn(true);
-		$client = $this->createMock(originalClassName: IClient::class);
+		$client = $this->createMock(IClient::class);
 		$client->method('get')->willThrowException(new RuntimeException('connection refused'));
-		$clients = $this->createMock(originalClassName: IClientService::class);
+		$clients = $this->createMock(IClientService::class);
 		$clients->method('newClient')->willReturn($client);
 
 		$appConfig = $this->backedAppConfig();
@@ -427,14 +427,14 @@ class ConnectionCallersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailedFeedFetchReportsOnlyTheHost(): void {
-		$validator = $this->createMock(originalClassName: UrlSafetyValidator::class);
+		$validator = $this->createMock(UrlSafetyValidator::class);
 		$validator->method('isSafe')->willReturn(true);
 		$validator->method('checkAllowList')->willReturn(true);
 		$calls     = 0;
 		$appConfig = $this->backedAppConfig();
 
 		$service = new NewsWidgetService(
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
 			fetch: new FeedFetchTools(
 				clientService: $this->answeringClients(status: 503, calls: $calls),
 				cacheFactory: $this->emptyCacheFactory(),
@@ -466,12 +466,12 @@ class ConnectionCallersTest extends TestCase {
 	 * @return WeatherService
 	 */
 	private function weather(array $content): WeatherService {
-		$placement = $this->createMock(originalClassName: WidgetPlacement::class);
+		$placement = $this->createMock(WidgetPlacement::class);
 		$placement->method('getContentArray')->willReturn($content);
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('find')->willReturn($placement);
 
-		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager = $this->createMock(IAppManager::class);
 		$appManager->method('isEnabledForUser')->willReturn(false);
 
 		$appConfig = $this->backedAppConfig();
@@ -479,13 +479,13 @@ class ConnectionCallersTest extends TestCase {
 		return new WeatherService(
 			sources: new ReadingSources(
 				appManager: $appManager,
-				container: $this->createMock(originalClassName: ContainerInterface::class),
-				clientService: $this->createMock(originalClassName: IClientService::class),
+				container: $this->createMock(ContainerInterface::class),
+				clientService: $this->createMock(IClientService::class),
 				cacheFactory: $this->emptyCacheFactory()
 			),
 			settings: new WeatherSettings(
 				appConfig: $appConfig,
-				config: $this->createMock(originalClassName: IConfig::class)
+				config: $this->createMock(IConfig::class)
 			),
 			store: new WeatherStore(
 				placementMapper: $placements,

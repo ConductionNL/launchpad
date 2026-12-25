@@ -20,8 +20,8 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageController;
+use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\PageSettingsSources;
 use OCA\LaunchPad\Controller\PageSources;
 use OCA\LaunchPad\Db\Dashboard;
@@ -38,25 +38,25 @@ use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 use RuntimeException;
 
-/**
- * @covers \OCA\LaunchPad\Controller\PageController
- * @uses   \OCA\LaunchPad\Controller\PageSources
- * @uses   \OCA\LaunchPad\Controller\PageSettingsSources
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Support\FleetAppId
- * @uses \OCA\LaunchPad\Controller\PageDashboards
- * @uses \OCA\LaunchPad\Controller\ShellBootReads
- * @uses \OCA\LaunchPad\Controller\VisibleDashboards
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Controller\WorkspaceStylesheets
- */
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceStylesheets::class)]
+#[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\FleetAppId::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -166,9 +166,9 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIntegrationAppIsAskedAboutForTheViewer(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId, $viewer): bool => $appId === 'openregister' && $viewer === $user
 		);
@@ -186,21 +186,21 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testARenamedFleetAppAnswersWithItsInstalledId(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
 		$check = new ReflectionMethod(PageController::class, 'enabledFleetAppId');
 
-		$legacy = $this->createMock(originalClassName: IAppManager::class);
+		$legacy = $this->createMock(IAppManager::class);
 		$legacy->method('isInstalled')->willReturnCallback(static fn (string $appId): bool => $appId === 'procest');
 		$legacy->method('isEnabledForUser')->willReturn(true);
 		$this->assertSame(expected: 'procest', actual: $check->invoke($this->controllerWithApps(appManager: $legacy), 'dossiq'));
 
-		$disabled = $this->createMock(originalClassName: IAppManager::class);
+		$disabled = $this->createMock(IAppManager::class);
 		$disabled->method('isInstalled')->willReturn(true);
 		$disabled->method('isEnabledForUser')->willReturn(false);
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $disabled), 'dossiq'));
 
-		$absent = $this->createMock(originalClassName: IAppManager::class);
+		$absent = $this->createMock(IAppManager::class);
 		$absent->method('isInstalled')->willReturn(false);
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $absent), 'dossiq'));
 		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'dossiq'));

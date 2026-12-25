@@ -209,7 +209,7 @@ class AnalyticsCallerGuardGoldenTest extends TestCase {
 					$name === IUserSession::class => $session,
 					$name === ActionCaller::class => new ActionCaller(actionAuth: $auth, userSession: $session),
 					$name === MetadataApiCaller::class => new MetadataApiCaller(
-						sources: $this->createMock(originalClassName: \OCA\LaunchPad\Controller\MetadataSources::class),
+						sources: $this->createMock(\OCA\LaunchPad\Controller\MetadataSources::class),
 						actionAuth: $auth,
 						userSession: $session
 					),
@@ -230,7 +230,7 @@ class AnalyticsCallerGuardGoldenTest extends TestCase {
 						],
 						true
 					) => $build($name),
-					default => $this->createMock(originalClassName: $name),
+					default => $this->createMock($name),
 				};
 			}
 

@@ -6,7 +6,8 @@
  * #3492, recheck of 9 Dec): the Display heading has room above AND below it,
  * so it never touches the Theme label. Measured at 1440 and 1024 px.
  *
- * @e2e openspec/specs/dashboards/spec.md
+ *   @e2e dashboards::the-display-heading-has-room-below-it
+ *   @e2e dashboards::opens-in-and-drill-down-levels-line-up
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -61,6 +62,7 @@ async function openDetails(page: Page): Promise<Locator> {
 }
 
 for (const width of [1440, 1024]) {
+	// @e2e dashboards::the-display-heading-has-room-below-it
 	test(`#3492 at ${width} px: the Display heading has room below it`, async ({
 		page,
 	}) => {
@@ -84,6 +86,7 @@ for (const width of [1440, 1024]) {
 	// The second open point of the 9 Dec recheck: a single select (Opens in)
 	// and a multiple one (Drill-down levels) side by side draw their labels
 	// and fields at one height (nextcloud-vue board dialog select label rule).
+	// @e2e dashboards::opens-in-and-drill-down-levels-line-up
 	test(`#3492 at ${width} px: Opens in and Drill-down levels line up`, async ({
 		page,
 	}) => {

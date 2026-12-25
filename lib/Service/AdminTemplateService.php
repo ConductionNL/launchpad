@@ -491,8 +491,8 @@ class AdminTemplateService {
 	 * Returns a serialised list of `{uuid, name, description, category,
 	 * previewImage, gridColumns, widgetCount, lastUpdatedAt}` entries
 	 * suitable for direct return to the frontend. Widget bodies are not
-	 * fetched — `widgetCount` comes from a single COUNT query per
-	 * template via {@see WidgetPlacementMapper::countByDashboardId()}.
+	 * fetched — `widgetCount` comes from one grouped COUNT query for all
+	 * listed templates via {@see WidgetPlacementMapper::countByDashboardIds()}.
 	 * Only templates offered to the user are listed: see {@see TemplateAudience}.
 	 *
 	 * @param string      $userId   The user the gallery is for.
@@ -519,9 +519,15 @@ class AdminTemplateService {
 			static fn (Dashboard $template): bool => $audience->offers(template: $template, userGroupIds: $userGroupIds)
 		);
 
+		$widgetCounts = [];
+		if ($templates !== []) {
+			$widgetCounts = $this->stores->placementMapper->countByDashboardIds(
+				dashboardIds: array_map(static fn (Dashboard $template): int => (int)$template->getId(), array_values($templates))
+			);
+		}
+
 		$result = [];
 		foreach ($templates as $template) {
-			$id = (int)$template->getId();
 			$result[] = [
 				'uuid' => $template->getUuid(),
 				'name' => $template->getName(),
@@ -529,9 +535,7 @@ class AdminTemplateService {
 				'category' => $template->getTemplateCategory(),
 				'previewImage' => $template->getTemplatePreviewImage(),
 				'gridColumns' => $template->getGridColumns(),
-				'widgetCount' => $this->stores->placementMapper->countByDashboardId(
-					dashboardId: $id
-				),
+				'widgetCount' => ($widgetCounts[(int)$template->getId()] ?? 0),
 				'lastUpdatedAt' => $template->getUpdatedAt(),
 			];
 		}

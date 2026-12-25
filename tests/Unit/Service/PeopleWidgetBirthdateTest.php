@@ -25,6 +25,7 @@ namespace Unit\Service;
 
 use DateTimeImmutable;
 use OCA\LaunchPad\Service\PeopleWidgetService;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class PeopleWidgetBirthdateTest extends TestCase {
@@ -48,9 +49,7 @@ class PeopleWidgetBirthdateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider equivalentShapes
-	 */
+	#[DataProvider('equivalentShapes')]
 	public function testShapeCountsLikeItsIsoDate(string $stored, string $iso): void {
 		$expected = PeopleWidgetService::computeDaysToBirthday(birthdate: $iso);
 
@@ -81,9 +80,7 @@ class PeopleWidgetBirthdateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider rejectedShapes
-	 */
+	#[DataProvider('rejectedShapes')]
 	public function testRejectedShapeHasNoCount(?string $stored): void {
 		$this->assertNull(PeopleWidgetService::computeDaysToBirthday(birthdate: $stored));
 	}

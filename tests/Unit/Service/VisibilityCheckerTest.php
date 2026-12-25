@@ -25,7 +25,7 @@ class VisibilityCheckerTest extends TestCase {
 	private RuleEvaluatorService $ruleEvaluator;
 
 	protected function setUp(): void {
-		$this->ruleEvaluator = $this->createMock(originalClassName: RuleEvaluatorService::class);
+		$this->ruleEvaluator = $this->createMock(RuleEvaluatorService::class);
 		$this->checker = new VisibilityChecker(
 			ruleEvaluator: $this->ruleEvaluator,
 		);
@@ -296,7 +296,7 @@ class VisibilityCheckerTest extends TestCase {
 		$placements = [['id' => 1, 'widgetId' => 'menu', 'content' => ['items' => [['label' => 'HR']]]]];
 		$this->assertSame(expected: $placements, actual: $this->checker->filterMenuItems(placements: $placements, userId: 'alice'));
 
-		$filter = $this->createMock(originalClassName: \OCA\LaunchPad\Service\MenuItemFilter::class);
+		$filter = $this->createMock(\OCA\LaunchPad\Service\MenuItemFilter::class);
 		$filter->expects($this->once())
 			->method('filterPlacements')
 			->with($placements, 'alice')

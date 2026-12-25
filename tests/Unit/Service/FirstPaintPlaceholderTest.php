@@ -17,13 +17,13 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintPlaceholder;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FirstPaintPlaceholder.
- *
- * @covers \OCA\LaunchPad\Service\FirstPaintPlaceholder
  */
+#[CoversClass(\OCA\LaunchPad\Service\FirstPaintPlaceholder::class)]
 class FirstPaintPlaceholderTest extends TestCase {
 
 	/**
@@ -91,8 +91,8 @@ class FirstPaintPlaceholderTest extends TestCase {
 		$this->assertSame(expected: 1, actual: substr_count(FirstPaintPlaceholder::markup(shape: 'block', height: 500), 'cn-widget-placeholder__block'));
 		$tiles    = FirstPaintPlaceholder::markup(shape: 'tiles', height: 100);
 		$counters = FirstPaintPlaceholder::markup(shape: 'counter', height: 100);
-		$this->assertGreaterThan(expected: 1, actual: substr_count($tiles, 'cn-widget-placeholder__tile'));
-		$this->assertGreaterThan(expected: 1, actual: substr_count($counters, 'cn-widget-placeholder__number'));
+		$this->assertGreaterThan(1, actual: substr_count($tiles, 'cn-widget-placeholder__tile'));
+		$this->assertGreaterThan(1, actual: substr_count($counters, 'cn-widget-placeholder__number'));
 	}//end testBlockTilesAndCounters()
 
 	/**
@@ -152,6 +152,6 @@ class FirstPaintPlaceholderTest extends TestCase {
 		$this->assertSame(expected: 1, actual: preg_match('#<style>(.*?)</style>#s', $template, $match));
 		$block = str_replace('<?php print_unescaped(FirstPaintPlaceholder::css()); ?>', FirstPaintPlaceholder::css(), $match[1]);
 		$this->assertStringNotContainsString(needle: '<?php', haystack: $block);
-		$this->assertLessThan(expected: 8192, actual: strlen($block));
+		$this->assertLessThan(8192, actual: strlen($block));
 	}//end testTheStyleBlockStaysInsideTheBudget()
 }//end class

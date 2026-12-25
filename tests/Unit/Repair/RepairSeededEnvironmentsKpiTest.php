@@ -23,18 +23,19 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi;
 use OCP\Migration\IOutput;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The seeded Omgevingen card reads stackiq clientEnvironment, the old storing
  * table goes, a stale Issues card counts issues; what a user changed is kept.
- *
- * @covers \OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Repair\RepairSeededEnvironmentsKpi::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class RepairSeededEnvironmentsKpiTest extends TestCase {
 
 	/**
@@ -138,7 +139,7 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 		$table   = $this->placement(id: 3, widgetId: 'object-list', content: $checks + ['filter' => $oldList]);
 		$mine    = $this->placement(id: 4, widgetId: 'object-list', content: $checks + ['filter' => ['state' => ['failed']]]);
 
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('info')->with('2 seeded Today placement(s) repaired.');
 		$this->step(banners: [$banner], board: [$banner, $card, $table, $mine], slug: null)->run($output);
 
@@ -155,7 +156,7 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 	public function testAnotherBoardIsUntouched(): void {
 		$banner = $this->placement(id: 1, widgetId: 'today-first', content: ['summary' => ['text' => 'Goedemorgen']]);
 		$card   = $this->placement(id: 2, widgetId: 'stat', content: ['source' => ['register' => 'stackiq', 'schema' => 'environment']]);
-		$this->step(banners: [$banner], board: [$banner, $card], slug: 'my-board')->run($this->createMock(originalClassName: IOutput::class));
+		$this->step(banners: [$banner], board: [$banner, $card], slug: 'my-board')->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->updated);
 		$this->assertSame(expected: 'environment', actual: $card->getContentArray()['source']['schema']);
@@ -170,9 +171,9 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 		$banner = $this->placement(id: 1, widgetId: 'today-first', content: []);
 		$card   = $this->placement(id: 2, widgetId: 'stat', content: ['source' => ['register' => 'stackiq', 'schema' => 'environment']]);
 		$step   = $this->step(banners: [$banner], board: [$banner, $card], slug: RepairSeededEnvironmentsKpi::SEED_SLUG);
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 		$this->updated = [];
-		$step->run($this->createMock(originalClassName: IOutput::class));
+		$step->run($this->createMock(IOutput::class));
 
 		$this->assertSame(expected: [], actual: $this->updated);
 	}//end testSecondRunIsNoOp()
@@ -183,12 +184,12 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailureIsAWarning(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->willThrowException(new RuntimeException('db down'));
-		$output = $this->createMock(originalClassName: IOutput::class);
+		$output = $this->createMock(IOutput::class);
 		$output->expects($this->once())->method('warning');
 		$step = new RepairSeededEnvironmentsKpi(
-			dashboards: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboards: $this->createMock(DashboardMapper::class),
 			placements: $placements
 		);
 		$step->run($output);
@@ -205,7 +206,7 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 	 * @return RepairSeededEnvironmentsKpi
 	 */
 	private function step(array $banners, array $board, ?string $slug): RepairSeededEnvironmentsKpi {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByWidgetId')->with('today-first')->willReturn($banners);
 		$placements->method('findByDashboardId')->willReturnCallback(
 			fn (int $id): array => array_values(array_filter($board, fn (WidgetPlacement $p): bool => isset($this->deleted[$p->getId()]) === false))
@@ -221,7 +222,7 @@ class RepairSeededEnvironmentsKpiTest extends TestCase {
 
 		$dashboard = new Dashboard();
 		$dashboard->setSlug($slug);
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->willReturn($dashboard);
 
 		return new RepairSeededEnvironmentsKpi(dashboards: $dashboards, placements: $placements);

@@ -165,7 +165,7 @@ class AnnouncementInput {
 	 *
 	 * @throws InvalidArgumentException When a category is too long, or there are too many.
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 	 */
 	private function applyCategory(Announcement $announcement, array $input): void {
 		if (array_key_exists('categories', $input) === true) {
@@ -192,7 +192,7 @@ class AnnouncementInput {
 	 *
 	 * @throws InvalidArgumentException When it is not a list of names, a name is too long, or there are too many.
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
 	 */
 	public function categories(mixed $value): array {
 		return AnnouncementCategoryList::parse(value: $value);

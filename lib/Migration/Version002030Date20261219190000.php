@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/announcement-multiple-categories/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-24-announcement-multiple-categories/tasks.md#task-1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -38,7 +38,7 @@ use OCP\Migration\SimpleMigrationStep;
 /**
  * Stores an announcement's categories as a list.
  *
- * @spec openspec/changes/announcement-multiple-categories/tasks.md#task-1
+ * @spec openspec/changes/archive/2026-12-24-announcement-multiple-categories/tasks.md#task-1
  */
 class Version002030Date20261219190000 extends SimpleMigrationStep {
 	/**
@@ -69,7 +69,7 @@ class Version002030Date20261219190000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $output and $options are required by SimpleMigrationStep.
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-24-announcement-multiple-categories/tasks.md#task-1
 	 */
 	#[\Override]
 	public function changeSchema(IOutput $output, Closure $schemaClosure, array $options): ?ISchemaWrapper {
@@ -108,7 +108,7 @@ class Version002030Date20261219190000 extends SimpleMigrationStep {
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $output, $schemaClosure and $options are required by SimpleMigrationStep.
 	 *
-	 * @spec openspec/changes/announcement-multiple-categories/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-24-announcement-multiple-categories/tasks.md#task-1
 	 */
 	#[\Override]
 	public function postSchemaChange(IOutput $output, Closure $schemaClosure, array $options): void {

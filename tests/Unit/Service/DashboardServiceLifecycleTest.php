@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Activity\DashboardActivityEmitter;
 use OCA\LaunchPad\Db\AdminSettingMapper;
@@ -400,18 +399,24 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testTheReaderLayerLeavesTheOwnersDashboardAlone()
 
 	/**
-	 * Only an administrator updates a group-shared dashboard.
+	 * The caller authorises a group-shared patch, so the service saves one
+	 * from a user who is not a Nextcloud admin, such as the group's group
+	 * admin changing its columns (REQ-PERM-012).
 	 *
 	 * @return void
 	 */
-	public function testANonAdminCannotUpdateAGroupSharedDashboard(): void {
-		$this->dashboardMapper->expects($this->never())->method('update');
+	public function testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5', owner: null);
+		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
+		$dashboard->setGroupId('sales');
+		$dashboard->setGridColumns(12);
+		$this->dashboardMapper->method('findByUuid')->with(uuid: 'u-5')->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage(DashboardService::ERR_FORBIDDEN_NOT_ADMIN);
+		$saved = $this->service()->updateGroupShared(actorUserId: 'alice', groupId: 'sales', uuid: 'u-5', patch: ['gridColumns' => 8]);
 
-		$this->service()->updateGroupShared(actorUserId: 'alice', groupId: 'sales', uuid: 'u-5', patch: ['name' => 'X']);
-	}//end testANonAdminCannotUpdateAGroupSharedDashboard()
+		$this->assertSame(expected: 8, actual: $saved->getGridColumns());
+	}//end testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved()
 
 	/**
 	 * Group access: administrators always, others by membership.

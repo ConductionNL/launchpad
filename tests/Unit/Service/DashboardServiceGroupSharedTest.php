@@ -613,4 +613,33 @@ class DashboardServiceGroupSharedTest extends TestCase {
 		$this->assertSame(0, $result->getIsDefault());
 	}//end testUpdateGroupSharedStripsIsDefaultFromPatch()
 
+	/**
+	 * REQ-PERM-012: the caller authorises a group-shared patch, so the
+	 * service saves one from a user who is not a Nextcloud admin, such as
+	 * the group's group admin changing its columns.
+	 *
+	 * @return void
+	 */
+	public function testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved(): void {
+		$this->groupManager->method('isAdmin')->willReturn(false);
+
+		$dashboard = new Dashboard();
+		$dashboard->setUuid('uuid-1');
+		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
+		$dashboard->setGroupId('marketing');
+		$dashboard->setGridColumns(12);
+
+		$this->dashboardMapper->method('findByUuid')->with('uuid-1')->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->once())->method('update')->willReturnArgument(0);
+
+		$result = $this->service->updateGroupShared(
+			actorUserId: 'groupadmin',
+			groupId: 'marketing',
+			uuid: 'uuid-1',
+			patch: ['gridColumns' => 8]
+		);
+
+		$this->assertSame(expected: 8, actual: $result->getGridColumns());
+	}//end testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved()
+
 }//end class

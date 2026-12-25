@@ -155,13 +155,26 @@ class NewColleagues {
 
 		// The list shows photo, role and team (REQ-PPL-014), read as the people widget reads them.
 		$profile = $this->people->buildUserProfile(user: $user, showBirthdays: false, viewerId: $viewerId);
+
+		return [...$entry, ...$this->profileFields(profile: $profile)];
+	}//end entryFor()
+
+	/**
+	 * The photo, role and team of a people-widget profile, where filled.
+	 *
+	 * @param array<string, mixed> $profile The profile the people widget builds.
+	 *
+	 * @return array{avatarUrl?: string, role?: string, organisation?: string}
+	 */
+	private function profileFields(array $profile): array {
+		$fields = [];
 		foreach (['avatarUrl', 'role', 'organisation'] as $key) {
 			if (is_string(value: ($profile[$key] ?? null)) === true && $profile[$key] !== '') {
-				$entry[$key] = $profile[$key];
+				$fields[$key] = $profile[$key];
 			}
 		}
 
-		return $entry;
-	}//end entryFor()
+		return $fields;
+	}//end profileFields()
 
 }//end class

@@ -116,13 +116,7 @@ class CalculatedFieldMaterialiser {
 	 * @spec openspec/changes/widget-calculated-fields/specs/calculated-fields/spec.md#requirement-req-calc-004-server-side-evaluation-via-openregister-computed-fields
 	 */
 	public function plan(string $widgetId, array $fields): array {
-		$candidates = [];
-		foreach ($fields as $index => $field) {
-			$mode = ($field['evaluationMode'] ?? 'client');
-			if (($mode === 'server' || $mode === 'both') && is_string($field['name'] ?? null) === true) {
-				$candidates[$field['name']] = $index;
-			}
-		}
+		$candidates = $this->serverCandidates(fields: $fields);
 
 		$warnings = [];
 		[$candidates, $expressions, $unsupported] = $this->materialisable(widgetId: $widgetId, fields: $fields, candidates: $candidates);
@@ -148,6 +142,25 @@ class CalculatedFieldMaterialiser {
 			'properties' => $this->properties(widgetId: $widgetId, fields: $fields, candidates: $candidates, expressions: $expressions),
 		];
 	}//end plan()
+
+	/**
+	 * The fields that ask for server evaluation, as name => index.
+	 *
+	 * @param list<array<string,mixed>> $fields The widget's calculated fields.
+	 *
+	 * @return array<string,int> The candidate indexes by field name.
+	 */
+	private function serverCandidates(array $fields): array {
+		$candidates = [];
+		foreach ($fields as $index => $field) {
+			$mode = ($field['evaluationMode'] ?? 'client');
+			if (($mode === 'server' || $mode === 'both') && is_string($field['name'] ?? null) === true) {
+				$candidates[$field['name']] = $index;
+			}
+		}
+
+		return $candidates;
+	}//end serverCandidates()
 
 	/**
 	 * Downgrade every materialised field of a plan to client mode, for when
@@ -308,24 +321,7 @@ class CalculatedFieldMaterialiser {
 	 * @return array<string,array<string,mixed>>
 	 */
 	private function properties(string $widgetId, array $fields, array $candidates, array $expressions): array {
-		$ordered = [];
-		$visit   = function (string $name) use (&$visit, &$ordered, $fields, $candidates): void {
-			if (isset($ordered[$name]) === true || isset($candidates[$name]) === false) {
-				return;
-			}
-
-			$ordered[$name] = false;
-			foreach ($this->translator->calculatedNames(node: ($fields[$candidates[$name]]['compiledExpression'] ?? null)) as $dependency) {
-				$visit($dependency);
-			}
-
-			unset($ordered[$name]);
-			$ordered[$name] = true;
-		};
-		foreach (array_keys($candidates) as $name) {
-			$visit((string) $name);
-		}
-
+		$ordered = $this->dependencyOrder(fields: $fields, candidates: $candidates);
 		$properties = [];
 		foreach (array_keys($ordered) as $name) {
 			$field       = $fields[$candidates[$name]];
@@ -351,6 +347,36 @@ class CalculatedFieldMaterialiser {
 
 		return $properties;
 	}//end properties()
+
+	/**
+	 * The materialised field names with every field after the fields it depends on.
+	 *
+	 * @param array<int,array<string,mixed>> $fields     The fields.
+	 * @param array<string,int>              $candidates Materialised name => index.
+	 *
+	 * @return array<string,bool> The names as keys, in dependency order.
+	 */
+	private function dependencyOrder(array $fields, array $candidates): array {
+		$ordered = [];
+		$visit   = function (string $name) use (&$visit, &$ordered, $fields, $candidates): void {
+			if (isset($ordered[$name]) === true || isset($candidates[$name]) === false) {
+				return;
+			}
+
+			$ordered[$name] = false;
+			foreach ($this->translator->calculatedNames(node: ($fields[$candidates[$name]]['compiledExpression'] ?? null)) as $dependency) {
+				$visit($dependency);
+			}
+
+			unset($ordered[$name]);
+			$ordered[$name] = true;
+		};
+		foreach (array_keys($candidates) as $name) {
+			$visit((string) $name);
+		}
+
+		return $ordered;
+	}//end dependencyOrder()
 
 	/**
 	 * Field name => property key, for the given names.

@@ -32,7 +32,6 @@ use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
 use OCA\LaunchPad\Service\PortalUserPolicy;
-use OCA\LaunchPad\Support\FleetAppId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -156,16 +155,8 @@ class PageController extends Controller {
 
 		$routingGroup = $this->resolveRoutingGroup(userId: $userId);
 
-		$isAdmin = false;
-		$visible = [];
-		$active = null;
-		if ($userId !== '') {
-			$isAdmin = $this->sources->dashboards->dashboardService->isAdmin(userId: $userId);
-			$read = fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
-			$visible = $read();
-			$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id'], visible: $visible);
-			$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
-		}
+		$loaded = $this->loadDashboards(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id']);
+		['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active] = $loaded;
 
 		$descriptors = $this->splitDescriptors(visible: $visible);
 		$activeState = $this->describeActive(active: $active, userId: $userId);
@@ -176,6 +167,55 @@ class PageController extends Controller {
 			'defaultDashboardUuid' => $bootReads['defaultDashboard']['uuid'] ?? null,
 		];
 
+		$this->applyInitialState(
+			userId: $userId,
+			inputs: $inputs,
+			read: [
+				'settings'       => $settings,
+				'widgets'        => $widgets,
+				'allowedWidgets' => $allowedWidgets,
+				'routingGroup'   => $routingGroup,
+				'isAdmin'        => $isAdmin,
+				'visible'        => $visible,
+				'active'         => $active,
+				'activeState'    => $activeState,
+				'descriptors'    => $descriptors,
+				'bootReads'      => $bootReads,
+			]
+		);
+
+		// First-paint-skeleton D1: the header and the widget frames in the
+		// page's HTML, from the same values; none without a dashboard.
+		// standard-navigation-on-app-pages 1.6: none on the app's other pages.
+		$context = ['user' => $this->userSession->getUser(), 'reloadUrl' => $this->request->getRequestUri(), 'deepLink' => $deepLink] + $inputs;
+
+		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
+	}//end index()
+
+	/**
+	 * Fill the workspace initial-state contract from what index() read.
+	 *
+	 * @param string               $userId The reader's id, '' when anonymous
+	 * @param array<string, mixed> $inputs The first-paint inputs
+	 * @param array<string, mixed> $read   The settings, widgets, dashboards and boot reads index() resolved
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md
+	 */
+	private function applyInitialState(string $userId, array $inputs, array $read): void {
+		[
+			'settings'       => $settings,
+			'widgets'        => $widgets,
+			'allowedWidgets' => $allowedWidgets,
+			'routingGroup'   => $routingGroup,
+			'isAdmin'        => $isAdmin,
+			'visible'        => $visible,
+			'active'         => $active,
+			'activeState'    => $activeState,
+			'descriptors'    => $descriptors,
+			'bootReads'      => $bootReads,
+		] = $read;
 		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
 
 		$builder
@@ -204,7 +244,7 @@ class PageController extends Controller {
 			->setOnOfficeNetwork(($settings['currentAddressInOfficeNetworks'] ?? false) === true)
 			->setLegacyWidgetBridge(($settings['legacyWidgetBridgeEnabled'] ?? false) === true)
 			->setImageSites($this->settings->imageHosts?->imageSites())
-			->setTalkEnabled($this->isAppEnabledForViewer(appId: 'spreed'))
+			->setTalkEnabled((new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->isEnabled(appId: 'spreed'))
 			->setIntegrationApps($inputs['apps'])
 			->setUserTimezone($inputs['timezone'])
 			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $userId))
@@ -214,14 +254,32 @@ class PageController extends Controller {
 			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
 			->setWorkspaceApiReads($inputs['apiReads'])
 			->apply();
+	}//end applyInitialState()
 
-		// First-paint-skeleton D1: the header and the widget frames in the
-		// page's HTML, from the same values; none without a dashboard.
-		// standard-navigation-on-app-pages 1.6: none on the app's other pages.
-		$context = ['user' => $this->userSession->getUser(), 'reloadUrl' => $this->request->getRequestUri(), 'deepLink' => $deepLink] + $inputs;
+	/**
+	 * The signed-in reader's admin flag, visible dashboards and active
+	 * dashboard; empty for an anonymous reader.
+	 *
+	 * @param string      $userId         The reader's id, '' when anonymous
+	 * @param string      $deepLink       The deep-link segment of the address
+	 * @param string      $primaryGroupId The reader's routing group id
+	 *
+	 * @return array{isAdmin: bool, visible: array, active: ?array}
+	 */
+	private function loadDashboards(string $userId, string $deepLink, string $primaryGroupId): array {
+		if ($userId === '') {
+			return ['isAdmin' => false, 'visible' => [], 'active' => null];
+		}
 
-		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
-	}//end index()
+		$service = $this->sources->dashboards->dashboardService;
+		$isAdmin = $service->isAdmin(userId: $userId);
+		$read = fn (): array => $service->getVisibleToUser(userId: $userId);
+		$visible = $read();
+		$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $primaryGroupId, visible: $visible);
+		$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
+
+		return ['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active];
+	}//end loadDashboards()
 
 	/**
 	 * The values the initial state and the first-paint shell share, read
@@ -259,7 +317,7 @@ class PageController extends Controller {
 
 		return [
 			'firstLoad'   => $firstLoad,
-			'apps'        => $this->integrationApps(),
+			'apps'        => (new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->integrationApps(),
 			'timezone'    => $this->userTimezone(userId: $userId),
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
 			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
@@ -419,82 +477,6 @@ class PageController extends Controller {
 
 		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
 	}//end userTimezone()
-
-	/**
-	 * Which apps behind the integration widgets are enabled for the
-	 * signed-in user, by app id (wiki-widget REQ-WIKI-004).
-	 *
-	 * @return array<string, bool|string> Whether each app is enabled, or the id it is installed under.
-	 *
-	 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
-	 * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
-	 */
-	private function integrationApps(): array {
-		return [
-			'openregister'            => $this->isAppEnabledForViewer(appId: 'openregister'),
-			'integration_openproject' => $this->isAppEnabledForViewer(appId: 'integration_openproject'),
-			'dossiq'                  => $this->enabledFleetAppId(canonical: 'dossiq'),
-			'integriq'                => $this->isAppEnabledForViewer(appId: 'integriq'),
-			// #3485, #3733: Activity, Talk and FinanceQ behind the activity,
-			// communities and spend analytics widgets.
-			'activity'                => $this->isAppEnabledForViewer(appId: 'activity'),
-			'spreed'                  => $this->isAppEnabledForViewer(appId: 'spreed'),
-			'financeq'                => $this->isAppEnabledForViewer(appId: 'financeq'),
-			// #3733: Hermiq behind the Assistant widget.
-			'hermiq'                  => $this->isAppEnabledForViewer(appId: 'hermiq'),
-		];
-	}//end integrationApps()
-
-	/**
-	 * Whether an app is enabled for the signed-in user. Talk and the apps
-	 * behind the integration widgets are optional: when one is absent,
-	 * disabled for this user, or the check fails, its widget explains itself
-	 * or stays out of the picker (engagement-communities REQ-COMM-004,
-	 * wiki-widget REQ-WIKI-004).
-	 *
-	 * @param string $appId The app id.
-	 *
-	 * @return bool True when the app is enabled for the viewer.
-	 *
-	 * @spec openspec/changes/engagement-communities/specs/communities-widget/spec.md#requirement-without-talk-the-widget-explains-itself-req-comm-004
-	 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
-	 */
-	private function isAppEnabledForViewer(string $appId): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->settings->appManager === null) {
-			return false;
-		}
-
-		try {
-			return $this->settings->appManager->isEnabledForUser(appId: $appId, user: $user);
-		} catch (Throwable) {
-			return false;
-		}
-	}//end isAppEnabledForViewer()
-
-	/**
-	 * The id under which a renamed fleet app is installed and enabled for the
-	 * signed-in user, or false. The app is looked up by every name it has had
-	 * ({@see FleetAppId}), never by one spelling (assigned-cases-widget REQ-CASES-004).
-	 *
-	 * @param string $canonical The app's current name.
-	 *
-	 * @return string|false The installed id, or false.
-	 *
-	 * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-is-offered-only-with-dossiq-req-cases-004
-	 */
-	private function enabledFleetAppId(string $canonical): string|false {
-		if ($this->settings->appManager === null) {
-			return false;
-		}
-
-		$installed = FleetAppId::resolve(appManager: $this->settings->appManager, canonical: $canonical);
-		if ($installed === null || $this->isAppEnabledForViewer(appId: $installed) === false) {
-			return false;
-		}
-
-		return $installed;
-	}//end enabledFleetAppId()
 
 	/**
 	 * Resolve the active session's user id.

@@ -517,30 +517,12 @@ class KioskService {
 		$normalised = [];
 
 		foreach ($entries as $entry) {
-			$uuid = '';
-			if (is_array($entry) === true && isset($entry['dashboardUuid']) === true) {
-				$uuid = (string)$entry['dashboardUuid'];
-			}
-
+			$uuid = self::entryUuid(entry: $entry);
 			if ($uuid === '') {
 				throw new OCSForbiddenException('Invalid playlist entry');
 			}
 
-			try {
-				$dashboard = $this->stores->dashMapper->findByUuid(uuid: $uuid);
-			} catch (DoesNotExistException) {
-				// Treat a missing dashboard as a permission failure to avoid
-				// leaking which UUIDs exist (matches public-share 404/403 model).
-				throw new OCSForbiddenException('Not authorized');
-			}
-
-			// Reuse the dashboard-public-share owner-or-admin rule: the
-			// playlist token grants anonymous read, so the caller must be
-			// allowed to share each dashboard (REQ-PSHR-001).
-			$this->stores->shareService->authorizeShareMutation(
-				dashboard: $dashboard,
-				userId: $callerId
-			);
+			$this->authoriseEntry(uuid: $uuid, callerId: $callerId);
 
 			$dwell = self::DWELL_MIN;
 			if (is_array($entry) === true && isset($entry['dwellSeconds']) === true) {
@@ -555,6 +537,49 @@ class KioskService {
 
 		return $normalised;
 	}//end validateAndNormaliseEntries()
+
+	/**
+	 * The dashboard UUID of one raw playlist entry, empty when it has none.
+	 *
+	 * @param mixed $entry The raw entry.
+	 *
+	 * @return string
+	 */
+	private static function entryUuid(mixed $entry): string {
+		if (is_array($entry) === true && isset($entry['dashboardUuid']) === true) {
+			return (string)$entry['dashboardUuid'];
+		}
+
+		return '';
+	}//end entryUuid()
+
+	/**
+	 * Require that the caller may share the dashboard of a playlist entry.
+	 *
+	 * A missing dashboard is a permission failure, so which UUIDs exist does
+	 * not leak (matches the public-share 404/403 model). The playlist token
+	 * grants anonymous read, so the owner-or-admin rule of the
+	 * dashboard-public-share applies to each dashboard (REQ-PSHR-001).
+	 *
+	 * @param string $uuid     The dashboard UUID.
+	 * @param string $callerId Caller user ID.
+	 *
+	 * @return void
+	 *
+	 * @throws OCSForbiddenException When the dashboard is missing or the caller may not share it.
+	 */
+	private function authoriseEntry(string $uuid, string $callerId): void {
+		try {
+			$dashboard = $this->stores->dashMapper->findByUuid(uuid: $uuid);
+		} catch (DoesNotExistException) {
+			throw new OCSForbiddenException('Not authorized');
+		}
+
+		$this->stores->shareService->authorizeShareMutation(
+			dashboard: $dashboard,
+			userId: $callerId
+		);
+	}//end authoriseEntry()
 
 	/**
 	 * Resolve a playlist the caller owns (or is admin of).

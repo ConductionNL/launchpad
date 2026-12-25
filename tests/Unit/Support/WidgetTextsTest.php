@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTypeList::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetTextsTest extends TestCase {
 
 	/**

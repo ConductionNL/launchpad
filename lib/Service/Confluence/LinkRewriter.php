@@ -48,26 +48,7 @@ class LinkRewriter {
 		$warnings = [];
 
 		$callback = function (array $match) use ($pageIdToUuid, &$warnings): string {
-			$href = (string)($match[2] ?? '');
-			$rest = (string)($match[3] ?? '');
-
-			if ($this->isExternal(href: $href) === true) {
-				return $match[0];
-			}
-
-			$base = pathinfo(path: $href, flags: PATHINFO_FILENAME);
-			$baseKey = strtolower(string: $base);
-
-			if ($baseKey === '' || isset($pageIdToUuid[$baseKey]) === false) {
-				if ($baseKey !== '') {
-					$warnings[] = 'Link to unknown Confluence page: ' . $href;
-				}
-
-				return $match[0];
-			}
-
-			$newHref = '/apps/launchpad/dashboard/' . $pageIdToUuid[$baseKey];
-			return '<a href="' . $newHref . '"' . $rest . '>';
+			return $this->rewriteAnchor(match: $match, pageIdToUuid: $pageIdToUuid, warnings: $warnings);
 		};
 
 		$pattern = '/<a\b([^>]*?)href="([^"]+)"([^>]*)>/i';
@@ -82,6 +63,35 @@ class LinkRewriter {
 			'warnings' => $warnings,
 		];
 	}//end rewrite()
+
+	/**
+	 * Rewrite one anchor tag, or leave it as it is when it is external or its page did not import.
+	 *
+	 * @param array<int,string>   $match        The regex match: the tag, text before the href, the href, the rest.
+	 * @param array<string,string> $pageIdToUuid Imported page ids to dashboard uuids.
+	 * @param array<int,string>   $warnings     Collects a warning for each link to an unknown page.
+	 *
+	 * @return string The anchor tag.
+	 */
+	private function rewriteAnchor(array $match, array $pageIdToUuid, array &$warnings): string {
+		$href = (string)($match[2] ?? '');
+		$rest = (string)($match[3] ?? '');
+
+		if ($this->isExternal(href: $href) === true) {
+			return $match[0];
+		}
+
+		$baseKey = strtolower(string: pathinfo(path: $href, flags: PATHINFO_FILENAME));
+		if ($baseKey === '' || isset($pageIdToUuid[$baseKey]) === false) {
+			if ($baseKey !== '') {
+				$warnings[] = 'Link to unknown Confluence page: ' . $href;
+			}
+
+			return $match[0];
+		}
+
+		return '<a href="/apps/launchpad/dashboard/' . $pageIdToUuid[$baseKey] . '"' . $rest . '>';
+	}//end rewriteAnchor()
 
 	/**
 	 * Determine whether an `href` points outside the Confluence export.

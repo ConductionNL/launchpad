@@ -224,8 +224,7 @@ class PersonalLayerApiController extends Controller {
 		$saved = $this->layers->save(
 			userId: (string)$this->userId,
 			dashboardId: $dashboardId,
-			overrides: $overrides,
-			hide: $hidden,
+			arrangement: ['overrides' => $overrides, 'hidden' => $hidden],
 			placements: $this->sharedPlacements(dashboardId: $dashboardId, visible: $visible)
 		);
 		if (isset($saved['error']) === true) {

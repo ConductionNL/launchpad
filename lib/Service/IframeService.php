@@ -34,6 +34,7 @@ namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCP\Http\Client\IClientService;
+use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -122,44 +123,40 @@ class IframeService {
 	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
 	public function checkFramable(string $url): array {
-		$listRefusal = $this->refusalOf(url: $url);
-		if ($listRefusal !== null) {
-			return ['framable' => false, 'reason' => $listRefusal];
-		}
-
-		// The probe is a server-side request: under Allow all an unlisted
-		// host must be public (REQ-ASET-023).
-		$refusal = (new HostAllowList(
-			appConfig: $this->appConfig,
-			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
-			purpose: AllowedSitesService::PURPOSE_EMBED,
-			guard: $this->guard
-		))->refusal(url: $url);
+		$refusal = $this->probeRefusal(url: $url);
 		if ($refusal !== null) {
 			return ['framable' => false, 'reason' => $refusal];
 		}
 
-		// The probe is a server-side request: it passes the egress guard in
-		// every mode and follows no redirect (REQ-ASET-022).
-		$reachPrivate = EgressGuard::mayReachPrivate(appConfig: $this->appConfig);
-		$blocked      = (new EgressGuard())->refusal(url: $url, reachPrivate: $reachPrivate);
-		if ($blocked !== null) {
-			$this->logger->info(
-				message: 'IframeService: framable check refused: '.(string) parse_url(url: $url, component: PHP_URL_HOST).': '.$blocked,
-				context: ['app' => Application::APP_ID]
-			);
-			return ['framable' => false, 'reason' => $blocked];
+		$response = $this->probeResponse(url: $url);
+		if ($response === null) {
+			return ['framable' => false, 'reason' => 'unreachable'];
 		}
 
+		$headerRefusal = (new FramingHeaders())->refusal(response: $response);
+		if ($headerRefusal !== null) {
+			return ['framable' => false, 'reason' => $headerRefusal];
+		}
+
+		return ['framable' => true, 'reason' => 'ok'];
+	}//end checkFramable()
+
+	/**
+	 * Request a URL for its headers only, or null when it cannot be reached.
+	 *
+	 * @param string $url The embed URL, already allowed.
+	 *
+	 * @return IResponse|null The response, or null when the request failed.
+	 */
+	private function probeResponse(string $url): ?IResponse {
 		try {
-			$client = $this->clientService->newClient();
-			$response = $client->get(
+			return $this->clientService->newClient()->get(
 				uri: $url,
 				options: [
 					'timeout' => 8,
 					'connect_timeout' => 5,
 					'allow_redirects' => false,
-					'nextcloud' => ['allow_local_address' => $reachPrivate],
+					'nextcloud' => ['allow_local_address' => EgressGuard::mayReachPrivate(appConfig: $this->appConfig)],
 					// Never surface upstream bodies; we only need the headers.
 					'headers' => ['Accept' => 'text/html'],
 				]
@@ -169,69 +166,46 @@ class IframeService {
 				message: 'IframeService: framable check could not reach target, treating as un-framable',
 				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
 			);
-			return ['framable' => false, 'reason' => 'unreachable'];
+			return null;
 		}
-
-		$xfo = strtolower(string: trim(string: (string)$response->getHeader('X-Frame-Options')));
-		if ($this->xfoRefusesFraming(xfo: $xfo) === true) {
-			return ['framable' => false, 'reason' => 'x_frame_options'];
-		}
-
-		$csp = strtolower(string: (string)$response->getHeader('Content-Security-Policy'));
-		if ($this->cspRefusesFraming(csp: $csp) === true) {
-			return ['framable' => false, 'reason' => 'frame_ancestors'];
-		}
-
-		return ['framable' => true, 'reason' => 'ok'];
-	}//end checkFramable()
+	}//end probeResponse()
 
 	/**
-	 * Whether an `X-Frame-Options` header value refuses our frame.
+	 * Why the framable probe may not request a URL, or null when it may: the
+	 * embed allow-list, the Allow all public-host rule (REQ-ASET-023) and the
+	 * egress guard (REQ-ASET-022).
 	 *
-	 * Any XFO value refuses: `DENY` outright, and `SAMEORIGIN` /`ALLOW-FROM`
-	 * too, because the embedding LaunchPad page is always a different origin
-	 * than the target.
+	 * @param string $url The candidate embed URL.
 	 *
-	 * @param string $xfo The lower-cased, trimmed header value (`''` if absent).
+	 * @return string|null The refusal reason, or null.
 	 *
-	 * @return bool True when the header refuses framing.
+	 * @spec openspec/changes/archive/2026-11-29-allowed-websites-mode/specs/admin-settings/spec.md#requirement-allow-all-never-reaches-the-servers-own-network-req-aset-023
 	 */
-	private function xfoRefusesFraming(string $xfo): bool {
-		if ($xfo === '') {
-			return false;
+	private function probeRefusal(string $url): ?string {
+		// The probe is a server-side request: under Allow all an unlisted
+		// host must be public (REQ-ASET-023).
+		$refusal = $this->refusalOf(url: $url) ?? (new HostAllowList(
+			appConfig: $this->appConfig,
+			configKey: self::CONFIG_KEY_ALLOWED_HOSTS,
+			purpose: AllowedSitesService::PURPOSE_EMBED,
+			guard: $this->guard
+		))->refusal(url: $url);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		return str_contains(haystack: $xfo, needle: 'deny') === true
-			|| str_contains(haystack: $xfo, needle: 'sameorigin') === true
-			|| str_contains(haystack: $xfo, needle: 'allow-from') === true;
-	}//end xfoRefusesFraming()
-
-	/**
-	 * Whether a `Content-Security-Policy` header's `frame-ancestors`
-	 * directive refuses our frame.
-	 *
-	 * `frame-ancestors 'none'` refuses all framing. A `'self'` or a host-list
-	 * that does not name our origin also refuses us; since LaunchPad embeds
-	 * arbitrary third parties, anything other than a wildcard is treated as a
-	 * refusal (fail-closed).
-	 *
-	 * @param string $csp The lower-cased header value (`''` if absent).
-	 *
-	 * @return bool True when the directive refuses framing.
-	 */
-	private function cspRefusesFraming(string $csp): bool {
-		$matches = [];
-		if ($csp === '' || preg_match(pattern: '/frame-ancestors\s+([^;]*)/', subject: $csp, matches: $matches) !== 1) {
-			return false;
+		// The probe is a server-side request: it passes the egress guard in
+		// every mode and follows no redirect (REQ-ASET-022).
+		$blocked = (new EgressGuard())->refusal(url: $url, reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->appConfig));
+		if ($blocked !== null) {
+			$this->logger->info(
+				message: 'IframeService: framable check refused: '.(string) parse_url(url: $url, component: PHP_URL_HOST).': '.$blocked,
+				context: ['app' => Application::APP_ID]
+			);
 		}
 
-		$directive = trim(string: $matches[1]);
-		if ($directive !== '' && $directive !== '*' && str_contains(haystack: $directive, needle: 'http') === false) {
-			return true;
-		}
-
-		return str_contains(haystack: $directive, needle: "'none'") === true;
-	}//end cspRefusesFraming()
+		return $blocked;
+	}//end probeRefusal()
 
 	/**
 	 * Validate a candidate iframe placement config at save time

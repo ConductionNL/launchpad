@@ -168,46 +168,4 @@ final class StartPageTopLayout {
 
 		return $appsRow !== null && $top >= $appsRow && $column >= self::RIGHT_HALF;
 	}//end isSeededBrandPlace()
-
-	/**
-	 * Whether a widget other than those in `except` covers a cell of the row
-	 * (what stands lower moves down with the rest).
-	 *
-	 * @param array<int, WidgetPlacement> $placements The page.
-	 * @param int                         $column     The column.
-	 * @param int                         $row        The row under the title.
-	 * @param array<int, WidgetPlacement> $except     The widgets that move into the row.
-	 * @param int                         $height     The row's height before it grows.
-	 *
-	 * @return bool
-	 *
-	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
-	 */
-	public static function isTaken(array $placements, int $column, int $row, array $except, int $height=self::OLD_HEIGHT): bool {
-		foreach ($placements as $placement) {
-			if (in_array($placement, $except, true) === false
-				&& self::covers(placement: $placement, column: $column, row: $row, rows: $height) === true
-			) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end isTaken()
-
-	/**
-	 * Whether a placement covers a column of the row before it grows.
-	 *
-	 * @param WidgetPlacement $placement The placement.
-	 * @param int             $column    The column.
-	 * @param int             $row       The row under the title.
-	 * @param int             $rows      The row's height before it grows.
-	 *
-	 * @return bool
-	 */
-	private static function covers(WidgetPlacement $placement, int $column, int $row, int $rows): bool {
-		[$left, $top, $width, $height] = self::grid(placement: $placement);
-
-		return $column >= $left && $column < $left + $width && $top < $row + $rows && $row < $top + $height;
-	}//end covers()
 }//end class

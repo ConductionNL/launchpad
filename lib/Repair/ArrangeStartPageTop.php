@@ -29,6 +29,7 @@ use DateTime;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\StartPageRow;
 use OCA\LaunchPad\Service\StartPageTopLayout as Layout;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCP\Migration\IOutput;
@@ -137,13 +138,14 @@ class ArrangeStartPageTop implements IRepairStep {
 			return 0;
 		}
 
+		$top     = new StartPageRow(placements: $placements, row: $row, height: $height);
 		$appsRow = Layout::myAppsRow(placements: $placements);
-		$members = array_merge([$banner], $this->seededWeather(placements: $placements, row: $row, height: $height));
+		$members = array_merge([$banner], $this->seededWeather(top: $top));
 		$tiles   = $this->seededBrandTiles(placements: $placements, row: $row, appsRow: $appsRow);
-		$moved   = $this->placeTiles(tiles: $tiles, placements: $placements, row: $row, members: $members, height: $height);
+		$moved   = $this->placeTiles(tiles: $tiles, top: $top, members: $members);
 		$members = array_merge($members, $moved);
 		$now     = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$this->lowerTheRest(placements: $placements, row: $row, members: $members, height: $height, now: $now);
+		$this->lowerTheRest(top: $top, members: $members, now: $now);
 
 		$banner->setGridWidth(StartPageWidgetSeeds::BANNER_WIDTH);
 		foreach ($members as $placement) {
@@ -186,18 +188,16 @@ class ArrangeStartPageTop implements IRepairStep {
 	/**
 	 * The weather when it still stands at its seeded place on the row.
 	 *
-	 * @param array<int, WidgetPlacement> $placements The page.
-	 * @param int                         $row        The row under the title.
-	 * @param int                         $height     The row's height before it grows.
+	 * @param StartPageRow $top The row under the title.
 	 *
 	 * @return array<int, WidgetPlacement> The weather, or nothing.
 	 */
-	private function seededWeather(array $placements, int $row, int $height): array {
-		$seeded = [Layout::WEATHER_COLUMN, $row, 2, $height];
+	private function seededWeather(StartPageRow $top): array {
+		$seeded = [Layout::WEATHER_COLUMN, $top->row, 2, $top->height];
 
 		return array_values(
 			array_filter(
-				$placements,
+				$top->placements,
 				static fn (WidgetPlacement $placement): bool => $placement->getWidgetId() === 'weather'
 					&& Layout::grid(placement: $placement) === $seeded
 			)
@@ -235,15 +235,13 @@ class ArrangeStartPageTop implements IRepairStep {
 	 * two columns each and icon only, skipping a slot of which someone else's
 	 * widget takes a column on the row.
 	 *
-	 * @param array<int, WidgetPlacement> $tiles      The brand tiles, in order.
-	 * @param array<int, WidgetPlacement> $placements The page.
-	 * @param int                         $row        The row under the title.
-	 * @param array<int, WidgetPlacement> $members    The banner and weather.
-	 * @param int                         $height     The row's height before it grows.
+	 * @param array<int, WidgetPlacement> $tiles   The brand tiles, in order.
+	 * @param StartPageRow                $top     The row under the title.
+	 * @param array<int, WidgetPlacement> $members The banner and weather.
 	 *
 	 * @return array<int, WidgetPlacement> The tiles that moved.
 	 */
-	private function placeTiles(array $tiles, array $placements, int $row, array $members, int $height): array {
+	private function placeTiles(array $tiles, StartPageRow $top, array $members): array {
 		$except = array_merge($members, $tiles);
 		$width  = StartPageWidgetSeeds::BRAND_TILE_WIDTH;
 		$free   = array_values(
@@ -251,13 +249,7 @@ class ArrangeStartPageTop implements IRepairStep {
 				range(StartPageWidgetSeeds::BANNER_WIDTH, Layout::WEATHER_COLUMN - $width, $width),
 				static fn (int $slot): bool => array_filter(
 					range($slot, $slot + $width - 1),
-					static fn (int $column): bool => Layout::isTaken(
-						placements: $placements,
-						column: $column,
-						row: $row,
-						except: $except,
-						height: $height
-					)
+					static fn (int $column): bool => $top->isTaken(column: $column, except: $except)
 				) === []
 			)
 		);
@@ -280,18 +272,16 @@ class ArrangeStartPageTop implements IRepairStep {
 	/**
 	 * Move every widget below the row down by the rows the row grows.
 	 *
-	 * @param array<int, WidgetPlacement> $placements The page.
-	 * @param int                         $row        The row under the title.
-	 * @param array<int, WidgetPlacement> $members    The widgets of the row.
-	 * @param int                         $height     The row's height before it grows.
-	 * @param string                      $now        The time stamp.
+	 * @param StartPageRow                $top     The row under the title.
+	 * @param array<int, WidgetPlacement> $members The widgets of the row.
+	 * @param string                      $now     The time stamp.
 	 *
 	 * @return void
 	 */
-	private function lowerTheRest(array $placements, int $row, array $members, int $height, string $now): void {
-		$grow = StartPageWidgetSeeds::TOP_HEIGHT - $height;
-		foreach ($placements as $placement) {
-			if ($grow === 0 || in_array($placement, $members, true) === true || (int) $placement->getGridY() < $row + $height) {
+	private function lowerTheRest(StartPageRow $top, array $members, string $now): void {
+		$grow = StartPageWidgetSeeds::TOP_HEIGHT - $top->height;
+		foreach ($top->placements as $placement) {
+			if ($grow === 0 || in_array($placement, $members, true) === true || (int) $placement->getGridY() < $top->row + $top->height) {
 				continue;
 			}
 

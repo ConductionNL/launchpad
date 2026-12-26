@@ -383,24 +383,49 @@ class McpDashboardWriteTools {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Creating and updating a dashboard differ only in whether the name is required.
 	 */
 	private function fieldRefusal(array $args, bool $nameRequired): ?array {
-		$refusal = $this->validator->optional(args: $args, name: 'name', refusal: $this->validator->string(args: $args, name: 'name', min: 1, max: 255));
-		if ($nameRequired === true) {
-			$refusal = $this->validator->string(args: $args, name: 'name', min: 1, max: 255);
-		}
-
-		$refusal = ($refusal
+		return ($this->nameRefusal(args: $args, nameRequired: $nameRequired)
 			?? $this->validator->optional(
 				args: $args,
 				name: 'description',
 				refusal: $this->validator->string(args: $args, name: 'description', min: 0, max: 2000)
 			)
-			?? $this->validator->optional(args: $args, name: 'slug', refusal: $this->validator->string(args: $args, name: 'slug', min: 1, max: 255)));
-		if ($refusal === null && array_key_exists('sortOrder', $args) === true && is_int($args['sortOrder']) === false) {
-			$refusal = $this->validator->refuse(code: 'invalid_arguments', message: 'Argument sortOrder must be an integer.');
+			?? $this->validator->optional(args: $args, name: 'slug', refusal: $this->validator->string(args: $args, name: 'slug', min: 1, max: 255))
+			?? $this->sortOrderRefusal(args: $args));
+	}//end fieldRefusal()
+
+	/**
+	 * A refusal for a bad dashboard name; a missing name is refused only when it is required.
+	 *
+	 * @param array<string, mixed> $args         The tool arguments.
+	 * @param bool                 $nameRequired Whether this creates the dashboard.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Creating and updating a dashboard differ only in whether the name is required.
+	 */
+	private function nameRefusal(array $args, bool $nameRequired): ?array {
+		$refusal = $this->validator->optional(args: $args, name: 'name', refusal: $this->validator->string(args: $args, name: 'name', min: 1, max: 255));
+		if ($nameRequired === true) {
+			$refusal = $this->validator->string(args: $args, name: 'name', min: 1, max: 255);
 		}
 
 		return $refusal;
-	}//end fieldRefusal()
+	}//end nameRefusal()
+
+	/**
+	 * A refusal for a sortOrder that is given but is not an integer.
+	 *
+	 * @param array<string, mixed> $args The tool arguments.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function sortOrderRefusal(array $args): ?array {
+		if (array_key_exists('sortOrder', $args) === false || is_int($args['sortOrder']) === true) {
+			return null;
+		}
+
+		return $this->validator->refuse(code: 'invalid_arguments', message: 'Argument sortOrder must be an integer.');
+	}//end sortOrderRefusal()
 
 	/**
 	 * The created dashboard with its placements, as the create route answers.

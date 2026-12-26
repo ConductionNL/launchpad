@@ -86,12 +86,14 @@ choice, a GroupFolder backend, or the `launchpad:storage:*` commands, and the da
 `content` key.
 
 #### Scenario: No storage commands
+@e2e tests/e2e/groupfolder-storage-backend.spec.ts (the occ listing holds the launchpad commands and no storage command)
 
 - **GIVEN** LaunchPad is installed
 - **WHEN** an administrator lists the `occ` commands
 - **THEN** no `launchpad:storage:migrate-to-groupfolder` or storage toggle command is listed
 
 #### Scenario: A dashboard has no content blob
+@e2e tests/e2e/groupfolder-storage-backend.spec.ts (every read path returns the widgets as placements and no dashboard carries a content key)
 
 - **GIVEN** a dashboard with widgets
 - **WHEN** it is read through `GET /api/dashboards`

@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 #[UsesClass(\OCA\LaunchPad\Service\QueryUrlTemplate::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingInput::class)]
 class AdminSettingsUpdateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/admin-settings-update.json';

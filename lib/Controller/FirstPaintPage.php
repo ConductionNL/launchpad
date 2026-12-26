@@ -209,33 +209,70 @@ class FirstPaintPage {
 
 		$placements = self::inReaderLanguage(page: $page, placements: $placements);
 
-		$apps  = (array) ($page['apps'] ?? []);
-		$shell = (new FirstPaintShell())->build(
+		return self::shellOf(page: $page, opened: ['dashboard' => $dashboard, 'placements' => $placements])
+			+ self::openedFacts(page: $page, opened: ['uuid' => $uuid, 'dashboard' => $dashboard, 'reader' => $reader]);
+	}//end model()
+
+	/**
+	 * The skeleton of the opened dashboard, built from the placements the
+	 * reader's apps offer, the page's api reads and its widget catalogue.
+	 *
+	 * @param array<string, mixed> $page   The initial state, as for {@see self::model()}.
+	 * @param array<string, mixed> $opened `dashboard`, the opened dashboard, and `placements`, its placements.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function shellOf(array $page, array $opened): array {
+		return (new FirstPaintShell())->build(
 			page: [
-				'dashboard'  => $dashboard,
-				'placements' => array_values(
-					array_filter(
-						$placements,
-						static fn (mixed $placement): bool => is_array($placement) === true
-							&& self::offered(widgetId: (string) ($placement['widgetId'] ?? ''), apps: $apps)
-					)
-				),
+				'dashboard'  => $opened['dashboard'],
+				'placements' => self::offeredPlacements(placements: (array) $opened['placements'], apps: (array) ($page['apps'] ?? [])),
 				'reads'      => array_values(array_filter((array) ($page['apiReads'] ?? []), 'is_array')),
 			],
 			catalogue: array_values(array_filter((array) ($page['widgets'] ?? []), 'is_array'))
 		);
+	}//end shellOf()
 
-		return $shell + [
-			'dashboard'       => $dashboard,
-			'permissionLevel' => self::permissionLevel(page: $page, uuid: $uuid),
+	/**
+	 * The placements whose widget one of the reader's apps offers, in order.
+	 *
+	 * @param array<mixed>         $placements The placements in the reader's language.
+	 * @param array<string, mixed> $apps       The apps the page carries.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private static function offeredPlacements(array $placements, array $apps): array {
+		return array_values(
+			array_filter(
+				$placements,
+				static fn (mixed $placement): bool => is_array($placement) === true
+					&& self::offered(widgetId: (string) ($placement['widgetId'] ?? ''), apps: $apps)
+			)
+		);
+	}//end offeredPlacements()
+
+	/**
+	 * What the template prints beside the skeleton: the dashboard, the reader's
+	 * permission level, the source, whether it is the default, and the reader.
+	 *
+	 * @param array<string, mixed> $page   The initial state, as for {@see self::model()}.
+	 * @param array<string, mixed> $opened `uuid` and `dashboard` of the opened dashboard, and `reader` as for {@see self::model()}.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function openedFacts(array $page, array $opened): array {
+		$reader = (array) $opened['reader'];
+		return [
+			'dashboard'       => $opened['dashboard'],
+			'permissionLevel' => self::permissionLevel(page: $page, uuid: $opened['uuid']),
 			'source'          => (string) ($page['dashboardSource'] ?? ''),
-			'isDefault'       => self::isDefault(page: $page, uuid: $uuid, dashboard: $dashboard),
+			'isDefault'       => self::isDefault(page: $page, uuid: $opened['uuid'], dashboard: $opened['dashboard']),
 			'reader'          => [
 				'name'     => self::displayName(user: $reader['user'] ?? null),
 				'timezone' => (string) ($reader['timezone'] ?? ''),
 			],
 		];
-	}//end model()
+	}//end openedFacts()
 
 	/**
 	 * The dashboard and placements the mounted page draws first: the store

@@ -139,14 +139,16 @@ class ConditionalService implements ConditionalServiceInterface {
 	public function visiblePlacements(array $placements, string $userId, bool $canEdit): array {
 		$rulesByPlacement = $this->rulesByPlacement(placements: $placements);
 
+		$rulesRefuse = fn(array $placement, array $rules): bool => $rules !== [] && $this->visibilityChecker->checkRules(
+			rules: $rules,
+			userId: $userId,
+			match: (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY)
+		) === false;
+
 		$visible = [];
 		foreach ($placements as $placement) {
 			$rules  = ($rulesByPlacement[(int)($placement['id'] ?? 0)] ?? []);
-			$match  = (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY);
-			// REQ-TTL-003: no rule hides the title widget.
-			$hidden = ($placement['widgetId'] ?? '') !== WidgetPlacement::TITLE_WIDGET_ID
-				&& ((int)($placement['isVisible'] ?? 1) === 0
-				|| ($rules !== [] && $this->visibilityChecker->checkRules(rules: $rules, userId: $userId, match: $match) === false));
+			$hidden = $this->hiddenByFlag(placement: $placement) ?? $rulesRefuse(placement: $placement, rules: $rules);
 			if ($hidden === true && $canEdit === false) {
 				continue;
 			}
@@ -161,6 +163,28 @@ class ConditionalService implements ConditionalServiceInterface {
 
 		return $this->visibilityChecker->filterMenuItems(placements: $visible, userId: $userId);
 	}//end visiblePlacements()
+
+	/**
+	 * Whether the placement's own flags decide its visibility: false for the title
+	 * widget (never hidden by rules, REQ-TTL-003), true when it is switched off,
+	 * null when its rules decide.
+	 *
+	 * @param array<string, mixed> $placement The serialised placement.
+	 *
+	 * @return bool|null The verdict, or null to let the rules decide.
+	 */
+	private function hiddenByFlag(array $placement): ?bool {
+		if (($placement['widgetId'] ?? '') === WidgetPlacement::TITLE_WIDGET_ID) {
+			return false;
+		}
+
+		if ((int)($placement['isVisible'] ?? 1) === 0) {
+			return true;
+		}
+
+		return null;
+	}//end hiddenByFlag()
+
 
 
 	/**

@@ -182,12 +182,6 @@ class ColleagueActivityService {
 	 */
 	private function entry(array $row): array {
 		$actor  = (string) ($row['user'] ?? '');
-		$params = json_decode((string) ($row['subjectparams'] ?? ''), true);
-		$title  = '';
-		if (is_array($params) === true && is_string($params['dashboard'] ?? null) === true) {
-			$title = $params['dashboard'];
-		}
-
 		$type = trim((string) ($row['type'] ?? ''));
 		if ($type === '') {
 			$type = 'other';
@@ -200,9 +194,25 @@ class ColleagueActivityService {
 			'app'              => (string) ($row['app'] ?? ''),
 			'type'             => $type,
 			'subject'          => (string) ($row['subject'] ?? ''),
-			'title'            => $title,
+			'title'            => $this->dashboardTitle(subjectParams: (string) ($row['subjectparams'] ?? '')),
 			'link'             => (string) ($row['link'] ?? ''),
 			'timestamp'        => (int) ($row['timestamp'] ?? 0),
 		];
 	}//end entry()
+
+	/**
+	 * The dashboard title an activity row carries in its subject parameters.
+	 *
+	 * @param string $subjectParams The row's JSON subject parameters.
+	 *
+	 * @return string The title, '' when the row names no dashboard.
+	 */
+	private function dashboardTitle(string $subjectParams): string {
+		$params = json_decode($subjectParams, true);
+		if (is_array($params) === true && is_string($params['dashboard'] ?? null) === true) {
+			return $params['dashboard'];
+		}
+
+		return '';
+	}//end dashboardTitle()
 }//end class

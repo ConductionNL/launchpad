@@ -141,12 +141,7 @@ class ConditionalService implements ConditionalServiceInterface {
 
 		$visible = [];
 		foreach ($placements as $placement) {
-			$rules  = ($rulesByPlacement[(int)($placement['id'] ?? 0)] ?? []);
-			$match  = (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY);
-			// REQ-TTL-003: no rule hides the title widget.
-			$hidden = ($placement['widgetId'] ?? '') !== WidgetPlacement::TITLE_WIDGET_ID
-				&& ((int)($placement['isVisible'] ?? 1) === 0
-				|| ($rules !== [] && $this->visibilityChecker->checkRules(rules: $rules, userId: $userId, match: $match) === false));
+			$hidden = $this->isHidden(placement: $placement, rules: ($rulesByPlacement[(int)($placement['id'] ?? 0)] ?? []), userId: $userId);
 			if ($hidden === true && $canEdit === false) {
 				continue;
 			}
@@ -161,6 +156,32 @@ class ConditionalService implements ConditionalServiceInterface {
 
 		return $this->visibilityChecker->filterMenuItems(placements: $visible, userId: $userId);
 	}//end visiblePlacements()
+
+	/**
+	 * Whether a placement is hidden from the viewer: switched off, or its rules do not match.
+	 *
+	 * The title widget is never hidden by rules (REQ-TTL-003).
+	 *
+	 * @param array<string, mixed> $placement The serialised placement.
+	 * @param ConditionalRule[]    $rules     The placement's rules.
+	 * @param string               $userId    The viewing user, '' for a visitor.
+	 *
+	 * @return bool True when the viewer does not see the placement.
+	 */
+	private function isHidden(array $placement, array $rules, string $userId): bool {
+		if (($placement['widgetId'] ?? '') === WidgetPlacement::TITLE_WIDGET_ID) {
+			return false;
+		}
+
+		if ((int)($placement['isVisible'] ?? 1) === 0) {
+			return true;
+		}
+
+		$match = (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY);
+
+		return $rules !== [] && $this->visibilityChecker->checkRules(rules: $rules, userId: $userId, match: $match) === false;
+	}//end isHidden()
+
 
 
 	/**

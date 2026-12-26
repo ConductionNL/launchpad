@@ -187,6 +187,7 @@ An imported dashboard and each imported placement MUST be written with `created_
 - AND all 3 dashboards MUST be created in the instance with fresh UUIDs (by default)
 
 #### Scenario: Missing manifest.json fails import
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAnArchiveWithoutAManifestImportsNothing: the exact message and no dashboard inserted); seen failing when the message was changed. The HTTP 400 mapping is the controller's.
 - GIVEN a ZIP archive without manifest.json
 - WHEN an admin calls `POST /api/admin/import` with the ZIP
 - THEN the system MUST return HTTP 400 with error message `"manifest.json not found in archive"`

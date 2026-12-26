@@ -100,6 +100,23 @@ class ImportServiceManifestValidationTest extends TestCase {
 	}
 
 	/**
+	 * Scenario "Missing manifest.json fails import": the exact message, nothing imported.
+	 *
+	 * @return void
+	 */
+	public function testAnArchiveWithoutAManifestImportsNothing(): void {
+		$this->dashboardMapper->expects($this->never())->method('insert');
+		$zip = $this->makeZip(entries: [
+			'dashboards/a.json' => (string)json_encode(value: ['uuid' => 'a', 'name' => 'A', 'widgets' => []]),
+		]);
+
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage(message: 'manifest.json not found in archive');
+
+		$this->service->import(zipPath: $zip, preserveUuids: false, currentUserId: 'admin');
+	}
+
+	/**
 	 * Scenario "Reject manifest with invalid JSON".
 	 *
 	 * @return void

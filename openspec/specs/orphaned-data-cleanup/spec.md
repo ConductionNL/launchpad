@@ -138,6 +138,8 @@ Administrators MUST be able to call an HTTP API endpoint to retrieve scan result
 
 #### Scenario: GET /api/admin/cleanup/scan returns current orphan counts
 
+@e2e exclude covered by PHPUnit tests/Unit/Controller/AdminCleanupControllerEnvelopeTest.php (testTheScanEnvelopeCarriesEveryFieldOfTheSpec: HTTP 200, all eight fields, a fresh scan with `cached` false) and AdminCleanupControllerCoverageTest::testAnUncachedScanRunsAFreshScanAndSaysSo.
+
 - GIVEN a LaunchPad installation with orphans
 - WHEN an administrator (admin role) sends `GET /api/admin/cleanup/scan`
 - THEN the system MUST return HTTP 200 with a JSON body containing `byCategory`, `totalRows`, `durationMs`, `dryRun`, `scannedAt`, `skipped`, `cached`, and `cachedAt` fields
@@ -174,6 +176,8 @@ Administrators MUST be able to POST to an API endpoint to trigger purge with per
 - THEN the system MUST delete the orphans in those categories and return HTTP 200 with `purgedByCategory`, `totalRows`, `durationMs`, `dryRun`, and `skipped` fields
 
 #### Scenario: Purge with dryRun=true
+
+@e2e exclude covered by PHPUnit tests/Unit/Controller/AdminCleanupControllerEnvelopeTest.php (testADryRunPurgeAsksForADryRunAndSaysSo: the service is asked for a dry run and the purge envelope says `dryRun: true`); seen failing when the controller ignored the flag. That the data stays untouched is the service's dry-run guarantee: OrphanedDataCleanupServiceTest::testDryRunRollsBackAndDoesNotEmitEvent asserts the rollback and no activity event.
 
 - GIVEN orphaned data exists
 - WHEN an administrator sends `POST /api/admin/cleanup/purge` with `dryRun: true`

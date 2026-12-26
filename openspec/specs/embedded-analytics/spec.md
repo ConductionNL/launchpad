@@ -476,11 +476,15 @@ THEN the response SHALL include:
   AND the widget's styles SHALL use these CSS variables
   AND the widget SHALL paint with the gemeente's brand colour (primary), font, and surface colour
 
+@e2e exclude covered by TenantThemeServiceTest::testAValidThemeIsStoredAndRendered (phpunit: the theme's CSS variables render as one :root block), TenantThemeValidatorTest::testTheRootBlock (only custom properties reach :root, nothing breaks out of it) and EmbedRenderServiceTest::testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme (the embed page carries that :root block); how the widget then paints with the variables is the browser's
+
 #### Scenario: 5.2 — Custom CSS restricted to :root only
 
 GIVEN a `tenant_theme` with `customCss=":root { --spacing: 8px; }"`
 WHEN the theme is saved via `POST /api/tenant-themes`
 THEN the API SHALL accept the theme and respond 201
+
+@e2e exclude covered by TenantThemeValidatorTest::testCustomCssIsRestrictedToRoot (phpunit: ':root { --spacing: 8px; }' is accepted) and TenantThemeApiControllerTest::testIndexAndCreate (a create the service accepts answers 201)
 
 #### Scenario: 5.3 — Custom CSS with non-:root selector rejected
 
@@ -499,12 +503,16 @@ THEN the API SHALL respond 400 with body:
   ```
   AND the theme SHALL NOT be created
 
+@e2e exclude covered by TenantThemeServiceTest::testANonRootSelectorIsRefused (phpunit: '.widget-title' is refused with error invalid_customCss, the 5.3 message and the non_root_selector field error, and nothing is stored), TenantThemeValidatorTest::testCustomCssIsRestrictedToRoot (the selector named in the message) and TenantThemeApiControllerTest::testIndexAndCreate (a refused create answers 400)
+
 #### Scenario: 5.4 — No theme uses platform default
 
 GIVEN an `embed_token` with `tenantThemeId: null` (no theme selected)
 WHEN the embed render route generates HTML
 THEN the response SHALL use the platform's default NL Design theme (no custom :root injection)
   AND the widget SHALL render with standard LaunchPad colours and fonts
+
+@e2e exclude covered by TenantThemeServiceTest::testAValidThemeIsStoredAndRendered (phpunit: no theme id, or an unknown one, gives no :root block) and EmbedRenderServiceTest::testAThemeLogoHeadsThePage (a token without a theme gets no logo header)
 
 #### Scenario: 5.5 — Theme logo displayed in embed header
 
@@ -519,6 +527,8 @@ THEN the render route MAY include a minimal embed header with:
   ```
   AND the header SHALL be minimal (no chrome, no navigation, no user menu)
   OR the header MAY be omitted if the embed is configured for full-bleed rendering
+
+@e2e exclude covered by EmbedRenderServiceTest::testAThemeLogoHeadsThePage (phpunit: a theme with a logo hands the template its url, the theme's name as alt text and its origin, and the image policy admits that origin; templates/embed.php draws the embed-header with the embed-logo image from it)
 
 #### Scenario: 5.6 — Theme inheritance in admin UI
 
@@ -537,6 +547,8 @@ WHEN two different `embed_token` objects both reference `tenantThemeId="theme-ze
 THEN both embeds SHALL render with the same brand
   AND theme updates affect both embeds immediately
   AND the theme is a reusable resource, not cloned per token
+
+@e2e exclude covered by TenantThemeServiceTest::testUpdateAndListCountTokens (phpunit: two tokens referencing one theme are counted on that one theme, and an update keeps its id) and TenantThemeServiceTest::testAValidThemeIsStoredAndRendered (the render reads the theme by id, so an update reaches every token that names it)
 
 ---
 

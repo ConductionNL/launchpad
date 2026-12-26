@@ -265,6 +265,7 @@ When `displayMode = 'button'`, only the first entry in the `links` array is used
 - THEN the full `links` array MUST be present in the response
 
 #### Scenario: An action_id entry is never rendered as a link
+@e2e exclude covered by a component test in the library that draws the widget, ConductionNL/nextcloud-vue tests/components/CnLinkButtonWidget.spec.js ('dispatches a list-schema action_id entry as an internal action, never as a link'): with `displayMode` list and an `action_id` entry the item is a BUTTON with no `href`, and a click emits `internal-action` with `open-files` and nothing else. A button with no `href` cannot open a tab, and the host-side dispatch is pinned by src/components/Widgets/Renderers/__tests__/LinkButtonHost.actions.spec.js.
 - GIVEN a placement with `displayMode = 'list'` and `links = [{label: 'Files', url: 'open-files', actionType: 'action_id'}]`
 - WHEN the widget renders outside edit mode
 - THEN the entry MUST render as a `<button>` with no `href`

@@ -30,7 +30,6 @@ use PHPUnit\Framework\TestCase;
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
  */
-#[CoversClass(\OCA\LaunchPad\Migration\Version002014Date20261114100000::class)]
 class Version002014Date20261114100000Test extends TestCase {
 
 	/**

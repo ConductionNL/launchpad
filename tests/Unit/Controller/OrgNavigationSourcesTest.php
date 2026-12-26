@@ -50,11 +50,11 @@ class OrgNavigationSourcesTest extends TestCase {
 
 	#[DataProvider('storedPositions')]
 	public function testPositionReadsTheSettingOrTheDefault(mixed $stored, string $expected): void {
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->expects($this->once())->method('getValue')
 			->with('org_navigation_position', 'hidden')
 			->willReturn($stored);
-		$service = $this->createMock(originalClassName: OrgNavigationService::class);
+		$service = $this->createMock(OrgNavigationService::class);
 
 		$sources = new OrgNavigationSources(service: $service, settings: $settings);
 

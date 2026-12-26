@@ -189,7 +189,7 @@ class ApplicationServiceFactoriesTest extends TestCase {
 	public function testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister(): void {
 		$event      = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
 		$registered = [];
-		$context    = $this->createMock(originalClassName: IRegistrationContext::class);
+		$context    = $this->createMock(IRegistrationContext::class);
 		$context->method('registerEventListener')->willReturnCallback(
 			function (string $event, string $listener) use (&$registered): void {
 				$registered[] = [$event, $listener];

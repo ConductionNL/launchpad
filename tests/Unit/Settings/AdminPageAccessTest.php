@@ -58,16 +58,16 @@ class AdminPageAccessTest extends TestCase {
 	 * @return AdminPageAccess
 	 */
 	private function access(bool $signedIn = true): AdminPageAccess {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('pieter');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn(null);
 		if ($signedIn === true) {
-			$session = $this->createMock(originalClassName: IUserSession::class);
+			$session = $this->createMock(IUserSession::class);
 			$session->method('getUser')->willReturn($user);
 		}
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->settingsManager = $this->createMock(originalClassName: IManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->settingsManager = $this->createMock(IManager::class);
 
 		return new AdminPageAccess(
 			userSession: $session,
@@ -101,7 +101,7 @@ class AdminPageAccessTest extends TestCase {
 		$access = $this->access();
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->settingsManager->method('getAllowedAdminSettings')
-			->willReturn([20 => [$this->createMock(originalClassName: LaunchPadAnnouncementsAdmin::class)]]);
+			->willReturn([20 => [$this->createMock(LaunchPadAnnouncementsAdmin::class)]]);
 
 		$this->assertFalse(condition: $access->allows());
 		$this->assertTrue(condition: $access->allowsAnnouncements());
@@ -118,7 +118,7 @@ class AdminPageAccessTest extends TestCase {
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->settingsManager->method('getAllowedAdminSettings')
 			->with('launchpad', $this->anything())
-			->willReturn([10 => [$this->createMock(originalClassName: LaunchPadAdmin::class)]]);
+			->willReturn([10 => [$this->createMock(LaunchPadAdmin::class)]]);
 
 		$this->assertTrue(condition: $access->allows());
 		$this->assertTrue(condition: $access->allowsAnnouncements());
@@ -134,7 +134,7 @@ class AdminPageAccessTest extends TestCase {
 		$access = $this->access();
 		$this->groupManager->method('isAdmin')->willReturn(false);
 		$this->settingsManager->method('getAllowedAdminSettings')
-			->willReturn([5 => [$this->createMock(originalClassName: ISettings::class)]]);
+			->willReturn([5 => [$this->createMock(ISettings::class)]]);
 
 		$this->assertFalse(condition: $access->allows());
 		$this->assertSame(expected: [], actual: $access->tabs());

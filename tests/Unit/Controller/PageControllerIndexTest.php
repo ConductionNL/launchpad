@@ -100,6 +100,9 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\CarriedApiRead::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VariantLanguages::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
 	private array $params = [];
@@ -194,16 +197,16 @@ class PageControllerIndexTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboards    = $this->createMock(originalClassName: DashboardService::class);
-		$this->widgets       = $this->createMock(originalClassName: WidgetService::class);
-		$this->templates     = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->permissions   = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
-		$this->tree          = $this->createMock(originalClassName: DashboardTreeService::class);
-		$this->adminSettings = $this->createMock(originalClassName: AdminSettingsService::class);
-		$this->appManager    = $this->createMock(originalClassName: IAppManager::class);
-		$this->config        = $this->createMock(originalClassName: IConfig::class);
-		$this->logger        = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->session       = $this->createMock(originalClassName: IUserSession::class);
+		$this->dashboards    = $this->createMock(DashboardService::class);
+		$this->widgets       = $this->createMock(WidgetService::class);
+		$this->templates     = $this->createMock(AdminTemplateService::class);
+		$this->permissions   = $this->createMock(RoleFeaturePermissionService::class);
+		$this->tree          = $this->createMock(DashboardTreeService::class);
+		$this->adminSettings = $this->createMock(AdminSettingsService::class);
+		$this->appManager    = $this->createMock(IAppManager::class);
+		$this->config        = $this->createMock(IConfig::class);
+		$this->logger        = $this->createMock(LoggerInterface::class);
+		$this->session       = $this->createMock(IUserSession::class);
 
 		$this->widgets->method('getWidgetCatalogue')->willReturn([['id' => 'notes'], ['id' => 'calendar']]);
 		$this->config->method('getUserValue')->willReturnCallback(
@@ -233,16 +236,16 @@ class PageControllerIndexTest extends TestCase {
 		?PageFooter $footer=null,
 		?AnalyticsService $analytics=null
 	): PageController {
-		$initialState = $this->createMock(originalClassName: IInitialState::class);
+		$initialState = $this->createMock(IInitialState::class);
 		$initialState->method('provideInitialState')->willReturnCallback(
 			callback: function (string $key, mixed $value): void {
 				$this->state[$key] = json_decode((string) json_encode($value), true);
 			}
 		);
-		$css = $this->createMock(originalClassName: CustomCssService::class);
+		$css = $this->createMock(CustomCssService::class);
 		$css->method('getGlobalCss')->willReturn('.x{}');
 
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			fn (string $key, mixed $default=null): mixed => ($this->params[$key] ?? $default)
 		);
@@ -261,9 +264,9 @@ class PageControllerIndexTest extends TestCase {
 				treeService: $this->tree,
 				logger: $this->logger,
 				adminSettingsService: $this->adminSettings,
-				publicStartPage: $this->createMock(originalClassName: PublicStartPage::class),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
+				publicStartPage: $this->createMock(PublicStartPage::class),
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				searchShortcuts: $this->createMock(SearchShortcutService::class),
 				customCss: $css,
 				appManager: $this->appManager,
 				config: $this->config,
@@ -298,7 +301,7 @@ class PageControllerIndexTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -373,7 +376,7 @@ class PageControllerIndexTest extends TestCase {
 	 */
 	public function testThePageCarriesWhetherViewAnalyticsIsOn(): void {
 		$this->signIn(uid: 'pieter');
-		$analytics = $this->createMock(originalClassName: AnalyticsService::class);
+		$analytics = $this->createMock(AnalyticsService::class);
 		$analytics->method('isGloballyEnabled')->willReturn(false);
 
 		$this->controller(analytics: $analytics)->index();
@@ -530,7 +533,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 
@@ -581,7 +584,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 
@@ -651,7 +654,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 
@@ -708,7 +711,7 @@ class PageControllerIndexTest extends TestCase {
 			actual: $this->state['sharingPolicy']
 		);
 
-		$sharing = $this->createMock(originalClassName: SharingLimits::class);
+		$sharing = $this->createMock(SharingLimits::class);
 		$sharing->method('mayShare')->with('pieter')->willReturn(false);
 		$sharing->method('publicLinksAllowed')->willReturn(false);
 		// REQ-KIOSK-007: the screen link switch rides along.
@@ -736,7 +739,7 @@ class PageControllerIndexTest extends TestCase {
 		$this->assertNull(actual: $this->state['effectiveFooter']);
 		$this->assertSame(expected: 'en', actual: $this->state['viewerLocale']);
 
-		$footer = $this->createMock(originalClassName: PageFooter::class);
+		$footer = $this->createMock(PageFooter::class);
 		$footer->method('footerFor')->willReturn(['mode' => 'global', 'html' => '<p>F</p>']);
 		$footer->method('viewerLocale')->with('pieter')->willReturn('nl');
 		$this->controller(footer: $footer)->index();
@@ -771,13 +774,13 @@ class PageControllerIndexTest extends TestCase {
 	public function testAnAppPageCarriesNoWorkspaceApiReads(): void {
 		$this->signIn(uid: 'pieter');
 		$this->adminSettings->method('getSettings')->willReturn([]);
-		$announcements = $this->createMock(originalClassName: AnnouncementController::class);
+		$announcements = $this->createMock(AnnouncementController::class);
 		$announcements->expects($this->once())->method('index')->willReturn(new JSONResponse(['announcements' => []]));
-		$preferences = $this->createMock(originalClassName: PreferencesController::class);
+		$preferences = $this->createMock(PreferencesController::class);
 		$preferences->method('getPreference')->willReturn(new JSONResponse(['value' => '[]']));
-		$readState = $this->createMock(originalClassName: AnnouncementReadController::class);
+		$readState = $this->createMock(AnnouncementReadController::class);
 		$readState->method('state')->willReturn(new JSONResponse(['confirmed' => [], 'receipts' => []]));
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static fn (string $id): object => [
 				AnnouncementController::class     => $announcements,
@@ -854,7 +857,7 @@ class PageControllerIndexTest extends TestCase {
 			services: new DashboardApiServices(dashboardService: $this->dashboards),
 			actor: new RequestActor(
 				userSession: $this->session,
-				actionAuth: $this->createMock(originalClassName: ActionAuthService::class)
+				actionAuth: $this->createMock(ActionAuthService::class)
 			)
 		);
 

@@ -58,8 +58,8 @@ class VisibilityGroupsControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->session = $this->createMock(originalClassName: IUserSession::class);
-		$this->groups  = $this->createMock(originalClassName: IGroupManager::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->groups  = $this->createMock(IGroupManager::class);
 	}//end setUp()
 
 	/**
@@ -117,7 +117,7 @@ class VisibilityGroupsControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()
@@ -131,7 +131,7 @@ class VisibilityGroupsControllerTest extends TestCase {
 	 * @return IGroup&MockObject
 	 */
 	private function group(string $gid, string $name): IGroup&MockObject {
-		$group = $this->createMock(originalClassName: IGroup::class);
+		$group = $this->createMock(IGroup::class);
 		$group->method('getGID')->willReturn($gid);
 		$group->method('getDisplayName')->willReturn($name);
 		return $group;
@@ -144,7 +144,7 @@ class VisibilityGroupsControllerTest extends TestCase {
 	 */
 	private function controller(): VisibilityGroupsController {
 		return new VisibilityGroupsController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			userSession: $this->session,
 			groupManager: $this->groups,
 		);

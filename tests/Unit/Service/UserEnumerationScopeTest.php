@@ -57,14 +57,14 @@ class UserEnumerationScopeTest extends TestCase {
 	 * @return UserEnumerationScope The scope.
 	 */
 	private function scope(array $settings=[]): UserEnumerationScope {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default='') use ($settings): string {
 				self::assertSame(expected: 'core', actual: $app);
 				return ($settings[$key] ?? $default);
 			}
 		);
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturnCallback(
 			static fn (string $userId): array => (self::GROUPS[$userId] ?? [])
 		);
@@ -148,19 +148,19 @@ class UserEnumerationScopeTest extends TestCase {
 	private function people(): PeopleWidgetService {
 		$users = [];
 		foreach (['anna' => 'Anna', 'bram' => 'Bram', 'pieter' => 'Pieter'] as $uid => $name) {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getUID')->willReturn($uid);
 			$user->method('getDisplayName')->willReturn($name);
 			$user->method('isEnabled')->willReturn(true);
 			$users[$uid] = $user;
 		}
 
-		$userManager = $this->createMock(originalClassName: IUserManager::class);
+		$userManager = $this->createMock(IUserManager::class);
 		$userManager->method('searchDisplayName')->willReturn(array_values($users));
 		$userManager->method('search')->willReturn(array_values($users));
 		$userManager->method('countUsersTotal')->willReturn(3);
 
-		$groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$groupManager = $this->createMock(IGroupManager::class);
 		$groupManager->method('get')->willReturnCallback(
 			function (string $gid) use ($users): ?IGroup {
 				$members = [];
@@ -170,22 +170,22 @@ class UserEnumerationScopeTest extends TestCase {
 					}
 				}
 
-				$group = $this->createMock(originalClassName: IGroup::class);
+				$group = $this->createMock(IGroup::class);
 				$group->method('getUsers')->willReturn($members);
 				return $group;
 			}
 		);
 
-		$accounts = $this->createMock(originalClassName: IAccountManager::class);
-		$accounts->method('getAccount')->willReturn($this->createMock(originalClassName: IAccount::class));
+		$accounts = $this->createMock(IAccountManager::class);
+		$accounts->method('getAccount')->willReturn($this->createMock(IAccount::class));
 
 		return new PeopleWidgetService(
 			userManager: $userManager,
 			groupManager: $groupManager,
 			accountManager: $accounts,
-			urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			profileFields: $this->createMock(originalClassName: ProfileFieldService::class)
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
+			profileFields: $this->createMock(ProfileFieldService::class)
 		);
 	}//end people()
 
@@ -257,7 +257,7 @@ class UserEnumerationScopeTest extends TestCase {
 	 * @return void
 	 */
 	public function testNewColleaguesListsOnlyOwnGroupMembersWhenRestricted(): void {
-		$fields = $this->createMock(originalClassName: ProfileFieldService::class);
+		$fields = $this->createMock(ProfileFieldService::class);
 		$fields->method('getDefinitions')->willReturn([['key' => 'joined', 'startDate' => true]]);
 		$fields->method('canSee')->willReturn(true);
 		$fields->method('scopeAllows')->willReturn(true);
@@ -271,11 +271,11 @@ class UserEnumerationScopeTest extends TestCase {
 			$rows[] = $row;
 		}
 
-		$values = $this->createMock(originalClassName: ProfileValueMapper::class);
+		$values = $this->createMock(ProfileValueMapper::class);
 		$values->method('findDatesBetween')->willReturn($rows);
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$users->method('get')->willReturnCallback(function (string $uid): IUser {
-			$user = $this->createMock(originalClassName: IUser::class);
+			$user = $this->createMock(IUser::class);
 			$user->method('getDisplayName')->willReturn(ucfirst($uid));
 			$user->method('isEnabled')->willReturn(true);
 			return $user;

@@ -90,9 +90,9 @@ class DashboardActivityEmitterTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->publisher   = $this->createMock(originalClassName: ActivityPublisher::class);
-		$this->shareMapper = $this->createMock(originalClassName: DashboardShareMapper::class);
-		$this->logger      = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->publisher   = $this->createMock(ActivityPublisher::class);
+		$this->shareMapper = $this->createMock(DashboardShareMapper::class);
+		$this->logger      = $this->createMock(LoggerInterface::class);
 
 		$this->emitter = new DashboardActivityEmitter(
 			publisher: $this->publisher,

@@ -95,12 +95,12 @@ class DashboardLockServiceTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->lockMapper = $this->createMock(originalClassName: DashboardLockMapper::class);
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
-		$this->permissionService = $this->createMock(originalClassName: PermissionService::class);
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->lockMapper = $this->createMock(DashboardLockMapper::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
+		$this->permissionService = $this->createMock(PermissionService::class);
+		$logger = $this->createMock(LoggerInterface::class);
 
 		// Default: dashboards exist with ID=1. Tests that need to assert the
 		// missing-dashboard branch override this via willThrow.
@@ -158,7 +158,7 @@ class DashboardLockServiceTest extends TestCase {
 	 * @return void
 	 */
 	private function stubUserDisplayName(string $userId, string $displayName): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn($displayName);
 		$this->userManager->method('get')->with($userId)->willReturn($user);
 	}
@@ -567,18 +567,18 @@ class DashboardLockServiceTest extends TestCase {
 	 * @return DashboardLockService
 	 */
 	private function makeServiceWithNoViewAccess(): DashboardLockService {
-		$noAccessPermission = $this->createMock(originalClassName: PermissionService::class);
+		$noAccessPermission = $this->createMock(PermissionService::class);
 		$noAccessPermission->method('canViewDashboard')->willReturn(false);
 
 		$defaultDashboard = new Dashboard();
 		$defaultDashboard->setId(1);
-		$dashMapper = $this->createMock(originalClassName: \OCA\LaunchPad\Db\DashboardMapper::class);
+		$dashMapper = $this->createMock(\OCA\LaunchPad\Db\DashboardMapper::class);
 		$dashMapper->method('findByUuid')->willReturn($defaultDashboard);
 
 		return new DashboardLockService(
 			locks: new LockStore(
 				lockMapper: $this->lockMapper,
-				logger: $this->createMock(originalClassName: \Psr\Log\LoggerInterface::class)
+				logger: $this->createMock(\Psr\Log\LoggerInterface::class)
 			),
 			dashboardMapper: $dashMapper,
 			directory: new LockDirectory(

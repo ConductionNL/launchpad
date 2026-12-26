@@ -108,22 +108,12 @@ class StorageReportService {
 		ksort($series);
 		$months = self::months(now: $now);
 
-		$workspaces = [];
-		foreach ($snapshot['workspaces'] as $id => $bytes) {
-			$workspaces[] = ['id' => $id, 'bytes' => $bytes, 'series' => self::monthly(series: $series, section: 'workspaces', key: $id, months: $months)];
-		}
-
-		$services = [];
-		foreach ($snapshot['services'] as $name => $bytes) {
-			$services[] = ['name' => $name, 'bytes' => $bytes, 'series' => self::monthly(series: $series, section: 'services', key: $name, months: $months)];
-		}
-
 		return [
 			'date'       => gmdate('Y-m-d', $now),
 			'total'      => $snapshot['total'],
 			'series'     => self::monthly(series: $series, section: null, key: 'total', months: $months),
-			'workspaces' => $workspaces,
-			'services'   => $services,
+			'workspaces' => self::rowsWithSeries(figures: $snapshot['workspaces'], section: 'workspaces', label: 'id', series: $series, months: $months),
+			'services'   => self::rowsWithSeries(figures: $snapshot['services'], section: 'services', label: 'name', series: $series, months: $months),
 			'registers'  => $this->figures->registerCounts(),
 			'removable'  => self::removable(
 				trash: $this->figures->trashEntries(),
@@ -136,6 +126,26 @@ class StorageReportService {
 			),
 		];
 	}//end report()
+
+	/**
+	 * One row per figure: its label, its bytes and its monthly series.
+	 *
+	 * @param array<string|int,int> $figures The bytes per workspace id or service name.
+	 * @param string                $section The snapshot section the figures come from.
+	 * @param string                $label   The row key that names a figure: `id` or `name`.
+	 * @param array<string,mixed>   $series  The daily snapshots by date.
+	 * @param array<int,string>     $months  The months to chart.
+	 *
+	 * @return array<int,array<string,mixed>> The rows.
+	 */
+	private static function rowsWithSeries(array $figures, string $section, string $label, array $series, array $months): array {
+		$rows = [];
+		foreach ($figures as $key => $bytes) {
+			$rows[] = [$label => $key, 'bytes' => $bytes, 'series' => self::monthly(series: $series, section: $section, key: $key, months: $months)];
+		}
+
+		return $rows;
+	}//end rowsWithSeries()
 
 	/**
 	 * Take today's snapshot and keep it in the series.

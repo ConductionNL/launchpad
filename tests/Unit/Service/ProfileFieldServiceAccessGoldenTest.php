@@ -356,7 +356,7 @@ class ProfileFieldServiceAccessGoldenTest extends TestCase {
 			],
 		]);
 		$this->ldapFactory->method('isAvailable')->willReturn(true);
-		$provider = $this->createMock(originalClassName: ILDAPProvider::class);
+		$provider = $this->createMock(ILDAPProvider::class);
 		$provider->method('getMultiValueUserAttribute')->willReturnOnConsecutiveCalls(['20261012000000Z'], ['2026-10-12'], ['soon']);
 		$this->ldapFactory->method('getLDAPProvider')->willReturn($provider);
 

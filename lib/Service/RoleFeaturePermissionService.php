@@ -574,46 +574,18 @@ class RoleFeaturePermissionService {
 	 *                                                   sets, or null on no match.
 	 */
 	private function resolveGroupOrderWidgets(array $userGroups): ?array {
-		$groupOrder = $this->adminSettings->getGroupOrder();
-		$base = null;
-		$allowed = [];
-		$denied = [];
-
-		// Pre-fetch all RoleFeaturePermission rows for the user's groups (one query).
-		$rows = $this->permissionMapper->findByGroupIds(groupIds: $userGroups);
-		$byGid = [];
-		foreach ($rows as $row) {
-			$byGid[$row->getGroupId()] = $row;
+		$rows = $this->rowsInGroupOrder(userGroups: $userGroups);
+		if ($rows === []) {
+			return null;
 		}
 
-		foreach ($groupOrder as $gid) {
-			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
-			if ($matchesUser === false || array_key_exists(key: $gid, array: $byGid) === false) {
-				continue;
-			}
-
-			$row = $byGid[$gid];
-			$rowAllow = $row->getAllowedWidgetsDecoded();
-			$rowDeny = $row->getDeniedWidgetsDecoded();
-			$isFirstMatch = ($base === null);
-			if ($isFirstMatch === true) {
-				$base = true;
-				$allowed = $rowAllow;
-			}
-
-			if ($isFirstMatch === false) {
-				$allowed = array_values(
-					array: array_unique(array: array_merge($allowed, $rowAllow))
-				);
-			}
-
-			$denied = array_values(
-				array: array_unique(array: array_merge($denied, $rowDeny))
-			);
-		}//end foreach
-
-		if ($base === null) {
-			return null;
+		// The first matching group sets the allow list; later ones extend it.
+		$allowed = $rows[0]->getAllowedWidgetsDecoded();
+		$union   = static fn (array $first, array $second): array => array_values(array: array_unique(array: array_merge($first, $second)));
+		$denied  = $union(first: [], second: $rows[0]->getDeniedWidgetsDecoded());
+		foreach (array_slice($rows, 1) as $row) {
+			$allowed = $union(first: $allowed, second: $row->getAllowedWidgetsDecoded());
+			$denied  = $union(first: $denied, second: $row->getDeniedWidgetsDecoded());
 		}
 
 		return [
@@ -621,6 +593,32 @@ class RoleFeaturePermissionService {
 			'denied' => $denied,
 		];
 	}//end resolveGroupOrderWidgets()
+
+	/**
+	 * The permission rows of the groups the user belongs to, in the admin's group order.
+	 *
+	 * @param array<int, string> $userGroups The user's group ids.
+	 *
+	 * @return list<RoleFeaturePermission> The matching rows, first match first.
+	 */
+	private function rowsInGroupOrder(array $userGroups): array {
+		$byGid = [];
+		foreach ($this->permissionMapper->findByGroupIds(groupIds: $userGroups) as $row) {
+			$byGid[$row->getGroupId()] = $row;
+		}
+
+		$rows  = [];
+		foreach ($this->adminSettings->getGroupOrder() as $gid) {
+			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
+			if ($matchesUser === false || array_key_exists(key: $gid, array: $byGid) === false) {
+				continue;
+			}
+
+			$rows[] = $byGid[$gid];
+		}
+
+		return $rows;
+	}//end rowsInGroupOrder()
 
 	/**
 	 * Check whether a specific widget is allowed for the given user.
@@ -762,13 +760,9 @@ class RoleFeaturePermissionService {
 		$existing = $this->placementMapper->findByDashboardId(
 			dashboardId: $dashboard->getId()
 		);
-		$firstRow = 0;
-		foreach ($existing as $placement) {
-			if ($placement->isTitleWidget() === false) {
-				return 0;
-			}
-
-			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
+		$firstRow = (new SeededPlacements())->firstFreeRow(existing: $existing);
+		if ($firstRow === null) {
+			return 0;
 		}
 
 		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
@@ -779,35 +773,7 @@ class RoleFeaturePermissionService {
 		$created = 0;
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		foreach ($defaults as $default) {
-			$placement = new WidgetPlacement();
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setDashboardId($dashboard->getId());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setWidgetId($default->getWidgetId());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridX($default->getGridX());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY() + $firstRow);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridWidth($default->getGridWidth());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridHeight($default->getGridHeight());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setSortOrder($default->getSortOrder());
-			// REQ-RFP-002: isCompulsory is part of the layout the admin
-			// defined, and it was dropped here, so a compulsory role widget
-			// seeded as removable. The scenario names it explicitly.
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsCompulsory($default->getIsCompulsory());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setShowTitle(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsVisible(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setCreatedAt($now);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setUpdatedAt($now);
-
+			$placement = (new SeededPlacements())->placement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
 			$this->placementMapper->insert(entity: $placement);
 			$created++;
 		}//end foreach

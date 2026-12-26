@@ -63,28 +63,9 @@ class SftpUploader {
 	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
 	 */
 	public function upload(array $config, RenderResult $artefact): int {
-		$keyFile = null;
-		if (is_string($config['privateKey'] ?? null) === true && $config['privateKey'] !== '') {
-			$keyFile = tempnam(sys_get_temp_dir(), 'lpk');
-			file_put_contents((string)$keyFile, $config['privateKey']);
-			chmod((string)$keyFile, 0600);
-		}
-
+		$keyFile = $this->keyFileFor(config: $config);
 		try {
-			$url    = $this->url(config: $config, filename: $artefact->filename);
-			$stream = fopen('php://temp', 'r+');
-			fwrite($stream, $artefact->content);
-			rewind($stream);
-			$this->transfer(options: $this->options(config: $config, keyFile: $keyFile) + [
-				CURLOPT_URL => $url,
-				CURLOPT_UPLOAD => true,
-				CURLOPT_INFILE => $stream,
-				CURLOPT_INFILESIZE => strlen($artefact->content),
-			]);
-			fclose($stream);
-
-			$check = $this->options(config: $config, keyFile: $keyFile) + [CURLOPT_URL => $url, CURLOPT_NOBODY => true];
-			$size  = (int)$this->transfer(options: $check, info: CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+			$size = $this->putAndMeasure(config: $config, artefact: $artefact, keyFile: $keyFile);
 		} finally {
 			if ($keyFile !== null) {
 				unlink($keyFile);
@@ -97,6 +78,58 @@ class SftpUploader {
 
 		return $size;
 	}//end upload()
+
+	/**
+	 * Write the configured private key to a private temporary file.
+	 *
+	 * @param array<string, mixed> $config The channel configuration.
+	 *
+	 * @return string|null The key file path, null when key authentication is not configured.
+	 *
+	 * @throws DeliveryException When no temporary file can be made for the key.
+	 */
+	private function keyFileFor(array $config): ?string {
+		if (is_string($config['privateKey'] ?? null) === false || $config['privateKey'] === '') {
+			return null;
+		}
+
+		$keyFile = tempnam(sys_get_temp_dir(), 'lpk');
+		if ($keyFile === false) {
+			throw new DeliveryException('No temporary file could be made for the private key');
+		}
+
+		file_put_contents($keyFile, $config['privateKey']);
+		chmod($keyFile, 0600);
+
+		return $keyFile;
+	}//end keyFileFor()
+
+	/**
+	 * Upload the artefact, then ask the server how large the stored file is.
+	 *
+	 * @param array<string, mixed> $config   The channel configuration.
+	 * @param RenderResult         $artefact The rendered file.
+	 * @param string|null          $keyFile  The private key file, when key authentication is used.
+	 *
+	 * @return int The size the server reports.
+	 */
+	private function putAndMeasure(array $config, RenderResult $artefact, ?string $keyFile): int {
+		$url    = $this->url(config: $config, filename: $artefact->filename);
+		$stream = fopen('php://temp', 'r+');
+		fwrite($stream, $artefact->content);
+		rewind($stream);
+		$this->transfer(options: $this->options(config: $config, keyFile: $keyFile) + [
+			CURLOPT_URL => $url,
+			CURLOPT_UPLOAD => true,
+			CURLOPT_INFILE => $stream,
+			CURLOPT_INFILESIZE => strlen($artefact->content),
+		]);
+		fclose($stream);
+
+		$check = $this->options(config: $config, keyFile: $keyFile) + [CURLOPT_URL => $url, CURLOPT_NOBODY => true];
+
+		return (int)$this->transfer(options: $check, info: CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+	}//end putAndMeasure()
 
 	/**
 	 * The curl options shared by the upload and the size check.
@@ -222,8 +255,10 @@ class SftpUploader {
 	 * @return mixed
 	 *
 	 * @throws DeliveryException When the transfer fails.
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
 	 */
-	private function transfer(array $options, ?int $info = null): mixed {
+	protected function transfer(array $options, ?int $info = null): mixed {
 		$handle = curl_init();
 		curl_setopt_array($handle, $options);
 		$body  = curl_exec($handle);

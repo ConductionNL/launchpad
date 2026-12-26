@@ -43,10 +43,10 @@ class InstanceNcWidgetsTest extends TestCase {
 	private function over(array $ids): InstanceNcWidgets {
 		$widgets = [];
 		foreach ($ids as $id) {
-			$widgets[$id] = $this->createMock(originalClassName: IWidget::class);
+			$widgets[$id] = $this->createMock(IWidget::class);
 		}
 
-		$manager = $this->createMock(originalClassName: IManager::class);
+		$manager = $this->createMock(IManager::class);
 		$manager->method('getWidgets')->willReturn($widgets);
 		return new InstanceNcWidgets(dashboards: $manager);
 	}//end over()

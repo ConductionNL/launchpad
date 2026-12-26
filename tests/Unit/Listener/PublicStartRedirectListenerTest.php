@@ -70,18 +70,18 @@ class PublicStartRedirectListenerTest extends TestCase {
 		?PublicShare $active = null,
 		?LoggerInterface $logger = null,
 	): PublicStartRedirectListener {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn($method);
 		$request->method('getParam')->willReturnCallback(static fn (string $key): mixed => $params[$key] ?? null);
 
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('isLoggedIn')->willReturn($loggedIn);
 
-		$startPage = $this->createMock(originalClassName: PublicStartPage::class);
+		$startPage = $this->createMock(PublicStartPage::class);
 		$startPage->method('active')->willReturn($active);
 
 		$added = &$this->added;
-		return new class($request, $session, $startPage, $logger ?? $this->createMock(originalClassName: LoggerInterface::class), $added) extends PublicStartRedirectListener {
+		return new class($request, $session, $startPage, $logger ?? $this->createMock(LoggerInterface::class), $added) extends PublicStartRedirectListener {
 			/**
 			 * The caller's counter.
 			 *
@@ -131,7 +131,7 @@ class PublicStartRedirectListenerTest extends TestCase {
 	 * @return BeforeLoginTemplateRenderedEvent
 	 */
 	private function loginEvent(): BeforeLoginTemplateRenderedEvent {
-		return $this->getMockBuilder(className: BeforeLoginTemplateRenderedEvent::class)->disableOriginalConstructor()->getMock();
+		return $this->getMockBuilder(BeforeLoginTemplateRenderedEvent::class)->disableOriginalConstructor()->getMock();
 	}//end loginEvent()
 
 	/**
@@ -229,13 +229,13 @@ class PublicStartRedirectListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailingCheckIsLoggedAndTheFormShows(): void {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getMethod')->willReturn('GET');
 		$request->method('getParam')->willReturn(null);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$startPage = $this->createMock(originalClassName: PublicStartPage::class);
+		$session = $this->createMock(IUserSession::class);
+		$startPage = $this->createMock(PublicStartPage::class);
 		$startPage->method('active')->willThrowException(new RuntimeException('database gone'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects(self::once())->method('warning')->with(
 			self::stringContains('start page check failed'),
 			self::callback(static fn (array $context): bool => $context['exception'] === 'database gone')

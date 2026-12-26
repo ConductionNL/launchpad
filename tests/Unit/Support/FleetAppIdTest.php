@@ -56,7 +56,7 @@ class FleetAppIdTest extends TestCase {
 	 */
 	private function appManager(array $installed, ?array $enabled = null): IAppManager {
 		$enabled = ($enabled ?? $installed);
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(IAppManager::class);
 		$manager->method('isInstalled')
 			->willReturnCallback(static fn (string $appId): bool => in_array($appId, $installed, true));
 		$manager->method('isEnabledForUser')
@@ -111,7 +111,7 @@ class FleetAppIdTest extends TestCase {
 	 * the old one — a silent no-op produced by the resolver itself.
 	 */
 	public function testResolveKeepsSearchingWhenACandidateThrows(): void {
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(IAppManager::class);
 		$manager->method('isInstalled')->willReturnCallback(
 			static function (string $appId): bool {
 				if ($appId === 'integriq') {
@@ -157,7 +157,7 @@ class FleetAppIdTest extends TestCase {
 	 * A throwing enablement check degrades to "unavailable", never a fatal.
 	 */
 	public function testIsEnabledForUserFalseWhenTheCheckThrows(): void {
-		$manager = $this->createMock(originalClassName: IAppManager::class);
+		$manager = $this->createMock(IAppManager::class);
 		$manager->method('isInstalled')->willReturn(true);
 		$manager->method('isEnabledForUser')->willThrowException(new RuntimeException('boom'));
 
@@ -280,7 +280,7 @@ class FleetAppIdTest extends TestCase {
 	 */
 	public function testGetServiceFallsBackToTheOldNamespace(): void {
 		$service = new \stdClass();
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function (string $id) use ($service): object {
 				if ($id === 'OCA\OpenConnector\Service\Datasource\DashboardDatasourceService') {
@@ -299,7 +299,7 @@ class FleetAppIdTest extends TestCase {
 	}//end testGetServiceFallsBackToTheOldNamespace()
 
 	public function testGetServiceReturnsNullWhenNoCandidateResolves(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willThrowException(new RuntimeException('absent'));
 
 		$this->assertNull(
@@ -308,7 +308,7 @@ class FleetAppIdTest extends TestCase {
 	}//end testGetServiceReturnsNullWhenNoCandidateResolves()
 
 	public function testHasServiceTrueWhenOnlyTheOldNameIsRegistered(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			static fn (string $id): bool => $id === 'OCA\OpenConnector\Service\Datasource\DashboardDatasourceService'
 		);
@@ -319,7 +319,7 @@ class FleetAppIdTest extends TestCase {
 	}//end testHasServiceTrueWhenOnlyTheOldNameIsRegistered()
 
 	public function testHasServiceFalseWhenNoCandidateIsRegistered(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturn(false);
 
 		$this->assertFalse(
@@ -331,7 +331,7 @@ class FleetAppIdTest extends TestCase {
 	 * A container that raises on `has()` must read as absent, not crash.
 	 */
 	public function testHasServiceFalseWhenTheContainerThrows(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willThrowException(new RuntimeException('container blew up'));
 
 		$this->assertFalse(

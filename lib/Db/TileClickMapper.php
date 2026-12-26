@@ -259,36 +259,50 @@ class TileClickMapper extends QBMapper {
 	 * @return TileClick The persisted row after the update.
 	 */
 	public function upsertClick(array $click): TileClick {
-		$placementUuid    = (string)$click['placementUuid'];
-		$dashboardUuid    = (string)$click['dashboardUuid'];
-		$clickBucket      = (string)$click['clickBucket'];
-		$clickCountDelta  = (int)$click['clickCountDelta'];
-		$uniqueCountDelta = (int)$click['uniqueCountDelta'];
 		$existing = $this->findByPlacementAndBucket(
-			placementUuid: $placementUuid,
-			clickBucket: $clickBucket
+			placementUuid: (string)$click['placementUuid'],
+			clickBucket: (string)$click['clickBucket']
 		);
 
 		if ($existing !== null) {
-			$existing->setClickCount(
-				$existing->getClickCount() + $clickCountDelta
-			);
-			$existing->setUniqueActorCount(
-				$existing->getUniqueActorCount() + $uniqueCountDelta
-			);
-
-			return $this->update(entity: $existing);
+			return $this->addToExisting(existing: $existing, click: $click);
 		}
 
+		return $this->insertFresh(click: $click);
+	}//end upsertClick()
+
+	/**
+	 * Add a click's deltas to the row of its tile and day.
+	 *
+	 * @param TileClick            $existing The row of the tile and day.
+	 * @param array<string, mixed> $click    The click, see {@see self::upsertClick()}.
+	 *
+	 * @return TileClick The updated row.
+	 */
+	private function addToExisting(TileClick $existing, array $click): TileClick {
+		$existing->setClickCount($existing->getClickCount() + (int)$click['clickCountDelta']);
+		$existing->setUniqueActorCount($existing->getUniqueActorCount() + (int)$click['uniqueCountDelta']);
+
+		return $this->update(entity: $existing);
+	}//end addToExisting()
+
+	/**
+	 * Insert the first row of a tile and day, deltas floored at zero.
+	 *
+	 * @param array<string, mixed> $click The click, see {@see self::upsertClick()}.
+	 *
+	 * @return TileClick The inserted row.
+	 */
+	private function insertFresh(array $click): TileClick {
 		$row = new TileClick();
-		$row->setPlacementUuid($placementUuid);
-		$row->setDashboardUuid($dashboardUuid);
-		$row->setClickBucket($clickBucket);
-		$row->setClickCount(max($clickCountDelta, 0));
-		$row->setUniqueActorCount(max($uniqueCountDelta, 0));
+		$row->setPlacementUuid((string)$click['placementUuid']);
+		$row->setDashboardUuid((string)$click['dashboardUuid']);
+		$row->setClickBucket((string)$click['clickBucket']);
+		$row->setClickCount(max((int)$click['clickCountDelta'], 0));
+		$row->setUniqueActorCount(max((int)$click['uniqueCountDelta'], 0));
 
 		return $this->insert(entity: $row);
-	}//end upsertClick()
+	}//end insertFresh()
 
 	/**
 	 * Delete every aggregate row whose `click_bucket` is strictly

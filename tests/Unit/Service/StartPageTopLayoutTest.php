@@ -18,6 +18,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Db\WidgetPlacement;
+use OCA\LaunchPad\Service\StartPageRow;
 use OCA\LaunchPad\Service\StartPageTopLayout;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Service\StartPageTopLayout::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageRow::class)]
 class StartPageTopLayoutTest extends TestCase {
 
 	/**
@@ -142,20 +144,20 @@ class StartPageTopLayoutTest extends TestCase {
 		$below = $this->placement(type: 'attention', grid: [0, 5, 12, 3]);
 		$page = [$banner, $weather, $below];
 
-		$this->assertTrue(StartPageTopLayout::isTaken(placements: $page, column: 0, row: 2, except: []));
-		$this->assertTrue(StartPageTopLayout::isTaken(placements: $page, column: 6, row: 2, except: []));
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: $page, column: 7, row: 2, except: []));
-		$this->assertTrue(StartPageTopLayout::isTaken(placements: $page, column: 11, row: 2, except: []));
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: $page, column: 12, row: 2, except: []));
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: $page, column: 0, row: 2, except: [$banner]));
+		$this->assertTrue((new StartPageRow(placements: $page, row: 2))->isTaken(column: 0, except: []));
+		$this->assertTrue((new StartPageRow(placements: $page, row: 2))->isTaken(column: 6, except: []));
+		$this->assertFalse((new StartPageRow(placements: $page, row: 2))->isTaken(column: 7, except: []));
+		$this->assertTrue((new StartPageRow(placements: $page, row: 2))->isTaken(column: 11, except: []));
+		$this->assertFalse((new StartPageRow(placements: $page, row: 2))->isTaken(column: 12, except: []));
+		$this->assertFalse((new StartPageRow(placements: $page, row: 2))->isTaken(column: 0, except: [$banner]));
 		// The attention widget starts at row 5: outside a row of 2 or 3, inside a row of 4.
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: [$below], column: 0, row: 2, except: []));
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: [$below], column: 0, row: 2, except: [], height: 3));
-		$this->assertTrue(StartPageTopLayout::isTaken(placements: [$below], column: 0, row: 2, except: [], height: 4));
+		$this->assertFalse((new StartPageRow(placements: [$below], row: 2))->isTaken(column: 0, except: []));
+		$this->assertFalse((new StartPageRow(placements: [$below], row: 2, height: 3))->isTaken(column: 0, except: []));
+		$this->assertTrue((new StartPageRow(placements: [$below], row: 2, height: 4))->isTaken(column: 0, except: []));
 		// A widget ending exactly where the row starts does not cover it.
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: [$this->placement(type: 'x', grid: [0, 0, 12, 2])], column: 0, row: 2, except: []));
-		$this->assertTrue(StartPageTopLayout::isTaken(placements: [$this->placement(type: 'x', grid: [0, 0, 12, 3])], column: 0, row: 2, except: []));
-		$this->assertFalse(StartPageTopLayout::isTaken(placements: [], column: 0, row: 2, except: []));
+		$this->assertFalse((new StartPageRow(placements: [$this->placement(type: 'x', grid: [0, 0, 12, 2])], row: 2))->isTaken(column: 0, except: []));
+		$this->assertTrue((new StartPageRow(placements: [$this->placement(type: 'x', grid: [0, 0, 12, 3])], row: 2))->isTaken(column: 0, except: []));
+		$this->assertFalse((new StartPageRow(placements: [], row: 2))->isTaken(column: 0, except: []));
 	}//end testIsTaken()
 
 	/**

@@ -287,57 +287,41 @@ class DashboardMapper extends QBMapper {
 			groupId: Dashboard::DEFAULT_GROUP_ID
 		);
 
+		// The default-group sentinel rows are filtered out of the
+		// group-bucket so they always appear under SOURCE_DEFAULT.
+		$groupRows = array_filter(
+			$groupRows,
+			static fn (Dashboard $dashboard): bool => $dashboard->getGroupId() !== Dashboard::DEFAULT_GROUP_ID
+		);
+
 		// Dedup by UUID with priority user > group > default.
-		$seen = [];
 		$result = [];
+		$this->appendUnseen(result: $result, dashboards: $personal, source: Dashboard::SOURCE_USER);
+		$this->appendUnseen(result: $result, dashboards: $groupRows, source: Dashboard::SOURCE_GROUP);
+		$this->appendUnseen(result: $result, dashboards: $defaultRows, source: Dashboard::SOURCE_DEFAULT);
 
-		foreach ($personal as $dashboard) {
-			$uuid = (string)$dashboard->getUuid();
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
-
-			$seen[$uuid] = true;
-			$result[] = [
-				'dashboard' => $dashboard,
-				'source' => Dashboard::SOURCE_USER,
-			];
-		}
-
-		foreach ($groupRows as $dashboard) {
-			$uuid = (string)$dashboard->getUuid();
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
-
-			// The default-group sentinel rows are filtered out of the
-			// group-bucket so they always appear under SOURCE_DEFAULT.
-			if ($dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID) {
-				continue;
-			}
-
-			$seen[$uuid] = true;
-			$result[] = [
-				'dashboard' => $dashboard,
-				'source' => Dashboard::SOURCE_GROUP,
-			];
-		}
-
-		foreach ($defaultRows as $dashboard) {
-			$uuid = (string)$dashboard->getUuid();
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
-
-			$seen[$uuid] = true;
-			$result[] = [
-				'dashboard' => $dashboard,
-				'source' => Dashboard::SOURCE_DEFAULT,
-			];
-		}
-
-		return $result;
+		return array_values($result);
 	}//end findVisibleToUser()
+
+	/**
+	 * Add each dashboard whose UUID is not in the result yet, under one source.
+	 *
+	 * @param array<string, array{dashboard: Dashboard, source: string}> $result     The result so far, by UUID.
+	 * @param iterable<Dashboard>                                         $dashboards The dashboards of this source.
+	 * @param string                                                      $source     The source they come from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function appendUnseen(array &$result, iterable $dashboards, string $source): void {
+		foreach ($dashboards as $dashboard) {
+			$uuid = (string)$dashboard->getUuid();
+			if (isset($result[$uuid]) === false) {
+				$result[$uuid] = ['dashboard' => $dashboard, 'source' => $source];
+			}
+		}
+	}//end appendUnseen()
 
 	/**
 	 * Find group-shared dashboards whose group_id is in the supplied list.

@@ -36,7 +36,7 @@ class AdminWidgetRulesControllerTest extends TestCase {
 		$service->expects($this->once())->method('listAllRules')->willReturn([['id' => 1, 'ruleType' => 'group']]);
 
 		$response = (new AdminWidgetRulesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conditionalService: $service,
 			responseHelper: new ResponseHelper(logger: new NullLogger())
 		))->index();
@@ -50,7 +50,7 @@ class AdminWidgetRulesControllerTest extends TestCase {
 		$service->method('listAllRules')->willThrowException(new RuntimeException('db down'));
 
 		$response = (new AdminWidgetRulesController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			conditionalService: $service,
 			responseHelper: new ResponseHelper(logger: new NullLogger())
 		))->index();

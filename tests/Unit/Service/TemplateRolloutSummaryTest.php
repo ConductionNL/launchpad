@@ -22,13 +22,13 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\TemplateRolloutSummary;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TemplateRolloutSummary
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\PlacementLayout
- */
+#[CoversClass(\OCA\LaunchPad\Service\TemplateRolloutSummary::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementLayout::class)]
 class TemplateRolloutSummaryTest extends TestCase
 {
     private TemplateRolloutSummary $summary;

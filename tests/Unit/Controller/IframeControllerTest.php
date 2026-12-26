@@ -55,9 +55,9 @@ class IframeControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->iframeService = $this->createMock(originalClassName: IframeService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->iframeService = $this->createMock(IframeService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 
 		$this->controller = new IframeController(
 			request: $this->request,
@@ -76,7 +76,7 @@ class IframeControllerTest extends TestCase {
 	}//end testValidateUrlReturns401ForAnonymousCaller()
 
 	public function testValidateUrlReturnsValidTrueWithNoErrors(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -91,7 +91,7 @@ class IframeControllerTest extends TestCase {
 	}//end testValidateUrlReturnsValidTrueWithNoErrors()
 
 	public function testValidateUrlReturnsErrorsForDisallowedHost(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 
@@ -107,7 +107,7 @@ class IframeControllerTest extends TestCase {
 	}//end testValidateUrlReturnsErrorsForDisallowedHost()
 
 	public function testValidateUrlTreatsNonArrayConfigAsEmpty(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->userSession->method('getUser')->willReturn($user);
 

@@ -45,7 +45,7 @@ class PurgeOrphanedCascadeDataGoldenTest extends TestCase {
 	 */
 	public function testRunMatchesTheRecordedFixture(): void {
 		$recorder = new QueryRecorder(test: $this);
-		$failing = $this->getMockBuilder(className: IDBConnection::class)->getMock();
+		$failing = $this->getMockBuilder(IDBConnection::class)->getMock();
 		$failing->method('getQueryBuilder')->willThrowException(new RuntimeException('boom'));
 
 		$actual = [
@@ -70,7 +70,7 @@ class PurgeOrphanedCascadeDataGoldenTest extends TestCase {
 	 */
 	private function purge(IDBConnection $db): array {
 		$lines = [];
-		$output = $this->getMockBuilder(className: IOutput::class)->getMock();
+		$output = $this->getMockBuilder(IOutput::class)->getMock();
 		foreach (['info', 'warning'] as $level) {
 			$output->method($level)->willReturnCallback(static function (string $message) use ($level, &$lines): void {
 				$lines[] = $level . ' ' . $message;
@@ -78,7 +78,7 @@ class PurgeOrphanedCascadeDataGoldenTest extends TestCase {
 		}
 
 		$logs = [];
-		$logger = $this->getMockBuilder(className: LoggerInterface::class)->getMock();
+		$logger = $this->getMockBuilder(LoggerInterface::class)->getMock();
 		$logger->method('warning')->willReturnCallback(static function (string $message, array $context) use (&$logs): void {
 			$logs[] = $message . ' ' . json_encode($context);
 		});

@@ -56,13 +56,13 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 	private IGroupManager $groupManager;
 
 	protected function setUp(): void {
-		$this->permMapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
-		$this->defaultMapper = $this->createMock(originalClassName: RoleLayoutDefaultMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->adminSettings = $this->createMock(originalClassName: AdminSettingsService::class);
-		$this->adminTemplateService = $this->createMock(originalClassName: AdminTemplateService::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
-		$this->groupManager = $this->createMock(originalClassName: IGroupManager::class);
+		$this->permMapper = $this->createMock(RoleFeaturePermissionMapper::class);
+		$this->defaultMapper = $this->createMock(RoleLayoutDefaultMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->adminSettings = $this->createMock(AdminSettingsService::class);
+		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
+		$this->userManager = $this->createMock(IUserManager::class);
+		$this->groupManager = $this->createMock(IGroupManager::class);
 
 		// Default: the user under test is NOT an admin so the existing
 		// role-resolution assertions exercise the group-matching path.
@@ -107,7 +107,7 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 	 * touch IGroupManager directly.
 	 */
 	private function withUserGroups(string $userId, array $groupIds): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$this->userManager->method('get')
 			->willReturn(value: $user);
 		$this->adminTemplateService->method('getUserGroupIdsFor')
@@ -238,6 +238,21 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertSame(expected: ['activity'], actual: $result);
 	}//end testDenyWinsOverAllow()
 
+	public function testDeniesAccumulateAcrossGroupsAndOverlappingAllowsCollapse(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees', 'managers', 'security']);
+		$this->adminSettings->method('getGroupOrder')
+			->willReturn(value: ['employees', 'managers', 'security']);
+		$this->permMapper->method('findByGroupIds')
+			->willReturn(value: [
+				$this->makePerm(groupId: 'employees', allowed: ['a', 'b'], denied: ['a']),
+				$this->makePerm(groupId: 'managers', allowed: ['b', 'c']),
+				$this->makePerm(groupId: 'security', allowed: [], denied: ['c']),
+			]);
+
+		$result = $this->service->getAllowedWidgetIds(userId: 'alice');
+		$this->assertSame(expected: ['b'], actual: $result);
+	}//end testDeniesAccumulateAcrossGroupsAndOverlappingAllowsCollapse()
+
 	public function testFallbackToDefaultGroupWhenNoGroupOrderMatch(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['unmapped']);
 		$this->adminSettings->method('getGroupOrder')
@@ -313,7 +328,7 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 	 * `default` row and getting 403 on their own dashboard).
 	 */
 	public function testAdminBypassesDefaultRestriction(): void {
-		$admin = $this->createMock(originalClassName: IGroupManager::class);
+		$admin = $this->createMock(IGroupManager::class);
 		$admin->method('isAdmin')->willReturn(true);
 
 		$service = new RoleFeaturePermissionService(
@@ -388,12 +403,15 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$rld->setGridHeight(5);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$rld->setSortOrder(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setIsCompulsory(1);
 
 		$this->defaultMapper->method('findByGroupId')
 			->willReturn(value: [$rld]);
 
 		$this->placementMapper->expects($this->once())
-			->method('insert');
+			->method('insert')
+			->with($this->callback(static fn (WidgetPlacement $p): bool => $p->getIsCompulsory() === 1));
 
 		$created = $this->service->seedLayoutFromRoleDefaults(
 			userId: 'alice',

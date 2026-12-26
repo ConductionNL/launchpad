@@ -50,7 +50,7 @@ class PermissionServiceDefaultLevelTest extends TestCase {
 	 * @return PermissionService The service.
 	 */
 	private function serviceWith(?string $stored): PermissionService {
-		$settings = $this->createMock(originalClassName: AdminSettingMapper::class);
+		$settings = $this->createMock(AdminSettingMapper::class);
 		$settings->method('getValue')->willReturnCallback(
 			static function (string $key, mixed $default = null) use ($stored): mixed {
 				if ($key === AdminSetting::KEY_DEFAULT_PERMISSION_LEVEL && $stored !== null) {
@@ -62,13 +62,13 @@ class PermissionServiceDefaultLevelTest extends TestCase {
 		);
 
 		return new PermissionService(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
 			settingMapper: $settings,
-			shareService: $this->createMock(originalClassName: DashboardShareService::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			roleService: $this->createMock(originalClassName: RoleService::class),
+			shareService: $this->createMock(DashboardShareService::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
+			roleService: $this->createMock(RoleService::class),
 		);
 	}//end serviceWith()
 

@@ -31,6 +31,7 @@ use OCA\LaunchPad\Service\PeopleQuery;
 use OCA\LaunchPad\Service\UserEnumerationScope;
 use OCA\LaunchPad\Service\PeopleWidgetService;
 use OCP\AppFramework\Http;
+use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -79,11 +80,11 @@ class PeopleWidgetControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->service = $this->createMock(originalClassName: PeopleWidgetService::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(PeopleWidgetService::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
 	}//end setUp()
 
 	/**
@@ -288,7 +289,7 @@ class PeopleWidgetControllerTest extends TestCase {
 	 */
 	public function testNarrowsTheFiltersToWhomTheCallerMaySee(): void {
 		$narrowed = [['fieldName' => 'group', 'operator' => 'in', 'values' => ['wonen']]];
-		$scope = $this->createMock(originalClassName: UserEnumerationScope::class);
+		$scope = $this->createMock(UserEnumerationScope::class);
 		$scope->expects($this->once())->method('narrowFilters')
 			->with([['fieldName' => 'group', 'operator' => 'in', 'values' => ['wonen', 'zorg']]], 'alice')
 			->willReturn($narrowed);
@@ -300,6 +301,56 @@ class PeopleWidgetControllerTest extends TestCase {
 		$this->buildController(userId: 'alice', enumeration: $scope)
 			->getUsers(filters: '[{"fieldName":"group","operator":"in","values":["wonen","zorg"]}]');
 	}//end testNarrowsTheFiltersToWhomTheCallerMaySee()
+
+	/**
+	 * A caller the action matrix refuses `people-widget.get-users` gets 403 and no listing.
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 *
+	 * @return void
+	 */
+	public function testReturns403WhenTheActionIsRefused(): void {
+		$this->actionAuth->method('requireAction')->willThrowException(new OCSForbiddenException('no'));
+		$this->service->expects($this->never())->method('listUsers');
+
+		$response = $this->buildController(userId: 'alice')->getUsers();
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'Forbidden'], actual: $response->getData());
+	}//end testReturns403WhenTheActionIsRefused()
+
+	/**
+	 * Every request parameter reaches the query: the switches off, the sort, the search text and the window.
+	 *
+	 * @spec openspec/specs/people-widget/spec.md
+	 *
+	 * @return void
+	 */
+	public function testEveryParameterReachesTheQuery(): void {
+		$this->service->expects($this->once())
+			->method('listUsers')
+			->with(
+				new PeopleQuery(
+					filters: [],
+					sortBy: 'birthday',
+					search: 'ella',
+					page: PeopleQuery::window(excludeDisabled: false, showBirthdays: false, limit: 20, offset: 40)
+				),
+				'alice'
+			)
+			->willReturn(['users' => [], 'total' => 0, 'hasMore' => false]);
+
+		$response = $this->buildController(userId: 'alice')->getUsers(
+			excludeDisabled: 0,
+			showBirthdays: 0,
+			sortBy: 'birthday',
+			limit: 20,
+			offset: 40,
+			q: 'ella'
+		);
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+	}//end testEveryParameterReachesTheQuery()
 
 	/**
 	 * @param string|null               $userId      The user id (null for anonymous).

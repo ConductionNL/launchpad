@@ -112,37 +112,17 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public static function fromObject(array $object): self {
-		$policy = null;
-		if (is_array($object['rateLimitPolicy'] ?? null) === true) {
-			$policy = [
-				'requestsPerMinute' => (int)($object['rateLimitPolicy']['requestsPerMinute'] ?? 0),
-				'burstSize'         => (int)($object['rateLimitPolicy']['burstSize'] ?? 0),
-			];
-		}
-
-		$subject = [];
-		if (is_array($object['subject'] ?? null) === true) {
-			$subject = $object['subject'];
-		}
-
-		$scope = [];
-		if (is_array($object['scope'] ?? null) === true) {
-			$scope = $object['scope'];
-		}
-
-		$origins = array_values(array_filter((array)($object['hostOrigins'] ?? []), is_string(...)));
-
 		return new self(
 			id: (string)($object['id'] ?? ''),
 			name: (string)($object['name'] ?? ''),
 			description: (string)($object['description'] ?? ''),
 			tokenHash: (string)($object['tokenHash'] ?? ''),
-			subject: $subject,
-			scope: $scope,
-			hostOrigins: $origins,
+			subject: self::arrayOrEmpty(value: $object['subject'] ?? null),
+			scope: self::arrayOrEmpty(value: $object['scope'] ?? null),
+			hostOrigins: array_values(array_filter((array)($object['hostOrigins'] ?? []), is_string(...))),
 			tenantThemeId: self::optional(value: $object['tenantThemeId'] ?? null),
 			tokenExpiresAt: self::optional(value: $object['tokenExpiresAt'] ?? null),
-			rateLimitPolicy: $policy,
+			rateLimitPolicy: self::policyFrom(value: $object['rateLimitPolicy'] ?? null),
 			keyId: (string)($object['keyId'] ?? ''),
 			createdBy: (string)($object['createdBy'] ?? ''),
 			createdAt: (string)($object['createdAt'] ?? ''),
@@ -153,6 +133,39 @@ final class EmbedToken {
 			updatedAt: self::optional(value: $object['updatedAt'] ?? null),
 		);
 	}//end fromObject()
+
+	/**
+	 * A stored rate-limit policy as its two numbers, or null when none is stored.
+	 *
+	 * @param mixed $value The stored rateLimitPolicy.
+	 *
+	 * @return array{requestsPerMinute: int, burstSize: int}|null
+	 */
+	private static function policyFrom(mixed $value): ?array {
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return [
+			'requestsPerMinute' => (int)($value['requestsPerMinute'] ?? 0),
+			'burstSize'         => (int)($value['burstSize'] ?? 0),
+		];
+	}//end policyFrom()
+
+	/**
+	 * A stored object field that is an array, or an empty array.
+	 *
+	 * @param mixed $value The stored field.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private static function arrayOrEmpty(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end arrayOrEmpty()
 
 	/**
 	 * The object to store, with the hash; `id` only once it has one.
@@ -262,7 +275,10 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public function revoked(string $revokedAt, string $reason, ?string $notes, string $revokedBy): self {
-		return $this->with(revokedAt: $revokedAt, revocationReason: $reason, revocationNotes: $notes, revokedBy: $revokedBy, updatedAt: $revokedAt);
+		return $this->with(
+			revocation: ['revokedAt' => $revokedAt, 'revocationReason' => $reason, 'revocationNotes' => $notes, 'revokedBy' => $revokedBy],
+			updatedAt: $revokedAt
+		);
 	}//end revoked()
 
 	/**
@@ -275,21 +291,19 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public function unrevoked(string $restoredAt): self {
-		return $this->with(revokedAt: null, revocationReason: null, revocationNotes: null, revokedBy: null, updatedAt: $restoredAt);
+		return $this->with(revocation: [], updatedAt: $restoredAt);
 	}//end unrevoked()
 
 	/**
 	 * A copy with other revocation fields.
 	 *
-	 * @param string|null $revokedAt        ISO 8601.
-	 * @param string|null $revocationReason The reason.
-	 * @param string|null $revocationNotes  The notes.
-	 * @param string|null $revokedBy        The admin.
-	 * @param string      $updatedAt        ISO 8601.
+	 * @param array<string, string|null> $revocation The revocation fields (revokedAt, revocationReason, revocationNotes,
+	 *                                               revokedBy); a missing one is null (not revoked).
+	 * @param string                     $updatedAt  ISO 8601.
 	 *
 	 * @return self
 	 */
-	private function with(?string $revokedAt, ?string $revocationReason, ?string $revocationNotes, ?string $revokedBy, string $updatedAt): self {
+	private function with(array $revocation, string $updatedAt): self {
 		return new self(
 			id: $this->id,
 			name: $this->name,
@@ -304,10 +318,10 @@ final class EmbedToken {
 			keyId: $this->keyId,
 			createdBy: $this->createdBy,
 			createdAt: $this->createdAt,
-			revokedAt: $revokedAt,
-			revocationReason: $revocationReason,
-			revocationNotes: $revocationNotes,
-			revokedBy: $revokedBy,
+			revokedAt: ($revocation['revokedAt'] ?? null),
+			revocationReason: ($revocation['revocationReason'] ?? null),
+			revocationNotes: ($revocation['revocationNotes'] ?? null),
+			revokedBy: ($revocation['revokedBy'] ?? null),
 			updatedAt: $updatedAt,
 		);
 	}//end with()

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -19,7 +19,10 @@
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-first-paint-is-measured-against-the-speed-rule-req-fps-007
  */
 
-import type { FirstPaintSample } from './support/firstPaintBudget.ts'
+import type {
+	FirstPaintResult,
+	FirstPaintSample,
+} from './support/firstPaintBudget.ts'
 
 import {
 	definePerformanceSpec,
@@ -29,9 +32,10 @@ import {
 import { seedFirstVisitOverlaysSeen } from '@conduction/nextcloud-vue/testing/playwright'
 import { test } from '@playwright/test'
 import {
-	failures,
 	FIRST_PAINT_RECORDER,
+	firstContentLimitMs,
 	firstPaintEntries,
+	judgeWithOneRemeasure,
 	largestPaintLines,
 	readLargestPaints,
 	summarise,
@@ -68,7 +72,8 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 			const runs = envInt('PERF_FIRST_PAINT_RUNS', 10)
 			const factor = envInt('PERF_PAGE_BUDGET_MS', 300) / 300
 			const timeoutMs = 30_000
-			test.setTimeout(timeoutMs * (2 * runs + 6))
+			// Room for two readings: the rule measures once more before it fails.
+			test.setTimeout(timeoutMs * (4 * runs + 12))
 			// The library types its seed target narrower than Playwright 1.5x's Page (addInitScript returns a Disposable).
 			await seedFirstVisitOverlaysSeen(
 				page as unknown as Parameters<typeof seedFirstVisitOverlaysSeen>[0],
@@ -87,73 +92,87 @@ test.describe('first paint (first-paint-skeleton REQ-FPS-007)', () => {
 					`The Nextcloud floor page (${floor.path}) ${floor.failure ?? 'was not measured'}; set PERF_FLOOR_PATH or PERF_FLOOR_MS.`,
 				)
 			}
+			const floorMs = floor.medianMs
 
-			// Two warm-up loads, as task 1 and task 9 measured.
-			for (let i = 0; i < 2; i++) {
-				await measureLoad(page, target.path, {
-					ready: target.ready,
-					timeoutMs,
-				})
-			}
-			const samples: FirstPaintSample[] = []
-			for (let i = 0; i < runs; i++) {
-				const load = await measureLoad(page, target.path, {
-					ready: target.ready,
-					timeoutMs,
-				})
-				const paints = await page.evaluate(() => {
-					const store = (
-						window as unknown as {
-							__lpFirstPaint?: {
-								content: number | null
-								source: 'shell' | 'grid' | null
-								shift: number
+			// One reading: the warm-ups and the median of the loads (REQ-FPS-007).
+			let largest: string[] = []
+			const measureOnce = async (): Promise<FirstPaintResult> => {
+				// Two warm-up loads, as task 1 and task 9 measured.
+				for (let i = 0; i < 2; i++) {
+					await measureLoad(page, target.path, {
+						ready: target.ready,
+						timeoutMs,
+					})
+				}
+				const samples: FirstPaintSample[] = []
+				for (let i = 0; i < runs; i++) {
+					const load = await measureLoad(page, target.path, {
+						ready: target.ready,
+						timeoutMs,
+					})
+					const paints = await page.evaluate(() => {
+						const store = (
+							window as unknown as {
+								__lpFirstPaint?: {
+									content: number | null
+									source: 'shell' | 'grid' | null
+									shift: number
+								}
 							}
+						).__lpFirstPaint
+						const fcp = performance.getEntriesByName(
+							'first-contentful-paint',
+						)[0]
+						const paint =
+							performance.getEntriesByName('first-paint')[0] ?? fcp
+						// The recorder's frame runs before that frame is painted: the
+						// content is on screen at the first contentful paint at the earliest.
+						const content = store?.content ?? null
+						return {
+							firstPaintMs: paint ? paint.startTime : null,
+							firstContentMs:
+								content === null
+									? null
+									: Math.max(content, fcp ? fcp.startTime : 0),
+							firstContentSource: store?.source ?? null,
+							layoutShift: store?.shift ?? 0,
 						}
-					).__lpFirstPaint
-					const fcp = performance.getEntriesByName(
-						'first-contentful-paint',
-					)[0]
-					const paint =
-						performance.getEntriesByName('first-paint')[0] ?? fcp
-					// The recorder's frame runs before that frame is painted: the
-					// content is on screen at the first contentful paint at the earliest.
-					const content = store?.content ?? null
-					return {
-						firstPaintMs: paint ? paint.startTime : null,
-						firstContentMs:
-							content === null
-								? null
-								: Math.max(content, fcp ? fcp.startTime : 0),
-						firstContentSource: store?.source ?? null,
-						layoutShift: store?.shift ?? 0,
-					}
-				})
-				samples.push({ ...paints, totalMs: load.usableMs })
-			}
-			// The last load is still on the page: name what its largest paints were.
-			const largest = largestPaintLines(await page.evaluate(readLargestPaints))
+					})
+					samples.push({ ...paints, totalMs: load.usableMs })
+				}
+				// The last load is still on the page: name what its largest paints were.
+				largest = largestPaintLines(await page.evaluate(readLargestPaints))
 
-			const result = summarise(
-				entry,
-				target.path,
-				floor.medianMs,
-				factor,
-				samples,
-			)
+				// 400 ms on a GitHub runner, the entry's own 300 ms elsewhere (REQ-FPS-007).
+				return summarise(
+					{
+						...entry,
+						firstContentMs: firstContentLimitMs(entry, process.env),
+					},
+					target.path,
+					floorMs,
+					factor,
+					samples,
+				)
+			}
+
+			// Over a limit, the page is measured once more before the test fails.
+			const verdict = await judgeWithOneRemeasure(measureOnce)
+			const result = verdict.result
 			testInfo.annotations.push({
 				type: 'performance',
-				description: summaryLine(result),
+				description: verdict.readings.map(summaryLine).join(' | '),
 			})
 			await testInfo.attach(`first-paint-${entry.name}.json`, {
-				body: JSON.stringify({ ...result, floor, largest }, null, 2),
+				body: JSON.stringify(
+					{ ...result, readings: verdict.readings, floor, largest },
+					null,
+					2,
+				),
 				contentType: 'application/json',
 			})
-			const over = failures(result)
-			if (over.length > 0) {
-				throw new Error(
-					[summaryLine(result), ...over, ...largest].join('\n'),
-				)
+			if (verdict.over.length > 0) {
+				throw new Error([...verdict.over, ...largest].join('\n'))
 			}
 		})
 	}

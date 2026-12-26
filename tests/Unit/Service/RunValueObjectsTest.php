@@ -20,18 +20,18 @@ use OCA\LaunchPad\Service\BulkReindexRun;
 use OCA\LaunchPad\Service\PublicationWindow;
 use OCA\LaunchPad\Service\PublicShareVisit;
 use OCA\LaunchPad\Service\WeatherQuery;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the run and query value objects.
- *
- * @covers \OCA\LaunchPad\Service\BulkDeleteRun
- * @covers \OCA\LaunchPad\Service\BulkMoveRun
- * @covers \OCA\LaunchPad\Service\BulkReindexRun
- * @covers \OCA\LaunchPad\Service\PublicationWindow
- * @covers \OCA\LaunchPad\Service\PublicShareVisit
- * @covers \OCA\LaunchPad\Service\WeatherQuery
  */
+#[CoversClass(\OCA\LaunchPad\Service\BulkDeleteRun::class)]
+#[CoversClass(\OCA\LaunchPad\Service\BulkMoveRun::class)]
+#[CoversClass(\OCA\LaunchPad\Service\BulkReindexRun::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PublicationWindow::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PublicShareVisit::class)]
+#[CoversClass(\OCA\LaunchPad\Service\WeatherQuery::class)]
 final class RunValueObjectsTest extends TestCase
 {
     public function testWeatherQueryKeepsItsArguments(): void

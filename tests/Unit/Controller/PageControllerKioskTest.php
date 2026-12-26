@@ -47,6 +47,7 @@ use ReflectionMethod;
 #[UsesClass(PageSettingsSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
 class PageControllerKioskTest extends TestCase {
 
 	/**
@@ -58,26 +59,26 @@ class PageControllerKioskTest extends TestCase {
 	 * @return PageController The controller.
 	 */
 	private function controller(?string $kiosk, ?ImageHostService $imageHosts=null): PageController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnMap(valueMap: [['kiosk', null, $kiosk]]);
 
 		return new class(
 			request: $request,
 			sources: new PageSources(
-				initialState: $this->createMock(originalClassName: IInitialState::class),
-				widgetService: $this->createMock(originalClassName: WidgetService::class),
-				dashboards: new PageDashboards(dashboardService: $this->createMock(originalClassName: DashboardService::class)),
-				adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class)
+				initialState: $this->createMock(IInitialState::class),
+				widgetService: $this->createMock(WidgetService::class),
+				dashboards: new PageDashboards(dashboardService: $this->createMock(DashboardService::class)),
+				adminTemplateService: $this->createMock(AdminTemplateService::class)
 			),
-			userSession: $this->createMock(originalClassName: IUserSession::class),
+			userSession: $this->createMock(IUserSession::class),
 			settings: new PageSettingsSources(
-				roleFeaturePerm: $this->createMock(originalClassName: RoleFeaturePermissionService::class),
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				logger: $this->createMock(originalClassName: LoggerInterface::class),
-				adminSettingsService: $this->createMock(originalClassName: AdminSettingsService::class),
-				publicStartPage: $this->createMock(originalClassName: PublicStartPage::class),
-				urlGenerator: $this->createMock(originalClassName: IURLGenerator::class),
-				searchShortcuts: $this->createMock(originalClassName: SearchShortcutService::class),
+				roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
+				treeService: $this->createMock(DashboardTreeService::class),
+				logger: $this->createMock(LoggerInterface::class),
+				adminSettingsService: $this->createMock(AdminSettingsService::class),
+				publicStartPage: $this->createMock(PublicStartPage::class),
+				urlGenerator: $this->createMock(IURLGenerator::class),
+				searchShortcuts: $this->createMock(SearchShortcutService::class),
 				imageHosts: $imageHosts
 			)
 		) extends PageController {
@@ -130,7 +131,7 @@ class PageControllerKioskTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePublicSharePageCarriesTheImageSites(): void {
-		$imageHosts = $this->createMock(originalClassName: ImageHostService::class);
+		$imageHosts = $this->createMock(ImageHostService::class);
 		$imageHosts->expects($this->once())->method('provideImageSites');
 
 		$this->controller(kiosk: null, imageHosts: $imageHosts)->publicShare();

@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Service\StartPageReaderTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VariantLanguages::class)]
 class DashboardApiControllerVisibilityTest extends TestCase {
 
 	/**
@@ -82,8 +83,8 @@ class DashboardApiControllerVisibilityTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->visibility = $this->createMock(originalClassName: ConditionalServiceInterface::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->visibility = $this->createMock(ConditionalServiceInterface::class);
 	}//end setUp()
 
 	/**
@@ -92,28 +93,28 @@ class DashboardApiControllerVisibilityTest extends TestCase {
 	 * @return DashboardApiController The controller.
 	 */
 	private function controller(?RoleFeaturePermissionService $roleWidgets=null): DashboardApiController {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
 		return new DashboardApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			services: new DashboardApiServices(
 				dashboardService: $this->dashboards,
 				widgets: new DashboardApiWidgets(visibility: $this->visibility, roleWidgets: $roleWidgets)
 			),
 			access: new DashboardApiAccess(
-				permissionService: $this->createMock(originalClassName: PermissionService::class),
+				permissionService: $this->createMock(PermissionService::class),
 				history: new DashboardApiHistory(
-					treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-					versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-					analyticsService: $this->createMock(originalClassName: AnalyticsService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					treeService: $this->createMock(DashboardTreeService::class),
+					versionService: $this->createMock(DashboardVersionService::class),
+					analyticsService: $this->createMock(AnalyticsService::class),
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			),
 			context: new ActorResponses(
-				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(originalClassName: ActionAuthService::class)),
+				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(ActionAuthService::class)),
 				responses: new UserResponses(userId: 'alice', responseHelper: new ResponseHelper(logger: new NullLogger()))
 			)
 		);
@@ -201,7 +202,7 @@ class DashboardApiControllerVisibilityTest extends TestCase {
 	public function testShowHidesUnpermittedWidgetsOnOwnDashboard(): void {
 		$this->dashboards->method('getDashboardForUser')
 			->willReturn(self::readResult(level: Dashboard::PERMISSION_FULL, owner: 'alice'));
-		$roleWidgets = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roleWidgets = $this->createMock(RoleFeaturePermissionService::class);
 		$roleWidgets->expects($this->once())
 			->method('hideUnpermittedPlacements')
 			->with($this->anything(), 'alice')
@@ -226,7 +227,7 @@ class DashboardApiControllerVisibilityTest extends TestCase {
 	public function testShowHidesUnpermittedWidgetsOnAnotherOwnersDashboard(): void {
 		$this->dashboards->method('getDashboardForUser')
 			->willReturn(self::readResult(level: Dashboard::PERMISSION_VIEW_ONLY));
-		$roleWidgets = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roleWidgets = $this->createMock(RoleFeaturePermissionService::class);
 		$roleWidgets->expects($this->once())
 			->method('hideUnpermittedPlacements')
 			->with($this->anything(), 'alice')
@@ -249,7 +250,7 @@ class DashboardApiControllerVisibilityTest extends TestCase {
 	public function testGetActiveHidesUnpermittedWidgetsOnAGroupDashboard(): void {
 		$this->dashboards->method('getEffectiveDashboard')
 			->willReturn(self::readResult(level: Dashboard::PERMISSION_VIEW_ONLY, owner: ''));
-		$roleWidgets = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roleWidgets = $this->createMock(RoleFeaturePermissionService::class);
 		$roleWidgets->expects($this->once())
 			->method('hideUnpermittedPlacements')
 			->with($this->anything(), 'alice')
@@ -269,7 +270,7 @@ class DashboardApiControllerVisibilityTest extends TestCase {
 	public function testGetActiveHidesUnpermittedWidgetsOnOwnDashboard(): void {
 		$this->dashboards->method('getEffectiveDashboard')
 			->willReturn(self::readResult(level: Dashboard::PERMISSION_FULL, owner: 'alice'));
-		$roleWidgets = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$roleWidgets = $this->createMock(RoleFeaturePermissionService::class);
 		$roleWidgets->method('hideUnpermittedPlacements')->willReturn([['id' => 3, 'isVisible' => 0]]);
 		$this->visibility->method('visiblePlacements')->willReturnArgument(0);
 

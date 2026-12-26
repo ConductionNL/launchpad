@@ -68,7 +68,7 @@ trait ConnectionReporterFixture {
 	 * @return IAppConfig&MockObject
 	 */
 	protected function backedAppConfig(): IAppConfig {
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
 			fn (string $app, string $key, string $default = ''): string => ($this->configStore[$key] ?? $default)
 		);
@@ -98,21 +98,21 @@ trait ConnectionReporterFixture {
 	 * @return ConnectionReporter
 	 */
 	protected function recordingReporter(?IAppConfig $appConfig = null): ConnectionReporter {
-		$dispatcher = $this->createMock(originalClassName: IEventDispatcher::class);
+		$dispatcher = $this->createMock(IEventDispatcher::class);
 		$dispatcher->method('dispatchTyped')->willReturnCallback(
 			function (Event $event): void {
 				$this->sentEvents[] = $event;
 			}
 		);
 
-		$time = $this->createMock(originalClassName: ITimeFactory::class);
+		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturnCallback(fn (): int => $this->now);
 
 		return new ConnectionReporter(
 			eventDispatcher: $dispatcher,
 			appConfig: ($appConfig ?? $this->backedAppConfig()),
 			timeFactory: $time,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
+			logger: $this->createMock(LoggerInterface::class),
 		);
 	}//end recordingReporter()
 

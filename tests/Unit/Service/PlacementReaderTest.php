@@ -62,7 +62,7 @@ class PlacementReaderTest extends TestCase {
 	 * @return PlacementReader
 	 */
 	private function reader(bool $published, ?string $snapshot=null): PlacementReader {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturn(self::workingCopy());
 
 		$version = new DashboardVersion();
@@ -84,15 +84,15 @@ class PlacementReaderTest extends TestCase {
 			$version->setSnapshotJson($snapshot);
 		}
 
-		$publication = $this->createMock(originalClassName: DashboardPublicationService::class);
+		$publication = $this->createMock(DashboardPublicationService::class);
 		$publication->method('materialise')->willReturn(false);
 		$publication->method('publishedVersion')->willReturn($published === true ? $version : null);
 
 		$versioning = new DashboardVersionService(
-			stores: $this->createMock(originalClassName: VersionStores::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
-			cacheFactory: $this->createMock(originalClassName: ICacheFactory::class),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			stores: $this->createMock(VersionStores::class),
+			groupManager: $this->createMock(IGroupManager::class),
+			cacheFactory: $this->createMock(ICacheFactory::class),
+			logger: $this->createMock(LoggerInterface::class)
 		);
 
 		return new PlacementReader(placements: $placements, publication: $publication, versioning: $versioning);

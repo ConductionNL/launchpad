@@ -43,7 +43,7 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 	 * @return array<string, string> The values afterwards.
 	 */
 	private function runOver(array $values): array {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use (&$values): string {
 				return $values[$key] ?? $default;
@@ -59,10 +59,10 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 		$step = new StartAllowedSitesOnAllowAll(
 			appConfig: $config,
 			allowedSites: new AllowedSitesService(appConfig: $config),
-			logger: $this->createMock(originalClassName: LoggerInterface::class)
+			logger: $this->createMock(LoggerInterface::class)
 		);
 		$this->assertNotSame(expected: '', actual: $step->getName());
-		$step->run(output: $this->createMock(originalClassName: IOutput::class));
+		$step->run(output: $this->createMock(IOutput::class));
 
 		return $values;
 	}//end runOver()
@@ -105,12 +105,12 @@ class StartAllowedSitesOnAllowAllTest extends TestCase {
 	 * @return void
 	 */
 	public function testAFailureIsAWarning(): void {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willThrowException(exception: new RuntimeException('db down'));
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('warning');
 
 		(new StartAllowedSitesOnAllowAll(appConfig: $config, allowedSites: new AllowedSitesService(appConfig: $config), logger: $logger))
-			->run(output: $this->createMock(originalClassName: IOutput::class));
+			->run(output: $this->createMock(IOutput::class));
 	}//end testAFailureIsAWarning()
 }//end class

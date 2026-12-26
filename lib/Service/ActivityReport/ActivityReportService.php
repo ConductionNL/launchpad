@@ -100,12 +100,7 @@ class ActivityReportService {
 
 		[$start, $end] = self::period(from: (string) ($query['from'] ?? ''), to: (string) ($query['to'] ?? ''));
 		if ($self === false) {
-			$this->dispatcher->dispatchTyped(
-				new CriticalActionPerformedEvent(
-					'Launchpad activity report of "%s" for %s to %s read by "%s" (purpose: %s)',
-					[$subjectId, $start->format('Y-m-d'), $end->format('Y-m-d'), $readerId, $this->policy->purpose()]
-				)
-			);
+			$this->auditRead(subjectId: $subjectId, readerId: $readerId, start: $start, end: $end);
 		}
 
 		$events = $this->events->events(
@@ -114,21 +109,50 @@ class ActivityReportService {
 			until: $end->modify('+1 day')->getTimestamp()
 		);
 
-		$purpose = null;
-		if ($self === false || $this->policy->isEnabled() === true) {
-			$purpose = $this->policy->purpose();
-		}
-
 		return [
 			'subject'   => $subjectId,
 			'self'      => $self,
 			'from'      => $start->format('Y-m-d'),
 			'to'        => $end->format('Y-m-d'),
 			'timezone'  => 'UTC',
-			'purpose'   => $purpose,
+			'purpose'   => $this->purposeShown(self: $self),
 			'available' => ($events !== null),
 		] + self::figures(events: ($events ?? []));
 	}//end report()
+
+	/**
+	 * Record that someone read another person's report, with the purpose it was read for.
+	 *
+	 * @param string            $subjectId The person the report is about.
+	 * @param string            $readerId  Who reads it.
+	 * @param DateTimeImmutable $start     First day of the period.
+	 * @param DateTimeImmutable $end       Last day of the period.
+	 *
+	 * @return void
+	 */
+	private function auditRead(string $subjectId, string $readerId, DateTimeImmutable $start, DateTimeImmutable $end): void {
+		$this->dispatcher->dispatchTyped(
+			new CriticalActionPerformedEvent(
+				'Launchpad activity report of "%s" for %s to %s read by "%s" (purpose: %s)',
+				[$subjectId, $start->format('Y-m-d'), $end->format('Y-m-d'), $readerId, $this->policy->purpose()]
+			)
+		);
+	}//end auditRead()
+
+	/**
+	 * The purpose statement shown with a report: always on someone else's, on one's own only when the policy is on.
+	 *
+	 * @param bool $self Whether the reader looks at their own report.
+	 *
+	 * @return string|null The purpose, or null when none is shown.
+	 */
+	private function purposeShown(bool $self): ?string {
+		if ($self === false || $this->policy->isEnabled() === true) {
+			return $this->policy->purpose();
+		}
+
+		return null;
+	}//end purposeShown()
 
 	/**
 	 * The report as CSV: one row per activity type, one per active day, and the total.

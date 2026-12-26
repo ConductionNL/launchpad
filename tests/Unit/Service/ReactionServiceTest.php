@@ -58,11 +58,11 @@ class ReactionServiceTest extends TestCase {
 	private ?Dashboard $dashboard = null;
 
 	protected function setUp(): void {
-		$this->reactionMapper = $this->createMock(originalClassName: DashboardReactionMapper::class);
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->permissionService = $this->createMock(originalClassName: PermissionService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->userManager = $this->createMock(originalClassName: IUserManager::class);
+		$this->reactionMapper = $this->createMock(DashboardReactionMapper::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->permissionService = $this->createMock(PermissionService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->userManager = $this->createMock(IUserManager::class);
 
 		$this->service = new ReactionService(
 			reactionMapper: $this->reactionMapper,
@@ -210,7 +210,7 @@ class ReactionServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('["👍"]');
 		$this->appConfig->method('getValueBool')->willReturn(true);
 
-		$duplicate = $this->createMock(originalClassName: DbException::class);
+		$duplicate = $this->createMock(DbException::class);
 		$duplicate->method('getReason')->willReturn(DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION);
 		$this->reactionMapper->method('addReaction')->willThrowException($duplicate);
 
@@ -348,7 +348,7 @@ class ReactionServiceTest extends TestCase {
 		$this->reactionMapper->method('findByEmoji')->willReturn($rows);
 		$this->reactionMapper->method('countReactorsByEmoji')->willReturn(150);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn('User');
 		$this->userManager->method('get')->willReturn($user);
 
@@ -378,7 +378,7 @@ class ReactionServiceTest extends TestCase {
 		$this->reactionMapper->method('findByEmoji')->willReturn([$r]);
 		$this->reactionMapper->method('countReactorsByEmoji')->willReturn(1);
 
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn('Alice');
 		$this->userManager->method('get')->willReturn($user);
 
@@ -452,10 +452,10 @@ class ReactionServiceTest extends TestCase {
 		$version->setCreatedBy('comm');
 		$version->setCreatedAt('2026-11-24T08:30:00+00:00');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->expects($this->once())->method('findLatestByDashboard')
 			->with('dash-123', 1)->willReturn([$version]);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getDisplayName')->willReturn('Communicatie');
 		$this->userManager->method('get')->with('comm')->willReturn($user);
 
@@ -478,7 +478,7 @@ class ReactionServiceTest extends TestCase {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$version->setCreatedBy('Template Intranet');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('findLatestByDashboard')->willReturn([$version]);
 		$this->userManager->method('get')->willReturn(null);
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -501,7 +501,7 @@ class ReactionServiceTest extends TestCase {
 	 */
 	public function testWithoutVersionsTheSummaryGivesOnlyTheTime(): void {
 		$this->dashboard = $this->makeDashboard(perDashFlag: 1);
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('findLatestByDashboard')->willReturn([]);
 		$service = $this->serviceWithVersions(versionMapper: $versions);
 
@@ -529,7 +529,7 @@ class ReactionServiceTest extends TestCase {
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$this->dashboard->setUpdatedAt('2026-11-23 10:00:00');
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('findLatestByDashboard')->willThrowException(new DbException('down'));
 
 		$summary = $this->serviceWithVersions(versionMapper: $versions)
@@ -552,7 +552,7 @@ class ReactionServiceTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('["👍"]');
 		$this->appConfig->method('getValueBool')->willReturn(true);
 
-		$down = $this->createMock(originalClassName: DbException::class);
+		$down = $this->createMock(DbException::class);
 		$down->method('getReason')->willReturn(DbException::REASON_CONNECTION_LOST);
 		$this->reactionMapper->method('addReaction')->willThrowException($down);
 		$this->reactionMapper->expects($this->never())->method('countByEmoji');

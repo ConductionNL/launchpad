@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DashboardOutlets;
+use PHPUnit\Framework\Attributes\DoesNotPerformAssertions;
 use OCA\LaunchPad\Service\DashboardPlatform;
 use OCA\LaunchPad\Service\DashboardStructure;
 use OCA\LaunchPad\Service\DashboardBuilders;
@@ -168,9 +169,8 @@ class DashboardServicePersonalGatingTest extends TestCase {
 	 * REQ-ASET-003: assert MUST be a no-op when the flag is on.
 	 *
 	 * @return void
-	 *
-	 * @doesNotPerformAssertions
 	 */
+	#[DoesNotPerformAssertions]
 	public function testAssertPersonalDashboardsAllowedSilentWhenFlagOn(): void {
 		$this->settingMapper
 			->method('getValue')

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,7 @@ import { LAUNCHPAD_ICONS } from './icons.js'
 import { widgetBridge } from './services/widgetBridge.js'
 import { installCarriedReads } from './utils/carriedApiReads.js'
 import { loadInitialState, readAdminApiReads } from './utils/loadInitialState.js'
+import { whenLibraryTranslated } from './utils/whenLibraryTranslated.js'
 
 import './publicPath.js'
 // The library's stylesheet is linked by the page (AdminSettingsForm adds
@@ -34,7 +35,10 @@ import './publicPath.js'
 // Keep the bridge's side-effecting construction in the bundle.
 void widgetBridge
 
-registerTranslations()
+// With the app id, a library that reads its strings from launchpad's own
+// l10n/<lang>.js (or fetches only the reader's catalogue) can do so; the
+// mount waits for a returned promise, because t() is not reactive.
+const libraryTranslationsReady = registerTranslations({ appId: 'launchpad' })
 registerIcons(LAUNCHPAD_ICONS)
 
 const target = document.getElementById('launchpad-admin-settings')
@@ -52,5 +56,5 @@ if (target) {
 	for (const [key, value] of Object.entries(loadInitialState('admin'))) {
 		app.provide(key, value)
 	}
-	app.mount(target)
+	whenLibraryTranslated(libraryTranslationsReady, () => app.mount(target))
 }

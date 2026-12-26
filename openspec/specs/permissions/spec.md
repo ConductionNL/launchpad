@@ -395,7 +395,7 @@ The group dashboard routes MUST follow the same rule. A Nextcloud group admin of
 - REQ-PERM-008 (Effective Resolution): `getEffectivePermissionLevel()` chains template -> dashboard -> admin default.
 - REQ-PERM-010 (Ownership Verification): `verifyDashboardOwnership()` and `verifyPlacementOwnership()` implemented.
 - REQ-PERM-011 (Admin Template Restrictions): `canEditDashboard()` blocks admin templates for non-admin users.
-- REQ-PERM-012 (Group Dashboard Editing): `groupSharedPermissionLevel()` gives `full` to admins, Editors and the group's subadmins; `DashboardResolver::buildResult()` reports the same level. `DashboardApiController::updateGroup()` checks `canEditDashboard()` and, for any field besides `placements` and `gridColumns`, `administersGroupDashboards()`; `listGroup()` and `getGroup()` also let in `PermissionService::managesGroup()` (`DashboardApiControllerGroupAdminTest`).
+- REQ-PERM-012 (Group Dashboard Editing): `groupSharedPermissionLevel()` gives `full` to admins, Editors and the group's subadmins; `DashboardResolver::buildResult()` reports the same level. `DashboardApiController::updateGroup()` checks `canEditDashboard()` and, for any field besides `placements` and `gridColumns`, `administersGroupDashboards()`; `listGroup()` and `getGroup()` also let in `PermissionService::managesGroup()` (`DashboardApiControllerGroupAdminTest`). `DashboardService::updateGroupShared()` does not check again: its callers, this controller and the admin-only MCP tool, authorise the patch (`DashboardServiceLifecycleTest::testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved`).
 
 **Not yet implemented:**
 - REQ-PERM-004 `isCompulsory` immutability: `PlacementUpdater` does not block `isCompulsory` changes.

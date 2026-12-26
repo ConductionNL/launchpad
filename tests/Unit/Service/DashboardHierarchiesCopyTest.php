@@ -89,7 +89,7 @@ class DashboardHierarchiesCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testADashboardFromATemplateKeepsItsHierarchies(): void {
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			static function (Dashboard $dashboard): Dashboard {
 				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -99,7 +99,7 @@ class DashboardHierarchiesCopyTest extends TestCase {
 		);
 		$service = new TemplateService(
 			dashboardMapper: $mapper,
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
 		);
 
 		$copy = $service->createDashboardFromTemplate(userId: 'alice', template: self::withHierarchy(dashboardId: 4, uuid: 'tpl'));
@@ -115,7 +115,7 @@ class DashboardHierarchiesCopyTest extends TestCase {
 	 * @return Dashboard
 	 */
 	private function importPayload(array $payload): Dashboard {
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'no'));
 		$inserted = [];
 		$dashboards->method('insert')->willReturnCallback(
@@ -128,8 +128,8 @@ class DashboardHierarchiesCopyTest extends TestCase {
 		);
 		$service = new ImportService(
 			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			db: $this->createMock(IDBConnection::class),
 			logger: new NullLogger(),
 		);
 
@@ -155,12 +155,12 @@ class DashboardHierarchiesCopyTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnExportedDashboardImportedAgainKeepsItsHierarchies(): void {
-		$placements = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$placements = $this->createMock(WidgetPlacementMapper::class);
 		$placements->method('findByDashboardId')->willReturn([]);
 		$exporter = new ExportService(
-			dashboardMapper: $this->createMock(originalClassName: DashboardMapper::class),
+			dashboardMapper: $this->createMock(DashboardMapper::class),
 			placementMapper: $placements,
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 			logger: new NullLogger(),
 		);
 

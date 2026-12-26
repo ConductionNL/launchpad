@@ -86,7 +86,7 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		self::assertSame(expected: DemoSeedContent::SHOW_FOR_DAYS, actual: $days($inserted[0]));
 		self::assertSame(expected: 7, actual: $days($inserted[1]));
 		foreach ($inserted as $announcement) {
-			self::assertGreaterThan($announcement->getPublishAt(), actual: $announcement->getExpiresAt());
+			self::assertGreaterThan(minimum: $announcement->getPublishAt(), actual: $announcement->getExpiresAt());
 		}
 	}//end testEverySeededAnnouncementHasAnEndTime()
 
@@ -107,9 +107,9 @@ class DemoSeedAnnouncementEndTest extends TestCase {
 		$zone      = new DateTimeZone(timezone: 'Europe/Amsterdam');
 		$yesterday = (new DateTime(datetime: 'yesterday 17:20', timezone: $zone))->getTimestamp();
 		self::assertSame(expected: $yesterday, actual: $inserted[0]->getPublishAt()->getTimestamp());
-		self::assertLessThanOrEqual(5, actual: abs(num: (new DateTime())->getTimestamp() - $inserted[1]->getPublishAt()->getTimestamp()));
+		self::assertLessThanOrEqual(maximum: 5, actual: abs(num: (new DateTime())->getTimestamp() - $inserted[1]->getPublishAt()->getTimestamp()));
 		$twoDays = (new DateTime())->modify(modifier: '-2 days')->getTimestamp();
-		self::assertLessThanOrEqual(5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
+		self::assertLessThanOrEqual(maximum: 5, actual: abs(num: $twoDays - $inserted[2]->getPublishAt()->getTimestamp()));
 	}//end testAPastDayTakesItsPublishedTime()
 
 	/**

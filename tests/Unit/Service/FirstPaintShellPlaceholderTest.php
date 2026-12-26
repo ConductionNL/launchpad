@@ -112,7 +112,7 @@ class FirstPaintShellPlaceholderTest extends TestCase {
 		$registry = self::json(path: 'lib/Service/widget-placeholders.json');
 		$table    = self::json(path: 'lib/Service/first-paint-kinds.json');
 
-		$this->assertGreaterThan(80, actual: count(value: $registry));
+		$this->assertGreaterThan(minimum: 80, actual: count(value: $registry));
 		foreach ($registry as $type => $declared) {
 			$this->assertContains(needle: $declared['shape'] ?? null, haystack: FirstPaintShell::KINDS, message: $type);
 		}

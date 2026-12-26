@@ -108,38 +108,69 @@ class McpDashboardWriteTools {
 	 * @spec openspec/changes/mcp-tool-surface/tasks.md#task-9
 	 */
 	public function updateDashboard(array $args): array {
-		$refusal = ($this->validator->positiveId(args: $args, name: 'dashboardId')
-			?? $this->fieldRefusal(args: $args, nameRequired: false)
-			?? $this->gate->requireAction(action: 'dashboard.update'));
-		if ($refusal === null) {
-			$refusal = $this->gate->requireMetadataEdit(dashboardId: (int)$args['dashboardId']);
-		}
-
+		$refusal = $this->updateRefusal(args: $args);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		$data = self::updateData(args: $args);
+		return $this->validator->attempt(
+			operation: fn (): array => $this->applyUpdate(args: $args, data: $data)
+		);
+	}//end updateDashboard()
+
+	/**
+	 * The refusal for an update: a bad id or field, or a caller who may not
+	 * update dashboards or edit this one's details.
+	 *
+	 * @param array<string, mixed> $args The tool arguments.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null when the update may go ahead.
+	 */
+	private function updateRefusal(array $args): ?array {
+		return ($this->validator->positiveId(args: $args, name: 'dashboardId')
+			?? $this->fieldRefusal(args: $args, nameRequired: false)
+			?? $this->gate->requireAction(action: 'dashboard.update')
+			?? $this->gate->requireMetadataEdit(dashboardId: (int)$args['dashboardId']));
+	}//end updateRefusal()
+
+	/**
+	 * The fields an update changes; an empty parentUuid moves the dashboard to the top.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function updateData(array $args): array {
 		$data = array_intersect_key($args, array_flip(self::UPDATE_FIELDS));
 		if (($data['parentUuid'] ?? null) === '') {
 			$data['parentUuid'] = null;
 		}
 
-		return $this->validator->attempt(
-			operation: function () use ($args, $data): array {
-				$before    = $this->history->versionService->stateBeforeUpdate(dashboardId: (int)$args['dashboardId']);
-				$dashboard = $this->services->dashboardService->updateDashboard(
-					dashboardId: (int)$args['dashboardId'],
-					userId: $this->gate->currentUserId(),
-					data: $data
-				);
-				$this->snapshot(
-					dashboard: ($before['dashboard'] ?? $dashboard),
-					snapshotJson: ($before['snapshotJson'] ?? null)
-				);
-				return ['dashboard' => $dashboard->jsonSerialize()];
-			}
+		return $data;
+	}//end updateData()
+
+	/**
+	 * Update the dashboard and snapshot the state it had before.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 * @param array<string, mixed> $data The fields to change.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function applyUpdate(array $args, array $data): array {
+		$before    = $this->history->versionService->stateBeforeUpdate(dashboardId: (int)$args['dashboardId']);
+		$dashboard = $this->services->dashboardService->updateDashboard(
+			dashboardId: (int)$args['dashboardId'],
+			userId: $this->gate->currentUserId(),
+			data: $data
 		);
-	}//end updateDashboard()
+		$this->snapshot(
+			dashboard: ($before['dashboard'] ?? $dashboard),
+			snapshotJson: ($before['snapshotJson'] ?? null)
+		);
+		return ['dashboard' => $dashboard->jsonSerialize()];
+	}//end applyUpdate()
 
 	/**
 	 * Delete a dashboard; with children only when `cascade` is set.

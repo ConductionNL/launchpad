@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * API-direct HTTP-contract coverage for role-based dashboard content

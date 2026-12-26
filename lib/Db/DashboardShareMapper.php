@@ -26,6 +26,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Db\QBMapper;
 use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IQueryBuilder;
+use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
 
 /**
@@ -360,27 +361,42 @@ class DashboardShareMapper extends QBMapper {
 			->where(
 				$qb->expr()->in(
 					x: 'dashboard_id',
-					y: $qb->createFunction(
-						call: '(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = '
-							. (string)$qb->createNamedParameter(value: $ownerId) . ')'
-					)
+					y: $this->dashboardIdsOwnedBy(qb: $qb, ownerId: $ownerId)
 				)
 			)
-			->andWhere(
-				$qb->expr()->eq(
-					x: 'share_type',
-					y: $qb->createNamedParameter(value: $shareType)
-				)
-			)
-			->andWhere(
-				$qb->expr()->eq(
-					x: 'share_with',
-					y: $qb->createNamedParameter(value: $shareWith)
-				)
-			);
+			->andWhere($this->columnEquals(qb: $qb, column: 'share_type', value: $shareType))
+			->andWhere($this->columnEquals(qb: $qb, column: 'share_with', value: $shareWith));
 
 		return $qb->executeStatement();
 	}//end deleteByOwnerAndRecipient()
+
+	/**
+	 * The subquery of the dashboards one user owns, bound on the caller's builder.
+	 *
+	 * @param IQueryBuilder $qb      The builder the value is bound on.
+	 * @param string        $ownerId The dashboard owner.
+	 *
+	 * @return IQueryFunction The subquery.
+	 */
+	private function dashboardIdsOwnedBy(IQueryBuilder $qb, string $ownerId): IQueryFunction {
+		return $qb->createFunction(
+			call: '(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = '
+				. (string)$qb->createNamedParameter(value: $ownerId) . ')'
+		);
+	}//end dashboardIdsOwnedBy()
+
+	/**
+	 * A `column = :value` condition with the value bound on the caller's builder.
+	 *
+	 * @param IQueryBuilder $qb     The builder the value is bound on.
+	 * @param string        $column The column.
+	 * @param string        $value  The value.
+	 *
+	 * @return string The condition.
+	 */
+	private function columnEquals(IQueryBuilder $qb, string $column, string $value): string {
+		return (string)$qb->expr()->eq(x: $column, y: $qb->createNamedParameter(value: $value));
+	}//end columnEquals()
 
 	/**
 	 * Delete all shares for a dashboard identified by UUID.

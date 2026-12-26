@@ -114,6 +114,26 @@ class WidgetProposalService {
 			return null;
 		}
 
+		$output = $this->runAssistant(userId: $userId, need: $need, offers: $offers);
+		if ($output === null) {
+			return null;
+		}
+
+		return $this->parse(answer: $output, offers: $offers);
+	}//end propose()
+
+	/**
+	 * Run the text task and return the assistant's answer, or null when it failed.
+	 *
+	 * @param string                                                                $userId The user asking.
+	 * @param string                                                                $need   The clipped need.
+	 * @param array<string, array{key: string, name: string, description: string}> $offers The cleaned cards.
+	 *
+	 * @return string|null The raw answer, null for no usable answer.
+	 *
+	 * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
+	 */
+	private function runAssistant(string $userId, string $need, array $offers): ?string {
 		$task = new Task(
 			taskTypeId: TextToText::ID,
 			input: ['input' => $this->prompt(need: $need, offers: $offers)],
@@ -141,8 +161,8 @@ class WidgetProposalService {
 			return null;
 		}
 
-		return $this->parse(answer: $output, offers: $offers);
-	}//end propose()
+		return $output;
+	}//end runAssistant()
 
 	/**
 	 * Keep the well-formed cards, each field clipped, at most MAX_CARDS, one per key.

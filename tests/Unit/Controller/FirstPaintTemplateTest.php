@@ -49,6 +49,7 @@ require_once __DIR__.'/fixtures/template-functions.php';
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
 class FirstPaintTemplateTest extends TestCase {
 
 	/**

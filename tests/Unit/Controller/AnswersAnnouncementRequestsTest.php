@@ -31,9 +31,6 @@ use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @uses \OCA\LaunchPad\Exception\ForbiddenException
- */
 #[CoversTrait(\OCA\LaunchPad\Controller\AnswersAnnouncementRequests::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 class AnswersAnnouncementRequestsTest extends TestCase

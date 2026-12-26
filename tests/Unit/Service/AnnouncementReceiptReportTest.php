@@ -156,6 +156,9 @@ class AnnouncementReceiptReportTest extends TestCase {
 
 		$report = $this->service()->report(userId: 'femke', uuid: self::UUID);
 
+		$this->assertSame(expected: self::UUID, actual: $report['uuid']);
+		$this->assertSame(expected: 2, actual: $report['acknowledgedCount']);
+		$this->assertSame(expected: 2, actual: $report['pendingCount']);
 		$this->assertSame(expected: 4, actual: $report['audienceCount']);
 		$this->assertSame(expected: 3, actual: $report['seenCount']);
 		$this->assertSame(expected: 1, actual: $report['notSeenCount']);

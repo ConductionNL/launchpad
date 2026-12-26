@@ -122,27 +122,41 @@ class SubjectTables {
 		$out    = [];
 		foreach ($widgets as $i => $widget) {
 			$out[] = $tables[$i];
-			$id    = (string) ($widget['id'] ?? $i);
-			$known  = ($values[$id] ?? []);
-			$fields = array_values(
-				array_filter(
-					(array) ($widget['calculatedFields'] ?? []),
-					static fn (mixed $field): bool => is_array($field) === true && array_key_exists((string) ($field['name'] ?? ''), $known) === true
-				)
-			);
-			if ($fields === []) {
-				continue;
+			$extra = self::calculatedTable(widget: $widget, title: $tables[$i]['title'], known: ($values[(string) ($widget['id'] ?? $i)] ?? []));
+			if ($extra !== null) {
+				$out[] = $extra;
 			}
-
-			$out[] = [
-				'title'   => $tables[$i]['title'] . ': calculated fields',
-				'headers' => array_map(static fn (array $field): string => (string) ($field['label'] ?? $field['name']), $fields),
-				'rows'    => [array_map(static fn (array $field): mixed => $values[$id][(string) $field['name']], $fields)],
-			];
 		}
 
 		return $out;
 	}//end withCalculatedTables()
+
+	/**
+	 * One widget's calculated-fields table: a row of its computed values under their labels.
+	 *
+	 * @param array<string, mixed> $widget The widget.
+	 * @param string               $title  The widget's own table title.
+	 * @param array<string, mixed> $known  The widget's computed values by field name.
+	 *
+	 * @return array{title: string, headers: list<string>, rows: list<list<mixed>>}|null Null when it has no computed field.
+	 */
+	private static function calculatedTable(array $widget, string $title, array $known): ?array {
+		$fields = array_values(
+			array_filter(
+				(array) ($widget['calculatedFields'] ?? []),
+				static fn (mixed $field): bool => is_array($field) === true && array_key_exists((string) ($field['name'] ?? ''), $known) === true
+			)
+		);
+		if ($fields === []) {
+			return null;
+		}
+
+		return [
+			'title'   => $title . ': calculated fields',
+			'headers' => array_map(static fn (array $field): string => (string) ($field['label'] ?? $field['name']), $fields),
+			'rows'    => [array_map(static fn (array $field): mixed => $known[(string) $field['name']], $fields)],
+		];
+	}//end calculatedTable()
 
 	/**
 	 * The widgets the subject covers, as `{id, title, props, calculatedFields}`:

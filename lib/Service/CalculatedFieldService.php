@@ -298,33 +298,47 @@ class CalculatedFieldService {
 
 		$seen = [];
 		foreach ($fields as $index => $field) {
-			if (is_array($field) === false || is_string($field['name'] ?? null) === false || $field['name'] === ''
-				|| is_array($field['compiledExpression'] ?? null) === false
-			) {
-				throw new CalculatedFieldValidationError(
-					detail: [
-						'error'   => 'invalidField',
-						'index'   => $index,
-						'message' => 'Calculated field '.($index + 1).' needs a name and a compiled expression',
-					]
-				);
-			}
-
-			if (isset($seen[$field['name']]) === true) {
-				throw new CalculatedFieldValidationError(
-					detail: [
-						'error'   => 'duplicateField',
-						'field'   => $field['name'],
-						'message' => "The calculated field '".$field['name']."' is declared twice",
-					]
-				);
-			}
-
+			$this->assertDeclaredField(index: $index, field: $field, seen: $seen);
 			$seen[$field['name']] = true;
 		}//end foreach
 
 		return $fields;
 	}//end declaredFields()
+
+	/**
+	 * Refuse a declared field that lacks a name or compiled expression, or repeats a name.
+	 *
+	 * @param int                $index The field's position.
+	 * @param mixed              $field The declared field.
+	 * @param array<string,bool> $seen  The names declared so far.
+	 *
+	 * @return void
+	 *
+	 * @throws CalculatedFieldValidationError When the field is malformed or a duplicate.
+	 */
+	private function assertDeclaredField(int $index, mixed $field, array $seen): void {
+		if (is_array($field) === false || is_string($field['name'] ?? null) === false || $field['name'] === ''
+			|| is_array($field['compiledExpression'] ?? null) === false
+		) {
+			throw new CalculatedFieldValidationError(
+				detail: [
+					'error'   => 'invalidField',
+					'index'   => $index,
+					'message' => 'Calculated field '.($index + 1).' needs a name and a compiled expression',
+				]
+			);
+		}
+
+		if (isset($seen[$field['name']]) === true) {
+			throw new CalculatedFieldValidationError(
+				detail: [
+					'error'   => 'duplicateField',
+					'field'   => $field['name'],
+					'message' => "The calculated field '".$field['name']."' is declared twice",
+				]
+			);
+		}
+	}//end assertDeclaredField()
 
 	/**
 	 * Type-check the widget's fields in dependency order, setting `returnType`.
@@ -363,16 +377,13 @@ class CalculatedFieldService {
 			}
 
 			$index = $byName[$name];
-			try {
-				$type = $this->typeChecker->inferType(
-					ast: $fields[$index]['compiledExpression'],
-					fieldSchema: $schema,
-					calculatedTypes: $types,
-					widgetSchemas: $widgetSchemas
-				);
-			} catch (CalculatedFieldValidationError $error) {
-				throw $error->forField(field: $name);
-			}
+			$type  = $this->inferNamed(
+				name: $name,
+				ast: $fields[$index]['compiledExpression'],
+				schema: $schema,
+				types: $types,
+				widgetSchemas: $widgetSchemas
+			);
 
 			$fields[$index]['returnType'] = $type;
 			$types[$name] = $type;
@@ -380,4 +391,30 @@ class CalculatedFieldService {
 
 		return $fields;
 	}//end typedFields()
+
+	/**
+	 * Infer one field's type, naming the field in any refusal.
+	 *
+	 * @param string                    $name          The field name.
+	 * @param array<string,mixed>       $ast           The compiled expression.
+	 * @param array<string,mixed>|null  $schema        The widget's field schema.
+	 * @param array<string,string>      $types         The types of the fields checked so far.
+	 * @param array<string,mixed>       $widgetSchemas The schemas of the other widgets.
+	 *
+	 * @return string The inferred return type.
+	 *
+	 * @throws CalculatedFieldValidationError When the expression does not type-check.
+	 */
+	private function inferNamed(string $name, array $ast, ?array $schema, array $types, array $widgetSchemas): string {
+		try {
+			return $this->typeChecker->inferType(
+				ast: $ast,
+				fieldSchema: $schema,
+				calculatedTypes: $types,
+				widgetSchemas: $widgetSchemas
+			);
+		} catch (CalculatedFieldValidationError $error) {
+			throw $error->forField(field: $name);
+		}
+	}//end inferNamed()
 }//end class

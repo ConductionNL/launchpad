@@ -1,7 +1,8 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
+
 import { afterEach, describe, expect, it } from 'vitest'
 import { applyCustomCss, GLOBAL_STYLE_ID } from '../customCss.js'
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 LaunchPad Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -55,6 +55,8 @@ export const NcModal = stub('NcModal')
 export const NcButton = stub('NcButton')
 export const NcActions = stub('NcActions')
 export const NcActionButton = stub('NcActionButton')
+export const NcActionSeparator = stub('NcActionSeparator')
+export const CnIcon = stub('CnIcon')
 export const NcTextField = stub('NcTextField')
 export const NcPasswordField = stub('NcPasswordField')
 export const NcNoteCard = stub('NcNoteCard')

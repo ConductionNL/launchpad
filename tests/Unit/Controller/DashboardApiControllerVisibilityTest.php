@@ -60,6 +60,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Service\StartPageReaderTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VariantLanguages::class)]
 class DashboardApiControllerVisibilityTest extends TestCase {
 
 	/**

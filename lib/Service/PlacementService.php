@@ -162,10 +162,7 @@ class PlacementService {
 		// Dashboard-quota-limits REQ-QUOTA-003: tiles are placements too —
 		// bind them to the same per-dashboard widget quota choke point.
 		$this->quotaService?->assertCanAddPlacement(dashboardId: $dashboardId);
-		$placement = new WidgetPlacement();
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$placement->setDashboardId($dashboardId);
-		$placement->setWidgetId('tile-' . uniqid());
 		$spot = $this->freeSpot(
 			dashboardId: $dashboardId,
 			wanted: [
@@ -175,24 +172,41 @@ class PlacementService {
 				'gridHeight' => (int)($tileData['gridHeight'] ?? 2),
 			]
 		);
-		$placement->setGridX($spot['gridX']);
-		$placement->setGridY($spot['gridY']);
-		$placement->setGridWidth($spot['gridWidth']);
-		$placement->setGridHeight($spot['gridHeight']);
-		$placement->setIsCompulsory(0);
-		$placement->setIsVisible(1);
-		$placement->setShowTitle(1);
+		$placement = $this->visiblePlacement(dashboardId: $dashboardId, grid: $spot, now: $now);
+		$placement->setWidgetId('tile-' . uniqid());
 
 		$this->updaters->tileUpdater->applyTileConfig(
 			placement: $placement,
 			tileData: $tileData
 		);
 
+		return $this->placementMapper->insert(entity: $placement);
+	}//end addTileFromArray()
+
+	/**
+	 * A new, visible, non-compulsory placement at a grid spot, stamped with the time.
+	 *
+	 * @param int                  $dashboardId The dashboard it belongs to.
+	 * @param array<string, mixed> $grid        Holds gridX, gridY, gridWidth and gridHeight.
+	 * @param string               $now         The creation time.
+	 *
+	 * @return WidgetPlacement The unsaved placement.
+	 */
+	private function visiblePlacement(int $dashboardId, array $grid, string $now): WidgetPlacement {
+		$placement = new WidgetPlacement();
+		$placement->setDashboardId($dashboardId);
+		$placement->setGridX($grid['gridX']);
+		$placement->setGridY($grid['gridY']);
+		$placement->setGridWidth($grid['gridWidth']);
+		$placement->setGridHeight($grid['gridHeight']);
+		$placement->setIsCompulsory(0);
+		$placement->setIsVisible(1);
+		$placement->setShowTitle(1);
 		$placement->setCreatedAt($now);
 		$placement->setUpdatedAt($now);
 
-		return $this->placementMapper->insert(entity: $placement);
-	}//end addTileFromArray()
+		return $placement;
+	}//end visiblePlacement()
 
 	/**
 	 * Update a widget placement.
@@ -219,6 +233,29 @@ class PlacementService {
 
 		$primary = (string)$this->languages?->primaryFor(dashboardId: (int)$placement->getDashboardId());
 
+		$this->applyUpdates(placement: $placement, data: $data, primary: $primary);
+
+		// The version is claimed only once the change has been checked: a change
+		// the updaters refuse (HTTP 400) leaves the version as it was, so the
+		// corrected retry on that same version is not refused as stale.
+		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
+		$placement->setUpdatedAt(
+			(new DateTime())->format(format: 'Y-m-d H:i:s')
+		);
+
+		return $this->placementMapper->update(entity: $placement);
+	}//end updatePlacement()
+
+	/**
+	 * Apply the grid, display, tile, acknowledgement and rule-match parts of an update.
+	 *
+	 * @param WidgetPlacement      $placement The placement being updated.
+	 * @param array<string, mixed> $data      The update.
+	 * @param string               $primary   The dashboard's primary language.
+	 *
+	 * @return void
+	 */
+	private function applyUpdates(WidgetPlacement $placement, array $data, string $primary): void {
 		$this->updaters->placementUpdater->applyGridUpdates(
 			placement: $placement,
 			data: $data
@@ -242,17 +279,7 @@ class PlacementService {
 			placement: $placement,
 			data: $data
 		);
-
-		// The version is claimed only once the change has been checked: a change
-		// the updaters refuse (HTTP 400) leaves the version as it was, so the
-		// corrected retry on that same version is not refused as stale.
-		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
-		$placement->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
-		);
-
-		return $this->placementMapper->update(entity: $placement);
-	}//end updatePlacement()
+	}//end applyUpdates()
 
 	/**
 	 * The version a save writes: one above the version it was made on.
@@ -480,17 +507,7 @@ class PlacementService {
 	 */
 	private function importedPlacement(int $dashboardId, array $spec): WidgetPlacement {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$placement = new WidgetPlacement();
-		$placement->setDashboardId($dashboardId);
-		$placement->setGridX($spec['gridX']);
-		$placement->setGridY($spec['gridY']);
-		$placement->setGridWidth($spec['gridWidth']);
-		$placement->setGridHeight($spec['gridHeight']);
-		$placement->setIsCompulsory(0);
-		$placement->setIsVisible(1);
-		$placement->setShowTitle(1);
-		$placement->setCreatedAt($now);
-		$placement->setUpdatedAt($now);
+		$placement = $this->visiblePlacement(dashboardId: $dashboardId, grid: $spec, now: $now);
 
 		if (isset($spec['tile']) === true) {
 			$placement->setWidgetId('tile-' . uniqid());

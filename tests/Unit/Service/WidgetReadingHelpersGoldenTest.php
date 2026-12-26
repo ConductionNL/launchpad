@@ -26,6 +26,7 @@ use OCP\ICache;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
@@ -40,6 +41,7 @@ use ReflectionMethod;
 #[CoversClass(\OCA\LaunchPad\Service\WeatherService::class)]
 #[CoversTrait(\OCA\LaunchPad\Service\ReadsJsonCache::class)]
 #[CoversTrait(\OCA\LaunchPad\Service\ReadsPlacementContent::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LiveTileBadge::class)]
 class WidgetReadingHelpersGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/widget-reading-helpers.json';

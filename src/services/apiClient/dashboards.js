@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
@@ -213,6 +213,17 @@ export const dashboardApi = {
 			`${baseUrl}/api/dashboards/${encodeURIComponent(sourceUuid)}/fork`,
 			payload,
 		)
+	},
+
+	/**
+	 * The templates the gallery offers the current user (REQ-TMPL-014,
+	 * REQ-TMPL-018): starting points, forked with {@link forkDashboard}.
+	 *
+	 * @return {Promise} Axios response resolving to `{status, templates}`.
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-4
+	 */
+	getTemplateGallery() {
+		return axios.get(`${baseUrl}/api/templates/gallery`)
 	},
 
 	/**

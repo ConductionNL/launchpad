@@ -43,20 +43,21 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 
 /**
  * A share is committed before it is announced, and a retry sends nothing. So
  * a failed announcement answers the write's own success, shows no exception
  * text to the client, is logged, and does not stop the other recipients.
- *
- * @covers \OCA\LaunchPad\Service\ShareNotifier
- * @uses \OCA\LaunchPad\Controller\DashboardShareApiController
- * @uses \OCA\LaunchPad\Controller\ShareApiTools
- * @uses \OCA\LaunchPad\Service\DashboardShareService
- * @uses \OCA\LaunchPad\Service\ShareGrant
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Db\DashboardShare
  */
+#[CoversClass(\OCA\LaunchPad\Service\ShareNotifier::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardShareApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ShareApiTools::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardShareService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShareGrant::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 class ShareNotifierFailureTest extends TestCase {
 	/**
 	 * Recipients that reached notify().
@@ -168,7 +169,7 @@ class ShareNotifierFailureTest extends TestCase {
 	 * @return void
 	 */
 	public function testActivityFailureStillNotifies(): void {
-		$activity = $this->getMockBuilder(className: DashboardActivityEmitter::class)->disableOriginalConstructor()->getMock();
+		$activity = $this->getMockBuilder(DashboardActivityEmitter::class)->disableOriginalConstructor()->getMock();
 		$activity->method('shared')->willThrowException(new RuntimeException('secret'));
 		$controller = $this->controller(failing: [], activity: $activity);
 

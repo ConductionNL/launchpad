@@ -29,6 +29,7 @@ use OCA\LaunchPad\Service\PersonalLayerService;
 use OCA\LaunchPad\Service\PlacementLayout;
 use OCA\LaunchPad\Service\ResyncFollowUps;
 use OCA\LaunchPad\Service\ResyncStores;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\BackgroundJob\IJobList;
 use OCP\IDBConnection;
@@ -65,14 +66,14 @@ class TemplateRolloutChoicesTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->dashboardMapper = $this->createMock(originalClassName: DashboardMapper::class);
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$this->dashboardMapper = $this->createMock(DashboardMapper::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $params = []): string => vsprintf($text, $params));
 
-		$notifications = $this->createMock(originalClassName: INotificationManager::class);
-		$notification  = $this->createMock(originalClassName: INotification::class);
+		$notifications = $this->createMock(INotificationManager::class);
+		$notification  = $this->createMock(INotification::class);
 		foreach (['setApp', 'setUser', 'setDateTime', 'setObject', 'setSubject'] as $setter) {
 			$notification->method($setter)->willReturnSelf();
 		}
@@ -83,13 +84,13 @@ class TemplateRolloutChoicesTest extends TestCase {
 			stores: new ResyncStores(
 				dashboardMapper: $this->dashboardMapper,
 				placementMapper: $this->placementMapper,
-				db: $this->createMock(originalClassName: IDBConnection::class),
-				jobList: $this->createMock(originalClassName: IJobList::class)
+				db: $this->createMock(IDBConnection::class),
+				jobList: $this->createMock(IJobList::class)
 			),
-			activityPublisher: $this->createMock(originalClassName: ActivityPublisher::class),
+			activityPublisher: $this->createMock(ActivityPublisher::class),
 			notificationManager: $notifications,
-			logger: $this->createMock(originalClassName: LoggerInterface::class),
-			followUps: new ResyncFollowUps(personalLayers: $this->createMock(originalClassName: PersonalLayerService::class), l10n: $l10n)
+			logger: $this->createMock(LoggerInterface::class),
+			followUps: new ResyncFollowUps(personalLayers: $this->createMock(PersonalLayerService::class), l10n: $l10n)
 		);
 
 		$template = new Dashboard();
@@ -183,7 +184,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 		$this->assertContains(needle: TemplateResyncService::STRATEGY_ADD_ONLY, haystack: TemplateResyncService::VALID_STRATEGIES);
 		$this->given(byDashboard: [1 => [], 100 => []], copies: [$this->copy(id: 100, userId: 'alice')]);
 
-		$plan = $this->service->resync(templateId: 1, strategy: 'add_only', dryRun: true, actingAdminId: 'admin');
+		$plan = $this->service->resync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), dryRun: true, actingAdminId: 'admin');
 
 		$this->assertSame(expected: 'add_only', actual: $plan['strategy']);
 		$this->assertTrue(condition: $plan['dryRun']);
@@ -198,7 +199,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: '"add_only"');
 
-		$this->service->resync(templateId: 1, strategy: 'add-only', dryRun: true, actingAdminId: 'admin');
+		$this->service->resync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add-only'), dryRun: true, actingAdminId: 'admin');
 	}
 
 	/**
@@ -230,7 +231,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 		$this->placementMapper->expects($this->never())->method('update');
 		$this->placementMapper->expects($this->never())->method('delete');
 
-		$result = $this->service->applyResync(templateId: 1, strategy: 'add_only', actingAdminId: 'admin');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: 1, actual: $result['affectedCount']);
 		$this->assertCount(expectedCount: 1, haystack: $inserted);
@@ -261,7 +262,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			}
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'add_only', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: [4, 8], actual: [$inserted->getGridX(), $inserted->getGridY()]);
 	}
@@ -286,7 +287,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			$this->callback(callback: static fn (WidgetPlacement $placement): bool => $placement->getWidgetId() === 'rules')
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'add_only', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), actingAdminId: 'admin');
 	}
 
 	/**
@@ -314,7 +315,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			)
 		);
 
-		$result = $this->service->applyResync(templateId: 1, strategy: 'merge', actingAdminId: 'admin');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: 1, actual: $result['affectedCount']);
 	}
@@ -331,7 +332,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 
 		$this->placementMapper->expects($this->never())->method('update');
 
-		$result = $this->service->applyResync(templateId: 1, strategy: 'merge', actingAdminId: 'admin');
+		$result = $this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), actingAdminId: 'admin');
 
 		$this->assertSame(expected: 0, actual: $result['affectedCount']);
 	}
@@ -353,7 +354,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			)
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'merge', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), actingAdminId: 'admin');
 	}
 
 	/**
@@ -370,7 +371,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 			$this->callback(callback: static fn (WidgetPlacement $placement): bool => $placement->getGridY() === 8)
 		);
 
-		$this->service->applyResync(templateId: 1, strategy: 'overwrite', actingAdminId: 'admin');
+		$this->service->applyResync(request: new TemplateResyncRequest(templateId: 1, strategy: 'overwrite'), actingAdminId: 'admin');
 	}
 
 	/**
@@ -409,7 +410,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 		$this->placementMapper->expects($this->never())->method('insert');
 		$this->placementMapper->expects($this->never())->method('update');
 
-		$plan = $this->service->resync(templateId: 1, strategy: 'merge', dryRun: true, actingAdminId: 'admin');
+		$plan = $this->service->resync(request: new TemplateResyncRequest(templateId: 1, strategy: 'merge'), dryRun: true, actingAdminId: 'admin');
 
 		$this->assertSame(expected: ['Leesbevestiging', 'Verjaardagen'], actual: $plan['gained']);
 		$this->assertSame(expected: ['Oud nieuws'], actual: $plan['lost']);
@@ -425,7 +426,7 @@ class TemplateRolloutChoicesTest extends TestCase {
 	public function testTheDryRunOfATemplateWithoutCopiesGainsNothing(): void {
 		$this->given(byDashboard: [1 => [$this->placement(id: 10, dashboardId: 1)]], copies: []);
 
-		$plan = $this->service->resync(templateId: 1, strategy: 'add_only', dryRun: true, actingAdminId: 'admin');
+		$plan = $this->service->resync(request: new TemplateResyncRequest(templateId: 1, strategy: 'add_only'), dryRun: true, actingAdminId: 'admin');
 
 		$this->assertSame(expected: [], actual: $plan['gained']);
 		$this->assertSame(expected: [], actual: $plan['lost']);

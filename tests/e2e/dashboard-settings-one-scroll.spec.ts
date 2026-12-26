@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,7 +10,8 @@
  *
  * The admin owns a dashboard seeded for the run, removed afterwards.
  *
- * @e2e openspec/specs/dashboards/spec.md
+ *   @e2e dashboards::the-settings-window-scrolls-in-one-area-under-a-fixed-head
+ *   @e2e dashboards::every-details-field-is-labelled-and-its-hint-sits-with-it
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -67,6 +68,7 @@ test.afterAll(async () => {
 	}
 })
 
+// @e2e dashboards::the-settings-window-scrolls-in-one-area-under-a-fixed-head
 test('the settings window has one scrolling element and the tabs stay in its head', async ({
 	page,
 }) => {
@@ -114,6 +116,7 @@ test('the settings window has one scrolling element and the tabs stay in its hea
 	expect(gap).toBeLessThanOrEqual(1)
 })
 
+// @e2e dashboards::every-details-field-is-labelled-and-its-hint-sits-with-it
 test('the Details tab labels every field and stacks the switch hint under its label', async ({
 	page,
 }) => {

@@ -102,6 +102,7 @@ namespace Unit\Activity {
 
 	use OCA\LaunchPad\Activity\DebounceHelper;
 	use OCP\ICache;
+	use PHPUnit\Framework\Attributes\CoversClass;
 	use PHPUnit\Framework\TestCase;
 
 	/**
@@ -168,9 +169,8 @@ namespace Unit\Activity {
 
 	/**
 	 * Tests for the APCu tier and its usability probe.
-	 *
-	 * @covers \OCA\LaunchPad\Activity\DebounceHelper
 	 */
+	#[CoversClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
 	class DebounceHelperApcuTest extends TestCase {
 
 		/**
@@ -204,7 +204,7 @@ namespace Unit\Activity {
 		public function testAnEnabledApcuAnswersTheClaimAndTheCacheIsNotUsed(): void {
 			ApcuDouble::$present = ['apcu_add', 'apcu_exists', 'apcu_enabled'];
 			ApcuDouble::$enabled = true;
-			$cache = $this->createMock(originalClassName: ICache::class);
+			$cache = $this->createMock(ICache::class);
 			$cache->expects($this->never())->method('hasKey');
 			$cache->expects($this->never())->method('set');
 			$helper = new DebounceHelper(cache: $cache);
@@ -253,11 +253,11 @@ namespace Unit\Activity {
 		public function testADisabledApcuFallsBackToTheDistributedCache(): void {
 			ApcuDouble::$present = ['apcu_add', 'apcu_exists', 'apcu_enabled'];
 			ApcuDouble::$enabled = false;
-			$cache = $this->createMock(originalClassName: ICache::class);
+			$cache = $this->createMock(ICache::class);
 			$cache->expects($this->once())->method('hasKey')->with('launchpad_act_react_bob_dash-3')->willReturn(false);
 			$cache->expects($this->once())->method('set')->with(
 				'launchpad_act_react_bob_dash-3',
-				$this->isType(type: 'int'),
+				$this->isInt(),
 				DebounceHelper::TTL_SECONDS
 			);
 			$helper = new DebounceHelper(cache: $cache);

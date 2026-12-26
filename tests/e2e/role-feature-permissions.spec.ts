@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -146,7 +146,15 @@ test.beforeAll(async () => {
 		distinctTitles.size,
 		'widget titles must tell the widgets apart in the picker',
 	).toBe(registry.length)
-	;[RESTRICTED, SHARED, EMPLOYEE_ONLY] = registry.slice(0, 3).map((w) => w.id)
+	// And widgets the card library lists: with the legacy widget bridge off
+	// (the default, #3781) an older-type widget such as Teams is not offered,
+	// so a stand-in like that could never be found in the picker.
+	const listed = await libraryOfferedTo(probe.api)
+	expect(
+		listed.length,
+		'the filtering tests need at least three widgets the card library lists',
+	).toBeGreaterThanOrEqual(3)
+	;[RESTRICTED, SHARED, EMPLOYEE_ONLY] = listed.slice(0, 3).map((w) => w.id)
 
 	for (const groupId of Object.values(G)) {
 		await createGroup(admin, groupId)
@@ -1350,13 +1358,12 @@ test('with nothing configured the initial state carries null and the card librar
 	await ownDashboard(anyone, `RFP null ${STAMP}`)
 
 	await withoutAnyPermissionRows(async () => {
+		const listed = (await libraryOfferedTo(anyone.api)).map((w) => w.title)
 		const { context, page } = await browserAs(browser, anyone)
 		try {
-			const titles = await pickerWidgetTitles(page, registry[0].title)
+			const titles = await pickerWidgetTitles(page, listed[0])
 			expect(await initialAllowedWidgets(page)).toBeNull()
-			expect([...titles].sort()).toEqual(
-				(await libraryOfferedTo(anyone.api)).map((w) => w.title).sort(),
-			)
+			expect([...titles].sort()).toEqual([...listed].sort())
 		} finally {
 			await context.close()
 		}

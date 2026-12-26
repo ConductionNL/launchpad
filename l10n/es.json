@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Establecer ubicación",
         "check and x both count as read": "la marca y la cruz cuentan ambas como leído",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} de {audience} compañeros lo han confirmado",
         "Read, do not show again": "Leído, no volver a mostrar",
@@ -2005,6 +2006,7 @@
         "Otherwise": "Si no",
         "A person": "Una persona",
         "Search for a person": "Buscar una persona",
+        "Pick or type a category": "Elige o escribe una categoría",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Sin elección, un panel pasa a alguien con todos los derechos sobre él o se elimina. Los recursos compartidos se mantienen.",
         "Start date of new colleagues": "Fecha de incorporación de los nuevos compañeros",
         "A website or a page on this Nextcloud.": "Un sitio web o una página de este Nextcloud.",
@@ -2954,6 +2956,7 @@
         "The link to this content has expired.": "El enlace a este contenido ha caducado.",
         "The link to this content has been withdrawn.": "El enlace a este contenido ha sido retirado.",
         "This content cannot be shown on this website.": "Este contenido no se puede mostrar en este sitio web.",
+        "Launchpad is not available for your account.": "Launchpad no está disponible para su cuenta.",
         "The content could not be loaded.": "No se pudo cargar el contenido.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n solicitud llegó después de revocar el token.", "%n solicitudes llegaron después de revocar el token."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token de inserción usa este tema y recurre al tema predeterminado.", "%n tokens de inserción usan este tema y recurren al tema predeterminado."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Un saludo con tu día en una frase y lo que va primero.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluda al lector y enumera lo primero de hoy. Los recuentos y las fuentes llegan con el panel.",
         "Title of the card": "Título de la tarjeta",
+        "Hex wave background": "Fondo de ola de hexágonos",
+        "Image in the hex wave": "Imagen en la ola de hexágonos",
         "Today first": "Hoy primero",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Un contenedor agrupa mosaicos. Los mosaicos vienen del menú de aplicaciones, de una lista que usted mismo crea, o de ambos.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Una lista dinámica: el contenedor sigue el menú de aplicaciones de quien lo ve, así que cada persona ve sus propias aplicaciones.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Cuánto tiempo se conservan los archivos generados y los registros de ejecución.",
         "When the export runs next.": "Cuándo se ejecuta la exportación la próxima vez.",
         "When the export last ran.": "Cuándo se ejecutó la exportación por última vez.",
-        "How the last run went.": "Cómo fue la última ejecución."
+        "How the last run went.": "Cómo fue la última ejecución.",
+        "New from a template": "Nuevo a partir de una plantilla",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Elige un punto de partida. Obtienes tu propio panel con sus widgets y puedes cambiarlo todo.",
+        "The templates could not be loaded.": "No se pudieron cargar las plantillas.",
+        "There are no templates for you yet.": "Todavía no hay plantillas para ti.",
+        "Use the template {name}": "Usar la plantilla {name}",
+        "Use this template": "Usar esta plantilla",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Un panel de grupo es un panel normal compartido con un grupo. Marca uno como predeterminado y se abrirá primero para ese grupo. El predeterminado de toda la organización se abre para quien no tenga ninguno en sus grupos.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Las plantillas son puntos de partida. Alguien elige una en Nuevo a partir de una plantilla y obtiene su propio panel. Lo que se abre primero se configura en la pestaña Paneles de grupo.",
+        "Whole organisation": "Toda la organización",
+        "Give the tile a name.": "Ponle un nombre al mosaico.",
+        "Enter the web address the tile opens.": "Introduce la dirección web que abre el mosaico."
     }
 }

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,7 +11,6 @@
  * members read, on dashboards the admin shares with them. The member reads in
  * Dutch, so the day reads "vandaag".
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'

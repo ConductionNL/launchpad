@@ -48,7 +48,7 @@ class FirstPaintGreetingTest extends TestCase {
 			$words = self::NL;
 		}
 
-		$l = $this->createMock(originalClassName: IL10N::class);
+		$l = $this->createMock(IL10N::class);
 		$l->method('t')->willReturnCallback(
 			callback: static fn (string $text, array $parameters=[]): string => vsprintf(
 				format: ($words[$text] ?? $text),

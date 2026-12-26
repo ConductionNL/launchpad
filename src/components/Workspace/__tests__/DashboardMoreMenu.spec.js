@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -165,6 +165,17 @@ describe('DashboardMoreMenu', () => {
 		expect(today).toMatchObject({ checked: true, pill: { label: 'Default' } })
 		expect(team).toMatchObject({ checked: false, meta: 'shared' })
 		expect(intranet).toMatchObject({ checked: false, meta: 'group' })
+	})
+
+	it('puts the default badge on the dashboard Launchpad opens when nothing is pinned (REQ-DASH-040)', async () => {
+		const { wrapper } = mountMenu({ defaultUuid: '', startUuid: 'u-3' })
+		wrapper.vm.toggleDashboardsExpanded()
+		await wrapper.vm.$nextTick()
+		const [today, , intranet] = wrapper
+			.findComponent({ name: 'LaunchpadMoreMenu' })
+			.props('dashboards')
+		expect(intranet).toMatchObject({ pill: { label: 'Default' } })
+		expect(today.pill).toBeFalsy()
 	})
 
 	it('switches dashboards, and More unfolds every dashboard with a star in place', async () => {

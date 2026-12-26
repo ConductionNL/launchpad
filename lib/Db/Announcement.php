@@ -48,6 +48,8 @@ use OCP\AppFramework\Db\Entity;
  * @method void setLanguage(?string $language)
  * @method string|null getCategory()
  * @method void setCategory(?string $category)
+ * @method string|null getCategories()
+ * @method void setCategories(?string $categories)
  * @method string|null getLevel()
  * @method void setLevel(?string $level)
  * @method int getDismissible()
@@ -141,6 +143,14 @@ class Announcement extends Entity implements JsonSerializable {
 	 * @var ?string
 	 */
 	protected ?string $category = null;
+
+	/**
+	 * Every category as a JSON list, the first equal to `category`; null on a
+	 * row written before announcements took several categories.
+	 *
+	 * @var ?string
+	 */
+	protected ?string $categories = null;
 
 	/**
 	 * info or warning, for a notice.
@@ -290,6 +300,46 @@ class Announcement extends Entity implements JsonSerializable {
 	}//end setTargetGroupList()
 
 	/**
+	 * The categories: the stored list, else the single `category` of an older row.
+	 *
+	 * @return list<string>
+	 *
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 */
+	public function getCategoryList(): array {
+		$decoded = json_decode((string) $this->categories, true);
+		if (is_array($decoded) === false) {
+			$single = (string) $this->category;
+			if ($single === '') {
+				return [];
+			}
+
+			return [$single];
+		}
+
+		return array_values(array_filter($decoded, static fn (mixed $name): bool => is_string($name) && $name !== ''));
+	}//end getCategoryList()
+
+	/**
+	 * Store the categories; the first one also goes in `category`, which per-language
+	 * names and older readers still read.
+	 *
+	 * @param list<string> $categories The category names; empty clears both.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/announcements/spec.md#requirement-an-announcement-has-several-categories-req-ann-020
+	 */
+	public function setCategoryList(array $categories): void {
+		$list = array_values(array_unique($categories));
+		$this->setCategory($list[0] ?? null);
+		$this->setCategories(null);
+		if ($list !== []) {
+			$this->setCategories((string) json_encode($list));
+		}
+	}//end setCategoryList()
+
+	/**
 	 * A date as ISO 8601, or null.
 	 *
 	 * @param DateTimeInterface|null $date The date.
@@ -345,6 +395,7 @@ class Announcement extends Entity implements JsonSerializable {
 			'language' => AnnouncementTexts::primary(announcement: $this),
 			'languages' => AnnouncementTexts::languages(announcement: $this),
 			'category' => $this->category,
+			'categories' => $this->getCategoryList(),
 			'level' => $this->level,
 			'dismissible' => $this->dismissible === 1,
 			'targetGroups' => $this->getTargetGroupList(),

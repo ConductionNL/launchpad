@@ -17,7 +17,6 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Activity\DashboardActivityEmitter;
 use OCA\LaunchPad\Db\AdminSettingMapper;
@@ -52,6 +51,8 @@ use OCP\IL10N;
 use OCP\L10N\IFactory;
 use OCP\Lock\ILockingProvider;
 use OCP\Lock\LockedException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -62,25 +63,25 @@ use RuntimeException;
  * activation, lookups, preferences, publication input, forking and the
  * effective-dashboard rungs that write.
  *
- * @covers \OCA\LaunchPad\Service\DashboardService
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Exception\DashboardHasChildrenException
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Service\DashboardBuilders
- * @uses   \OCA\LaunchPad\Service\DashboardFactory
- * @uses   \OCA\LaunchPad\Service\DashboardLimits
- * @uses   \OCA\LaunchPad\Service\DashboardOutlets
- * @uses   \OCA\LaunchPad\Service\DashboardPlatform
- * @uses   \OCA\LaunchPad\Service\DashboardStores
- * @uses   \OCA\LaunchPad\Service\DashboardStructure
- * @uses   \OCA\LaunchPad\Service\SlugGenerator
- * @uses   \OCA\LaunchPad\Service\StartPageWidgetSeeds
  *
  * @SuppressWarnings(PHPMD.TooManyMethods)
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\DashboardHasChildrenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardBuilders::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardFactory::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardOutlets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardPlatform::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardStructure::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SlugGenerator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 class DashboardServiceLifecycleTest extends TestCase {
 
 	/** @var DashboardMapper&MockObject */
@@ -145,6 +146,8 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->placementMapper      = $this->createMock(WidgetPlacementMapper::class);
 		$this->settingMapper        = $this->createMock(AdminSettingMapper::class);
 		$this->dashResolver         = $this->createMock(DashboardResolver::class);
+		// The resolver bound to a user is the same double (DashboardResolver::forUser).
+		$this->dashResolver->method('forUser')->willReturnSelf();
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 		$this->templateService      = $this->createMock(TemplateService::class);
 		$this->treeService          = $this->createMock(DashboardTreeService::class);
@@ -396,18 +399,24 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testTheReaderLayerLeavesTheOwnersDashboardAlone()
 
 	/**
-	 * Only an administrator updates a group-shared dashboard.
+	 * The caller authorises a group-shared patch, so the service saves one
+	 * from a user who is not a Nextcloud admin, such as the group's group
+	 * admin changing its columns (REQ-PERM-012).
 	 *
 	 * @return void
 	 */
-	public function testANonAdminCannotUpdateAGroupSharedDashboard(): void {
-		$this->dashboardMapper->expects($this->never())->method('update');
+	public function testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5', owner: null);
+		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
+		$dashboard->setGroupId('sales');
+		$dashboard->setGridColumns(12);
+		$this->dashboardMapper->method('findByUuid')->with(uuid: 'u-5')->willReturn($dashboard);
+		$this->dashboardMapper->expects($this->once())->method('update')->willReturnArgument(0);
 
-		$this->expectException(Exception::class);
-		$this->expectExceptionMessage(DashboardService::ERR_FORBIDDEN_NOT_ADMIN);
+		$saved = $this->service()->updateGroupShared(actorUserId: 'alice', groupId: 'sales', uuid: 'u-5', patch: ['gridColumns' => 8]);
 
-		$this->service()->updateGroupShared(actorUserId: 'alice', groupId: 'sales', uuid: 'u-5', patch: ['name' => 'X']);
-	}//end testANonAdminCannotUpdateAGroupSharedDashboard()
+		$this->assertSame(expected: 8, actual: $saved->getGridColumns());
+	}//end testAnAuthorisedGroupAdminsPatchOfAGroupSharedDashboardIsSaved()
 
 	/**
 	 * Group access: administrators always, others by membership.
@@ -426,6 +435,24 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->assertTrue(condition: $service->userCanAccessGroup(userId: 'alice', groupId: 'sales'));
 		$this->assertFalse(condition: $service->userCanAccessGroup(userId: 'alice', groupId: 'hr'));
 	}//end testGroupAccessIsAdminOrMembership()
+
+	/**
+	 * Group access follows the membership as it is now: a group the sign-in adds opens the group dashboard without an
+	 * administrator step, and one the identity provider stops sending closes it again.
+	 *
+	 * @return void
+	 */
+	public function testGroupAccessFollowsAMembershipThatChanges(): void {
+		$this->admins = ['admin'];
+		$this->adminTemplateService->method('getUserGroupIdsFor')->with('pieter')
+			->willReturnOnConsecutiveCalls([], ['KCC'], []);
+
+		$service = $this->service();
+
+		$this->assertFalse(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
+		$this->assertTrue(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
+		$this->assertFalse(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
+	}//end testGroupAccessFollowsAMembershipThatChanges()
 
 	/**
 	 * An empty UUID clears the default-dashboard preference instead of
@@ -482,6 +509,28 @@ class DashboardServiceLifecycleTest extends TestCase {
 
 		$this->assertSame(expected: $saved, actual: $result);
 	}//end testPublishingWithATakeDownTimeNormalisesItAndAnnounces()
+
+	/**
+	 * Republishing when the published version stays the same announces
+	 * nothing: only a newly live version is announced (#713).
+	 *
+	 * @return void
+	 */
+	public function testRepublishingTheSameVersionAnnouncesNothing(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5');
+		$dashboard->setPublishedVersionId(42);
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+
+		$publication = $this->createMock(DashboardPublicationService::class);
+		$publication->expects($this->once())->method('publish')->willReturn($dashboard);
+		$activity = $this->createMock(DashboardActivityEmitter::class);
+		$activity->expects($this->never())->method('published');
+
+		$result = $this->service(publication: $publication, activity: $activity)
+			->publishDashboard(uuid: 'u-5', userId: 'alice');
+
+		$this->assertSame(expected: $dashboard, actual: $result);
+	}//end testRepublishingTheSameVersionAnnouncesNothing()
 
 	/**
 	 * A blank or unparseable take-down time is refused before publishing.
@@ -562,59 +611,28 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testAShareWithoutALevelOnTheStartPageOpensEditableForAnAdmin()
 
 	/**
-	 * A member with role layout defaults who owns nothing gets the template
-	 * answer from the role rung, even when the template rung stepped aside.
+	 * REQ-DASH-040: an applicable template is never copied or served on a
+	 * read, also not for a member whose primary group is the default group
+	 * and who owns nothing.
 	 *
 	 * @return void
 	 */
-	public function testTheRoleRungAnswersWithTheTemplateResult(): void {
-		$this->prefs[DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY] = 'u-gone';
+	public function testATemplateIsNeverCopiedOnARead(): void {
 		$template = $this->dashboard(id: 20, uuid: 'u-20', owner: null);
-		$this->templateService->method('getApplicableTemplate')->willReturn($template);
+		$this->templateService->expects($this->never())->method('createDashboardFromTemplate');
+		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
+		$this->dashboardMapper->method('findByUserId')->willReturn([]);
 		$this->dashboardMapper->method('findDueScheduled')->willReturn([]);
 		$this->dashboardMapper->method('findVisibleToUser')->willReturn([]);
-		$this->dashboardMapper->method('findByUserId')->willReturn([]);
 		$this->dashResolver->method('findSharedDashboards')->willReturn([]);
-		$copy = $this->dashboard(id: 21, uuid: 'u-21');
-		$this->dashResolver->expects($this->once())->method('handleTemplateResult')
-			->with(template: $template, allowUserDashboards: false, userId: 'alice')
-			->willReturn(['dashboard' => $copy, 'placements' => [], 'permissionLevel' => Dashboard::PERMISSION_FULL]);
-		$roles = $this->createMock(RoleFeaturePermissionService::class);
-		$roles->method('hasRoleLayoutDefaultsFor')->willReturn(true);
-
-		$result = $this->service(limits: new DashboardLimits(roleFeaturePerm: $roles))->getEffectiveDashboard(userId: 'alice');
-
-		$this->assertSame(expected: $copy, actual: $result['dashboard']);
-	}//end testTheRoleRungAnswersWithTheTemplateResult()
-
-	/**
-	 * With personal dashboards on, a template for everyone is copied for a
-	 * member whose primary group is the default group, and the copy is
-	 * remembered as their start dashboard.
-	 *
-	 * @return void
-	 */
-	public function testATemplateIsCopiedWhenThePrimaryGroupIsTheDefault(): void {
-		$template = $this->dashboard(id: 20, uuid: 'u-20', owner: null);
-		$copy     = $this->dashboard(id: 21, uuid: 'u-21');
-		$this->templateService->method('getApplicableTemplate')->willReturn($template);
-		$this->templateService->expects($this->once())->method('createDashboardFromTemplate')
-			->with(userId: 'alice', template: $template)->willReturn($copy);
-		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
-		$this->dashboardMapper->method('findByUserId')->willReturn([]);
 		$this->settingMapper->method('getValue')->willReturn(true);
-		$this->config->expects($this->once())->method('setUserValue')
-			->with(userId: 'alice', appName: 'launchpad', key: DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY, value: 'u-21');
-		$this->placementMapper->method('findByDashboardId')->with(dashboardId: 21)->willReturn([]);
-		$this->dashResolver->expects($this->once())->method('buildResult')->with(dashboard: $copy, placements: [])
-			->willReturn(['dashboard' => $copy, 'placements' => [], 'permissionLevel' => Dashboard::PERMISSION_FULL]);
+		$this->config->expects($this->never())->method('setUserValue');
 
 		$result = $this->service()->getEffectiveDashboard(userId: 'alice');
 
-		$this->assertSame(expected: $copy, actual: $result['dashboard']);
-		$this->assertSame(expected: Dashboard::PERMISSION_FULL, actual: $result['permissionLevel']);
-	}//end testATemplateIsCopiedWhenThePrimaryGroupIsTheDefault()
+		$this->assertTrue($result === null || $result['dashboard'] !== $template);
+	}//end testATemplateIsNeverCopiedOnARead()
 
 	/**
 	 * Wire the role-defaults provisioning path: no template, personal
@@ -625,7 +643,6 @@ class DashboardServiceLifecycleTest extends TestCase {
 	 * @return RoleFeaturePermissionService&MockObject
 	 */
 	private function provisioningRoles(int $seeded): RoleFeaturePermissionService {
-		$this->templateService->method('getApplicableTemplate')->willReturn(null);
 		$this->adminTemplateService->method('getUserGroupIdsFor')->willReturn([]);
 		$this->adminTemplateService->method('resolvePrimaryGroup')->willReturn(Dashboard::DEFAULT_GROUP_ID);
 		$this->dashboardMapper->method('findDueScheduled')->willReturn([]);

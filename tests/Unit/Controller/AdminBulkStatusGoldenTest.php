@@ -28,41 +28,43 @@ use OCA\LaunchPad\Controller\AdminBulkController;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\BulkDashboardStores;
 use OCA\LaunchPad\Service\BulkOperationAccess;
 use OCA\LaunchPad\Service\BulkOperationService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Service\RequestGuard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
-use OCA\LaunchPad\Service\RequestGuard;
-use OCA\LaunchPad\Service\ActionAuthService;
 
 /**
  * Bulk status changes, request by request.
- *
- * @covers \OCA\LaunchPad\Controller\AdminBulkController
- * @covers \OCA\LaunchPad\Service\BulkOperationService
- * @uses   \OCA\LaunchPad\Service\BulkDashboardStores
- * @uses   \OCA\LaunchPad\Service\BulkOperationAccess
- * @uses   \OCA\LaunchPad\Service\BulkStatusRequest
- * @uses   \OCA\LaunchPad\Service\BulkStatusChange
- * @uses   \OCA\LaunchPad\Service\BulkOutcome
- * @uses   \OCA\LaunchPad\Service\RequestGuard
- * @uses   \OCA\LaunchPad\Service\PermissionDeniedException
- * @uses   \OCA\LaunchPad\Activity\ActivityRow
- * @uses   \OCA\LaunchPad\Activity\ActivitySubject
- * @uses   \OCA\LaunchPad\Controller\ResponseHelper
- * @uses   \OCA\LaunchPad\Controller\RespondsWithErrors
- * @uses   \OCA\LaunchPad\Db\Dashboard
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminBulkController::class)]
+#[CoversClass(\OCA\LaunchPad\Service\BulkOperationService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkDashboardStores::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkOperationAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkStatusRequest::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkStatusChange::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BulkOutcome::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PermissionDeniedException::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivityRow::class)]
+#[UsesClass(\OCA\LaunchPad\Activity\ActivitySubject::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class AdminBulkStatusGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/admin-bulk-status.json';
@@ -161,7 +163,7 @@ class AdminBulkStatusGoldenTest extends TestCase {
 			$rows[$uuid] = $row;
 		}
 
-		$mapper = $this->getMockBuilder(className: DashboardMapper::class)->disableOriginalConstructor()->getMock();
+		$mapper = $this->getMockBuilder(DashboardMapper::class)->disableOriginalConstructor()->getMock();
 		$mapper->method('findByUuid')->willReturnCallback(static function (string $uuid) use ($rows): Dashboard {
 			if (isset($rows[$uuid]) === false) {
 				throw new DoesNotExistException('none');
@@ -178,13 +180,13 @@ class AdminBulkStatusGoldenTest extends TestCase {
 			return $row;
 		});
 
-		$admins = $this->getMockBuilder(className: IGroupManager::class)->getMock();
+		$admins = $this->getMockBuilder(IGroupManager::class)->getMock();
 		$admins->method('isAdmin')->willReturnCallback(static function (string $userId) use (&$log): bool {
 			$log[] = 'isAdmin ' . $userId;
 			return $userId === 'alice' || $userId === 'carol';
 		});
 
-		$permissions = $this->getMockBuilder(className: PermissionService::class)->disableOriginalConstructor()->getMock();
+		$permissions = $this->getMockBuilder(PermissionService::class)->disableOriginalConstructor()->getMock();
 		$permissions->method('resolveAccessLevel')->willReturnCallback(static function (string $userId, ?int $dashboardId=null, ?Dashboard $dashboard=null) use (&$log): ?string {
 			$log[] = 'resolveAccessLevel ' . $userId . ' ' . $dashboard->getUuid();
 			if ($dashboard->getUuid() === 'd-locked' || ($userId === 'carol' && $dashboard->getUuid() === 'd-sched2')) {
@@ -194,10 +196,10 @@ class AdminBulkStatusGoldenTest extends TestCase {
 			return Dashboard::PERMISSION_FULL;
 		});
 
-		$config = $this->getMockBuilder(className: IAppConfig::class)->getMock();
+		$config = $this->getMockBuilder(IAppConfig::class)->getMock();
 		$config->method('getValueInt')->willReturn($cap);
 
-		$publisher = $this->getMockBuilder(className: ActivityPublisher::class)->disableOriginalConstructor()->getMock();
+		$publisher = $this->getMockBuilder(ActivityPublisher::class)->disableOriginalConstructor()->getMock();
 		$publisher->method('publish')->willReturnCallback(static function (ActivityRow $row, string $recipientUserId) use (&$log): bool {
 			$extra = $row->extraParams;
 			$extra['durationMs'] = is_int($extra['durationMs']) && $extra['durationMs'] >= 0 ? '<ms>' : $extra['durationMs'];
@@ -205,30 +207,30 @@ class AdminBulkStatusGoldenTest extends TestCase {
 			return true;
 		});
 
-		$logger = $this->getMockBuilder(className: LoggerInterface::class)->getMock();
+		$logger = $this->getMockBuilder(LoggerInterface::class)->getMock();
 		foreach (['error', 'warning'] as $level) {
 			$logger->method($level)->willReturnCallback(static function (string $message, array $context=[]) use (&$log, $level): void {
 				$log[] = [$level, $message, $context['uuid'] ?? null, isset($context['exception']) ? $context['exception']->getMessage() : null];
 			});
 		}
 
-		$session = $this->getMockBuilder(className: IUserSession::class)->getMock();
+		$session = $this->getMockBuilder(IUserSession::class)->getMock();
 		$user = null;
 		if ($caller !== null) {
-			$user = $this->getMockBuilder(className: IUser::class)->getMock();
+			$user = $this->getMockBuilder(IUser::class)->getMock();
 			$user->method('getUID')->willReturn($caller);
 		}
 
 		$session->method('getUser')->willReturn($user);
 
-		$httpRequest = $this->getMockBuilder(className: IRequest::class)->getMock();
+		$httpRequest = $this->getMockBuilder(IRequest::class)->getMock();
 		$httpRequest->method('getParam')->willReturnCallback(static fn (string $key): ?string => $key === 'dryRun' ? $query : null);
 
 		$service = new BulkOperationService(
 			stores: new BulkDashboardStores(
 				dashboardMapper: $mapper,
-				placementMapper: $this->getMockBuilder(className: WidgetPlacementMapper::class)->disableOriginalConstructor()->getMock(),
-				treeService: $this->getMockBuilder(className: DashboardTreeService::class)->disableOriginalConstructor()->getMock()
+				placementMapper: $this->getMockBuilder(WidgetPlacementMapper::class)->disableOriginalConstructor()->getMock(),
+				treeService: $this->getMockBuilder(DashboardTreeService::class)->disableOriginalConstructor()->getMock()
 			),
 			access: new BulkOperationAccess(permissionService: $permissions, groupManager: $admins, appConfig: $config),
 			activityPublisher: $publisher,
@@ -237,7 +239,7 @@ class AdminBulkStatusGoldenTest extends TestCase {
 		$controller = new AdminBulkController(
 			request: $httpRequest,
 			bulkService: $service,
-			guard: new RequestGuard(userSession: $session, groupManager: $admins, actionAuth: $this->getMockBuilder(className: ActionAuthService::class)->disableOriginalConstructor()->getMock())
+			guard: new RequestGuard(userSession: $session, groupManager: $admins, actionAuth: $this->getMockBuilder(ActionAuthService::class)->disableOriginalConstructor()->getMock())
 		);
 
 		[$uuids, $status, $publishAt, $dryRun] = $request;

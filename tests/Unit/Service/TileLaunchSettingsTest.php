@@ -22,12 +22,11 @@ namespace Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\TileLaunchSettings;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TileLaunchSettings
- */
+#[CoversClass(\OCA\LaunchPad\Service\TileLaunchSettings::class)]
 class TileLaunchSettingsTest extends TestCase {
 
 	private const TEMPLATE = ['key' => 'portal', 'name' => 'Portal', 'urlTemplate' => 'https://sso.example.nl/launch/{appId}'];
@@ -124,6 +123,7 @@ class TileLaunchSettingsTest extends TestCase {
 			'other braces'     => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https://sso.example.nl/{appId}/{user}'], 'The launch template "portal" ' . $needs],
 			'not https'        => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'http://sso.example.nl/{appId}'], 'The launch template "portal" ' . $needs],
 			'credentials'      => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https://u:p@sso.example.nl/{appId}'], 'The launch template "portal" ' . $needs],
+			'user name only'   => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https://u@sso.example.nl/{appId}'], 'The launch template "portal" ' . $needs],
 			'no host'          => [['key' => 'portal', 'name' => 'P', 'urlTemplate' => 'https:///{appId}'], 'The launch template "portal" ' . $needs],
 		];
 	}//end refusedTemplates()

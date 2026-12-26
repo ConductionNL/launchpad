@@ -58,9 +58,9 @@ class SetupCommandTest extends TestCase {
 		parent::setUp();
 		$this->wizard = $this->createMock(SetupWizardService::class);
 		$this->settings = $this->createMock(AdminSettingsService::class);
-		$this->showcases = $this->createMock(originalClassName: DemoShowcasesService::class);
-		$this->roles = $this->createMock(originalClassName: RoleService::class);
-		$this->footer = $this->createMock(originalClassName: FooterService::class);
+		$this->showcases = $this->createMock(DemoShowcasesService::class);
+		$this->roles = $this->createMock(RoleService::class);
+		$this->footer = $this->createMock(FooterService::class);
 	}
 
 	/**
@@ -214,6 +214,41 @@ class SetupCommandTest extends TestCase {
 	}
 
 	/**
+	 * `admin_role_group` may be a list: each group gets the role, and a group
+	 * that already holds it gets no second row.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/setup-wizard/spec.md#requirement-req-wiz-010-cli-command-for-non-interactive-setup-iac-friendly
+	 */
+	public function testAdminRoleGroupMayBeAList(): void {
+		$this->settings->method('getGroupOrder')->willReturn(['a']);
+		$this->showcases->method('installShowcase')->willReturn([
+			'installedDashboardUuid' => 'uuid',
+			'skippedWidgets' => [],
+			'alreadyInstalled' => true,
+		]);
+		$this->roles->method('hasGroupRole')
+			->willReturnCallback(fn (string $groupId): bool => $groupId === 'admin');
+		$assigned = [];
+		$this->roles->expects($this->exactly(count: 2))->method('assignRole')
+			->willReturnCallback(function (?string $userId, string $groupId) use (&$assigned) {
+				$assigned[] = $groupId;
+				return $this->createMock(RoleAssignment::class);
+			});
+		$this->footer->method('getGlobalSettings')->willReturn(['footerConfig' => []]);
+		$this->wizard->expects($this->once())->method('markWizardComplete');
+
+		$tester = $this->runSetup(
+			body: "group_priority_order: [a]\ndemo_packages: [case-handler]\nadmin_role_group: [admin, sales, support]\n"
+		);
+
+		$this->assertSame(expected: 0, actual: $tester->getStatusCode());
+		$this->assertSame(expected: ['sales', 'support'], actual: $assigned);
+		$this->assertStringContainsString(needle: 'Step 4: Admin roles... done', haystack: $tester->getDisplay());
+	}
+
+	/**
 	 * Steps 3 to 5 refuse values of the wrong shape, and a footer the
 	 * footer service refuses, with "Invalid setup.yaml:" and exit 1.
 	 *
@@ -230,8 +265,10 @@ class SetupCommandTest extends TestCase {
 		$cases = [
 			"demo_packages: case-handler\n" => "Invalid setup.yaml: 'demo_packages' must be a list of strings",
 			"demo_packages: [[a]]\n" => "Invalid setup.yaml: 'demo_packages' must be a list of strings",
-			"admin_role_group: [a]\n" => "Invalid setup.yaml: 'admin_role_group' must be a group id",
-			"admin_role_group: ''\n" => "Invalid setup.yaml: 'admin_role_group' must be a group id",
+			"admin_role_group: [[a]]\n" => "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids",
+			"admin_role_group: []\n" => "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids",
+			"admin_role_group: [a, '']\n" => "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids",
+			"admin_role_group: ''\n" => "Invalid setup.yaml: 'admin_role_group' must be a group id or a list of group ids",
 			"footer_config: [a]\n" => "Invalid setup.yaml: 'footer_config' must be a map",
 			"footer_config:\n  colour: red\n" => "Invalid setup.yaml: 'footer_config': Unknown footer config key: colour",
 		];

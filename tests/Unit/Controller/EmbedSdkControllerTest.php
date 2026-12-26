@@ -66,12 +66,12 @@ class EmbedSdkControllerTest extends TestCase {
 		file_put_contents(filename: $this->appDir.'/js/embed-sdk/embed-sdk.esm.js.map', data: '{"version":3}');
 		file_put_contents(filename: $this->appDir.'/js/secret.txt', data: 'not served');
 
-		$apps = $this->createMock(originalClassName: IAppManager::class);
+		$apps = $this->createMock(IAppManager::class);
 		$apps->method('getAppPath')->willReturn($this->appDir);
 		$apps->method('getAppVersion')->willReturn('1.4.0');
 		$this->controller = new EmbedSdkController(
 			appName: 'launchpad',
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			appManager: $apps
 		);
 	}//end setUp()

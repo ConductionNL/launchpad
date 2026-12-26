@@ -43,19 +43,22 @@ use OCP\Files\File;
 use OCP\Files\IRootFolder;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\ExportFire
- * @covers \OCA\LaunchPad\Service\ScheduledExport\FireSupport
- * @uses   \OCA\LaunchPad\Service\RetryHandler
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\FireTrigger
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\RenderResult
- * @uses   \OCA\LaunchPad\Service\ScheduledExport\DeliveryContext
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-25
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\ExportFire::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\FireSupport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RetryHandler::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\FireTrigger::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\RenderResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\DeliveryContext::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ScheduledExport\ExportRecipients::class)]
 class ExportFireTest extends TestCase {
 
 	private ScheduledExportService&MockObject $exports;
@@ -133,7 +136,11 @@ class ExportFireTest extends TestCase {
 			$after($out);
 			return $out;
 		});
-		$this->log->expects($this->exactly(2))->method('update');
+		$updates = [];
+		$this->log->expects($this->exactly(2))->method('update')->willReturnCallback(static function (array $row) use (&$updates): array {
+			$updates[] = [count($row['renderArtefacts']), count($row['deliveries'])];
+			return $row;
+		});
 		$this->exports->expects($this->once())->method('recordFire')->with($this->anything(), ['lastRunAt' => '2026-11-16T09:00:00+01:00', 'lastRunStatus' => 'success', 'nextRunAt' => '2026-11-23T09:00:00+01:00']);
 
 		$run = $this->fire->fire(export: $this->export(), trigger: FireTrigger::schedule());
@@ -143,6 +150,8 @@ class ExportFireTest extends TestCase {
 		$this->assertCount(2, $run['renderArtefacts']);
 		$this->assertSame([[0], [0], [1]], array_column($run['deliveries'], 'artefactIndexes'));
 		$this->assertSame('success', $run['status']);
+		// Each progress write carries what was rendered and delivered so far, the earlier group's deliveries included.
+		$this->assertSame([[1, 2], [2, 3]], $updates);
 	}//end testOneRenderPerDistinctFilterContext()
 
 	/**

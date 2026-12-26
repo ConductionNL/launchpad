@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -124,17 +124,34 @@ export function withoutUnavailableNcWidgets(placements, catalogue) {
 	const missing = new Set(
 		ids.size === 0 ? [] : placements.filter((p) => isMissing(p, ids)),
 	)
-	if (missing.size === 0) {
+	return withoutClosingUp(placements, missing)
+}
+
+/**
+ * The placements without those left out; the widgets left in such a row
+ * widen to fill it, when the row's widgets sat side by side without a gap.
+ * Shared by the missing Nextcloud widgets and the widgets hidden because
+ * their source is unavailable (`content.hideWhenUnavailable`), so neither
+ * leaves an empty cell beside its neighbours. The placements given are not
+ * changed.
+ *
+ * @param {object[]} placements The placements.
+ * @param {Set<object>} leftOut The placements to leave out.
+ * @return {object[]} The placements to show, or `placements` itself when none is left out.
+ * @spec openspec/specs/widgets/spec.md#requirement-a-nextcloud-widget-whose-app-is-missing-is-left-out-outside-edit-mode-req-wdg-074
+ */
+export function withoutClosingUp(placements, leftOut) {
+	if (leftOut.size === 0) {
 		return placements
 	}
 	const moved = new Map()
-	for (const row of new Set([...missing].map(rowOf))) {
+	for (const row of new Set([...leftOut].map(rowOf))) {
 		closeUp(
 			placements.filter((p) => rowOf(p) === row),
-			missing,
+			leftOut,
 		).forEach((cell, p) => moved.set(p, cell))
 	}
 	return placements
-		.filter((p) => !missing.has(p))
+		.filter((p) => !leftOut.has(p))
 		.map((p) => (moved.has(p) ? { ...p, ...moved.get(p) } : p))
 }

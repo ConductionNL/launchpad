@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace Unit\Db;
 
 use OCA\LaunchPad\Db\CatalogueApp;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The link type column has no database default, so the entity must mark it
  * for insert whichever value is set.
- *
- * @covers \OCA\LaunchPad\Db\CatalogueApp
  */
+#[CoversClass(\OCA\LaunchPad\Db\CatalogueApp::class)]
 class CatalogueAppTest extends TestCase {
 
 	/**

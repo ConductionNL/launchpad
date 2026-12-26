@@ -95,9 +95,31 @@ class ConductionBoardsTest extends TestCase {
 			$hero = ($id === 'conduction') ? 0 : 1;
 			$this->assertSame(expected: ($id === 'conduction') ? ['today-first'] : ['title', 'today-first'], actual: array_slice(array_column(array: $widgets, column_key: 'widgetId'), 0, $hero + 1), message: $id);
 			$this->assertSame(expected: 1, actual: $widgets[$hero]['isCompulsory'], message: $id);
-			$this->assertSame(expected: 12, actual: $widgets[$hero]['gridWidth'], message: $id);
+			$this->assertSame(expected: ($id === 'conduction') ? 8 : 12, actual: $widgets[$hero]['gridWidth'], message: $id);
 		}
 	}//end testBothTemplatesShipAndOpenWithTheHero()
+
+	/**
+	 * Board conduction/LpToday's top row (Ruben, 20 Dec 2026): the hero takes 8 of 12 columns and 4 rows, and the
+	 * weather takes 2 columns next to it, and the hours card "Uren deze week" the last 2 (lane hours-kpi-1220).
+	 * The template and the seed's Vandaag agree.
+	 *
+	 * @return void
+	 */
+	public function testTheConductionTopRowIsHeroAndWeather(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$top = array_values(array_filter($widgets, static fn (array $w): bool => $w['gridY'] === 0));
+			$this->assertSame(
+				expected: [['today-first', 0, 8, 4], ['weather', 8, 2, 4], ['stat', 10, 2, 4]],
+				actual: array_map(static fn (array $w): array => [$w['widgetId'], $w['gridX'], $w['gridWidth'], $w['gridHeight']], $top),
+				message: $where
+			);
+			$this->assertSame(expected: 4, actual: min(array_map(static fn (array $w): int => $w['gridY'], array_slice($widgets, 3))), message: $where.': the KPI row starts under the top row');
+		}
+	}//end testTheConductionTopRowIsHeroAndWeather()
 
 	/**
 	 * The hero is configuration: at most one primary and one secondary action, each a path
@@ -114,7 +136,7 @@ class ConductionBoardsTest extends TestCase {
 				$this->assertMatchesRegularExpression(pattern: '#^/(?!/)#', string: $action['href']);
 			}
 
-			$this->assertLessThanOrEqual(expected: 5, actual: $hero['limit']);
+			$this->assertLessThanOrEqual(maximum: 5, actual: $hero['limit']);
 			$sources = [];
 			foreach ($hero['summary']['counts'] as $count) {
 				if (($count['type'] ?? 'register') === 'register') {
@@ -142,6 +164,30 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheHeroReadsFieldsItsSchemasHave()
 
 	/**
+	 * The banner's ticket count and the Klanttickets figure beside it count the same tickets
+	 * (lane widget-subscriptions-1223: the banner said 0 waiting while the figure said 1 open).
+	 *
+	 * @return void
+	 */
+	public function testTheBannerAndTheTicketFigureCountTheSameTickets(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$tickets = array_values(array_filter($widgets[0]['content']['summary']['counts'], static fn (array $c): bool => $c['name'] === 'tickets'));
+			$figure  = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Klanttickets'));
+			$this->assertCount(expectedCount: 1, haystack: $tickets, message: $where);
+			$this->assertCount(expectedCount: 1, haystack: $figure, message: $where);
+			$source = $figure[0]['content']['source'];
+			$this->assertSame(
+				expected: [$source['register'], $source['schema'], $source['filter']],
+				actual: [$tickets[0]['register'], $tickets[0]['schema'], $tickets[0]['filter']],
+				message: $where
+			);
+		}
+	}//end testTheBannerAndTheTicketFigureCountTheSameTickets()
+
+	/**
 	 * Board conduction/LpToday's blocks without a data source are not placed with made-up numbers.
 	 *
 	 * @return void
@@ -153,7 +199,7 @@ class ConductionBoardsTest extends TestCase {
 		}
 
 		$this->assertSame(
-			expected: ['Mijn taken', 'Vandaag', 'Klanttickets', 'Team Dienstverlening', 'Van Conduction'],
+			expected: ['Weer', 'Mijn taken', 'Vandaag', 'Mail'],
 			actual: array_values($titles)
 		);
 	}//end testTheConductionPageFakesNoFigures()
@@ -182,9 +228,183 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionCasesAreThePipelinqTickets()
 
 	/**
+	 * Board conduction/LpToday (lean, 20 Dec 2026): under the KPI row, Mijn taken, Vandaag and Mail share
+	 * one row of three columns. Mail is the Nextcloud Mail app's unread widget, read through Launchpad's own
+	 * items route (the Dashboard app is off on cloud), with its view-all link in the footer.
+	 *
+	 * @return void
+	 */
+	public function testTasksAgendaAndMailShareOneRow(): void {
+		$byTitle = array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: null, index_key: 'customTitle');
+		$cells   = [];
+		foreach (['Mijn taken', 'Vandaag', 'Mail'] as $title) {
+			$cells[] = [$byTitle[$title]['gridX'], $byTitle[$title]['gridY'], $byTitle[$title]['gridWidth'], $byTitle[$title]['gridHeight']];
+		}
+
+		$this->assertSame(expected: [[0, 6, 4, 6], [4, 6, 4, 6], [8, 6, 4, 6]], actual: $cells);
+		$mail = $byTitle['Mail'];
+		$this->assertSame(expected: ['nc-widget', 'mail-unread'], actual: [$mail['widgetId'], $mail['content']['widgetId']]);
+		$this->assertTrue(condition: $mail['content']['hideWhenUnavailable']);
+		$this->assertSame(expected: ['label' => 'Alle mail', 'href' => '/index.php/apps/mail/'], actual: $mail['content']['headerLink']);
+		$this->assertSame(expected: 'All mail', actual: self::data(path: 'templates/conduction.en.json')['strings']['Alle mail']);
+		// The board rules off the task list under its title (content.listHead).
+		$this->assertTrue(condition: $byTitle['Mijn taken']['content']['listHead']);
+	}//end testTasksAgendaAndMailShareOneRow()
+
+	/**
+	 * Vandaag fills the screen and its bottom row shares one height (Ruben, 20 Dec 2026): the hero asks
+	 * the dashboard to fill the height (content.fillHeight) and, like the KPI row, keeps its own rows
+	 * (fitRows), so the remaining height goes to Mijn taken, Vandaag and Mail. None of those three keeps
+	 * the height of its content, so the row has one height and its lists scroll inside their card. No
+	 * section heading sits between the hero and the KPI row. Template and seed alike.
+	 *
+	 * @return void
+	 */
+	public function testVandaagFillsTheScreenWithOneRowHeight(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		$this->assertCount(expectedCount: 1, haystack: $seed);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$this->assertSame(expected: 'today-first', actual: $widgets[0]['widgetId'], message: $where);
+			$this->assertTrue(condition: $widgets[0]['content']['fillHeight'], message: $where);
+			$this->assertTrue(condition: $widgets[0]['content']['fitRows'], message: $where);
+			$this->assertNotContains(needle: 'section-heading', haystack: array_column(array: $widgets, column_key: 'widgetId'), message: $where);
+
+			$filled = 0;
+			foreach ($widgets as $widget) {
+				if ($widget['widgetId'] === 'stat') {
+					$this->assertTrue(condition: $widget['content']['fitRows'], message: $where);
+				}
+
+				if (in_array(needle: ($widget['customTitle'] ?? null), haystack: ['Mijn taken', 'Vandaag', 'Mail'], strict: true) === true) {
+					$filled++;
+					$this->assertArrayNotHasKey(key: 'sizeToContent', array: $widget['content'], message: $where.' '.$widget['customTitle']);
+					$this->assertArrayNotHasKey(key: 'fitRows', array: $widget['content'], message: $where.' '.$widget['customTitle']);
+				}
+			}
+
+			$this->assertSame(expected: 3, actual: $filled, message: $where);
+		}//end foreach
+
+		$template = self::templateWidgets(templateId: 'conduction');
+		$this->assertSame(expected: range(0, count($template) - 1), actual: array_column(array: $template, column_key: 'sortOrder'));
+	}//end testVandaagFillsTheScreenWithOneRowHeight()
+
+	/**
+	 * The widgets Ruben took off the main board (20 Dec 2026) live on their own dashboards: Sales (Leads,
+	 * the pipeline, Mijn leads with its open and weighted footer), Service (Klanttickets and Omgevingen, the
+	 * ticket list, Team Dienstverlening with its Werkbord link) and Development (Issues and the open issues).
+	 * Each opens with "Van Conduction" as a narrow strip across the full width.
+	 *
+	 * @return void
+	 */
+	public function testEachTeamHasItsOwnDashboard(): void {
+		$expected = [
+			'conduction-sales'       => ['Sales', ['Van Conduction', 'Leads', 'Pijplijn per fase', 'Mijn leads']],
+			'conduction-service'     => ['Service', ['Van Conduction', 'Klanttickets', 'Omgevingen', 'Klanttickets', 'Team Dienstverlening']],
+			'conduction-development' => ['Development', ['Van Conduction', 'Issues', 'Open issues']],
+		];
+		foreach ($expected as $id => [$name, $titles]) {
+			$this->assertContains(needle: $id, haystack: ShippedTemplateService::SHIPPED_IDS);
+			$definition = self::data(path: 'templates/'.$id.'.json');
+			$this->assertSame(expected: [$id, 'nl', $name], actual: [$definition['templateId'], $definition['language'], $definition['dashboard']['name']]);
+			$widgets = $definition['dashboard']['widgets'];
+			$this->assertSame(
+				expected: $titles,
+				actual: array_map(static fn (array $w): string => (string) ($w['customTitle'] ?? $w['content']['label']), $widgets),
+				message: $id
+			);
+			$strip = $widgets[0];
+			$this->assertSame(expected: ['announcements', 0, 0, 12, 2], actual: [$strip['widgetId'], $strip['gridX'], $strip['gridY'], $strip['gridWidth'], $strip['gridHeight']], message: $id);
+			$this->assertSame(expected: 1, actual: $strip['content']['limit'], message: $id);
+			$this->assertFileExists(filename: dirname(__DIR__, 3).'/data/templates/'.$id.'.en.json');
+		}
+
+		$sales = array_column(array: self::templateWidgets(templateId: 'conduction-sales'), column_key: null, index_key: 'customTitle');
+		$this->assertSame(expected: 'Open: {sum} · gewogen {weighted}', actual: $sales['Mijn leads']['content']['footerSum']['text']);
+		$this->assertSame(expected: [['label' => 'Alle leads', 'href' => '/index.php/apps/pipelinq/leads']], actual: $sales['Mijn leads']['content']['footerLinks']);
+		$this->assertSame(expected: 'bar-list', actual: $sales['Pijplijn per fase']['content']['chartKind']);
+
+		$service = self::templateWidgets(templateId: 'conduction-service');
+		$team    = $service[4];
+		$this->assertSame(expected: ['Werkbord', '/index.php/apps/deck/'], actual: [$team['content']['headerLink']['label'], $team['content']['headerLink']['href']]);
+		$this->assertSame(expected: 'Board', actual: self::data(path: 'templates/conduction-service.en.json')['strings']['Werkbord']);
+
+		$issues = array_column(array: self::templateWidgets(templateId: 'conduction-development'), column_key: null, index_key: 'customTitle')['Open issues'];
+		$this->assertSame(
+			expected: ['dossiq', 'case', ['caseTypeIdentifier' => 'conduction-issue', 'isFinalStatus' => false, 'isDraft' => false]],
+			actual: [$issues['content']['register'], $issues['content']['schema'], $issues['content']['filter']]
+		);
+	}//end testEachTeamHasItsOwnDashboard()
+
+	/**
+	 * Mijn taken ticks a task off on OpenRegister's own task write (PATCH /api/tasks/{uid}): the nc-task
+	 * projection is read-only, so the object PATCH would be refused. The undo and an uncheck reopen it.
+	 *
+	 * @return void
+	 */
+	public function testMijnTakenSavesItsTickOnTheUserTaskEndpoint(): void {
+		$widgets = self::templateWidgets(templateId: 'conduction');
+		$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+		$this->assertSame(
+			expected: ['field' => 'status', 'doneValue' => 'completed', 'undoneValue' => 'needs-action', 'undo' => true, 'endpoint' => '/apps/openregister/api/tasks/{id}'],
+			actual: $byTitle['Mijn taken']['content']['rowCheck']
+		);
+	}//end testMijnTakenSavesItsTickOnTheUserTaskEndpoint()
+
+	/**
+	 * Klanttickets acts on a ticket from its row (board conduction/WidgetChrome): a new ticket gets the
+	 * filled "Oppakken" pill, which assigns it to the signed-in user and puts it in progress; a ticket in
+	 * progress gets "Beantwoorden", which opens it in Pipelinq. On the Service dashboard, template and seed alike.
+	 *
+	 * @return void
+	 */
+	public function testKlantticketsPicksUpAndAnswersFromTheRow(): void {
+		$expected = [
+			[
+				'label'       => 'Oppakken',
+				'inline'      => true,
+				'variant'     => 'primary',
+				'visibleWhen' => ['field' => 'status', 'op' => 'eq', 'value' => 'new'],
+				'type'        => 'patch',
+				'set'         => ['status' => 'in_progress', 'assignee' => '@user'],
+			],
+			[
+				'label'       => 'Beantwoorden',
+				'inline'      => true,
+				'visibleWhen' => ['field' => 'status', 'op' => 'eq', 'value' => 'in_progress'],
+				'type'        => 'navigate',
+				'target'      => '/index.php/apps/pipelinq/tickets/{id}',
+			],
+		];
+		$this->assertSame(expected: $expected, actual: self::templateWidgets(templateId: 'conduction-service')[3]['content']['rowActions']);
+		$seeded = [];
+		foreach (self::data(path: 'demo-seed/conduction-boards.json')['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Klanttickets') {
+					$seeded[] = $widget['content']['rowActions'] ?? null;
+				}
+			}
+		}
+		$this->assertSame(expected: [$expected], actual: $seeded);
+	}//end testKlantticketsPicksUpAndAnswersFromTheRow()
+
+	/**
+	 * Vandaag draws "Deelnemen" for an event whose location is a call link (Nextcloud Talk writes the
+	 * link there), and none once the call has ended (board conduction/WidgetChrome, content.joinAction).
+	 *
+	 * @return void
+	 */
+	public function testVandaagJoinsACallFromTheEventLocation(): void {
+		$byTitle = array_column(array: self::templateWidgets(templateId: 'conduction'), column_key: null, index_key: 'customTitle');
+		$this->assertSame(expected: ['field' => 'location', 'label' => 'Deelnemen'], actual: $byTitle['Vandaag']['content']['joinAction']);
+	}//end testVandaagJoinsACallFromTheEventLocation()
+
+	/**
 	 * Every KPI card opens its own dashboard, and the main dashboard does not repeat that dashboard's
-	 * widgets: no leads list (the Commercial dashboard) and no environments list (the Omgevingen dashboard),
-	 * in the template and in the seed alike.
+	 * widgets: no leads, tickets, issues or environments list, no team and no announcements (Sales, Service
+	 * and Development carry those since 20 Dec 2026), in the template and in the seed alike.
 	 *
 	 * @return void
 	 */
@@ -200,13 +420,77 @@ class ConductionBoardsTest extends TestCase {
 				}
 
 				$source = ($widget['content']['register'] ?? '').'/'.($widget['content']['schema'] ?? '');
-				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'stackiq/environment', 'stackiq/environmentCheck'], message: $where);
+				$this->assertNotContains(needle: $source, haystack: ['pipelinq/lead', 'pipelinq/ticket', 'dossiq/case', 'stackiq/clientEnvironment', 'stackiq/environmentCheck'], message: $where);
+				$this->assertNotContains(needle: $widget['widgetId'], haystack: ['people', 'announcements'], message: $where);
 			}
 		}
 
-		$this->assertSame(expected: 14, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 12, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 24, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 22, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
+
+	/**
+	 * Klanttickets, Leads and Issues carry a past-due sub-count ("12 / 3") read by the schema's own
+	 * deadline field, on the same filter as the figure, and fall back to the plain caption at zero,
+	 * in the templates and the seed alike.
+	 *
+	 * @return void
+	 */
+	public function testTheKpiCardsCountWhatIsPastDue(): void {
+		$expected = [
+			'Klanttickets' => ['slaDeadline', '@now'],
+			'Leads'        => ['expectedCloseDate', '@today'],
+			'Issues'       => ['deadline', '@today'],
+		];
+		$cards = [];
+		foreach (['conduction', 'conduction-service', 'conduction-sales', 'conduction-development'] as $id) {
+			$cards = array_merge($cards, self::templateWidgets(templateId: $id));
+		}
+
+		foreach (self::data(path: 'demo-seed/conduction-boards.json')['dashboards'] as $dashboard) {
+			$cards = array_merge($cards, $dashboard['widgets']);
+		}
+
+		$seen = 0;
+		foreach ($cards as $card) {
+			$label = $card['content']['label'] ?? '';
+			if ($card['widgetId'] !== 'stat' || isset($expected[$label]) === false) {
+				continue;
+			}
+
+			$seen++;
+			[$field, $token] = $expected[$label];
+			$content = $card['content'];
+			$this->assertTrue(condition: $content['captionFigure'], message: $label);
+			$this->assertStringStartsWith(prefix: '{count} ', string: $content['caption'], message: $label);
+			$this->assertSame(expected: ['lt' => $token], actual: $content['captionSource']['filter'][$field], message: $label);
+			$this->assertSame(
+				expected: $content['source']['filter'],
+				actual: array_diff_key($content['captionSource']['filter'], [$field => true]),
+				message: $label
+			);
+			$this->assertNotSame(expected: '', actual: $content['captionSource']['zeroText'], message: $label);
+		}//end foreach
+
+		$this->assertSame(expected: 12, actual: $seen);
+	}//end testTheKpiCardsCountWhatIsPastDue()
+
+	/**
+	 * Vandaag marks itself while a meeting starts within half an hour, Mail while there is unread
+	 * mail, in the template and the seed alike.
+	 *
+	 * @return void
+	 */
+	public function testAgendaAndMailSayWhenTheyNeedAction(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$byTitle = array_column(array: $widgets, column_key: null, index_key: 'customTitle');
+			$this->assertSame(expected: 30, actual: $byTitle['Vandaag']['content']['attentionWithinMinutes'], message: $where);
+			$this->assertTrue(condition: $byTitle['Mail']['content']['attentionWhen'], message: $where);
+		}
+	}//end testAgendaAndMailSayWhenTheyNeedAction()
 
 	/**
 	 * Board conduction/LpTodayAnimated: the Conduction hero draws the heartbeat hex grid,
@@ -214,7 +498,7 @@ class ConductionBoardsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/today-first-hex-wave/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-the-welcome-banner-may-draw-the-heartbeat-hex-grid
 	 */
 	public function testTheConductionHeroDrawsTheHexWave(): void {
 		$seed = array_values(
@@ -228,18 +512,58 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheConductionHeroDrawsTheHexWave()
 
 	/**
-	 * Board conduction/LpToday's KPI row for Conduction staff: four counted tiles across the full
-	 * width (Klanttickets, Leads, Omgevingen, Issues), none with an icon, each hidden where its
-	 * app is not installed (REQ-TMPL-022).
+	 * Uren deze week (hours-kpi-1220, board conduction/LpToday top right): the viewer's humaniq hours booked
+	 * this ISO week over what is left of their contract hours ("32 / 8"), 40 when no contract is on record.
+	 * Configuration only: the week tokens and limitStyle "remaining" are generic stat options of
+	 * nextcloud-vue. The template and the seed's Vandaag carry the same card.
 	 *
 	 * @return void
 	 */
-	public function testTheKpiRowIsFourTilesAcrossTheWidth(): void {
-		$tiles = array_values(array_filter(self::templateWidgets(templateId: 'conduction'), static fn (array $w): bool => $w['widgetId'] === 'stat'));
-		$this->assertSame(expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'], actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label'));
-		$this->assertSame(expected: [0, 3, 6, 9], actual: array_column(array: $tiles, column_key: 'gridX'));
+	public function testTheHoursCardSumsThisWeeksHumaniqHours(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$cards = array_values(array_filter($widgets, static fn (array $w): bool => ($w['content']['label'] ?? '') === 'Uren deze week'));
+			$this->assertCount(expectedCount: 1, haystack: $cards, message: $where);
+			$this->assertSame(expected: ['stat', 10, 0, 2, 4], actual: [$cards[0]['widgetId'], $cards[0]['gridX'], $cards[0]['gridY'], $cards[0]['gridWidth'], $cards[0]['gridHeight']], message: $where);
+			$hours = $cards[0]['content'];
+			$this->assertSame(
+				expected: ['register' => 'humaniq', 'schema' => 'TimeEntry', 'metric' => 'sum', 'field' => 'hours', 'filter' => ['userId' => '@me', 'date[gte]' => '@weekStart', 'date[lt]' => '@nextWeekStart']],
+				actual: $hours['source'],
+				message: $where
+			);
+			$this->assertSame(expected: ['humaniq', 'EmploymentContract', 'max', 'hoursPerWeek', '@me'], actual: [$hours['limitSource']['register'], $hours['limitSource']['schema'], $hours['limitSource']['metric'], $hours['limitSource']['field'], $hours['limitSource']['filter']['userId']], message: $where);
+			$this->assertSame(expected: [40, 'remaining', true], actual: [$hours['limit'], $hours['limitStyle'], $hours['hideWhenUnavailable']], message: $where);
+			$this->assertArrayNotHasKey(key: 'icon', array: $hours, message: $where);
+		}
+	}//end testTheHoursCardSumsThisWeeksHumaniqHours()
+
+	/**
+	 * Board conduction/LpToday's one KPI row for Conduction staff, straight under the hero (20 Dec 2026):
+	 * Klanttickets, Leads, Omgevingen and Issues, a quarter each. Every
+	 * tile is counted, none has an icon, each is hidden where its app is not installed (REQ-TMPL-022).
+	 * The hours card sits in the top row instead (testTheHoursCardSumsThisWeeksHumaniqHours). The board's
+	 * Strategie and Kwaliteit en veiligheid have no data source yet, so they are not placed with made-up numbers.
+	 *
+	 * @return void
+	 */
+	public function testTheKpiRowsSitUnderTheirHeadings(): void {
+		$widgets  = self::templateWidgets(templateId: 'conduction');
+		// Ruben dropped the "Mijn werkplek" line (20 Dec 2026): the KPI row follows the hero directly.
+		$headings = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'section-heading'));
+		$this->assertSame(expected: [], actual: $headings);
+
+		$tiles = array_values(array_filter($widgets, static fn (array $w): bool => $w['widgetId'] === 'stat' && $w['gridY'] === 4));
+		$this->assertSame(
+			expected: ['Klanttickets', 'Leads', 'Omgevingen', 'Issues'],
+			actual: array_column(array_column(array: $tiles, column_key: 'content'), 'label')
+		);
+		$this->assertSame(
+			expected: [[0, 4, 3], [3, 4, 3], [6, 4, 3], [9, 4, 3]],
+			actual: array_map(static fn (array $t): array => [$t['gridX'], $t['gridY'], $t['gridWidth']], $tiles)
+		);
 		foreach ($tiles as $tile) {
-			$this->assertSame(expected: 3, actual: $tile['gridWidth']);
 			$this->assertTrue(condition: $tile['content']['hideWhenUnavailable']);
 			$this->assertArrayNotHasKey(key: 'icon', array: $tile['content']);
 			$this->assertArrayNotHasKey(key: 'staticValue', array: $tile['content']);
@@ -270,28 +594,31 @@ class ConductionBoardsTest extends TestCase {
 			expected: [
 				['pipelinq', 'ticket', ['assignee' => '@me', 'status' => ['new', 'in_progress', 'awaiting_customer']]],
 				['pipelinq', 'lead', ['status' => ['open']]],
-				['stackiq', 'environment', ['status' => ['active']]],
+				['stackiq', 'clientEnvironment', ['status' => ['active']]],
 				['dossiq', 'case', ['caseTypeIdentifier' => 'conduction-issue', 'isFinalStatus' => false, 'isDraft' => false]],
 			],
 			actual: $sources
 		);
 		// Issues are Conduction's own work issues: open dossiq cases of case type "Issue"; the card
 		// opens dossiq's case list with the same filter (its index page reads filters from the query).
-		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['caption'], $tiles[3]['content']['link']]);
+		// With none past due the caption reads "open issues" (the sub-count's zeroText).
+		$this->assertSame(expected: ['open issues', '/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false'], actual: [$tiles[3]['content']['captionSource']['zeroText'], $tiles[3]['content']['link']]);
 
-		// Omgevingen: the active environments as a green number, then the environments with a
-		// fault (latest check warning or failed) as a red figure after the count; none, no figure.
+		// Omgevingen: the active environments (stackiq's schema clientEnvironment) as a green number,
+		// then the environments whose workplace check has failed as a red figure after the count;
+		// none, no figure. Stackiq keeps one current check per environment and service, so counting
+		// the failed workplace checks counts environments, not checks.
 		$omgevingen = $tiles[2]['content'];
 		$this->assertSame(expected: 'success', actual: $omgevingen['variant']);
 		$this->assertSame(expected: '{count} met een storing', actual: $omgevingen['caption']);
 		// The fault count stands as a smaller red figure after the green one (nextcloud-vue captionFigure).
 		$this->assertTrue(condition: $omgevingen['captionFigure']);
 		$this->assertSame(
-			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['state' => ['failed', 'warning']]],
+			expected: ['register' => 'stackiq', 'schema' => 'environmentCheck', 'metric' => 'count', 'filter' => ['service' => ['workplace'], 'state' => ['failed']]],
 			actual: $omgevingen['captionSource']
 		);
 		$this->assertSame(expected: [['op' => 'gt', 'value' => 0, 'variant' => 'error']], actual: $omgevingen['captionVariantWhen']);
-	}//end testTheKpiRowIsFourTilesAcrossTheWidth()
+	}//end testTheKpiRowsSitUnderTheirHeadings()
 
 	/**
 	 * The Common Ground workspace names no operator or hosting partner.
@@ -306,24 +633,31 @@ class ConductionBoardsTest extends TestCase {
 	}//end testTheCommonGroundWorkspaceNamesNoOperator()
 
 	/**
-	 * The seed's start page is the shipped template `conduction`, so the two cannot drift apart.
+	 * Each seed page is its shipped template (Vandaag is `conduction`, the team dashboards are
+	 * `conduction-sales`, `-service` and `-development`), so the two cannot drift apart.
 	 *
 	 * @return void
 	 */
 	public function testTheSeedPageIsTheTemplate(): void {
-		$seed = self::data(path: 'demo-seed/conduction-boards.json');
-		$this->assertCount(expectedCount: 1, haystack: $seed['dashboards']);
-		$page = $seed['dashboards'][0];
-		$this->assertSame(expected: 'conduction/LpToday', actual: $page['board']);
-
-		$expected = array_map(
-			static function (array $widget): array {
-				$widget = array_diff_key($widget, array_flip(self::TEMPLATE_ONLY_KEYS));
-				return array_filter($widget, static fn (mixed $value): bool => $value !== null && $value !== []);
-			},
-			self::templateWidgets(templateId: 'conduction')
-		);
-		$this->assertSame(expected: $expected, actual: $page['widgets']);
+		$seed   = self::data(path: 'demo-seed/conduction-boards.json');
+		$boards = [
+			'conduction/LpToday'       => 'conduction',
+			'conduction/LpSales'       => 'conduction-sales',
+			'conduction/LpService'     => 'conduction-service',
+			'conduction/LpDevelopment' => 'conduction-development',
+		];
+		$this->assertSame(expected: array_keys($boards), actual: array_column(array: $seed['dashboards'], column_key: 'board'));
+		foreach ($seed['dashboards'] as $page) {
+			$expected = array_map(
+				static function (array $widget): array {
+					$widget = array_diff_key($widget, array_flip(self::TEMPLATE_ONLY_KEYS));
+					return array_filter($widget, static fn (mixed $value): bool => $value !== null && $value !== []);
+				},
+				self::templateWidgets(templateId: $boards[$page['board']])
+			);
+			$this->assertSame(expected: $expected, actual: $page['widgets'], message: $page['board']);
+			$this->assertSame(expected: 'conduction-dienstverlening', actual: $page['group'], message: $page['board']);
+		}
 	}//end testTheSeedPageIsTheTemplate()
 
 	/**

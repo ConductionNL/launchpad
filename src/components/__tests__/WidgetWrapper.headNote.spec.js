@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -25,6 +25,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 	NcActionButton: {
 		name: 'NcActionButton',
 		template: '<button><slot /></button>',
+	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="action-items" /></div>',
 	},
 }))
 

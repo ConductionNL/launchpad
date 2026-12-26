@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -13,7 +13,6 @@
  * content is a Markdown list, so the same visitor proves REQ-PSHR-012: the
  * public start page renders the list as list items, not as raw text.
  *
- * @e2e openspec/specs/dashboard-public-share/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'

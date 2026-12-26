@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Angi plassering",
         "check and x both count as read": "hake og kryss teller begge som lest",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} av {audience} kolleger har bekreftet",
         "Read, do not show again": "Lest, ikke vis igjen",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Ellers",
         "A person": "En person",
         "Search for a person": "Søk etter en person",
+        "Pick or type a category": "Velg eller skriv inn en kategori",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Uten valg går et dashbord til noen med fulle rettigheter til det, eller det slettes. Delinger blir.",
         "Start date of new colleagues": "Startdato for nye kolleger",
         "A website or a page on this Nextcloud.": "Et nettsted eller en side på denne Nextcloud.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Lenken til dette innholdet har utløpt.",
         "The link to this content has been withdrawn.": "Lenken til dette innholdet er trukket tilbake.",
         "This content cannot be shown on this website.": "Dette innholdet kan ikke vises på dette nettstedet.",
+        "Launchpad is not available for your account.": "Launchpad er ikke tilgjengelig for kontoen din.",
         "The content could not be loaded.": "Innholdet kunne ikke lastes inn.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n forespørsel kom etter at tokenet ble tilbakekalt.", "%n forespørsler kom etter at tokenet ble tilbakekalt."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n innbyggingstoken bruker dette temaet og faller tilbake til standardtemaet.", "%n innbyggingstokener bruker dette temaet og faller tilbake til standardtemaet."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "En hilsen med dagen din i én setning og det som kommer først.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Hilser på leseren og lister opp det som kommer først i dag. Tallene og kildene følger med dashbordet.",
         "Title of the card": "Tittel på kortet",
+        "Hex wave background": "Bakgrunn med sekskantbølge",
+        "Image in the hex wave": "Bilde i sekskantbølgen",
         "Today first": "I dag først",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "En beholder samler fliser. Flisene kommer fra appmenyen, fra en liste du setter sammen selv, eller fra begge.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "En dynamisk liste: beholderen følger seerens appmeny, slik at hver seer ser sine egne apper.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Hvor lenge lagde filer og kjøringsposter beholdes.",
         "When the export runs next.": "Når eksporten kjører neste gang.",
         "When the export last ran.": "Når eksporten sist kjørte.",
-        "How the last run went.": "Hvordan den siste kjøringen gikk."
+        "How the last run went.": "Hvordan den siste kjøringen gikk.",
+        "New from a template": "Ny fra en mal",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Velg et utgangspunkt. Du får ditt eget dashbord med modulene, og du kan endre alt.",
+        "The templates could not be loaded.": "Malene kunne ikke lastes inn.",
+        "There are no templates for you yet.": "Det finnes ingen maler for deg ennå.",
+        "Use the template {name}": "Bruk malen {name}",
+        "Use this template": "Bruk denne malen",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Et gruppedashbord er et vanlig dashbord som deles med en gruppe. Gjør ett til standard, så åpnes det først for den gruppen. Standarden for hele organisasjonen åpnes for alle som ikke har en i gruppene sine.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Maler er utgangspunkter. Den som velger en under Ny fra en mal, får sitt eget dashbord. Hva som åpnes først, stiller du inn på fanen Gruppedashbord.",
+        "Whole organisation": "Hele organisasjonen",
+        "Give the tile a name.": "Gi flisen et navn.",
+        "Enter the web address the tile opens.": "Skriv inn nettadressen flisen åpner."
     }
 }

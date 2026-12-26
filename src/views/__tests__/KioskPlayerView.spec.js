@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -153,6 +153,47 @@ describe('KioskPlayerView', () => {
 		await flushPromises()
 		await vi.advanceTimersByTimeAsync(300_000)
 		expect(playlistReads()).toBe(2)
+		wrapper.unmount()
+	})
+
+	it('REQ-KIOSK-002: a playlist saved with a new order is re-read and the next switch follows it', async () => {
+		const screen = (uuid, name) => ({
+			dwellSeconds: 50,
+			dashboard: { uuid, name },
+			placements: [],
+		})
+		const nieuws = screen('n', 'Nieuws')
+		const kantine = screen('k', 'Kantine')
+		const agenda = screen('a', 'Agenda')
+		const read = (entries) => () =>
+			Promise.resolve({
+				data: {
+					playlist: { ...payload.playlist, refreshSeconds: 60 },
+					entries,
+				},
+			})
+		const all = [nieuws, kantine, agenda]
+		serve(
+			[read([nieuws, kantine, agenda]), read([agenda, kantine, nieuws])],
+			(uuid) =>
+				Promise.resolve({
+					data: all.find((e) => e.dashboard.uuid === uuid),
+				}),
+		)
+		const current = (wrapper) =>
+			wrapper.get('[data-testid="kiosk-layer-current"]').text()
+		const wrapper = mountPlayer()
+		await flushPromises()
+		expect(current(wrapper)).toContain('Nieuws')
+		await vi.advanceTimersByTimeAsync(50_000)
+		expect(current(wrapper)).toContain('Kantine')
+
+		// The administrator saved Agenda, Kantine, Nieuws; the screen re-reads it within its 60 seconds.
+		await vi.advanceTimersByTimeAsync(10_000)
+		expect(playlistReads()).toBe(2)
+		await vi.advanceTimersByTimeAsync(40_000)
+		expect(current(wrapper)).toContain('Nieuws')
+		expect(current(wrapper)).not.toContain('Agenda')
 		wrapper.unmount()
 	})
 

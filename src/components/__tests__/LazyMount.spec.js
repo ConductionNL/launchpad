@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -224,6 +224,7 @@ describe('WidgetWrapper mounts its content through LazyMount', () => {
 						name: 'WidgetErrorBoundary',
 						template: '<div><slot /></div>',
 					},
+					WidgetMenuActionsRelay: false,
 				},
 			},
 		})

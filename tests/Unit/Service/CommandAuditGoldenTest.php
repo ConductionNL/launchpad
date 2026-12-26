@@ -21,14 +21,14 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\CommandService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
 /**
  * The CLI audit lines, case by case.
- *
- * @covers \OCA\LaunchPad\Service\CommandService
  */
+#[CoversClass(\OCA\LaunchPad\Service\CommandService::class)]
 class CommandAuditGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/command-audit.json';

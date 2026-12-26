@@ -141,19 +141,14 @@ final class CustomCssSanitiser {
 		$length = strlen($css);
 		$pos    = 0;
 		while (true) {
-			while ($pos < $length && ctype_space($css[$pos]) === true) {
-				$pos++;
-			}
-
+			$pos = $this->skipSpace(css: $css, pos: $pos);
 			if ($pos >= $length) {
 				break;
 			}
 
 			$end = $this->findTopLevel(css: $css, from: $pos, stops: '{;}');
 			if ($end >= $length || $css[$end] !== '{') {
-				// A statement without a block (`@import ...;`) or text that is no rule.
-				$this->removed[] = $this->label(prelude: substr($css, $pos, ($end - $pos)));
-				$pos       = ($end + 1);
+				$pos = $this->dropStatement(css: $css, from: $pos, end: $end);
 				continue;
 			}
 
@@ -175,6 +170,38 @@ final class CustomCssSanitiser {
 
 		return $rules;
 	}//end readRules()
+
+	/**
+	 * Drop a statement without a block (`@import ...;`) or text that is no rule, and say what was removed.
+	 *
+	 * @param string $css  The CSS.
+	 * @param int    $from Where the statement starts.
+	 * @param int    $end  Where it ends.
+	 *
+	 * @return int The position after it.
+	 */
+	private function dropStatement(string $css, int $from, int $end): int {
+		$this->removed[] = $this->label(prelude: substr($css, $from, ($end - $from)));
+
+		return ($end + 1);
+	}//end dropStatement()
+
+	/**
+	 * The position of the first character at or after a position that is not whitespace.
+	 *
+	 * @param string $css The CSS.
+	 * @param int    $pos The position to start from.
+	 *
+	 * @return int The position, the length of the CSS when only whitespace is left.
+	 */
+	private function skipSpace(string $css, int $pos): int {
+		$length = strlen($css);
+		while ($pos < $length && ctype_space($css[$pos]) === true) {
+			$pos++;
+		}
+
+		return $pos;
+	}//end skipSpace()
 
 	/**
 	 * Rebuild one rule or `@media` group, or null when nothing of it is kept.

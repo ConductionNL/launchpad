@@ -18,3 +18,5 @@ The kvk example set's teamleider and registratie Agenda placements SHALL set `--
 - **GIVEN** the kvk example set's teamleider dashboard, the kvk token set and a nextcloud-vue with #2723
 - **WHEN** ruud.hofstede opens his start page at 1440px
 - **THEN** the Agenda rows are about 64px apart and each time is 13px medium in petrol
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkStartAgendasDrawTheBoardsRows (phpunit, the seeded placement)

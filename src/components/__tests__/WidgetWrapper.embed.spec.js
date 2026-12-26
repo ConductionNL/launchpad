@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		emits: ['click'],
 		template:
 			'<button :disabled="disabled" @click="$emit(\'click\')"><slot /></button>',
+	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="primary-items" /><slot name="action-items" /></div>',
 	},
 }))
 vi.mock('@nextcloud/vue', async (importOriginal) => ({
@@ -60,10 +67,10 @@ function mountWidget(
 const entry = (wrapper) => wrapper.find('[data-testid="widget-create-embed-token"]')
 
 describe('WidgetWrapper embed entry (REQ-WDG-050)', () => {
-	it('is not offered in view mode, and a widget without reader actions shows no menu', () => {
+	it('is not offered in view mode, where the reader menu holds only the reader items', () => {
 		const wrapper = mountWidget({ embedHref: href })
 		expect(entry(wrapper).exists()).toBe(false)
-		expect(wrapper.find('.actions').exists()).toBe(false)
+		expect(wrapper.findAll('.actions')).toHaveLength(1)
 	})
 
 	it('leaves Hide for me alone in the view-mode menu', () => {

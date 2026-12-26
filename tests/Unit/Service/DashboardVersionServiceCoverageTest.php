@@ -42,6 +42,8 @@ use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -49,17 +51,19 @@ use RuntimeException;
 
 /**
  * Coverage-focused unit tests for the dashboard version service.
- *
- * @covers \OCA\LaunchPad\Service\DashboardVersionService
- * @uses   \OCA\LaunchPad\Service\VersionStores
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\DashboardVersion
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber
- * @uses \OCA\LaunchPad\Db\DashboardTranslationMapper
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Service\VersionStates
  */
+#[CoversClass(\OCA\LaunchPad\Service\DashboardVersionService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VersionStores::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VersionStates::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotDebounce::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementSnapshotFields::class)]
 class DashboardVersionServiceCoverageTest extends TestCase {
 
 	/**

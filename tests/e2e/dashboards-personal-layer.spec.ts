@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -202,8 +202,10 @@ test.describe('dashboards — hide widgets for yourself (REQ-PERSUI-001..002)', 
 		try {
 			const page = pieterSession.page
 			await expect(widget(page, weather)).toBeVisible()
+			// The reader menu, labelled 'Actions for {title}' since #4500.
 			await widget(page, weather)
-				.getByRole('button', { name: 'Widget options' })
+				.locator('.launchpad-widget__cog--reader')
+				.getByRole('button', { name: /^Actions for / })
 				.click()
 			const saved = page.waitForResponse(
 				(res) =>

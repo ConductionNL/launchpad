@@ -23,15 +23,14 @@ use OCA\LaunchPad\Service\GroupDashboardCreation;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\GroupDashboardCreation
- *
- * @uses \OCA\LaunchPad\Service\RoleService
- * @uses \OCA\LaunchPad\Db\RoleAssignment
- */
+#[CoversClass(\OCA\LaunchPad\Service\GroupDashboardCreation::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RoleService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RoleAssignment::class)]
 class GroupDashboardCreationTest extends TestCase {
 
 	/**
@@ -55,19 +54,19 @@ class GroupDashboardCreationTest extends TestCase {
 			$direct[] = $assignment;
 		}
 
-		$mapper = $this->createMock(originalClassName: RoleAssignmentMapper::class);
+		$mapper = $this->createMock(RoleAssignmentMapper::class);
 		$mapper->method('findByUser')->willReturn($direct);
 		$mapper->method('findByGroupIds')->willReturn([]);
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturn($kind === 'nc-admin');
 
-		$templates = $this->createMock(originalClassName: AdminTemplateService::class);
+		$templates = $this->createMock(AdminTemplateService::class);
 		$templates->method('getUserGroupIdsFor')->willReturn(['engineering']);
 
 		$roles = new RoleService(
 			mapper: $mapper,
-			userManager: $this->createMock(originalClassName: IUserManager::class),
+			userManager: $this->createMock(IUserManager::class),
 			groupManager: $groups,
 			adminTemplateService: $templates,
 		);

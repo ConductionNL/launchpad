@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -221,5 +221,43 @@ describe('resolveWidgetTitle', () => {
 				CATALOG,
 			),
 		).toBe('Welkom')
+	})
+})
+
+describe('visibleCardName (the action menu names the card, not its type)', () => {
+	it('names a stat card after its label', async () => {
+		const { visibleCardName } = await import('../widgetTitle.js')
+		expect(
+			visibleCardName({ widgetId: 'stat', content: { label: 'Leads' } }),
+		).toBe('Leads')
+	})
+
+	it('names a section heading after its text', async () => {
+		const { visibleCardName } = await import('../widgetTitle.js')
+		expect(
+			visibleCardName({
+				widgetId: 'section-heading',
+				content: { title: 'Voor jou' },
+			}),
+		).toBe('Voor jou')
+	})
+
+	it('names the Today-first card after its card title', async () => {
+		const { visibleCardName } = await import('../widgetTitle.js')
+		expect(
+			visibleCardName({
+				widgetId: 'today-first',
+				content: { firstTitle: 'Eerst vandaag' },
+			}),
+		).toBe('Eerst vandaag')
+	})
+
+	it('returns empty when the body names nothing', async () => {
+		const { visibleCardName } = await import('../widgetTitle.js')
+		expect(visibleCardName({ widgetId: 'stat', content: { label: '  ' } })).toBe(
+			'',
+		)
+		expect(visibleCardName({ widgetId: 'stat' })).toBe('')
+		expect(visibleCardName(null)).toBe('')
 	})
 })

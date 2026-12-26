@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Указать местоположение",
         "check and x both count as read": "галочка и крестик оба считаются прочтением",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} из {audience} коллег подтвердили",
         "Read, do not show again": "Прочитано, больше не показывать",
@@ -1898,6 +1899,7 @@
         "Otherwise": "Иначе",
         "A person": "Человек",
         "Search for a person": "Найти человека",
+        "Pick or type a category": "Выберите или введите категорию",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Без выбора панель переходит к тому, у кого есть полные права на неё, или удаляется. Общие доступы сохраняются.",
         "Start date of new colleagues": "Дата выхода новых коллег",
         "A website or a page on this Nextcloud.": "Сайт или страница на этом Nextcloud.",
@@ -2962,6 +2964,7 @@
         "The link to this content has expired.": "Срок действия ссылки на это содержимое истёк.",
         "The link to this content has been withdrawn.": "Ссылка на это содержимое отозвана.",
         "This content cannot be shown on this website.": "Это содержимое нельзя показать на этом сайте.",
+        "Launchpad is not available for your account.": "Launchpad недоступен для вашей учётной записи.",
         "The content could not be loaded.": "Не удалось загрузить содержимое.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n запрос поступил после отзыва токена.", "%n запроса поступили после отзыва токена.", "%n запросов поступили после отзыва токена."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n токен встраивания использует эту тему и вернётся к теме по умолчанию.", "%n токена встраивания используют эту тему и вернутся к теме по умолчанию.", "%n токенов встраивания используют эту тему и вернутся к теме по умолчанию."],
@@ -3680,6 +3683,8 @@
         "A greeting with today in one sentence and what comes first.": "Приветствие с вашим днём в одном предложении и тем, что идёт первым.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Приветствует читателя и перечисляет, что сегодня в первую очередь. Числа и источники приходят вместе с дашбордом.",
         "Title of the card": "Заголовок карточки",
+        "Hex wave background": "Фон с волной шестиугольников",
+        "Image in the hex wave": "Изображение в волне шестиугольников",
         "Today first": "Сегодня в первую очередь",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Контейнер объединяет плитки. Плитки берутся из меню приложений, из списка, который вы составляете сами, или из обоих.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Динамический список: контейнер следует меню приложений зрителя, поэтому каждый видит свои приложения.",
@@ -3744,6 +3749,17 @@
         "How long rendered files and run records are kept.": "Как долго хранятся созданные файлы и записи запусков.",
         "When the export runs next.": "Когда экспорт выполнится в следующий раз.",
         "When the export last ran.": "Когда экспорт выполнялся в последний раз.",
-        "How the last run went.": "Как прошёл последний запуск."
+        "How the last run went.": "Как прошёл последний запуск.",
+        "New from a template": "Новый из шаблона",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Выберите отправную точку. Вы получите собственную панель с её виджетами и сможете изменить всё.",
+        "The templates could not be loaded.": "Не удалось загрузить шаблоны.",
+        "There are no templates for you yet.": "Для вас пока нет шаблонов.",
+        "Use the template {name}": "Использовать шаблон {name}",
+        "Use this template": "Использовать этот шаблон",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Дашборд группы — это обычный дашборд, общий для группы. Сделайте один дашбордом по умолчанию, и он будет открываться первым для этой группы. Дашборд по умолчанию всей организации открывается у всех, чьи группы своего не имеют.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Шаблоны — это отправные точки. Тот, кто выбирает шаблон в меню Новый из шаблона, получает собственный дашборд. Что открывается первым, задаётся на вкладке Дашборды группы.",
+        "Whole organisation": "Вся организация",
+        "Give the tile a name.": "Дайте плитке название.",
+        "Enter the web address the tile opens.": "Введите веб-адрес, который открывает плитка."
     }
 }

@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Stilla staðsetningu",
         "check and x both count as read": "hak og kross teljast bæði sem lesið",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} af {audience} samstarfsmönnum staðfestu",
         "Read, do not show again": "Lesið, ekki sýna aftur",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Annars",
         "A person": "Manneskja",
         "Search for a person": "Leita að manneskju",
+        "Pick or type a category": "Veldu eða sláðu inn flokk",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Án vals fer stjórnborð til einhvers með full réttindi á því, eða því er eytt. Deilingar haldast.",
         "Start date of new colleagues": "Upphafsdagur nýrra samstarfsmanna",
         "A website or a page on this Nextcloud.": "Vefsvæði eða síða á þessu Nextcloud.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Tengillinn á þetta efni er útrunninn.",
         "The link to this content has been withdrawn.": "Tengillinn á þetta efni hefur verið dreginn til baka.",
         "This content cannot be shown on this website.": "Ekki er hægt að sýna þetta efni á þessu vefsvæði.",
+        "Launchpad is not available for your account.": "Launchpad er ekki í boði fyrir aðganginn þinn.",
         "The content could not be loaded.": "Ekki tókst að hlaða efninu.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n beiðni barst eftir að tókinn var afturkallaður.", "%n beiðnir bárust eftir að tókinn var afturkallaður."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n ívefjunartóki notar þetta þema og fellur aftur á sjálfgefna þemað.", "%n ívefjunartókar nota þetta þema og falla aftur á sjálfgefna þemað."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Kveðja með deginum þínum í einni setningu og því sem kemur fyrst.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Heilsar lesandanum og telur upp það sem kemur fyrst í dag. Tölurnar og heimildirnar fylgja mælaborðinu.",
         "Title of the card": "Titill spjaldsins",
+        "Hex wave background": "Bakgrunnur með sexhyrningsbylgju",
+        "Image in the hex wave": "Mynd í sexhyrningsbylgjunni",
         "Today first": "Í dag fyrst",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Ílát safnar saman reitum. Reitirnir koma úr forritavalmyndinni, af lista sem þú setur saman sjálf(ur) eða hvoru tveggja.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Breytilegur listi: ílátið fylgir forritavalmynd áhorfandans, svo hver áhorfandi sér sín eigin forrit.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Hversu lengi skrár sem urðu til og keyrsluskrár eru geymdar.",
         "When the export runs next.": "Hvenær útflutningurinn keyrir næst.",
         "When the export last ran.": "Hvenær útflutningurinn keyrði síðast.",
-        "How the last run went.": "Hvernig síðasta keyrsla gekk."
+        "How the last run went.": "Hvernig síðasta keyrsla gekk.",
+        "New from a template": "Nýtt úr sniðmáti",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Veldu upphafspunkt. Þú færð þitt eigið stjórnborð með græjum þess og getur breytt öllu.",
+        "The templates could not be loaded.": "Ekki tókst að hlaða inn sniðmátunum.",
+        "There are no templates for you yet.": "Það eru engin sniðmát fyrir þig enn.",
+        "Use the template {name}": "Nota sniðmátið {name}",
+        "Use this template": "Nota þetta sniðmát",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Hópmælaborð er venjulegt mælaborð sem er deilt með hópi. Gerðu eitt að sjálfgefnu og það opnast fyrst fyrir þann hóp. Sjálfgefið mælaborð allrar stofnunarinnar opnast fyrir þá sem hafa ekkert í sínum hópum.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Sniðmát eru upphafspunktar. Sá sem velur eitt undir Nýtt úr sniðmáti fær sitt eigið mælaborð. Hvað opnast fyrst stillir þú á flipanum Hópmælaborð.",
+        "Whole organisation": "Öll stofnunin",
+        "Give the tile a name.": "Gefðu flísinni nafn.",
+        "Enter the web address the tile opens.": "Sláðu inn vefslóðina sem flísin opnar."
     }
 }

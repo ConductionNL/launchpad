@@ -31,20 +31,21 @@ use OCP\Files\Template\TemplateFileCreator;
 use OCP\IURLGenerator;
 use OCP\IUser;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
  * The pack lists what the server has; a new file never overwrites (REQ-OFT-001, REQ-OFT-002).
- *
- * @covers \OCA\LaunchPad\Service\OfficeTilesService
- * @uses   \OCA\LaunchPad\Service\OfficeFileRequest
- * @uses   \OCA\LaunchPad\Exception\InvalidDirectoryException
- * @uses   \OCA\LaunchPad\Exception\InvalidFilenameException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses   \OCA\LaunchPad\Exception\StorageFailureException
  */
+#[CoversClass(\OCA\LaunchPad\Service\OfficeTilesService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\OfficeFileRequest::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\InvalidDirectoryException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\InvalidFilenameException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\StorageFailureException::class)]
 class OfficeTilesServiceTest extends TestCase {
 
 	/**

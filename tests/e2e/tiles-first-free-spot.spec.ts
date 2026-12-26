@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,7 +7,7 @@
  * ticked, Save: the three tiles land side by side in the first free row, not
  * in the first column under each other. No existing widget moves.
  *
- * @e2e openspec/specs/grid-layout/spec.md
+ *   @e2e grid-layout::several-tiles-each-take-the-next-free-spot
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -59,6 +59,7 @@ async function placements(): Promise<
 	return body.placements ?? body.dashboard?.placements ?? []
 }
 
+// @e2e grid-layout::several-tiles-each-take-the-next-free-spot
 test('#3489: three app tiles from "An app" each take the next free spot', async ({
 	page,
 }) => {

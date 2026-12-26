@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -575,10 +575,13 @@ export async function openOnWidget(
 	page: Page,
 	placementId: number,
 ): Promise<Response> {
+	// Wait from the new document on: a page already open (the one a login
+	// lands on is LaunchPad) may ask the same contents just before, and that
+	// answer's body is gone once the goto navigates away from it.
+	await page.goto('/index.php/apps/launchpad', { waitUntil: 'commit' })
 	const first = nextContents(page, placementId)
 	// The page may answer it itself (below); then no request comes.
 	first.catch(() => null)
-	await page.goto('/index.php/apps/launchpad')
 	const response = (await carriedContents(page, placementId)) ?? (await first)
 	await expect(filesWidget(page, placementId)).toBeVisible({ timeout: 30_000 })
 	await expect(

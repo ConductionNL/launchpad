@@ -21,21 +21,22 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
-use OCA\LaunchPad\Service\RuleSetContext;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Service\RuleEvaluatorService;
+use OCA\LaunchPad\Service\RuleSetContext;
 use OCA\LaunchPad\Service\VisibilityChecker;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Rule sets, verdict by verdict.
- *
- * @covers \OCA\LaunchPad\Service\VisibilityChecker
- * @uses   \OCA\LaunchPad\Db\ConditionalRule
- * @uses \OCA\LaunchPad\Service\RuleSetContext
  */
+#[CoversClass(\OCA\LaunchPad\Service\VisibilityChecker::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RuleSetContext::class)]
 class VisibilityRuleSetGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/visibility-rule-set.json';
@@ -109,7 +110,7 @@ class VisibilityRuleSetGoldenTest extends TestCase {
 			$matches[10 + $i] = $kind[1] === '+';
 		}
 
-		$evaluator = $this->getMockBuilder(className: RuleEvaluatorService::class)->disableOriginalConstructor()->getMock();
+		$evaluator = $this->getMockBuilder(RuleEvaluatorService::class)->disableOriginalConstructor()->getMock();
 		$evaluator->method('evaluateRule')->willReturnCallback(static function (ConditionalRule $rule, string $userId, ?array $groupsOverride=null, ?DateTimeInterface $nowOverride=null) use (&$log, $matches): bool {
 			$log[] = [$rule->getId(), $userId, $groupsOverride, $nowOverride?->format(DATE_ATOM)];
 			return $matches[$rule->getId()];

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,7 +8,6 @@
  * stored placement sits where a row-by-row scan of the other placements finds
  * the first free spot for its size.
  *
- * @e2e openspec/specs/widgets/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

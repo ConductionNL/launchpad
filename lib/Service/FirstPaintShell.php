@@ -123,20 +123,7 @@ class FirstPaintShell {
 			$this->entries[(string) ($entry['id'] ?? '')] = $entry;
 		}
 
-		$hiddenIds = array_map('strval', (array) ($page['hidden'] ?? []));
-		$shown     = array_values(
-			array_filter(
-				$placements,
-				static fn (array $placement): bool => (int) ($placement['isVisible'] ?? 1) !== 0
-					&& in_array((string) ($placement['id'] ?? ''), $hiddenIds, true) === false
-			)
-		);
-		// An empty content blob is on the wire as `{}` (WidgetPlacement::wireObject):
-		// read every content as an array, so a key lookup never meets an object.
-		$shown = array_map(
-			static fn (array $placement): array => ['content' => (array) ($placement['content'] ?? [])] + $placement,
-			$shown
-		);
+		$shown = self::visiblePlacements(placements: $placements, hidden: (array) ($page['hidden'] ?? []));
 		// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
 		$shown = UnavailableNcWidgets::without(placements: $shown, catalogue: $catalogue);
 
@@ -147,17 +134,7 @@ class FirstPaintShell {
 		}
 
 		$positions = $this->layout->layout(
-			nodes: array_map(
-				static fn (array $placement): array => [
-					'id' => (string) ($placement['id'] ?? ''),
-					'x'  => (int) ($placement['gridX'] ?? 0),
-					'y'  => (int) ($placement['gridY'] ?? 0),
-					'w'  => (int) ($placement['gridWidth'] ?? 1),
-					'h'  => (int) ($placement['gridHeight'] ?? 1),
-					'minW' => self::minWidth(placement: $placement),
-				],
-				$shown
-			),
+			nodes: self::layoutNodes(placements: $shown),
 			columns: $columns,
 			firstId: $firstId
 		);
@@ -181,6 +158,52 @@ class FirstPaintShell {
 			'tracks'  => $tracks,
 		];
 	}//end build()
+
+	/**
+	 * The placements a reader sees: visible, not hidden by the personal layer, content read as an array.
+	 *
+	 * @param list<array<string, mixed>> $placements The placements as the page's layout carries them.
+	 * @param array<int, mixed>          $hidden     The placement ids the personal layer hides.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function visiblePlacements(array $placements, array $hidden): array {
+		$hiddenIds = array_map('strval', $hidden);
+		$shown     = array_values(
+			array_filter(
+				$placements,
+				static fn (array $placement): bool => (int) ($placement['isVisible'] ?? 1) !== 0
+					&& in_array((string) ($placement['id'] ?? ''), $hiddenIds, true) === false
+			)
+		);
+		// An empty content blob is on the wire as `{}` (WidgetPlacement::wireObject):
+		// read every content as an array, so a key lookup never meets an object.
+		return array_map(
+			static fn (array $placement): array => ['content' => (array) ($placement['content'] ?? [])] + $placement,
+			$shown
+		);
+	}//end visiblePlacements()
+
+	/**
+	 * The layout engine's nodes for the shown placements.
+	 *
+	 * @param list<array<string, mixed>> $placements The shown placements.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function layoutNodes(array $placements): array {
+		return array_map(
+			static fn (array $placement): array => [
+				'id' => (string) ($placement['id'] ?? ''),
+				'x'  => (int) ($placement['gridX'] ?? 0),
+				'y'  => (int) ($placement['gridY'] ?? 0),
+				'w'  => (int) ($placement['gridWidth'] ?? 1),
+				'h'  => (int) ($placement['gridHeight'] ?? 1),
+				'minW' => self::minWidth(placement: $placement),
+			],
+			$placements
+		);
+	}//end layoutNodes()
 
 	/**
 	 * The placeholder kind of a placement, in the order of REQ-FPS-009: the
@@ -344,18 +367,37 @@ class FirstPaintShell {
 	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
 	 */
 	private function frame(array $placement, array $positions): array {
-		$id        = (string) ($placement['id'] ?? '');
-		$widgetId  = (string) ($placement['widgetId'] ?? '');
-		$entry     = $this->entries[$widgetId] ?? [];
-		$byColumns = [];
-		foreach ($positions as $count => $byId) {
-			$byColumns[$count] = $byId[$id];
-		}
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		$content  = (array) ($placement['content'] ?? []);
+		$kind     = $this->kindOf(widgetId: $widgetId, entry: ($this->entries[$widgetId] ?? []), placement: $placement);
 
-		$kind    = $this->kindOf(widgetId: $widgetId, entry: $entry, placement: $placement);
-		$title   = self::titleOf(placement: $placement, entry: $entry);
-		$content = (array) ($placement['content'] ?? []);
-		$text    = '';
+		return [
+			'id'       => (string) ($placement['id'] ?? ''),
+			'widgetId' => $widgetId,
+			...$this->words(placement: $placement, kind: $kind),
+			'kind'     => $kind,
+			'prose'    => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
+			// An announcement frame's first card (REQ-FPS-012) and a welcome banner's content, as text.
+			...$this->textCards(widgetId: $widgetId, content: $content),
+			...$this->chrome(placement: $placement, positions: $positions),
+		];
+	}//end frame()
+
+	/**
+	 * A frame's title and text.
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 * @param string               $kind      The frame kind.
+	 *
+	 * @return array{title: string, text: string}
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private function words(array $placement, string $kind): array {
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		$content  = (array) ($placement['content'] ?? []);
+		$title    = self::titleOf(placement: $placement, entry: ($this->entries[$widgetId] ?? []));
+		$text     = '';
 		if ($title === '' && (int) ($placement['showTitle'] ?? 1) === 0) {
 			// A renderer that draws its own heading from its content (LpLoading).
 			$field = (string) ($this->fallback()['ownHeading'][self::typeOf(widgetId: $widgetId)] ?? '');
@@ -368,31 +410,97 @@ class FirstPaintShell {
 			$text  = trim((string) ($content['description'] ?? ''));
 		}
 
+		return ['title' => $title, 'text' => $text];
+	}//end words()
+
+	/**
+	 * A frame's place and chrome: positions per column count, phone notice,
+	 * tile look, own cell and row fit.
+	 *
+	 * @param array<string, mixed>                                             $placement The placement.
+	 * @param array<int, array<string, array{x: int, y: int, w: int, h: int}>> $positions Positions per column count.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private function chrome(array $placement, array $positions): array {
+		$widgetId = (string) ($placement['widgetId'] ?? '');
+		$entry    = ($this->entries[$widgetId] ?? []);
+
 		return [
-			'id'           => $id,
-			'widgetId'     => $widgetId,
-			'title'        => $title,
-			'text'         => $text,
-			'kind'         => $kind,
-			'prose'        => (new FirstPaintProse())->html(widgetId: $widgetId, content: $content),
-			// The first announcement of an announcement frame, as text (REQ-FPS-012).
-			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
-			'positions'    => $byColumns,
-			'phoneHidden'  => ($entry['mobileReady'] ?? true) === false,
+			'positions'   => self::positionsOf(id: (string) ($placement['id'] ?? ''), positions: $positions),
+			'phoneHidden' => ($entry['mobileReady'] ?? true) === false,
 			// The name the phone's hidden-widgets notice gives it (FirstPaintPhoneNotice).
-			'phoneTitle'   => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
+			'phoneTitle'  => (new FirstPaintPhoneNotice())->title(placement: $placement, entry: $entry),
 			// A launcher tile is its own frame: no card border or padding, as WidgetWrapper's chromeless frame.
-			'tile'         => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
+			'tile'        => in_array(self::typeOf(widgetId: $widgetId), self::TILE_TYPES, true),
 			// The filled grid places each card at the placement's own cell.
-			'cell'         => [
-				'x' => (int) ($placement['gridX'] ?? 0),
-				'y' => (int) ($placement['gridY'] ?? 0),
-				'w' => (int) ($placement['gridWidth'] ?? 1),
-				'h' => (int) ($placement['gridHeight'] ?? 1),
-			],
-			'fitRows'      => ($content['fitRows'] ?? false) === true,
+			'cell'        => self::cellOf(placement: $placement),
+			'fitRows'     => (((array) ($placement['content'] ?? []))['fitRows'] ?? false) === true,
 		];
-	}//end frame()
+	}//end chrome()
+
+	/**
+	 * One placement's position per column count.
+	 *
+	 * @param string                                                           $id        The placement id.
+	 * @param array<int, array<string, array{x: int, y: int, w: int, h: int}>> $positions Positions per column count.
+	 *
+	 * @return array<int, array{x: int, y: int, w: int, h: int}>
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private static function positionsOf(string $id, array $positions): array {
+		$byColumns = [];
+		foreach ($positions as $count => $byId) {
+			$byColumns[$count] = $byId[$id];
+		}
+
+		return $byColumns;
+	}//end positionsOf()
+
+	/**
+	 * The placement's own grid cell.
+	 *
+	 * @param array<string, mixed> $placement The placement.
+	 *
+	 * @return array{x: int, y: int, w: int, h: int}
+	 *
+	 * @spec openspec/changes/first-paint-announcement-card/tasks.md#task-1.2
+	 */
+	private static function cellOf(array $placement): array {
+		return [
+			'x' => (int) ($placement['gridX'] ?? 0),
+			'y' => (int) ($placement['gridY'] ?? 0),
+			'w' => (int) ($placement['gridWidth'] ?? 1),
+			'h' => (int) ($placement['gridHeight'] ?? 1),
+		];
+	}//end cellOf()
+
+	/**
+	 * The text cards a frame carries: the first announcement of an announcement
+	 * frame (REQ-FPS-012) and a welcome banner's content, each null when the
+	 * placement is not one.
+	 *
+	 * @param string               $widgetId The placement's widget type.
+	 * @param array<string, mixed> $content  The placement's content.
+	 *
+	 * @return array{announcement: array{category: string, title: string, body: string}|null, banner: array<string, mixed>|null}
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-the-server-renders-the-page-header-as-text-req-fps-001
+	 */
+	private function textCards(string $widgetId, array $content): array {
+		$banner = null;
+		if ((new FirstPaintBanner())->applies(widgetId: $widgetId, content: $content) === true) {
+			$banner = $content;
+		}
+
+		return [
+			'announcement' => (new FirstPaintAnnouncement())->card(widgetId: $widgetId, content: $content, reads: $this->reads),
+			'banner'       => $banner,
+		];
+	}//end textCards()
 
 	/**
 	 * The page header: the title widget when the dashboard has one

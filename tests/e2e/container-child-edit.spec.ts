@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,7 +11,9 @@
  * Before #3499 AC3 a moved or resized child snapped back after Save: the inner
  * grid's change handler looked for a data attribute the children do not carry.
  *
- * @e2e openspec/specs/container-widget/spec.md
+ *   @e2e container-widget::a-child-moved-inside-the-container-stays-there
+ *   @e2e container-widget::a-child-resized-inside-the-container-keeps-its-new-size
+ *   @e2e container-widget::a-child-removed-from-its-menu-is-gone-after-save
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -218,6 +220,7 @@ test.afterAll(async () => {
 	await admin.dispose()
 })
 
+// @e2e container-widget::a-child-moved-inside-the-container-stays-there
 test('a child moved inside the container is stored there, the widgets around it stay put', async ({
 	page,
 }) => {
@@ -265,6 +268,7 @@ test('a child moved inside the container is stored there, the widgets around it 
 	await expect(childCell(page, FIRST)).toHaveAttribute('gs-y', String(first.gridY))
 })
 
+// @e2e container-widget::a-child-resized-inside-the-container-keeps-its-new-size
 test('a child resized inside the container keeps its new size', async ({ page }) => {
 	const before = (await storedChildren()).find(
 		(child) => child.content?.text === SECOND,
@@ -300,6 +304,7 @@ test('a child resized inside the container keeps its new size', async ({ page })
 	])
 })
 
+// @e2e container-widget::a-child-removed-from-its-menu-is-gone-after-save
 test('a child removed from its menu is gone from the container after Save', async ({
 	page,
 }) => {

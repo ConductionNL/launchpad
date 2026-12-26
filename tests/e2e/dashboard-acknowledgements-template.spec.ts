@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -47,6 +47,7 @@ import {
 	updatePlacement,
 } from './fixtures/acknowledgements.ts'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { openedLegacyCopy } from './support/adminTemplates.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -142,12 +143,15 @@ async function resync(): Promise<void> {
 }
 
 /**
- * A member's first request, which hands them their copy of the template.
+ * The member's copy of the template, as members hold them from before opening
+ * LaunchPad stopped handing one out (#4547), chosen as the dashboard LaunchPad
+ * opens for them.
  *
  * @param who the member.
  * @return nothing.
  */
 async function receiveCopy(who: Principal): Promise<void> {
+	await openedLegacyCopy(who, templateId!)
 	const res = await who.api.get(`${API}/dashboard`)
 	expect(res.status(), await res.text()).toBe(200)
 	const body = await res.json()

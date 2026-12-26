@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,7 +24,6 @@
  * wording, the one the product ships; phone-hidden-widgets-named.spec.ts
  * asserts the link is gone.
  *
- * @e2e openspec/specs/launchpad-mobile-remote-access/spec.md
  */
 
 import type { Page } from '@playwright/test'

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,6 +28,18 @@ describe('Views grid layout change', () => {
 			onEditHistory: vi.fn(),
 		}
 		expect(Views.computed.gridListeners.call(host)).toEqual({})
+	})
+
+	it('hands what the grid reports in edit mode to the page editor, as before', () => {
+		const host = {
+			isEditMode: true,
+			onEditPageChange: vi.fn(),
+			onEditHistory: vi.fn(),
+			onEditCellContextMenu: vi.fn(),
+		}
+		const listeners = Views.computed.gridListeners.call(host)
+		expect(listeners.change).toBe(host.onEditPageChange)
+		expect(listeners.history).toBe(host.onEditHistory)
 	})
 
 	it('has no layout-change handler left: edit mode saves through the page editor', () => {

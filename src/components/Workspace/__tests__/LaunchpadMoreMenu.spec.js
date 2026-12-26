@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -72,6 +72,14 @@ async function openMenu(props = {}) {
 	})
 	wrapper.vm.open = true
 	await flushPromises()
+	// The Powered by footer is an on-demand import: wait for it, not for a tick.
+	if (!props.hideFooter) {
+		await vi.waitFor(() =>
+			expect(wrapper.find('[data-testid="more-menu-footer"]').exists()).toBe(
+				true,
+			),
+		)
+	}
 	return wrapper
 }
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -42,6 +42,14 @@ describe('AnnouncementDialog editing', () => {
 		expect(toLocalInput('nonsense')).toBe('')
 	})
 
+	it('fills the categories from the list, else the single category (REQ-ANN-020)', () => {
+		expect(
+			formFromAnnouncement({ category: 'HR', categories: ['HR', 'IT'] })
+				.categories,
+		).toEqual(['HR', 'IT'])
+		expect(formFromAnnouncement({ category: 'HR' }).categories).toEqual(['HR'])
+	})
+
 	it('fills the form from a stored announcement', () => {
 		const form = formFromAnnouncement({
 			kind: 'notice',
@@ -57,7 +65,7 @@ describe('AnnouncementDialog editing', () => {
 		})
 		expect(form.kind).toBe('notice')
 		expect(form.title).toBe('Onderhoud')
-		expect(form.category).toBe('')
+		expect(form.categories).toEqual([])
 		expect(form.targetGroups).toEqual(['Burgerzaken'])
 		expect(form.requiresConfirmation).toBe(true)
 		expect(form.confirmBefore).toMatch(/^2026-1[12]-\d\d$/)

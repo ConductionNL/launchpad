@@ -112,7 +112,7 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 		$this->dashboardService = $this->createMock(DashboardService::class);
 		$this->permissionService = $this->createMock(PermissionService::class);
-		$this->groupCreation = $this->createMock(originalClassName: GroupDashboardCreation::class);
+		$this->groupCreation = $this->createMock(GroupDashboardCreation::class);
 		$this->treeService = $this->createMock(DashboardTreeService::class);
 		$this->versionService = $this->createMock(DashboardVersionService::class);
 		// The version service runs the save it wraps (REQ-VERS-010).
@@ -158,6 +158,20 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 			), responses: new UserResponses(userId: $userId, responseHelper: new ResponseHelper(logger: new NullLogger())))
 		);
 	}//end makeController()
+
+	/**
+	 * Stub what PermissionService answers for the group update: edit rights
+	 * on the dashboard, and the admin right that renames it.
+	 *
+	 * @param bool $edit  What canEditDashboard() answers.
+	 * @param bool $admin What administersGroupDashboards() answers.
+	 *
+	 * @return void
+	 */
+	private function grantGroupEdit(bool $edit, bool $admin): void {
+		$this->permissionService->method('canEditDashboard')->willReturn($edit);
+		$this->permissionService->method('administersGroupDashboards')->willReturn($admin);
+	}//end grantGroupEdit()
 
 	/**
 	 * Build a minimal Dashboard entity for use in stubs.
@@ -432,14 +446,12 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * `updateGroup()` is admin-only via the `#[AuthorizedAdminSetting]`
-	 * attribute — see `testCreateGroupReturns201ForAdmin()` docblock for
-	 * why the non-admin-403 scenario is no longer a controller-body unit
-	 * test.
+	 * An administrator renames a group dashboard through the group route.
 	 *
 	 * @return void
 	 */
 	public function testUpdateGroupReturns200ForAdmin(): void {
+		$this->grantGroupEdit(edit: true, admin: true);
 		$updated = $this->makeDashboard(
 			uuid: 'dash-1',
 			groupId: 'marketing',
@@ -470,12 +482,13 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
 	 */
 	public function testUpdateGroupSavesWithItsVersion(): void {
+		$this->grantGroupEdit(edit: true, admin: true);
 		$stored = $this->makeDashboard(uuid: 'dash-1', groupId: 'marketing', type: Dashboard::TYPE_GROUP_SHARED);
 		$stored->setId(42);
 		$this->dashboardService->method('findGroupDashboard')->willReturn($stored);
 		$this->dashboardService->expects($this->once())->method('updateGroupShared')->willReturn($stored);
 
-		$versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versions = $this->createMock(DashboardVersionService::class);
 		$versions->expects($this->once())->method('saveWithVersion')
 			->with(42, 'admin', $this->isInstanceOf(className: \Closure::class))
 			->willReturnCallback(static fn (int $dashboardId, string $createdBy, \Closure $save): Dashboard => $save());
@@ -485,6 +498,30 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
 	}//end testUpdateGroupSavesWithItsVersion()
+
+	/**
+	 * An administrator sets a group dashboard's icon and look through the
+	 * group route (the owner route refuses them on a group dashboard), and
+	 * the fields the request leaves out stay out of the patch.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-9
+	 */
+	public function testUpdateGroupPassesTheIconAndTheLook(): void {
+		$this->grantGroupEdit(edit: true, admin: true);
+		$stored = $this->makeDashboard(uuid: 'dash-1', groupId: 'marketing', type: Dashboard::TYPE_GROUP_SHARED);
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => ['themeAccent' => '#0082c9'][$key] ?? $default
+		);
+		$this->dashboardService->expects($this->once())->method('updateGroupShared')
+			->with('admin', 'marketing', 'dash-1', ['icon' => 'mdi-sale', 'themeAccent' => '#0082c9'])
+			->willReturn($stored);
+
+		$response = $this->makeController(userId: 'admin')->updateGroup(groupId: 'marketing', uuid: 'dash-1', icon: 'mdi-sale');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+	}//end testUpdateGroupPassesTheIconAndTheLook()
 
 	// -------------------------------------------------------------------------
 	// REQ-DASH-014 — DELETE /api/dashboards/group/{groupId}/{uuid} (deleteGroup)
@@ -560,23 +597,28 @@ class DashboardApiControllerGroupSharedTest extends TestCase {
 	// -------------------------------------------------------------------------
 
 	/**
-	 * `updateGroup()`, `deleteGroup()` and `setGroupDefault()` MUST carry
+	 * `deleteGroup()` and `setGroupDefault()` MUST carry
 	 * `#[AuthorizedAdminSetting]` rather than relying on an in-body
 	 * `isAdmin()` check layered on a permissive `#[NoAdminRequired]`
 	 * attribute (ADR-005 gate-semantic-auth). `createGroup()` is open to
-	 * Editors in the group (REQ-DASH-014), so it carries `#[NoAdminRequired]`
-	 * and checks `GroupDashboardCreation::allows()` in its body.
+	 * Editors in the group (REQ-DASH-014) and `updateGroup()` to the group's
+	 * admins for layout and columns (REQ-PERM-012), so both carry
+	 * `#[NoAdminRequired]` and check permissions in their body; with
+	 * `#[AuthorizedAdminSetting]` a group admin got edit mode and then a 403
+	 * on every save.
 	 *
 	 * @return void
 	 */
 	public function testGroupEndpointsCarryAuthorizedAdminSettingAttribute(): void {
 		$reflection = new \ReflectionClass(DashboardApiController::class);
 
-		$create = $reflection->getMethod('createGroup');
-		$this->assertNotEmpty(actual: $create->getAttributes(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class));
-		$this->assertEmpty(actual: $create->getAttributes(\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class));
+		foreach (['createGroup', 'updateGroup'] as $methodName) {
+			$open = $reflection->getMethod($methodName);
+			$this->assertNotEmpty(actual: $open->getAttributes(\OCP\AppFramework\Http\Attribute\NoAdminRequired::class));
+			$this->assertEmpty(actual: $open->getAttributes(\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class));
+		}
 
-		foreach (['updateGroup', 'deleteGroup', 'setGroupDefault'] as $methodName) {
+		foreach (['deleteGroup', 'setGroupDefault'] as $methodName) {
 			$method = $reflection->getMethod($methodName);
 			$attributes = $method->getAttributes(
 				\OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting::class

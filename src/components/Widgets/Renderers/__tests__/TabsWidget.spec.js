@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -133,5 +133,14 @@ describe('TabsWidget', () => {
 		expect(panel.props('inTab')).toBe(true)
 		panel.vm.$emit('addChild')
 		expect(wrapper.emitted('addChild')[0]).toEqual([{ tabKey: 'b' }])
+	})
+
+	// REQ-TABS-005: a Tabs nested in a well gets no addable from ContainerChild,
+	// so its open tab offers no Add widget here and nothing nests deeper from it.
+	it('a nested Tabs (not addable) keeps its open tab closed to adding', async () => {
+		const wrapper = mountTabs({ editMode: true })
+		await wrapper.findAll('[role="tab"]')[1].trigger('click')
+		const panel = wrapper.findComponent({ name: 'ContainerWidget' })
+		expect(panel.props('addable')).toBe(false)
 	})
 })

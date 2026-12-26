@@ -51,19 +51,14 @@ final class EmbedUsageEvent {
 	 *
 	 * @var integer
 	 */
-	private const MEDIUM_BELOW = 1200;
+	private const MEDIUM_BELOW = 1280;
 
 	/**
 	 * The stored event.
 	 *
 	 * @param string      $tokenId       The token.
-	 * @param string      $eventType     One of TYPES (anything else is a pageView).
-	 * @param string|null $origin        The Origin header.
-	 * @param string|null $referer       The Referer header, used only for its origin.
-	 * @param string|null $userAgent     The User-Agent header, kept only as family, major and hash.
-	 * @param string|null $viewport      A width, "WxH" or a bucket name, from the SDK.
-	 * @param int         $status        The response status code.
-	 * @param int         $latencyMs     The response latency.
+	 * @param EmbedAnswer $answer        What the request was answered.
+	 * @param EmbedVisit  $visit         What the embedding page sent.
 	 * @param string      $timestamp     ISO 8601.
 	 * @param string|null $correlationId A request correlation id.
 	 *
@@ -73,36 +68,31 @@ final class EmbedUsageEvent {
 	 */
 	public static function build(
 		string $tokenId,
-		string $eventType,
-		?string $origin,
-		?string $referer,
-		?string $userAgent,
-		?string $viewport,
-		int $status,
-		int $latencyMs,
+		EmbedAnswer $answer,
+		EmbedVisit $visit,
 		string $timestamp,
 		?string $correlationId=null,
 	): array {
 		$type = 'pageView';
-		if (in_array($eventType, self::TYPES, true) === true) {
-			$type = $eventType;
+		if (in_array($answer->eventType, self::TYPES, true) === true) {
+			$type = $answer->eventType;
 		}
 
 		$hash = null;
-		if ($userAgent !== null && $userAgent !== '') {
-			$hash = hash('sha256', $userAgent);
+		if ($visit->userAgent !== null && $visit->userAgent !== '') {
+			$hash = hash('sha256', $visit->userAgent);
 		}
 
 		return [
 			'tokenId'            => $tokenId,
 			'eventType'          => $type,
-			'hostOrigin'         => self::hostOrigin(origin: $origin, referer: $referer),
-			'userAgent'          => self::browser(userAgent: (string)$userAgent),
+			'hostOrigin'         => self::hostOrigin(origin: $visit->origin, referer: $visit->referer),
+			'userAgent'          => self::browser(userAgent: (string)$visit->userAgent),
 			'userAgentHash'      => $hash,
-			'viewportSize'       => self::viewportBucket(viewport: $viewport),
+			'viewportSize'       => self::viewportBucket(viewport: $visit->viewport),
 			'timestamp'          => $timestamp,
-			'responseStatusCode' => $status,
-			'responseLatencyMs'  => max(0, $latencyMs),
+			'responseStatusCode' => $answer->status,
+			'responseLatencyMs'  => max(0, $answer->latencyMs),
 			'correlationId'      => $correlationId,
 		];
 	}//end build()
@@ -120,26 +110,66 @@ final class EmbedUsageEvent {
 	 */
 	public static function hostOrigin(?string $origin, ?string $referer): ?string {
 		foreach ([$origin, $referer] as $candidate) {
-			if ($candidate === null || $candidate === '' || $candidate === 'null') {
-				continue;
+			$found = self::webOrigin(candidate: (string) $candidate);
+			if ($found !== '') {
+				return $found;
 			}
-
-			$parts = parse_url($candidate);
-			$scheme = strtolower((string)($parts['scheme'] ?? ''));
-			if (in_array($scheme, ['http', 'https'], true) === false || (string)($parts['host'] ?? '') === '') {
-				continue;
-			}
-
-			$port = '';
-			if (isset($parts['port']) === true) {
-				$port = ':' . $parts['port'];
-			}
-
-			return $scheme . '://' . strtolower((string)$parts['host']) . $port;
 		}
 
 		return null;
 	}//end hostOrigin()
+
+	/**
+	 * One header as a web origin: scheme, lower-case host and port of an http
+	 * or https address; '' otherwise.
+	 *
+	 * @param string $candidate The Origin or Referer header ('' when missing).
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
+	 */
+	private static function webOrigin(string $candidate): string {
+		if ($candidate === '' || $candidate === 'null') {
+			return '';
+		}
+
+		$parts  = parse_url($candidate);
+		$scheme = self::partOf(parts: $parts, key: 'scheme');
+		$host   = self::partOf(parts: $parts, key: 'host');
+		if (in_array($scheme, ['http', 'https'], true) === false || $host === '') {
+			return '';
+		}
+
+		return $scheme . '://' . $host . self::portSuffix(parts: $parts);
+	}//end webOrigin()
+
+	/**
+	 * One part of a parsed address in lower case, or ''.
+	 *
+	 * @param array<string, int|string>|false $parts The parsed address.
+	 * @param string                          $key   The part: scheme or host.
+	 *
+	 * @return string
+	 */
+	private static function partOf(array|false $parts, string $key): string {
+		return strtolower((string)($parts[$key] ?? ''));
+	}//end partOf()
+
+	/**
+	 * ':port' of a parsed address that names one, else ''.
+	 *
+	 * @param array<string, int|string>|false $parts The parsed address.
+	 *
+	 * @return string
+	 */
+	private static function portSuffix(array|false $parts): string {
+		if (isset($parts['port']) === false) {
+			return '';
+		}
+
+		return ':' . $parts['port'];
+	}//end portSuffix()
 
 	/**
 	 * Browser family and major version, e.g. "Firefox 125"; "Other" when unknown.
@@ -152,14 +182,16 @@ final class EmbedUsageEvent {
 	 */
 	public static function browser(string $userAgent): string {
 		// Order matters: Edge and Opera also say Chrome, Chrome also says Safari.
+		// A mobile Safari agent without Version/ is read by its iOS major.
 		$families = [
-			'Edge'    => '#Edg(?:e|A|iOS)?/(\d+)#',
-			'Opera'   => '#OPR/(\d+)#',
-			'Firefox' => '#(?:Firefox|FxiOS)/(\d+)#',
-			'Chrome'  => '#(?:Chrome|CriOS)/(\d+)#',
-			'Safari'  => '#Version/(\d+)[.\d]* (?:Mobile/\S+ )?Safari/#',
+			['Edge', '#Edg(?:e|A|iOS)?/(\d+)#'],
+			['Opera', '#OPR/(\d+)#'],
+			['Firefox', '#(?:Firefox|FxiOS)/(\d+)#'],
+			['Chrome', '#(?:Chrome|CriOS)/(\d+)#'],
+			['Safari', '#Version/(\d+)[.\d]* (?:Mobile/\S+ )?Safari/#'],
+			['Safari', '#(?:iPhone|iPad|iPod).* OS (\d+)_[\d_]* like Mac OS X.*Safari/#'],
 		];
-		foreach ($families as $family => $pattern) {
+		foreach ($families as [$family, $pattern]) {
 			if (preg_match($pattern, $userAgent, $match) === 1) {
 				return $family . ' ' . $match[1];
 			}

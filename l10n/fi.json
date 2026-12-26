@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Aseta sijainti",
         "check and x both count as read": "sekä valintamerkki että rasti lasketaan luetuksi",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed}/{audience} kollegaa vahvisti",
         "Read, do not show again": "Luettu, älä näytä uudelleen",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Muuten",
         "A person": "Henkilö",
         "Search for a person": "Etsi henkilöä",
+        "Pick or type a category": "Valitse tai kirjoita luokka",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Ilman valintaa koontinäyttö siirtyy jollekulle, jolla on siihen täydet oikeudet, tai se poistetaan. Jaot säilyvät.",
         "Start date of new colleagues": "Uusien kollegoiden aloituspäivä",
         "A website or a page on this Nextcloud.": "Verkkosivusto tai sivu tässä Nextcloudissa.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Linkki tähän sisältöön on vanhentunut.",
         "The link to this content has been withdrawn.": "Linkki tähän sisältöön on peruttu.",
         "This content cannot be shown on this website.": "Tätä sisältöä ei voi näyttää tällä verkkosivustolla.",
+        "Launchpad is not available for your account.": "Launchpad ei ole käytettävissä tililläsi.",
         "The content could not be loaded.": "Sisältöä ei voitu ladata.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n pyyntö saapui tunnuksen perumisen jälkeen.", "%n pyyntöä saapui tunnuksen perumisen jälkeen."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n upotustunnus käyttää tätä teemaa ja palaa oletusteemaan.", "%n upotustunnusta käyttää tätä teemaa ja palaa oletusteemaan."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Tervehdys, joka kertoo päiväsi yhdellä lauseella ja sen, mikä on ensin.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Tervehtii lukijaa ja luettelee tämän päivän ensimmäiset asiat. Määrät ja lähteet tulevat koontinäytön mukana.",
         "Title of the card": "Kortin otsikko",
+        "Hex wave background": "Kuusikulmioaallon tausta",
+        "Image in the hex wave": "Kuva kuusikulmioaallossa",
         "Today first": "Tänään ensin",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Säiliö kokoaa ruutuja yhteen. Ruudut tulevat sovellusvalikosta, itse kokoamastasi luettelosta tai molemmista.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dynaaminen luettelo: säiliö seuraa katsojan sovellusvalikkoa, joten jokainen katsoja näkee omat sovelluksensa.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Kuinka kauan luotuja tiedostoja ja ajotietoja säilytetään.",
         "When the export runs next.": "Milloin vienti ajetaan seuraavaksi.",
         "When the export last ran.": "Milloin vienti ajettiin viimeksi.",
-        "How the last run went.": "Miten viimeisin ajo onnistui."
+        "How the last run went.": "Miten viimeisin ajo onnistui.",
+        "New from a template": "Uusi mallipohjasta",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Valitse lähtökohta. Saat oman kojelaudan sen widgeteineen, ja voit muuttaa kaiken.",
+        "The templates could not be loaded.": "Mallipohjia ei voitu ladata.",
+        "There are no templates for you yet.": "Sinulle ei ole vielä mallipohjia.",
+        "Use the template {name}": "Käytä mallipohjaa {name}",
+        "Use this template": "Käytä tätä mallipohjaa",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Ryhmän koontinäyttö on tavallinen koontinäyttö, joka jaetaan ryhmän kanssa. Tee siitä oletus, niin se avautuu ryhmälle ensimmäisenä. Koko organisaation oletus avautuu kaikille, joiden ryhmillä ei ole omaa.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Mallipohjat ovat lähtökohtia. Kun joku valitsee pohjan kohdasta Uusi mallipohjasta, hän saa oman koontinäytön. Ensimmäisenä avautuvan näkymän asetat välilehdellä Ryhmän koontinäytöt.",
+        "Whole organisation": "Koko organisaatio",
+        "Give the tile a name.": "Anna ruudulle nimi.",
+        "Enter the web address the tile opens.": "Anna verkko-osoite, jonka ruutu avaa."
     }
 }

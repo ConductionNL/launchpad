@@ -33,6 +33,7 @@ use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUserManager;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -64,17 +65,17 @@ class RoleFeaturePermissionSaveTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->permMapper = $this->createMock(originalClassName: RoleFeaturePermissionMapper::class);
-		$this->defaultMapper = $this->createMock(originalClassName: RoleLayoutDefaultMapper::class);
+		$this->permMapper = $this->createMock(RoleFeaturePermissionMapper::class);
+		$this->defaultMapper = $this->createMock(RoleLayoutDefaultMapper::class);
 
 		$this->service = new RoleFeaturePermissionService(
 			permissionMapper: $this->permMapper,
 			defaultMapper: $this->defaultMapper,
-			placementMapper: $this->createMock(originalClassName: WidgetPlacementMapper::class),
-			adminSettings: $this->createMock(originalClassName: AdminSettingsService::class),
-			adminTemplateService: $this->createMock(originalClassName: AdminTemplateService::class),
-			userManager: $this->createMock(originalClassName: IUserManager::class),
-			groupManager: $this->createMock(originalClassName: IGroupManager::class),
+			placementMapper: $this->createMock(WidgetPlacementMapper::class),
+			adminSettings: $this->createMock(AdminSettingsService::class),
+			adminTemplateService: $this->createMock(AdminTemplateService::class),
+			userManager: $this->createMock(IUserManager::class),
+			groupManager: $this->createMock(IGroupManager::class),
 		);
 	}//end setUp()
 
@@ -223,10 +224,10 @@ class RoleFeaturePermissionSaveTest extends TestCase {
 	}//end incompleteLayoutKeys()
 
 	/**
-	 * @dataProvider incompleteLayoutKeys
 	 * @param array $data Data.
 	 * @return void
 	 */
+	#[DataProvider('incompleteLayoutKeys')]
 	public function testSaveLayoutDefaultRejectsMissingKeys(array $data): void {
 		$this->defaultMapper->expects($this->never())->method('insert');
 

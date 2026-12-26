@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -254,7 +254,8 @@ test.describe('video widget: storing a Nextcloud file (REQ-VID-002, REQ-VID-004)
 		await expect(
 			dialog.getByText('Detected: Nextcloud file', { exact: true }),
 		).toBeVisible()
-		await dialog.getByLabel(/^nextcloud file id/i).fill(String(clipId))
+		// No file id field to type into since nextcloud-vue #3251: the form
+		// takes the id from the Files link's `fileid` itself.
 
 		const placement = await submitVideoForm(page, dialog, api, dashboard!.id)
 		seeded.push(Number(placement.id))

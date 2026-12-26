@@ -26,6 +26,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCA\LaunchPad\Service\ShowcaseArchive;
 use OCA\LaunchPad\Service\ShowcasePlatform;
 use OCA\LaunchPad\Service\ShowcaseStores;
 use OCP\Dashboard\IManager;
@@ -47,19 +48,19 @@ class DemoShowcasesBranchesTest extends TestCase {
 	private string $fixtureDir;
 
 	protected function setUp(): void {
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->dashboardManager = $this->createMock(originalClassName: IManager::class);
-		$urlGenerator = $this->createMock(originalClassName: IURLGenerator::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->dashboardManager = $this->createMock(IManager::class);
+		$urlGenerator = $this->createMock(IURLGenerator::class);
 		$urlGenerator->method('imagePath')->willReturnCallback(
 			static fn (string $app, string $file): string => 'img:' . $file
 		);
 
 		$this->service = new DemoShowcasesService(
 			new ShowcaseStores(
-				$this->createMock(originalClassName: DashboardMapper::class),
-				$this->createMock(originalClassName: WidgetPlacementMapper::class),
-				$this->createMock(originalClassName: IDBConnection::class),
-				$this->createMock(originalClassName: ILockingProvider::class),
+				$this->createMock(DashboardMapper::class),
+				$this->createMock(WidgetPlacementMapper::class),
+				$this->createMock(IDBConnection::class),
+				$this->createMock(ILockingProvider::class),
 			),
 			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $urlGenerator),
 			new NullLogger(),
@@ -106,16 +107,14 @@ class DemoShowcasesBranchesTest extends TestCase {
 	}
 
 	/**
-	 * Call the private payload loader.
+	 * Read the dashboard payload of an archive.
 	 *
 	 * @param string $path The archive path.
 	 *
 	 * @return array<string,mixed>
 	 */
 	private function loadPayload(string $path): array {
-		$method = new ReflectionMethod(DemoShowcasesService::class, 'loadDashboardPayload');
-
-		return $method->invoke($this->service, $path);
+		return (new ShowcaseArchive(logger: new NullLogger()))->dashboardPayload(zipPath: $path);
 	}
 
 	public function testCorruptArchiveHasNoDescriptor(): void {
@@ -174,7 +173,7 @@ class DemoShowcasesBranchesTest extends TestCase {
 	}
 
 	public function testPartitionKeepsTilesOwnAndRegisteredTypesInOrder(): void {
-		$registered = $this->createMock(originalClassName: IWidget::class);
+		$registered = $this->createMock(IWidget::class);
 		$registered->method('getId')->willReturn('nc-registered');
 		$this->dashboardManager->method('getWidgets')->willReturn([$registered]);
 
@@ -239,12 +238,12 @@ class DemoShowcasesBranchesTest extends TestCase {
 	public function testTheDataDirDefaultsToTheShippedShowcases(): void {
 		$service = new DemoShowcasesService(
 			new ShowcaseStores(
-				$this->createMock(originalClassName: DashboardMapper::class),
-				$this->createMock(originalClassName: WidgetPlacementMapper::class),
-				$this->createMock(originalClassName: IDBConnection::class),
-				$this->createMock(originalClassName: ILockingProvider::class),
+				$this->createMock(DashboardMapper::class),
+				$this->createMock(WidgetPlacementMapper::class),
+				$this->createMock(IDBConnection::class),
+				$this->createMock(ILockingProvider::class),
 			),
-			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $this->createMock(originalClassName: IURLGenerator::class)),
+			new ShowcasePlatform($this->appConfig, $this->dashboardManager, $this->createMock(IURLGenerator::class)),
 			new NullLogger(),
 		);
 

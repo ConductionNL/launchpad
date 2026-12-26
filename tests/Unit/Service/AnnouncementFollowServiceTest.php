@@ -23,15 +23,17 @@ use OCA\LaunchPad\Db\AnnouncementFollowMapper;
 use OCA\LaunchPad\Service\AnnouncementFollowService;
 use OCA\LaunchPad\Service\AnnouncementInput;
 use OCP\AppFramework\Utility\ITimeFactory;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AnnouncementFollowService.
- *
- * @covers \OCA\LaunchPad\Service\AnnouncementFollowService
- * @uses   \OCA\LaunchPad\Service\AnnouncementInput
- * @uses   \OCA\LaunchPad\Db\AnnouncementFollow
  */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementFollowService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AnnouncementInput::class)]
+#[UsesClass(\OCA\LaunchPad\Db\AnnouncementFollow::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryList::class)]
 class AnnouncementFollowServiceTest extends TestCase {
 
 	/**

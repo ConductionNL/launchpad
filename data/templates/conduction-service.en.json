@@ -1,0 +1,28 @@
+{
+	"_comment": [
+		"English texts of the shipped template conduction-service.json. At install every translatable text of a widget becomes a language map: the Dutch text and its English value here (ShippedTemplateService::withLanguages).",
+		"Each key is a Dutch text of conduction-service.json; the same texts and values as data/demo-seed/conduction-boards.en.json."
+	],
+	"language": "en",
+	"strings": {
+		"Alle berichten": "All messages",
+		"Alle tickets": "All tickets",
+		"Beantwoorden": "Reply",
+		"In behandeling": "In progress",
+		"Je klanttickets, de omgevingen en je team in één scherm.": "Your customer tickets, the environments and your team on one screen.",
+		"Klanttickets": "Customer tickets",
+		"Nieuw": "New",
+		"Omgevingen": "Environments",
+		"Oppakken": "Pick up",
+		"Status": "Status",
+		"Team Dienstverlening": "Services team",
+		"Ticket": "Ticket",
+		"Van Conduction": "From Conduction",
+		"Wacht op klant": "Waiting for customer",
+		"Werkbord": "Board",
+		"open op jouw naam": "open in your name",
+		"{count} met een storing": "{count} with a fault",
+		"{reference} · {client.name}": "{reference} · {client.name}",
+		"{count} over de SLA": "{count} past the SLA"
+	}
+}

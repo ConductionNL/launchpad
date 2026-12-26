@@ -54,12 +54,12 @@ class WorkspaceBootReadsTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->tiles = $this->createMock(originalClassName: TileService::class);
-		$this->acknowledgements = $this->createMock(originalClassName: AcknowledgementServiceInterface::class);
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$this->actionAuth = $this->createMock(originalClassName: ActionAuthService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->userSession->method('getUser')->willReturn($this->createMock(originalClassName: IUser::class));
+		$this->tiles = $this->createMock(TileService::class);
+		$this->acknowledgements = $this->createMock(AcknowledgementServiceInterface::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
+		$this->actionAuth = $this->createMock(ActionAuthService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn($this->createMock(IUser::class));
 	}//end setUp()
 
 	/**
@@ -96,12 +96,13 @@ class WorkspaceBootReadsTest extends TestCase {
 		$pending = ['count' => 1, 'items' => [['announcementKey' => 'a1']]];
 		$this->acknowledgements->method('getPending')->with('pieter')->willReturn($pending);
 		$this->dashboards->method('getDefaultPreference')->with('pieter')->willReturn('uuid-1');
+		$this->dashboards->method('getStartUuid')->with('pieter')->willReturn('uuid-1');
 
 		$reads = $this->reads()->firstLoad(userId: 'pieter');
 
 		self::assertSame(expected: [$tile->jsonSerialize()], actual: $reads['tiles']);
 		self::assertSame(expected: $pending, actual: $reads['pendingAcknowledgements']);
-		self::assertSame(expected: ['uuid' => 'uuid-1'], actual: $reads['defaultDashboard']);
+		self::assertSame(expected: ['uuid' => 'uuid-1', 'startUuid' => 'uuid-1'], actual: $reads['defaultDashboard']);
 	}//end testFirstLoadCarriesTheTilesAcknowledgementsAndDefault()
 
 	/**
@@ -132,7 +133,7 @@ class WorkspaceBootReadsTest extends TestCase {
 		$this->dashboards->method('getDefaultPreference')->willReturn('');
 
 		self::assertSame(
-			expected: ['tiles' => [], 'defaultDashboard' => ['uuid' => '']],
+			expected: ['tiles' => [], 'defaultDashboard' => ['uuid' => '', 'startUuid' => '']],
 			actual: $this->reads()->firstLoad(userId: 'pieter')
 		);
 	}//end testFailingAcknowledgementsAreLeftOut()

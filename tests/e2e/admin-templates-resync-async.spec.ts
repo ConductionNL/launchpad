@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,8 +10,9 @@
  * The scenario was excluded with "needs more than 50 provisioned copies and a
  * cron run of TemplateResyncJob, which the e2e instance does not run on
  * demand". Both can be had. The copies are 51 throwaway members of one group,
- * each of whom opens LaunchPad once (`GET /api/dashboard`), which is how
- * admin-templates-resync.spec.ts hands out its copies. The job is run on
+ * each holding a copy in the shape instances carry from before the hand-out
+ * went (support/adminTemplates.ts legacyCopy), as
+ * admin-templates-resync.spec.ts seeds its copies. The job is run on
  * demand with `occ background-job:execute --force-execute`, as
  * dashboard-view-analytics-history.spec.ts runs its purge job
  * (support/occ.ts). The scenario's 800 users are an example; what the product
@@ -47,10 +48,10 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import {
-	activeDashboard,
 	deleteTemplates,
 	getTemplate,
 	importTemplate,
+	legacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	setAllowUserDashboards,
@@ -180,7 +181,7 @@ test.beforeAll(async () => {
 		const who = await createPrincipal(admin, `e2e-rsa-${i}`)
 		copies.push({ who, dashboardId: 0 })
 		await addToGroup(admin, who.username, group)
-		const first = await activeDashboard(who.api)
+		const first = await legacyCopy(who.api, who.username, template.id)
 		expect(
 			first.dashboard?.basedOnTemplate,
 			`${who.username} must hold a copy`,

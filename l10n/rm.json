@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Definir il lieu",
         "check and x both count as read": "il crutsch ed il x quintan omadus sco legì",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} da {audience} collegas han confermà",
         "Read, do not show again": "Legì, betg pli mussar",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Uschiglio",
         "A person": "Ina persuna",
         "Search for a person": "Tschertgar ina persuna",
+        "Pick or type a category": "Tschernai u scrivai ina categoria",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Senza tscherna va in dashboard tar insatgi cun dretgs cumplets, u el vegn stizzà. Las divisiuns restan.",
         "Start date of new colleagues": "Data d'entschatta da collegas novs",
         "A website or a page on this Nextcloud.": "Ina website u ina pagina sin quest Nextcloud.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "La colliaziun a quest cuntegn è scadida.",
         "The link to this content has been withdrawn.": "La colliaziun a quest cuntegn è vegnida retratga.",
         "This content cannot be shown on this website.": "Quest cuntegn na po betg vegnir mussà sin questa website.",
+        "Launchpad is not available for your account.": "Launchpad n’è betg disponibel per Voss conto.",
         "The content could not be loaded.": "Il cuntegn n'ha betg pudì vegnir chargià.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n dumondas èn arrivadas suenter che il token è vegnì revocà.", "%n dumondas èn arrivadas suenter che il token è vegnì revocà."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n tokens d'integraziun duvran quest tema e returnan al tema predefinì.", "%n tokens d'integraziun duvran quest tema e returnan al tema predefinì."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "In salid cun tia di en ina frase e cun quai che vegn l'emprim.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Salida il lectur e fa ina glista da las emprimas chaussas dad oz. Las numeraziuns e las funtaunas vegnan cun il tabladi.",
         "Title of the card": "Titel da la charta",
+        "Hex wave background": "Fund cun unda da sesavels",
+        "Image in the hex wave": "Maletg en l'unda da sesavels",
         "Today first": "Oz l'emprim",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "In container unescha plattinas. Las plattinas vegnan dal menu d'apps, d'ina glista che Vus cumponis sez u da tuts dus.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Ina glista dinamica: il container suonda il menu d'apps da la persuna che guarda, uschia vesa mintgina e mintgin sias atgnas apps.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Quant ditg che datotecas generadas e protocols dals decurs vegnan conservads.",
         "When the export runs next.": "Cura che l'export vegn exequì la proxima giada.",
         "When the export last ran.": "Cura che l'export è vegnì exequì l'ultima giada.",
-        "How the last run went.": "Co ch'il davos decurs è ì."
+        "How the last run went.": "Co ch'il davos decurs è ì.",
+        "New from a template": "Nov d'in model",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Tscherna in punct da partenza. Ti survegns tes agen dashboard cun ses widgets e pos midar tut.",
+        "The templates could not be loaded.": "Ils models n'han betg pudì vegnir chargiads.",
+        "There are no templates for you yet.": "I na dat anc nagins models per tai.",
+        "Use the template {name}": "Utilisar il model {name}",
+        "Use this template": "Utilisar quest model",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "In tabla da gruppa è ina tabla normala che vegn partida cun ina gruppa. Fa ina da standard e quella s'avra l'emprima per questa gruppa. Il standard da l'entira organisaziun s'avra per tuttas e tuts, da las gruppas da las qualas nagina n'ha in.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Models èn puncts da partenza. Tgi che tscherna in sut Nov d'in model, survegn atgna tabla. Tge che s'avra l'emprim, fixeschas ti en il tab Tabladis da gruppa.",
+        "Whole organisation": "Entira organisaziun",
+        "Give the tile a name.": "Dà in num a la plattatscha.",
+        "Enter the web address the tile opens.": "Endatescha l'adressa web che la plattatscha avra."
     }
 }

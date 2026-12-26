@@ -496,6 +496,8 @@ An administrator MUST be able to define up to 10 custom profile fields, each wit
 - **THEN** after Pieter next signs in, his people card shows "Kantoorlocatie: Stadhuis, 3e verdieping"
 - **AND** Pieter sees the field read-only on his LaunchPad personal settings
 
+@e2e exclude covered by ProfileFieldsListenerTest::testSignInSyncsLdapThenMirrorsStandardFields, ProfileFieldServiceTest::testLdapFieldsSyncForLdapAccountsOnly and ::testPieterAddsHisSubjectsAndLdapFieldsStayReadOnly (phpunit)
+
 ### Requirement: People list their own expertise (REQ-PEX-002)
 
 A person MUST be able to fill the fields sourced from themselves on their LaunchPad personal settings, including tags for expertise.
@@ -659,10 +661,14 @@ the other sorts.
 - THEN it lists Sanne, Kees, Fatima in that order
 - AND Anouk is not listed
 
+@e2e exclude covered by PeopleWidgetServiceTest::testBirthdaySortListsTheNextBirthdaysFirst (phpunit)
+
 #### Scenario: A private birthdate
 - GIVEN Sanne's birthdate is private
 - WHEN Pieter's Birthdays card asks sorted by birthday
 - THEN Sanne is not listed
+
+@e2e exclude covered by PeopleWidgetServiceTest::testBirthdaySortLeavesOutAPrivateBirthdate (phpunit)
 
 ### Requirement: The demo seed can give people a birthday that stays current
 A seed MAY carry `birthdays: {offsets: {uid: days}, year}`. `demo:load` MUST write each existing user's profile
@@ -673,6 +679,8 @@ not exist.
 - GIVEN the zuiddrecht seed's `birthdays.offsets.sanne` is 0
 - WHEN `demo:load` runs
 - THEN Sanne's birthdate falls on today's month and day
+
+@e2e exclude covered by DemoSeedAccountsTest::testBirthdaysAreWrittenFromToday (phpunit)
 
 ## Non-Functional Requirements
 

@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "LaunchPad",
-        "version": "1.2.0-beta.3",
+        "version": "1.2.0-beta.21",
         "description": "The JSON API of LaunchPad, the dashboard app for Nextcloud: dashboards and their widgets and tiles, kiosk screens, public shares, role-based layouts and permissions, templates and the admin settings behind them.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -5424,6 +5424,56 @@
                 }
             }
         },
+        "/announcements/people": {
+            "get": {
+                "operationId": "announcement-people",
+                "x-launchpad-stability": "internal",
+                "summary": "`GET /api/announcements/people`: the people the target groups reach whose name matches `query`, for \"Preview as\" (everyone when there are no target groups)",
+                "description": "`GET /api/announcements/people`: the people the target groups reach whose name matches `query`, for \"Preview as\" (everyone when there are no target groups). Needs an administrator, or a user the matching admin setting is delegated to.",
+                "tags": [
+                    "announcement"
+                ],
+                "parameters": [
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "groups",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/announcements/reach": {
             "get": {
                 "operationId": "announcement-reach",
@@ -7848,7 +7898,7 @@
                 "operationId": "dashboard-api-update-group",
                 "x-launchpad-stability": "internal",
                 "summary": "Update a group-shared dashboard",
-                "description": "Update a group-shared dashboard. Admin-only. Needs an administrator, or a user the matching admin setting is delegated to.",
+                "description": "Update a group-shared dashboard. Whoever may edit the dashboard (`PermissionService::canEditDashboard()`: admins, Editors and the Nextcloud group admins of its group) saves its layout and columns. The name, description, icon and look stay with Nextcloud admins and LaunchPad Admins (REQ-PERM-012, REQ-DASH-014). Both checks run before anything is written (ADR-005). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "dashboard-api"
                 ],
@@ -7907,6 +7957,13 @@
                                             "null"
                                         ],
                                         "description": "Updated placements."
+                                    },
+                                    "icon": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "The new icon (registry key or URL; '' clears it)."
                                     }
                                 }
                             }
@@ -7929,9 +7986,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"

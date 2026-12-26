@@ -7,6 +7,12 @@
  * with the server's host key pinned (`hostKeySha256`, required), then a
  * size check of the uploaded file, which the delivery records.
  *
+ * Nextcloud's HTTP client cannot carry SFTP, so this channel is the one
+ * libcurl connection LaunchPad opens itself (platform-baseline REQ-PLB-008).
+ * It still takes the proxy an administrator set in config.php (`proxy`,
+ * `proxyuserpwd`, `noproxy`), tunnelled with CONNECT, as every other
+ * outbound request does through IClientService.
+ *
  * @category  Service
  * @package   OCA\LaunchPad\Service\ScheduledExport
  * @author    Conduction b.v. <info@conduction.nl>
@@ -25,12 +31,24 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service\ScheduledExport;
 
+use OCP\IConfig;
+
 /**
  * Uploads one artefact over SFTP.
  *
  * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
  */
 class SftpUploader {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IConfig $config The system config, for the proxy settings.
+	 */
+	public function __construct(
+		private readonly IConfig $config,
+	) {
+	}//end __construct()
 
 	/**
 	 * Upload and confirm the size on the server.
@@ -45,28 +63,9 @@ class SftpUploader {
 	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
 	 */
 	public function upload(array $config, RenderResult $artefact): int {
-		$keyFile = null;
-		if (is_string($config['privateKey'] ?? null) === true && $config['privateKey'] !== '') {
-			$keyFile = tempnam(sys_get_temp_dir(), 'lpk');
-			file_put_contents((string)$keyFile, $config['privateKey']);
-			chmod((string)$keyFile, 0600);
-		}
-
+		$keyFile = $this->keyFileFor(config: $config);
 		try {
-			$url    = $this->url(config: $config, filename: $artefact->filename);
-			$stream = fopen('php://temp', 'r+');
-			fwrite($stream, $artefact->content);
-			rewind($stream);
-			$this->transfer(options: $this->options(config: $config, keyFile: $keyFile) + [
-				CURLOPT_URL => $url,
-				CURLOPT_UPLOAD => true,
-				CURLOPT_INFILE => $stream,
-				CURLOPT_INFILESIZE => strlen($artefact->content),
-			]);
-			fclose($stream);
-
-			$check = $this->options(config: $config, keyFile: $keyFile) + [CURLOPT_URL => $url, CURLOPT_NOBODY => true];
-			$size  = (int)$this->transfer(options: $check, info: CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+			$size = $this->putAndMeasure(config: $config, artefact: $artefact, keyFile: $keyFile);
 		} finally {
 			if ($keyFile !== null) {
 				unlink($keyFile);
@@ -79,6 +78,58 @@ class SftpUploader {
 
 		return $size;
 	}//end upload()
+
+	/**
+	 * Write the configured private key to a private temporary file.
+	 *
+	 * @param array<string, mixed> $config The channel configuration.
+	 *
+	 * @return string|null The key file path, null when key authentication is not configured.
+	 *
+	 * @throws DeliveryException When no temporary file can be made for the key.
+	 */
+	private function keyFileFor(array $config): ?string {
+		if (is_string($config['privateKey'] ?? null) === false || $config['privateKey'] === '') {
+			return null;
+		}
+
+		$keyFile = tempnam(sys_get_temp_dir(), 'lpk');
+		if ($keyFile === false) {
+			throw new DeliveryException('No temporary file could be made for the private key');
+		}
+
+		file_put_contents($keyFile, $config['privateKey']);
+		chmod($keyFile, 0600);
+
+		return $keyFile;
+	}//end keyFileFor()
+
+	/**
+	 * Upload the artefact, then ask the server how large the stored file is.
+	 *
+	 * @param array<string, mixed> $config   The channel configuration.
+	 * @param RenderResult         $artefact The rendered file.
+	 * @param string|null          $keyFile  The private key file, when key authentication is used.
+	 *
+	 * @return int The size the server reports.
+	 */
+	private function putAndMeasure(array $config, RenderResult $artefact, ?string $keyFile): int {
+		$url    = $this->url(config: $config, filename: $artefact->filename);
+		$stream = fopen('php://temp', 'r+');
+		fwrite($stream, $artefact->content);
+		rewind($stream);
+		$this->transfer(options: $this->options(config: $config, keyFile: $keyFile) + [
+			CURLOPT_URL => $url,
+			CURLOPT_UPLOAD => true,
+			CURLOPT_INFILE => $stream,
+			CURLOPT_INFILESIZE => strlen($artefact->content),
+		]);
+		fclose($stream);
+
+		$check = $this->options(config: $config, keyFile: $keyFile) + [CURLOPT_URL => $url, CURLOPT_NOBODY => true];
+
+		return (int)$this->transfer(options: $check, info: CURLINFO_CONTENT_LENGTH_DOWNLOAD);
+	}//end putAndMeasure()
 
 	/**
 	 * The curl options shared by the upload and the size check.
@@ -104,7 +155,7 @@ class SftpUploader {
 			CURLOPT_CONNECTTIMEOUT => 30,
 			CURLOPT_TIMEOUT => 300,
 			CURLOPT_RETURNTRANSFER => true,
-		];
+		] + $this->proxyOptions();
 
 		$user = (string)($config['username'] ?? '');
 		if ($keyFile !== null) {
@@ -122,6 +173,51 @@ class SftpUploader {
 		$options[CURLOPT_SSH_AUTH_TYPES] = CURLSSH_AUTH_PASSWORD;
 		return $options;
 	}//end options()
+
+	/**
+	 * The curl options that send the transfer through Nextcloud's proxy.
+	 *
+	 * The same three config.php keys IClientService reads: `proxy` (host and
+	 * port), `proxyuserpwd` (`user:password`) and `noproxy` (hosts reached
+	 * directly). Without a `proxy` the transfer goes direct, as before.
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @spec openspec/specs/platform-baseline/spec.md#requirement-outbound-requests-use-the-servers-proxy-setting-req-plb-008
+	 */
+	public function proxyOptions(): array {
+		$proxy = trim($this->config->getSystemValueString('proxy', ''));
+		if ($proxy === '') {
+			return [];
+		}
+
+		$options = [
+			CURLOPT_PROXY => $proxy,
+			CURLOPT_HTTPPROXYTUNNEL => true,
+			CURLOPT_PROXYUSERPWD => $this->config->getSystemValueString('proxyuserpwd', ''),
+			CURLOPT_NOPROXY => $this->noProxyHosts(),
+		];
+
+		// An unset credential or no-proxy list sends no option at all.
+		return array_filter($options, static fn (mixed $value): bool => $value !== '');
+	}//end proxyOptions()
+
+	/**
+	 * The `noproxy` hosts of config.php as curl takes them, comma-separated.
+	 *
+	 * @return string Empty when the list is unset, not a list or holds no host.
+	 *
+	 * @spec openspec/specs/platform-baseline/spec.md#requirement-outbound-requests-use-the-servers-proxy-setting-req-plb-008
+	 */
+	private function noProxyHosts(): string {
+		$direct = $this->config->getSystemValue('noproxy', []);
+		if (is_array($direct) === false) {
+			return '';
+		}
+
+		$hosts = array_map(static fn (mixed $host): string => trim((string)$host), $direct);
+		return implode(',', array_filter($hosts, static fn (string $host): bool => $host !== ''));
+	}//end noProxyHosts()
 
 	/**
 	 * The sftp:// URL of the remote file.
@@ -159,8 +255,10 @@ class SftpUploader {
 	 * @return mixed
 	 *
 	 * @throws DeliveryException When the transfer fails.
+	 *
+	 * @spec openspec/specs/scheduled-exports/spec.md#requirement-req-sch-005-email-nextcloud-files-webhook-and-sftp-delivery-channels
 	 */
-	private function transfer(array $options, ?int $info = null): mixed {
+	protected function transfer(array $options, ?int $info = null): mixed {
 		$handle = curl_init();
 		curl_setopt_array($handle, $options);
 		$body  = curl_exec($handle);

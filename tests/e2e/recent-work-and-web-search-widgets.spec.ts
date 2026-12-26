@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -24,7 +24,6 @@
  * Written from the change's scenarios (recent-work-and-web-search-widgets);
  * it runs in the nightly against a live instance.
  *
- * @e2e openspec/specs/widgets/spec.md
  */
 
 import type { APIRequestContext, Browser, Locator, Page } from '@playwright/test'

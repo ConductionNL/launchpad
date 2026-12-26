@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -60,6 +60,7 @@ vi.mock('../../../services/announcementsApi.js', () => ({
 		publish: vi.fn(),
 		reach: vi.fn(),
 		reachFor: vi.fn(),
+		people: vi.fn(async () => []),
 		groups: vi.fn(),
 		confirmRead: vi.fn(),
 		readState: vi.fn(),
@@ -69,7 +70,6 @@ vi.mock('../../../services/announcementsApi.js', () => ({
 		saveDismissedNotices: vi.fn(),
 	},
 }))
-import { api } from '../../../services/api.js'
 vi.mock('../../../utils/logger.js', () => ({ logger: { error: vi.fn() } }))
 
 function field(name) {
@@ -1132,6 +1132,7 @@ describe('AnnouncementDialog', () => {
 		Object.assign(wrapper.vm.form, {
 			kind: 'notice',
 			title: 'Onderhoud zaaksysteem zaterdag 08:00 tot 12:00',
+			expiresAt: '',
 		})
 		await wrapper.vm.submit()
 
@@ -1154,15 +1155,52 @@ describe('AnnouncementDialog', () => {
 		)
 
 		wrapper.vm.form.title = 'Inloopspreekuur privacy'
+		wrapper.vm.form.expiresAt = ''
 		await wrapper.vm.$nextTick()
-		expect(
-			wrapper.find('[data-test="editor-publish"]').attributes('disabled'),
-		).toBeDefined()
+		const publish = wrapper.find('[data-test="editor-publish"]')
+		expect(publish.attributes('disabled')).toBeDefined()
+		// A disabled Publish says why, next to it (Ruben, 19 Dec 2026).
+		expect(wrapper.find('[data-test="editor-publish-reason"]').text()).toBe(
+			'Choose until when the announcement shows',
+		)
+		expect(publish.attributes('aria-describedby')).toBe(
+			'announcement-editor-publish-reason',
+		)
 		await wrapper.vm.submit()
 		expect(wrapper.find('[data-test="editor-expires-error"]').text()).toBe(
 			'Choose until when the announcement shows',
 		)
 		expect(announcementsApi.create).not.toHaveBeenCalled()
+	})
+
+	// @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+	it('starts "Show until" 30 days ahead, so title and text are enough to publish', async () => {
+		const before = Date.now()
+		const wrapper = mountWith(AnnouncementDialog)
+		const end = new Date(wrapper.vm.form.expiresAt).getTime()
+		const days = (end - before) / (24 * 60 * 60 * 1000)
+		expect(days).toBeGreaterThan(29.9)
+		expect(days).toBeLessThan(30.1)
+
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-test="editor-publish-reason"]').text()).toBe(
+			'Title is required',
+		)
+		wrapper.vm.form.title = 'Inloopspreekuur privacy'
+		await wrapper.vm.$nextTick()
+		expect(wrapper.find('[data-test="editor-publish-reason"]').exists()).toBe(
+			false,
+		)
+		const publish = wrapper.find('[data-test="editor-publish"]')
+		expect(publish.attributes('disabled')).toBeUndefined()
+		expect(publish.attributes('aria-describedby')).toBeUndefined()
+	})
+
+	it('labels "Confirm before" optional', async () => {
+		const wrapper = mountWith(AnnouncementDialog)
+		wrapper.vm.form.requiresConfirmation = true
+		await wrapper.vm.$nextTick()
+		expect(wrapper.text()).toContain('Confirm before (optional)')
 	})
 
 	it('refuses an end time before the publish time', async () => {
@@ -1314,15 +1352,11 @@ describe('AnnouncementDialog', () => {
 	})
 
 	it('"Preview as" searches people by name and checks the picked one (#3467)', async () => {
-		const search = vi.spyOn(api, 'searchSharees').mockResolvedValue({
-			data: {
-				users: [
-					{ id: 'sanne', displayName: 'Sanne de Vries' },
-					{ displayName: 'no id' },
-				],
-				groups: [{ id: 'g' }],
-			},
-		})
+		const search = announcementsApi.people
+		search.mockResolvedValue([
+			{ id: 'sanne', displayName: 'Sanne de Vries' },
+			{ displayName: 'no id' },
+		])
 		announcementsApi.reachFor.mockResolvedValue({ reach: 3, reachesUser: true })
 		const wrapper = mountWith(AnnouncementDialog)
 		await flushPromises()
@@ -1330,10 +1364,11 @@ describe('AnnouncementDialog', () => {
 			.findAllComponents({ name: 'nc-select' })
 			.find((c) => c.props('inputLabel') === 'Preview as')
 
-		await wrapper.vm.searchPreviewAs('  ')
-		expect(search).not.toHaveBeenCalled()
+		// The people the announcement reaches, listed before anything is
+		// typed: an empty audience is the whole instance (19 Dec 2026).
+		expect(search).toHaveBeenCalledWith([], '')
 		await wrapper.vm.searchPreviewAs('san')
-		expect(search).toHaveBeenCalledWith('san')
+		expect(search).toHaveBeenCalledWith([], 'san')
 		expect(wrapper.vm.previewAsOptions).toEqual([
 			{ id: 'sanne', displayName: 'Sanne de Vries' },
 		])
@@ -1358,7 +1393,7 @@ describe('AnnouncementDialog', () => {
 		expect(wrapper.find('[data-test="editor-preview-as-answer"]').exists()).toBe(
 			false,
 		)
-		search.mockRestore()
+		search.mockReset()
 	})
 
 	// @spec openspec/changes/archive/2026-11-24-announcement-form-board-sync/specs/announcements/spec.md#requirement-the-announcement-form-as-lpaankondiging-draws-it-req-ann-006
@@ -1405,7 +1440,7 @@ describe('AnnouncementDialog', () => {
 				dismissible: false,
 				allowComments: false,
 				targetGroups: ['Burgerzaken'],
-				category: null,
+				categories: [],
 				publishAt: toIso('2099-11-13T08:00'),
 			}),
 		)

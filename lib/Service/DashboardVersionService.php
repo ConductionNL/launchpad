@@ -44,8 +44,8 @@ use OCA\LaunchPad\Db\DashboardVersion;
 use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber;
+use OCA\LaunchPad\Service\Versions\SnapshotDebounce;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\ICache;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
 use Psr\Log\LoggerInterface;
@@ -99,14 +99,11 @@ class DashboardVersionService {
 	public const ERR_VERSIONING_UNAVAILABLE = 'Versioning backend unavailable';
 
 	/**
-	 * The ICache used for per-dashboard debounce. Lazily resolved via
-	 * the cache factory; the factory may legally return a no-op cache
-	 * (NullCache) on dev installs without APCu/Redis — in that case the
-	 * debounce is skipped, mirroring the design D2 graceful fallback.
+	 * The automatic-snapshot debounce window (REQ-VERS-001).
 	 *
-	 * @var ICache|null
+	 * @var SnapshotDebounce
 	 */
-	private ?ICache $cache = null;
+	private readonly SnapshotDebounce $debounce;
 
 	/**
 	 * Constructor
@@ -124,13 +121,19 @@ class DashboardVersionService {
 	public function __construct(
 		private readonly VersionStores $stores,
 		private readonly IGroupManager $groupManager,
-		private readonly ICacheFactory $cacheFactory,
+		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly VersionStates $states=new VersionStates(),
 		private readonly ?PermissionService $permissions=null,
 	) {
+		$this->debounce = new SnapshotDebounce(
+			cacheFactory: $cacheFactory,
+			logger: $logger,
+			namespace: self::CACHE_NAMESPACE,
+			seconds: self::DEBOUNCE_SECONDS
+		);
 	}//end __construct()
 
 	/**
@@ -182,7 +185,7 @@ class DashboardVersionService {
 			return null;
 		}
 
-		if ($options['explicit'] === false && $this->isDebounced(uuid: $uuid) === true) {
+		if ($options['explicit'] === false && $this->debounce->isActive(uuid: $uuid) === true) {
 			return null;
 		}
 
@@ -364,15 +367,9 @@ class DashboardVersionService {
 				return null;
 			}
 
-			return $this->changeDescriber->describe(
-				previousJson: (string)$latest[0]->getSnapshotJson(),
-				currentJson: $snapshotJson
-			);
+			return $this->changeDescriber->describe(previousJson: (string)$latest[0]->getSnapshotJson(), currentJson: $snapshotJson);
 		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to describe the snapshot change',
-				context: ['exception' => $t]
-			);
+			$this->logger->debug(message: 'launchpad: failed to describe the snapshot change', context: ['exception' => $t]);
 			return null;
 		}
 	}//end describeChange()
@@ -401,7 +398,7 @@ class DashboardVersionService {
 		// or automatic) so a flurry of explicit POSTs followed by an
 		// automatic PUT still yields at most one auto snapshot per
 		// window.
-		$this->markDebounced(uuid: $uuid);
+		$this->debounce->start(uuid: $uuid);
 
 		return $persisted;
 	}//end insertVersion()
@@ -600,55 +597,69 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $restoringUser,
 	): array {
-		$this->assertMayOpenVersions(
-			dashboard: $dashboard,
-			actorUserId: $restoringUser
-		);
-
+		$this->assertMayOpenVersions(dashboard: $dashboard, actorUserId: $restoringUser);
 		$this->assertVersioningAvailable(dashboard: $dashboard);
 
-		$uuid = (string)$dashboard->getUuid();
-
-		$target = $this->stores->versionMapper->findByDashboardAndVersion(
-			dashboardUuid: $uuid,
-			versionNumber: $versionNumber
-		);
-
-		$latest = $this->stores->versionMapper->findMaxVersionNumber(
-			dashboardUuid: $uuid
-		);
+		$uuid   = (string)$dashboard->getUuid();
+		$target = $this->stores->versionMapper->findByDashboardAndVersion(dashboardUuid: $uuid, versionNumber: $versionNumber);
+		$latest = $this->stores->versionMapper->findMaxVersionNumber(dashboardUuid: $uuid);
 
 		if ($latest === $versionNumber && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $target) === true) {
 			// REQ-VERS-005: restoring to the current version is a no-op.
-			return [
-				'snapshot' => (string)$target->getSnapshotJson(),
-				'version' => $target,
-			];
+			return ['snapshot' => (string)$target->getSnapshotJson(), 'version' => $target];
 		}
 
 		$snapshotJson = $this->inRestoreTransaction(
-			restore: function () use ($dashboard, $target, $restoringUser, $versionNumber): string {
-				// The working copy is kept first only when the newest version is not it (REQ-VERS-005 D3).
-				$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: (string)$dashboard->getUuid(), limit: 1)[0] ?? null;
-				if ($newest === null || $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === false) {
-					$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
-					$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
-				}
-
-				$snapshot = $this->applyVersion(dashboard: $dashboard, target: $target);
-				// REQ-TTL-002: a version from before the title widget gets one.
-				$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
-				$restored = ['note' => 'Restored version ' . $versionNumber, 'explicit' => true];
-				$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $restored);
-				return $snapshot;
-			}
+			restore: fn (): string => $this->applyRestore(
+				dashboard: $dashboard,
+				target: $target,
+				restoringUser: $restoringUser,
+				versionNumber: $versionNumber
+			)
 		);
 
-		return [
-			'snapshot' => $snapshotJson,
-			'version' => $target,
-		];
+		return ['snapshot' => $snapshotJson, 'version' => $target];
 	}//end restoreVersion()
+
+	/**
+	 * Keep the working copy, apply a version and record the restore, inside the restore transaction.
+	 *
+	 * @param Dashboard        $dashboard     The dashboard.
+	 * @param DashboardVersion $target        The version to restore.
+	 * @param string           $restoringUser The acting user ID.
+	 * @param int              $versionNumber The version number being restored.
+	 *
+	 * @return string The restored snapshot body.
+	 */
+	private function applyRestore(Dashboard $dashboard, DashboardVersion $target, string $restoringUser, int $versionNumber): string {
+		$this->keepWorkingCopy(dashboard: $dashboard, restoringUser: $restoringUser);
+
+		$snapshot = $this->applyVersion(dashboard: $dashboard, target: $target);
+		// REQ-TTL-002: a version from before the title widget gets one.
+		$this->titles?->ensure(dashboardId: (int)$dashboard->getId(), subline: TitlePlacementService::SUBLINE_DESCRIPTION);
+		$restored = ['note' => 'Restored version ' . $versionNumber, 'explicit' => true];
+		$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $restored);
+
+		return $snapshot;
+	}//end applyRestore()
+
+	/**
+	 * Snapshot the working copy first, unless the newest version already is it (REQ-VERS-005 D3).
+	 *
+	 * @param Dashboard $dashboard     The dashboard.
+	 * @param string    $restoringUser The acting user ID.
+	 *
+	 * @return void
+	 */
+	private function keepWorkingCopy(Dashboard $dashboard, string $restoringUser): void {
+		$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: (string)$dashboard->getUuid(), limit: 1)[0] ?? null;
+		if ($newest !== null && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === true) {
+			return;
+		}
+
+		$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
+		$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
+	}//end keepWorkingCopy()
 
 	/**
 	 * Whether a version holds the same placements as the dashboard now,
@@ -790,97 +801,6 @@ class DashboardVersionService {
 	}//end isGroupfolderBacked()
 
 	/**
-	 * Whether the per-dashboard debounce window is currently active.
-	 *
-	 * Soft-fails to "not debounced" when the cache factory hands us a
-	 * no-op cache (legal on dev installs without APCu / Redis) so the
-	 * snapshot is still captured.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 *
-	 * @return boolean Whether automatic snapshot capture should be skipped.
-	 */
-	private function isDebounced(string $uuid): bool {
-		$cache = $this->getCache();
-		if ($cache === null) {
-			return false;
-		}
-
-		try {
-			return $cache->hasKey(key: $this->debounceKey(uuid: $uuid));
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: debounce check failed, allowing snapshot',
-				context: ['exception' => $t]
-			);
-			return false;
-		}
-	}//end isDebounced()
-
-	/**
-	 * Mark a dashboard as having just been snapshotted.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 *
-	 * @return void
-	 */
-	private function markDebounced(string $uuid): void {
-		$cache = $this->getCache();
-		if ($cache === null) {
-			return;
-		}
-
-		try {
-			$cache->set(
-				key: $this->debounceKey(uuid: $uuid),
-				value: 1,
-				ttl: self::DEBOUNCE_SECONDS
-			);
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to set debounce key',
-				context: ['exception' => $t]
-			);
-		}
-	}//end markDebounced()
-
-	/**
-	 * Build the per-dashboard cache key used for the debounce window.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 *
-	 * @return string The cache key.
-	 */
-	private function debounceKey(string $uuid): string {
-		return 'launchpad_ver_debounce_' . $uuid;
-	}//end debounceKey()
-
-	/**
-	 * Lazily resolve and memoise the underlying ICache.
-	 *
-	 * @return ICache|null The cache, or null when none is available.
-	 */
-	private function getCache(): ?ICache {
-		if ($this->cache !== null) {
-			return $this->cache;
-		}
-
-		try {
-			$this->cache = $this->cacheFactory->createDistributed(
-				prefix: self::CACHE_NAMESPACE
-			);
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: cache factory unavailable',
-				context: ['exception' => $t]
-			);
-			$this->cache = null;
-		}
-
-		return $this->cache;
-	}//end getCache()
-
-	/**
 	 * The dashboard's placements as a snapshot stores them; empty when they
 	 * cannot be read.
 	 *
@@ -970,25 +890,7 @@ class DashboardVersionService {
 		}
 
 		try {
-			$this->stores->placementMapper->deleteByDashboardId(
-				dashboardId: $dashboardId
-			);
-
-			foreach ($rawPlacements as $placementData) {
-				if (is_array($placementData) === false) {
-					continue;
-				}
-
-				$entity = $this->hydratePlacement(
-					placementData: $placementData,
-					dashboardId: $dashboardId
-				);
-				if ($entity === null) {
-					continue;
-				}
-
-				$this->stores->placementMapper->insert(entity: $entity);
-			}//end foreach
+			$this->replacePlacements(dashboardId: $dashboardId, rawPlacements: $rawPlacements);
 		} catch (Throwable $t) {
 			$this->logger->error(
 				message: 'launchpad: applySnapshotPayload failed for dashboard ' . $dashboardId,
@@ -997,6 +899,38 @@ class DashboardVersionService {
 			throw $t;
 		}//end try
 	}//end applySnapshotPayload()
+
+	/**
+	 * Delete the dashboard's placements and insert the snapshot's, skipping entries that cannot be hydrated.
+	 *
+	 * @param int   $dashboardId   The dashboard being restored.
+	 * @param array $rawPlacements The snapshot's `placements` list.
+	 *
+	 * @return void
+	 *
+	 * @throws Throwable When a mapper operation fails.
+	 */
+	private function replacePlacements(int $dashboardId, array $rawPlacements): void {
+		$this->stores->placementMapper->deleteByDashboardId(
+			dashboardId: $dashboardId
+		);
+
+		foreach ($rawPlacements as $placementData) {
+			if (is_array($placementData) === false) {
+				continue;
+			}
+
+			$entity = $this->hydratePlacement(
+				placementData: $placementData,
+				dashboardId: $dashboardId
+			);
+			if ($entity === null) {
+				continue;
+			}
+
+			$this->stores->placementMapper->insert(entity: $entity);
+		}
+	}//end replacePlacements()
 
 	/**
 	 * Build one WidgetPlacement from a snapshot entry.
@@ -1014,15 +948,7 @@ class DashboardVersionService {
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
 	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
-		// A snapshot placement with no widget id cannot be inserted — the
-		// column is NOT NULL and has no default. Skip it loudly instead of
-		// letting the DB turn it into a 500.
-		$widgetId = ($placementData['widgetId'] ?? null);
-		if (is_string($widgetId) === false || $widgetId === '') {
-			$this->logger->warning(
-				message: 'launchpad: skipping a snapshot placement with no widgetId',
-				context: ['dashboardId' => $dashboardId]
-			);
+		if ($this->hasWidgetId(placementData: $placementData, dashboardId: $dashboardId) === false) {
 			return null;
 		}
 
@@ -1030,44 +956,39 @@ class DashboardVersionService {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$entity->setDashboardId($dashboardId);
 
-		foreach ($placementData as $field => $value) {
-			if ($field === 'id' || $field === 'dashboardId') {
-				// `id`: do not re-use the old PK — let the DB assign one.
-				// `dashboardId`: already set, and taking it from the snapshot
-				// would let a snapshot captured elsewhere move placements onto
-				// a different dashboard.
-				continue;
-			}
-
-			if ($entity->setDecodedField(field: (string)$field, value: $value) === true) {
-				continue;
-			}
-
-			/*
-			 * property_exists(), NOT method_exists().
-			 *
-			 * 31 of this entity's 33 setters are MAGIC — declared as `@method`
-			 * and dispatched through Entity::__call — and method_exists() is
-			 * false for those. So the previous `method_exists($entity, $setter)`
-			 * guard skipped EVERY field, the placement was inserted with nothing
-			 * but its dashboard id, and every other column fell back to its DB
-			 * default. The row in the failure log is exactly that: grid 4x4,
-			 * is_visible 1, show_title 1 — the defaults — with widget_id NULL
-			 * because that column has no default.
-			 *
-			 * In other words restore never restored anything; it wiped the
-			 * placements and then died on the first insert.
-			 */
-
-			if (property_exists($entity, (string)$field) === true) {
-				$setter = 'set' . ucfirst((string)$field);
-				// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-				$entity->$setter($value);
-			}
-		}//end foreach
+		// `id`: do not re-use the old PK, let the DB assign one.
+		// `dashboardId`: already set, and taking it from the snapshot would let a
+		// snapshot captured elsewhere move placements onto a different dashboard.
+		unset($placementData['id'], $placementData['dashboardId']);
+		(new PlacementSnapshotFields(entity: $entity))->apply(fields: $placementData);
 
 		return $entity;
 	}//end hydratePlacement()
+
+	/**
+	 * Whether a snapshot placement carries a widget id. One without cannot be
+	 * inserted (the column is NOT NULL and has no default): it is skipped
+	 * loudly instead of letting the DB turn it into a 500.
+	 *
+	 * @param array<string, mixed> $placementData One entry from the snapshot's `placements` list.
+	 * @param int                  $dashboardId   The dashboard being restored.
+	 *
+	 * @return bool True when the entry has a non-empty string widgetId.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
+	 */
+	private function hasWidgetId(array $placementData, int $dashboardId): bool {
+		$widgetId = ($placementData['widgetId'] ?? '');
+		if (is_string($widgetId) === true && $widgetId !== '') {
+			return true;
+		}
+
+		$this->logger->warning(
+			message: 'launchpad: skipping a snapshot placement with no widgetId',
+			context: ['dashboardId' => $dashboardId]
+		);
+		return false;
+	}//end hasWidgetId()
 
 	/**
 	 * The guard of every public endpoint: whoever may open the Versions tab,

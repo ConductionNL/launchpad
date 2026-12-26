@@ -16,11 +16,15 @@ LaunchPad MUST implement `OCA\OpenRegister\Mcp\IMcpToolProvider` in a new class 
 - **THEN** the listener MUST register a `LaunchPadToolProvider` instance on it
 - **AND** every id in its catalogue MUST start with `launchpad.`
 
+@e2e exclude covered by McpToolProvidersListenerTest::testTheProviderIsRegisteredOnTheEvent and LaunchPadToolProviderTest::testToolIdsAreNamespacedAndUnique (phpunit)
+
 #### Scenario: Boot without OpenRegister
 
 - **GIVEN** an instance where OpenRegister is not installed
 - **WHEN** launchpad boots
 - **THEN** app registration MUST complete without error — the alias fails only if something asks for it
+
+@e2e exclude covered by ApplicationServiceFactoriesTest::testTheMcpProviderIsAnnouncedWithoutLoadingOpenRegister (phpunit; run where OpenRegister is not installed: the event is named, never loaded)
 
 ### Requirement: REQ-MCP-002 Read tool catalogue (full read coverage)
 
@@ -50,11 +54,15 @@ The provider MUST expose the following read tools, each with `readOnlyHint: true
 - **THEN** each MUST carry `readOnlyHint: true` and scope `read`
 - **AND** none of them MUST mutate any state when invoked
 
+@e2e exclude covered by LaunchPadToolProviderTest::testEveryToolCarriesItsGrantAnnotations and testTheReadCatalogueIsTheFourteenReadTools (phpunit, the tool descriptors)
+
 #### Scenario: Reads return only the caller's visible set
 
 - **GIVEN** a caller who can see dashboards A and B but not C
 - **WHEN** `launchpad.listDashboards` is invoked on their behalf
 - **THEN** the result MUST contain A and B and MUST NOT contain C — identical to `GET /api/dashboards/visible`
+
+@e2e exclude covered by McpDashboardToolsTest::testListDashboardsIsTheVisibleSet (phpunit); the tool reads DashboardService::getVisibleToUser, the same call as GET /api/dashboards/visible
 
 ### Requirement: REQ-MCP-003 Write tool catalogue with scope × reach annotations (full action coverage)
 
@@ -122,17 +130,23 @@ The provider MUST expose the following write tools — one tool per user action,
 - **THEN** it MUST find a scope of `create`, `update`, or `delete` AND a reach of `self`, `user`, `instance`, or `external`
 - **AND** no write tool MUST carry `readOnlyHint: true`
 
+@e2e exclude covered by LaunchPadToolProviderTest::testEveryToolCarriesItsGrantAnnotations (phpunit)
+
 #### Scenario: Writes are default-deny in hermiq
 
 - **GIVEN** an agent with no explicit grants for launchpad
 - **WHEN** it attempts `launchpad.deleteDashboard`
 - **THEN** hermiq MUST refuse before the tool executes — the tool's annotations exist so this decision is per-tool, not app-wide
 
+@e2e exclude hermiq's grant check, not launchpad code: hermiq refuses before the tool runs. The per-tool scope and reach it decides on are pinned by LaunchPadToolProviderTest::testEveryToolCarriesItsGrantAnnotations (phpunit).
+
 #### Scenario: External-reach tools are the narrowest grant
 
 - **GIVEN** an agent granted `create/self` and `update/self` for launchpad
 - **WHEN** it attempts `launchpad.createPublicShareLink`
 - **THEN** the call MUST be refused — `external` reach requires its own explicit grant
+
+@e2e exclude hermiq's grant check, not launchpad code. That createPublicShareLink carries reach `external` is pinned by LaunchPadToolProviderTest::testTheWriteCatalogueIsClosed (phpunit).
 
 ### Requirement: REQ-MCP-004 Authorization parity with the HTTP surface
 
@@ -145,17 +159,23 @@ Every tool handler MUST enforce the exact same authorization as the correspondin
 - **THEN** the tool MUST deny with a structured error, thrown as a `McpToolRefusedException` (REQ-MCP-010)
 - **AND** no partial mutation MUST occur
 
+@e2e exclude covered by McpDashboardWriteToolsTest::testUpdateDashboard and LaunchPadToolProviderTest::testARefusalIsThrown (phpunit)
+
 #### Scenario: Admin tools require admin
 
 - **GIVEN** a non-admin caller
 - **WHEN** their agent invokes `launchpad.createTemplate`
 - **THEN** the gate MUST deny exactly as `admin#createTemplate` does for that caller
 
+@e2e exclude covered by McpReachToolsTest::testInstanceToolsAreForAdministrators and McpDashboardGateTest::testOnlyAnAdministratorPassesTheAdminCheck (phpunit)
+
 #### Scenario: No fail-open on gate errors
 
 - **GIVEN** the authorization service throws during a tool call
 - **WHEN** the gate evaluates the request
 - **THEN** the result MUST be a denial, never a silent allow
+
+@e2e exclude covered by McpDashboardGateTest::testAGuardFailureDenies and McpDashboardGateTest::testAThrowingViewCheckDenies (phpunit)
 
 ### Requirement: REQ-MCP-005 Argument validation before any service call
 
@@ -167,11 +187,15 @@ Every tool MUST validate its arguments against its declared `inputSchema` before
 - **WHEN** the validator runs
 - **THEN** the tool MUST return a validation error without any service or database access
 
+@e2e exclude covered by McpDashboardToolsTest::testGetDashboardRefusesAMalformedUuidFirst (phpunit)
+
 #### Scenario: Out-of-range grid values are rejected
 
 - **GIVEN** `launchpad.updateWidgetPlacement` is invoked with a negative `gridWidth`
 - **WHEN** the validator runs
 - **THEN** the tool MUST return a validation error naming the offending field
+
+@e2e exclude covered by McpWidgetToolsTest::testANegativeGridWidthIsRefusedNamingTheField (phpunit)
 
 ### Requirement: REQ-MCP-006 Destructive and external tools are flagged for human approval and audited
 
@@ -184,11 +208,15 @@ Tools with scope `delete`, and all tools with reach `external`, MUST carry a des
 - **THEN** hermiq MUST present a human approval step before the tool runs
 - **AND** the approval and execution MUST both land in the audit trail
 
+@e2e exclude hermiq's approval gate and audit trail, not launchpad code. Launchpad's half, a destructive annotation on every delete tool and an audit record on every write, is pinned by LaunchPadToolProviderTest::testEveryToolCarriesItsGrantAnnotations and LaunchPadToolProviderTest::testAWriteCarriesItsAuditRecord (phpunit).
+
 #### Scenario: Public link requires approval
 
 - **GIVEN** an agent invokes `launchpad.createPublicShareLink`
 - **WHEN** hermiq evaluates the call
 - **THEN** the external-reach annotation MUST trigger the approval gate even if the agent holds a `create/external` grant
+
+@e2e exclude hermiq's approval gate, not launchpad code. The destructive annotation on every external-reach tool is pinned by LaunchPadToolProviderTest::testEveryToolCarriesItsGrantAnnotations (phpunit).
 
 ### Requirement: REQ-MCP-007 Deliberate exclusions from the tool surface
 
@@ -207,6 +235,8 @@ The following real endpoints MUST NOT get tools, and the catalogue MUST stay clo
 - **THEN** no tool MUST exist for any excluded endpoint
 - **AND** the catalogue MUST contain exactly the tools of REQ-MCP-002 and REQ-MCP-003
 
+@e2e exclude covered by LaunchPadToolProviderTest::testTheWriteCatalogueIsClosed and LaunchPadToolProviderTest::testTheReadCatalogueIsTheFourteenReadTools (phpunit)
+
 ### Requirement: REQ-MCP-008 Chat command flows resolve to tool sequences
 
 The catalogue MUST be sufficient for hermiq to execute common chat commands as short tool sequences using only declared tools, with all resolution (name → uuid, widget label → widgetKey) done via read tools first.
@@ -218,12 +248,16 @@ The catalogue MUST be sufficient for hermiq to execute common chat commands as s
 - **THEN** the agent MUST be able to resolve it as `launchpad.getActiveDashboard` → `launchpad.listWidgetTypes` (find the calendar widgetKey) → `launchpad.addWidget`
 - **AND** the widget MUST appear on the dashboard exactly as if added through the UI
 
+@e2e exclude an agent's plan, made by hermiq's model from a chat message; launchpad cannot drive it. Each tool in the chain is pinned: McpDashboardToolsTest::testGetActiveDashboardIsTheEffectiveOne, McpDashboardToolsTest::testListWidgetTypesFollowsTheRoleAllowList, McpWidgetToolsTest::testAddWidgetPlacesTheWidget (phpunit).
+
 #### Scenario: "Share my team dashboard with the sales group"
 
 - **GIVEN** an agent granted `read/self` and `create/user`
 - **WHEN** the user sends "share my team dashboard with the sales group"
 - **THEN** the agent MUST resolve the dashboard via `launchpad.listDashboards`, then invoke `launchpad.shareDashboard` with a group share for `sales`
 - **AND** the share MUST be identical to one created via `POST /api/dashboard/{id}/shares`
+
+@e2e exclude an agent's plan, made by hermiq's model from a chat message; launchpad cannot drive it. Each tool in the chain is pinned: McpDashboardToolsTest::testListDashboardsIsTheVisibleSet, McpReachToolsTest::testSharing (phpunit).
 
 #### Scenario: "Start me a dashboard from the sprint template and make it my default"
 
@@ -232,6 +266,8 @@ The catalogue MUST be sufficient for hermiq to execute common chat commands as s
 - **THEN** the agent MUST resolve it as `launchpad.listTemplates` → `launchpad.forkDashboard` → `launchpad.setDefaultDashboard`
 - **AND** `launchpad.listTemplates` MUST offer only the templates for the caller's groups (a template without groups is offered to everyone), and `launchpad.forkDashboard` MUST accept exactly those (admin-templates REQ-TMPL-018)
 - **AND** the resulting dashboard MUST be the caller's default landing dashboard
+
+@e2e exclude an agent's plan, made by hermiq's model from a chat message; launchpad cannot drive it. Each tool in the chain is pinned: McpCatalogueToolsTest::testListTemplatesIsTheGallery, McpDashboardWriteToolsTest::testPreferencesAndFork (phpunit).
 
 ### Requirement: REQ-MCP-010 A refusal reaches the agent as an error
 
@@ -244,6 +280,8 @@ OpenRegister marks a tool answer `isError: true` only when the provider throws. 
 - **THEN** the answer MUST carry `isError: true`
 - **AND** its text MUST name the refusal code (`forbidden`, `not_found` or `invalid_arguments`) and message
 
+@e2e exclude covered by LaunchPadToolProviderTest::testARefusalIsThrown, LaunchPadToolProviderTest::testAnUnknownToolIsRefused and McpToolRefusedExceptionTest::testTheMessageNamesTheCodeAndTheReason (phpunit)
+
 ### Requirement: REQ-MCP-009 Read-only x-openregister-mcp block on the Dashboard schema
 
 A register.d overlay MUST declare `x-openregister-mcp` on the `Dashboard` schema with auto-derived **read** tools only (`search`, `get` with `readOnlyHint: true`, openconnector pattern). Auto-derived CRUD writes MUST NOT be enabled: dashboard mutations bypass `DashboardService` invariants (slug generation, permission levels, lock checks) if written as raw objects, so all writes stay with the provider tools of REQ-MCP-003.
@@ -254,3 +292,5 @@ A register.d overlay MUST declare `x-openregister-mcp` on the `Dashboard` schema
 - **WHEN** OpenRegister derives MCP tools from its `x-openregister-mcp` block
 - **THEN** only `search` and `get` MUST be derived, both read-only
 - **AND** no derived create/update/delete tool MUST exist for the Dashboard schema
+
+@e2e exclude covered by DashboardMcpOverlayTest::testTheDashboardSchemaDeclaresOnlyReadTools (phpunit)

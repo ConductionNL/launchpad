@@ -19,21 +19,24 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\FirstPaintShell;
 use OCA\LaunchPad\Service\UnavailableNcWidgets;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for UnavailableNcWidgets.
- *
- * @covers \OCA\LaunchPad\Service\UnavailableNcWidgets
- * @uses   \OCA\LaunchPad\Service\FirstPaintShell
- * @uses   \OCA\LaunchPad\Service\FirstPaintLayout
- * @uses   \OCA\LaunchPad\Service\FirstPaintProse
- * @uses   \OCA\LaunchPad\Service\FirstPaintAnnouncement
- * @uses   \OCA\LaunchPad\Service\FirstPaintFill
- * @uses   \OCA\LaunchPad\Service\FirstPaintGridEngine
- * @uses   \OCA\LaunchPad\Service\FirstPaintNotices
- * @uses \OCA\LaunchPad\Service\FirstPaintPhoneNotice
  */
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[CoversClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintShell::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintAnnouncement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintFill::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
 class UnavailableNcWidgetsTest extends TestCase {
 
 	/**
@@ -119,6 +122,26 @@ class UnavailableNcWidgetsTest extends TestCase {
 		$shown  = UnavailableNcWidgets::without(placements: $gapped, catalogue: [['id' => 'other']]);
 		$this->assertSame(expected: [[3, 6, 4]], actual: array_map(static fn (array $p): array => [$p['id'], $p['gridX'], $p['gridWidth']], $shown));
 	}//end testSharesOddWidthsAndLeavesAGappedRow()
+
+	/**
+	 * A row that starts after column 0 closes up from where it started, and another row is left alone.
+	 *
+	 * @return void
+	 */
+	public function testARowClosesUpFromItsOwnStartAndLeavesOtherRowsAlone(): void {
+		$otherRow = ['id' => 9, 'widgetId' => 'other', 'gridX' => 5, 'gridY' => 0, 'gridWidth' => 3, 'gridHeight' => 7, 'content' => []];
+		$row      = [
+			self::place(id: 2, widgetId: 'nc-widget', gridX: 4, width: 4, content: ['widgetId' => 'gone']),
+			self::place(id: 3, widgetId: 'a', gridX: 8, width: 4),
+			$otherRow,
+		];
+		$shown    = UnavailableNcWidgets::without(placements: $row, catalogue: [['id' => 'other']]);
+
+		$this->assertSame(
+			expected: [[3, 4, 8], [9, 5, 3]],
+			actual: array_map(static fn (array $p): array => [$p['id'], $p['gridX'], $p['gridWidth']], $shown)
+		);
+	}//end testARowClosesUpFromItsOwnStartAndLeavesOtherRowsAlone()
 
 	/**
 	 * A missing or string grid value reads as gridY 0, gridHeight 1 and an

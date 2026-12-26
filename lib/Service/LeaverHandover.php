@@ -64,7 +64,9 @@ class LeaverHandover {
 	}//end setting()
 
 	/**
-	 * A setting in its stored shape; anything else reads as not set.
+	 * A setting in its stored shape; anything else reads as not set. The
+	 * shape lives in {@see StoredAdminSettings::leaverHandover()}, which the
+	 * admin settings read too.
 	 *
 	 * @param mixed $value The raw value.
 	 *
@@ -73,19 +75,7 @@ class LeaverHandover {
 	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-choose-where-a-leavers-dashboards-go-req-share-016
 	 */
 	public function normalise(mixed $value): array {
-		if (is_array($value) === false) {
-			return ['manager' => false, 'fallbackUid' => ''];
-		}
-
-		$fallback = $value['fallbackUid'] ?? '';
-		if (is_string($fallback) === false) {
-			$fallback = '';
-		}
-
-		return [
-			'manager'     => ($value['manager'] ?? false) === true,
-			'fallbackUid' => trim(string: $fallback),
-		];
+		return (new StoredAdminSettings())->leaverHandover(value: $value);
 	}//end normalise()
 
 	/**

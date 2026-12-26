@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -9,7 +9,8 @@
  *
  * The launch templates are put back to what they were afterwards.
  *
- * @e2e openspec/specs/tiles/spec.md
+ * @e2e openspec/specs/tiles/spec.md#req-tlt-002
+ * @e2e openspec/specs/tiles/spec.md#req-tlt-003
  */
 
 import type { APIRequestContext } from '@playwright/test'

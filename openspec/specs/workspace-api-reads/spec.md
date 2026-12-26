@@ -23,8 +23,12 @@ it as before.
 - **WHEN** the workspace page loads
 - **THEN** none of the three reads is sent as a request; the page answers them from its initial state
 
+@e2e exclude covered by WorkspaceApiReadsTest::testAKvkStartBoardCarriesAllThreeReads (phpunit; read state, resolved version and attention sources all carried) and src/utils/__tests__/carriedApiReads.spec.js 'answers a carried GET without sending it' and 'hands each carried read out once' (vitest)
+
 #### Scenario: A dashboard without versions or attention widget
 
 - **GIVEN** a dashboard with one language and no attention widget
 - **WHEN** the workspace page loads
 - **THEN** only the read state is carried; no resolved version and no attention sources are read on the server
+
+@e2e exclude covered by WorkspaceApiReadsTest::testTheReadStateIsCarried, WorkspaceApiReadsTest::testTheResolvedVersionIsCarriedOnlyForADashboardWithVersions and WorkspaceApiReadsTest::testTheAttentionSourcesAreCarriedOnlyWithAnAttentionWidget (phpunit): of the three reads only the read state is carried, and neither the translation nor the attention controller is built

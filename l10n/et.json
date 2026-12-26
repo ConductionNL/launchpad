@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Määra asukoht",
         "check and x both count as read": "linnuke ja rist loevad mõlemad loetuks",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} kolleegi {audience}-st kinnitasid",
         "Read, do not show again": "Loetud, ära enam näita",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Muidu",
         "A person": "Isik",
         "Search for a person": "Otsi isikut",
+        "Pick or type a category": "Vali või sisesta kategooria",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Valikuta läheb töölaud kellelegi, kellel on sellele täielikud õigused, või see kustutatakse. Jagamised jäävad.",
         "Start date of new colleagues": "Uute kolleegide alguskuupäev",
         "A website or a page on this Nextcloud.": "Veebisait või leht selles Nextcloudis.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Link sellele sisule on aegunud.",
         "The link to this content has been withdrawn.": "Link sellele sisule on tagasi võetud.",
         "This content cannot be shown on this website.": "Seda sisu ei saa sellel veebisaidil näidata.",
+        "Launchpad is not available for your account.": "Launchpad ei ole teie kontole saadaval.",
         "The content could not be loaded.": "Sisu ei õnnestunud laadida.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n päring saabus pärast loa tühistamist.", "%n päringut saabus pärast loa tühistamist."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n manustamise luba kasutab seda teemat ja läheb tagasi vaiketeemale.", "%n manustamise luba kasutavad seda teemat ja lähevad tagasi vaiketeemale."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Tervitus, mis võtab su päeva kokku ühe lausega ja ütleb, mis on esikohal.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Tervitab lugejat ja loetleb, mis on täna esikohal. Arvud ja allikad tulevad töölauaga kaasa.",
         "Title of the card": "Kaardi pealkiri",
+        "Hex wave background": "Kuusnurkade laine taust",
+        "Image in the hex wave": "Pilt kuusnurkade lainel",
         "Today first": "Täna esmalt",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Konteiner koondab paanid kokku. Paanid tulevad rakenduste menüüst, ise koostatud loendist või mõlemast.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dünaamiline loend: konteiner järgib vaataja rakenduste menüüd, nii et iga vaataja näeb oma rakendusi.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Kui kaua loodud faile ja käivituskirjeid säilitatakse.",
         "When the export runs next.": "Millal eksport järgmisena käivitub.",
         "When the export last ran.": "Millal eksport viimati käivitus.",
-        "How the last run went.": "Kuidas viimane käivitus läks."
+        "How the last run went.": "Kuidas viimane käivitus läks.",
+        "New from a template": "Uus mallist",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Vali lähtepunkt. Saad oma töölaua koos selle vidinatega ja saad kõike muuta.",
+        "The templates could not be loaded.": "Malle ei õnnestunud laadida.",
+        "There are no templates for you yet.": "Sinu jaoks pole veel malle.",
+        "Use the template {name}": "Kasuta malli {name}",
+        "Use this template": "Kasuta seda malli",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Grupi töölaud on tavaline töölaud, mida jagatakse grupiga. Määra üks vaikimisi ja see avaneb sellele grupile esimesena. Kogu organisatsiooni vaikimisi töölaud avaneb kõigile, kelle gruppidel seda pole.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Mallid on lähtepunktid. Kes valib malli kohast Uus mallist, saab oma töölaua. Mis avaneb esimesena, määrad vahekaardil Grupi töölauad.",
+        "Whole organisation": "Kogu organisatsioon",
+        "Give the tile a name.": "Anna plaadile nimi.",
+        "Enter the web address the tile opens.": "Sisesta veebiaadress, mille plaat avab."
     }
 }

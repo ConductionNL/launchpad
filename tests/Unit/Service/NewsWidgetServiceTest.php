@@ -54,14 +54,14 @@ class NewsWidgetServiceTest extends TestCase {
 	private LoggerInterface $logger;
 
 	protected function setUp(): void {
-		$this->placementMapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
-		$this->clientService = $this->createMock(originalClassName: IClientService::class);
-		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
-		$this->cacheFactory = $this->createMock(originalClassName: ICacheFactory::class);
-		$cache = $this->createMock(originalClassName: ICache::class);
+		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
+		$this->clientService = $this->createMock(IClientService::class);
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->cacheFactory = $this->createMock(ICacheFactory::class);
+		$cache = $this->createMock(ICache::class);
 		$cache->method('get')->willReturn(null);
 		$this->cacheFactory->method('createDistributed')->willReturn($cache);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$urlValidator = new UrlSafetyValidator(appConfig: $this->appConfig);
 
@@ -421,9 +421,9 @@ class NewsWidgetServiceTest extends TestCase {
 	private function serviceWithMetadata(array $values): NewsWidgetService {
 		$dashboard = new Dashboard();
 		$dashboard->setUuid('dash-7');
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('find')->with(7)->willReturn($dashboard);
-		$metadata = $this->createMock(originalClassName: MetadataService::class);
+		$metadata = $this->createMock(MetadataService::class);
 		$metadata->method('getMetadataForDashboard')->with('dash-7')->willReturn($values);
 
 		return new NewsWidgetService(

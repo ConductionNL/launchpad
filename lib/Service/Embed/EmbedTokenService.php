@@ -377,18 +377,7 @@ class EmbedTokenService {
 			)
 		);
 
-		$claims = [
-			'iss'         => self::ISSUER,
-			'jti'         => $stored->id,
-			'sub'         => (string)($stored->subject['type'] ?? '') . ':' . (string)($stored->subject['id'] ?? ''),
-			'scope'       => $stored->scope,
-			'hostOrigins' => $stored->hostOrigins,
-			'iat'         => $this->time->getTime(),
-		];
-		if ($stored->tokenExpiresAt !== null) {
-			$claims['exp'] = (int)strtotime($stored->tokenExpiresAt);
-		}
-
+		$claims = $this->claimsFor(token: $stored);
 		$jwt = $this->jwt->sign(claims: $claims, keys: $keys);
 		$this->store->save(
 			schema: EmbedObjectStore::TOKENS,
@@ -405,6 +394,29 @@ class EmbedTokenService {
 	}//end issue()
 
 	/**
+	 * The JWT claims of a stored token.
+	 *
+	 * @param EmbedToken $token The stored token, with its id.
+	 *
+	 * @return array<string, mixed> The claims.
+	 */
+	private function claimsFor(EmbedToken $token): array {
+		$claims = [
+			'iss'         => self::ISSUER,
+			'jti'         => $token->id,
+			'sub'         => (string)($token->subject['type'] ?? '') . ':' . (string)($token->subject['id'] ?? ''),
+			'scope'       => $token->scope,
+			'hostOrigins' => $token->hostOrigins,
+			'iat'         => $this->time->getTime(),
+		];
+		if ($token->tokenExpiresAt !== null) {
+			$claims['exp'] = (int)strtotime($token->tokenExpiresAt);
+		}
+
+		return $claims;
+	}//end claimsFor()
+
+	/**
 	 * Why a create payload is refused, or null when it is acceptable.
 	 *
 	 * @param array<string, mixed> $input The create payload.
@@ -416,19 +428,12 @@ class EmbedTokenService {
 			return self::refusal(error: 'invalid_name', message: 'Give the token a name.', field: 'name');
 		}
 
-		$subject = ($input['subject'] ?? null);
-		if (is_array($subject) === false || in_array($subject['type'] ?? null, ['widget', 'dashboard'], true) === false
-			|| is_string($subject['id'] ?? null) === false || $subject['id'] === ''
-		) {
-			return self::refusal(error: 'invalid_subject', message: 'The subject is a widget or a dashboard with an id.', field: 'subject');
+		$refusal = self::subjectRefusal(subject: $input['subject'] ?? null) ?? self::scopeRefusal(scope: $input['scope'] ?? []);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
-		$scopeRefusal = self::scopeRefusal(scope: $input['scope'] ?? []);
-		if ($scopeRefusal !== null) {
-			return $scopeRefusal;
-		}
-
-		$originRefusal = $this->originRefusal(origins: $input['hostOrigins'] ?? null);
+		$originRefusal = (new HostOriginRefusal(csp: $this->csp))->refusal(origins: $input['hostOrigins'] ?? null);
 		if ($originRefusal !== null) {
 			return $originRefusal;
 		}
@@ -436,6 +441,23 @@ class EmbedTokenService {
 		return self::policyRefusal(policy: $input['rateLimitPolicy'] ?? null)
 			?? self::expiryRefusal(expiresAt: $input['tokenExpiresAt'] ?? null, now: $this->time->getTime());
 	}//end refusalFor()
+
+	/**
+	 * Why a subject is refused, or null: a widget or a dashboard with an id.
+	 *
+	 * @param mixed $subject The subject.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function subjectRefusal(mixed $subject): ?array {
+		if (is_array($subject) === false || in_array($subject['type'] ?? null, ['widget', 'dashboard'], true) === false
+			|| is_string($subject['id'] ?? null) === false || $subject['id'] === ''
+		) {
+			return self::refusal(error: 'invalid_subject', message: 'The subject is a widget or a dashboard with an id.', field: 'subject');
+		}
+
+		return null;
+	}//end subjectRefusal()
 
 	/**
 	 * Why a scope is refused, or null.
@@ -463,47 +485,6 @@ class EmbedTokenService {
 
 		return null;
 	}//end scopeRefusal()
-
-	/**
-	 * Why the host origins are refused, naming the first bad one, or null.
-	 *
-	 * @param mixed $origins The host origins.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function originRefusal(mixed $origins): ?array {
-		$verdict = $this->csp->validateOrigins(origins: $origins);
-		if ($verdict === null) {
-			return null;
-		}
-
-		$index = 0;
-		$listed = [];
-		if (is_array($origins) === true) {
-			$listed = array_values($origins);
-		}
-
-		foreach ($listed as $index => $origin) {
-			if (is_string($origin) === false || str_contains($origin, '*') === true || $this->csp->validateOriginFormat(origin: $origin) === false) {
-				break;
-			}
-		}
-
-		$message = (string)($verdict['message'] ?? 'Invalid host origins.');
-		if ($listed !== []) {
-			$problem = 'not an origin';
-			if (is_string($listed[$index] ?? null) === true && str_contains((string)$listed[$index], '://') === false) {
-				$problem = 'missing URI scheme';
-			}
-
-			$message = 'Invalid origin format at index ' . $index . ': ' . $problem . '. Expected format: https://domain.com';
-			if (($verdict['details']['hostOrigins'] ?? '') === 'wildcard_not_permitted') {
-				$message = (string)$verdict['message'];
-			}
-		}
-
-		return self::refusal(error: 'invalid_hostOrigins', message: $message, field: 'hostOrigins[' . $index . ']');
-	}//end originRefusal()
 
 	/**
 	 * Why a rate-limit policy is refused, or null (null policy = the default).

@@ -20,17 +20,20 @@ namespace Unit\Db;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\PlacementUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for the split and join of column texts and the refusal of stray maps.
- *
- * @covers \OCA\LaunchPad\Db\WidgetPlacement
- * @covers \OCA\LaunchPad\Service\PlacementUpdater
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Service\VideoContent
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetPlacementTextTranslationsTest extends TestCase {
 
 	/**

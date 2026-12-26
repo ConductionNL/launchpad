@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,6 +16,11 @@
  * cannot be reached like that (a template widget the admin DELETED) runs in
  * admin-templates-template-widgets.spec.ts, expected red until the admin may
  * delete a template's widget.
+ *
+ * WHERE THE COPIES COME FROM. Nothing hands out a copy any more: the first-visit
+ * hand-out went with organisation-default-is-a-normal-dashboard and a gallery
+ * fork is an unlinked normal dashboard. Re-sync serves the copies instances
+ * already carry, so each copy here is seeded in that shape (legacyCopy).
  *
  * Audit records are read from the Activity stream and notifications from the
  * Notifications API; both apps ship with Nextcloud and are on by default.
@@ -48,11 +53,11 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import {
-	activeDashboard,
 	addTitledTextWidget,
 	deleteTemplates,
 	getTemplate,
 	importTemplate,
+	legacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	setAllowUserDashboards,
@@ -113,8 +118,8 @@ interface Copy {
 }
 
 /**
- * A template for a fresh group and `count` members who each opened LaunchPad
- * once, so each holds a copy.
+ * A template for a fresh group and `count` members who each hold a copy of it
+ * (a copy from before the hand-out went, support/adminTemplates.ts legacyCopy).
  */
 async function distributed(
 	tag: string,
@@ -136,7 +141,7 @@ async function distributed(
 		const who = await createPrincipal(admin, `e2e-resync-${tag}-${i}`)
 		principals.push(who)
 		await addToGroup(admin, who.username, g)
-		const first = await activeDashboard(who.api)
+		const first = await legacyCopy(who.api, who.username, template.id)
 		expect(
 			first.dashboard.basedOnTemplate,
 			`${who.username} must hold a copy`,

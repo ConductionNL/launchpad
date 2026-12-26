@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,7 +15,6 @@
  * from the DOM order, because the inner grid places each tile by its own
  * inline position and a DOM order alone does not prove what Pieter sees.
  *
- * @e2e openspec/specs/container-widget/spec.md
  */
 
 import type {
@@ -233,7 +232,7 @@ test('alphabetically: the tiles are drawn A to Z, left to right', async ({
 	await sortBy('alphabetical')
 
 	await page.goto('/index.php/apps/launchpad/')
-	expect(await drawnOrder(page)).toEqual(ALPHABETICAL)
+	await expect.poll(() => drawnOrder(page)).toEqual(ALPHABETICAL)
 
 	// Sorting is a view: the stored order on the server is untouched.
 	const stored = await api.get(`${API}/dashboard/${dashboard!.id}`)
@@ -369,8 +368,10 @@ test('forget my usage: alphabetical again until a tile is opened', async ({
 	}
 
 	// Still alphabetical on the next visit: the counts are gone, not hidden.
+	// Polled like the reads above: widgets further down the page mount once it
+	// has settled (REQ-WDG-044) and can reflow it while the tile boxes are read.
 	await page.reload()
-	expect(await drawnOrder(page)).toEqual(ALPHABETICAL)
+	await expect.poll(() => drawnOrder(page)).toEqual(ALPHABETICAL)
 
 	// Until he clicks one again: that tile leads after the next load.
 	await openTile(page, 'Mail', 1)

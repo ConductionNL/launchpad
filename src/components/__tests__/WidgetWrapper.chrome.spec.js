@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -59,7 +59,7 @@ describe('WidgetWrapper — header visibility', () => {
 		expect(menu.vm.showHeader).toBe(true)
 		expect(menu.vm.rendersOwnHeader).toBe(false)
 		expect(menu.vm.widgetTitle).toBe('Organisatiemenu')
-		expect(menu.vm.showActionsMenu).toBe(true)
+		expect(menu.vm.showReaderMenu).toBe(true)
 		expect(menu.classes()).toContain('launchpad-widget--menu-titled')
 		expect(menu.classes()).not.toContain('launchpad-widget--menu-title-unseen')
 
@@ -137,6 +137,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 			'calendar',
 			'announcements',
 			'status-report',
+			'nc-widget',
 		]) {
 			const wrapper = mountWrapper({ id: 1, widgetId })
 			expect(wrapper.classes(), widgetId).toContain(
@@ -146,6 +147,27 @@ describe('WidgetWrapper — chrome and frame', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'data' }).classes()).not.toContain(
 			'launchpad-widget--list-head',
 		)
+	})
+
+	it('lets a placement turn the list head on or off with content.listHead', () => {
+		const on = mountWrapper({
+			id: 1,
+			widgetId: 'object-list',
+			content: { listHead: true },
+		})
+		expect(on.classes()).toContain('launchpad-widget--list-head')
+		const off = mountWrapper({
+			id: 2,
+			widgetId: 'announcements',
+			content: { listHead: false },
+		})
+		expect(off.classes()).not.toContain('launchpad-widget--list-head')
+		const typed = mountWrapper({
+			id: 3,
+			widgetId: 'announcements',
+			content: { listHead: 'yes' },
+		})
+		expect(typed.classes()).toContain('launchpad-widget--list-head')
 	})
 
 	it('gives cards the dashboard chrome and chromeless surfaces the default frame', () => {
@@ -184,8 +206,8 @@ describe('WidgetWrapper — chrome and frame', () => {
 		expect(bare.widgetButtons).toEqual([])
 	})
 
-	it('hides the actions menu when the content opts out, and in edit mode, where the three-dot menu takes its place', () => {
-		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showActionsMenu).toBe(
+	it('shows the reader menu on every card in view mode, also when the content opts out, and gives way to the three-dot menu in edit mode', () => {
+		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showReaderMenu).toBe(
 			true,
 		)
 		expect(
@@ -193,12 +215,21 @@ describe('WidgetWrapper — chrome and frame', () => {
 				id: 1,
 				widgetId: 'data',
 				content: { showActions: false },
-			}).vm.showActionsMenu,
-		).toBe(false)
+			}).vm.showReaderMenu,
+		).toBe(true)
 		expect(
 			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm
-				.showActionsMenu,
+				.showReaderMenu,
 		).toBe(false)
+	})
+
+	it('gives the today-first hero no card menu, because the page More sits in its corner', () => {
+		expect(
+			mountWrapper({ id: 1, widgetId: 'today-first' }).vm.showReaderMenu,
+		).toBe(false)
+		expect(mountWrapper({ id: 1, widgetId: 'weather' }).vm.showReaderMenu).toBe(
+			true,
+		)
 	})
 
 	it('puts Upload in the title row of a compact Files card that allows uploads, and asks the widget', () => {
@@ -361,5 +392,72 @@ describe('WidgetWrapper — a widget on the page ground', () => {
 		})
 		expect(wrapper.vm.onGround).toBe(false)
 		expect(wrapper.classes()).not.toContain('launchpad-widget--ground')
+	})
+})
+
+describe('WidgetWrapper — the action menu names the card the reader sees', () => {
+	it('names a headerless stat card after its label, not its type', () => {
+		const stat = mountWrapper({
+			id: 1,
+			widgetId: 'stat',
+			showTitle: 0,
+			content: { label: 'Leads' },
+		})
+		expect(stat.vm.showHeader).toBe(false)
+		expect(stat.vm.menuName).toBe('Leads')
+		expect(stat.vm.actionsMenuLabel).toBe('Actions for Leads')
+	})
+
+	it('names a section heading after its text', () => {
+		const heading = mountWrapper({
+			id: 1,
+			widgetId: 'section-heading',
+			showTitle: 0,
+			content: { title: 'Voor jou' },
+		})
+		expect(heading.vm.actionsMenuLabel).toBe('Actions for Voor jou')
+	})
+
+	it('leaves the label to the card wrapper when the header shows a title', () => {
+		const titled = mountWrapper({
+			id: 1,
+			widgetId: 'data',
+			customTitle: 'Mijn taken',
+			showTitle: true,
+		})
+		expect(titled.vm.showHeader).toBe(true)
+		expect(titled.vm.actionsMenuLabel).toBe('')
+		expect(titled.vm.menuName).toBe('Mijn taken')
+	})
+})
+
+describe('WidgetWrapper — the region name of a headerless card', () => {
+	it('names a stat card region after its label, not the widget type', () => {
+		const titles = ['Omgevingen', 'Uren deze week'].map((label) => {
+			const wrapper = mountWrapper({
+				id: 1,
+				widgetId: 'stat',
+				showTitle: false,
+				content: { label },
+			})
+			return wrapper.vm.wrapperTitle
+		})
+		expect(titles).toEqual(['Omgevingen', 'Uren deze week'])
+	})
+
+	it('keeps the header text as the title while the header shows', () => {
+		const wrapper = mountWrapper({
+			id: 1,
+			widgetId: 'data',
+			customTitle: 'Leads',
+			showTitle: true,
+			content: { label: 'Body label' },
+		})
+		expect(wrapper.vm.wrapperTitle).toBe('Leads')
+	})
+
+	it('falls back to the widget type when a headerless card names nothing', () => {
+		const wrapper = mountWrapper({ id: 1, widgetId: 'data', showTitle: false })
+		expect(wrapper.vm.wrapperTitle).toBe(wrapper.vm.widgetTitle)
 	})
 })

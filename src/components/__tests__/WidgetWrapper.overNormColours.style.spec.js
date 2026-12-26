@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -43,5 +43,36 @@ describe('WidgetWrapper over-norm bar colours', () => {
 				/\.cn-chart-widget__bar-row--over-norm\.cn-chart-widget__bar-row--warning/g,
 			),
 		).toHaveLength(2)
+	})
+
+	// @spec openspec/specs/widget-style-config/spec.md#requirement-a-placement-can-colour-the-bars-past-a-charts-norm
+	it("falls back to exactly the library's own warning fill and value colours", () => {
+		const library = readFileSync(
+			resolve(
+				__dirname,
+				'../../../node_modules/@conduction/nextcloud-vue/src/components/CnChartWidget/CnChartWidget.vue',
+			),
+			'utf8',
+		)
+		const declared = (selector, property) => {
+			const at = library.indexOf(selector + ' {')
+			expect(at).toBeGreaterThan(-1)
+			const body = library.slice(at, library.indexOf('}', at))
+			return body.match(new RegExp(property + ': (var\\(.*\\));'))[1]
+		}
+		const fill = declared(
+			'.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-fill',
+			'background',
+		)
+		const value = declared(
+			'.cn-chart-widget__bar-row--warning .cn-chart-widget__bar-value',
+			'color',
+		)
+		expect(style).toContain(
+			`background: var(--cn-chart-bar-over-norm-fill, ${fill});`,
+		)
+		expect(style).toContain(
+			`color: var(--cn-chart-bar-over-norm-value-color, ${value});`,
+		)
 	})
 })

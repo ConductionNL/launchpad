@@ -24,8 +24,8 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
-use OCA\LaunchPad\Controller\ResourceTools;
 use OCA\LaunchPad\Controller\ResourceController;
+use OCA\LaunchPad\Controller\ResourceTools;
 use OCA\LaunchPad\Controller\ResourceUploadRequestParser;
 use OCA\LaunchPad\Exception\CorruptImageException;
 use OCA\LaunchPad\Exception\FileTooLargeException;
@@ -41,6 +41,7 @@ use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -223,9 +224,7 @@ class ResourceControllerTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider exceptionMatrix
-	 */
+	#[DataProvider('exceptionMatrix')]
 	public function testEachExceptionMapsToCorrectEnvelope(
 		\Throwable $exception,
 		int $expectedStatus,

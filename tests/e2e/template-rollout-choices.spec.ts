@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -31,9 +31,9 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import {
-	activeDashboard,
 	deleteTemplates,
 	importTemplate,
+	legacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	setAllowUserDashboards,
@@ -109,7 +109,7 @@ async function distributed(
 	const who = await createPrincipal(admin, `e2e-rollout-${tag}`)
 	principals.push(who)
 	await addToGroup(admin, who.username, g)
-	const first = await activeDashboard(who.api)
+	const first = await legacyCopy(who.api, who.username, template.id)
 	expect(first.dashboard.basedOnTemplate, `${who.username} must hold a copy`).toBe(
 		template.id,
 	)

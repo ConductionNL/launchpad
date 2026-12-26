@@ -21,12 +21,11 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Controller\FavouriteDashboardApiController
- */
+#[CoversClass(\OCA\LaunchPad\Controller\FavouriteDashboardApiController::class)]
 class FavouriteDashboardApiControllerTest extends TestCase {
 
 	/**
@@ -57,10 +56,10 @@ class FavouriteDashboardApiControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->favourites = $this->createMock(originalClassName: FavouriteDashboardService::class);
-		$this->session    = $this->createMock(originalClassName: IUserSession::class);
+		$this->favourites = $this->createMock(FavouriteDashboardService::class);
+		$this->session    = $this->createMock(IUserSession::class);
 		$this->controller = new FavouriteDashboardApiController(
-			request: $this->createMock(originalClassName: IRequest::class),
+			request: $this->createMock(IRequest::class),
 			favourites: $this->favourites,
 			userSession: $this->session
 		);
@@ -72,7 +71,7 @@ class FavouriteDashboardApiControllerTest extends TestCase {
 	 * @return void
 	 */
 	private function signIn(): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session->method('getUser')->willReturn($user);
 	}//end signIn()

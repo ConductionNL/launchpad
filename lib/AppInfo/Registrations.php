@@ -18,6 +18,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\AppInfo;
 
+use OCA\LaunchPad\Listener\NavigationEntryListener;
+use OCP\Navigation\Events\LoadAdditionalEntriesEvent;
 use OCA\LaunchPad\Activity\DebounceHelper;
 use OCA\LaunchPad\Controller\HealthController;
 use OCA\LaunchPad\Dashboard\LinksWidget;
@@ -198,6 +200,12 @@ class Registrations {
 			event: UserDeletedEvent::class,
 			listener: ProfileFieldsListener::class
 		);
+
+		// REQ-DASH-041: the app menu entry, left out for a portal-only user.
+		$context->registerEventListener(
+			event: LoadAdditionalEntriesEvent::class,
+			listener: NavigationEntryListener::class
+		);
 	}//end registerUserLifecycle()
 
 	/**
@@ -244,76 +252,45 @@ class Registrations {
 	 * @return void
 	 */
 	private function registerCascadeListeners(IRegistrationContext $context): void {
-		// Role-assignment cascade on group deletion. REQ-ROLE-011.
-		// Group lifecycle cleanup. REQ-CSC-005.
-		$context->registerEventListener(
-			event: GroupDeletedEvent::class,
-			listener: GroupDeletedListener::class
-		);
-
-		// DashboardDeletedEvent listener registry. REQ-CSC-002.
-		// Each listener owns one dependent table (or, for TreeListener,
-		// recursive child dispatch). Adding a new listener requires only
-		// appending one registration line below — no edits to existing
-		// listener classes, the event, or DashboardService.
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: WidgetPlacementsListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: ReactionsListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: LocksListener::class
-		);
-		// REQ-STORE-011: a deleted dashboard's marketplace install is forgotten.
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: StoreInstallsListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: VersionsListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: PublicSharesListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: DashboardSharesListener::class
-		);
-		$context->registerEventListener(event: DashboardDeletedEvent::class, listener: ScreenLinksListener::class);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: MetadataValuesListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: TranslationsListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: ViewAnalyticsListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: TreeListener::class
-		);
-
-		// The discussion object of a shared dashboard follows its audience and
-		// goes with the dashboard (openregister-leaf-integrations).
-		$context->registerEventListener(
-			event: DashboardDeletedEvent::class,
-			listener: DashboardDiscussionListener::class
-		);
-		$context->registerEventListener(
-			event: DashboardAudienceChangedEvent::class,
-			listener: DashboardDiscussionListener::class
-		);
+		foreach (self::cascadeListeners() as [$event, $listener]) {
+			$context->registerEventListener(event: $event, listener: $listener);
+		}
 	}//end registerCascadeListeners()
+
+	/**
+	 * The event/listener pairs of the group- and dashboard-deletion cascade.
+	 *
+	 * Role-assignment cascade on group deletion (REQ-ROLE-011, REQ-CSC-005).
+	 * DashboardDeletedEvent listener registry (REQ-CSC-002): each listener owns
+	 * one dependent table (TreeListener: recursive child dispatch), so a new
+	 * listener is one more pair below. StoreInstallsListener forgets a deleted
+	 * dashboard's marketplace install (REQ-STORE-011). The discussion object of a
+	 * shared dashboard follows its audience and goes with the dashboard
+	 * (openregister-leaf-integrations).
+	 *
+	 * @return array<int, array{0: class-string, 1: class-string}> Event and listener class pairs, in registration order.
+	 *
+	 * @spec openspec/specs/dashboard-cascade-events/spec.md#requirement-req-csc-002-listener-registry-and-registration
+	 */
+	public static function cascadeListeners(): array {
+		return [
+			[GroupDeletedEvent::class, GroupDeletedListener::class],
+			[DashboardDeletedEvent::class, WidgetPlacementsListener::class],
+			[DashboardDeletedEvent::class, ReactionsListener::class],
+			[DashboardDeletedEvent::class, LocksListener::class],
+			[DashboardDeletedEvent::class, StoreInstallsListener::class],
+			[DashboardDeletedEvent::class, VersionsListener::class],
+			[DashboardDeletedEvent::class, PublicSharesListener::class],
+			[DashboardDeletedEvent::class, DashboardSharesListener::class],
+			[DashboardDeletedEvent::class, ScreenLinksListener::class],
+			[DashboardDeletedEvent::class, MetadataValuesListener::class],
+			[DashboardDeletedEvent::class, TranslationsListener::class],
+			[DashboardDeletedEvent::class, ViewAnalyticsListener::class],
+			[DashboardDeletedEvent::class, TreeListener::class],
+			[DashboardDeletedEvent::class, DashboardDiscussionListener::class],
+			[DashboardAudienceChangedEvent::class, DashboardDiscussionListener::class],
+		];
+	}//end cascadeListeners()
 
 	/**
 	 * Register the Nextcloud-surface integrations — unified search and the

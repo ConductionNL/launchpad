@@ -24,16 +24,17 @@ use OCP\Dashboard\IAPIWidgetV2;
 use OCP\Dashboard\IIconWidget;
 use OCP\IL10N;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The `launchpad_links` Nextcloud dashboard widget.
- *
- * @covers \OCA\LaunchPad\Dashboard\LinksWidget
- * @covers \OCA\LaunchPad\Dashboard\LaunchPadApiWidget
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
  */
+#[CoversClass(\OCA\LaunchPad\Dashboard\LinksWidget::class)]
+#[CoversClass(\OCA\LaunchPad\Dashboard\LaunchPadApiWidget::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class LinksWidgetTest extends TestCase {
 
 	private const ICON = 'https://cloud.example/apps/launchpad/img/links-dark.svg';

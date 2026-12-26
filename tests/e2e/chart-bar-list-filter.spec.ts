@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,7 +12,8 @@
  * Seeds its own OpenRegister register (45 meldingen over six provinces), so
  * it needs OpenRegister enabled on the instance.
  *
- * @e2e openspec/specs/dashboards/spec.md
+ *   @e2e chart-presets::a-cut-filter-list-still-totals-every-group
+ *   @e2e chart-presets::the-chosen-row-is-bold-with-a-darker-bar-and-no-ring
  */
 
 import type { APIRequestContext } from '@playwright/test'
@@ -118,6 +119,7 @@ test.afterAll(async () => {
 	await seeds?.cleanup()
 })
 
+// @e2e chart-presets::a-cut-filter-list-still-totals-every-group
 test('the filter list draws the board: total over every group, 32px rows, 150px labels, 18px bars, ruled caption', async ({
 	page,
 }) => {
@@ -166,6 +168,7 @@ test('the filter list draws the board: total over every group, 32px rows, 150px 
 	)
 })
 
+// @e2e chart-presets::the-chosen-row-is-bold-with-a-darker-bar-and-no-ring
 test('the chosen row is bold with a darker bar and no ring', async ({ page }) => {
 	await page.setViewportSize({ width: 1440, height: 900 })
 	await openWorkspace(page, chart.id)

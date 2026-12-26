@@ -1,0 +1,81 @@
+{
+  "change": "conduction-dashboard-seed",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4661,
+  "feature_branch": "feature/4661/conduction-dashboard-seed",
+  "created": "2026-12-24",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "`today-first` widget: renderer (`TodayFirstWidget.vue`), form (`TodayFirstWidgetForm.vue`), registry entry, `lib/widget-types.json`, `lib/widget-text-paths.json`, picker line, sample (REQ-TFW-001..005)",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Summary counts read a Nextcloud dashboard widget (`type: \"nc-widget\"`, `widgetId`, `limit`); the title widget reads the same counts (REQ-TFW-002)",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Unit tests: `TodayFirstWidget.spec.js`, `TodayFirstWidgetForm.spec.js`, `titleSummary.spec.js`, `tileCount.spec.js`, golden props recorded",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Shipped template `conduction` (board conduction/LpToday with the hero) and `commonground-werkplek` (board commonground/LpWorkspace) in `ShippedTemplateServiceInterface::SHIPPED_IDS` (REQ-TMPL-024, REQ-TMPL-025)",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "Register fixtures `pipelinq-client`, `tasks-nc-task`; `pipelinq-ticket` refreshed (adds `reference`)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Demo seed `conduction-boards` with English strings, a first-run user and one example file",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "`ConductionBoardsTest`: the hero's fields exist, no faked figures, no operator named, the seed page equals the template",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Conduction staff's \"Naar mijn zaken\" and \"Mijn zaken\" read pipelinq tickets, not dossiq cases (Ruben, 12 Dec)",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "Motion from board block 13 \"Beweging\": hero mesh drift, row entrance and number lift (REQ-TFW-006); cards enter in reading order, figure lift, hairline and row hover, `--lp-motion-*` tokens, all off under reduced motion ",
+      "status": "done"
+    },
+    {
+      "id": 10,
+      "title": "\"Mijn klanten\" becomes \"Mijn leads\" on pipelinq `lead` (REQ-TMPL-026); template and seed version 3",
+      "status": "done"
+    },
+    {
+      "id": 11,
+      "title": "Repair step `MoveSeededViewAllLinksToFooter`: stored view-all links with the shipped `placement: header` move to the footer (widget-chrome, measured on cloud 20 Dec)",
+      "status": "done"
+    },
+    {
+      "id": 12,
+      "title": "Ruben: install `conduction` on cloud.conduction.nl and check the people widget's group id there (decision 2 in the hand-back)",
+      "status": "pending"
+    },
+    {
+      "id": 13,
+      "title": "Pixel pass against the Fable lane's TodayFirst board once it is merged; tune `--today-first-*` in the thematiq conduction theme",
+      "status": "pending"
+    },
+    {
+      "id": 14,
+      "title": "Gaps 1 to 7 of the proposal, each its own change",
+      "status": "pending"
+    }
+  ]
+}

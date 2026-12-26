@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Defineix la ubicació",
         "check and x both count as read": "la marca i la creu compten totes dues com a llegit",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} de {audience} companys ho han confirmat",
         "Read, do not show again": "Llegit, no ho tornis a mostrar",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Si no",
         "A person": "Una persona",
         "Search for a person": "Cerca una persona",
+        "Pick or type a category": "Trieu o escriviu una categoria",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Sense elecció, un tauler va a algú amb tots els drets sobre ell, o s'elimina. Les comparticions es mantenen.",
         "Start date of new colleagues": "Data d'incorporació dels nous companys",
         "A website or a page on this Nextcloud.": "Un lloc web o una pàgina d'aquest Nextcloud.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "L'enllaç a aquest contingut ha caducat.",
         "The link to this content has been withdrawn.": "L'enllaç a aquest contingut s'ha retirat.",
         "This content cannot be shown on this website.": "Aquest contingut no es pot mostrar en aquest lloc web.",
+        "Launchpad is not available for your account.": "Launchpad no està disponible per al vostre compte.",
         "The content could not be loaded.": "No s'ha pogut carregar el contingut.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n sol·licitud ha arribat després de revocar el testimoni.", "%n sol·licituds han arribat després de revocar el testimoni."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n testimoni d'incrustació fa servir aquest tema i passa al tema per defecte.", "%n testimonis d'incrustació fan servir aquest tema i passen al tema per defecte."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Una salutació amb el teu dia en una frase i el que va primer.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Saluda el lector i enumera el que va primer avui. Els recomptes i les fonts arriben amb el tauler.",
         "Title of the card": "Títol de la targeta",
+        "Hex wave background": "Fons amb ona d'hexàgons",
+        "Image in the hex wave": "Imatge a l'ona d'hexàgons",
         "Today first": "Avui primer",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Un contenidor agrupa rajoles. Les rajoles venen del menú d'aplicacions, d'una llista que feu vosaltres mateixos, o de totes dues.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Una llista dinàmica: el contenidor segueix el menú d'aplicacions de qui el mira, de manera que cadascú veu les seves aplicacions.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Quant de temps es conserven els fitxers generats i els registres d'execució.",
         "When the export runs next.": "Quan s'executarà l'exportació la propera vegada.",
         "When the export last ran.": "Quan es va executar l'exportació per darrera vegada.",
-        "How the last run went.": "Com va anar la darrera execució."
+        "How the last run went.": "Com va anar la darrera execució.",
+        "New from a template": "Nou a partir d'una plantilla",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Tria un punt de partida. Obtens el teu propi tauler amb els seus ginys i ho pots canviar tot.",
+        "The templates could not be loaded.": "No s'han pogut carregar les plantilles.",
+        "There are no templates for you yet.": "Encara no hi ha plantilles per a tu.",
+        "Use the template {name}": "Utilitza la plantilla {name}",
+        "Use this template": "Utilitza aquesta plantilla",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Un tauler de grup és un tauler normal compartit amb un grup. Marca'n un com a predeterminat i s'obrirà primer per a aquest grup. El predeterminat de tota l'organització s'obre per a qui no en tingui cap als seus grups.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Les plantilles són punts de partida. Qui en tria una a Nou a partir d'una plantilla obté un tauler propi. El que s'obre primer es configura a la pestanya Taulers de grup.",
+        "Whole organisation": "Tota l'organització",
+        "Give the tile a name.": "Posa un nom al mosaic.",
+        "Enter the web address the tile opens.": "Introdueix l'adreça web que obre el mosaic."
     }
 }

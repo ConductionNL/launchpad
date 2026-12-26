@@ -31,16 +31,17 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\IRequest;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
 /**
  * Tests for AdminPageController.
- *
- * @covers \OCA\LaunchPad\Controller\AdminPageController
- * @uses   \OCA\LaunchPad\Settings\AdminTabs
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AdminPageController::class)]
+#[UsesClass(\OCA\LaunchPad\Settings\AdminTabs::class)]
 class AdminPageControllerTest extends TestCase {
 
 	/**
@@ -51,11 +52,11 @@ class AdminPageControllerTest extends TestCase {
 	 * @return AdminPageController
 	 */
 	private function controller(array $query = []): AdminPageController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key): ?string => $query[$key] ?? null
 		);
-		$urls = $this->createMock(originalClassName: IURLGenerator::class);
+		$urls = $this->createMock(IURLGenerator::class);
 		$urls->method('linkToRoute')->with('settings.AdminSettings.index', ['section' => 'launchpad'])
 			->willReturn('/index.php/settings/admin/launchpad');
 

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -154,7 +154,7 @@ describe('TemplatesPage list', () => {
 		)
 	})
 
-	it('lists each template with its groups and the default badge', async () => {
+	it('lists each template with the groups it is offered to, and no default badge', async () => {
 		const wrapper = await mountPage()
 		const rows = wrapper.findAll('.launchpad-admin__template')
 
@@ -162,7 +162,8 @@ describe('TemplatesPage list', () => {
 		expect(rows[0].find('.launchpad-admin__template-groups').text()).toBe(
 			'staff, hr',
 		)
-		expect(rows[0].find('.launchpad-admin__badge').exists()).toBe(true)
+		// A template is a starting point, never a default (organisation-default-is-a-normal-dashboard).
+		expect(rows[0].find('.launchpad-admin__badge').exists()).toBe(false)
 		expect(rows[1].find('.launchpad-admin__template-groups').text()).toBe(
 			'All users',
 		)

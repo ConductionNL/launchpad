@@ -30,6 +30,7 @@ use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\CalendarWidgetService;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\PermissionService;
+use OCA\LaunchPad\Service\PlacementUpdater;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCA\LaunchPad\Service\WidgetService;
@@ -37,6 +38,8 @@ use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -44,21 +47,23 @@ use Psr\Log\NullLogger;
 
 /**
  * The rule match mode on the placement update path.
- *
- * @covers \OCA\LaunchPad\Controller\WidgetApiController
- * @uses \OCA\LaunchPad\Controller\ActorResponses
- * @uses \OCA\LaunchPad\Controller\RequestActor
- * @uses \OCA\LaunchPad\Controller\RequestDataExtractor
- * @uses \OCA\LaunchPad\Controller\ResponseHelper
- * @uses \OCA\LaunchPad\Controller\UserResponses
- * @uses \OCA\LaunchPad\Controller\WidgetApiAccess
- * @uses \OCA\LaunchPad\Controller\WidgetApiPolicy
- * @uses \OCA\LaunchPad\Controller\WidgetApiSources
- * @uses \OCA\LaunchPad\Db\WidgetPlacement
- * @uses \OCA\LaunchPad\Service\CalculatedFieldService
- * @uses \OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields
- * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
+#[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\RequestDataExtractor::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiAccess::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiPolicy::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetApiSources::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFieldService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetApiControllerRuleMatchTest extends TestCase {
 
 	/**
@@ -83,36 +88,36 @@ class WidgetApiControllerRuleMatchTest extends TestCase {
 	 * @return WidgetApiController
 	 */
 	private function controller(array $params): WidgetApiController {
-		$request = $this->createMock(originalClassName: IRequest::class);
+		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('jan');
-		$session = $this->createMock(originalClassName: IUserSession::class);
+		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 
-		$this->widgetService = $this->createMock(originalClassName: WidgetService::class);
-		$this->permissions = $this->createMock(originalClassName: PermissionService::class);
+		$this->widgetService = $this->createMock(WidgetService::class);
+		$this->permissions = $this->createMock(PermissionService::class);
 		$this->permissions->method('canStyleWidget')->willReturn(true);
 
 		return new WidgetApiController(
 			request: $request,
 			sources: new WidgetApiSources(
 				widgetService: $this->widgetService,
-				newsWidgetService: $this->createMock(originalClassName: NewsWidgetService::class),
-				calendarService: $this->createMock(originalClassName: CalendarWidgetService::class),
-				placementService: $this->createMock(originalClassName: WidgetPlacementService::class)
+				newsWidgetService: $this->createMock(NewsWidgetService::class),
+				calendarService: $this->createMock(CalendarWidgetService::class),
+				placementService: $this->createMock(WidgetPlacementService::class)
 			),
 			access: new WidgetApiAccess(
 				permissionService: $this->permissions,
 				policy: new WidgetApiPolicy(
-					roleFeaturePerm: $this->createMock(originalClassName: RoleFeaturePermissionService::class),
-					logger: $this->createMock(originalClassName: LoggerInterface::class)
+					roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
+					logger: $this->createMock(LoggerInterface::class)
 				)
 			),
 			context: new ActorResponses(
-				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(originalClassName: ActionAuthService::class)),
+				actor: new RequestActor(userSession: $session, actionAuth: $this->createMock(ActionAuthService::class)),
 				responses: new UserResponses(userId: 'jan', responseHelper: new ResponseHelper(logger: new NullLogger()))
 			)
 		);
@@ -178,4 +183,30 @@ class WidgetApiControllerRuleMatchTest extends TestCase {
 
 		self::assertSame(expected: Http::STATUS_OK, actual: $controller->updatePlacement(placementId: 10)->getStatus());
 	}//end testAnUpdateWithoutAModeIsNotChecked()
+	/**
+	 * A language map on a link button's URL is refused with 400 naming the
+	 * field, and nothing is saved (widget-texts-per-language REQ-WTL-001).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-texts-per-language/spec.md
+	 */
+	public function testAMapOnAUrlIsRefusedNamingTheField(): void {
+		$content = ['label' => 'Aanvragen', 'url' => ['nl' => 'https://gemeente.nl/aanvragen', 'en' => 'https://gemeente.nl/apply']];
+		$controller = $this->controller(params: ['content' => $content]);
+		$placement = new WidgetPlacement();
+		$placement->setWidgetId('link');
+		$this->widgetService->expects(self::once())->method('updatePlacement')->willReturnCallback(
+			static function (int $placementId, array $data) use ($placement): WidgetPlacement {
+				(new PlacementUpdater())->applyDisplayUpdates(placement: $placement, data: $data);
+				return $placement;
+			}
+		);
+
+		$response = $controller->updatePlacement(placementId: 10);
+
+		self::assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus());
+		self::assertStringContainsString(needle: 'content.url', haystack: (string)$response->getData()['error']);
+		self::assertSame(expected: [], actual: $placement->getContentArray());
+	}//end testAMapOnAUrlIsRefusedNamingTheField()
 }//end class

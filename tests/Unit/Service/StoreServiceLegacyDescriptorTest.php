@@ -59,8 +59,8 @@ class StoreServiceLegacyDescriptorTest extends TestCase {
 		$discovery = new $discoveryClass();
 		$service = new StoreService(
 			discovery: $discovery,
-			importService: $this->createMock(originalClassName: ImportService::class),
-			appConfig: $this->createMock(originalClassName: IAppConfig::class),
+			importService: $this->createMock(ImportService::class),
+			appConfig: $this->createMock(IAppConfig::class),
 			logger: new NullLogger()
 		);
 

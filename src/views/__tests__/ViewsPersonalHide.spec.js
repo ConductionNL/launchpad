@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -45,6 +45,17 @@ describe('Views personal hide', () => {
 	it('REQ-PERSUI-001: offered on a shared dashboard, not on your own', () => {
 		expect(makeHost({ id: 1, isOwner: false }, {}).canHideForMe).toBe(true)
 		expect(makeHost({ id: 1, isOwner: true }, {}).canHideForMe).toBe(false)
+	})
+
+	it('is not offered on an admin template shown as itself, which has no personal layer', () => {
+		expect(
+			makeHost({ id: 5, isOwner: false, type: 'admin_template' }, {})
+				.canHideForMe,
+		).toBe(false)
+		expect(
+			makeHost({ id: 5, isOwner: false, type: 'group_shared' }, {})
+				.canHideForMe,
+		).toBe(true)
 	})
 
 	it('REQ-PERSUI-001: hiding saves the layer and re-reads the dashboard', async () => {

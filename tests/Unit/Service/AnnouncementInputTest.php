@@ -24,16 +24,17 @@ use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Service\AnnouncementInput;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\AnnouncementInput
- * @uses   \OCA\LaunchPad\Db\Announcement
- * @uses \OCA\LaunchPad\Support\AnnouncementTexts
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Support\AnnouncementCategoryTexts
- */
+#[CoversClass(\OCA\LaunchPad\Service\AnnouncementInput::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryList::class)]
 class AnnouncementInputTest extends TestCase {
 
 	/**
@@ -219,6 +220,59 @@ class AnnouncementInputTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->input->category(value: '');
 	}//end testCategoryIsTrimmedUpToItsLimit()
+
+	/**
+	 * Several categories (REQ-ANN-020): trimmed, without blanks or doubles, the first in `category`;
+	 * the older single `category` becomes a list of one; an empty list clears both.
+	 *
+	 * @return void
+	 */
+	public function testSeveralCategoriesAreStoredAsAList(): void {
+		$announcement = new Announcement();
+		$this->input->apply(
+			announcement: $announcement,
+			input: ['kind' => Announcement::KIND_NEWS, 'title' => 'X', 'categories' => [' HR ', 'IT', 'HR', '']]
+		);
+		self::assertSame(expected: ['HR', 'IT'], actual: $announcement->getCategoryList());
+		self::assertSame(expected: 'HR', actual: $announcement->getCategory());
+		self::assertSame(expected: ['HR', 'IT'], actual: $announcement->jsonSerialize()['categories']);
+
+		$this->input->apply(announcement: $announcement, input: ['category' => 'Privacy']);
+		self::assertSame(expected: ['Privacy'], actual: $announcement->getCategoryList());
+
+		$this->input->apply(announcement: $announcement, input: ['categories' => []]);
+		self::assertSame(expected: [], actual: $announcement->getCategoryList());
+		self::assertNull($announcement->getCategory());
+	}//end testSeveralCategoriesAreStoredAsAList()
+
+	/**
+	 * A row written before the list reads its single category as a list of one.
+	 *
+	 * @return void
+	 */
+	public function testAnOlderRowReadsItsCategoryAsAList(): void {
+		$announcement = new Announcement();
+		$announcement->setCategory('HR');
+		self::assertSame(expected: ['HR'], actual: $announcement->getCategoryList());
+	}//end testAnOlderRowReadsItsCategoryAsAList()
+
+	/**
+	 * A categories value that is not a list of names, or holds too many, is refused.
+	 *
+	 * @return void
+	 */
+	public function testBadCategoryListsAreRefused(): void {
+		foreach (['HR', [1], array_map(static fn (int $i): string => 'c' . $i, range(1, 11))] as $value) {
+			try {
+				$this->input->categories(value: $value);
+				self::fail('Expected a refusal');
+			} catch (InvalidArgumentException $exception) {
+				self::assertNotSame(expected: '', actual: $exception->getMessage());
+			}
+		}
+
+		self::assertSame(expected: [], actual: $this->input->categories(value: null));
+	}//end testBadCategoryListsAreRefused()
 
 	/**
 	 * The end-time rule: an end time is required, and it must lie after the publish time when one is set.

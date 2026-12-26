@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -82,7 +82,9 @@ describe('LiveTileWidget — REQ-LIVETILE-021 caption look', () => {
 	it('drops the live mark on a last known value', async () => {
 		const wrapper = await render({ stale: true }, KCC)
 		expect(wrapper.find('.live-tile-widget__live').exists()).toBe(false)
-		expect(wrapper.find('.live-tile-widget__stale-badge').exists()).toBe(true)
+		expect(wrapper.find('.live-tile-widget__stale-badge').text()).toBe(
+			'Showing last known value',
+		)
 	})
 
 	it('keeps the plain look without caption', async () => {

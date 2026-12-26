@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -106,6 +106,32 @@ describe('listedApps (REQ-CONT-009)', () => {
 		const list = normaliseAppList({ pinned: ['zaaksysteem'] })
 		const sanne = [{ id: 'deck', label: 'Deck' }]
 		expect(listedApps(sanne, list).map((app) => app.id)).toEqual(['deck'])
+	})
+
+	it('lists each viewer their own apps around the pinned one, without the excluded', () => {
+		const list = normaliseAppList({
+			pinned: ['zaaksysteem'],
+			exclude: ['photos'],
+		})
+		const pieter = [
+			{ id: 'zaaksysteem', label: 'Zaaksysteem' },
+			{ id: 'files', label: 'Files' },
+			{ id: 'photos', label: 'Photos' },
+			{ id: 'spreed', label: 'Talk' },
+		]
+		const sanne = [
+			{ id: 'zaaksysteem', label: 'Zaaksysteem' },
+			{ id: 'deck', label: 'Deck' },
+		]
+		expect(listedApps(pieter, list).map((app) => app.id)).toEqual([
+			'zaaksysteem',
+			'files',
+			'spreed',
+		])
+		expect(listedApps(sanne, list).map((app) => app.id)).toEqual([
+			'zaaksysteem',
+			'deck',
+		])
 	})
 
 	it('shows only the limit after the pinned ones, most used first', () => {

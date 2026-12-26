@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -206,20 +206,30 @@ test('the deployed composer.json requires no OpenRegister package, and no class 
 
 	// It is announced on OpenRegister's RegisterMcpToolProvidersEvent, named
 	// by a string, so booting LaunchPad never autoloads an OpenRegister class;
-	// only OpenRegister, when present, dispatches the event.
+	// only OpenRegister, when present, dispatches the event. Application
+	// hands every registration to Registrations, so the wiring lives there.
 	const application = await readOnInstance(
 		`${appPath}/lib/AppInfo/Application.php`,
 	)
+	const registrations = await readOnInstance(
+		`${appPath}/lib/AppInfo/Registrations.php`,
+	)
 	expect(
-		application,
+		registrations,
 		'the provider listener is wired to the event by a string, not a class reference to an OR type',
 	).toMatch(
 		/registerEventListener\(\s*event:\s*'OCA\\\\OpenRegister\\\\Mcp\\\\RegisterMcpToolProvidersEvent',\s*listener:\s*McpToolProvidersListener::class/,
 	)
-	expect(application, 'the IMcpToolProvider alias scan is retired').not.toMatch(
-		/IMcpToolProvider::launchpad/,
-	)
-	expect(application, 'Application imports no OR type').not.toMatch(
-		/^use OCA\\(OpenRegister|OpenConnector)\\/m,
-	)
+	for (const [file, source] of [
+		['Application', application],
+		['Registrations', registrations],
+	]) {
+		expect(
+			source,
+			`${file}: the IMcpToolProvider alias scan is retired`,
+		).not.toMatch(/IMcpToolProvider::launchpad/)
+		expect(source, `${file} imports no OR type`).not.toMatch(
+			/^use OCA\\(OpenRegister|OpenConnector)\\/m,
+		)
+	}
 })

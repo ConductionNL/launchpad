@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,6 +12,7 @@
 import { mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { api } from '../../../services/api.js'
 
 vi.mock('@nextcloud/dialogs', () => ({
 	showError: vi.fn(),
@@ -134,6 +135,34 @@ describe('GroupDashboardsTab', () => {
 		const badge = wrapper.find('[data-test="group-dashboards-count-admins"]')
 		expect(badge.exists()).toBe(true)
 		expect(badge.text()).toBe('1')
+	})
+
+	it('names the default dashboard of each group, empty when it has none (board LpAdminGroupDashboards)', async () => {
+		const original = api.listGroupDashboards.getMockImplementation()
+		api.listGroupDashboards.mockImplementation((groupId) =>
+			Promise.resolve({
+				data: {
+					data:
+						groupId === 'default'
+							? [
+									{ uuid: 'o1', name: 'Other', isDefault: 0 },
+									{ uuid: 'o2', name: 'Today', isDefault: 1 },
+								]
+							: [{ uuid: 'u1', name: 'A', isDefault: false }],
+				},
+			}),
+		)
+		const wrapper = await mountTab()
+		expect(
+			wrapper.find('[data-test="group-dashboards-default-default"]').text(),
+		).toBe('Today')
+		expect(
+			wrapper.find('[data-test="group-dashboards-default-admins"]').text(),
+		).toBe('')
+		expect(
+			wrapper.find('[data-test="group-dashboards-row-default"]').text(),
+		).toContain('Whole organisation')
+		api.listGroupDashboards.mockImplementation(original)
 	})
 
 	it('opens the create modal when the Create action is clicked', async () => {

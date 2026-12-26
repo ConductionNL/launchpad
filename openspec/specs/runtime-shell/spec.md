@@ -439,6 +439,8 @@ initial state.
   filled star
 - **AND** below them MUST stand More with "8 more dashboards"
 
+@e2e exclude covered by src/components/Workspace/__tests__/moreMenuItems.spec.js "folded on Vandaag with four stars out of twelve: the four in order, Vandaag checked and default, '8 more dashboards'" (vitest)
+
 #### Scenario: No favourites yet
 
 - **GIVEN** Noor has starred nothing and is on "Mijn werkplek"
@@ -535,6 +537,8 @@ Set as default (This dashboard) MUST stay a separate action; starring MUST NOT c
 
 - **WHEN** Pieter sends `POST /api/dashboards/{uuid}/favourite` for a group dashboard he is not a member of
 - **THEN** the response MUST be 404 and his favourites MUST be unchanged
+
+@e2e exclude covered by FavouriteDashboardApiControllerTest::testADashboardThePersonCannotOpenIs404 (404) and FavouriteDashboardServiceTest::testAnInvisibleDashboardCannotBeStarred (favourites unchanged) (phpunit)
 
 ### Requirement: The More menu ends in the Powered by footer (REQ-SHELL-017)
 
@@ -681,6 +685,8 @@ stays in the entry.
 - GIVEN a page on which no toast has been shown yet
 - WHEN launchpad shows a toast
 - THEN the toast library loads and the toast shows, in the order the calls were made
+
+@e2e exclude covered by src/utils/__tests__/lazyToasts.spec.js 'loads the package only at the first toast, then shows the toasts in the order they were called' (vitest)
 
 ### Requirement: The navigation on LaunchPad's app pages (REQ-SHELL-020)
 

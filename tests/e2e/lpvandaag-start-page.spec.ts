@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -32,8 +32,6 @@
  * Written from the change's scenarios (start-page-board-sync); it runs in
  * the nightly against a live instance.
  *
- * @e2e openspec/specs/lpvandaag-start-page/spec.md
- * @e2e openspec/specs/attention-feed/spec.md
  */
 
 import type {

@@ -29,24 +29,24 @@ use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\ResyncDiffer;
 use OCA\LaunchPad\Service\TileUpdater;
 use OCA\LaunchPad\Service\TitlePlacementService;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\TitlePlacementService
- * @covers \OCA\LaunchPad\Service\PlacementService
- * @covers \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\PlacementUpdater
- * @uses   \OCA\LaunchPad\Service\PlacementUpdaters
- * @uses   \OCA\LaunchPad\Service\TileUpdater
- * @uses   \OCA\LaunchPad\Service\VideoContent
- * @uses   \OCA\LaunchPad\Service\FreeSpotFinder
- * @covers \OCA\LaunchPad\Service\ResyncDiffer
- * @uses   \OCA\LaunchPad\Service\PlacementLayout
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Db\Dashboard
- * @uses \OCA\LaunchPad\Service\TileLinkValidator
- */
+#[CoversClass(\OCA\LaunchPad\Service\TitlePlacementService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
+#[CoversClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementUpdaters::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FreeSpotFinder::class)]
+#[CoversClass(\OCA\LaunchPad\Service\ResyncDiffer::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
 class TitlePlacementServiceTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $placements;
 	private DashboardMapper&MockObject $dashboards;
@@ -219,6 +219,17 @@ class TitlePlacementServiceTest extends TestCase {
 
 		$this->assertSame(1, $title->getIsVisible());
 		$this->assertSame([6, 6], [$title->getGridX(), $title->getGridWidth()]);
+	}
+
+	public function testAnUpdateAppliesTheGridAndTheRuleMatchParts(): void {
+		$tile = self::placement(id: 12, widgetId: 'tile', gridY: 2);
+		$this->placements->method('find')->willReturn($tile);
+		$this->placements->method('update')->willReturnArgument(0);
+
+		$this->placementService()->updatePlacement(placementId: 12, data: ['gridX' => 5, 'ruleMatch' => 'all']);
+
+		$this->assertSame(5, $tile->getGridX());
+		$this->assertSame('all', $tile->getRuleMatch());
 	}
 
 	public function testOtherWidgetsAreStillHidden(): void {

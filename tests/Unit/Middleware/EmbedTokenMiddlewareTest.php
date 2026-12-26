@@ -20,9 +20,12 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Tests\Unit\Middleware;
 
 use OCA\LaunchPad\Controller\EmbedController;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
+use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Middleware\EmbedTokenMiddleware;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
@@ -50,6 +53,8 @@ use OCP\AppFramework\Http\Response;
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(ScopeEnforcementService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedRefusalPage::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedTokenMiddlewareTest extends TestCase {
 
 	private EmbedTokenService&MockObject $tokens;
@@ -134,13 +139,8 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		} catch (EmbedRefusalException $refusal) {
 			$this->telemetry->expects($this->once())->method('record')->with(
 				'token-1',
-				'pageView',
-				'https://www.zeist.nl',
-				'',
-				'Firefox/125.0',
-				'1280x800',
-				401,
-				$this->greaterThanOrEqual(0)
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 401] && $a->latencyMs >= 0),
+				$this->equalTo(new EmbedVisit(origin: 'https://www.zeist.nl', referer: '', userAgent: 'Firefox/125.0', viewport: '1280x800'))
 			);
 
 			$response = $middleware->afterException($controller, 'render', $refusal);
@@ -151,6 +151,76 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		$this->assertSame(['error' => 'token_expired', 'message' => 'The provided token has expired'], $response->getData());
 		$this->assertSame('Bearer error="invalid_token", error_description="The token has expired"', self::headersOf($response)['WWW-Authenticate']);
 	}//end testARefusalOnTheRenderRouteIsAnsweredAndWrittenAsAPageView()
+
+	public function testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView(): void {
+		$this->tokens->method('validateToken')->willThrowException(new TokenRevokedException('revoked'));
+		$request    = $this->request(
+			method: 'GET',
+			path: '/embed/widget/42',
+			headers: ['Origin' => 'https://www.zeist.nl', 'User-Agent' => 'Firefox/125.0'],
+			params: ['token' => self::jwt(), 'viewport' => '1280x800']
+		);
+		$middleware = $this->middleware(request: $request);
+		$controller = $this->createMock(EmbedController::class);
+
+		try {
+			$middleware->beforeController($controller, 'render');
+			$this->fail('A revoked token must be refused.');
+		} catch (EmbedRefusalException $refusal) {
+			$this->telemetry->expects($this->once())->method('record')->with(
+				'token-1',
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 401] && $a->latencyMs >= 0),
+				$this->equalTo(new EmbedVisit(origin: 'https://www.zeist.nl', referer: '', userAgent: 'Firefox/125.0', viewport: '1280x800'))
+			);
+
+			$response = $middleware->afterException($controller, 'render', $refusal);
+		}
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(401, $response->getStatus());
+		$this->assertSame(['error' => 'token_revoked', 'message' => 'The provided token has been revoked'], $response->getData());
+	}//end testARevokedTokenUsedAfterRevocationIsRefusedAndWrittenAsAPageView()
+
+	/**
+	 * A Bearer token framed by a page off its host origins: the render route
+	 * answers 403 origin_mismatch and writes the refused page view with 403.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-36--referer-header-check-defence-in-depth
+	 */
+	public function testABearerRequestFramedFromAnotherOriginIsA403WrittenAsAPageView(): void {
+		$token = EmbedToken::fromObject([
+			'id' => 'token-1',
+			'subject' => ['type' => 'widget', 'id' => '42'],
+			'scope' => ['mode' => 'read'],
+			'hostOrigins' => ['https://intranet.example.com'],
+		]);
+		$this->tokens->method('validateToken')->willReturn($token);
+		$request    = $this->request(
+			method: 'GET',
+			path: '/embed/widget/42',
+			headers: ['Authorization' => 'Bearer ' . self::jwt(), 'Referer' => 'https://evil.example.com/page', 'User-Agent' => 'Firefox/125.0']
+		);
+		$middleware = $this->middleware(request: $request);
+		$controller = $this->createMock(EmbedController::class);
+		$middleware->beforeController($controller, 'render');
+		$this->assertSame('bearer', $this->context->form());
+
+		// What EmbedController::admitted() throws for this request.
+		$refusal = (new EmbedGate($this->tokens, new ScopeEnforcementService(), new JoseEncoding()))
+			->originRefusal(request: $request, token: $token, form: $this->context->form());
+		$this->assertNotNull($refusal);
+
+		$this->telemetry->expects($this->once())->method('record')->with(
+			'token-1',
+			$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 403] && $a->latencyMs >= 0),
+			$this->equalTo(new EmbedVisit(origin: '', referer: 'https://evil.example.com/page', userAgent: 'Firefox/125.0', viewport: null))
+		);
+		$response = $middleware->afterException($controller, 'render', $refusal);
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame('origin_mismatch', $response->getData()['error']);
+	}//end testABearerRequestFramedFromAnotherOriginIsA403WrittenAsAPageView()
 
 	public function testARefusalWithoutAViewportIsWrittenWithNone(): void {
 		$this->tokens->method('validateToken')->willThrowException(new TokenExpiredException('expired'));
@@ -164,13 +234,8 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		} catch (EmbedRefusalException $refusal) {
 			$this->telemetry->expects($this->once())->method('record')->with(
 				'token-1',
-				'pageView',
-				$this->anything(),
-				$this->anything(),
-				$this->anything(),
-				null,
-				401,
-				$this->greaterThanOrEqual(0)
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 401] && $a->latencyMs >= 0),
+				$this->callback(static fn (EmbedVisit $v): bool => $v->viewport === null)
 			);
 
 			$this->assertSame(401, $middleware->afterException($controller, 'render', $refusal)->getStatus());

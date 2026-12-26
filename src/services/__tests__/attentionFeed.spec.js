@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,6 +11,7 @@
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { resetCalendarEvents } from '../calendarEventsRequest.js'
 
 const get = vi.fn()
 vi.mock('@nextcloud/axios', () => ({ default: { get: (...args) => get(...args) } }))
@@ -117,6 +118,7 @@ function answerCounts(byRegister) {
 }
 
 beforeEach(() => {
+	resetCalendarEvents()
 	get.mockReset()
 })
 
@@ -379,6 +381,13 @@ describe('loadAttentionFeed', () => {
 		])
 		expect(feed.failedApps).toEqual([])
 		expect(feed.sourceCount).toBe(3)
+		// widget-subscriptions: the pairs read, so a widget can follow them.
+		expect(feed.read).toEqual(
+			[decidiq, dossiq, pipelinq].map((s) => ({
+				register: s.source.register,
+				schema: s.source.schema,
+			})),
+		)
 		const dossiqCall = get.mock.calls
 			.map(([url]) => url)
 			.find((url) => url.includes('/objects/dossiq/'))
@@ -416,6 +425,7 @@ describe('loadAttentionFeed', () => {
 			items: [],
 			failedApps: [],
 			sourceCount: 0,
+			read: [],
 		})
 	})
 
@@ -737,7 +747,27 @@ describe('widget sources (content.sources)', () => {
 
 		expect(
 			await loadAttentionFeed({ now: ctx.now, sources: undefined }),
-		).toEqual({ items: [], failedApps: [], sourceCount: 0 })
+		).toEqual({ items: [], failedApps: [], sourceCount: 0, read: [] })
+	})
+
+	// @spec openspec/specs/attention-feed/spec.md#requirement-the-attention-widget-can-carry-its-own-sources
+	it("counts the apps' declared sources only when the widget names none", async () => {
+		answerCounts({
+			__sources: { userId: 'pieter', sources: [pipelinq], invalid: [] },
+			dossiq: { total: 2, results: [{ id: 'a1', title: 'Bestuurswissel' }] },
+			pipelinq: { total: 5 },
+		})
+
+		const feed = await loadAttentionFeed({ now: ctx.now, perSource: 4 })
+
+		expect(feed.items.map((item) => item.key)).toEqual([
+			'pipelinq/' + pipelinq.id,
+		])
+		expect(feed.failedApps).toEqual([])
+		expect(feed.sourceCount).toBe(1)
+		expect(
+			get.mock.calls.some(([url]) => url.includes('/objects/dossiq/')),
+		).toBe(false)
 	})
 })
 

@@ -682,6 +682,8 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** Allow all is selected and no table or add form is shown
 - **AND** an author who places an embedded page from `https://app.powerbi.com/...` sees it render
 
+@e2e exclude covered by StartAllowedSitesOnAllowAllTest::testNewInstallStartsOnAllowAll (phpunit; the install step stores Allow all), src/components/admin/__tests__/AllowedSitesSettings.spec.js 'shows the list only in list mode and saves the mode with the kept list' (vitest; Allow all checked, no table and no add form) and AllowedSitesModeTest::testEmbeddedPageFollowsTheMode (phpunit; under Allow all any public https host is allowed and validates as an embedded page)
+
 #### Scenario: An upgraded install keeps its list
 
 - **GIVEN** before the upgrade the allowed websites held `kcc-api.zuiddrecht.nl` with Fetch and `app.powerbi.com` with Embed
@@ -689,11 +691,15 @@ worked stops working. `GET /api/admin/settings` (REQ-ASET-001) SHALL return `all
 - **THEN** Only this list is selected, the table lists both hosts with their purposes, and a live tile on
   `https://status.example.net/` is refused as before
 
+@e2e exclude the install-only Allow all step is not run on an upgrade, so no browser can reach this state; covered by AllowedSitesModeTest::testAnUpgradedInstallKeepsItsList (phpunit)
+
 #### Scenario: An upgraded install with an empty list admits nothing
 
 - **GIVEN** before the upgrade the allowed websites were empty
 - **WHEN** the app is upgraded
 - **THEN** Only this list is selected with an empty table, and an embedded page on any host is refused
+
+@e2e exclude the install-only Allow all step is not run on an upgrade, so no browser can reach this state; covered by AllowedSitesModeTest::testAnUpgradedInstallWithAnEmptyListAdmitsNothing (phpunit)
 
 #### Scenario: Allow none closes everything
 
@@ -1102,11 +1108,15 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** an author configures a live tile on `http://169.254.169.254/latest/meta-data/`
 - **THEN** the request is refused before a connection opens and the tile shows the blocked-private message
 
+@e2e exclude covered by EgressGuardTest::testTheGuardedGetRefusesBeforeConnecting (phpunit), which asserts the metadata address is refused as blocked-private with the client never called
+
 #### Scenario: A public name that resolves privately
 
 - **GIVEN** the mode is Allow all and `inside.example.net` resolves to `203.0.113.10` and `10.0.0.5`
 - **WHEN** a health ping on `https://inside.example.net/health` runs
 - **THEN** it is refused, because one of the resolved addresses is private
+
+@e2e exclude covered by EgressGuardTest::testRefusesANameWithOnePrivateAddress (phpunit), with this scenario's host and addresses
 
 #### Scenario: A redirect to a private address
 
@@ -1114,11 +1124,14 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** the calendar widget fetches the feed
 - **THEN** the redirect is not followed and the widget shows the blocked-private message
 
+@e2e exclude covered by CalendarWidgetServiceTest::testARedirectToAPrivateAddressIsRefusedAsBlockedPrivate (phpunit), which asserts the 302 to 127.0.0.1:8080 is requested once, never cached, and answered to the widget as blocked-private
+
 #### Scenario: Services to discover reach the server itself
 
 - **GIVEN** the mode is Allow all and Services to discover lists Grafana at `http://localhost:3000`
 - **WHEN** the Add tiles dialog asks which services answer
 - **THEN** launchpad asks `http://localhost:3000`, and a live tile on the same address is still refused with blocked-private
+@e2e exclude covered by FoundServicesServiceTest::testAServiceThatAnswersIsFound (the listed Grafana at http://localhost:3000 is asked) and EgressGuardTest::testRefusesLocalhostByName (a live tile on localhost answers blocked-private) (phpunit)
 
 #### Scenario: A listed intranet host needs the escape hatch
 
@@ -1126,6 +1139,8 @@ fetched without redirects; every other server-side request stays guarded.
 - **WHEN** a live tile on `https://kcc-api.intern/wachttijd` runs without `allowed_sites_reach_private`
 - **THEN** it is refused with blocked-private
 - **AND** with `allowed_sites_reach_private` set to `yes` the same tile fetches its value
+
+@e2e exclude covered by EgressGuardTest::testTheEscapeHatch and EgressGuardTest::testRefusesPrivateAddresses (phpunit): 10.20.4.8 passes only with reachPrivate, and allowed_sites_reach_private=yes counts only under Only this list
 
 ### Requirement: A widget pointing at a blocked site says why (REQ-ASET-023)
 

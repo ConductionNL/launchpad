@@ -22,9 +22,13 @@ use OCA\LaunchPad\Db\KioskPlaylist;
 use OCA\LaunchPad\Db\PublicShare;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\AnalyticsServiceInterface;
+use OCA\LaunchPad\Kernel\Contracts\ExportServiceInterface;
+use OCA\LaunchPad\Kernel\Contracts\TemplateResyncServiceInterface;
 use OCA\LaunchPad\Mcp\McpArgumentValidator;
 use OCA\LaunchPad\Mcp\McpDashboardGate;
 use OCA\LaunchPad\Mcp\McpDashboardWriteTools;
+use OCA\LaunchPad\Mcp\McpExternalSources;
+use OCA\LaunchPad\Mcp\McpExternalTools;
 use OCA\LaunchPad\Mcp\McpInstanceTools;
 use OCA\LaunchPad\Mcp\McpSharingTools;
 use OCA\LaunchPad\Service\AdminTemplateService;
@@ -32,43 +36,42 @@ use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\DashboardVersionService;
-use OCA\LaunchPad\Kernel\Contracts\ExportServiceInterface;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareService;
 use OCA\LaunchPad\Service\ShareGrant;
-use OCA\LaunchPad\Kernel\Contracts\TemplateResyncServiceInterface;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
-use OCA\LaunchPad\Mcp\McpExternalSources;
-use OCA\LaunchPad\Mcp\McpExternalTools;
 
 /**
  * The sharing, publication, public-link, kiosk, group-dashboard and template
  * tools call the services their routes call, for the caller, and the
  * instance-wide ones only for an administrator.
- *
- * @covers \OCA\LaunchPad\Mcp\McpSharingTools
- * @covers \OCA\LaunchPad\Mcp\McpExternalTools
- * @covers \OCA\LaunchPad\Mcp\McpInstanceTools
- * @covers \OCA\LaunchPad\Mcp\McpDashboardWriteTools
- * @uses   \OCA\LaunchPad\Mcp\McpArgumentValidator
- * @uses   \OCA\LaunchPad\Controller\DashboardApiHistory
- * @uses   \OCA\LaunchPad\Controller\DashboardApiServices
- * @uses   \OCA\LaunchPad\Db\Dashboard
- * @uses   \OCA\LaunchPad\Db\KioskPlaylist
- * @covers \OCA\LaunchPad\Mcp\McpExternalSources
- * @uses   \OCA\LaunchPad\Service\KioskPlaylistDraft
- * @uses   \OCA\LaunchPad\Controller\AdminTemplateTools
- * @uses   \OCA\LaunchPad\Db\PublicShare
- * @uses   \OCA\LaunchPad\Db\DashboardShare
- * @uses   \OCA\LaunchPad\Exception\ForbiddenException
- * @uses   \OCA\LaunchPad\Exception\ResourceException
- * @uses   \OCA\LaunchPad\Service\ShareGrant
- * @uses \OCA\LaunchPad\Controller\DashboardApiWidgets
  */
+#[CoversClass(\OCA\LaunchPad\Mcp\McpSharingTools::class)]
+#[CoversClass(\OCA\LaunchPad\Mcp\McpExternalTools::class)]
+#[CoversClass(\OCA\LaunchPad\Mcp\McpInstanceTools::class)]
+#[CoversClass(\OCA\LaunchPad\Mcp\McpDashboardWriteTools::class)]
+#[UsesClass(\OCA\LaunchPad\Mcp\McpArgumentValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiHistory::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\KioskPlaylist::class)]
+#[CoversClass(\OCA\LaunchPad\Mcp\McpExternalSources::class)]
+#[UsesClass(\OCA\LaunchPad\Service\KioskPlaylistDraft::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AdminTemplateTools::class)]
+#[UsesClass(\OCA\LaunchPad\Db\PublicShare::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShareGrant::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TemplateResyncRequest::class)]
 class McpReachToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';
@@ -84,7 +87,7 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$this->gate = $this->createMock(McpDashboardGate::class);
 		$this->gate->method('currentUserId')->willReturn('alice');
 		$this->gate->method('requireUser')->willReturn(null);
 		$this->gate->method('requireAction')->willReturn(null);
@@ -96,7 +99,7 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSharing(): void {
-		$shares = $this->createMock(originalClassName: DashboardShareService::class);
+		$shares = $this->createMock(DashboardShareService::class);
 		$share  = new DashboardShare();
 		$share->setShareWith('sales');
 		$shares->method('addShare')->willReturnCallback(
@@ -125,7 +128,7 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testKioskPlaylists(): void {
-		$kiosk    = $this->createMock(originalClassName: KioskService::class);
+		$kiosk    = $this->createMock(KioskService::class);
 		$playlist = new KioskPlaylist();
 		$playlist->setName('Lobby');
 		$kiosk->method('createPlaylist')->willReturnCallback(
@@ -143,7 +146,7 @@ class McpReachToolsTest extends TestCase {
 		$tools = new McpExternalTools(
 			gate: $this->gate,
 			validator: new McpArgumentValidator(),
-			external: new McpExternalSources(kiosk: $kiosk, links: $this->createMock(originalClassName: PublicShareService::class))
+			external: new McpExternalSources(kiosk: $kiosk, links: $this->createMock(PublicShareService::class))
 		);
 
 		$draft = ['name' => 'Lobby', 'entries' => [], 'refreshSeconds' => 60];
@@ -160,7 +163,7 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testPublicLinks(): void {
-		$links = $this->createMock(originalClassName: PublicShareService::class);
+		$links = $this->createMock(PublicShareService::class);
 		$link  = new PublicShare();
 		$links->method('createPublicShare')->willReturnCallback(
 			callback: static fn (string $dashboardUuid, string $callerId, ?string $password, ?string $expiresAt): PublicShare => match (true) {
@@ -171,7 +174,7 @@ class McpReachToolsTest extends TestCase {
 		$tools = new McpExternalTools(
 			gate: $this->gate,
 			validator: new McpArgumentValidator(),
-			external: new McpExternalSources(kiosk: $this->createMock(originalClassName: KioskService::class), links: $links)
+			external: new McpExternalSources(kiosk: $this->createMock(KioskService::class), links: $links)
 		);
 
 		$minted = $tools->createPublicShareLink(args: ['dashboardUuid' => self::UUID, 'expiresAt' => '2027-01-01']);
@@ -185,11 +188,11 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetPublicationState(): void {
-		$dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$dashboards = $this->createMock(DashboardService::class);
 		$dashboard  = new Dashboard();
 		$dashboards->expects($this->once())->method('publishDashboard')->willReturn($dashboard);
 		$dashboards->method('schedule')->willThrowException(exception: new \Exception(DashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN));
-		$gate = $this->createMock(originalClassName: McpDashboardGate::class);
+		$gate = $this->createMock(McpDashboardGate::class);
 		$gate->method('currentUserId')->willReturn('alice');
 		$asked = [];
 		$gate->method('requireAction')->willReturnCallback(
@@ -203,9 +206,9 @@ class McpReachToolsTest extends TestCase {
 			validator: new McpArgumentValidator(),
 			services: new DashboardApiServices(dashboardService: $dashboards),
 			history: new DashboardApiHistory(
-				treeService: $this->createMock(originalClassName: DashboardTreeService::class),
-				versionService: $this->createMock(originalClassName: DashboardVersionService::class),
-				analyticsService: $this->createMock(originalClassName: AnalyticsServiceInterface::class),
+				treeService: $this->createMock(DashboardTreeService::class),
+				versionService: $this->createMock(DashboardVersionService::class),
+				analyticsService: $this->createMock(AnalyticsServiceInterface::class),
 				logger: new NullLogger()
 			)
 		);
@@ -226,9 +229,9 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testInstanceToolsAreForAdministrators(): void {
-		$dashboards = $this->createMock(originalClassName: DashboardService::class);
-		$templates  = $this->createMock(originalClassName: AdminTemplateService::class);
-		$resync     = $this->createMock(originalClassName: TemplateResyncServiceInterface::class);
+		$dashboards = $this->createMock(DashboardService::class);
+		$templates  = $this->createMock(AdminTemplateService::class);
+		$resync     = $this->createMock(TemplateResyncServiceInterface::class);
 		$build      = fn (McpDashboardGate $gate): McpInstanceTools => new McpInstanceTools(
 			gate: $gate,
 			validator: new McpArgumentValidator(),
@@ -236,12 +239,12 @@ class McpReachToolsTest extends TestCase {
 			templates: new AdminTemplateTools(
 				templateService: $templates,
 				resyncService: $resync,
-				exportService: $this->createMock(originalClassName: ExportServiceInterface::class),
-				importService: $this->createMock(originalClassName: ImportService::class)
+				exportService: $this->createMock(ExportServiceInterface::class),
+				importService: $this->createMock(ImportService::class)
 			)
 		);
 
-		$member = $this->createMock(originalClassName: McpDashboardGate::class);
+		$member = $this->createMock(McpDashboardGate::class);
 		$member->method('requireAdmin')->willReturn(McpArgumentValidator::error(code: 'forbidden', message: 'Admins only.'));
 		foreach (['createGroupShared', 'updateGroupShared', 'deleteGroupShared', 'setGroupDefault'] as $method) {
 			$dashboards->expects($this->never())->method($method);
@@ -258,11 +261,11 @@ class McpReachToolsTest extends TestCase {
 			$this->assertSame(expected: 'forbidden', actual: $memberTools->$tool($args)['error'], message: $tool);
 		}
 
-		$admin = $this->createMock(originalClassName: McpDashboardGate::class);
+		$admin = $this->createMock(McpDashboardGate::class);
 		$admin->method('requireAdmin')->willReturn(null);
 		$admin->method('currentUserId')->willReturn('root');
 		$resync->expects($this->once())->method('resync')->willReturnCallback(
-			callback: static fn (int $templateId, string $strategy, bool $dryRun, string $actingAdminId): array => [
+			callback: static fn (TemplateResyncRequest $request, bool $dryRun, string $actingAdminId): array => [
 				'dryRun' => $dryRun,
 				'by' => $actingAdminId,
 			]
@@ -280,11 +283,11 @@ class McpReachToolsTest extends TestCase {
 	 */
 	public function testExternalToolsRefuseWithoutACaller(): void {
 		$refusal = ['isError' => true, 'error' => 'unauthenticated', 'message' => 'Sign in first.'];
-		$gate    = $this->createMock(originalClassName: McpDashboardGate::class);
+		$gate    = $this->createMock(McpDashboardGate::class);
 		$gate->method('requireUser')->willReturn($refusal);
-		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk = $this->createMock(KioskService::class);
 		$kiosk->expects($this->never())->method($this->anything());
-		$links = $this->createMock(originalClassName: PublicShareService::class);
+		$links = $this->createMock(PublicShareService::class);
 		$links->expects($this->never())->method($this->anything());
 		$tools = new McpExternalTools(
 			gate: $gate,
@@ -306,10 +309,10 @@ class McpReachToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testExternalToolFailuresAreEnvelopes(): void {
-		$links = $this->createMock(originalClassName: PublicShareService::class);
+		$links = $this->createMock(PublicShareService::class);
 		$links->method('createPublicShare')->willThrowException(new \InvalidArgumentException('Expiry must lie in the future'));
 		$links->method('revokeShare')->willThrowException(new \RuntimeException('database gone'));
-		$kiosk = $this->createMock(originalClassName: KioskService::class);
+		$kiosk = $this->createMock(KioskService::class);
 		$kiosk->expects($this->never())->method('createPlaylist');
 		$tools = new McpExternalTools(
 			gate: $this->gate,

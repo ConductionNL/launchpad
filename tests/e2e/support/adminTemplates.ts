@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -21,7 +21,8 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { randomUUID } from 'crypto'
-import { API } from './principals.ts'
+import { instancePhp } from './instanceDb.ts'
+import { API, contextFor } from './principals.ts'
 import { buildZip, manifest } from './zipArchive.ts'
 
 /** A template row as `GET /api/admin/templates` returns it. */
@@ -324,6 +325,104 @@ export async function activeDashboard(
 	const res = await api.get(`${API}/dashboard`)
 	const body = await res.json().catch(() => ({}))
 	return { status: res.status(), ...body }
+}
+
+/**
+ * The principal uses a template from the gallery ("Use this template",
+ * REQ-TMPL-025): the template is forked into a normal personal dashboard of
+ * theirs. Answers that dashboard as its owner reads it.
+ */
+export async function useTemplate(
+	api: APIRequestContext,
+	template: Pick<TemplateRow, 'uuid'>,
+): Promise<ActiveDashboard> {
+	const res = await api.post(
+		`${API}/dashboards/${encodeURIComponent(template.uuid)}/fork`,
+		{ data: {} },
+	)
+	if (res.status() !== 201) {
+		throw new Error(`using the template answered ${res.status()}`)
+	}
+	const fork = (await res.json()).dashboard as TemplateRow
+	const read = await api.get(`${API}/dashboard/${fork.id}`)
+	const body = await read.json().catch(() => ({}))
+	return { status: read.status(), ...body }
+}
+
+/**
+ * A copy of a template as instances carry them from before
+ * organisation-default-is-a-normal-dashboard: a personal dashboard with
+ * `basedOnTemplate` pointing at the template, the template's permission level,
+ * and every placement stamped with the template placement it came from.
+ * Nothing makes such a copy on a request any more (the first-visit hand-out
+ * went with the template rung, and a gallery fork is an unlinked normal
+ * dashboard), but the features that act on copies (re-sync, compulsory
+ * widgets, the template's level) keep serving the ones that exist. So the copy
+ * is made on the instance by the same `TemplateService::createDashboardFromTemplate`
+ * the hand-out called, which gives it exactly the shape those rows have.
+ *
+ * @param api the member's context, to read the copy back as its owner.
+ * @param userId the member's user id.
+ * @param templateId the template the copy is made from.
+ * @return the copy as its owner reads it.
+ */
+export async function legacyCopy(
+	api: APIRequestContext,
+	userId: string,
+	templateId: number,
+): Promise<ActiveDashboard> {
+	const id = await instancePhp<number>(
+		`
+$mapper = \\OCP\\Server::get(\\OCA\\LaunchPad\\Db\\DashboardMapper::class);
+$templates = \\OCP\\Server::get(\\OCA\\LaunchPad\\Service\\TemplateService::class);
+$copy = $templates->createDashboardFromTemplate((string)$in['userId'], $mapper->find((int)$in['templateId']));
+$out = (int)$copy->getId();
+`,
+		{ userId, templateId },
+	)
+	const read = await api.get(`${API}/dashboard/${id}`)
+	const body = await read.json().catch(() => ({}))
+	return { status: read.status(), ...body }
+}
+
+/**
+ * A {@link legacyCopy} that is also what LaunchPad opens for the member.
+ *
+ * Since organisation-default-is-a-normal-dashboard a personal dashboard comes
+ * after the organisation default (REQ-DASH-040), so a suite that reads the
+ * copy in the browser makes it the member's chosen start dashboard, the way a
+ * member picks one: the legacy `is_active` row and the per-user preference
+ * (support/filesWidget.ts `activate`).
+ *
+ * @param member the member's account.
+ * @param member.username the member's user id.
+ * @param member.password the member's password.
+ * @param templateId the template the copy is made from.
+ * @return the copy as its owner reads it.
+ */
+export async function openedLegacyCopy(
+	member: { username: string; password: string },
+	templateId: number,
+): Promise<ActiveDashboard> {
+	const api = await contextFor(member.username, member.password)
+	try {
+		const copy = await legacyCopy(api, member.username, templateId)
+		const legacy = await api.post(
+			`${API}/dashboard/${copy.dashboard.id}/activate`,
+		)
+		if (legacy.status() >= 300) {
+			throw new Error(`activating the copy answered ${legacy.status()}`)
+		}
+		const start = await api.post(`${API}/dashboards/default`, {
+			data: { uuid: copy.dashboard.uuid },
+		})
+		if (start.status() >= 300) {
+			throw new Error(`choosing the copy as start answered ${start.status()}`)
+		}
+		return copy
+	} finally {
+		await api.dispose()
+	}
 }
 
 /** The principal's visible dashboards (`GET /api/dashboards/visible`). */

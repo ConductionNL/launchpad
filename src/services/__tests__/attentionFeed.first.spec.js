@@ -1,10 +1,11 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
  * The "Vandaag eerst" pick (`content.order: "first"`): overdue and due-today
- * tasks first, then tickets waiting on you, then today's agenda, at most the
- * widget's limit; an undated open task only fills what is left, oldest first.
+ * tasks first, then tickets waiting on you, then today's agenda, then tasks
+ * due later (soonest first), at most the widget's limit; an undated open task
+ * only fills what is left, oldest first.
  */
 
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -90,15 +91,34 @@ describe('orderFirst', () => {
 		])
 	})
 
-	it('marks an overdue task urgent and leaves a task due on a later day out', () => {
+	it('marks an overdue task urgent and lists a task due on a later day after it', () => {
 		const items = [
-			item('tasks-due', task('overdue', '2026-12-01'), 0),
 			item('tasks-due', task('later', '2026-12-20'), 0),
+			item('tasks-due', task('overdue', '2026-12-01'), 0),
 		]
 		const picked = orderFirst(items, now)
-		expect(picked.map((entry) => entry.record.id)).toEqual(['overdue'])
+		expect(picked.map((entry) => entry.record.id)).toEqual(['overdue', 'later'])
 		expect(picked[0].severity).toBe('error')
-		expect(items[0].severity).toBe('warning')
+		expect(items[1].severity).toBe('warning')
+	})
+
+	it('lists a task due tomorrow after the other sources and before an undated one (Refs Ruben 20 Dec)', () => {
+		const items = [
+			item(
+				'tasks-due',
+				task('undated', null, { created: '2026-11-01T09:00:00Z' }),
+				0,
+			),
+			item('tasks-due', task('next-week', '2026-12-21'), 0),
+			item('tasks-due', task('tomorrow', '2026-12-15T13:00:00'), 0),
+			item('tickets-waiting', { id: 't1' }, 1),
+		]
+		expect(orderFirst(items, now).map((entry) => entry.record.id)).toEqual([
+			't1',
+			'tomorrow',
+			'next-week',
+			'undated',
+		])
 	})
 
 	it('lets an undated task fill what is left, oldest first, after every source', () => {
@@ -125,8 +145,10 @@ describe('orderFirst', () => {
 	it('is empty only when there is truly nothing', () => {
 		expect(orderFirst([], now)).toEqual([])
 		expect(
-			orderFirst([item('tasks-due', task('later', '2027-01-04'), 0)], now),
-		).toEqual([])
+			orderFirst([item('tasks-due', task('later', '2027-01-04'), 0)], now).map(
+				(entry) => entry.record.id,
+			),
+		).toEqual(['later'])
 	})
 })
 

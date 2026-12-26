@@ -24,14 +24,14 @@ namespace Unit\Service\Cleanup;
 use OCA\LaunchPad\Db\ConditionalRuleMapper;
 use OCA\LaunchPad\Service\Cleanup\CleanupCategoryInterface;
 use OCA\LaunchPad\Service\Cleanup\OrphanedConditionalRulesCategory;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Unit tests for OrphanedConditionalRulesCategory.
- *
- * @covers \OCA\LaunchPad\Service\Cleanup\OrphanedConditionalRulesCategory
  */
+#[CoversClass(\OCA\LaunchPad\Service\Cleanup\OrphanedConditionalRulesCategory::class)]
 class OrphanedConditionalRulesCategoryTest extends TestCase {
 	/**
 	 * The mapper mock the category delegates to.
@@ -53,7 +53,7 @@ class OrphanedConditionalRulesCategoryTest extends TestCase {
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->mapper   = $this->createMock(originalClassName: ConditionalRuleMapper::class);
+		$this->mapper   = $this->createMock(ConditionalRuleMapper::class);
 		$this->category = new OrphanedConditionalRulesCategory(ruleMapper: $this->mapper);
 	}
 

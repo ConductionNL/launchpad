@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -466,7 +466,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 		try {
 			const { page } = session
 			await expect(
-				page.getByText(marker, { exact: true }).first(),
+				page
+					.getByText(marker, { exact: true })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 45_000 })
 			const list = page.locator('.launchpad-widget', {
 				has: page.getByText(title, { exact: true }),
@@ -504,7 +507,10 @@ test.describe('a list on a register that is not here (REQ-TMPL-022)', () => {
 		try {
 			const { page } = session
 			await expect(
-				page.getByText(marker, { exact: true }).first(),
+				page
+					.getByText(marker, { exact: true })
+					.filter({ visible: true })
+					.first(),
 			).toBeVisible({ timeout: 45_000 })
 			await page.waitForTimeout(3_000)
 			await expect(page.getByText(title, { exact: true })).toHaveCount(0)
@@ -529,8 +535,12 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 			textWidget(COMPULSORY, { x: 0, y: 0 }, { isCompulsory: 1 }),
 			textWidget(FREE, { x: 4, y: 0 }),
 		])
+		// The text card's title h3 is hidden; its body carries the same text.
 		await expect(
-			session.page.getByText(COMPULSORY, { exact: true }).first(),
+			session.page
+				.getByText(COMPULSORY, { exact: true })
+				.filter({ visible: true })
+				.first(),
 		).toBeVisible({ timeout: 45_000 })
 		await enterEditMode(session.page)
 	})
@@ -578,7 +588,10 @@ test.describe('deleting a compulsory widget from a copy (REQ-TMPL-023)', () => {
 		await page.waitForTimeout(1_000)
 		expect(deletes).toEqual([])
 		await expect(
-			page.getByText(COMPULSORY, { exact: true }).first(),
+			page
+				.getByText(COMPULSORY, { exact: true })
+				.filter({ visible: true })
+				.first(),
 		).toBeVisible()
 		expect(
 			(await placementsOf(who.api, copyId)).map((p) => p.customTitle),

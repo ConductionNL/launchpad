@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -27,13 +27,26 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		emits: ['click'],
 		template: '<button @click="$emit(\'click\')"><slot /></button>',
 	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="primary-items" /><slot name="action-items" /></div>',
+	},
 }))
 
 const stubs = { WidgetRenderer: true, AcknowledgementPrompt: true, EyeOff: true }
 function mountWidget(props) {
 	return mount(WidgetWrapper, {
 		props: { placement: { id: 5, widgetId: 'text', isCompulsory: 0 }, ...props },
-		global: { stubs, mocks: { t: (_a, s) => s } },
+		global: {
+			stubs,
+			mocks: {
+				t: (_a, s, vars) =>
+					s.replace(/\{(\w+)\}/g, (match, key) => vars?.[key] ?? match),
+			},
+		},
 	})
 }
 
@@ -46,14 +59,22 @@ describe('WidgetWrapper hide for me', () => {
 		expect(wrapper.emitted('hideForMe')[0][0].id).toBe(5)
 	})
 
-	it('keeps Hide for me inside the Widget options menu when it is the only item', () => {
+	it('draws the reader menu as an icon-only trigger', () => {
 		const actions = mountWidget({ canHideForMe: true }).findComponent({
-			name: 'NcActions',
+			name: 'CnActionsMenu',
 		})
-		expect(actions.props('forceMenu')).toBe(true)
+		expect(actions.props('iconOnly')).toBe(true)
 	})
 
-	it('marks the view-mode menu as the reader menu, which shows on hover or focus only', () => {
+	it('gives every reader the menu, also where Hide for me is not offered (Ruben, 20 Dec 2026)', () => {
+		const wrapper = mountWidget({ canHideForMe: false })
+		expect(wrapper.find('.launchpad-widget__cog--reader').exists()).toBe(true)
+		expect(wrapper.find('[data-testid="widget-hide-for-me"]').exists()).toBe(
+			false,
+		)
+	})
+
+	it('marks the view-mode menu as the reader menu', () => {
 		const menu = mountWidget({ canHideForMe: true }).find(
 			'.launchpad-widget__cog',
 		)
@@ -62,6 +83,19 @@ describe('WidgetWrapper hide for me', () => {
 			'.launchpad-widget__cog',
 		)
 		expect(editing.classes()).not.toContain('launchpad-widget__cog--reader')
+	})
+
+	it("names the reader menu after its widget (board conduction/WidgetChrome: 'Acties voor {title}')", () => {
+		const menu = mountWidget({
+			canHideForMe: true,
+			placement: {
+				id: 5,
+				widgetId: 'text',
+				isCompulsory: 0,
+				customTitle: 'Mijn taken',
+			},
+		}).find('.launchpad-widget__cog--reader .actions')
+		expect(menu.attributes('aria-label')).toBe('Actions for Mijn taken')
 	})
 
 	it('offers nothing for a compulsory widget, in edit mode, or when not allowed', () => {

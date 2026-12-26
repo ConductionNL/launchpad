@@ -56,7 +56,7 @@ class CommandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnvelopeSuccessShape(): void {
-		$service = new CommandService(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new CommandService(logger: $this->createMock(LoggerInterface::class));
 		$envelope = $service->envelopeSuccess(data: ['count' => 3]);
 
 		$this->assertTrue(condition: $envelope['success']);
@@ -73,7 +73,7 @@ class CommandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEnvelopeErrorShape(): void {
-		$service = new CommandService(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new CommandService(logger: $this->createMock(LoggerInterface::class));
 		$envelope = $service->envelopeError(
 			exitCode: CommandService::EXIT_NOT_FOUND,
 			code: 'NOT_FOUND',
@@ -97,7 +97,7 @@ class CommandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testEncodeEnvelopeProducesValidJson(): void {
-		$service = new CommandService(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new CommandService(logger: $this->createMock(LoggerInterface::class));
 		$encoded = $service->encodeEnvelope(envelope: $service->envelopeSuccess(data: ['ok' => true]));
 
 		$decoded = json_decode(json: $encoded, associative: true);
@@ -113,7 +113,7 @@ class CommandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormatAuditLineUsesContractFormat(): void {
-		$service = new CommandService(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new CommandService(logger: $this->createMock(LoggerInterface::class));
 		$line = $service->formatAuditLine(
 			run: [
 				'command'    => 'dashboard:list',
@@ -137,7 +137,7 @@ class CommandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testFormatAuditLineTruncatesLongArgs(): void {
-		$service = new CommandService(logger: $this->createMock(originalClassName: LoggerInterface::class));
+		$service = new CommandService(logger: $this->createMock(LoggerInterface::class));
 		$longArgs = str_repeat(string: 'x', times: 250);
 		$line = $service->formatAuditLine(
 			run: [
@@ -153,7 +153,7 @@ class CommandServiceTest extends TestCase {
 		// Total args field is 100 chars including the `...` suffix; full
 		// line MUST therefore be shorter than the original arg-only
 		// length plus the surrounding tokens.
-		$this->assertLessThan(expected: 200, actual: mb_strlen(string: $line));
+		$this->assertLessThan(maximum: 200, actual: mb_strlen(string: $line));
 	}//end testFormatAuditLineTruncatesLongArgs()
 
 	/**
@@ -163,7 +163,7 @@ class CommandServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAuditEmitsSingleInfoLine(): void {
-		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())
 			->method('info')
 			->with(

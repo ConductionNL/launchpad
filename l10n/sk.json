@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Nastaviť polohu",
         "check and x both count as read": "zaškrtnutie aj krížik sa počítajú ako prečítané",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} z {audience} kolegov potvrdilo",
         "Read, do not show again": "Prečítané, už nezobrazovať",
@@ -1898,6 +1899,7 @@
         "Otherwise": "Inak",
         "A person": "Osoba",
         "Search for a person": "Hľadať osobu",
+        "Pick or type a category": "Vyberte alebo zadajte kategóriu",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Bez voľby pripadne nástenka niekomu s plnými právami k nej, alebo sa odstráni. Zdieľania zostávajú.",
         "Start date of new colleagues": "Dátum nástupu nových kolegov",
         "A website or a page on this Nextcloud.": "Webová stránka alebo stránka na tomto Nextcloude.",
@@ -2962,6 +2964,7 @@
         "The link to this content has expired.": "Platnosť odkazu na tento obsah vypršala.",
         "The link to this content has been withdrawn.": "Odkaz na tento obsah bol stiahnutý.",
         "This content cannot be shown on this website.": "Tento obsah sa na tejto webovej stránke nedá zobraziť.",
+        "Launchpad is not available for your account.": "Launchpad nie je pre váš účet dostupný.",
         "The content could not be loaded.": "Obsah sa nepodarilo načítať.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n požiadavka prišla po odvolaní tokenu.", "%n požiadavky prišli po odvolaní tokenu.", "%n požiadaviek prišlo po odvolaní tokenu."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token na vkladanie používa tento motív a prejde na predvolený motív.", "%n tokeny na vkladanie používajú tento motív a prejdú na predvolený motív.", "%n tokenov na vkladanie používa tento motív a prejde na predvolený motív."],
@@ -3680,6 +3683,8 @@
         "A greeting with today in one sentence and what comes first.": "Pozdrav s vaším dňom v jednej vete a tým, čo je na rade ako prvé.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Pozdraví čitateľa a vypíše, čo je dnes na rade ako prvé. Počty a zdroje prichádzajú spolu s nástenkou.",
         "Title of the card": "Názov karty",
+        "Hex wave background": "Pozadie s vlnou šesťuholníkov",
+        "Image in the hex wave": "Obrázok vo vlne šesťuholníkov",
         "Today first": "Dnes najskôr",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Kontajner zoskupuje dlaždice. Dlaždice pochádzajú z menu aplikácií, zo zoznamu, ktorý si zostavíte sami, alebo z oboch.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dynamický zoznam: kontajner sleduje menu aplikácií diváka, takže každý divák vidí svoje vlastné aplikácie.",
@@ -3744,6 +3749,17 @@
         "How long rendered files and run records are kept.": "Ako dlho sa uchovávajú vytvorené súbory a záznamy behov.",
         "When the export runs next.": "Kedy export pobeží nabudúce.",
         "When the export last ran.": "Kedy export bežal naposledy.",
-        "How the last run went.": "Ako prebehol posledný beh."
+        "How the last run went.": "Ako prebehol posledný beh.",
+        "New from a template": "Nový zo šablóny",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Vyberte východiskový bod. Dostanete vlastnú nástenku s jej widgetmi a môžete zmeniť čokoľvek.",
+        "The templates could not be loaded.": "Šablóny sa nepodarilo načítať.",
+        "There are no templates for you yet.": "Zatiaľ pre vás nie sú žiadne šablóny.",
+        "Use the template {name}": "Použiť šablónu {name}",
+        "Use this template": "Použiť túto šablónu",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Skupinová nástenka je bežná nástenka zdieľaná so skupinou. Nastavte jednu ako predvolenú a pre túto skupinu sa otvorí ako prvá. Predvolená nástenka celej organizácie sa otvorí každému, ktorého skupiny žiadnu nemajú.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Šablóny sú východiskové body. Kto si vyberie šablónu v ponuke Nový zo šablóny, dostane vlastnú nástenku. Čo sa otvorí ako prvé, nastavíte na karte Skupinové nástenky.",
+        "Whole organisation": "Celá organizácia",
+        "Give the tile a name.": "Pomenujte dlaždicu.",
+        "Enter the web address the tile opens.": "Zadajte webovú adresu, ktorú dlaždica otvorí."
     }
 }

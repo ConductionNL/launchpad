@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Ορισμός τοποθεσίας",
         "check and x both count as read": "το τικ και το Χ μετρούν και τα δύο ως αναγνωσμένο",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} από {audience} συναδέλφους επιβεβαίωσαν",
         "Read, do not show again": "Διαβάστηκε, να μην εμφανίζεται ξανά",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Αλλιώς",
         "A person": "Ένα άτομο",
         "Search for a person": "Αναζήτηση ατόμου",
+        "Pick or type a category": "Επιλέξτε ή πληκτρολογήστε μια κατηγορία",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Χωρίς επιλογή, ένας πίνακας ελέγχου πηγαίνει σε κάποιον με πλήρη δικαιώματα σε αυτόν ή διαγράφεται. Οι κοινές χρήσεις παραμένουν.",
         "Start date of new colleagues": "Ημερομηνία έναρξης νέων συναδέλφων",
         "A website or a page on this Nextcloud.": "Ένας ιστότοπος ή μια σελίδα σε αυτό το Nextcloud.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Ο σύνδεσμος προς αυτό το περιεχόμενο έχει λήξει.",
         "The link to this content has been withdrawn.": "Ο σύνδεσμος προς αυτό το περιεχόμενο έχει αποσυρθεί.",
         "This content cannot be shown on this website.": "Αυτό το περιεχόμενο δεν μπορεί να εμφανιστεί σε αυτόν τον ιστότοπο.",
+        "Launchpad is not available for your account.": "Το Launchpad δεν είναι διαθέσιμο για τον λογαριασμό σας.",
         "The content could not be loaded.": "Δεν ήταν δυνατή η φόρτωση του περιεχομένου.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n αίτημα έφτασε μετά την ανάκληση του διακριτικού.", "%n αιτήματα έφτασαν μετά την ανάκληση του διακριτικού."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n διακριτικό ενσωμάτωσης χρησιμοποιεί αυτό το θέμα και επιστρέφει στο προεπιλεγμένο θέμα.", "%n διακριτικά ενσωμάτωσης χρησιμοποιούν αυτό το θέμα και επιστρέφουν στο προεπιλεγμένο θέμα."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Ένας χαιρετισμός με τη σημερινή σας ημέρα σε μία πρόταση και με ό,τι προηγείται.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Χαιρετά τον αναγνώστη και απαριθμεί τα πρώτα πράγματα της ημέρας. Οι αριθμοί και οι πηγές έρχονται με τον πίνακα.",
         "Title of the card": "Τίτλος της κάρτας",
+        "Hex wave background": "Φόντο με κύμα εξαγώνων",
+        "Image in the hex wave": "Εικόνα στο κύμα εξαγώνων",
         "Today first": "Σήμερα πρώτα",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Ένας περιέκτης συγκεντρώνει πλακίδια. Τα πλακίδια προέρχονται από το μενού εφαρμογών, από μια λίστα που φτιάχνετε εσείς ή και από τα δύο.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Δυναμική λίστα: ο περιέκτης ακολουθεί το μενού εφαρμογών του θεατή, ώστε κάθε θεατής να βλέπει τις δικές του εφαρμογές.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Πόσο καιρό διατηρούνται τα αρχεία που δημιουργήθηκαν και οι εγγραφές εκτέλεσης.",
         "When the export runs next.": "Πότε θα εκτελεστεί ξανά η εξαγωγή.",
         "When the export last ran.": "Πότε εκτελέστηκε τελευταία φορά η εξαγωγή.",
-        "How the last run went.": "Πώς πήγε η τελευταία εκτέλεση."
+        "How the last run went.": "Πώς πήγε η τελευταία εκτέλεση.",
+        "New from a template": "Νέο από πρότυπο",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Επιλέξτε ένα σημείο εκκίνησης. Παίρνετε τον δικό σας πίνακα ελέγχου με τα γραφικά στοιχεία του και μπορείτε να αλλάξετε τα πάντα.",
+        "The templates could not be loaded.": "Δεν ήταν δυνατή η φόρτωση των προτύπων.",
+        "There are no templates for you yet.": "Δεν υπάρχουν ακόμη πρότυπα για εσάς.",
+        "Use the template {name}": "Χρήση του προτύπου {name}",
+        "Use this template": "Χρήση αυτού του προτύπου",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Ένας πίνακας ομάδας είναι ένας κανονικός πίνακας που μοιράζεται με μια ομάδα. Ορίστε έναν ως προεπιλογή και θα ανοίγει πρώτος για αυτή την ομάδα. Η προεπιλογή ολόκληρου του οργανισμού ανοίγει για όποιον δεν έχει στις ομάδες του.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Τα πρότυπα είναι σημεία εκκίνησης. Όποιος επιλέξει ένα από το Νέο από πρότυπο παίρνει δικό του πίνακα. Τι ανοίγει πρώτο ορίζεται στην καρτέλα Πίνακες ομάδας.",
+        "Whole organisation": "Ολόκληρος ο οργανισμός",
+        "Give the tile a name.": "Δώστε ένα όνομα στο πλακίδιο.",
+        "Enter the web address the tile opens.": "Εισαγάγετε τη διεύθυνση ιστού που ανοίγει το πλακίδιο."
     }
 }

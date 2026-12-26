@@ -75,7 +75,101 @@ class ExportFire {
 	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-002-background-runner-fires-schedules-without-an-active-browser-session
 	 */
 	public function fire(array $export, FireTrigger $trigger): array {
-		$now = $this->support->time->now();
+		$skipped = $this->skipIfBlocked(export: $export, trigger: $trigger);
+		if ($skipped !== null) {
+			return $skipped;
+		}
+
+		$now    = $this->support->time->now();
+		$run    = $this->log->start(export: $export, trigger: $trigger);
+		$secret = $this->exports->forDispatch(id: (string)($export['id'] ?? '')) ?? $export;
+
+		$artefacts  = [];
+		$deliveries = [];
+		foreach ((new ExportRecipients())->groups(export: $secret) as $group) {
+			try {
+				$rendered = $this->render->render(export: $export, filterContext: $group['filterContext']);
+			} catch (RenderException $e) {
+				$deliveries = array_merge($deliveries, $this->failedGroup(group: $group, error: $e->getMessage()));
+				continue;
+			}
+
+			$indexes   = range(count($artefacts), count($artefacts) + count($rendered) - 1);
+			$artefacts = array_merge($artefacts, array_map(static fn (RenderResult $r): array => $r->toAudit(), $rendered));
+			$done      = $deliveries;
+			$context   = new DeliveryContext(export: $secret, artefacts: $rendered, now: $now);
+			$progress  = $this->progressReporter(run: $run, done: $done, artefacts: $artefacts);
+			$sent      = $this->dispatch->dispatch(context: $context, recipients: $group['recipients'], afterEach: $progress);
+			foreach ($sent as $delivery) {
+				$deliveries[] = $delivery + ['artefactIndexes' => $indexes];
+			}
+		}//end foreach
+
+		return $this->settle(export: $export, run: $run, trigger: $trigger, outcome: ['artefacts' => $artefacts, 'deliveries' => $deliveries]);
+	}//end fire()
+
+	/**
+	 * Record the outcome on the run, tell the creator of permanent failures and settle the schedule.
+	 *
+	 * @param array<string, mixed> $export  The export as stored.
+	 * @param array<string, mixed> $run     The run-row.
+	 * @param FireTrigger          $trigger What fired it.
+	 * @param array<string, mixed> $outcome The `artefacts` rendered and the `deliveries` attempted.
+	 *
+	 * @return array<string, mixed> The completed run-row.
+	 */
+	private function settle(array $export, array $run, FireTrigger $trigger, array $outcome): array {
+		$run = $this->log->record(run: $run, artefacts: $outcome['artefacts'], deliveries: $outcome['deliveries']);
+		$this->notifyPermanent(export: $export, deliveries: $outcome['deliveries']);
+		$this->finish(export: $export, run: $run, trigger: $trigger);
+
+		return $run;
+	}//end settle()
+
+	/**
+	 * One failed delivery per recipient of a group whose render failed.
+	 *
+	 * @param array<string, mixed> $group The recipient group.
+	 * @param string               $error Why the render failed.
+	 *
+	 * @return list<array<string, mixed>> The failed deliveries.
+	 */
+	private function failedGroup(array $group, string $error): array {
+		$failed = [];
+		foreach (array_keys($group['recipients']) as $id) {
+			$failed[] = $this->failedDelivery(id: (string)$id, recipient: $group['recipients'][$id], error: $error);
+		}
+
+		return $failed;
+	}//end failedGroup()
+
+	/**
+	 * The callback that records the deliveries made so far on the run, after each one.
+	 *
+	 * @param array<string, mixed>             $run       The run-row.
+	 * @param list<array<string, mixed>>       $done      The deliveries of the earlier groups.
+	 * @param list<array<string, mixed>>       $artefacts The artefacts rendered so far.
+	 *
+	 * @return callable(array<int, array<string, mixed>>): void The callback.
+	 */
+	private function progressReporter(array $run, array $done, array $artefacts): callable {
+		return function (array $sent) use ($run, $done, $artefacts): void {
+			$this->log->update(run: $run + ['renderArtefacts' => $artefacts, 'deliveries' => array_merge($done, $sent)]);
+		};
+	}//end progressReporter()
+
+	/**
+	 * Log, settle and return a skipped run when this export may not fire now:
+	 * a run of it is still in progress, or its creator is gone or disabled.
+	 *
+	 * @param array<string, mixed> $export  The export.
+	 * @param FireTrigger          $trigger What fired it.
+	 *
+	 * @return array<string, mixed>|null The skipped run, or null when it may fire.
+	 *
+	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-002-background-runner-fires-schedules-without-an-active-browser-session
+	 */
+	private function skipIfBlocked(array $export, FireTrigger $trigger): ?array {
 		if ($this->inProgress(exportId: (string)($export['id'] ?? '')) === true) {
 			$run = $this->log->skipped(export: $export, trigger: $trigger, skip: ['status' => 'partial', 'reason' => self::REASON_OVERLAP]);
 			$this->finish(export: $export, run: $run, trigger: $trigger);
@@ -90,41 +184,8 @@ class ExportFire {
 			return $run;
 		}
 
-		$run    = $this->log->start(export: $export, trigger: $trigger);
-		$secret = $this->exports->forDispatch(id: (string)($export['id'] ?? '')) ?? $export;
-
-		$artefacts  = [];
-		$deliveries = [];
-		foreach ($this->groups(export: $secret) as $group) {
-			try {
-				$rendered = $this->render->render(export: $export, filterContext: $group['filterContext']);
-			} catch (RenderException $e) {
-				foreach (array_keys($group['recipients']) as $id) {
-					$deliveries[] = $this->failedDelivery(id: (string)$id, recipient: $group['recipients'][$id], error: $e->getMessage());
-				}
-
-				continue;
-			}
-
-			$indexes   = range(count($artefacts), count($artefacts) + count($rendered) - 1);
-			$artefacts = array_merge($artefacts, array_map(static fn (RenderResult $r): array => $r->toAudit(), $rendered));
-			$done      = $deliveries;
-			$context   = new DeliveryContext(export: $secret, artefacts: $rendered, now: $now);
-			$progress  = function (array $sent) use ($run, $done, $artefacts): void {
-				$this->log->update(run: $run + ['renderArtefacts' => $artefacts, 'deliveries' => array_merge($done, $sent)]);
-			};
-			$sent      = $this->dispatch->dispatch(context: $context, recipients: $group['recipients'], afterEach: $progress);
-			foreach ($sent as $delivery) {
-				$deliveries[] = $delivery + ['artefactIndexes' => $indexes];
-			}
-		}//end foreach
-
-		$run = $this->log->record(run: $run, artefacts: $artefacts, deliveries: $deliveries);
-		$this->notifyPermanent(export: $export, deliveries: $deliveries);
-		$this->finish(export: $export, run: $run, trigger: $trigger);
-
-		return $run;
-	}//end fire()
+		return null;
+	}//end skipIfBlocked()
 
 	/**
 	 * Attempt every delivery whose retry is due, and close the rows that settle.
@@ -193,7 +254,7 @@ class ExportFire {
 			return $run;
 		}
 
-		$recipients = $this->recipients(export: $export);
+		$recipients = (new ExportRecipients())->byId(export: $export);
 		foreach ($indexes as $i) {
 			$delivery  = $run['deliveries'][$i];
 			$recipient = $recipients[(string)($delivery['recipientId'] ?? '')] ?? ['channel' => (string)($delivery['channel'] ?? '')];
@@ -247,48 +308,6 @@ class ExportFire {
 
 		return $results;
 	}//end storedArtefacts()
-
-	/**
-	 * Enabled recipients grouped by identical filter context (REQ-SCH-004), so each context renders once.
-	 *
-	 * @param array<string, mixed> $export The export, secrets revealed.
-	 *
-	 * @return list<array{filterContext: array<string, mixed>, recipients: array<string, array<string, mixed>>}>
-	 */
-	private function groups(array $export): array {
-		$groups = [];
-		foreach ($this->recipients(export: $export) as $id => $recipient) {
-			if (($recipient['enabled'] ?? true) === false) {
-				continue;
-			}
-
-			$context = (array)($recipient['filterContext'] ?? []);
-			ksort($context);
-			$key = (string)json_encode($context);
-			$groups[$key] ??= ['filterContext' => $context, 'recipients' => []];
-			$groups[$key]['recipients'][$id] = $recipient;
-		}
-
-		return array_values($groups);
-	}//end groups()
-
-	/**
-	 * The export's recipients by id: their own `id`, else their position.
-	 *
-	 * @param array<string, mixed> $export The export.
-	 *
-	 * @return array<string, array<string, mixed>>
-	 */
-	private function recipients(array $export): array {
-		$byId = [];
-		foreach ((array)($export['recipients'] ?? []) as $index => $recipient) {
-			if (is_array($recipient) === true) {
-				$byId[(string)($recipient['id'] ?? $index)] = $recipient;
-			}
-		}
-
-		return $byId;
-	}//end recipients()
 
 	/**
 	 * A delivery that failed before any attempt (its render failed).

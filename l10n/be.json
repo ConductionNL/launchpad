@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Задаць месцазнаходжанне",
         "check and x both count as read": "галачка і крыжык абодва лічацца прачытаным",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} з {audience} калег пацвердзілі",
         "Read, do not show again": "Прачытана, больш не паказваць",
@@ -1898,6 +1899,7 @@
         "Otherwise": "Інакш",
         "A person": "Асоба",
         "Search for a person": "Шукаць асобу",
+        "Pick or type a category": "Выберыце або ўвядзіце катэгорыю",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Без выбару панэль пераходзіць да таго, хто мае на яе поўныя правы, або выдаляецца. Агульныя доступы захоўваюцца.",
         "Start date of new colleagues": "Дата пачатку працы новых калег",
         "A website or a page on this Nextcloud.": "Вэб-сайт або старонка на гэтым Nextcloud.",
@@ -2962,6 +2964,7 @@
         "The link to this content has expired.": "Тэрмін дзеяння спасылкі на гэта змесціва скончыўся.",
         "The link to this content has been withdrawn.": "Спасылка на гэта змесціва адклікана.",
         "This content cannot be shown on this website.": "Гэта змесціва немагчыма паказаць на гэтым вэб-сайце.",
+        "Launchpad is not available for your account.": "Launchpad недаступны для вашага ўліковага запісу.",
         "The content could not be loaded.": "Не ўдалося загрузіць змесціва.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n запыт паступіў пасля адклікання токена.", "%n запыты паступілі пасля адклікання токена.", "%n запытаў паступіла пасля адклікання токена."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n токен убудоўвання выкарыстоўвае гэту тэму і пераходзіць на прадвызначаную тэму.", "%n токены ўбудоўвання выкарыстоўваюць гэту тэму і пераходзяць на прадвызначаную тэму.", "%n токенаў убудоўвання выкарыстоўваюць гэту тэму і пераходзяць на прадвызначаную тэму."],
@@ -3680,6 +3683,8 @@
         "A greeting with today in one sentence and what comes first.": "Прывітанне з вашым днём у адным сказе і тым, што ісці першым.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Вітае чытача і пералічвае, што ў першую чаргу трэба зрабіць сёння. Лічбы і крыніцы падаюцца разам з панэллю.",
         "Title of the card": "Загаловак карткі",
+        "Hex wave background": "Фон з хваляй шасцікутнікаў",
+        "Image in the hex wave": "Малюнак у хвалі шасцікутнікаў",
         "Today first": "Сёння ў першую чаргу",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Кантэйнер збірае пліткі разам. Пліткі бяруцца з меню праграм, са спіса, які вы складаеце самі, або з абодвух.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Дынамічны спіс: кантэйнер ідзе за меню праграм гледача, таму кожны гледач бачыць свае праграмы.",
@@ -3744,6 +3749,17 @@
         "How long rendered files and run records are kept.": "Як доўга захоўваюцца створаныя файлы і запісы запускаў.",
         "When the export runs next.": "Калі экспарт выканаецца наступным разам.",
         "When the export last ran.": "Калі экспарт выконваўся апошні раз.",
-        "How the last run went.": "Як прайшоў апошні запуск."
+        "How the last run went.": "Як прайшоў апошні запуск.",
+        "New from a template": "Новы з шаблона",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Выберыце адпраўную кропку. Вы атрымаеце ўласную панэль з яе віджэтамі і зможаце змяніць усё.",
+        "The templates could not be loaded.": "Не ўдалося загрузіць шаблоны.",
+        "There are no templates for you yet.": "Для вас пакуль няма шаблонаў.",
+        "Use the template {name}": "Выкарыстаць шаблон {name}",
+        "Use this template": "Выкарыстаць гэты шаблон",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Групавая панэль — гэта звычайная панэль, агульная для групы. Зрабіце адну прадвызначанай, і яна будзе адкрывацца першай для гэтай групы. Прадвызначаная панэль усёй арганізацыі адкрываецца ўсім, чые групы сваёй не маюць.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Шаблоны — гэта адпраўныя пункты. Хто выбірае шаблон у меню Новы з шаблона, атрымлівае ўласную панэль. Што адкрываецца першым, задаецца на ўкладцы Групавыя панэлі.",
+        "Whole organisation": "Уся арганізацыя",
+        "Give the tile a name.": "Дайце плітцы назву.",
+        "Enter the web address the tile opens.": "Увядзіце вэб-адрас, які адкрывае плітка."
     }
 }

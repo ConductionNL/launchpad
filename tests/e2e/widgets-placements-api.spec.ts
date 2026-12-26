@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -61,7 +61,7 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
-import { withoutTitle } from './support/adminTemplates.ts'
+import { openedLegacyCopy, withoutTitle } from './support/adminTemplates.ts'
 import { clearSeededWidgets } from './support/dashboardFixture.ts'
 import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
 import { TITLE_ROWS } from './support/ownDashboard.ts'
@@ -852,6 +852,9 @@ test.describe('REQ-WDG-005 compulsory widgets (copies of an admin template)', ()
 			{ form: { groupid: group } },
 		)
 		expect(joined.ok(), 'the member must join the group').toBe(true)
+		// Opening LaunchPad no longer hands out a copy (#4547): the member holds
+		// one from before that change, chosen as the dashboard LaunchPad opens.
+		await openedLegacyCopy(member, templateId!)
 
 		const { context, page } = await loginAs(
 			browser,

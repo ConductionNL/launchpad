@@ -186,13 +186,13 @@ class PublicWidgetReadService {
 			$this->sources->announcements->visibleTo(userId: ''),
 			static fn (Announcement $item): bool => $item->getTargetGroupList() === []
 				&& $item->getKind() !== Announcement::KIND_NOTICE
-				&& ($category === '' || $item->getCategory() === $category)
+				&& ($category === '' || in_array($category, $item->getCategoryList(), true) === true)
 		);
 
 		return array_map(
 			static fn (Announcement $item): array => array_intersect_key(
 				AnnouncementTexts::forReader(announcement: $item, language: $language),
-				array_flip(['uuid', 'kind', 'title', 'body', 'category', 'level', 'publishAt', 'language', 'isFallback'])
+				array_flip(['uuid', 'kind', 'title', 'body', 'category', 'categories', 'categoryLabels', 'level', 'publishAt', 'language', 'isFallback'])
 			),
 			array_slice(array_values($items), 0, $limit)
 		);

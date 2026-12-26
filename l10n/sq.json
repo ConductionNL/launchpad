@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Cakto vendndodhjen",
         "check and x both count as read": "shenja dhe x-i numërohen të dyja si të lexuara",
         "{confirmed} of {audience} colleagues confirmed": "{confirmed} nga {audience} kolegë konfirmuan",
         "Read, do not show again": "Lexuar, mos e shfaq më",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Përndryshe",
         "A person": "Një person",
         "Search for a person": "Kërko një person",
+        "Pick or type a category": "Zgjidhni ose shkruani një kategori",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Pa zgjedhje, paneli shkon te dikush me të drejta të plota mbi të, ose fshihet. Ndarjet mbeten.",
         "Start date of new colleagues": "Data e fillimit të kolegëve të rinj",
         "A website or a page on this Nextcloud.": "Një sajt ose një faqe në këtë Nextcloud.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Lidhja për këtë përmbajtje ka skaduar.",
         "The link to this content has been withdrawn.": "Lidhja për këtë përmbajtje është tërhequr.",
         "This content cannot be shown on this website.": "Kjo përmbajtje nuk mund të shfaqet në këtë sajt.",
+        "Launchpad is not available for your account.": "Launchpad nuk është i disponueshëm për llogarinë tuaj.",
         "The content could not be loaded.": "Përmbajtja nuk mund të ngarkohej.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["%n kërkesë mbërriti pasi token-i u revokua.", "%n kërkesa mbërritën pasi token-i u revokua."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n token ngulitjeje përdor këtë temë dhe kthehet te tema e parazgjedhur.", "%n token-ë ngulitjeje përdorin këtë temë dhe kthehen te tema e parazgjedhur."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Një përshëndetje me ditën tënde në një fjali dhe me atë që vjen e para.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Përshëndet lexuesin dhe rendit gjërat e para të sotme. Numrat dhe burimet vijnë me pultin.",
         "Title of the card": "Titulli i kartës",
+        "Hex wave background": "Sfond me valë gjashtëkëndëshash",
+        "Image in the hex wave": "Imazh në valën e gjashtëkëndëshave",
         "Today first": "Sot fillimisht",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Një kontejner mbledh pllakat bashkë. Pllakat vijnë nga menyja e aplikacioneve, nga një listë që e përbën vetë, ose nga të dyja.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Një listë dinamike: kontejneri ndjek menynë e aplikacioneve të shikuesit, kështu që çdo shikues sheh aplikacionet e veta.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Sa kohë mbahen skedarët e krijuar dhe regjistrimet e ekzekutimeve.",
         "When the export runs next.": "Kur ekzekutohet eksporti herën tjetër.",
         "When the export last ran.": "Kur u ekzekutua eksporti herën e fundit.",
-        "How the last run went.": "Si shkoi ekzekutimi i fundit."
+        "How the last run went.": "Si shkoi ekzekutimi i fundit.",
+        "New from a template": "E re nga një shabllon",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Zgjidh një pikënisje. Merr panelin tënd me widget-et e tij dhe mund të ndryshosh gjithçka.",
+        "The templates could not be loaded.": "Shabllonet nuk mund të ngarkoheshin.",
+        "There are no templates for you yet.": "Ende nuk ka shabllone për ty.",
+        "Use the template {name}": "Përdor shabllonin {name}",
+        "Use this template": "Përdor këtë shabllon",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Pulti i grupit është një pult i zakonshëm i ndarë me një grup. Bëjeni njërin të parazgjedhur dhe ai hapet i pari për atë grup. I parazgjedhuri i gjithë organizatës hapet për këdo, grupet e të cilit nuk kanë një të tillë.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Shabllonet janë pika nisjeje. Kush zgjedh një te E re nga një shabllon merr pultin e vet. Çfarë hapet e para e caktoni te skeda Pultet e grupit.",
+        "Whole organisation": "E gjithë organizata",
+        "Give the tile a name.": "Jepini pllakëzës një emër.",
+        "Enter the web address the tile opens.": "Jepni adresën e uebit që hap pllakëza."
     }
 }

@@ -124,7 +124,7 @@ class DashboardPublicationServiceTest extends TestCase {
 	 * @return DashboardPublicationService
 	 */
 	private function service(): DashboardPublicationService {
-		$versions = $this->createMock(originalClassName: DashboardVersionMapper::class);
+		$versions = $this->createMock(DashboardVersionMapper::class);
 		$versions->method('findById')->willReturnCallback(function (int $id): DashboardVersion {
 			if (isset($this->rows[$id]) === false) {
 				throw new DoesNotExistException('gone');
@@ -138,14 +138,14 @@ class DashboardPublicationServiceTest extends TestCase {
 		});
 		$versions->method('update')->willReturnArgument(0);
 
-		$dashboards = $this->createMock(originalClassName: DashboardMapper::class);
+		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findWithScheduledVersion')->willReturnCallback(fn (): array => $this->withScheduled);
 		$dashboards->method('update')->willReturnCallback(function (Dashboard $d): Dashboard {
 			$this->dashboardWrites++;
 			return $d;
 		});
 
-		$versioning = $this->createMock(originalClassName: DashboardVersionService::class);
+		$versioning = $this->createMock(DashboardVersionService::class);
 		$versioning->method('captureSnapshot')->willReturnCallback(function (): ?DashboardVersion {
 			if ($this->captureNothing === true) {
 				return null;
@@ -155,13 +155,13 @@ class DashboardPublicationServiceTest extends TestCase {
 			return $this->version(number: 1);
 		});
 
-		$groups = $this->createMock(originalClassName: IGroupManager::class);
+		$groups = $this->createMock(IGroupManager::class);
 		$groups->method('isAdmin')->willReturnCallback(static fn (string $userId): bool => $userId === 'admin');
 
-		$audience = $this->createMock(originalClassName: DashboardAudience::class);
+		$audience = $this->createMock(DashboardAudience::class);
 		$audience->method('hasReaders')->willReturnCallback(fn (): bool => $this->readers);
 
-		$users = $this->createMock(originalClassName: IUserManager::class);
+		$users = $this->createMock(IUserManager::class);
 		$names = ['femke' => 'Femke de Wit', 'pieter' => 'Pieter Jansen'];
 		$users->method('getDisplayName')->willReturnCallback(static fn (string $uid): ?string => $names[$uid] ?? null);
 

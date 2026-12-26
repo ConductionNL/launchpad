@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -10,7 +10,6 @@
  * admin creates two listable conversations and a dashboard holding the widget,
  * shared with a throwaway reader; all of it is removed afterwards.
  *
- * @e2e openspec/specs/communities-widget/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

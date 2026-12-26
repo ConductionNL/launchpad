@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -302,6 +302,54 @@ describe('WeatherWidget — no weather source set up', () => {
 			ownStatus.find('[data-testid="weather-widget-provider-link"]').exists(),
 		).toBe(false)
 		viewer.isAdmin = false
+	})
+})
+
+describe('WeatherWidget — compact states fit a 2x2 card (weather-card-location-1222)', () => {
+	it('shows one line and one action when not set up, the hint kept for assistive technology', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		viewer.isAdmin = false
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 5 } },
+		})
+		await flushPromises()
+		const state = wrapper.find('.weather-widget__state--empty')
+		expect(state.findAll('.weather-widget__state-line')).toHaveLength(1)
+		expect(state.findAll('a')).toHaveLength(1)
+		expect(state.find('svg').exists()).toBe(false)
+		expect(state.find('.weather-widget__hint').classes()).toContain(
+			'hidden-visually',
+		)
+		const link = state.find('[data-testid="weather-widget-location-link"]')
+		expect(link.text()).toBe('Set location')
+		expect(link.attributes('href')).toBe('/index.php/apps/dashboard/')
+		expect(
+			state.find('.weather-widget__state-line').attributes('title'),
+		).toContain('weather status')
+	})
+
+	it('offers no location link when the card carries its own location', async () => {
+		fetchWeatherReading.mockResolvedValue({ configured: false })
+		viewer.isAdmin = false
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: { location: 'Amsterdam' }, placement: { id: 5 } },
+		})
+		await flushPromises()
+		expect(
+			wrapper.find('[data-testid="weather-widget-location-link"]').exists(),
+		).toBe(false)
+	})
+
+	it('shows the error as one line plus Retry, without an icon', async () => {
+		fetchWeatherReading.mockRejectedValue(new Error('down'))
+		const wrapper = mount(WeatherWidget, {
+			propsData: { content: {}, placement: { id: 5 } },
+		})
+		await flushPromises()
+		const state = wrapper.find('.weather-widget__state--error')
+		expect(state.findAll('.weather-widget__state-line')).toHaveLength(1)
+		expect(state.findAll('button')).toHaveLength(1)
+		expect(state.find('svg').exists()).toBe(false)
 	})
 })
 

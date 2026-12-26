@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -43,11 +43,12 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import {
-	activeDashboard,
 	addTitledTextWidget,
+	copiesOf,
 	deleteTemplates,
 	getTemplate,
 	importTemplate,
+	legacyCopy,
 	listTemplates,
 	placementsOf,
 	readAllowUserDashboards,
@@ -260,6 +261,7 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 	let group = ''
 	let pieter: Principal | null = null
 	let installed: TemplateRow | null = null
+	let pieterCopyId: number | null = null
 	let reference: PlacementRow[] = []
 	let calendarId = 0
 	let shippedVersion = 0
@@ -304,8 +306,9 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 		pieter = await createPrincipal(admin, 'e2e-shipped-pieter')
 		principals.push(pieter)
 		await addToGroup(admin, pieter.username, group)
-		const copy = await activeDashboard(pieter.api)
+		const copy = await legacyCopy(pieter.api, pieter.username, installed.id)
 		expect(copy.dashboard.basedOnTemplate).toBe(installed.id)
+		pieterCopyId = copy.dashboard.id
 		const own = await addTitledTextWidget(pieter.api, copy.dashboard.id, OWN, {
 			x: 0,
 			y: 20,
@@ -383,9 +386,9 @@ test.describe('updating the installed template in place (REQ-TMPL-020)', () => {
 
 	// @e2e admin-templates::a-members-copy-follows-and-keeps-what-the-member-added
 	test("pieter's copy gains the compulsory attention widget, loses the dropped widget and keeps his own", async () => {
-		const copy = await activeDashboard(pieter!.api)
-		expect(copy.dashboard.basedOnTemplate).toBe(installed!.id)
-		const ps = await placementsOf(pieter!.api, copy.dashboard.id)
+		const copies = await copiesOf(pieter!.api, installed!.id)
+		expect(copies.map((d) => d.id)).toContain(pieterCopyId)
+		const ps = await placementsOf(pieter!.api, pieterCopyId!)
 		const attention = ps.find((p) => p.widgetId === 'attention')
 		expect(attention?.isCompulsory).toBe(1)
 		expect(ps.map((p) => p.customTitle)).not.toContain(HANDMADE)

@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -69,19 +69,24 @@ describe('useFilterUrlSync', () => {
 	it('opens a bookmarked link with its clauses as urlBootstrap', () => {
 		const { location, history } = browserAt(
 			'https://cloud.example/apps/launchpad/?f='
-				+ serializeFilterState([ZEIST]),
+				+ serializeFilterState([ZEIST, OPEN]),
 		)
 		const bus = useFilterBus()
 
 		const sync = useFilterUrlSync({ bus, location, history })
 
-		expect(bus.clauses.value).toHaveLength(1)
+		expect(bus.clauses.value).toHaveLength(2)
 		expect(bus.clauses.value[0]).toMatchObject({
 			dimension: 'gemeenteCode',
 			value: 'GM0355',
 			source: 'urlBootstrap',
 		})
-		expect(sync.restored).toHaveLength(1)
+		expect(bus.clauses.value[1]).toMatchObject({
+			dimension: OPEN.dimension,
+			value: OPEN.value,
+			source: 'urlBootstrap',
+		})
+		expect(sync.restored).toHaveLength(2)
 		// Reading the URL is not a change of it.
 		vi.runAllTimers()
 		expect(history.replaceState).not.toHaveBeenCalled()

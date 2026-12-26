@@ -26,6 +26,8 @@ The widget SHALL say one sentence under the greeting, `content.summary`, shaped 
 - THEN the sentence reads "Je hebt 1 open taak en 12 ongelezen mails."
 - AND the mail count asks the dashboard items API for 30 items
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TodayFirstWidget.spec.js 'says one sentence of live counts, read from a register and from a dashboard widget' (vitest; the same sentence in English)
+
 #### Scenario: A count does not answer
 - GIVEN the same summary and an instance without Nextcloud Mail
 - WHEN the reader opens the page
@@ -98,10 +100,12 @@ each row's number in a pointy-top hex in its severity colour. Without it the car
 - WHEN the reader opens a dashboard with a `today-first` hero
 - THEN the greeting, the date line, the summary and the secondary action are drawn in `--today-first-text`
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TodayFirstWidget.spec.js 'keeps the hero text in its own colour, whatever a theme says of headings and links' and 'keeps the secondary action a ghost button with its label, whatever a theme fills buttons with' (vitest, stylesheet grounding)
+
 #### Scenario: The conduction template's light card
 - GIVEN the `conduction` template, whose hero has `card: "light"`
 - WHEN the card lists an urgent case and a meeting
-- THEN the card is white with dark text and a hairline
+- THEN the card is white with dark text and no frame, its rows parted by a hairline
 - AND the case's number sits in a 28 by 32 px pointy-top hex in the error colour, the meeting's in the primary colour
 - AND the per-record line is set in a monospace face
 

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,7 +11,6 @@
  * The admin writes; a throwaway member reads, on a dashboard the admin
  * shares with them that holds the announcements widget.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

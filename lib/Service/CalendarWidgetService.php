@@ -522,43 +522,11 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		$blocked = [];
 
 		foreach ($urls as $url) {
-			$url = (string)$url;
-
-			$refusal = $this->externalUrlRefusal(url: $url);
-			if ($refusal !== null) {
-				$failures[] = $refusal;
-				$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
-				if ($entry !== null) {
-					$blocked[] = $entry;
-				}
-
-				continue;
-			}
-
-			try {
-				$body = $this->fetchIcsBody(url: $url);
-			} catch (Throwable $exception) {
-				$failures[] = 'external: fetch failed ' . $url;
-				$this->logger->warning(
-					message: 'Calendar widget fetch failed for ' . $url . ': ' . $exception->getMessage()
-				);
-				continue;
-			}
-
-			try {
-				$expanded = $this->parseAndExpandIcs(body: $body, from: $from, to: $to);
-			} catch (Throwable $exception) {
-				$failures[] = 'external: parse failed ' . $url;
-				$this->logger->warning(
-					message: 'Calendar widget parse failed for ' . $url . ': ' . $exception->getMessage()
-				);
-				continue;
-			}
-
-			foreach ($expanded as $event) {
-				$events[] = $event;
-			}
-		}//end foreach
+			$outcome  = $this->externalUrlOutcome(url: (string)$url, from: $from, to: $to);
+			$events   = [...$events, ...$outcome['events']];
+			$failures = [...$failures, ...$outcome['failures']];
+			$blocked  = [...$blocked, ...$outcome['blocked']];
+		}
 
 		$result = [
 			'events' => $events,
@@ -570,6 +538,37 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return $result;
 	}//end fetchExternalIcsEvents()
+
+	/**
+	 * Read, parse and expand one external ICS URL.
+	 *
+	 * @param string $url  External ICS URL.
+	 * @param string $from ISO start.
+	 * @param string $to   ISO end.
+	 *
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>, blocked: array<int, array{host: string, reason: string}>}
+	 */
+	private function externalUrlOutcome(string $url, string $from, string $to): array {
+		$refusal = $this->externalUrlRefusal(url: $url);
+		if ($refusal !== null) {
+			$entry = (new BlockedSiteReason(appConfig: $this->appConfig))->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
+			return ['events' => [], 'failures' => [$refusal], 'blocked' => array_filter([$entry])];
+		}
+
+		$read = $this->externalRead()->bodyOrRefusal(url: $url);
+		if (isset($read['body']) === false) {
+			return ['events' => [], 'failures' => [$read['failure']], 'blocked' => $read['blocked']];
+		}
+
+		try {
+			$events = array_values($this->parseAndExpandIcs(body: $read['body'], from: $from, to: $to));
+		} catch (Throwable $exception) {
+			$this->logger->warning(message: 'Calendar widget parse failed for ' . $url . ': ' . $exception->getMessage());
+			return ['events' => [], 'failures' => ['external: parse failed ' . $url], 'blocked' => $read['blocked']];
+		}
+
+		return ['events' => $events, 'failures' => [], 'blocked' => $read['blocked']];
+	}//end externalUrlOutcome()
 
 	/**
 	 * The failure entry (logged) for an external URL that is unsafe or not
@@ -667,6 +666,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 * @return string The raw ICS body.
 	 *
 	 * @throws \RuntimeException When the response is too large or non-2xx.
+	 * @throws \OCA\LaunchPad\Exception\BlockedSiteException When it redirects to a refused address.
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
@@ -691,7 +691,28 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			);
 		}
 
+		$body = $this->answeredBody(url: $url);
+
+		$this->cache->set(key: $cacheKey, value: $body, ttl: $this->icsCacheTtl());
+
+		return $body;
+	}//end fetchIcsBody()
+
+	/**
+	 * The body the ICS URL answers: a redirect is refused (REQ-ASET-022) and
+	 * a body over the cap is refused, so neither is cached or parsed.
+	 *
+	 * @param string $url The validated ICS URL.
+	 *
+	 * @return string The body.
+	 *
+	 * @throws RuntimeException When it redirects or is too large.
+	 *
+	 * @spec openspec/specs/admin-settings/spec.md#scenario-a-redirect-to-a-private-address
+	 */
+	private function answeredBody(string $url): string {
 		$response = $this->requestIcs(url: $url);
+		(new RedirectAnswer(reasonFor: $this->externalRead()->reasonFor(...)))->refuse(response: $response, url: $url);
 
 		$body = (string)$response->getBody();
 		if (strlen(string: $body) > self::MAX_RESPONSE_SIZE_BYTES) {
@@ -700,10 +721,17 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			);
 		}
 
-		$this->cache->set(key: $cacheKey, value: $body, ttl: $this->icsCacheTtl());
-
 		return $body;
-	}//end fetchIcsBody()
+	}//end answeredBody()
+
+	/**
+	 * The reader that turns an external feed's refusal into the widget's report.
+	 *
+	 * @return ExternalIcsRead
+	 */
+	private function externalRead(): ExternalIcsRead {
+		return new ExternalIcsRead(calendars: $this, appConfig: $this->appConfig, logger: $this->logger);
+	}//end externalRead()
 
 	/**
 	 * GET the ICS URL without following redirects, reporting the call either way.

@@ -19,13 +19,13 @@ use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\FavouriteDashboardService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\FavouriteDashboardService
- * @uses \OCA\LaunchPad\Db\Dashboard
- */
+#[CoversClass(\OCA\LaunchPad\Service\FavouriteDashboardService::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class FavouriteDashboardServiceTest extends TestCase {
 
 	/**
@@ -64,7 +64,7 @@ class FavouriteDashboardServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->prefs  = [];
-		$this->config = $this->createMock(originalClassName: IConfig::class);
+		$this->config = $this->createMock(IConfig::class);
 		$this->config->method('getUserValue')->willReturnCallback(
 			fn (string $u, string $a, string $k, $d = '') => ($this->prefs[$u.'/'.$k] ?? $d)
 		);
@@ -78,7 +78,7 @@ class FavouriteDashboardServiceTest extends TestCase {
 				unset($this->prefs[$u.'/'.$k]);
 			}
 		);
-		$this->dashboards = $this->createMock(originalClassName: DashboardService::class);
+		$this->dashboards = $this->createMock(DashboardService::class);
 		$this->service    = new FavouriteDashboardService(config: $this->config, dashboardService: $this->dashboards);
 	}//end setUp()
 
@@ -200,9 +200,16 @@ class FavouriteDashboardServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnInvisibleDashboardCannotBeStarred(): void {
-		$this->visible(uuids: ['a']);
-		$this->expectException(exception: DoesNotExistException::class);
-		$this->service->star(userId: 'alice', uuid: 'secret');
+		$this->visible(uuids: ['a', 'b']);
+		$this->service->star(userId: 'alice', uuid: 'a');
+		try {
+			$this->service->star(userId: 'alice', uuid: 'secret');
+			$this->fail(message: 'Starring a dashboard the person cannot open must be refused.');
+		} catch (DoesNotExistException) {
+			// Refused as asked; the stored favourites are checked below.
+		}
+
+		$this->assertSame(expected: ['a'], actual: $this->stored());
 	}//end testAnInvisibleDashboardCannotBeStarred()
 
 	/**

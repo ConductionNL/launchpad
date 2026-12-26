@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -391,6 +391,21 @@ export const announcementsApi = {
 		return (
 			(await axios.get(`${base()}/reach`, { params: { groups } })).data.reach
 			?? 0
+		)
+	},
+
+	/**
+	 * "Preview as": the people the targeting reaches whose name matches.
+	 *
+	 * @param {Array<string>} groups The target groups; none means everyone.
+	 * @param {string} query The typed text.
+	 * @return {Promise<Array<{id: string, displayName: string}>>}
+	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 */
+	async people(groups, query) {
+		return (
+			(await axios.get(`${base()}/people`, { params: { groups, query } })).data
+				.users ?? []
 		)
 	},
 

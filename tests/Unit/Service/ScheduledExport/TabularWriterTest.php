@@ -24,16 +24,17 @@ declare(strict_types=1);
 namespace Unit\Service\ScheduledExport;
 
 use OCA\LaunchPad\Service\ScheduledExport\RenderException;
-use OCA\LaunchPad\Tests\Support\FunctionShadow;
 use OCA\LaunchPad\Service\ScheduledExport\TabularWriter;
+use OCA\LaunchPad\Tests\Support\FunctionShadow;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use ZipArchive;
 
 /**
- * @covers \OCA\LaunchPad\Service\ScheduledExport\TabularWriter
  *
  * @spec openspec/changes/scheduled-exports/tasks.md#task-22
  */
+#[CoversClass(\OCA\LaunchPad\Service\ScheduledExport\TabularWriter::class)]
 class TabularWriterTest extends TestCase {
 
 	private const CHART = ['title' => 'Bezwaren per maand', 'headers' => ['maand', 'aantal'], 'rows' => [['jan', 12], ['feb', 9]]];
@@ -117,6 +118,39 @@ class TabularWriterTest extends TestCase {
 
 		$this->assertSame(['Cover', 'Sheet', 'Sheet 2'], array_keys($sheets));
 	}//end testAnUnusableTitleBecomesSheet()
+
+	/**
+	 * Every sheet gets its own content-type override, workbook entry and relationship.
+	 *
+	 * @return void
+	 */
+	public function testThePackageDeclaresEverySheet(): void {
+		$tables = [
+			['title' => 'A', 'headers' => ['k'], 'rows' => [[1]]],
+			['title' => 'B', 'headers' => ['k'], 'rows' => [[2]]],
+		];
+		$bytes  = (new TabularWriter())->xlsx(tables: $tables, cover: ['name' => 'x', 'runAt' => 't', 'sheetPerWidget' => true]);
+		$path   = tempnam(sys_get_temp_dir(), 'lpt');
+		file_put_contents($path, $bytes);
+		$zip = new ZipArchive();
+		$this->assertTrue($zip->open($path));
+		$types = (string)$zip->getFromName('[Content_Types].xml');
+		$book  = (string)$zip->getFromName('xl/workbook.xml');
+		$rels  = (string)$zip->getFromName('xl/_rels/workbook.xml.rels');
+		$root  = (string)$zip->getFromName('_rels/.rels');
+		$zip->close();
+		unlink($path);
+
+		foreach ([1, 2, 3] as $n) {
+			$this->assertStringContainsString('<Override PartName="/xl/worksheets/sheet' . $n . '.xml"', $types);
+			$this->assertStringContainsString('sheetId="' . $n . '" r:id="rId' . $n . '"/>', $book);
+			$this->assertStringContainsString('<Relationship Id="rId' . $n . '" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet' . $n . '.xml"/>', $rels);
+		}
+
+		$this->assertStringNotContainsString('sheet4.xml', $types);
+		$this->assertStringContainsString('Target="xl/workbook.xml"', $root);
+		$this->assertStringStartsWith('<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types', $types);
+	}//end testThePackageDeclaresEverySheet()
 
 	/**
 	 * The sheets of a workbook by name.

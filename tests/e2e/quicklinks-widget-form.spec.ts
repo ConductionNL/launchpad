@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -557,10 +557,10 @@ test.describe('quicklinks widget: empty state affordance (REQ-QLNK-011)', () => 
 			dialog.locator(EDIT_SAVE),
 			'in edit mode, not a new widget',
 		).toHaveText('Save')
-		await expect(
-			dialog.locator('.cn-quicklinks-widget-form__table'),
-		).toBeVisible()
-		await expect(dialog.locator(ROW), 'the links table is empty').toHaveCount(0)
+		// No links: the form says so instead of drawing an empty table
+		// (nextcloud-vue CnQuicklinksWidgetForm).
+		await expect(dialog.getByTestId('cn-quicklinks-form-empty')).toBeVisible()
+		await expect(dialog.locator(ROW), 'no link rows').toHaveCount(0)
 		await expect(
 			dialog.locator('.cn-quicklinks-widget-form__add'),
 			'ready to add a link',

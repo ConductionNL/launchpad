@@ -52,7 +52,7 @@ class ShellBootReads {
 
 	/**
 	 * The reads for the caller, under the initial-state keys the shell reads:
-	 * `runtimeManifest`, `setup_status`, `walkthrough_preferences`,
+	 * `runtimeManifest`, `setup_status`, `walkthrough_preferences`, `user_preferences`,
 	 * `favouriteDashboards` and `announcementsAccess` (`{canManage}`, which
 	 * offers More's Announcements entry). A read that is not wired, or that
 	 * gives nothing, is null.
@@ -73,6 +73,7 @@ class ShellBootReads {
 			'runtimeManifest'         => $this->manifest?->firstLoad(userId: $userId),
 			'setup_status'            => $this->setupStatus?->firstLoad(userId: $userId),
 			'walkthrough_preferences' => $this->walkthrough?->firstLoad(userId: $userId),
+			'user_preferences'        => $this->walkthrough?->everyPreference(userId: $userId),
 			...($this->moreMenu ?? new MoreMenuFirstLoad())->firstLoad(userId: $userId, visible: $visible),
 		];
 	}//end firstLoad()

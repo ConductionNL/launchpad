@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,7 +8,7 @@
  * ticked, and the container it becomes must land below what the dashboard
  * already holds.
  *
- * @e2e openspec/specs/tiles/spec.md
+ * @e2e openspec/specs/tiles/spec.md#req-bmi-001
  */
 
 import type { APIRequestContext } from '@playwright/test'

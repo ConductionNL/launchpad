@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -16,16 +16,20 @@
  * WHERE THE LEVELS COME FROM HERE. The documented flow, the same one
  * `template-reaches-member.spec.ts` drives: an administrator adds the shipped
  * `mijn-werkdag` template (two compulsory widgets, `header` and `attention`,
- * and six that are not) and gives it to a group. A member who owns nothing yet
- * asks for their dashboard and gets a personal copy: `type: user`, owned by
- * them, `basedOnTemplate` pointing at the template, every placement cloned
- * with its `isCompulsory` flag. Two templates are installed, one per group:
+ * and six that are not) and gives it to a group. A member holds a personal
+ * copy: `type: user`, owned by them, `basedOnTemplate` pointing at the
+ * template, every placement cloned with its `isCompulsory` flag. Two templates
+ * are installed, one per group:
  *
  *   - `add_only`, for carol (API probes) and bea (browser probes);
  *   - `view_only`, for dave, who therefore OWNS a view-only dashboard.
  *
- * The copy is made by `GET /api/dashboard` (the `resolveTemplateRung` step of
- * `getEffectiveDashboard`), which the page itself calls on first load.
+ * Nothing hands out such a copy any more: the first-visit hand-out (the
+ * template rung of `GET /api/dashboard`) went with
+ * organisation-default-is-a-normal-dashboard, and a gallery fork is an unlinked
+ * normal dashboard. The levels still govern the copies instances carry, so each
+ * member's copy is made on the instance by the code the hand-out used
+ * (support/adminTemplates.ts legacyCopy).
  *
  * 🔴 THE TESTS RUN IN ORDER AND SHARE STATE. The template's level is changed by
  * the resolution and propagation tests (and restored where a later test needs
@@ -42,6 +46,7 @@ import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
+import { legacyCopy } from './support/adminTemplates.ts'
 import { enterEditMode, MORE_MENU } from './support/dashboardSwitcher.ts'
 import {
 	addToGroup,
@@ -128,7 +133,8 @@ test.describe('permission levels on a template copy the user owns', () => {
 	}
 
 	/**
-	 * A brand-new member of `group` and the copy they get on first asking.
+	 * A brand-new member of `group` and their copy of the template, in the shape
+	 * instances carry from before the first-visit hand-out went (legacyCopy).
 	 *
 	 * @param group the group the template targets.
 	 * @param templateId the template the copy must be made from.
@@ -144,9 +150,11 @@ test.describe('permission levels on a template copy the user owns', () => {
 		await assertActingAs(principal.api, principal.username)
 		await addToGroup(admin, principal.username, group)
 
-		const res = await principal.api.get(`${API}/dashboard`)
-		expect(res.status(), await res.text()).toBe(200)
-		const body = (await res.json()) as Envelope
+		const body = (await legacyCopy(
+			principal.api,
+			principal.username,
+			templateId,
+		)) as unknown as Envelope
 		expect(body.dashboard.userId, 'the copy must belong to the member').toBe(
 			principal.username,
 		)
@@ -154,6 +162,13 @@ test.describe('permission levels on a template copy the user owns', () => {
 			body.dashboard.basedOnTemplate,
 			'the member must get a copy of THIS template',
 		).toBe(templateId)
+		// The organisation default opens ahead of a person's own dashboards
+		// (REQ-DASH-040), so the member chooses their copy as their start
+		// dashboard, as someone who keeps working in it does.
+		const chosen = await principal.api.post(`${API}/dashboards/default`, {
+			data: { uuid: body.dashboard.uuid },
+		})
+		expect(chosen.status(), await chosen.text()).toBeLessThan(300)
 		return { principal, dashboardId: Number(body.dashboard.id) }
 	}
 

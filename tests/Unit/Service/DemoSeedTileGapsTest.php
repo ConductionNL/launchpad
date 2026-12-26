@@ -21,11 +21,10 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Service\DemoSeedTileGaps;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\DemoSeedTileGaps
- */
+#[CoversClass(\OCA\LaunchPad\Service\DemoSeedTileGaps::class)]
 class DemoSeedTileGapsTest extends TestCase {
 
 	public function testTilesRightOfAGapMoveLeft(): void {

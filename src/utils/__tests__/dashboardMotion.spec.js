@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -57,17 +57,12 @@ describe('motion.css', () => {
 		expect(css).toMatch(/--lp-motion-stagger:\s*50ms/)
 	})
 
-	it('staggers the entrance by the step and lifts only a figure', () => {
+	it('staggers the entrance by the step and moves no card on hover', () => {
 		expect(css).toMatch(
 			/animation-delay:\s*calc\(var\(--lp-motion-step, 0\) \* var\(--lp-motion-stagger\)\)/,
 		)
-		const lift = css.match(
-			/[^{}]*translateY\(calc\(-1 \* var\(--lp-motion-lift\)\)\)[^}]*\}/,
-		)
-		expect(lift).not.toBeNull()
-		expect(css.slice(0, css.indexOf(lift[0]) + lift[0].length)).toContain(
-			"[data-widget-id='stat']",
-		)
+		expect(css).not.toMatch(/:hover[^{]*\{[^}]*transform/)
+		expect(css).not.toContain("[data-widget-id='stat']")
 	})
 
 	it('stops every animation, transition and hover move under reduced motion', () => {
@@ -76,6 +71,5 @@ describe('motion.css', () => {
 		)
 		expect(reduced).toMatch(/animation:\s*none/)
 		expect(reduced).toMatch(/transition:\s*none/)
-		expect(reduced).toMatch(/transform:\s*none/)
 	})
 })

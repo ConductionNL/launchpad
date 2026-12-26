@@ -24,6 +24,8 @@ the number and `weight.scale` (default 1) divides it. It is read on the record, 
 - WHEN the list closes with "Open: {sum} · gewogen {weighted}"
 - THEN it reads "Open: € 58.700 · gewogen € 24.300"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ObjectListHost.spec.js 'closes the list with the sum of every matching record, weighted by stage' (vitest)
+
 ### Requirement: The footer figures follow the reader's locale (REQ-WDG-080)
 Both footer figures SHALL be formatted in the reader's locale with `footerSum.format`: `style` `currency` with
 `currency`, or a plain number, with `decimals` fraction digits. Plain footer links (an `href`, no `route` or `group`)
@@ -45,6 +47,8 @@ values. The list SHALL read the next steps of the rows it shows in one request p
 - WHEN the list shows the lead with a `next-step` column on `crmTask` by `leadId`
 - THEN its cell reads "Offerte Decidiq versturen · di 15 dec"
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ObjectListHost.spec.js "reads the rows' next steps in one request and draws them" (vitest)
+
 ### Requirement: A next step without a date (REQ-WDG-081)
 Records with a date SHALL come before records without one. A record without a date SHALL show its
 `nextStep.dateFallback` field instead, or its title alone. A row without an open record shows `nextStep.emptyLabel`, a
@@ -54,6 +58,8 @@ reader text, or nothing.
 - GIVEN lead "Filinq naast OpenCatalogi" whose only open task "Hoeksche Waard terugbellen over Filinq" has no deadline and `preferredTimeSlot` "Deze week"
 - WHEN the column names `dateFallback: "preferredTimeSlot"`
 - THEN its cell reads "Hoeksche Waard terugbellen over Filinq · Deze week"
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ObjectListHost.spec.js "reads the rows' next steps in one request and draws them" (vitest)
 
 ### Requirement: An object list row can open a route of another app (REQ-WDG-077)
 An `object-list` placement with `content.rowLink` `{app, path}` SHALL open `/apps/<app><path>` through the instance's
@@ -66,6 +72,8 @@ nothing. `rowLink` does nothing when the placement also sets `rowRoute`.
 - WHEN Noor clicks the row "Uitbreiding met Decidiq"
 - THEN pipelinq opens that lead at `/apps/pipelinq/leads/<id of the lead>`
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ObjectListHost.spec.js 'opens the row in the other app, in a new tab on a modifier click' (vitest)
+
 ### Requirement: A widget's header link can carry query parameters (REQ-WDG-078)
 A placement's `content.headerLink` MAY name `query`, an object of parameters. The card SHALL draw the link with the
 parameters URL-encoded and appended to `href`, after `&` when `href` already has a query. Empty values are left out.
@@ -74,3 +82,5 @@ parameters URL-encoded and appended to `href`, after `&` when `href` already has
 - GIVEN `headerLink` `{label: "Pijplijn Uitbreidingen", href: "/index.php/apps/pipelinq/pipeline", query: {pipeline: "uitbreidingen-bij-klanten"}}`
 - WHEN the card draws
 - THEN the link opens `/index.php/apps/pipelinq/pipeline?pipeline=uitbreidingen-bij-klanten`
+
+@e2e exclude covered by src/components/__tests__/WidgetWrapper.spec.js "appends the link's query parameters to its href" (vitest)

@@ -20,6 +20,13 @@ vi.mock('@conduction/nextcloud-vue', async (importOriginal) => ({
 		name: 'NcActionButton',
 		template: '<button><slot /></button>',
 	},
+	CnActionsMenu: {
+		name: 'CnActionsMenu',
+		props: ['actionsMenuLabel', 'showRefresh', 'iconOnly'],
+		emits: ['refresh'],
+		template:
+			'<div class="actions" :aria-label="actionsMenuLabel"><slot name="action-items" /></div>',
+	},
 }))
 
 const stubs = {

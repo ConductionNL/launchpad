@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 LaunchPad Contributors
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -180,12 +180,16 @@ test.describe('nc-widget — Nextcloud Dashboard widget placement', () => {
 	test('REQ-WDG-021: empty-list state shows the translated string', async ({
 		page,
 	}) => {
-		// The renderer reads Nextcloud's OCS widget-items endpoint (v1 or v2).
+		// The renderer reads Launchpad's own /api/widgets/items since #4486
+		// (before that Nextcloud's OCS widget-items endpoint, v1 or v2); both
+		// take the same widget ids and are answered with the same OCS body.
 		// Every requested widget answers an empty list WITHOUT its own
 		// emptyContentMessage, so the library's translated fallback shows
 		// (nc-widget spec: a widget's own words win when it has them).
 		await page.route(
-			'**/apps/dashboard/api/v*/widget-items**',
+			(url) =>
+				/\/apps\/dashboard\/api\/v[12]\/widget-items$/.test(url.pathname)
+				|| url.pathname.endsWith('/apps/launchpad/api/widgets/items'),
 			async (route) => {
 				const url = new URL(route.request().url())
 				const ids = [...url.searchParams.entries()]

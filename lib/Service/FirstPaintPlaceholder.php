@@ -84,22 +84,10 @@ class FirstPaintPlaceholder {
 		$line  = '<span class="cn-widget-placeholder__line"></span>';
 		$short = '<span class="cn-widget-placeholder__line cn-widget-placeholder__line--short"></span>';
 		$items = match ($shape) {
-			'rows'    => str_repeat(
-				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__icon"></span>'.$line.$short.'</div>',
-				self::fit(space: $height, pitch: self::ROW_PITCH)
-			),
-			'dated'   => str_repeat(
-				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__date"></span>'.$line.$short.'</div>',
-				self::fit(space: $height, pitch: self::ROW_PITCH)
-			),
-			'marked'  => str_repeat(
-				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__mark"></span>'.$line.$short.'</div>',
-				self::fit(space: $height, pitch: self::ROW_PITCH)
-			),
-			'timed'   => str_repeat(
-				'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__time"></span>'.$line.'</div>',
-				self::fit(space: $height, pitch: self::ROW_PITCH)
-			),
+			'rows'    => self::rows(lead: 'icon', tail: $line.$short, height: $height),
+			'dated'   => self::rows(lead: 'date', tail: $line.$short, height: $height),
+			'marked'  => self::rows(lead: 'mark', tail: $line.$short, height: $height),
+			'timed'   => self::rows(lead: 'time', tail: $line, height: $height),
 			'lines'   => str_repeat($line, (self::fit(space: $height, pitch: self::LINE_PITCH) - 1)).$short,
 			'block'   => '<span class="cn-widget-placeholder__block"></span>',
 			'tiles'   => str_repeat('<span class="cn-widget-placeholder__tile"></span>', self::tilesThatFit(width: $width, height: $height)),
@@ -115,6 +103,22 @@ class FirstPaintPlaceholder {
 
 		return '<div class="cn-widget-placeholder cn-widget-placeholder--'.$shape.'" aria-hidden="true" data-shape="'.$shape.'">'.$items.'</div>';
 	}//end markup()
+
+	/**
+	 * Placeholder rows that fit the height: a lead mark and some lines.
+	 *
+	 * @param string $lead   The lead mark's class suffix.
+	 * @param string $tail   The line markup after the lead mark.
+	 * @param int    $height The height to fill, in pixels.
+	 *
+	 * @return string The rows.
+	 */
+	private static function rows(string $lead, string $tail, int $height): string {
+		return str_repeat(
+			'<div class="cn-widget-placeholder__row"><span class="cn-widget-placeholder__'.$lead.'"></span>'.$tail.'</div>',
+			self::fit(space: $height, pitch: self::ROW_PITCH)
+		);
+	}//end rows()
 
 	/**
 	 * The library's placeholder rules without comments and spare whitespace,

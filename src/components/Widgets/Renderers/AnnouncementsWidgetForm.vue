@@ -46,6 +46,7 @@ import {
 	objectProp,
 } from '../../../constants/propDefinitions.js'
 import { announcementsApi } from '../../../services/announcementsApi.js'
+import { announcementCategories } from '../../../utils/announcementCategory.js'
 import { logger } from '../../../utils/logger.js'
 
 export const DEFAULT_CONTENT = Object.freeze({
@@ -154,11 +155,8 @@ export default {
 				;(Array.isArray(data?.announcements)
 					? data.announcements
 					: []
-				).forEach(
-					(item) =>
-						typeof item?.category === 'string'
-						&& item.category !== ''
-						&& all.add(item.category),
+				).forEach((item) =>
+					announcementCategories(item).forEach((name) => all.add(name)),
 				)
 				this.categories = [...all]
 					.filter((name) => typeof name === 'string' && name !== '')

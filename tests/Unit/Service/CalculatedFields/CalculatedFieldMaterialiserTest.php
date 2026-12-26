@@ -71,6 +71,31 @@ class CalculatedFieldMaterialiserTest extends TestCase {
 	}//end testADateFieldBecomesADateTimeStringProperty()
 
 	/**
+	 * A field that uses another calculated field is listed after it, whatever order they were declared in.
+	 *
+	 * @return void
+	 */
+	public function testAFieldComesAfterTheFieldItDependsOn(): void {
+		$materialiser = new CalculatedFieldMaterialiser(translator: new CalculatedFieldCalculationTranslator());
+
+		$plan = $materialiser->plan(
+			widgetId: 'w1',
+			fields: [
+				['name' => 'b', 'compiledExpression' => ['type' => 'calculatedRef', 'name' => 'a'], 'returnType' => 'number', 'evaluationMode' => 'both'],
+				['name' => 'a', 'compiledExpression' => ['type' => 'literal', 'value' => 1], 'returnType' => 'number', 'evaluationMode' => 'both'],
+			]
+		);
+
+		$this->assertSame(
+			[
+				CalculatedFieldMaterialiser::fieldKey(widgetId: 'w1', name: 'a'),
+				CalculatedFieldMaterialiser::fieldKey(widgetId: 'w1', name: 'b'),
+			],
+			array_keys($plan['properties'])
+		);
+	}//end testAFieldComesAfterTheFieldItDependsOn()
+
+	/**
 	 * A number field gets no format.
 	 *
 	 * @return void
@@ -88,6 +113,44 @@ class CalculatedFieldMaterialiserTest extends TestCase {
 		$this->assertArrayNotHasKey('format', $property);
 		$this->assertSame('n', $property['title']);
 	}//end testANumberFieldHasNoFormat()
+
+	/**
+	 * The format options belong to the widget renderer: the materialised property is the raw number or date, with
+	 * no pattern, locale or currency on it.
+	 *
+	 * @return void
+	 */
+	public function testFormatOptionsDoNotReachTheMaterialisedProperty(): void {
+		$materialiser = new CalculatedFieldMaterialiser(translator: new CalculatedFieldCalculationTranslator());
+
+		$plan = $materialiser->plan(
+			widgetId: 'w1',
+			fields: [
+				[
+					'name'               => 'due',
+					'compiledExpression' => ['type' => 'fieldRef', 'source' => 'self', 'path' => 'deadline'],
+					'returnType'         => 'date',
+					'evaluationMode'     => 'server',
+					'formatOptions'      => ['pattern' => 'dd MMM yyyy', 'locale' => 'nl-NL'],
+				],
+				[
+					'name'               => 'total',
+					'compiledExpression' => ['type' => 'literal', 'value' => 1],
+					'returnType'         => 'number',
+					'evaluationMode'     => 'server',
+					'formatOptions'      => ['style' => 'currency', 'currency' => 'EUR', 'locale' => 'nl-NL'],
+				],
+			]
+		);
+
+		$date   = $plan['properties'][CalculatedFieldMaterialiser::fieldKey(widgetId: 'w1', name: 'due')];
+		$number = $plan['properties'][CalculatedFieldMaterialiser::fieldKey(widgetId: 'w1', name: 'total')];
+		$this->assertSame('date-time', $date['format']);
+		$this->assertSame('number', $number['type']);
+		$this->assertArrayNotHasKey('format', $number);
+		$this->assertStringNotContainsString('nl-NL', (string) json_encode($plan['properties']));
+		$this->assertStringNotContainsString('currency', (string) json_encode($plan['properties']));
+	}//end testFormatOptionsDoNotReachTheMaterialisedProperty()
 
 	/**
 	 * Only materialised fields are downgraded; a client field passes through without a warning.

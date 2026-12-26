@@ -19,18 +19,20 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\PlacementUpdater;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\PlacementUpdater
- * @uses   \OCA\LaunchPad\Db\WidgetPlacement
- * @uses   \OCA\LaunchPad\Service\UuidV4
- * @uses   \OCA\LaunchPad\Service\VideoContent
- * @uses \OCA\LaunchPad\Db\ContainerChildKeys
- * @uses \OCA\LaunchPad\Support\WidgetTexts
- * @uses \OCA\LaunchPad\Service\PlacementPayloadHydrator
- * @uses \OCA\LaunchPad\Service\TileModeNode
- */
+#[CoversClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UuidV4::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileModeNode::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class PlacementUpdaterTest extends TestCase {
 	private function placement(): WidgetPlacement {
 		$placement = new WidgetPlacement();
@@ -87,6 +89,27 @@ class PlacementUpdaterTest extends TestCase {
 		$this->assertSame(expected: 'icon-star', actual: $placement->getCustomIcon());
 		$this->assertSame(expected: ['background' => '#ffffff'], actual: $placement->getStyleConfigArray());
 		$this->assertSame(expected: ['text' => 'hello'], actual: $placement->getContentArray());
+	}
+
+	/**
+	 * A text widget saved with `content.text` as a plain string passes the
+	 * map check, is stored as that string and is returned unchanged.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/widget-texts-per-language/spec.md
+	 */
+	public function testAPlainContentTextStaysAPlainString(): void {
+		$placement = $this->placement();
+		$placement->setWidgetId('text');
+		$content = ['text' => 'Welkom bij de gemeente'];
+
+		PlacementUpdater::assertTextMapsOnTextPaths(widgetId: 'text', content: $content);
+		(new PlacementUpdater())->applyDisplayUpdates(placement: $placement, data: ['content' => $content]);
+
+		$this->assertSame(expected: 'Welkom bij de gemeente', actual: $placement->getContentArray()['text']);
+		$this->assertSame(expected: 'Welkom bij de gemeente', actual: $placement->jsonSerialize()['content']['text']);
+		$this->assertNull(actual: $placement->getTextTranslations());
 	}
 
 	public function testVideoContentUpdateKeepsAutoplayMutedAndFillsDefaults(): void {

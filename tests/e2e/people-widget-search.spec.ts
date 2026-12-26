@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -398,9 +398,10 @@ test.describe('REQ-PPL-012: client-side cache', () => {
 				{ timeout: 5_000 },
 			)
 			// The board look draws the search field without an inline refresh
-			// button; Refresh is an item in the card's Actions menu (REQ-PPL-012).
+			// button; Refresh is an item in the card's Actions menu (REQ-PPL-012),
+			// labelled 'Actions for {title}' since #4500.
 			const card = page.locator('.launchpad-widget').filter({ has: widget })
-			await card.getByRole('button', { name: /^actions$/i }).click()
+			await card.getByRole('button', { name: /^Actions for / }).click()
 			await page.getByRole('menuitem', { name: /^refresh$/i }).click()
 			await refetch
 			await expect(personItem(widget, `Na ${STAMP}`)).toBeVisible({

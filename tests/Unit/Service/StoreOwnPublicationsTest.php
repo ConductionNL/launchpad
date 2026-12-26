@@ -24,11 +24,10 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\StoreOwnPublications;
 use OCP\IAppConfig;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \OCA\LaunchPad\Service\StoreOwnPublications
- */
+#[CoversClass(\OCA\LaunchPad\Service\StoreOwnPublications::class)]
 class StoreOwnPublicationsTest extends TestCase {
 
 	/** @var string The stored list. */
@@ -38,7 +37,7 @@ class StoreOwnPublicationsTest extends TestCase {
 	private int $writes = 0;
 
 	private function publications(): StoreOwnPublications {
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -47,7 +46,7 @@ class StoreOwnPublicationsTest extends TestCase {
 				return true;
 			}
 		);
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
 		return new StoreOwnPublications(appConfig: $config, l10n: $l10n);

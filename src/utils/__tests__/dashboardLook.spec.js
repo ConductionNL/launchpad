@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * REQ-THM-001/002): the same contrast rules as DashboardLook.php, and the
  * scoped style that draws a look on the dashboard region only.
  */
+
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
@@ -75,6 +76,31 @@ describe('dashboardLook', () => {
 			'background-size': 'cover',
 			'background-position': 'center',
 		})
+	})
+
+	// platform-baseline 'Per-dashboard looks are separate' (REQ-PLB-003):
+	// a look sets only the variables of the fields it fills, scoped to the
+	// dashboard; every other value stays the organisation theme's.
+	it('leaves every value a look does not set to the organisation theme', () => {
+		const accentOnly = lookStyle({
+			themeAccent: '#1f5c3a',
+			themeBackgroundColor: null,
+			themeBackgroundResource: null,
+		})
+		expect(accentOnly).toEqual({
+			'--color-primary-element': '#1f5c3a',
+			'--color-primary-element-text': '#ffffff',
+		})
+		expect(Object.keys(accentOnly)).not.toContain('--color-main-text')
+		expect(Object.keys(accentOnly)).not.toContain('background-color')
+
+		const groundOnly = lookStyle({
+			themeAccent: null,
+			themeBackgroundColor: '#12301f',
+			themeBackgroundResource: null,
+		})
+		expect(Object.keys(groundOnly)).not.toContain('--color-primary-element')
+		expect(Object.keys(groundOnly)).not.toContain('background-image')
 	})
 
 	it('never turns a stored value into CSS it was not meant to be', () => {

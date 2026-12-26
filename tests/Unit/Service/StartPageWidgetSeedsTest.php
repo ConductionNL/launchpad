@@ -19,14 +19,15 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCP\IL10N;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The start page follows board LpToday and works on a plain Nextcloud.
  *
- * @covers \OCA\LaunchPad\Service\StartPageWidgetSeeds
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
+#[CoversClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 class StartPageWidgetSeedsTest extends TestCase {
 
 	/**
@@ -101,8 +102,8 @@ class StartPageWidgetSeedsTest extends TestCase {
 	public function testPlacementsFitTheGridWithoutOverlap(): void {
 		$cells = [];
 		foreach ($this->seeds() as $index => $seed) {
-			$this->assertGreaterThanOrEqual(expected: 0, actual: $seed['gridX']);
-			$this->assertLessThanOrEqual(expected: 12, actual: ($seed['gridX'] + $seed['gridWidth']));
+			$this->assertGreaterThanOrEqual(minimum: 0, actual: $seed['gridX']);
+			$this->assertLessThanOrEqual(maximum: 12, actual: ($seed['gridX'] + $seed['gridWidth']));
 			for ($x = $seed['gridX']; $x < $seed['gridX'] + $seed['gridWidth']; $x++) {
 				for ($y = $seed['gridY']; $y < $seed['gridY'] + $seed['gridHeight']; $y++) {
 					$this->assertArrayNotHasKey(key: $x.':'.$y, array: $cells, message: 'seed '.$index.' overlaps');
@@ -230,7 +231,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 * @return IL10N
 	 */
 	private function l10n(): IL10N {
-		$l10n = $this->createMock(originalClassName: IL10N::class);
+		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(function (string $text): string {
 			$this->translated[] = $text;
 			return $text;

@@ -23,13 +23,13 @@ namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\AllowedWidgetFilter;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for AllowedWidgetFilter.
- *
- * @covers \OCA\LaunchPad\Controller\AllowedWidgetFilter
  */
+#[CoversClass(\OCA\LaunchPad\Controller\AllowedWidgetFilter::class)]
 class AllowedWidgetFilterTest extends TestCase {
 	private const WIDGETS = [
 		['id' => 'calendar', 'title' => 'Calendar'],

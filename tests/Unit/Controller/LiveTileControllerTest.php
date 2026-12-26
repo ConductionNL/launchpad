@@ -72,11 +72,11 @@ class LiveTileControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->request = $this->createMock(originalClassName: IRequest::class);
-		$this->liveTileService = $this->createMock(originalClassName: LiveTileService::class);
-		$this->permissionService = $this->createMock(originalClassName: PermissionService::class);
-		$this->userSession = $this->createMock(originalClassName: IUserSession::class);
-		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$this->request = $this->createMock(IRequest::class);
+		$this->liveTileService = $this->createMock(LiveTileService::class);
+		$this->permissionService = $this->createMock(PermissionService::class);
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$this->controller = new LiveTileController(
 			request: $this->request,
@@ -90,7 +90,7 @@ class LiveTileControllerTest extends TestCase {
 	}//end setUp()
 
 	private function authAsUser(string $uid): void {
-		$user = $this->createMock(originalClassName: IUser::class);
+		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn($uid);
 		$this->userSession->method('getUser')->willReturn($user);
 	}//end authAsUser()

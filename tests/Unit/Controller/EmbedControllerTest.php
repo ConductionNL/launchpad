@@ -20,7 +20,9 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\EmbedController;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
@@ -52,6 +54,8 @@ use ReflectionProperty;
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(RateLimitService::class)]
 #[UsesClass(ScopeEnforcementService::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedControllerTest extends TestCase {
 
 	private EmbedRenderService&MockObject $renderer;
@@ -81,13 +85,8 @@ class EmbedControllerTest extends TestCase {
 		$this->renderer->expects($this->once())->method('page')->with('widget', '42', $this->context->token())->willReturn($page);
 		$this->telemetry->expects($this->once())->method('record')->with(
 			'token-1',
-			'pageView',
-			'',
-			'https://www.zeist.nl/woo/',
-			'Mozilla/5.0',
-			'small',
-			200,
-			$this->greaterThanOrEqual(0)
+			$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 200] && $a->latencyMs >= 0),
+			$this->equalTo(new EmbedVisit(origin: '', referer: 'https://www.zeist.nl/woo/', userAgent: 'Mozilla/5.0', viewport: 'small'))
 		);
 
 		$response = $this->controller(request: $this->request(
@@ -132,6 +131,59 @@ class EmbedControllerTest extends TestCase {
 		$this->assertSame('origin_mismatch', $refusal->body['error']);
 	}//end testAFramingPageOffTheHostOriginsIsRefused()
 
+	/**
+	 * A privacy-preserving browser sends no Referer: a Bearer request the
+	 * browser marks same-site renders, and its page view is written with 200.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-37--no-referer-header-privacy-preserving-browser-configuration
+	 */
+	public function testABearerRequestWithoutAReferrerOnASameSiteRequestRendersAndIsWritten(): void {
+		$this->context->admit(token: self::token(), form: 'bearer', startedAt: (microtime(true) * 1000));
+		$page = new TemplateResponse('launchpad', 'embed');
+		$this->renderer->expects($this->once())->method('page')->with('widget', '42', $this->context->token())->willReturn($page);
+		$this->telemetry->expects($this->once())->method('record')->with(
+			'token-1',
+			$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 200] && $a->latencyMs >= 0),
+			$this->equalTo(new EmbedVisit(origin: '', referer: '', userAgent: 'Mozilla/5.0', viewport: null))
+		);
+
+		$response = $this->controller(request: $this->request(
+			headers: ['Sec-Fetch-Site' => 'same-site', 'User-Agent' => 'Mozilla/5.0']
+		))->render(subjectType: 'widget', subjectId: '42');
+
+		$this->assertSame($page, $response);
+	}//end testABearerRequestWithoutAReferrerOnASameSiteRequestRendersAndIsWritten()
+
+	/**
+	 * The SDK's Bearer header renders the same page as the query token: the
+	 * renderer gets the same subject and token (it never sees the form), and
+	 * both forms spend from one bucket with the same limit headers.
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-27--bearer-header-token-sdk-form-factor
+	 */
+	public function testABearerTokenRendersAndIsLimitedLikeAQueryToken(): void {
+		$token = self::token();
+		$this->renderer->expects($this->exactly(2))->method('page')->with('widget', '42', $token)
+			->willReturnCallback(static fn (): TemplateResponse => new TemplateResponse('launchpad', 'embed'));
+		$statuses = [];
+		$this->telemetry->method('record')->willReturnCallback(function (...$args) use (&$statuses): void {
+			$statuses[] = $args[1]->status;
+		});
+		$controller = $this->controller(request: $this->request());
+
+		$this->context->admit(token: $token, form: 'query', startedAt: (microtime(true) * 1000));
+		$byQuery = $controller->render(subjectType: 'widget', subjectId: '42');
+		$this->context->admit(token: $token, form: 'bearer', startedAt: (microtime(true) * 1000));
+		$byBearer = $controller->render(subjectType: 'widget', subjectId: '42');
+
+		$this->assertSame([200, 200], $statuses);
+		$query  = self::headersOf($byQuery);
+		$bearer = self::headersOf($byBearer);
+		$this->assertSame($query['RateLimit-Limit'], $bearer['RateLimit-Limit']);
+		$this->assertSame((int)$query['RateLimit-Remaining'] - 1, (int)$bearer['RateLimit-Remaining']);
+		$this->assertSame($byQuery->getContentSecurityPolicy()->buildPolicy(), $byBearer->getContentSecurityPolicy()->buildPolicy());
+	}//end testABearerTokenRendersAndIsLimitedLikeAQueryToken()
+
 	public function testASpentBucketIsA429WithRetryAfter(): void {
 		$this->admit(token: self::token(policy: ['requestsPerMinute' => 60, 'burstSize' => 2]));
 		$this->renderer->method('page')->willReturn(new TemplateResponse('launchpad', 'embed'));
@@ -150,12 +202,46 @@ class EmbedControllerTest extends TestCase {
 		);
 	}//end testASpentBucketIsA429WithRetryAfter()
 
+	/**
+	 * A request refused for its spent bucket is still written as a usage
+	 * event, with status 429 and the event type the request would have been.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md#scenario-74--rate-limited-request-logged-in-usage-events
+	 */
+	public function testARateLimitedRequestIsWrittenAsA429Event(): void {
+		$this->admit(token: self::token(policy: ['requestsPerMinute' => 60, 'burstSize' => 1]));
+		$this->renderer->method('page')->willReturn(new TemplateResponse('launchpad', 'embed'));
+		$events = [];
+		$this->telemetry->method('record')->willReturnCallback(function (string $tokenId, EmbedAnswer $answer) use (&$events): ?array {
+			$events[] = [$tokenId, $answer->eventType, $answer->status];
+			return null;
+		});
+		$controller = $this->controller(request: $this->request());
+
+		$controller->render(subjectType: 'widget', subjectId: '42');
+		$page = $this->refusalOf(fn () => $controller->render(subjectType: 'widget', subjectId: '42'));
+		$data = $this->refusalOf(fn () => $controller->data(subjectType: 'widget', subjectId: '42'));
+
+		$this->assertSame(429, $page->status);
+		$this->assertSame(429, $data->status);
+		$this->assertSame(
+			[['token-1', 'pageView', 200], ['token-1', 'pageView', 429], ['token-1', 'widgetRendered', 429]],
+			$events
+		);
+	}//end testARateLimitedRequestIsWrittenAsA429Event()
+
 	public function testTheDataOfTheSubjectKeepsOnlyArrayFilters(): void {
 		$this->admit(token: self::token());
 		$this->renderer->expects($this->exactly(2))->method('render')
 			->willReturnCallback(static fn (string $type, string $id, EmbedToken $token, array $filters): array => ['subjectType' => $type, 'filters' => $filters]);
 		$this->telemetry->expects($this->exactly(2))->method('record')
-			->with('token-1', 'widgetRendered', $this->anything(), $this->anything(), $this->anything(), null, 200, $this->anything());
+			->with(
+				'token-1',
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['widgetRendered', 200]),
+				$this->callback(static fn (EmbedVisit $v): bool => $v->viewport === null)
+			);
 
 		$withFilters = $this->controller(request: $this->request(params: ['filters' => ['status' => 'open']]))->data(subjectType: 'widget', subjectId: '42');
 		$withJunk    = $this->controller(request: $this->request(params: ['filters' => 'status=open']))->data(subjectType: 'widget', subjectId: '42');
@@ -169,7 +255,11 @@ class EmbedControllerTest extends TestCase {
 		$this->admit(token: self::token());
 		$this->renderer->method('render')->willReturn(null);
 		$this->telemetry->expects($this->once())->method('record')
-			->with('token-1', 'widgetRendered', $this->anything(), $this->anything(), $this->anything(), null, 404, $this->anything());
+			->with(
+				'token-1',
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['widgetRendered', 404]),
+				$this->callback(static fn (EmbedVisit $v): bool => $v->viewport === null)
+			);
 
 		$response = $this->controller(request: $this->request())->data(subjectType: 'widget', subjectId: '42');
 

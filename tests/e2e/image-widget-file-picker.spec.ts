@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -121,7 +121,9 @@ test('Pick from Files opens the file picker on the user Files, offering the Choo
 		rows(picker).filter({ hasText: FOLDER }),
 		'the seeded folder of the user Files is not listed',
 	).toBeVisible({ timeout: 15_000 })
-	await expect(rows(picker).filter({ hasText: 'Documents' })).toBeVisible()
+	// The seeded folder sits at the root of the user Files, so seeing it proves
+	// the picker opened there. Skeleton folders such as Documents are not
+	// asserted: an instance without skeleton files (as in CI) has none.
 	await expect(picker.getByRole('button', { name: 'Choose' })).toBeVisible()
 })
 

@@ -35,6 +35,7 @@ use OCA\LaunchPad\Service\StoreInstalls;
 use OCA\LaunchPad\Service\StoreService;
 use OCA\LaunchPad\Service\StoreUpdateFollowUps;
 use OCA\LaunchPad\Service\StoreUpdateService;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -82,7 +83,7 @@ class StoreUpdateServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$config = $this->createMock(originalClassName: IAppConfig::class);
+		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(fn (): string => $this->stored);
 		$config->method('setValueString')->willReturnCallback(
 			function (string $app, string $key, string $value): bool {
@@ -95,13 +96,13 @@ class StoreUpdateServiceTest extends TestCase {
 		$stores = new ShippedTemplateStores(
 			dashboardMapper: $this->dashboardMapper(),
 			placementMapper: $placementMapper,
-			db: $this->createMock(originalClassName: IDBConnection::class),
+			db: $this->createMock(IDBConnection::class),
 			appConfig: $config
 		);
 
-		$this->store = $this->createMock(originalClassName: StoreService::class);
-		$this->resync = $this->createMock(originalClassName: TemplateResyncService::class);
-		$this->versions = $this->createMock(originalClassName: DashboardVersionService::class);
+		$this->store = $this->createMock(StoreService::class);
+		$this->resync = $this->createMock(TemplateResyncService::class);
+		$this->versions = $this->createMock(DashboardVersionService::class);
 		$this->installs = new StoreInstalls(appConfig: $config, placements: $placementMapper);
 
 		$this->updates = new StoreUpdateService(
@@ -202,7 +203,7 @@ class StoreUpdateServiceTest extends TestCase {
 		$dashboard = $this->install(type: Dashboard::TYPE_ADMIN_TEMPLATE);
 		$this->offer(version: '1.1.0', widgets: [self::widget(title: 'Wmo cijfers', y: 0)]);
 		$this->resync->expects($this->once())->method('resync')
-			->with($dashboard->getId(), TemplateResyncService::STRATEGY_MERGE, false, 'admin')
+			->with($this->equalTo(new TemplateResyncRequest(templateId: (int)$dashboard->getId(), strategy: TemplateResyncService::STRATEGY_MERGE)), false, 'admin')
 			->willReturn(['affectedCount' => 3]);
 
 		$result = $this->updates->update(slug: 'sociaal-domein', userId: 'admin');
@@ -376,7 +377,7 @@ class StoreUpdateServiceTest extends TestCase {
 	 * @return DashboardMapper&MockObject
 	 */
 	private function dashboardMapper() {
-		$mapper = $this->createMock(originalClassName: DashboardMapper::class);
+		$mapper = $this->createMock(DashboardMapper::class);
 		$mapper->method('update')->willReturnArgument(0);
 		$mapper->method('find')->willReturnCallback(
 			fn (int $id): Dashboard => $this->dashboards[$id] ?? throw new DoesNotExistException('no dashboard ' . $id)
@@ -391,7 +392,7 @@ class StoreUpdateServiceTest extends TestCase {
 	 * @return WidgetPlacementMapper&MockObject
 	 */
 	private function placementMapper() {
-		$mapper = $this->createMock(originalClassName: WidgetPlacementMapper::class);
+		$mapper = $this->createMock(WidgetPlacementMapper::class);
 		$mapper->method('insert')->willReturnCallback(
 			function (WidgetPlacement $placement): WidgetPlacement {
 				$placement->setId($this->nextId++);

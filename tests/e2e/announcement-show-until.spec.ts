@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -14,7 +14,6 @@
  * Written from the change's scenarios; it runs in the nightly against a
  * live instance.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
@@ -127,6 +126,10 @@ test('the form does not go on without "Show until", and the server refuses it wi
 	await titleInput(editor).fill(`Inloopspreekuur privacy ${STAMP}`)
 	const showUntil = editor.locator('[data-test="editor-expires-at"]')
 	await expect(showUntil).toHaveAttribute('required', '')
+	// The form starts "Show until" 30 days ahead (a0955e4); the author
+	// empties it, which is the case this test is about.
+	await expect(showUntil).not.toHaveValue('')
+	await showUntil.fill('')
 	await expect(editor.locator('[data-test="editor-show-until-hint"]')).toHaveText(
 		'After this time the announcement disappears from every dashboard.',
 	)

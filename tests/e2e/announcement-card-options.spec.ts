@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,7 +12,6 @@
  * member whose language is Dutch reads, on dashboards the admin shares with
  * them. The browser runs in Europe/Amsterdam so "gisteren 17:20" is exact.
  *
- * @e2e openspec/specs/announcements/spec.md
  */
 
 import type { APIRequestContext, Browser, Page } from '@playwright/test'

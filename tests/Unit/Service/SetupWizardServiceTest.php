@@ -240,12 +240,12 @@ class SetupWizardServiceTest extends TestCase {
 		$this->settingMapper->method('getAllAsArray')->willReturn([
 			AdminSetting::KEY_GROUP_ORDER => ['engineering'],
 		]);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['allow_user_dash', 'showcase_installed_intranet']);
 		$appConfig->method('getValueString')->willReturn('a77d8c2a-f12e-44fd-9cc2-c5ee32a6c40c');
 		$admin = new RoleAssignment();
 		$admin->setRole(RoleAssignment::ROLE_ADMIN);
-		$roles = $this->createMock(originalClassName: RoleAssignmentMapper::class);
+		$roles = $this->createMock(RoleAssignmentMapper::class);
 		$roles->method('findAll')->willReturn([$admin]);
 		$service = new SetupWizardService(
 			settingMapper: $this->settingMapper,
@@ -272,12 +272,12 @@ class SetupWizardServiceTest extends TestCase {
 	public function testAnEmptyMarkerAndAnEditorRoleLeaveStepsThreeAndFourPending(): void {
 		$this->settingMapper->method('getValue')->willReturn(false);
 		$this->settingMapper->method('getAllAsArray')->willReturn([]);
-		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getKeys')->willReturn(['showcase_installed_intranet']);
 		$appConfig->method('getValueString')->willReturn('');
 		$editor = new RoleAssignment();
 		$editor->setRole(RoleAssignment::ROLE_EDITOR);
-		$roles = $this->createMock(originalClassName: RoleAssignmentMapper::class);
+		$roles = $this->createMock(RoleAssignmentMapper::class);
 		$roles->method('findAll')->willReturn([$editor]);
 		$service = new SetupWizardService(
 			settingMapper: $this->settingMapper,

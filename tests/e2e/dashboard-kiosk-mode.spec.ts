@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -1189,6 +1189,26 @@ test.describe('REQ-KIOSK-002 the transition and the order of a playlist', () => 
 		})
 		expect(ok.status(), await ok.text()).toBe(201)
 		expect((await ok.json()).transition).toBe('build')
+	})
+
+	// @e2e dashboard-kiosk-mode::a-playlist-without-a-transition-fades
+	test('POST without a transition stores "fade", and the stored list says so', async () => {
+		const a = await createDashboard(alice!.api, 'A')
+		const name = `Default ${stamp()}`
+		const res = await postPlaylist(alice!.api, {
+			name,
+			entries: [{ dashboardUuid: a.uuid, dwellSeconds: 30 }],
+			refreshSeconds: 300,
+		})
+		expect(res.status(), await res.text()).toBe(201)
+		const created: Playlist = await res.json()
+		expect(created.transition).toBe('fade')
+
+		// The stored row, not only the create response.
+		const stored = (await listPlaylists(alice!.api)).find(
+			(p) => p.id === created.id,
+		)
+		expect(stored?.transition).toBe('fade')
 	})
 
 	// @e2e dashboard-kiosk-mode::update-reorders

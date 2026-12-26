@@ -18,6 +18,8 @@ tighten it through `styleConfig.cssVars` and every other page keeps line-height 
 - **WHEN** the page renders the summary sentence
 - **THEN** its line-height is 1.4
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.summaryLineHeight.style.spec.js 'draws the summary at 1.4 unless a placement sets --cn-title-summary-line-height' (vitest, stylesheet grounding; the variable is spelled --cn-title-summary-line-height since kvk-team-lead-band-figures)
+
 #### Scenario: The team lead views Mijn team in the kvk set
 
 - **GIVEN** the kvk-boards seed is loaded

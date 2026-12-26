@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -8,7 +8,6 @@
  * the card there. The expected spot is found by a row-by-row scan of the
  * other placements.
  *
- * @e2e openspec/specs/widgets/spec.md
  */
 
 import type { APIRequestContext } from '@playwright/test'

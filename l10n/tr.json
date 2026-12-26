@@ -1,5 +1,6 @@
 {
     "translations": {
+        "Set location": "Konum ayarla",
         "check and x both count as read": "onay işareti ve çarpı ikisi de okundu sayılır",
         "{confirmed} of {audience} colleagues confirmed": "{audience} meslektaştan {confirmed} kişi onayladı",
         "Read, do not show again": "Okundu, bir daha gösterme",
@@ -1896,6 +1897,7 @@
         "Otherwise": "Aksi halde",
         "A person": "Bir kişi",
         "Search for a person": "Kişi ara",
+        "Pick or type a category": "Bir kategori seçin veya yazın",
         "Without a choice, a dashboard goes to someone with full rights on it, or is deleted. Shares stay.": "Seçim yapılmazsa pano, üzerinde tam yetkisi olan birine gider ya da silinir. Paylaşımlar kalır.",
         "Start date of new colleagues": "Yeni iş arkadaşlarının başlangıç tarihi",
         "A website or a page on this Nextcloud.": "Bir web sitesi veya bu Nextcloud'daki bir sayfa.",
@@ -2959,6 +2961,7 @@
         "The link to this content has expired.": "Bu içeriğin bağlantısının süresi doldu.",
         "The link to this content has been withdrawn.": "Bu içeriğin bağlantısı geri çekildi.",
         "This content cannot be shown on this website.": "Bu içerik bu web sitesinde gösterilemez.",
+        "Launchpad is not available for your account.": "Launchpad hesabınız için kullanılamıyor.",
         "The content could not be loaded.": "İçerik yüklenemedi.",
         "_%n request arrived after the token was revoked._::_%n requests arrived after the token was revoked._": ["Belirteç iptal edildikten sonra %n istek geldi.", "Belirteç iptal edildikten sonra %n istek geldi."],
         "_%n embed token uses this theme and falls back to the default theme._::_%n embed tokens use this theme and fall back to the default theme._": ["%n yerleştirme belirteci bu temayı kullanıyor ve varsayılan temaya geri dönüyor.", "%n yerleştirme belirteci bu temayı kullanıyor ve varsayılan temaya geri dönüyor."],
@@ -3677,6 +3680,8 @@
         "A greeting with today in one sentence and what comes first.": "Gününüzü tek cümlede özetleyen bir karşılama ve önce gelenler.",
         "Greets the reader and lists the first things of today. The counts and the sources come with the dashboard.": "Okuru karşılar ve bugünün ilk işlerini listeler. Sayılar ve kaynaklar pano ile birlikte gelir.",
         "Title of the card": "Kartın başlığı",
+        "Hex wave background": "Altıgen dalga arka planı",
+        "Image in the hex wave": "Altıgen dalgadaki görsel",
         "Today first": "Önce bugün",
         "A well puts tiles together. The tiles come from the app menu, from a list you put together yourself, or both.": "Bir kapsayıcı kutucukları bir araya getirir. Kutucuklar uygulama menüsünden, kendi oluşturduğunuz bir listeden ya da her ikisinden gelir.",
         "A dynamic list: the well follows the viewer's app menu, so each viewer sees their own apps.": "Dinamik bir liste: kapsayıcı, izleyenin uygulama menüsünü izler; böylece herkes kendi uygulamalarını görür.",
@@ -3741,6 +3746,17 @@
         "How long rendered files and run records are kept.": "Oluşturulan dosyaların ve çalıştırma kayıtlarının ne kadar saklandığı.",
         "When the export runs next.": "Dışa aktarımın bir sonraki çalışma zamanı.",
         "When the export last ran.": "Dışa aktarımın en son çalıştığı zaman.",
-        "How the last run went.": "Son çalıştırmanın nasıl geçtiği."
+        "How the last run went.": "Son çalıştırmanın nasıl geçtiği.",
+        "New from a template": "Şablondan yeni",
+        "Pick a starting point. You get your own dashboard with its widgets, and you can change everything.": "Bir başlangıç noktası seçin. Widget'larıyla birlikte kendi panonuzu alırsınız ve her şeyi değiştirebilirsiniz.",
+        "The templates could not be loaded.": "Şablonlar yüklenemedi.",
+        "There are no templates for you yet.": "Henüz sizin için şablon yok.",
+        "Use the template {name}": "{name} şablonunu kullan",
+        "Use this template": "Bu şablonu kullan",
+        "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "Grup panosu, bir grupla paylaşılan normal bir panodur. Birini varsayılan yapın, o grup için ilk o açılır. Tüm kuruluşun varsayılanı, gruplarında varsayılan olmayan herkes için açılır.",
+        "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Şablonlar başlangıç noktalarıdır. Şablondan yeni altında bir şablon seçen kişi kendi panosunu alır. İlk neyin açılacağını Grup panoları sekmesinde ayarlarsınız.",
+        "Whole organisation": "Tüm kuruluş",
+        "Give the tile a name.": "Kutucuğa bir ad verin.",
+        "Enter the web address the tile opens.": "Kutucuğun açacağı web adresini girin."
     }
 }

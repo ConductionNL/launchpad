@@ -52,11 +52,15 @@ nothing in it SHALL NOT be sent. A person without an email address SHALL get no 
 - **WHEN** it is 07:30 in his time zone
 - **THEN** he gets one email naming the announcement and "Team Vergunningen: Widget Teamagenda added"
 
+@e2e exclude covered by SummaryMailServiceTest::testPietersDailySummaryNamesTheAnnouncementAndTheChange and SummaryMailContentTest::testItListsWhatWasPublishedAndWhatChangedSinceTheLastSummary (phpunit)
+
 #### Scenario: Nothing changed
 
 - **GIVEN** Pieter set Daily and nothing was published or changed since his last summary
 - **WHEN** it is 07:30
 - **THEN** no email is sent
+
+@e2e exclude covered by SummaryMailServiceTest::testAnEmptyDailySummaryIsNotSent (phpunit)
 
 #### Scenario: The default
 

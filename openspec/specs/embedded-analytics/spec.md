@@ -1332,6 +1332,8 @@ THEN the `embed_token` row SHALL be updated with:
     Revocation timestamp: 2026-05-22T14:35:00Z
     ```
 
+@e2e exclude covered by EmbedTokenServiceTest::testRevocationTakesEffectAndCanBeUndone (phpunit: the stored token gets revokedAt, revocationReason, revocationNotes and revokedBy, and the creator gets the embed_token_revoked notification with the token name, the admin, the reason, the notes and the time) and EmbedTokenApiControllerTest::testTokenActionsPassThroughAndAnswer404 (the revoke route passes reason and notes through and answers 200)
+
 #### Scenario: 9.3 — Render-route workers reject revoked token within 60 seconds
 
 GIVEN a revoked token (revokedAt set 5 seconds ago)
@@ -1353,6 +1355,8 @@ AND the response SHALL be 401 with:
     "message": "The provided token has been revoked"
   }
   ```
+
+@e2e exclude covered by EmbedGateTest::testARevokedTokenIsA401 (phpunit: the 401 body token_revoked with its message), RevocationCacheTest::testTheSixtySecondWindowBoundsEveryWorker (a cached answer holds at most 60 seconds, then the store is read) and EmbedTokenServiceTest::testRevocationTakesEffectAndCanBeUndone (a revoked token stops validating at once on the worker that revoked it)
 
 #### Scenario: 9.4 — Usage event written even for revoked token
 
@@ -1421,6 +1425,8 @@ THEN the system SHALL:
 AND the old token is rejected starting immediately (cache expires within 60s, database rejects immediately)
 AND subsequent integration uses the new token
 
+@e2e exclude covered by EmbedTokenServiceTest::testReissueRevokesTheOldAndIssuesALikeToken (phpunit: a new id and JWT with the same subject, the old token stored with revocationReason re-issued, the new token validates and the old one is refused)
+
 #### Scenario: 9.8 — Revocation audit trail
 
 GIVEN the audit log for a token
@@ -1470,6 +1476,8 @@ GIVEN multiple tokens that are no longer needed
 WHEN an admin selects them and invokes "Revoke selected" (future v1.1 feature)
 THEN all tokens are revoked in a single operation
   (This is a note for future; not implemented in v1, but the schema supports bulk operations)
+
+@e2e exclude out of scope for v1, as the scenario itself says: there is no bulk revocation to test
 
 #### Scenario: 9.12 — Revocation email notification
 

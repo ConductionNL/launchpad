@@ -257,18 +257,54 @@ class McpDashboardWriteTools {
 	 * @spec openspec/changes/mcp-tool-surface/tasks.md#task-10
 	 */
 	public function setPublicationState(array $args): array {
-		$refusal = ($this->validator->uuid(args: $args, name: 'dashboardUuid')
-			?? $this->validator->oneOf(args: $args, name: 'state', allowed: ['published', 'draft', 'scheduled']));
-		if ($refusal === null && ($args['state'] ?? '') === 'scheduled' && empty($args['publishAt']) === true && empty($args['unpublishAt']) === true) {
-			$refusal = $this->validator->refuse(code: 'invalid_arguments', message: 'A schedule needs publishAt, unpublishAt or both.');
-		}
-
-		$action = ['published' => 'dashboard.publish', 'draft' => 'dashboard.unpublish', 'scheduled' => 'dashboard.schedule'][$args['state'] ?? ''] ?? '';
-		$refusal ??= $this->gate->requireAction(action: $action);
+		$refusal = $this->publicationRefusal(args: $args);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		return $this->applyPublicationState(args: $args);
+	}//end setPublicationState()
+
+	/**
+	 * The refusal for a publication-state call: a bad uuid or state, a schedule
+	 * without a moment, or a caller the action is not granted to.
+	 *
+	 * @param array<string, mixed> $args The tool arguments.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null when the call may go ahead.
+	 */
+	private function publicationRefusal(array $args): ?array {
+		$refusal = ($this->validator->uuid(args: $args, name: 'dashboardUuid')
+			?? $this->validator->oneOf(args: $args, name: 'state', allowed: ['published', 'draft', 'scheduled'])
+			?? $this->scheduleRefusal(args: $args));
+
+		$action = ['published' => 'dashboard.publish', 'draft' => 'dashboard.unpublish', 'scheduled' => 'dashboard.schedule'][$args['state'] ?? ''] ?? '';
+		return $refusal ?? $this->gate->requireAction(action: $action);
+	}//end publicationRefusal()
+
+	/**
+	 * The refusal for a schedule that names neither publishAt nor unpublishAt.
+	 *
+	 * @param array<string, mixed> $args The tool arguments, with a valid state.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null for any other call.
+	 */
+	private function scheduleRefusal(array $args): ?array {
+		if (($args['state'] ?? '') !== 'scheduled' || empty($args['publishAt']) === false || empty($args['unpublishAt']) === false) {
+			return null;
+		}
+
+		return $this->validator->refuse(code: 'invalid_arguments', message: 'A schedule needs publishAt, unpublishAt or both.');
+	}//end scheduleRefusal()
+
+	/**
+	 * Publish, unpublish or schedule the dashboard of checked arguments.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 *
+	 * @return array<string, mixed> The dashboard, or the refusal or failure of the change.
+	 */
+	private function applyPublicationState(array $args): array {
 		$uuid   = (string)$args['dashboardUuid'];
 		$userId = $this->gate->currentUserId();
 		try {
@@ -283,15 +319,27 @@ class McpDashboardWriteTools {
 				),
 			};
 		} catch (Throwable $e) {
-			if ($e->getMessage() === $this->services->dashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN) {
-				return $this->validator->refuse(code: 'forbidden', message: 'Only the owner or an administrator may publish this dashboard.');
-			}
-
-			return $this->validator->failure(exception: $e);
+			return $this->publicationFailure(exception: $e);
 		}
 
 		return ['dashboard' => $dashboard->jsonSerialize()];
-	}//end setPublicationState()
+	}//end applyPublicationState()
+
+	/**
+	 * The answer to a publication change that threw: forbidden for a caller who
+	 * neither owns nor administers the dashboard, else the failure.
+	 *
+	 * @param Throwable $exception What the change threw.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publicationFailure(Throwable $exception): array {
+		if ($exception->getMessage() === $this->services->dashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN) {
+			return $this->validator->refuse(code: 'forbidden', message: 'Only the owner or an administrator may publish this dashboard.');
+		}
+
+		return $this->validator->failure(exception: $exception);
+	}//end publicationFailure()
 
 	/**
 	 * A refusal for bad dashboard fields.

@@ -219,6 +219,7 @@ When importing dashboards with preserved UUIDs, the system MUST detect and repor
 - AND the instance now has both: the original `abc-123` dashboard and the newly imported dashboard with a different UUID
 
 #### Scenario: Preserve UUIDs with collision detection
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceUuidCollisionTest.php (testACollisionNamesTheDashboardAndTheWayOut: the `uuidCollision` error with the uuid and the advice, nothing imported) and ImportServiceTest::testImportDashboardPreservingUuidsCollision; seen failing when the collision check was bypassed. The HTTP 409 mapping is the controller's.
 - GIVEN a ZIP with dashboard uuid `abc-123`
 - AND that uuid already exists in the instance
 - WHEN admin calls `POST /api/admin/import?preserveUuids=true`
@@ -239,6 +240,7 @@ When importing dashboards with preserved UUIDs, the system MUST detect and repor
 - AND no dashboards MUST be imported
 
 #### Scenario: Multiple UUID collisions reported together
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceUuidCollisionTest.php (testEveryCollisionIsListedAndNothingIsImported: five dashboards, three existing, all three listed and no insert); seen failing when the collision check was bypassed and when only the last collision was kept.
 - GIVEN a ZIP with 5 dashboards, 3 of which have UUIDs that exist in the instance
 - WHEN admin calls `POST /api/admin/import?preserveUuids=true`
 - THEN the system MUST return HTTP 409 with all 3 collisions listed in `errors`

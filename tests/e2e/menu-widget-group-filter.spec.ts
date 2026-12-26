@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * A Menu widget's items are filtered by the reader's groups on the server

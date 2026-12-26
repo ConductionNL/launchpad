@@ -32,6 +32,12 @@ class MacroRendererTest extends TestCase {
 		$this->renderer = new MacroRenderer();
 	}
 
+	public function testCodeMacroLanguageKeepsHyphenAndUnderscoreAndDropsTheRest(): void {
+		$html = '<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">c-sharp_x!y</ac:parameter><ac:plain-text-body><![CDATA[x]]></ac:plain-text-body></ac:structured-macro>';
+		$result = $this->renderer->render(html: $html);
+		$this->assertStringContainsString(needle: '<code class="language-c-sharp_xy">', haystack: $result);
+	}
+
 	public function testCodeMacroBecomesPreCodeBlock(): void {
 		$html = '<ac:structured-macro ac:name="code"><ac:parameter ac:name="language">java</ac:parameter><ac:plain-text-body><![CDATA[System.out.println("hi");]]></ac:plain-text-body></ac:structured-macro>';
 		$result = $this->renderer->render(html: $html);
@@ -53,6 +59,27 @@ class MacroRendererTest extends TestCase {
 		$this->assertStringContainsString(needle: '<details>', haystack: $result);
 		$this->assertStringContainsString(needle: '<summary>More</summary>', haystack: $result);
 		$this->assertStringContainsString(needle: 'hidden', haystack: $result);
+	}
+
+	public function testExpandMacroWithoutTitleIsCalledDetails(): void {
+		$html = '<ac:structured-macro ac:name="expand"><ac:rich-text-body><p>x</p></ac:rich-text-body></ac:structured-macro>';
+		$this->assertSame(
+			expected: '<details><summary>Details</summary><p>x</p></details>',
+			actual: $this->renderer->render(html: $html)
+		);
+	}
+
+	public function testExpandMacroTitleIsEscapedIncludingQuotes(): void {
+		$html = '<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">a "b" & c</ac:parameter><ac:rich-text-body><p>x</p></ac:rich-text-body></ac:structured-macro>';
+		$result = $this->renderer->render(html: $html);
+		$this->assertStringContainsString(needle: '<summary>a &quot;b&quot; &amp; c</summary>', haystack: $result);
+	}
+
+	public function testExpandMacroWithoutRichTextBodyKeepsItsInnerMarkup(): void {
+		$html = '<ac:structured-macro ac:name="expand"><ac:parameter ac:name="title">T</ac:parameter>plain</ac:structured-macro>';
+		$result = $this->renderer->render(html: $html);
+		$this->assertStringContainsString(needle: '<summary>T</summary>', haystack: $result);
+		$this->assertStringContainsString(needle: 'plain</details>', haystack: $result);
 	}
 
 	public function testUnknownMacroFallsBackToUnsupportedPlaceholder(): void {

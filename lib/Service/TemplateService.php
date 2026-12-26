@@ -205,27 +205,8 @@ class TemplateService {
 		// renderer what to load. Dropping it distributes widgets into a
 		// sourceless "No items available" state.
 		$placement->setContent($source->getContent());
-		// Tile fields — a template placement may be a tile (REQ-TMPL-007
-		// "Template placements include tile data"); tileType is the
-		// discriminator gating jsonSerialize()'s tile block, so all tile
-		// columns must travel together.
-		$placement->setTileType($source->getTileType());
-		$placement->setTileTitle($source->getTileTitle());
-		$placement->setTileIcon($source->getTileIcon());
-		$placement->setTileIconType($source->getTileIconType());
-		$placement->setTileBackgroundColor($source->getTileBackgroundColor());
-		$placement->setTileTextColor($source->getTileTextColor());
-		$placement->setTileLinkType($source->getTileLinkType());
-		$placement->setTileLinkValue($source->getTileLinkValue());
-		// REQ-ACK-001: copy the acknowledgement requirement and the stable
-		// `announcementKey` so every recipient cloned from this template
-		// placement shares one announcement identity (design D2).
-		$placement->setRequiresAcknowledgement($source->getRequiresAcknowledgement());
-		$placement->setAcknowledgementPrompt($source->getAcknowledgementPrompt());
-		$placement->setAcknowledgementDeadline($source->getAcknowledgementDeadline());
-		$placement->setReacknowledgeOnChange($source->getReacknowledgeOnChange());
-		$placement->setAcknowledgementContentVersion($source->getAcknowledgementContentVersion());
-		$placement->setAnnouncementKey($source->getAnnouncementKey());
+		$this->copyTileFields(source: $source, placement: $placement);
+		$this->copyAcknowledgementFields(source: $source, placement: $placement);
 		// REQ-RESYNC-003/004: stamp the template-origin key so a later
 		// admin re-sync can reconcile this placement against the template
 		// while leaving genuinely user-added placements alone.
@@ -239,4 +220,47 @@ class TemplateService {
 
 		return $placement;
 	}//end clonePlacement()
+
+	/**
+	 * Copy the tile columns onto a clone; they travel together.
+	 *
+	 * @param WidgetPlacement $source    The source placement.
+	 * @param WidgetPlacement $placement The clone.
+	 *
+	 * @return void
+	 */
+	private function copyTileFields(WidgetPlacement $source, WidgetPlacement $placement): void {
+		// Tile fields — a template placement may be a tile (REQ-TMPL-007
+		// "Template placements include tile data"); tileType is the
+		// discriminator gating jsonSerialize()'s tile block, so all tile
+		// columns must travel together.
+		$placement->setTileType($source->getTileType());
+		$placement->setTileTitle($source->getTileTitle());
+		$placement->setTileIcon($source->getTileIcon());
+		$placement->setTileIconType($source->getTileIconType());
+		$placement->setTileBackgroundColor($source->getTileBackgroundColor());
+		$placement->setTileTextColor($source->getTileTextColor());
+		$placement->setTileLinkType($source->getTileLinkType());
+		$placement->setTileLinkValue($source->getTileLinkValue());
+	}//end copyTileFields()
+
+	/**
+	 * Copy the acknowledgement requirement and its stable announcement key onto a clone.
+	 *
+	 * @param WidgetPlacement $source    The source placement.
+	 * @param WidgetPlacement $placement The clone.
+	 *
+	 * @return void
+	 */
+	private function copyAcknowledgementFields(WidgetPlacement $source, WidgetPlacement $placement): void {
+		// REQ-ACK-001: copy the acknowledgement requirement and the stable
+		// `announcementKey` so every recipient cloned from this template
+		// placement shares one announcement identity (design D2).
+		$placement->setRequiresAcknowledgement($source->getRequiresAcknowledgement());
+		$placement->setAcknowledgementPrompt($source->getAcknowledgementPrompt());
+		$placement->setAcknowledgementDeadline($source->getAcknowledgementDeadline());
+		$placement->setReacknowledgeOnChange($source->getReacknowledgeOnChange());
+		$placement->setAcknowledgementContentVersion($source->getAcknowledgementContentVersion());
+		$placement->setAnnouncementKey($source->getAnnouncementKey());
+	}//end copyAcknowledgementFields()
 }//end class

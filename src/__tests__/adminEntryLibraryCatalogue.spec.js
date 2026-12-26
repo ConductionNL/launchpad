@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -6,6 +6,7 @@
  * catalogue itself. The administration renders inside the main entry
  * (src/main.js), so that call covers its shell chrome too.
  */
+
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
@@ -16,6 +17,8 @@ describe('the library catalogue', () => {
 		expect(source).toMatch(
 			/import\s*\{[^}]*\bregisterTranslations\b[^}]*\}\s*from\s*'@conduction\/nextcloud-vue'/,
 		)
-		expect(source).toMatch(/^\s*registerTranslations\(\)/m)
+		expect(source).toMatch(/^\s*(?:const \w+ = )?registerTranslations\(\{ appId: 'launchpad' \}\)/m)
+		// The page mounts once a returned promise settles: t() is not reactive.
+		expect(source).toMatch(/whenLibraryTranslated\(libraryTranslationsReady,/)
 	})
 })

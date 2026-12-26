@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 #[UsesClass(\OCA\LaunchPad\Service\TileLaunchSettings::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StoredAdminSettings::class)]
 class OfficeNetworkServiceTest extends TestCase {
 
 	/**

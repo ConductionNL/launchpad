@@ -33,6 +33,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementSnapshotFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotDebounce::class)]
 class DashboardVersionTextsTest extends TestCase {
 
 	/**

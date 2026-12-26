@@ -36,6 +36,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
 class UnavailableNcWidgetsTest extends TestCase {
 
 	/**
@@ -121,6 +122,26 @@ class UnavailableNcWidgetsTest extends TestCase {
 		$shown  = UnavailableNcWidgets::without(placements: $gapped, catalogue: [['id' => 'other']]);
 		$this->assertSame(expected: [[3, 6, 4]], actual: array_map(static fn (array $p): array => [$p['id'], $p['gridX'], $p['gridWidth']], $shown));
 	}//end testSharesOddWidthsAndLeavesAGappedRow()
+
+	/**
+	 * A row that starts after column 0 closes up from where it started, and another row is left alone.
+	 *
+	 * @return void
+	 */
+	public function testARowClosesUpFromItsOwnStartAndLeavesOtherRowsAlone(): void {
+		$otherRow = ['id' => 9, 'widgetId' => 'other', 'gridX' => 5, 'gridY' => 0, 'gridWidth' => 3, 'gridHeight' => 7, 'content' => []];
+		$row      = [
+			self::place(id: 2, widgetId: 'nc-widget', gridX: 4, width: 4, content: ['widgetId' => 'gone']),
+			self::place(id: 3, widgetId: 'a', gridX: 8, width: 4),
+			$otherRow,
+		];
+		$shown    = UnavailableNcWidgets::without(placements: $row, catalogue: [['id' => 'other']]);
+
+		$this->assertSame(
+			expected: [[3, 4, 8], [9, 5, 3]],
+			actual: array_map(static fn (array $p): array => [$p['id'], $p['gridX'], $p['gridWidth']], $shown)
+		);
+	}//end testARowClosesUpFromItsOwnStartAndLeavesOtherRowsAlone()
 
 	/**
 	 * A missing or string grid value reads as gridY 0, gridHeight 1 and an

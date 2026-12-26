@@ -69,8 +69,7 @@ class PersonalLayerApiControllerSaveTest extends TestCase {
 		$layers->expects($this->once())->method('save')->with(
 			'pieter',
 			7,
-			[],
-			[3],
+			['overrides' => [], 'hidden' => [3]],
 			$all
 		)->willReturn(['saved' => true]);
 

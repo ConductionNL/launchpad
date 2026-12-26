@@ -21,6 +21,7 @@ use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
+use OCA\LaunchPad\Service\Embed\HostOriginRefusal;
 use OCA\LaunchPad\Service\Embed\JoseEncoding;
 use OCA\LaunchPad\Service\Embed\JwtSigningService;
 use OCA\LaunchPad\Service\Embed\RevocationCache;
@@ -48,6 +49,7 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
 #[UsesClass(JwtSigningService::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(CspService::class)]
+#[UsesClass(HostOriginRefusal::class)]
 class EmbedTokenServiceTest extends TestCase {
 
 	private const INPUT = [
@@ -219,6 +221,25 @@ class EmbedTokenServiceTest extends TestCase {
 	}//end testCreateReturnsTheJwtOnceAndStoresItsHash()
 
 	/**
+	 * The signed claims name the issuer, the stored id, the subject, the scope, the host origins and the time of issue.
+	 *
+	 * @return void
+	 */
+	public function testTheSignedClaimsCarryTheTokensIdentityAndLimits(): void {
+		$created = $this->service()->createToken(input: self::INPUT + ['tokenExpiresAt' => '2026-12-31T00:00:00Z'], userId: 'admin');
+
+		$claims = json_decode((string)base64_decode(strtr(explode('.', $created['jwt'])[1], '-_', '+/')), true);
+
+		$this->assertSame(EmbedTokenService::ISSUER, $claims['iss']);
+		$this->assertSame($created['id'], $claims['jti']);
+		$this->assertSame('widget:woo-widget-uuid', $claims['sub']);
+		$this->assertSame(self::INPUT['scope'], $claims['scope']);
+		$this->assertSame(self::INPUT['hostOrigins'], $claims['hostOrigins']);
+		$this->assertSame($this->now, $claims['iat']);
+		$this->assertSame(strtotime('2026-12-31T00:00:00Z'), $claims['exp']);
+	}
+
+	/**
 	 * Every write of a token carries a hash the schema accepts (64 hex
 	 * characters), the first one included, which is made before the JWT exists.
 	 *
@@ -230,7 +251,7 @@ class EmbedTokenServiceTest extends TestCase {
 		$service->reissueToken(id: $id, userId: 'admin');
 
 		$writes = $this->objects->saved['launchpad/embed_token'];
-		$this->assertGreaterThanOrEqual(4, actual: count($writes));
+		$this->assertGreaterThanOrEqual(minimum: 4, actual: count($writes));
 		foreach ($writes as $write) {
 			$this->assertMatchesRegularExpression(pattern: '/^[0-9a-f]{64}$/', string: (string)($write['tokenHash'] ?? ''));
 		}
@@ -273,6 +294,23 @@ class EmbedTokenServiceTest extends TestCase {
 		);
 		$this->assertSame([], $this->objects->objects);
 	}//end testAMalformedOriginIsRefusedAndNothingIsStored()
+
+	/**
+	 * A wildcard origin is refused with the validator's own message at its
+	 * index; an origin that is no string at all is "not an origin".
+	 *
+	 * @return void
+	 */
+	public function testAWildcardAndANonStringOriginNameTheirIndexAndProblem(): void {
+		$wildcard = $this->service()->createToken(input: ['hostOrigins' => ['https://www.example.com', 'https://*.zeist.nl']] + self::INPUT, userId: 'admin');
+		$this->assertSame('Wildcard origin \'*\' is not permitted. Specify explicit origins, e.g., ["https://www.example.com"]', $wildcard['message']);
+		$this->assertSame(['hostOrigins[1]' => 'invalid_hostOrigins'], $wildcard['fieldErrors']);
+
+		$number = $this->service()->createToken(input: ['hostOrigins' => [5, 'https://www.example.com']] + self::INPUT, userId: 'admin');
+		$this->assertSame('Invalid origin format at index 0: not an origin. Expected format: https://domain.com', $number['message']);
+		$this->assertSame(['hostOrigins[0]' => 'invalid_hostOrigins'], $number['fieldErrors']);
+		$this->assertSame([], $this->objects->objects);
+	}//end testAWildcardAndANonStringOriginNameTheirIndexAndProblem()
 
 	/**
 	 * Every other bad field is refused with its own code.

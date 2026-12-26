@@ -81,7 +81,7 @@ class NoConnectionOfItsOwnTest extends TestCase {
 	 */
 	public function testTheTreeIsScanned(): void {
 		$sources = $this->sources();
-		$this->assertGreaterThan(300, actual: count(value: $sources));
+		$this->assertGreaterThan(minimum: 300, actual: count(value: $sources));
 		$this->assertArrayHasKey(key: self::SFTP_CHANNEL, array: $sources);
 	}//end testTheTreeIsScanned()
 

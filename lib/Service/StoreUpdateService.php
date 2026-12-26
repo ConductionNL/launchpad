@@ -289,8 +289,7 @@ class StoreUpdateService {
 		}
 
 		$result = $this->followUps->resync->resync(
-			templateId: (int)$dashboard->getId(),
-			strategy: TemplateResyncService::STRATEGY_MERGE,
+			request: new TemplateResyncRequest(templateId: (int)$dashboard->getId(), strategy: TemplateResyncService::STRATEGY_MERGE),
 			dryRun: false,
 			actingAdminId: $userId
 		);

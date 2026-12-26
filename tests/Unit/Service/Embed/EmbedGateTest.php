@@ -93,6 +93,7 @@ class EmbedGateTest extends TestCase {
 			$refusal->body
 		);
 		$this->assertSame('', $refusal->tokenId);
+		$this->assertSame(['WWW-Authenticate' => 'Bearer'], $refusal->headers);
 	}//end testAMissingTokenIsA401NamingBothForms()
 
 	public function testAnExpiredTokenIsA401WithTheChallengeAndItsGenuineId(): void {

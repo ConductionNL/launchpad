@@ -61,6 +61,9 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\VersionStates::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotDebounce::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementSnapshotFields::class)]
 class DashboardVersionServiceCoverageTest extends TestCase {
 
 	/**

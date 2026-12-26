@@ -62,6 +62,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetApiControllerRuleMatchTest extends TestCase {
 
 	/**

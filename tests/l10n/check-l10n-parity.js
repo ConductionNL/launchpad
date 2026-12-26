@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/**
+/*!
  * l10n translation-PARITY gate.
  *
  * Guards that every REQUIRED locale carries a real translation for every
@@ -162,13 +162,33 @@ function isEmpty (v) {
 	return typeof v !== 'string' || v.trim() === ''
 }
 
+/**
+ * The app's own English source: en.json completed by the en.js entries that
+ * are the app's. The library block that scripts/merge-library-l10n.js adds to
+ * every .js is the library's, not the app's, so it is not required of locales.
+ *
+ * @return {object} key -> English value
+ */
+function appSource() {
+	const json = loadJsonSet(path.join(L10N_DIR, 'en.json'))
+	const { LIBRARY_MARKER, libraryEntries } = require('@conduction/nextcloud-vue/scripts/library-l10n-entries.js')
+	const library = libraryEntries('en')
+	const own = {}
+	for (const [key, value] of Object.entries(loadJs(path.join(L10N_DIR, 'en.js')))) {
+		if (key !== LIBRARY_MARKER && !(key in library && !(key in json))) {
+			own[key] = value
+		}
+	}
+	return { ...json, ...own }
+}
+
 const sets = [
 	{
 		kind: 'frontend (.js)',
 		enFile: path.join(L10N_DIR, 'en.js'),
 		file: (loc) => path.join(L10N_DIR, `${loc}.js`),
 		load: loadJs,
-		source: () => ({ ...loadJsonSet(path.join(L10N_DIR, 'en.json')), ...loadJs(path.join(L10N_DIR, 'en.js')) }),
+		source: appSource,
 	},
 	{
 		kind: 'backend (.json)',

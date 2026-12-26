@@ -335,39 +335,15 @@ class ManifestController extends Controller {
 	 * @return array<int, array<string, mixed>> Granted dashboard data arrays.
 	 */
 	private function fetchGrantedDashboards(object $objectService, string $userId): array {
-		try {
-			$grantResolver = $this->tools->container->get('OCA\OpenRegister\Service\Rbac\ObjectGrantResolver');
-		} catch (\Throwable $e) {
-			// OpenRegister without the per-object sharing primitive. Not an
-			// error: degrade to owned-only, which is the pre-existing behaviour.
-			$this->tools->logger->debug(
-				'LaunchPad: OpenRegister object-grant resolver unavailable — manifest is owned-only. ' . $e->getMessage(),
-				['app' => Application::APP_ID]
-			);
-
+		$grantResolver = $this->grantResolver();
+		if ($grantResolver === null) {
 			return [];
 		}
 
 		try {
-			// Keys, not values: the resolver returns uuid => permission
-			// bitmask, so array_values() would yield the bitmasks.
-			$grantedUuids = array_keys($grantResolver->grantedObjectUuidsFor($userId, 'read'));
+			$grantedUuids = $this->grantedUuids(grantResolver: $grantResolver, userId: $userId);
 			if (empty($grantedUuids) === true) {
 				return [];
-			}
-
-			if (count($grantedUuids) > self::MAX_GRANTED) {
-				// Logged, never silent: a truncated manifest must not be
-				// indistinguishable from "nothing is shared with this user".
-				$this->tools->logger->warning(
-					sprintf(
-						'LaunchPad: %d granted dashboards exceeds the %d cap — manifest truncated.',
-						count($grantedUuids),
-						self::MAX_GRANTED
-					),
-					['app' => Application::APP_ID, 'userId' => $userId]
-				);
-				$grantedUuids = array_slice($grantedUuids, 0, self::MAX_GRANTED);
 			}
 
 			// `ids` is a first-class config key that matches `_uuid` OR `_slug`.
@@ -385,19 +361,7 @@ class ManifestController extends Controller {
 				]
 			);
 
-			if (is_array($results) === false) {
-				return [];
-			}
-
-			$granted = [];
-			foreach ($results as $item) {
-				$data = $this->extractData(item: $item);
-				if (empty($data) === false) {
-					$granted[] = $data;
-				}
-			}
-
-			return $granted;
+			return $this->dataOfAll(results: $results);
 		} catch (DoesNotExistException $e) {
 			// Register/schema not provisioned — same benign case the owned
 			// query already handles.
@@ -412,6 +376,83 @@ class ManifestController extends Controller {
 		}//end try
 
 	}//end fetchGrantedDashboards()
+
+	/**
+	 * The OpenRegister object-grant resolver, or null when OpenRegister has no
+	 * per-object sharing primitive (the manifest then stays owned-only).
+	 *
+	 * @return object|null The resolver.
+	 */
+	private function grantResolver(): ?object {
+		try {
+			return $this->tools->container->get('OCA\OpenRegister\Service\Rbac\ObjectGrantResolver');
+		} catch (\Throwable $e) {
+			// OpenRegister without the per-object sharing primitive. Not an
+			// error: degrade to owned-only, which is the pre-existing behaviour.
+			$this->tools->logger->debug(
+				'LaunchPad: OpenRegister object-grant resolver unavailable — manifest is owned-only. ' . $e->getMessage(),
+				['app' => Application::APP_ID]
+			);
+
+			return null;
+		}
+
+	}//end grantResolver()
+
+	/**
+	 * The UUIDs of the dashboards granted to a user for read, capped at MAX_GRANTED.
+	 *
+	 * @param object $grantResolver The OpenRegister object-grant resolver.
+	 * @param string $userId The authenticated Nextcloud user ID.
+	 *
+	 * @return array<int, string> The granted UUIDs.
+	 */
+	private function grantedUuids(object $grantResolver, string $userId): array {
+		// Keys, not values: the resolver returns uuid => permission
+		// bitmask, so array_values() would yield the bitmasks.
+		$grantedUuids = array_keys($grantResolver->grantedObjectUuidsFor($userId, 'read'));
+		if (count($grantedUuids) <= self::MAX_GRANTED) {
+			return $grantedUuids;
+		}
+
+		// Logged, never silent: a truncated manifest must not be
+		// indistinguishable from "nothing is shared with this user".
+		$this->tools->logger->warning(
+			sprintf(
+				'LaunchPad: %d granted dashboards exceeds the %d cap — manifest truncated.',
+				count($grantedUuids),
+				self::MAX_GRANTED
+			),
+			['app' => Application::APP_ID, 'userId' => $userId]
+		);
+
+		return array_slice($grantedUuids, 0, self::MAX_GRANTED);
+
+	}//end grantedUuids()
+
+	/**
+	 * The non-empty data arrays of an ObjectService result list.
+	 *
+	 * @param mixed $results The findAll() result.
+	 *
+	 * @return array<int, array<string, mixed>> The data arrays.
+	 */
+	private function dataOfAll(mixed $results): array {
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		$data = [];
+		foreach ($results as $item) {
+			$row = $this->extractData(item: $item);
+			if (empty($row) === false) {
+				$data[] = $row;
+			}
+		}
+
+		return $data;
+
+	}//end dataOfAll()
 
 	/**
 	 * Normalise a raw ObjectService result item to a plain data array.
@@ -559,6 +600,23 @@ class ManifestController extends Controller {
 			return null;
 		}
 
+		$grid = $this->bodyGrid(widget: $widget);
+		if ($grid === null) {
+			return null;
+		}
+
+		return array_merge(['widgetKey' => $key, 'slot' => 'body'], $grid, $this->objectProps(widget: $widget));
+	}//end widgetEntry()
+
+	/**
+	 * The widget's grid in the 12-column body slot, or NULL when a field is
+	 * missing or below its minimum.
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 *
+	 * @return array{gridX: int, gridY: int, gridWidth: int, gridHeight: int}|null
+	 */
+	private function bodyGrid(array $widget): ?array {
 		$grid = [];
 		foreach (['gridX' => 0, 'gridY' => 0, 'gridWidth' => 1, 'gridHeight' => 1] as $field => $minimum) {
 			$value = $widget[$field] ?? null;
@@ -573,13 +631,24 @@ class ManifestController extends Controller {
 		$grid['gridWidth'] = min($grid['gridWidth'], self::BODY_COLUMNS);
 		$grid['gridX']     = min($grid['gridX'], self::BODY_COLUMNS - $grid['gridWidth']);
 
-		$entry = array_merge(['widgetKey' => $key, 'slot' => 'body'], $grid);
-		if (is_array(value: $widget['props'] ?? null) === true && $widget['props'] !== [] && array_is_list(array: $widget['props']) === false) {
-			$entry['props'] = $widget['props'];
+		return $grid;
+	}//end bodyGrid()
+
+	/**
+	 * `['props' => …]` when the widget carries a non-empty props object, else [].
+	 *
+	 * @param array<string, mixed> $widget The stored widget.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function objectProps(array $widget): array {
+		$props = $widget['props'] ?? null;
+		if (is_array(value: $props) === false || $props === [] || array_is_list(array: $props) === true) {
+			return [];
 		}
 
-		return $entry;
-	}//end widgetEntry()
+		return ['props' => $props];
+	}//end objectProps()
 
 	/**
 	 * The caller guard: the 401/403 refusal for a caller who may not perform the action, or NULL.

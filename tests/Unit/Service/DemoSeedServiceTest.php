@@ -245,7 +245,7 @@ class DemoSeedServiceTest extends TestCase {
 		}
 
 		// Seven or eight: Continue where you were falls back to nc-widget where recent-work is absent.
-		$this->assertGreaterThanOrEqual(7, actual: $checked);
+		$this->assertGreaterThanOrEqual(minimum: 7, actual: $checked);
 	}//end testStartCardsKeepTheirContentHeight()
 
 	/**

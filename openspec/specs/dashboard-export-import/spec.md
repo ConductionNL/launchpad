@@ -441,6 +441,7 @@ Each dashboard import MUST be wrapped in a database transaction to ensure consis
 @e2e exclude Needs a widget insert to fail in the middle of a dashboard, which no uploaded archive can force: whatever the file contains, the importer builds rows the database accepts. Pinned by ImportServiceTest::testPartialFailureRollsBackOneDashboard.
 
 #### Scenario: Partial import on multi-dashboard failure
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceBatchIsolationTest.php (testOneFailingDashboardOfTenDoesNotStopTheOthers: ten dashboards, the fifth failing while its widgets are saved, ten transactions, nine commits, one rollback, `importedDashboardCount` 9, `skippedDashboardCount` 1, the error under `uuid-5`); seen failing without the rollback and with the failure rethrown. A corrupt dashboard file is a separate case, covered by ImportServiceTest::testACorruptDashboardFileIsNamedInTheError.
 - GIVEN a ZIP with 10 dashboards, where dashboard #5 has corrupt widget JSON
 - WHEN import processes the batch
 - THEN dashboards #1-4 and #6-10 MUST be successfully imported (within their own transactions)

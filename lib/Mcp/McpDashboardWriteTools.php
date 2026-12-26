@@ -108,38 +108,69 @@ class McpDashboardWriteTools {
 	 * @spec openspec/changes/mcp-tool-surface/tasks.md#task-9
 	 */
 	public function updateDashboard(array $args): array {
-		$refusal = ($this->validator->positiveId(args: $args, name: 'dashboardId')
-			?? $this->fieldRefusal(args: $args, nameRequired: false)
-			?? $this->gate->requireAction(action: 'dashboard.update'));
-		if ($refusal === null) {
-			$refusal = $this->gate->requireMetadataEdit(dashboardId: (int)$args['dashboardId']);
-		}
-
+		$refusal = $this->updateRefusal(args: $args);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		$data = self::updateData(args: $args);
+		return $this->validator->attempt(
+			operation: fn (): array => $this->applyUpdate(args: $args, data: $data)
+		);
+	}//end updateDashboard()
+
+	/**
+	 * The refusal for an update: a bad id or field, or a caller who may not
+	 * update dashboards or edit this one's details.
+	 *
+	 * @param array<string, mixed> $args The tool arguments.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null when the update may go ahead.
+	 */
+	private function updateRefusal(array $args): ?array {
+		return ($this->validator->positiveId(args: $args, name: 'dashboardId')
+			?? $this->fieldRefusal(args: $args, nameRequired: false)
+			?? $this->gate->requireAction(action: 'dashboard.update')
+			?? $this->gate->requireMetadataEdit(dashboardId: (int)$args['dashboardId']));
+	}//end updateRefusal()
+
+	/**
+	 * The fields an update changes; an empty parentUuid moves the dashboard to the top.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function updateData(array $args): array {
 		$data = array_intersect_key($args, array_flip(self::UPDATE_FIELDS));
 		if (($data['parentUuid'] ?? null) === '') {
 			$data['parentUuid'] = null;
 		}
 
-		return $this->validator->attempt(
-			operation: function () use ($args, $data): array {
-				$before    = $this->history->versionService->stateBeforeUpdate(dashboardId: (int)$args['dashboardId']);
-				$dashboard = $this->services->dashboardService->updateDashboard(
-					dashboardId: (int)$args['dashboardId'],
-					userId: $this->gate->currentUserId(),
-					data: $data
-				);
-				$this->snapshot(
-					dashboard: ($before['dashboard'] ?? $dashboard),
-					snapshotJson: ($before['snapshotJson'] ?? null)
-				);
-				return ['dashboard' => $dashboard->jsonSerialize()];
-			}
+		return $data;
+	}//end updateData()
+
+	/**
+	 * Update the dashboard and snapshot the state it had before.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 * @param array<string, mixed> $data The fields to change.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function applyUpdate(array $args, array $data): array {
+		$before    = $this->history->versionService->stateBeforeUpdate(dashboardId: (int)$args['dashboardId']);
+		$dashboard = $this->services->dashboardService->updateDashboard(
+			dashboardId: (int)$args['dashboardId'],
+			userId: $this->gate->currentUserId(),
+			data: $data
 		);
-	}//end updateDashboard()
+		$this->snapshot(
+			dashboard: ($before['dashboard'] ?? $dashboard),
+			snapshotJson: ($before['snapshotJson'] ?? null)
+		);
+		return ['dashboard' => $dashboard->jsonSerialize()];
+	}//end applyUpdate()
 
 	/**
 	 * Delete a dashboard; with children only when `cascade` is set.
@@ -257,18 +288,54 @@ class McpDashboardWriteTools {
 	 * @spec openspec/changes/mcp-tool-surface/tasks.md#task-10
 	 */
 	public function setPublicationState(array $args): array {
-		$refusal = ($this->validator->uuid(args: $args, name: 'dashboardUuid')
-			?? $this->validator->oneOf(args: $args, name: 'state', allowed: ['published', 'draft', 'scheduled']));
-		if ($refusal === null && ($args['state'] ?? '') === 'scheduled' && empty($args['publishAt']) === true && empty($args['unpublishAt']) === true) {
-			$refusal = $this->validator->refuse(code: 'invalid_arguments', message: 'A schedule needs publishAt, unpublishAt or both.');
-		}
-
-		$action = ['published' => 'dashboard.publish', 'draft' => 'dashboard.unpublish', 'scheduled' => 'dashboard.schedule'][$args['state'] ?? ''] ?? '';
-		$refusal ??= $this->gate->requireAction(action: $action);
+		$refusal = $this->publicationRefusal(args: $args);
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
+		return $this->applyPublicationState(args: $args);
+	}//end setPublicationState()
+
+	/**
+	 * The refusal for a publication-state call: a bad uuid or state, a schedule
+	 * without a moment, or a caller the action is not granted to.
+	 *
+	 * @param array<string, mixed> $args The tool arguments.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null when the call may go ahead.
+	 */
+	private function publicationRefusal(array $args): ?array {
+		$refusal = ($this->validator->uuid(args: $args, name: 'dashboardUuid')
+			?? $this->validator->oneOf(args: $args, name: 'state', allowed: ['published', 'draft', 'scheduled'])
+			?? $this->scheduleRefusal(args: $args));
+
+		$action = ['published' => 'dashboard.publish', 'draft' => 'dashboard.unpublish', 'scheduled' => 'dashboard.schedule'][$args['state'] ?? ''] ?? '';
+		return $refusal ?? $this->gate->requireAction(action: $action);
+	}//end publicationRefusal()
+
+	/**
+	 * The refusal for a schedule that names neither publishAt nor unpublishAt.
+	 *
+	 * @param array<string, mixed> $args The tool arguments, with a valid state.
+	 *
+	 * @return array<string, mixed>|null The refusal, or null for any other call.
+	 */
+	private function scheduleRefusal(array $args): ?array {
+		if (($args['state'] ?? '') !== 'scheduled' || empty($args['publishAt']) === false || empty($args['unpublishAt']) === false) {
+			return null;
+		}
+
+		return $this->validator->refuse(code: 'invalid_arguments', message: 'A schedule needs publishAt, unpublishAt or both.');
+	}//end scheduleRefusal()
+
+	/**
+	 * Publish, unpublish or schedule the dashboard of checked arguments.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 *
+	 * @return array<string, mixed> The dashboard, or the refusal or failure of the change.
+	 */
+	private function applyPublicationState(array $args): array {
 		$uuid   = (string)$args['dashboardUuid'];
 		$userId = $this->gate->currentUserId();
 		try {
@@ -283,15 +350,27 @@ class McpDashboardWriteTools {
 				),
 			};
 		} catch (Throwable $e) {
-			if ($e->getMessage() === $this->services->dashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN) {
-				return $this->validator->refuse(code: 'forbidden', message: 'Only the owner or an administrator may publish this dashboard.');
-			}
-
-			return $this->validator->failure(exception: $e);
+			return $this->publicationFailure(exception: $e);
 		}
 
 		return ['dashboard' => $dashboard->jsonSerialize()];
-	}//end setPublicationState()
+	}//end applyPublicationState()
+
+	/**
+	 * The answer to a publication change that threw: forbidden for a caller who
+	 * neither owns nor administers the dashboard, else the failure.
+	 *
+	 * @param Throwable $exception What the change threw.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function publicationFailure(Throwable $exception): array {
+		if ($exception->getMessage() === $this->services->dashboardService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN) {
+			return $this->validator->refuse(code: 'forbidden', message: 'Only the owner or an administrator may publish this dashboard.');
+		}
+
+		return $this->validator->failure(exception: $exception);
+	}//end publicationFailure()
 
 	/**
 	 * A refusal for bad dashboard fields.
@@ -304,24 +383,49 @@ class McpDashboardWriteTools {
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Creating and updating a dashboard differ only in whether the name is required.
 	 */
 	private function fieldRefusal(array $args, bool $nameRequired): ?array {
-		$refusal = $this->validator->optional(args: $args, name: 'name', refusal: $this->validator->string(args: $args, name: 'name', min: 1, max: 255));
-		if ($nameRequired === true) {
-			$refusal = $this->validator->string(args: $args, name: 'name', min: 1, max: 255);
-		}
-
-		$refusal = ($refusal
+		return ($this->nameRefusal(args: $args, nameRequired: $nameRequired)
 			?? $this->validator->optional(
 				args: $args,
 				name: 'description',
 				refusal: $this->validator->string(args: $args, name: 'description', min: 0, max: 2000)
 			)
-			?? $this->validator->optional(args: $args, name: 'slug', refusal: $this->validator->string(args: $args, name: 'slug', min: 1, max: 255)));
-		if ($refusal === null && array_key_exists('sortOrder', $args) === true && is_int($args['sortOrder']) === false) {
-			$refusal = $this->validator->refuse(code: 'invalid_arguments', message: 'Argument sortOrder must be an integer.');
+			?? $this->validator->optional(args: $args, name: 'slug', refusal: $this->validator->string(args: $args, name: 'slug', min: 1, max: 255))
+			?? $this->sortOrderRefusal(args: $args));
+	}//end fieldRefusal()
+
+	/**
+	 * A refusal for a bad dashboard name; a missing name is refused only when it is required.
+	 *
+	 * @param array<string, mixed> $args         The tool arguments.
+	 * @param bool                 $nameRequired Whether this creates the dashboard.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Creating and updating a dashboard differ only in whether the name is required.
+	 */
+	private function nameRefusal(array $args, bool $nameRequired): ?array {
+		$refusal = $this->validator->optional(args: $args, name: 'name', refusal: $this->validator->string(args: $args, name: 'name', min: 1, max: 255));
+		if ($nameRequired === true) {
+			$refusal = $this->validator->string(args: $args, name: 'name', min: 1, max: 255);
 		}
 
 		return $refusal;
-	}//end fieldRefusal()
+	}//end nameRefusal()
+
+	/**
+	 * A refusal for a sortOrder that is given but is not an integer.
+	 *
+	 * @param array<string, mixed> $args The tool arguments.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function sortOrderRefusal(array $args): ?array {
+		if (array_key_exists('sortOrder', $args) === false || is_int($args['sortOrder']) === true) {
+			return null;
+		}
+
+		return $this->validator->refuse(code: 'invalid_arguments', message: 'Argument sortOrder must be an integer.');
+	}//end sortOrderRefusal()
 
 	/**
 	 * The created dashboard with its placements, as the create route answers.

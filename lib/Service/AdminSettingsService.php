@@ -291,28 +291,13 @@ class AdminSettingsService {
 	public function normalisePinnedCommunities(array $tokens): array {
 		$clean = [];
 		foreach ($tokens as $token) {
-			if (is_string($token) === true) {
-				$token = trim($token);
-			}
-
+			$token = $this->checkedCommunityToken(token: $token);
 			if ($token === '') {
 				continue;
 			}
 
-			if ($this->stored->isCommunityToken(token: $token) === false) {
-				$shown = '(not text)';
-				if (is_scalar($token) === true) {
-					$shown = (string) $token;
-				}
-
-				throw new InvalidArgumentException(
-					message: "Invalid value for pinnedCommunities: '" . $shown . "' is not a Talk conversation token "
-						. '(4 to 30 lowercase letters and digits).'
-				);
-			}
-
 			$clean[$token] = $token;
-		}//end foreach
+		}
 
 		if (count($clean) > self::PINNED_COMMUNITIES_MAX) {
 			throw new InvalidArgumentException(
@@ -322,6 +307,50 @@ class AdminSettingsService {
 
 		return array_values($clean);
 	}//end normalisePinnedCommunities()
+
+	/**
+	 * One submitted community token, trimmed: empty when it is blank, the
+	 * token when it is a Talk conversation token.
+	 *
+	 * @param mixed $token The entry as submitted.
+	 *
+	 * @return string The token, or '' for a blank entry.
+	 *
+	 * @throws InvalidArgumentException When the entry is not a token.
+	 */
+	private function checkedCommunityToken(mixed $token): string {
+		if (is_string($token) === true) {
+			$token = trim($token);
+		}
+
+		if ($token === '') {
+			return '';
+		}
+
+		if ($this->stored->isCommunityToken(token: $token) === false) {
+			throw new InvalidArgumentException(
+				message: "Invalid value for pinnedCommunities: '" . self::shownValue(value: $token) . "' is not a Talk conversation token "
+					. '(4 to 30 lowercase letters and digits).'
+			);
+		}
+
+		return $token;
+	}//end checkedCommunityToken()
+
+	/**
+	 * A refused value as a refusal message shows it.
+	 *
+	 * @param mixed $value The refused value.
+	 *
+	 * @return string The value as text, or '(not text)' when it is not scalar.
+	 */
+	private static function shownValue(mixed $value): string {
+		if (is_scalar($value) === true) {
+			return (string) $value;
+		}
+
+		return '(not text)';
+	}//end shownValue()
 
 	/**
 	 * Lower bound for the numeric quota settings (dashboard-quota-limits
@@ -974,20 +1003,10 @@ class AdminSettingsService {
 	private function normaliseExtensions(array $input): array {
 		$normalised = [];
 		foreach ($input as $value) {
-			if (is_string($value) === false) {
-				continue;
+			$token = self::extensionToken(value: $value);
+			if ($token !== null) {
+				$normalised[$token] = $token;
 			}
-
-			$token = strtolower(string: ltrim(string: trim(string: $value), characters: '.'));
-			if ($token === '') {
-				continue;
-			}
-
-			if (preg_match(pattern: '/^[a-z0-9]+$/', subject: $token) !== 1) {
-				continue;
-			}
-
-			$normalised[$token] = $token;
 		}
 
 		if (count($normalised) === 0) {
@@ -996,4 +1015,25 @@ class AdminSettingsService {
 
 		return array_values(array: $normalised);
 	}//end normaliseExtensions()
+
+	/**
+	 * One admin-supplied extension as a bare lowercase token without leading
+	 * dots, or null when it is not text or not a bare alphanumeric token.
+	 *
+	 * @param mixed $value The entry as submitted.
+	 *
+	 * @return string|null The token, or null to drop the entry.
+	 */
+	private static function extensionToken(mixed $value): ?string {
+		if (is_string($value) === false) {
+			return null;
+		}
+
+		$token = strtolower(string: ltrim(string: trim(string: $value), characters: '.'));
+		if (preg_match(pattern: '/^[a-z0-9]+$/', subject: $token) !== 1) {
+			return null;
+		}
+
+		return $token;
+	}//end extensionToken()
 }//end class

@@ -249,6 +249,8 @@ THEN the response SHALL include header:
   `Content-Security-Policy: frame-ancestors https://intranet.zeist.nl https://www.zeist.nl`
   AND the browser SHALL allow framing from either origin
 
+@e2e exclude covered by EmbedRenderServiceTest::testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme (phpunit: a token with two host origins gets a frame-ancestors policy that lists both, next to 'self'); what a browser then does with that policy is the browser's, not the app's
+
 #### Scenario: 3.4 — Wildcard hostOrigins rejected at token creation
 
 GIVEN an admin user
@@ -266,6 +268,8 @@ THEN the response SHALL be 400 with body:
   ```
   AND the token SHALL NOT be created
 
+@e2e exclude covered by CspServiceTest::testWildcardsAndMalformedOriginsAreRefused (phpunit: the exact message and the wildcard_not_permitted field error for '*' and for a wildcard host) and EmbedTokenApiControllerTest::testCreateIsCreatedOrRefused (a refused create answers 400)
+
 #### Scenario: 3.5 — X-Frame-Options fallback for legacy browsers
 
 GIVEN any render route response
@@ -273,6 +277,8 @@ WHEN the response is generated
 THEN the response SHALL ALSO include header:
   `X-Frame-Options: SAMEORIGIN`
   (As a fallback for browsers that do not support CSP Level 3; no protective claim is made about X-Frame-Options sufficiency on modern browsers per W3C spec)
+
+@e2e exclude covered by EmbedRenderServiceTest::testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme (phpunit: the page response carries X-Frame-Options SAMEORIGIN and X-Content-Type-Options nosniff)
 
 #### Scenario: 3.6 — Referer header check (defence in depth)
 

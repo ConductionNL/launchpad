@@ -26,7 +26,8 @@ since a date, and an empty-state action.
   and the bar list weighs per stage with the stage chances of pipeline Uitbreidingen bij klanten.
 - "Prognose per maand" (invoiced plus weighted pipeline per month into the future) is not placed: a bucketed chart's
   window is the date chip or a fixed `staticRange`, and a relative future window does not exist yet.
-- Won and lost use `stageEnteredAt`: `lead` has no `wonAt`/`closedAt` and no `lostReason`.
+- Won and lost now use `wonAt` and `closedAt`, which pipelinq stamps on win and lose (pipelinq#5345). A lost reason column
+  is not placed yet.
 - "Grootste open leads" shows no next step: the linked-object column (`columns[].via`) is not in nextcloud-vue.
 - The WBSO row (15 Dec) waits on its own options (`rowSources`, `fractionOfTarget`, a month bucket over `weekISO`).
 - The `secondary` figure (total in green, problem part in red) is not in nextcloud-vue; Openstaande facturen shows

@@ -251,7 +251,7 @@
 								"won"
 							]
 						},
-						"periodField": "stageEnteredAt"
+						"periodField": "wonAt"
 					},
 					"link": "/index.php/apps/pipelinq/leads",
 					"hideWhenUnavailable": true,
@@ -561,13 +561,13 @@
 							]
 						},
 						"order": {
-							"stageEnteredAt": "desc"
+							"closedAt": "desc"
 						},
 						"limit": 4,
 						"extend": [
 							"client"
 						],
-						"periodField": "stageEnteredAt"
+						"periodField": "closedAt"
 					},
 					"columns": [
 						{
@@ -587,7 +587,7 @@
 							"label": "Waarde"
 						},
 						{
-							"key": "stageEnteredAt",
+							"key": "closedAt",
 							"label": "Gesloten"
 						}
 					],

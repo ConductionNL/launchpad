@@ -392,37 +392,43 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 
 ### Requirement: REQ-EXIM-010 CLI Commands for Export and Import
 
-@e2e exclude `occ` commands have no browser surface. They are implemented in lib/Command/ExportCommand.php and lib/Command/ImportCommand.php and have no tests of their own, so their output strings and exit codes are unverified.
+@e2e exclude `occ` commands have no browser surface. They are implemented in lib/Command/ExportCommand.php and lib/Command/ImportCommand.php, and their output strings and exit codes are pinned by tests/Unit/Command/ExportCommandGoldenTest.php and ImportCommandGoldenTest.php.
 
 Administrators MUST be able to export and import dashboards via command-line interface for automation, backup scripting, and disaster recovery workflows.
 
 #### Scenario: Export all dashboards via CLI
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testSiteArchive: exit 0, `Exported 5 dashboards to <path>`, the entries of the archive).
 - GIVEN an admin runs `php occ launchpad:export --scope=site --output=/tmp/launchpad-backup.zip`
 - THEN the command MUST create a ZIP archive at `/tmp/launchpad-backup.zip`
 - AND the command output MUST display: `"Exported N dashboards to /tmp/launchpad-backup.zip"`
 - AND the command exit code MUST be `0` (success)
 
 #### Scenario: Export single dashboard via CLI
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testSingleDashboardArchive: exit 0, `Exported 1 dashboard to <path>`, one dashboard in the archive).
 - GIVEN an admin runs `php occ launchpad:export --scope=dashboard --dashboard-uuid=<uuid> --output=/tmp/single-dashboard.zip`
 - THEN the command MUST create a ZIP with that single dashboard
 - AND the output MUST display: `"Exported 1 dashboard to /tmp/single-dashboard.zip"`
 
 #### Scenario: CLI export missing required parameters
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testRefusals: exit 1 and `--output parameter is required`).
 - GIVEN an admin runs `php occ launchpad:export --scope=site` (missing --output)
 - THEN the command MUST return exit code `1` (error)
 - AND the command output MUST display: `"--output parameter is required"`
 
 #### Scenario: Import via CLI with default settings
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: the service is called with `preserveUuids` false and the output is `Imported 3 dashboards, skipped 1, errors: 2`).
 - GIVEN an admin runs `php occ launchpad:import --file=/tmp/launchpad-backup.zip`
 - THEN the command MUST import the ZIP with `preserveUuids=false` (default)
 - AND the output MUST display: `"Imported N dashboards, skipped M, errors: E"`
 
 #### Scenario: Import via CLI with UUID preservation
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: with `--preserve-uuids` the service is called with `preserveUuids` true, and a collision exits 1 and lists each one). The output is `UUID collisions detected (--preserve-uuids):` followed by one ` - <message>` line per collision, the message being the import service's own, which already says to use `preserveUuids=false`.
 - GIVEN an admin runs `php occ launchpad:import --file=/tmp/launchpad-backup.zip --preserve-uuids`
 - THEN the command MUST import with `preserveUuids=true`
-- AND if collisions are detected, the output MUST list them: `"UUID collision: abc-123. Use --no-preserve-uuids to assign new UUIDs."`
+- AND if collisions are detected, the command MUST exit `1` and the output MUST list them, one per line, each with the import's message (`Dashboard with UUID abc-123 already exists. Use preserveUuids=false to assign new UUIDs.`)
 
 #### Scenario: CLI import file not found
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: exit 1 and `File not found: /no/such.zip`, and the import service is never called).
 - GIVEN an admin runs `php occ launchpad:import --file=/nonexistent/file.zip`
 - THEN the command MUST return exit code `1`
 - AND the output MUST display: `"File not found: /nonexistent/file.zip"`

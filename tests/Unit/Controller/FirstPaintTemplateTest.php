@@ -133,7 +133,7 @@ class FirstPaintTemplateTest extends TestCase {
 
 		$this->assertSame(expected: 1, actual: substr_count($html, '<style id="launchpad-custom-css">'));
 		$this->assertStringContainsString(needle: '.launchpad-workspace a{color:red}\3c /style>\3c b></style>', haystack: $html);
-		$this->assertLessThan(strpos($html, 'id="launchpad-first-paint"'), actual: strpos($html, 'id="launchpad-custom-css"'));
+		$this->assertLessThan(maximum: strpos($html, 'id="launchpad-first-paint"'), actual: strpos($html, 'id="launchpad-custom-css"'));
 		$region = '<div class="lp-fp__c app-content" style="background-color:#000000;color:#ffffff;--color-main-text:#ffffff;">';
 		$this->assertStringContainsString(needle: $region, haystack: $html);
 
@@ -145,8 +145,8 @@ class FirstPaintTemplateTest extends TestCase {
 				.'<a class="lp-fp__xb" href="/apps/launchpad/team"><svg[^>]*aria-hidden="true">.*?</svg>Reload</a>#s',
 			string: $html
 		);
-		$this->assertLessThan(strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
-		$this->assertGreaterThan(strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertLessThan(maximum: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__x"'));
+		$this->assertGreaterThan(minimum: strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__x"'));
 
 		$plain = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'launchpad-custom-css', haystack: $plain);
@@ -222,7 +222,7 @@ class FirstPaintTemplateTest extends TestCase {
 
 		$this->assertStringContainsString(needle: '<div class="lp-fp__n lp-fp__n--w">', haystack: $html);
 		$this->assertStringContainsString(needle: '<b>&lt;i&gt;Down&lt;/i&gt;</b>', haystack: $html);
-		$this->assertLessThan(strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__n'));
+		$this->assertLessThan(maximum: strpos($html, 'class="lp-fp__c app-content"'), actual: strpos($html, 'class="lp-fp__n'));
 
 		$none = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: []));
 		$this->assertStringNotContainsString(needle: 'class="lp-fp__n', haystack: $none);
@@ -445,8 +445,8 @@ class FirstPaintTemplateTest extends TestCase {
 		$this->assertStringContainsString(needle: '<script nonce="n0nce">', haystack: $html);
 		$this->assertStringContainsString(needle: "localStorage.getItem('launchpad.installBanner.notNowAt')", haystack: $html);
 		$this->assertStringContainsString(needle: 'Date.now()-t<2592e6', haystack: $html);
-		$this->assertLessThan(strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__ib"'));
-		$this->assertGreaterThan(strpos($html, 'class="lp-fp__h"'), actual: strpos($html, 'class="lp-fp__ib"'));
+		$this->assertLessThan(maximum: strpos($html, 'class="lp-fp__g'), actual: strpos($html, 'class="lp-fp__ib"'));
+		$this->assertGreaterThan(minimum: strpos($html, 'class="lp-fp__h"'), actual: strpos($html, 'class="lp-fp__ib"'));
 		$this->assertStringContainsString(needle: '@media (max-width:767.98px) and (display-mode:browser){.lp-fp__ib{display:block}}', haystack: $html);
 
 		$kiosk = $this->render(params: FirstPaintPage::params(page: self::page(dashboard: [], placements: []), context: ['kiosk' => true]));
@@ -473,11 +473,11 @@ class FirstPaintTemplateTest extends TestCase {
 		$offer = strpos($html, 'class="lp-fp__ib"');
 		$next  = strpos($html, 'data-placement-id="6"');
 		$this->assertSame(expected: 1, actual: substr_count($html, 'class="lp-fp__ib"'));
-		$this->assertGreaterThan($frame, actual: $offer);
-		$this->assertLessThan($next, actual: $offer);
+		$this->assertGreaterThan(minimum: $frame, actual: $offer);
+		$this->assertLessThan(maximum: $next, actual: $offer);
 		$this->assertMatchesRegularExpression(pattern: '#class="lp-fp__f lp-fp__f--[a-z]+ lp-fp__f--bt"[^>]*data-placement-id="6"#', string: $html);
 		$this->assertStringContainsString(needle: FirstPaintPage::TITLE_FIT_SCRIPT, haystack: $html);
-		$this->assertGreaterThan($next, actual: strpos($html, FirstPaintPage::TITLE_FIT_SCRIPT));
+		$this->assertGreaterThan(minimum: $next, actual: strpos($html, FirstPaintPage::TITLE_FIT_SCRIPT));
 	}//end testWithATitleWidgetThePhoneOfferIsInTheTitleFrame()
 
 	/**

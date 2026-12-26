@@ -336,6 +336,7 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 The import process MUST validate the ZIP structure, manifest schema, and per-dashboard JSON before committing any changes. Invalid or unsupported archives MUST be rejected with clear error messages.
 
 #### Scenario: Reject unsupported schema version
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAnUnsupportedSchemaVersionImportsNoDashboard: the refusal and no dashboard inserted) and ImportServiceTest::testAnArchiveFromANewerVersionSaysToUpgrade (the exact message, with and without the upgrade advice); seen failing when the messages were changed.
 - GIVEN a ZIP with `manifest.json` containing `schemaVersion: 2`
 - WHEN admin calls `POST /api/admin/import`
 - THEN the system MUST return HTTP 400 with error message `"Unsupported manifest schema version: 2. Only version 1 is supported. Upgrade LaunchPad to import archives of version 2."`
@@ -343,16 +344,19 @@ The import process MUST validate the ZIP structure, manifest schema, and per-das
 - AND no dashboards MUST be imported
 
 #### Scenario: Reject manifest with invalid JSON
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAManifestThatIsNotJsonIsRefused); seen failing when the message was changed. The HTTP 400 mapping is the controller's.
 - GIVEN a ZIP with malformed `manifest.json`
 - WHEN admin imports
 - THEN the system MUST return HTTP 400 with error message `"manifest.json is not valid JSON"`
 
 #### Scenario: Reject ZIP missing required manifest fields
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAManifestWithoutRequiredFieldsNamesThem: a missing schemaVersion, a missing scope and both are each named).
 - GIVEN a ZIP with `manifest.json` missing `schemaVersion` or `scope` field
 - WHEN admin imports
 - THEN the system MUST return HTTP 400 listing which required field(s) are missing
 
 #### Scenario: Dashboard JSON missing required fields
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testADashboardWithoutANameIsSkippedUnderTheArchivesUuid: skipped, nothing inserted, error `invalidDashboard` under the archive's uuid with `Missing required field: name`); seen failing when the message was changed.
 - GIVEN a ZIP with a `dashboards/<uuid>.json` missing the `name` or `uuid` field
 - WHEN admin imports
 - THEN the system MUST skip that dashboard
@@ -361,6 +365,7 @@ The import process MUST validate the ZIP structure, manifest schema, and per-das
 - AND other valid dashboards in the batch MUST still be imported
 
 #### Scenario: ZIP file is not a valid ZIP archive
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testATextFileIsNotAZipArchive); seen failing when the message was changed.
 - GIVEN an admin uploads a file that is NOT a valid ZIP (e.g., a text file)
 - WHEN `POST /api/admin/import` processes the file
 - THEN the system MUST return HTTP 400 with error message `"Uploaded file is not a valid ZIP archive"`

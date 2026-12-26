@@ -107,32 +107,75 @@ class LiveTileListMapper {
 	 * @spec openspec/changes/archive/2026-11-19-integrations-live-tile-lists/specs/live-data-tile-widget/spec.md#requirement-a-live-tile-can-show-a-list-a-table-or-key-value-pairs-req-ltc-001
 	 */
 	public function configErrors(array $config): array {
-		if (array_key_exists('display', $config) === true && $this->displayOf(config: $config) !== $config['display']) {
+		if ($this->hasInvalidDisplay(config: $config) === true) {
 			return ['invalid_display'];
 		}
 
-		$errors = [];
-		if (array_key_exists('limit', $config) === true && $this->isValidLimit(limit: $config['limit']) === false) {
-			$errors[] = 'invalid_limit';
-		}
-
+		$errors = array_values(array_filter([$this->limitError(config: $config)]));
 		if ($this->displayOf(config: $config) === 'value') {
 			return $errors;
 		}
 
-		$mapping = ($config['mapping'] ?? []);
-		if (is_array($mapping) === false || $mapping === []) {
-			$errors[] = 'mapping_required';
-			return $errors;
-		}
-
-		if (count($mapping) > self::MAX_FIELDS || $this->allFieldsValid(mapping: $mapping) === false) {
-			$errors[] = 'invalid_mapping';
-		}
-
-		return $errors;
+		return [...$errors, ...array_filter([$this->mappingError(mapping: ($config['mapping'] ?? []))])];
 
 	}//end configErrors()
+
+	/**
+	 * Whether the config names a display the tile does not know.
+	 *
+	 * @param array<string,mixed> $config The tile config.
+	 *
+	 * @return bool
+	 */
+	private function hasInvalidDisplay(array $config): bool {
+		return array_key_exists('display', $config) === true && $this->displayOf(config: $config) !== $config['display'];
+	}//end hasInvalidDisplay()
+
+	/**
+	 * The limit's error code, or null when the limit is absent or valid.
+	 *
+	 * @param array<string,mixed> $config The tile config.
+	 *
+	 * @return string|null
+	 */
+	private function limitError(array $config): ?string {
+		if (array_key_exists('limit', $config) === true && $this->isValidLimit(limit: $config['limit']) === false) {
+			return 'invalid_limit';
+		}
+
+		return null;
+	}//end limitError()
+
+	/**
+	 * The mapping's error code for a list, table or key-value display, or null
+	 * when it is valid.
+	 *
+	 * @param mixed $mapping The configured mapping.
+	 *
+	 * @return string|null
+	 */
+	private function mappingError(mixed $mapping): ?string {
+		if (is_array($mapping) === false || $mapping === []) {
+			return 'mapping_required';
+		}
+
+		if ($this->fitsMapping(mapping: $mapping) === false) {
+			return 'invalid_mapping';
+		}
+
+		return null;
+	}//end mappingError()
+
+	/**
+	 * Whether a filled mapping stays within the field cap and every field is valid.
+	 *
+	 * @param array<mixed> $mapping The configured mapping, not empty.
+	 *
+	 * @return bool
+	 */
+	private function fitsMapping(array $mapping): bool {
+		return count($mapping) <= self::MAX_FIELDS && $this->allFieldsValid(mapping: $mapping);
+	}//end fitsMapping()
 
 	/**
 	 * Map a source node onto the tile's display.

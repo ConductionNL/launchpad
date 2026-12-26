@@ -31,6 +31,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]
 #[UsesClass(\OCA\LaunchPad\Service\TileModeNode::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class PlacementUpdaterTest extends TestCase {
 	private function placement(): WidgetPlacement {
 		$placement = new WidgetPlacement();

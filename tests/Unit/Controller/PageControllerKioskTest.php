@@ -47,6 +47,7 @@ use ReflectionMethod;
 #[UsesClass(PageSettingsSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
 class PageControllerKioskTest extends TestCase {
 
 	/**

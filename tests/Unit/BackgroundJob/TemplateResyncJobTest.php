@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace Unit\BackgroundJob;
 
 use OCA\LaunchPad\BackgroundJob\TemplateResyncJob;
+use OCA\LaunchPad\Service\TemplateResyncRequest as ResyncRequest;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -59,9 +60,8 @@ class TemplateResyncJobTest extends TestCase {
 		$this->resyncService->expects($this->once())
 			->method('applyResync')
 			->with(
-				templateId: 1,
-				strategy: 'merge',
-				actingAdminId: 'admin1'
+				$this->equalTo(new ResyncRequest(templateId: 1, strategy: 'merge')),
+				'admin1'
 			)
 			->willReturn([
 				'templateId' => 1,

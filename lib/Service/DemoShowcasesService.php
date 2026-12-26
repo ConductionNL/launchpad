@@ -48,7 +48,6 @@ use OCP\Lock\LockedException;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use Throwable;
-use ZipArchive;
 
 /**
  * Manage bundled demo showcase dashboards.
@@ -271,7 +270,7 @@ class DemoShowcasesService {
 			return null;
 		}
 
-		return $this->readManifest(zipPath: $zipPath);
+		return (new ShowcaseArchive(logger: $this->logger))->manifest(zipPath: $zipPath);
 	}//end readShowcaseManifest()
 
 	/**
@@ -485,7 +484,7 @@ class DemoShowcasesService {
 	private function doInstallShowcase(string $showcaseId, string $lang): array {
 		$zipPath = $this->getZipPath(showcaseId: $showcaseId);
 
-		$payload = $this->loadDashboardPayload(zipPath: $zipPath);
+		$payload = (new ShowcaseArchive(logger: $this->logger))->dashboardPayload(zipPath: $zipPath);
 		$widgets = (array)($payload['widgets'] ?? []);
 
 		[$valid, $skipped] = $this->partitionWidgets(widgets: $widgets);
@@ -496,6 +495,50 @@ class DemoShowcasesService {
 			sourceLanguage: $lang
 		);
 
+		$persisted = $this->persistShowcase(
+			showcaseId: $showcaseId,
+			dashboard: $dashboard,
+			valid: $valid,
+			lang: $lang
+		);
+
+		$installedUuid = (string)$persisted->getUuid();
+		$this->markInstalled(
+			showcaseId: $showcaseId,
+			dashboardUuid: $installedUuid
+		);
+		$this->seedCatalogue();
+
+		$this->logger->info(
+			message: 'Installed demo showcase',
+			context: [
+				'showcaseId' => $showcaseId,
+				'dashboardUuid' => $installedUuid,
+				'skippedWidgets' => $skipped,
+				'sourceLanguage' => $lang,
+			]
+		);
+
+		return [
+			'installedDashboardUuid' => $installedUuid,
+			'skippedWidgets' => $skipped,
+			'alreadyInstalled' => false,
+		];
+	}//end doInstallShowcase()
+
+	/**
+	 * Insert the dashboard, its placements, title and translations in one transaction.
+	 *
+	 * @param string               $showcaseId Showcase id.
+	 * @param Dashboard            $dashboard  The dashboard entity to insert.
+	 * @param array<int, mixed>    $valid      The widget payloads to place.
+	 * @param string               $lang       Source language.
+	 *
+	 * @return Dashboard The persisted dashboard.
+	 *
+	 * @throws RuntimeException When persisting fails; the transaction is rolled back.
+	 */
+	private function persistShowcase(string $showcaseId, Dashboard $dashboard, array $valid, string $lang): Dashboard {
 		$this->stores->db->beginTransaction();
 		try {
 			$persisted = $this->stores->dashboardMapper->insert(entity: $dashboard);
@@ -527,29 +570,8 @@ class DemoShowcasesService {
 			);
 		}
 
-		$installedUuid = (string)$persisted->getUuid();
-		$this->markInstalled(
-			showcaseId: $showcaseId,
-			dashboardUuid: $installedUuid
-		);
-		$this->seedCatalogue();
-
-		$this->logger->info(
-			message: 'Installed demo showcase',
-			context: [
-				'showcaseId' => $showcaseId,
-				'dashboardUuid' => $installedUuid,
-				'skippedWidgets' => $skipped,
-				'sourceLanguage' => $lang,
-			]
-		);
-
-		return [
-			'installedDashboardUuid' => $installedUuid,
-			'skippedWidgets' => $skipped,
-			'alreadyInstalled' => false,
-		];
-	}//end doInstallShowcase()
+		return $persisted;
+	}//end persistShowcase()
 
 	/**
 	 * Give an empty app catalogue the demo entries a municipality would
@@ -766,139 +788,6 @@ class DemoShowcasesService {
 	}//end getZipPath()
 
 	/**
-	 * Parse and return the manifest from a showcase ZIP archive.
-	 *
-	 * Returns `null` when the archive is unreadable or the manifest
-	 * is malformed; callers treat `null` as "skip this entry"
-	 * (REQ-DEMO-001 invalid-ZIP scenario).
-	 *
-	 * @param string $zipPath The ZIP path.
-	 *
-	 * @return array<string, mixed>|null The decoded manifest.
-	 */
-	private function readManifest(string $zipPath): ?array {
-		$zip = new ZipArchive();
-		if ($zip->open(filename: $zipPath, flags: ZipArchive::RDONLY) !== true) {
-			$this->logger->warning(
-				message: 'Showcase ZIP could not be opened',
-				context: ['path' => $zipPath]
-			);
-			return null;
-		}
-
-		try {
-			$raw = $zip->getFromName(name: 'manifest.json');
-			if ($raw === false) {
-				return null;
-			}
-
-			$decoded = json_decode(json: $raw, associative: true);
-			if (is_array($decoded) === false) {
-				return null;
-			}
-
-			return $decoded;
-		} finally {
-			$zip->close();
-		}
-	}//end readManifest()
-
-	/**
-	 * Load the dashboard payload from a showcase ZIP archive.
-	 *
-	 * Each showcase ZIP MUST contain exactly one `dashboards/{uuid}.json`
-	 * entry (the showcase IS the dashboard).
-	 *
-	 * @param string $zipPath The ZIP path.
-	 *
-	 * @return array<string, mixed> The decoded dashboard payload.
-	 *
-	 * @throws RuntimeException When the dashboard payload is missing or
-	 *                          malformed.
-	 */
-	private function loadDashboardPayload(string $zipPath): array {
-		$zip = new ZipArchive();
-		if ($zip->open(filename: $zipPath, flags: ZipArchive::RDONLY) !== true) {
-			throw new RuntimeException(
-				message: 'Could not open showcase archive: ' . $zipPath
-			);
-		}
-
-		try {
-			$payload = $this->firstDashboardEntry(zip: $zip);
-		} finally {
-			$zip->close();
-		}
-
-		if ($payload !== null) {
-			return $payload;
-		}
-
-		throw new RuntimeException(
-			message: 'Showcase archive contained no dashboard JSON entry.'
-		);
-	}//end loadDashboardPayload()
-
-	/**
-	 * The first `dashboards/*.json` entry of an open archive that decodes
-	 * to a JSON object or list.
-	 *
-	 * @param ZipArchive $zip The open archive.
-	 *
-	 * @return array<string, mixed>|null The payload, or null when none decodes.
-	 */
-	private function firstDashboardEntry(ZipArchive $zip): ?array {
-		for ($i = 0; $i < $zip->numFiles; $i++) {
-			if ($this->isDashboardEntryName(name: (string)$zip->getNameIndex(index: $i)) === false) {
-				continue;
-			}
-
-			$decoded = $this->decodeZipEntry(zip: $zip, index: $i);
-			if ($decoded !== null) {
-				return $decoded;
-			}
-		}
-
-		return null;
-	}//end firstDashboardEntry()
-
-	/**
-	 * Whether an archive entry name is a dashboard payload
-	 * (`dashboards/*.json`).
-	 *
-	 * @param string $name The entry name.
-	 *
-	 * @return bool True for a dashboard payload entry.
-	 */
-	private function isDashboardEntryName(string $name): bool {
-		return str_starts_with(haystack: $name, needle: 'dashboards/') === true
-			&& str_ends_with(haystack: $name, needle: '.json') === true;
-	}//end isDashboardEntryName()
-
-	/**
-	 * Decode one archive entry, null when it is unreadable or not a JSON
-	 * object or list.
-	 *
-	 * @param ZipArchive $zip   The open archive.
-	 * @param integer    $index The entry index.
-	 *
-	 * @return array<string, mixed>|null The decoded entry, or null.
-	 */
-	private function decodeZipEntry(ZipArchive $zip, int $index): ?array {
-		$raw = $zip->getFromIndex(index: $index);
-		if ($raw === false) {
-			return null;
-		}
-
-		$decoded = json_decode(json: $raw, associative: true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		return $decoded;
-	}//end decodeZipEntry()
-
-	/**
 	 * Hydrate a Dashboard entity for a freshly-installed showcase.
 	 *
 	 * Always creates a `group_shared` dashboard with the `default`
@@ -918,46 +807,49 @@ class DemoShowcasesService {
 		array $payload,
 		string $sourceLanguage,
 	): Dashboard {
-		$dashboard = new Dashboard();
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$dashboard = $this->showcaseShell(showcaseId: $showcaseId);
 
-		$name = (string)($payload['name'] ?? $showcaseId);
-		$description = null;
-		// `isset()` is already false for a null value, so a trailing `!== null`
-		// can never be false. PHPStan 2 reports it as notIdentical.alwaysTrue.
-		// The same redundancy was removed from the tile block below.
-		if (isset($payload['description']) === true) {
-			$description = (string)$payload['description'];
-		}
-
-		$iconValue = (string)($payload['icon'] ?? '');
-		$icon = null;
-		if ($iconValue !== '') {
-			$icon = $iconValue;
-		}
+		// Surface the showcase + locale in the description when the payload
+		// omits one — keeps every install discoverable in post-install audits
+		// even though the entity has no dedicated metadata column.
+		$description = self::payloadText(payload: $payload, key: 'description')
+			?? 'LaunchPad demo showcase (' . $showcaseId . ', ' . $sourceLanguage . ')';
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$dashboard->setUuid(UuidV4::generate());
-		$dashboard->setName($name);
+		$dashboard->setName((string)($payload['name'] ?? $showcaseId));
 		$dashboard->setDescription($description);
-		$dashboard->setIcon($icon);
-		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
-		$dashboard->setUserId(null);
-		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);
+		$dashboard->setIcon(self::payloadIcon(payload: $payload));
 		$dashboard->setGridColumns((int)($payload['gridColumns'] ?? 12));
-		// REQ-DEMO-001: view_only, except a shared intranet colleagues add
-		// to, whose archive says add_only. No other level is taken from it.
-		$level = Dashboard::PERMISSION_VIEW_ONLY;
-		if (($payload['permissionLevel'] ?? null) === Dashboard::PERMISSION_ADD_ONLY) {
-			$level = Dashboard::PERMISSION_ADD_ONLY;
-		}
-
-		$dashboard->setPermissionLevel($level);
+		$dashboard->setPermissionLevel(self::showcasePermissionLevel(payload: $payload));
 		// An intranet showcase asks its readers what they think (LpIntranet's reaction bar).
 		if (($payload['reactionsEnabled'] ?? null) === 1) {
 			$dashboard->setReactionsEnabled(1);
 		}
 
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->applyHierarchies(dashboard: $dashboard, payload: $payload, showcaseId: $showcaseId);
+
+		return $dashboard;
+	}//end buildDashboardEntity()
+
+	/**
+	 * A published `group_shared` dashboard on the `default` group sentinel,
+	 * so every user sees it (REQ-DASH-012, REQ-DEMO-003), slugged after the
+	 * showcase. Showcases skip the draft state.
+	 *
+	 * @param string $showcaseId The showcase ID.
+	 *
+	 * @return Dashboard The entity without the payload's fields.
+	 */
+	private function showcaseShell(string $showcaseId): Dashboard {
+		$dashboard = new Dashboard();
+		$now       = (new DateTime())->format(format: 'Y-m-d H:i:s');
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$dashboard->setUuid(UuidV4::generate());
+		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
+		$dashboard->setUserId(null);
+		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);
 		$dashboard->setIsDefault(0);
 		$dashboard->setIsActive(0);
 		$dashboard->setSlug('showcase-' . $showcaseId);
@@ -966,22 +858,56 @@ class DemoShowcasesService {
 		$dashboard->setCreatedAt($now);
 		$dashboard->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$this->applyHierarchies(dashboard: $dashboard, payload: $payload, showcaseId: $showcaseId);
+		return $dashboard;
+	}//end showcaseShell()
 
-		// Surface the showcase + locale in the description tail when the
-		// payload omits one — keeps every install discoverable in
-		// post-install audits even though the entity has no dedicated
-		// metadata column. The descriptive suffix uses an HTML comment
-		// so it survives admin UI edits without rendering noise.
-		if ($description === null) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$dashboard->setDescription(
-				'LaunchPad demo showcase (' . $showcaseId . ', ' . $sourceLanguage . ')'
-			);
+	/**
+	 * A text field of the payload, null when absent (or null).
+	 *
+	 * @param array<string, mixed> $payload The decoded payload.
+	 * @param string               $key     The field.
+	 *
+	 * @return string|null The text, or null.
+	 */
+	private static function payloadText(array $payload, string $key): ?string {
+		if (isset($payload[$key]) === false) {
+			return null;
 		}
 
-		return $dashboard;
-	}//end buildDashboardEntity()
+		return (string)$payload[$key];
+	}//end payloadText()
+
+	/**
+	 * The payload's icon, null when it names none.
+	 *
+	 * @param array<string, mixed> $payload The decoded payload.
+	 *
+	 * @return string|null The icon, or null.
+	 */
+	private static function payloadIcon(array $payload): ?string {
+		$icon = (string)($payload['icon'] ?? '');
+		if ($icon === '') {
+			return null;
+		}
+
+		return $icon;
+	}//end payloadIcon()
+
+	/**
+	 * REQ-DEMO-001: view_only, except a shared intranet colleagues add to,
+	 * whose archive says add_only. No other level is taken from it.
+	 *
+	 * @param array<string, mixed> $payload The decoded payload.
+	 *
+	 * @return string The permission level.
+	 */
+	private static function showcasePermissionLevel(array $payload): string {
+		if (($payload['permissionLevel'] ?? null) === Dashboard::PERMISSION_ADD_ONLY) {
+			return Dashboard::PERMISSION_ADD_ONLY;
+		}
+
+		return Dashboard::PERMISSION_VIEW_ONLY;
+	}//end showcasePermissionLevel()
 
 	/**
 	 * Carry the archive's drill-down hierarchies onto the dashboard, as the

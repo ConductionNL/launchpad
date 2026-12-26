@@ -40,6 +40,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Service\StartPageTopLayout::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StartPageRow::class)]
 class ArrangeStartPageTopTest extends TestCase {
 
 	/**

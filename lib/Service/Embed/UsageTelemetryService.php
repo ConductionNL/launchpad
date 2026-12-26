@@ -26,7 +26,9 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service\Embed;
 
 use OCA\LaunchPad\AppInfo\Application;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedUsageEvent;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
@@ -122,42 +124,23 @@ class UsageTelemetryService {
 	 * Write one usage event; nothing when telemetry is off. A write failure
 	 * is logged and never reaches the caller (the embed still renders).
 	 *
-	 * @param string      $tokenId   The token.
-	 * @param string      $eventType One of EmbedUsageEvent::TYPES.
-	 * @param string|null $origin    The Origin header.
-	 * @param string|null $referer   The Referer header.
-	 * @param string|null $userAgent The User-Agent header.
-	 * @param string|null $viewport  The viewport the SDK reported.
-	 * @param int         $status    The response status.
-	 * @param int         $latencyMs The response latency.
+	 * @param string      $tokenId The token.
+	 * @param EmbedAnswer $answer  What the request was answered.
+	 * @param EmbedVisit  $visit   What the embedding page sent.
 	 *
 	 * @return array<string, mixed>|null The stored event, null when none was written.
 	 *
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
 	 */
-	public function record(
-		string $tokenId,
-		string $eventType,
-		?string $origin,
-		?string $referer,
-		?string $userAgent,
-		?string $viewport,
-		int $status,
-		int $latencyMs,
-	): ?array {
+	public function record(string $tokenId, EmbedAnswer $answer, EmbedVisit $visit): ?array {
 		if ($this->isEnabled() === false) {
 			return null;
 		}
 
 		$event = EmbedUsageEvent::build(
 			tokenId: $tokenId,
-			eventType: $eventType,
-			origin: $origin,
-			referer: $referer,
-			userAgent: $userAgent,
-			viewport: $viewport,
-			status: $status,
-			latencyMs: $latencyMs,
+			answer: $answer,
+			visit: $visit,
 			timestamp: gmdate('Y-m-d\TH:i:s\Z', $this->time->getTime())
 		);
 
@@ -180,6 +163,24 @@ class UsageTelemetryService {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-29
 	 */
 	public function report(string $tokenId, ?string $revokedAt=null): array {
+		$tally = $this->tallyFor(tokenId: $tokenId, revokedAt: $revokedAt);
+
+		arsort($tally['origins']);
+		arsort($tally['browsers']);
+		ksort($tally['statuses']);
+
+		return $this->shapeReport(tokenId: $tokenId, tally: $tally);
+	}//end report()
+
+	/**
+	 * The tally of a token's events inside the report window.
+	 *
+	 * @param string      $tokenId   The embed token id.
+	 * @param string|null $revokedAt When the token was revoked, if it was.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function tallyFor(string $tokenId, ?string $revokedAt): array {
 		$now   = $this->time->getTime();
 		$since = gmdate('Y-m-d', $now - ((self::REPORT_DAYS - 1) * 86400));
 		$tally = self::emptyTally(now: $now, revokedAt: $revokedAt);
@@ -191,10 +192,18 @@ class UsageTelemetryService {
 			}
 		}
 
-		arsort($tally['origins']);
-		arsort($tally['browsers']);
-		ksort($tally['statuses']);
+		return $tally;
+	}//end tallyFor()
 
+	/**
+	 * The report array of a sorted tally.
+	 *
+	 * @param string               $tokenId The embed token id.
+	 * @param array<string, mixed> $tally   The sorted tally.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function shapeReport(string $tokenId, array $tally): array {
 		return [
 			'tokenId'          => $tokenId,
 			'days'             => self::REPORT_DAYS,
@@ -212,7 +221,7 @@ class UsageTelemetryService {
 			'rateLimited'      => $tally['rateLimited'],
 			'byStatus'         => $tally['statuses'],
 		];
-	}//end report()
+	}//end shapeReport()
 
 	/**
 	 * The counters of a report before any event is read.

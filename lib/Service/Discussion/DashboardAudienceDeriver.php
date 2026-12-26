@@ -55,9 +55,20 @@ class DashboardAudienceDeriver {
 			return new DashboardAudience(users: [], groups: [], everyone: false, collaborative: false);
 		}
 
+		return $this->ofShares(owner: (string)$dashboard->getUserId(), shares: $shares);
+	}//end of()
+
+	/**
+	 * The audience of a personal dashboard: its owner and the people and groups it is shared with.
+	 *
+	 * @param string               $owner  The owner's user id, empty when there is none.
+	 * @param list<DashboardShare> $shares Its user and group shares.
+	 *
+	 * @return DashboardAudience
+	 */
+	private function ofShares(string $owner, array $shares): DashboardAudience {
 		$users  = [];
 		$groups = [];
-		$owner  = (string)$dashboard->getUserId();
 		if ($owner !== '') {
 			$users[] = $owner;
 		}
@@ -85,7 +96,7 @@ class DashboardAudienceDeriver {
 			everyone: false,
 			collaborative: ($groups !== [] || count($users) > 1)
 		);
-	}//end of()
+	}//end ofShares()
 
 	/**
 	 * The audience of a group dashboard.

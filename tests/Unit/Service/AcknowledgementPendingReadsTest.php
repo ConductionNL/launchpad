@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AcknowledgementReport::class)]
 class AcknowledgementPendingReadsTest extends TestCase {
 
 	/**

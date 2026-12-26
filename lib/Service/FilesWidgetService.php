@@ -573,25 +573,7 @@ class FilesWidgetService {
 	public function buildFileMetadata(Node $node, ?Folder $root=null): array {
 		$isFolder = $node instanceof Folder;
 
-		// Emit a preview URL for any file Nextcloud can render a thumbnail
-		// for (images, PDFs, videos, …) — not just images. `isAvailable`
-		// gates on a registered preview provider, so we never hand the client
-		// a URL that 404s. Non-previewable files keep `null` and the frontend
-		// falls back to a generic file icon.
-		$thumbnailUrl = null;
-		if ($isFolder === false && $node instanceof File
-			&& $this->previewManager->isAvailable(file: $node) === true
-		) {
-			$thumbnailUrl = $this->urlGenerator->linkToRouteAbsolute(
-				routeName: 'core.Preview.getPreviewByFileId',
-				arguments: [
-					'fileId' => $node->getId(),
-					'x' => 256,
-					'y' => 256,
-					'a' => 1,
-				]
-			);
-		}
+		$thumbnailUrl = $this->thumbnailUrl(node: $node);
 
 		$permissions = $node->getPermissions();
 		$canEdit = ($permissions & Constants::PERMISSION_UPDATE) === Constants::PERMISSION_UPDATE;
@@ -610,6 +592,31 @@ class FilesWidgetService {
 			'canDelete' => $canDelete,
 		];
 	}//end buildFileMetadata()
+
+	/**
+	 * A preview URL for any file Nextcloud can render a thumbnail for (images, PDFs,
+	 * videos, ...), or null for a folder and for a file no preview provider handles.
+	 * `isAvailable` gates on a registered provider, so the client never gets a URL that 404s.
+	 *
+	 * @param Node $node The listed node.
+	 *
+	 * @return string|null The absolute preview URL.
+	 */
+	private function thumbnailUrl(Node $node): ?string {
+		if (($node instanceof File) === false || $this->previewManager->isAvailable(file: $node) === false) {
+			return null;
+		}
+
+		return $this->urlGenerator->linkToRouteAbsolute(
+			routeName: 'core.Preview.getPreviewByFileId',
+			arguments: [
+				'fileId' => $node->getId(),
+				'x' => 256,
+				'y' => 256,
+				'a' => 1,
+			]
+		);
+	}//end thumbnailUrl()
 
 	/**
 	 * A node's path relative to the widget's root folder, with a leading

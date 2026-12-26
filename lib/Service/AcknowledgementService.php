@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTimeImmutable;
 use OCA\LaunchPad\Activity\ActivityPublisher;
 use OCA\LaunchPad\Activity\ActivityRow;
 use OCA\LaunchPad\Activity\ActivitySubject;
@@ -126,31 +125,47 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 				contentVersion: $contentVersion
 			);
 		} catch (DbException $exception) {
-			// Race with a concurrent identical write — the unique index
-			// enforced idempotency. Return the row that won the race and
-			// do NOT emit a second activity event.
-			if ($exception->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
-				throw $exception;
-			}
-
-			$winner = $this->acknowledgementMapper->findOneFor(
-				announcementKey: $announcementKey,
-				userId: $userId,
-				contentVersion: $contentVersion
-			);
-			if ($winner !== null) {
-				return $winner;
-			}
-
-			// Extremely unlikely: the row vanished between the failed
-			// insert and this read. Re-raise the original exception.
-			throw $exception;
+			return $this->receiptThatWon(exception: $exception, announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		}//end try
 
 		$this->emitAcknowledgedActivity(receipt: $receipt);
 
 		return $receipt;
 	}//end acknowledge()
+
+	/**
+	 * The receipt that won a race with a concurrent identical write.
+	 *
+	 * The unique index enforced idempotency, so the row that won is returned
+	 * and NO second activity event is emitted. Any other database failure,
+	 * and a winner that vanished between the failed insert and this read
+	 * (extremely unlikely), re-raise the original exception.
+	 *
+	 * @param DbException $exception       The failed insert.
+	 * @param string      $announcementKey The announcement identity.
+	 * @param string      $userId          The acknowledging user ID.
+	 * @param int         $contentVersion  The content version being acknowledged.
+	 *
+	 * @return Acknowledgement The winning receipt.
+	 *
+	 * @throws DbException When the failure is not a lost race, or the winner is gone.
+	 */
+	private function receiptThatWon(DbException $exception, string $announcementKey, string $userId, int $contentVersion): Acknowledgement {
+		if ($exception->getReason() !== DbException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+			throw $exception;
+		}
+
+		$winner = $this->acknowledgementMapper->findOneFor(
+			announcementKey: $announcementKey,
+			userId: $userId,
+			contentVersion: $contentVersion
+		);
+		if ($winner === null) {
+			throw $exception;
+		}
+
+		return $winner;
+	}//end receiptThatWon()
 
 	/**
 	 * Whether a user may acknowledge an announcement: only its live
@@ -244,19 +259,56 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		// One read for the placements that ask for an acknowledgement on all of
 		// these dashboards, instead of every placement of each dashboard (this
-		// runs on every Workspace render). Grouped back per dashboard, each in its
-		// placement order, so the first dashboard to carry a key still names it.
-		$byDashboard = [];
-		$dashboardIds = array_map(static fn (Dashboard $dashboard): int => (int)$dashboard->getId(), $dashboards);
-		$keys = [];
-		foreach ($this->placementMapper->findAcknowledgeableByDashboardIds(dashboardIds: $dashboardIds) as $placement) {
-			$byDashboard[(int)$placement->getDashboardId()][] = $placement;
-			$keys[(string)$placement->getAnnouncementKey()] = true;
-		}
+		// runs on every Workspace render).
+		[$byDashboard, $keys] = $this->acknowledgeablePlacements(dashboards: $dashboards);
 
 		// The receipts of all these announcements in one read; the first
 		// outstanding placement of each announcement is the one it names.
-		$versions = $this->confirmedVersions(userId: $userId, keys: array_map('strval', array_keys($keys)));
+		$versions = $this->confirmedVersions(userId: $userId, keys: $keys);
+		$first    = $this->firstOutstanding(dashboards: $dashboards, byDashboard: $byDashboard, versions: $versions);
+
+		$addressed = $this->addressedKeys(keys: array_map('strval', array_keys($first)), userId: $userId);
+		foreach ($first as $key => [$dashboard, $placement]) {
+			if (($addressed[$key] ?? false) === true) {
+				$items[] = $this->pendingItem(dashboard: $dashboard, placement: $placement);
+			}
+		}
+
+		return [
+			'count' => count($items),
+			'items' => $items,
+		];
+	}//end getPending()
+
+	/**
+	 * The placements that ask for an acknowledgement, grouped per dashboard in placement order.
+	 *
+	 * @param array<int, Dashboard> $dashboards The dashboards.
+	 *
+	 * @return array{0: array<int, array<int, WidgetPlacement>>, 1: list<string>} The placements per dashboard id and the announcement keys.
+	 */
+	private function acknowledgeablePlacements(array $dashboards): array {
+		$byDashboard  = [];
+		$dashboardIds = array_map(static fn (Dashboard $dashboard): int => (int)$dashboard->getId(), $dashboards);
+		$keys         = [];
+		foreach ($this->placementMapper->findAcknowledgeableByDashboardIds(dashboardIds: $dashboardIds) as $placement) {
+			$byDashboard[(int)$placement->getDashboardId()][] = $placement;
+			$keys[(string)$placement->getAnnouncementKey()]   = true;
+		}
+
+		return [$byDashboard, array_map('strval', array_keys($keys))];
+	}//end acknowledgeablePlacements()
+
+	/**
+	 * The first outstanding placement of each announcement, so the first dashboard to carry a key still names it.
+	 *
+	 * @param array<int, Dashboard>                         $dashboards  The dashboards, in order.
+	 * @param array<int, array<int, WidgetPlacement>>    $byDashboard The placements per dashboard id.
+	 * @param array<string, array<int, int>>                $versions    The confirmed versions per key.
+	 *
+	 * @return array<string, array{0: Dashboard, 1: WidgetPlacement}> Per key, the dashboard and placement.
+	 */
+	private function firstOutstanding(array $dashboards, array $byDashboard, array $versions): array {
 		$first = [];
 		foreach ($dashboards as $dashboard) {
 			foreach (($byDashboard[(int)$dashboard->getId()] ?? []) as $placement) {
@@ -271,18 +323,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			}
 		}
 
-		$addressed = $this->addressedKeys(keys: array_map('strval', array_keys($first)), userId: $userId);
-		foreach ($first as $key => [$dashboard, $placement]) {
-			if (($addressed[$key] ?? false) === true) {
-				$items[] = $this->pendingItem(dashboard: $dashboard, placement: $placement);
-			}
-		}
-
-		return [
-			'count' => count($items),
-			'items' => $items,
-		];
-	}//end getPending()
+		return $first;
+	}//end firstOutstanding()
 
 	/**
 	 * Which of the announcements are addressed to the user, as
@@ -434,21 +476,15 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$audience = $this->resolveAudience(placements: $placements);
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
-		$rows = $this->reportRows(audience: $audience, ackMap: $ackMap);
-		$acknowledged = $this->acknowledgedEntries(rows: $rows);
-		$pending = $this->pendingUserIds(rows: $rows);
+		$report = new AcknowledgementReport();
+		$rows   = $report->rows(audience: $audience, ackMap: $ackMap);
 
-		return [
-			'announcementKey' => $announcementKey,
-			'contentVersion' => $contentVersion,
-			'deadline' => $deadline,
-			'overdue' => $this->isOverdue(deadline: $deadline),
-			'acknowledgedCount' => count($acknowledged),
-			'pendingCount' => count($pending),
-			'pending' => $pending,
-			'acknowledged' => $acknowledged,
-			'rows' => $rows,
-		];
+		return $report->payload(
+			announcementKey: $announcementKey,
+			contentVersion: $contentVersion,
+			deadline: $deadline,
+			rows: $rows
+		);
 	}//end report()
 
 	/**
@@ -533,75 +569,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return $ackMap;
 	}//end acknowledgedAtByUser()
-
-	/**
-	 * One report row per audience member, in audience order.
-	 *
-	 * @param string[]                   $audience The audience user IDs.
-	 * @param array<string, string|null> $ackMap   userId => acknowledgedAt.
-	 *
-	 * @return array<int, array{userId: string, status: string, acknowledgedAt: string|null}>
-	 */
-	private function reportRows(array $audience, array $ackMap): array {
-		$rows = [];
-		foreach ($audience as $uid) {
-			if (array_key_exists($uid, $ackMap) === true) {
-				$rows[] = [
-					'userId' => $uid,
-					'status' => 'acknowledged',
-					'acknowledgedAt' => $ackMap[$uid],
-				];
-				continue;
-			}
-
-			$rows[] = [
-				'userId' => $uid,
-				'status' => 'pending',
-				'acknowledgedAt' => null,
-			];
-		}
-
-		return $rows;
-	}//end reportRows()
-
-	/**
-	 * The acknowledged rows as `{userId, acknowledgedAt}`.
-	 *
-	 * @param array<int, array{userId: string, status: string, acknowledgedAt: string|null}> $rows The report rows.
-	 *
-	 * @return array<int, array{userId: string, acknowledgedAt: string|null}>
-	 */
-	private function acknowledgedEntries(array $rows): array {
-		$acknowledged = [];
-		foreach ($rows as $row) {
-			if ($row['status'] === 'acknowledged') {
-				$acknowledged[] = [
-					'userId' => $row['userId'],
-					'acknowledgedAt' => $row['acknowledgedAt'],
-				];
-			}
-		}
-
-		return $acknowledged;
-	}//end acknowledgedEntries()
-
-	/**
-	 * The user IDs of the pending rows.
-	 *
-	 * @param array<int, array{userId: string, status: string, acknowledgedAt: string|null}> $rows The report rows.
-	 *
-	 * @return string[]
-	 */
-	private function pendingUserIds(array $rows): array {
-		$pending = [];
-		foreach ($rows as $row) {
-			if ($row['status'] === 'pending') {
-				$pending[] = $row['userId'];
-			}
-		}
-
-		return $pending;
-	}//end pendingUserIds()
 
 	/**
 	 * Resolve the owning user id of the announcement's blueprint dashboard,
@@ -999,24 +966,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 
 		return $this->audienceFromGroups(groups: array_values($groups));
 	}//end audienceFromGroupDashboards()
-
-	/**
-	 * Whether an ISO `Y-m-d` deadline lies strictly in the past. A null or
-	 * empty deadline is never overdue. REQ-ACK-004 (overdue reporting).
-	 *
-	 * @param string|null $deadline The `Y-m-d` deadline or null.
-	 *
-	 * @return bool True when the deadline has passed.
-	 */
-	private function isOverdue(?string $deadline): bool {
-		if ($deadline === null || $deadline === '') {
-			return false;
-		}
-
-		$today = (new DateTimeImmutable('today'))->format('Y-m-d');
-
-		return $deadline < $today;
-	}//end isOverdue()
 
 	/**
 	 * Emit exactly one `dashboard_acknowledged` activity row for the first

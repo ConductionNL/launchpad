@@ -153,18 +153,7 @@ class StorePublishService {
 		}
 
 		$payload = $this->exportWithoutPersonalData(dashboard: $dashboard);
-		$result = $this->store->publish(
-			item: [
-				'slug' => $slug,
-				'title' => trim((string)$item['title']),
-				'description' => trim((string)($item['description'] ?? '')),
-				'category' => trim((string)($item['category'] ?? '')),
-				'version' => $version,
-				'publisher' => trim((string)($item['publisher'] ?? '')),
-				'widgets' => count((array)$payload['widgets']),
-				'dashboards' => [$payload],
-			]
-		);
+		$result  = $this->store->publish(item: $this->storeItem(item: $item, payload: $payload));
 
 		$outcome = (string)($result['outcome'] ?? StoreService::OUTCOME_NOT_PUBLISHABLE);
 		if ($outcome === 'ok') {
@@ -173,6 +162,30 @@ class StorePublishService {
 
 		return ['outcome' => $outcome, 'slug' => (string)($result['slug'] ?? '')];
 	}//end publish()
+
+	/**
+	 * The store item for a publication: the administrator's trimmed card
+	 * fields, the widget count and the exported dashboard.
+	 *
+	 * @param array<string, mixed> $item    The card fields as submitted.
+	 * @param array<string, mixed> $payload The dashboard export, without personal data.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-store-update-and-publish/specs/dashboard-store/spec.md#requirement-req-store-013-an-administrator-publishes-a-dashboard-to-the-connected-register
+	 */
+	private function storeItem(array $item, array $payload): array {
+		return [
+			'slug' => trim((string)($item['slug'] ?? '')),
+			'title' => trim((string)$item['title']),
+			'description' => trim((string)($item['description'] ?? '')),
+			'category' => trim((string)($item['category'] ?? '')),
+			'version' => trim((string)($item['version'] ?? '')),
+			'publisher' => trim((string)($item['publisher'] ?? '')),
+			'widgets' => count((array)$payload['widgets']),
+			'dashboards' => [$payload],
+		];
+	}//end storeItem()
 
 	/**
 	 * Mark the cards this instance published, so they read "Own publication".

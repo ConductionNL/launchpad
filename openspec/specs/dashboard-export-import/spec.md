@@ -187,6 +187,7 @@ An imported dashboard and each imported placement MUST be written with `created_
 - AND all 3 dashboards MUST be created in the instance with fresh UUIDs (by default)
 
 #### Scenario: Missing manifest.json fails import
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAnArchiveWithoutAManifestImportsNothing: the exact message and no dashboard inserted); seen failing when the message was changed. The HTTP 400 mapping is the controller's.
 - GIVEN a ZIP archive without manifest.json
 - WHEN an admin calls `POST /api/admin/import` with the ZIP
 - THEN the system MUST return HTTP 400 with error message `"manifest.json not found in archive"`
@@ -219,6 +220,7 @@ When importing dashboards with preserved UUIDs, the system MUST detect and repor
 - AND the instance now has both: the original `abc-123` dashboard and the newly imported dashboard with a different UUID
 
 #### Scenario: Preserve UUIDs with collision detection
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceUuidCollisionTest.php (testACollisionNamesTheDashboardAndTheWayOut: the `uuidCollision` error with the uuid and the advice, nothing imported) and ImportServiceTest::testImportDashboardPreservingUuidsCollision; seen failing when the collision check was bypassed. The HTTP 409 mapping is the controller's.
 - GIVEN a ZIP with dashboard uuid `abc-123`
 - AND that uuid already exists in the instance
 - WHEN admin calls `POST /api/admin/import?preserveUuids=true`
@@ -239,6 +241,7 @@ When importing dashboards with preserved UUIDs, the system MUST detect and repor
 - AND no dashboards MUST be imported
 
 #### Scenario: Multiple UUID collisions reported together
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceUuidCollisionTest.php (testEveryCollisionIsListedAndNothingIsImported: five dashboards, three existing, all three listed and no insert); seen failing when the collision check was bypassed and when only the last collision was kept.
 - GIVEN a ZIP with 5 dashboards, 3 of which have UUIDs that exist in the instance
 - WHEN admin calls `POST /api/admin/import?preserveUuids=true`
 - THEN the system MUST return HTTP 409 with all 3 collisions listed in `errors`
@@ -336,6 +339,7 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 The import process MUST validate the ZIP structure, manifest schema, and per-dashboard JSON before committing any changes. Invalid or unsupported archives MUST be rejected with clear error messages.
 
 #### Scenario: Reject unsupported schema version
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAnUnsupportedSchemaVersionImportsNoDashboard: the refusal and no dashboard inserted) and ImportServiceTest::testAnArchiveFromANewerVersionSaysToUpgrade (the exact message, with and without the upgrade advice); seen failing when the messages were changed.
 - GIVEN a ZIP with `manifest.json` containing `schemaVersion: 2`
 - WHEN admin calls `POST /api/admin/import`
 - THEN the system MUST return HTTP 400 with error message `"Unsupported manifest schema version: 2. Only version 1 is supported. Upgrade LaunchPad to import archives of version 2."`
@@ -343,16 +347,19 @@ The import process MUST validate the ZIP structure, manifest schema, and per-das
 - AND no dashboards MUST be imported
 
 #### Scenario: Reject manifest with invalid JSON
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAManifestThatIsNotJsonIsRefused); seen failing when the message was changed. The HTTP 400 mapping is the controller's.
 - GIVEN a ZIP with malformed `manifest.json`
 - WHEN admin imports
 - THEN the system MUST return HTTP 400 with error message `"manifest.json is not valid JSON"`
 
 #### Scenario: Reject ZIP missing required manifest fields
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAManifestWithoutRequiredFieldsNamesThem: a missing schemaVersion, a missing scope and both are each named).
 - GIVEN a ZIP with `manifest.json` missing `schemaVersion` or `scope` field
 - WHEN admin imports
 - THEN the system MUST return HTTP 400 listing which required field(s) are missing
 
 #### Scenario: Dashboard JSON missing required fields
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testADashboardWithoutANameIsSkippedUnderTheArchivesUuid: skipped, nothing inserted, error `invalidDashboard` under the archive's uuid with `Missing required field: name`); seen failing when the message was changed.
 - GIVEN a ZIP with a `dashboards/<uuid>.json` missing the `name` or `uuid` field
 - WHEN admin imports
 - THEN the system MUST skip that dashboard
@@ -361,6 +368,7 @@ The import process MUST validate the ZIP structure, manifest schema, and per-das
 - AND other valid dashboards in the batch MUST still be imported
 
 #### Scenario: ZIP file is not a valid ZIP archive
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testATextFileIsNotAZipArchive); seen failing when the message was changed.
 - GIVEN an admin uploads a file that is NOT a valid ZIP (e.g., a text file)
 - WHEN `POST /api/admin/import` processes the file
 - THEN the system MUST return HTTP 400 with error message `"Uploaded file is not a valid ZIP archive"`
@@ -392,37 +400,43 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 
 ### Requirement: REQ-EXIM-010 CLI Commands for Export and Import
 
-@e2e exclude `occ` commands have no browser surface. They are implemented in lib/Command/ExportCommand.php and lib/Command/ImportCommand.php and have no tests of their own, so their output strings and exit codes are unverified.
+@e2e exclude `occ` commands have no browser surface. They are implemented in lib/Command/ExportCommand.php and lib/Command/ImportCommand.php, and their output strings and exit codes are pinned by tests/Unit/Command/ExportCommandGoldenTest.php and ImportCommandGoldenTest.php.
 
 Administrators MUST be able to export and import dashboards via command-line interface for automation, backup scripting, and disaster recovery workflows.
 
 #### Scenario: Export all dashboards via CLI
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testSiteArchive: exit 0, `Exported 5 dashboards to <path>`, the entries of the archive).
 - GIVEN an admin runs `php occ launchpad:export --scope=site --output=/tmp/launchpad-backup.zip`
 - THEN the command MUST create a ZIP archive at `/tmp/launchpad-backup.zip`
 - AND the command output MUST display: `"Exported N dashboards to /tmp/launchpad-backup.zip"`
 - AND the command exit code MUST be `0` (success)
 
 #### Scenario: Export single dashboard via CLI
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testSingleDashboardArchive: exit 0, `Exported 1 dashboard to <path>`, one dashboard in the archive).
 - GIVEN an admin runs `php occ launchpad:export --scope=dashboard --dashboard-uuid=<uuid> --output=/tmp/single-dashboard.zip`
 - THEN the command MUST create a ZIP with that single dashboard
 - AND the output MUST display: `"Exported 1 dashboard to /tmp/single-dashboard.zip"`
 
 #### Scenario: CLI export missing required parameters
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testRefusals: exit 1 and `--output parameter is required`).
 - GIVEN an admin runs `php occ launchpad:export --scope=site` (missing --output)
 - THEN the command MUST return exit code `1` (error)
 - AND the command output MUST display: `"--output parameter is required"`
 
 #### Scenario: Import via CLI with default settings
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: the service is called with `preserveUuids` false and the output is `Imported 3 dashboards, skipped 1, errors: 2`).
 - GIVEN an admin runs `php occ launchpad:import --file=/tmp/launchpad-backup.zip`
 - THEN the command MUST import the ZIP with `preserveUuids=false` (default)
 - AND the output MUST display: `"Imported N dashboards, skipped M, errors: E"`
 
 #### Scenario: Import via CLI with UUID preservation
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: with `--preserve-uuids` the service is called with `preserveUuids` true, and a collision exits 1 and lists each one). The output is `UUID collisions detected (--preserve-uuids):` followed by one ` - <message>` line per collision, the message being the import service's own, which already says to use `preserveUuids=false`.
 - GIVEN an admin runs `php occ launchpad:import --file=/tmp/launchpad-backup.zip --preserve-uuids`
 - THEN the command MUST import with `preserveUuids=true`
-- AND if collisions are detected, the output MUST list them: `"UUID collision: abc-123. Use --no-preserve-uuids to assign new UUIDs."`
+- AND if collisions are detected, the command MUST exit `1` and the output MUST list them, one per line, each with the import's message (`Dashboard with UUID abc-123 already exists. Use preserveUuids=false to assign new UUIDs.`)
 
 #### Scenario: CLI import file not found
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: exit 1 and `File not found: /no/such.zip`, and the import service is never called).
 - GIVEN an admin runs `php occ launchpad:import --file=/nonexistent/file.zip`
 - THEN the command MUST return exit code `1`
 - AND the output MUST display: `"File not found: /nonexistent/file.zip"`
@@ -441,6 +455,7 @@ Each dashboard import MUST be wrapped in a database transaction to ensure consis
 @e2e exclude Needs a widget insert to fail in the middle of a dashboard, which no uploaded archive can force: whatever the file contains, the importer builds rows the database accepts. Pinned by ImportServiceTest::testPartialFailureRollsBackOneDashboard.
 
 #### Scenario: Partial import on multi-dashboard failure
+@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceBatchIsolationTest.php (testOneFailingDashboardOfTenDoesNotStopTheOthers: ten dashboards, the fifth failing while its widgets are saved, ten transactions, nine commits, one rollback, `importedDashboardCount` 9, `skippedDashboardCount` 1, the error under `uuid-5`); seen failing without the rollback and with the failure rethrown. A corrupt dashboard file is a separate case, covered by ImportServiceTest::testACorruptDashboardFileIsNamedInTheError.
 - GIVEN a ZIP with 10 dashboards, where dashboard #5 has corrupt widget JSON
 - WHEN import processes the batch
 - THEN dashboards #1-4 and #6-10 MUST be successfully imported (within their own transactions)

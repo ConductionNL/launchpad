@@ -78,6 +78,7 @@ NOTE: The `cascade` parameter defaults to `false` to prevent accidental recursiv
 - AND the response MUST return `{deletedCount: 2, skippedCount: 1, errors: [{uuid: "uuid-2", reason: "already_deleted"}]}`
 
 #### Scenario: Bulk delete parent with children and cascade=false (default)
+@e2e exclude covered by PHPUnit tests/Unit/Service/BulkOperationServiceTest.php (testBulkDeleteParentWithChildrenAndCascadeFalseSkipsWithError: nothing deleted, `deletedCount` 0, `skippedCount` 1, the `dashboard_has_children` error with `childCount` 5).
 - GIVEN dashboard "parent-uuid" has 5 child dashboards
 - WHEN admin sends POST /api/admin/dashboards/bulk-delete with body `{"dashboardUuids": ["parent-uuid"]}` (no `cascade=true`)
 - THEN the system MUST skip the parent and report `{uuid: "parent-uuid", reason: "dashboard_has_children", childCount: 5}` in the per-uuid errors
@@ -85,6 +86,7 @@ NOTE: The `cascade` parameter defaults to `false` to prevent accidental recursiv
 - AND `deletedCount` MUST be 0 and `skippedCount` MUST be 1
 
 #### Scenario: Bulk delete parent with children and cascade=true (opt-in)
+@e2e exclude covered by PHPUnit tests/Unit/Service/BulkOperationServiceTest.php (testBulkDeleteCascadeTrueDelegatesToTreeService: one `deleteSubtree` call, `deletedCount` 6, `skippedCount` 0, no errors, the mapper's own delete never called).
 - GIVEN dashboard "parent-uuid" has 5 child dashboards
 - WHEN admin sends POST /api/admin/dashboards/bulk-delete?cascade=true with body `{"dashboardUuids": ["parent-uuid"]}`
 - THEN the system MUST hard-delete the parent and all 5 children recursively via `DashboardTreeService::deleteSubtree()`

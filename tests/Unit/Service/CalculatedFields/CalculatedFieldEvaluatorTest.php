@@ -97,6 +97,8 @@ class CalculatedFieldEvaluatorTest extends TestCase {
 	/**
 	 * A failure caught for the widget names the expression; a success has no error.
 	 *
+	 * @spec openspec/specs/calculated-fields/spec.md#requirement-req-calc-008-inline-error-display-preserves-dashboard-usability
+	 *
 	 * @return void
 	 */
 	public function testEvaluateFieldCatchesTheFailure(): void {
@@ -112,6 +114,38 @@ class CalculatedFieldEvaluatorTest extends TestCase {
 			$evaluator->evaluateField(ast: $ast, expression: 'a / b', context: ['row' => ['a' => 7, 'b' => 2]])
 		);
 	}//end testEvaluateFieldCatchesTheFailure()
+
+	/**
+	 * One field that divides by zero is null with its error; the other fields of the same row still evaluate.
+	 *
+	 * @spec openspec/specs/calculated-fields/spec.md#requirement-req-calc-008-inline-error-display-preserves-dashboard-usability
+	 *
+	 * @return void
+	 */
+	public function testAFailingFieldDoesNotStopTheOtherFieldsOfTheRow(): void {
+		$evaluator = new CalculatedFieldEvaluator();
+		$row       = ['a' => 6, 'b' => 0];
+		$ref       = static fn (string $path): array => ['type' => 'fieldRef', 'source' => 'self', 'path' => $path];
+		$ratio     = ['type' => 'binary', 'op' => '/', 'left' => $ref('a'), 'right' => $ref('b')];
+		$double    = ['type' => 'binary', 'op' => '*', 'left' => $ref('a'), 'right' => ['type' => 'literal', 'value' => 2]];
+		$modulo    = ['type' => 'binary', 'op' => '%', 'left' => $ref('a'), 'right' => $ref('b')];
+
+		$results = [
+			'ratio'  => $evaluator->evaluateField(ast: $ratio, expression: 'a / b', context: ['row' => $row]),
+			'double' => $evaluator->evaluateField(ast: $double, expression: 'a * 2', context: ['row' => $row]),
+			'modulo' => $evaluator->evaluateField(ast: $modulo, expression: 'a % b', context: ['row' => $row]),
+		];
+
+		$this->assertNull(actual: $results['ratio']['value']);
+		$this->assertSame(expected: 'division by zero', actual: $results['ratio']['error']);
+		$this->assertSame(expected: 'a / b', actual: $results['ratio']['expression']);
+		$this->assertSame(
+			expected: ['value' => 12, 'error' => null, 'expression' => 'a * 2'],
+			actual: $results['double']
+		);
+		$this->assertNull(actual: $results['modulo']['value']);
+		$this->assertSame(expected: 'division by zero', actual: $results['modulo']['error']);
+	}//end testAFailingFieldDoesNotStopTheOtherFieldsOfTheRow()
 
 	/**
 	 * Another widget's calculated value wins over its data; a missing widget is null.

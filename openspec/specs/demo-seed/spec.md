@@ -204,6 +204,8 @@ identifier `zuiddrecht`, the one project the demo's OpenProject seed creates.
 - WHEN Pieter opens the Permits team page
 - THEN "Team work packages" lists the open work packages of project `zuiddrecht`, not a load failure
 
+@e2e exclude covered by DemoSeedBoardWidgetsTest::testWorkPackageWidgetsNameTheirScope (phpunit: every seeded work package placement with `scope: "project"` names the project `zuiddrecht`, the one project the demo's OpenProject seed creates); the list itself is OpenProject's answer on the live demo
+
 ### Requirement: Recente bestanden shows the board's three files
 
 The kvk-boards seed SHALL configure the Dashboard's Recente bestanden widget to show at most three items and no

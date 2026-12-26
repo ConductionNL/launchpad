@@ -918,14 +918,16 @@ The system SHALL apply the token's `rateLimitPolicy` to all requests, return 429
 
 #### Scenario: 7.1 — Token-bucket rate limiting with burst
 
-GIVEN a token with `rateLimitPolicy={requestsPerMinute: 60, burstSize: 10}`
-  AND the current time is T=0
-WHEN 70 requests arrive between T=0 and T=10 seconds (10 seconds into the first minute)
+GIVEN a token with `rateLimitPolicy={requestsPerMinute: 60, burstSize: 10}` (one token refills per second, up to 10)
+  AND the current time is T=0 with a full bucket
+WHEN 70 requests arrive at T=0
 THEN:
-  - Requests 1-10 SHALL be processed (up to burst size)
-  - Requests 11-70 SHALL receive 429 responses with `Retry-After: 50` (seconds until next bucket refill)
+  - Requests 1-10 SHALL be processed (up to burst size), the remaining count dropping from 9 to 0
+  - Requests 11-70 SHALL receive 429 responses with `Retry-After: 1` (seconds until one token has refilled at 60 per minute)
   AND each 429 response SHALL include an `embed_usage_event` with `responseStatusCode: 429`
-  AND after 60 seconds (one full minute), the bucket is refilled and new requests can be processed
+  AND one second later a new request can be processed, and after 10 seconds the bucket is full again (`resetAt`)
+
+@e2e exclude covered by RateLimitServiceTest::testTheBurstIsAdmittedAndThenRefused (phpunit)
 
 #### Scenario: 7.2 — Org-default rate limit for tokens without policy
 
@@ -986,13 +988,15 @@ THEN an `embed_usage_event` row SHALL be written with:
 #### Scenario: 7.5 — Bucket refill and sliding window
 
 GIVEN a token with `requestsPerMinute: 60, burstSize: 10` (1 req/sec, burst 10)
-  AND 8 requests have been consumed at T=0
+  AND 8 requests have been consumed at T=0, leaving 2
 WHEN new requests arrive at T=30 seconds (midway through the first minute)
 THEN:
-  - 30 seconds of refill grants 30 requests (60 rpm ÷ 60 sec × 30 sec)
-  - Bucket now has: 10 (burst) + 30 (refilled) - 8 (used) = 32 capacity
-  - New request consumes 1, bucket now 31
+  - The bucket refills continuously at the per-minute rate (60 rpm ÷ 60 sec = 1 per second), up to the burst size: at T=5 it holds 7
+  - 30 seconds of refill would grant 30, but the bucket is capped at the burst size, so it holds 10, not 32
+  - New request consumes 1, bucket now 9
   AND this is a token-bucket algorithm, not a fixed sliding window (continuous refill, not window resets)
+
+@e2e exclude covered by RateLimitServiceTest::testTheBucketRefills (phpunit)
 
 #### Scenario: 7.6 — Query-parameter vs Bearer-header rate limit distinction
 

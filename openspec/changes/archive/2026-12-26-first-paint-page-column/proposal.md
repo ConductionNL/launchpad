@@ -17,3 +17,5 @@ first-paint-subline-and-tiles red in both styles).
   (default `8px`) is the space each frame keeps around its card, as GridStack's item margin.
 - thematiq's kvk and rijkshuisstijl sets declare `1280px` and `10px` next to their existing column rule (separate PR
   in thematiq).
+
+Synced into the living spec as REQ-FPS-014: REQ-FPS-012 and REQ-FPS-013 were taken by later changes while this one waited.

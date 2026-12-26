@@ -139,9 +139,16 @@ class ConditionalService implements ConditionalServiceInterface {
 	public function visiblePlacements(array $placements, string $userId, bool $canEdit): array {
 		$rulesByPlacement = $this->rulesByPlacement(placements: $placements);
 
+		$rulesRefuse = fn(array $placement, array $rules): bool => $rules !== [] && $this->visibilityChecker->checkRules(
+			rules: $rules,
+			userId: $userId,
+			match: (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY)
+		) === false;
+
 		$visible = [];
 		foreach ($placements as $placement) {
-			$hidden = $this->isHidden(placement: $placement, rules: ($rulesByPlacement[(int)($placement['id'] ?? 0)] ?? []), userId: $userId);
+			$rules  = ($rulesByPlacement[(int)($placement['id'] ?? 0)] ?? []);
+			$hidden = $this->hiddenByFlag(placement: $placement) ?? $rulesRefuse(placement: $placement, rules: $rules);
 			if ($hidden === true && $canEdit === false) {
 				continue;
 			}
@@ -158,17 +165,15 @@ class ConditionalService implements ConditionalServiceInterface {
 	}//end visiblePlacements()
 
 	/**
-	 * Whether a placement is hidden from the viewer: switched off, or its rules do not match.
-	 *
-	 * The title widget is never hidden by rules (REQ-TTL-003).
+	 * Whether the placement's own flags decide its visibility: false for the title
+	 * widget (never hidden by rules, REQ-TTL-003), true when it is switched off,
+	 * null when its rules decide.
 	 *
 	 * @param array<string, mixed> $placement The serialised placement.
-	 * @param ConditionalRule[]    $rules     The placement's rules.
-	 * @param string               $userId    The viewing user, '' for a visitor.
 	 *
-	 * @return bool True when the viewer does not see the placement.
+	 * @return bool|null The verdict, or null to let the rules decide.
 	 */
-	private function isHidden(array $placement, array $rules, string $userId): bool {
+	private function hiddenByFlag(array $placement): ?bool {
 		if (($placement['widgetId'] ?? '') === WidgetPlacement::TITLE_WIDGET_ID) {
 			return false;
 		}
@@ -177,10 +182,8 @@ class ConditionalService implements ConditionalServiceInterface {
 			return true;
 		}
 
-		$match = (string)($placement['ruleMatch'] ?? WidgetPlacement::RULE_MATCH_ANY);
-
-		return $rules !== [] && $this->visibilityChecker->checkRules(rules: $rules, userId: $userId, match: $match) === false;
-	}//end isHidden()
+		return null;
+	}//end hiddenByFlag()
 
 
 

@@ -336,25 +336,38 @@ class McpDashboardWriteTools {
 	 * @return array<string, mixed> The dashboard, or the refusal or failure of the change.
 	 */
 	private function applyPublicationState(array $args): array {
-		$uuid   = (string)$args['dashboardUuid'];
-		$userId = $this->gate->currentUserId();
 		try {
-			$dashboard = match ($args['state']) {
-				'published' => $this->services->dashboardService->publishDashboard(uuid: $uuid, userId: $userId),
-				'draft' => $this->services->dashboardService->unpublish(uuid: $uuid, userId: $userId),
-				default => $this->services->dashboardService->schedule(
-					uuid: $uuid,
-					publishAt: ($args['publishAt'] ?? null),
-					userId: $userId,
-					unpublishAt: ($args['unpublishAt'] ?? null)
-				),
-			};
+			$dashboard = $this->changePublication(args: $args);
 		} catch (Throwable $e) {
 			return $this->publicationFailure(exception: $e);
 		}
 
 		return ['dashboard' => $dashboard->jsonSerialize()];
 	}//end applyPublicationState()
+
+	/**
+	 * Run the publication change the arguments name and return the dashboard it leaves.
+	 *
+	 * @param array<string, mixed> $args The checked tool arguments.
+	 *
+	 * @return Dashboard The changed dashboard.
+	 */
+	private function changePublication(array $args): Dashboard {
+		$uuid    = (string)$args['dashboardUuid'];
+		$userId  = $this->gate->currentUserId();
+		$service = $this->services->dashboardService;
+
+		return match ($args['state']) {
+			'published' => $service->publishDashboard(uuid: $uuid, userId: $userId),
+			'draft' => $service->unpublish(uuid: $uuid, userId: $userId),
+			default => $service->schedule(
+				uuid: $uuid,
+				publishAt: ($args['publishAt'] ?? null),
+				userId: $userId,
+				unpublishAt: ($args['unpublishAt'] ?? null)
+			),
+		};
+	}//end changePublication()
 
 	/**
 	 * The answer to a publication change that threw: forbidden for a caller who

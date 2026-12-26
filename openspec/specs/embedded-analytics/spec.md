@@ -325,6 +325,8 @@ WHEN it sends a write to a route that needs a Nextcloud login, such as `POST /ap
 THEN Nextcloud SHALL refuse it with 401 before LaunchPad runs, because an embed token is not a Nextcloud login
   AND NO state SHALL be mutated (no widget added, no audit log entry)
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (phpunit: POST, PUT, PATCH and DELETE under a read token get 403 read_only_token with the scenario's message) and EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (the refusal comes in beforeController, so the controller never runs); the 401 on a route that needs a Nextcloud login is Nextcloud's own, before LaunchPad runs
+
 #### Scenario: 4.2 — Read-mode token rejects DELETE
 
 GIVEN the same read-only token for dashboard D
@@ -394,6 +396,8 @@ WHEN the JavaScript in the iframe is patched (via browser DevTools) to remove th
 THEN the API-tier check SHALL still respond 403
   AND the tampered frontend cannot bypass the API check
 
+@e2e exclude covered by EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (phpunit: a POST to /api/dashboards/D/widgets/new under a read token is refused 403 read_only_token in the middleware, whatever the frontend did)
+
 #### Scenario: 4.8 — Scope metadata visible in token detail view
 
 GIVEN an admin viewing an embed token's details
@@ -415,6 +419,8 @@ THEN the filter interaction SHALL succeed (read-with-interactions mode allows it
   BUT the filter SHALL NOT persist across page reloads — the next page load resets the gemeente filter to "Amsterdam"
   AND the filter context is enforced by the render route, not by the frontend
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testTheFilterContextIsPinned (phpunit: the token's gemeente Amsterdam wins over a requested Rotterdam) and EmbedRenderServiceTest::testAWidgetComesWithItsScopeFiltersAndTheme (the render route applies the pinned context to every render, so a reload starts from it again)
+
 #### Scenario: 4.10 — API middleware integration point
 
 GIVEN the LaunchPad API middleware/controller base
@@ -425,6 +431,8 @@ THEN the middleware SHALL:
   3. For non-GET/HEAD requests, check if `scope.mode=read` and respond 403 before the controller is invoked
   4. For GET/HEAD requests, proceed to the controller (the subject-match verification happens per-endpoint)
   5. For actions with allowedActions restrictions, check the action name against the allowed set before invoking the handler
+
+@e2e exclude covered by EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed and ::testAReadTokenMayStillRead (phpunit: a write under a read token is refused before the controller, a GET goes on with the token in context), EmbedGateTest::testARevokedTokenIsA401 (validity and revocation are checked first) and ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions and ::testTheActionOfAWriteComesFromItsPath (an action outside allowedActions is refused)
 
 ### Requirement: REQ-EMB-005 — Per-tenant theming via CSS variables
 
@@ -1224,6 +1232,8 @@ THEN they SHALL NOT see:
   - Timestamps per individual user (only aggregated by day)
   - Correlation of two views to the same person (no fingerprinting via UA hash + viewport)
 AND the report answers only: "Did this embed get traffic?" and "From where?"
+
+@e2e exclude covered by UsageTelemetryServiceTest::testTheReportAggregatesOnly (phpunit: the report holds counts per day, host origin, viewport, browser, interaction and status, and no per-person rows) and ::testARecordedEventHoldsNoPersonalData (an event keeps no IP, full user agent or host page path)
 
 #### Scenario: 8.10 — Org-level telemetry kill-switch
 

@@ -696,34 +696,53 @@ class AdminSettingsService {
 	 * @throws \InvalidArgumentException When the fallback target is invalid.
 	 */
 	private function persistQuotaAndQuicksearchSettings(array $settings): void {
-		$maxDashboardsPerUser      = $settings['maxDashboardsPerUser'] ?? null;
-		$maxWidgetsPerDashboard    = $settings['maxWidgetsPerDashboard'] ?? null;
+		$this->persistQuotas(settings: $settings);
+
 		$quicksearchFallbackTarget = $settings['quicksearchFallbackTarget'] ?? null;
-		// Dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014: persist the
-		// numeric quotas clamped into `[0, 10000]` so a negative or
-		// out-of-range value is never stored.
-		if ($maxDashboardsPerUser !== null) {
-			$this->settingMapper->setSetting(
-				key: AdminSetting::KEY_MAX_DASHBOARDS_PER_USER,
-				value: $this->clampQuota(value: $maxDashboardsPerUser)
-			);
+		if ($quicksearchFallbackTarget !== null) {
+			$this->persistQuicksearchFallbackTarget(target: $quicksearchFallbackTarget);
 		}
+	}//end persistQuotaAndQuicksearchSettings()
 
-		if ($maxWidgetsPerDashboard !== null) {
-			$this->settingMapper->setSetting(
-				key: AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD,
-				value: $this->clampQuota(value: $maxWidgetsPerDashboard)
-			);
+	/**
+	 * Persist the per-user dashboard quota and the per-dashboard widget quota
+	 * that are given.
+	 *
+	 * Dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014: the numeric quotas
+	 * are clamped into `[0, 10000]` so a negative or out-of-range value is
+	 * never stored.
+	 *
+	 * @param array<string, mixed> $settings The settings, with `maxDashboardsPerUser` and `maxWidgetsPerDashboard`.
+	 *
+	 * @return void
+	 */
+	private function persistQuotas(array $settings): void {
+		$quotas = [
+			AdminSetting::KEY_MAX_DASHBOARDS_PER_USER    => ($settings['maxDashboardsPerUser'] ?? null),
+			AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD => ($settings['maxWidgetsPerDashboard'] ?? null),
+		];
+		foreach ($quotas as $key => $value) {
+			if ($value !== null) {
+				$this->settingMapper->setSetting(key: $key, value: $this->clampQuota(value: $value));
+			}
 		}
+	}//end persistQuotas()
 
-		// Tile-quick-search REQ-QSEARCH-004 "Fallback template validation"
-		// scenario: reject an invalid target at save time rather than
-		// silently storing something the frontend can't act on.
-		if ($quicksearchFallbackTarget === null) {
-			return;
-		}
-
-		if ($this->isValidQuicksearchFallbackTarget(value: $quicksearchFallbackTarget) === false) {
+	/**
+	 * Persist the quick-search fallback target.
+	 *
+	 * Tile-quick-search REQ-QSEARCH-004 "Fallback template validation"
+	 * scenario: reject an invalid target at save time rather than silently
+	 * storing something the frontend can't act on.
+	 *
+	 * @param mixed $target The target as submitted, not null.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the target is invalid.
+	 */
+	private function persistQuicksearchFallbackTarget(mixed $target): void {
+		if ($this->isValidQuicksearchFallbackTarget(value: $target) === false) {
 			throw new InvalidArgumentException(
 				message: "Invalid value for quicksearchFallbackTarget. Must be 'none', "
 					. "'unified-search', or an https URL template containing '{query}'."
@@ -732,9 +751,9 @@ class AdminSettingsService {
 
 		$this->settingMapper->setSetting(
 			key: AdminSetting::KEY_QUICKSEARCH_FALLBACK_TARGET,
-			value: $quicksearchFallbackTarget
+			value: $target
 		);
-	}//end persistQuotaAndQuicksearchSettings()
+	}//end persistQuicksearchFallbackTarget()
 
 	/**
 	 * Persist who may share and whether public and screen links may be made

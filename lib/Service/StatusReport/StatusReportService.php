@@ -236,16 +236,8 @@ class StatusReportService {
 			}
 		}
 
-		$days = null;
-		if ($subject['deadline'] !== null) {
-			$deadline = self::day(value: $subject['deadline']);
-			$days     = (int) $today->diff($deadline)->format('%r%a');
-		}
-
-		$percent = 0;
-		if ($total > 0) {
-			$percent = (int) floor(($closed * 100) / $total);
-		}
+		$days    = self::daysToDeadline(subject: $subject, today: $today);
+		$percent = self::percentClosed(closed: $closed, total: $total);
 
 		return [
 			'total'          => $total,
@@ -256,6 +248,38 @@ class StatusReportService {
 			'daysToDeadline' => $days,
 		];
 	}//end figures()
+
+	/**
+	 * The days from today to the subject's deadline, negative once it passed, or null without one.
+	 *
+	 * @param array<string,mixed> $subject The normalised subject.
+	 * @param DateTimeImmutable   $today   Today, at midnight UTC.
+	 *
+	 * @return int|null The days.
+	 */
+	private static function daysToDeadline(array $subject, DateTimeImmutable $today): ?int {
+		if ($subject['deadline'] === null) {
+			return null;
+		}
+
+		return (int) $today->diff(self::day(value: $subject['deadline']))->format('%r%a');
+	}//end daysToDeadline()
+
+	/**
+	 * The share of the items that is closed, rounded down to a whole percent.
+	 *
+	 * @param int $closed The closed items.
+	 * @param int $total  All items.
+	 *
+	 * @return int The percent, 0 without items.
+	 */
+	private static function percentClosed(int $closed, int $total): int {
+		if ($total === 0) {
+			return 0;
+		}
+
+		return (int) floor(($closed * 100) / $total);
+	}//end percentClosed()
 
 	/**
 	 * The rating the figures give.
@@ -271,18 +295,47 @@ class StatusReportService {
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.2
 	 */
 	public static function health(array $figures): string {
-		$days = $figures['daysToDeadline'];
-		if (($days !== null && $days < 0 && $figures['open'] > 0) || ($figures['overdue'] * 4) > $figures['open']) {
+		if (self::isOffTrack(figures: $figures) === true) {
 			return 'off-track';
 		}
 
-		$nearAndBehind = ($days !== null && $days <= self::NEAR_DAYS && $figures['percentClosed'] < self::NEAR_DONE && $figures['open'] > 0);
-		if ($figures['overdue'] > 0 || $nearAndBehind === true) {
+		if (self::isAtRisk(figures: $figures) === true) {
 			return 'at-risk';
 		}
 
 		return 'on-track';
 	}//end health()
+
+	/**
+	 * Off track: the deadline passed with items open, or more than a quarter
+	 * of the open items are overdue.
+	 *
+	 * @param array<string,int|null> $figures The figures.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.2
+	 */
+	private static function isOffTrack(array $figures): bool {
+		$days = $figures['daysToDeadline'];
+		return ($days !== null && $days < 0 && $figures['open'] > 0) || ($figures['overdue'] * 4) > $figures['open'];
+	}//end isOffTrack()
+
+	/**
+	 * At risk: any item is overdue, or the deadline is within NEAR_DAYS days
+	 * with less than NEAR_DONE percent closed and items open.
+	 *
+	 * @param array<string,int|null> $figures The figures.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.2
+	 */
+	private static function isAtRisk(array $figures): bool {
+		$days = $figures['daysToDeadline'];
+		return $figures['overdue'] > 0
+			|| ($days !== null && $days <= self::NEAR_DAYS && $figures['percentClosed'] < self::NEAR_DONE && $figures['open'] > 0);
+	}//end isAtRisk()
 
 	/**
 	 * Which values were computed and which a person wrote.
@@ -324,21 +377,8 @@ class StatusReportService {
 			throw new StatusReportRefusedException(message: 'A status report needs the register and the schema of the body of work.');
 		}
 
-		$deadline = trim((string) ($input['deadline'] ?? ''));
-		if ($deadline === '') {
-			$deadline = null;
-		}
-
-		if ($deadline !== null && self::day(value: $deadline) === null) {
-			throw new StatusReportRefusedException(message: 'The deadline must be a day, as YYYY-MM-DD.');
-		}
-
-		$closed = array_values(
-			array_filter(array_map('strval', (array) ($input['closedValues'] ?? [])), static fn (string $value): bool => trim($value) !== '')
-		);
-		if ($closed === []) {
-			$closed = self::CLOSED_VALUES;
-		}
+		$deadline = self::deadlineOf(input: $input);
+		$closed   = self::closedValuesOf(input: $input);
 
 		$filters = $input['filters'] ?? [];
 		if (is_array($filters) === false) {
@@ -356,6 +396,46 @@ class StatusReportService {
 			'dueProperty'    => self::nameOr(value: $input['dueProperty'] ?? '', default: 'deadline'),
 		];
 	}//end subject()
+
+	/**
+	 * The deadline of a request: a day as YYYY-MM-DD, or null when it names none.
+	 *
+	 * @param array<string,mixed> $input The request.
+	 *
+	 * @return string|null The deadline.
+	 *
+	 * @throws StatusReportRefusedException When the deadline is not a day.
+	 */
+	private static function deadlineOf(array $input): ?string {
+		$deadline = trim((string) ($input['deadline'] ?? ''));
+		if ($deadline === '') {
+			return null;
+		}
+
+		if (self::day(value: $deadline) === null) {
+			throw new StatusReportRefusedException(message: 'The deadline must be a day, as YYYY-MM-DD.');
+		}
+
+		return $deadline;
+	}//end deadlineOf()
+
+	/**
+	 * The status values that count as closed: the request's non-blank ones, else the defaults.
+	 *
+	 * @param array<string,mixed> $input The request.
+	 *
+	 * @return list<string> The values.
+	 */
+	private static function closedValuesOf(array $input): array {
+		$closed = array_values(
+			array_filter(array_map('strval', (array) ($input['closedValues'] ?? [])), static fn (string $value): bool => trim($value) !== '')
+		);
+		if ($closed === []) {
+			return self::CLOSED_VALUES;
+		}
+
+		return $closed;
+	}//end closedValuesOf()
 
 	/**
 	 * A property name from the request, or the default when it names none.

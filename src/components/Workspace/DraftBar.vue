@@ -232,13 +232,15 @@ export default {
 				return `${this.colleaguesStillSee} ${save}`
 			}
 			if (this.situation === 'editor') {
-				const who = t(
-					'launchpad',
-					'Only {name} or an administrator can publish.',
-					{
-						name: this.ownerName,
-					},
-				)
+				const who = this.ownerName
+					? t(
+							'launchpad',
+							'Only {name} or an administrator can publish.',
+							{
+								name: this.ownerName,
+							},
+						)
+					: t('launchpad', 'Only an administrator can publish.')
 				return `${this.colleaguesStillSee} ${who}`
 			}
 			return this.untilYouPublish

@@ -437,6 +437,7 @@ class StoreServiceTest extends TestCase {
 		$result = $this->serviceResolving(item: self::ITEM)->install(slug: 'sales-overview', userId: 'alice');
 
 		$this->assertFalse($result['success']);
+		$this->assertSame(expected: 'That template could not be installed.', actual: $result['message']);
 		$this->assertNotNull($path);
 		$this->assertFileDoesNotExist($path);
 	}//end testTheTemporaryArchiveIsRemovedWhenTheImportThrows()

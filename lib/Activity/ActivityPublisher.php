@@ -73,23 +73,7 @@ class ActivityPublisher {
 	 * @spec openspec/specs/activity-feed-integration/spec.md
 	 */
 	public function publish(ActivityRow $row, string $recipientUserId): bool {
-		if (in_array(needle: $row->type, haystack: Extension::ALL_EVENTS, strict: true) === false) {
-			$this->tools->logger->warning(
-				message: 'Unknown LaunchPad activity type rejected',
-				context: [
-					'type' => $row->type,
-					'dashboard' => $row->dashboard->uuid,
-				]
-			);
-			return false;
-		}
-
-		if ($row->type === Extension::EVENT_REACTED
-			&& $this->tools->debounce->allowReaction(
-				actorUserId: $row->actorUserId,
-				dashboardUuid: $row->dashboard->uuid
-			) === false
-		) {
+		if ($this->isSuppressed(row: $row) === true) {
 			return false;
 		}
 
@@ -110,6 +94,32 @@ class ActivityPublisher {
 
 		return true;
 	}//end publish()
+
+	/**
+	 * Whether a row is not published: an unknown type, or a reaction the per-actor debounce holds back.
+	 *
+	 * @param ActivityRow $row The activity.
+	 *
+	 * @return bool True when the row is dropped.
+	 */
+	private function isSuppressed(ActivityRow $row): bool {
+		if (in_array(needle: $row->type, haystack: Extension::ALL_EVENTS, strict: true) === false) {
+			$this->tools->logger->warning(
+				message: 'Unknown LaunchPad activity type rejected',
+				context: [
+					'type' => $row->type,
+					'dashboard' => $row->dashboard->uuid,
+				]
+			);
+			return true;
+		}
+
+		return $row->type === Extension::EVENT_REACTED
+			&& $this->tools->debounce->allowReaction(
+				actorUserId: $row->actorUserId,
+				dashboardUuid: $row->dashboard->uuid
+			) === false;
+	}//end isSuppressed()
 
 	/**
 	 * Emit one activity row per recipient in `$recipientUserIds`, plus
@@ -225,6 +235,17 @@ class ActivityPublisher {
 			return 0;
 		}
 
+		return $this->fanOutToUsers(row: $row);
+	}//end publishGlobal()
+
+	/**
+	 * Write the activity for every user (the actor only when the row tells them).
+	 *
+	 * @param ActivityRow $row The activity to write.
+	 *
+	 * @return int The number of rows successfully written.
+	 */
+	private function fanOutToUsers(ActivityRow $row): int {
 		$count = 0;
 		$this->userManager->callForAllUsers(
 			callback: function (IUser $user) use ($row, &$count): void {
@@ -240,7 +261,7 @@ class ActivityPublisher {
 		);
 
 		return $count;
-	}//end publishGlobal()
+	}//end fanOutToUsers()
 
 	/**
 	 * Build the canonical `IEvent` object for a single activity row.
@@ -257,14 +278,7 @@ class ActivityPublisher {
 	 * @return IEvent The fully populated event.
 	 */
 	private function buildEvent(ActivityRow $row, string $recipientUserId): IEvent {
-		$params = array_merge(
-			[
-				'self' => ($row->actorUserId === $recipientUserId),
-				'actor' => $row->actorUserId,
-				'dashboard' => $row->dashboard->name,
-			],
-			$row->extraParams
-		);
+		$params = $this->eventParams(row: $row, recipientUserId: $recipientUserId);
 
 		$event = $this->manager->generateEvent();
 		$event
@@ -288,4 +302,23 @@ class ActivityPublisher {
 
 		return $event;
 	}//end buildEvent()
+
+	/**
+	 * The subject parameters of an event: who acted, on which dashboard, plus the row's extras.
+	 *
+	 * @param ActivityRow $row             The activity to write.
+	 * @param string      $recipientUserId The recipient user ID.
+	 *
+	 * @return array<string, mixed> The parameters.
+	 */
+	private function eventParams(ActivityRow $row, string $recipientUserId): array {
+		return array_merge(
+			[
+				'self' => ($row->actorUserId === $recipientUserId),
+				'actor' => $row->actorUserId,
+				'dashboard' => $row->dashboard->name,
+			],
+			$row->extraParams
+		);
+	}//end eventParams()
 }//end class

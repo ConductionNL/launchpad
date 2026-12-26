@@ -50,6 +50,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(\OCA\LaunchPad\Service\VideoContent::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class DashboardCoEditingTest extends TestCase {
 
 	/**

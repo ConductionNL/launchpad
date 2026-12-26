@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\BackgroundJob;
 
 use OCA\LaunchPad\Kernel\Contracts\TemplateResyncServiceInterface;
+use OCA\LaunchPad\Service\TemplateResyncRequest as ResyncRequest;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\QueuedJob;
 use Psr\Log\LoggerInterface;
@@ -92,10 +93,12 @@ class TemplateResyncJob extends QueuedJob {
 
 		try {
 			$result = $this->resyncService->applyResync(
-				templateId: $request->templateId,
-				strategy: $request->strategy,
-				actingAdminId: $request->actingAdminId,
-				publishCopies: $request->publishCopies
+				request: new ResyncRequest(
+					templateId: $request->templateId,
+					strategy: $request->strategy,
+					publishCopies: $request->publishCopies
+				),
+				actingAdminId: $request->actingAdminId
 			);
 			$this->logCompleted(request: $request, result: $result);
 		} catch (Throwable $t) {

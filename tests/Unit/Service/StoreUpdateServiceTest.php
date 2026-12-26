@@ -35,6 +35,7 @@ use OCA\LaunchPad\Service\StoreInstalls;
 use OCA\LaunchPad\Service\StoreService;
 use OCA\LaunchPad\Service\StoreUpdateFollowUps;
 use OCA\LaunchPad\Service\StoreUpdateService;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
@@ -202,7 +203,7 @@ class StoreUpdateServiceTest extends TestCase {
 		$dashboard = $this->install(type: Dashboard::TYPE_ADMIN_TEMPLATE);
 		$this->offer(version: '1.1.0', widgets: [self::widget(title: 'Wmo cijfers', y: 0)]);
 		$this->resync->expects($this->once())->method('resync')
-			->with($dashboard->getId(), TemplateResyncService::STRATEGY_MERGE, false, 'admin')
+			->with($this->equalTo(new TemplateResyncRequest(templateId: (int)$dashboard->getId(), strategy: TemplateResyncService::STRATEGY_MERGE)), false, 'admin')
 			->willReturn(['affectedCount' => 3]);
 
 		$result = $this->updates->update(slug: 'sociaal-domein', userId: 'admin');

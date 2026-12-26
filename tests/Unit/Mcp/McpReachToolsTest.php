@@ -41,6 +41,7 @@ use OCA\LaunchPad\Service\KioskPlaylistDraft;
 use OCA\LaunchPad\Service\KioskService;
 use OCA\LaunchPad\Service\PublicShareService;
 use OCA\LaunchPad\Service\ShareGrant;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -70,6 +71,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ShareGrant::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TemplateResyncRequest::class)]
 class McpReachToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';
@@ -263,7 +265,7 @@ class McpReachToolsTest extends TestCase {
 		$admin->method('requireAdmin')->willReturn(null);
 		$admin->method('currentUserId')->willReturn('root');
 		$resync->expects($this->once())->method('resync')->willReturnCallback(
-			callback: static fn (int $templateId, string $strategy, bool $dryRun, string $actingAdminId): array => [
+			callback: static fn (TemplateResyncRequest $request, bool $dryRun, string $actingAdminId): array => [
 				'dryRun' => $dryRun,
 				'by' => $actingAdminId,
 			]

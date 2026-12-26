@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The Roles and permissions admin tab as board LpAdminRoles draws it, with

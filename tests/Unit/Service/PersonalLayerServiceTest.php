@@ -64,8 +64,7 @@ class PersonalLayerServiceTest extends TestCase {
 		$saved = $service->save(
 			userId: 'handler-anna',
 			dashboardId: 7,
-			overrides: [1 => ['sortOrder' => 10], 2 => ['sortOrder' => 11, 'gridWidth' => 4]],
-			hide: [3],
+			arrangement: ['overrides' => [1 => ['sortOrder' => 10], 2 => ['sortOrder' => 11, 'gridWidth' => 4]], 'hidden' => [3]],
 			placements: $this->dashboardOfSix()
 		);
 		$this->assertSame(['saved' => true], $saved);
@@ -87,8 +86,7 @@ class PersonalLayerServiceTest extends TestCase {
 		$refused = $service->save(
 			userId: 'handler-anna',
 			dashboardId: 7,
-			overrides: [1 => ['sortOrder' => 9]],
-			hide: [4],
+			arrangement: ['overrides' => [1 => ['sortOrder' => 9]], 'hidden' => [4]],
 			placements: $placements
 		);
 
@@ -105,7 +103,7 @@ class PersonalLayerServiceTest extends TestCase {
 
 	public function testAPlacementMadeCompulsoryAfterTheFactIsShownAgain(): void {
 		$service = $this->service();
-		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [], hide: [4], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-anna', dashboardId: 7, arrangement: ['overrides' => [], 'hidden' => [4]], placements: $this->dashboardOfSix());
 
 		// The administrator marks the widget compulsory later. The hidden
 		// entry is still in her layer, and the widget comes back.
@@ -119,8 +117,7 @@ class PersonalLayerServiceTest extends TestCase {
 		$service->save(
 			userId: 'handler-anna',
 			dashboardId: 7,
-			overrides: [1 => ['sortOrder' => 5]],
-			hide: [3],
+			arrangement: ['overrides' => [1 => ['sortOrder' => 5]], 'hidden' => [3]],
 			placements: $this->dashboardOfSix()
 		);
 		$this->assertCount(1, $this->stored);
@@ -143,11 +140,10 @@ class PersonalLayerServiceTest extends TestCase {
 		$service->save(
 			userId: 'handler-anna',
 			dashboardId: 7,
-			overrides: [
+			arrangement: ['overrides' => [
 				1 => ['sortOrder' => 2, 'customTitle' => 'Mine', 'isCompulsory' => 1],
 				99 => ['sortOrder' => 1],
-			],
-			hide: [3, 99],
+			], 'hidden' => [3, 99]],
 			placements: $this->dashboardOfSix()
 		);
 
@@ -161,8 +157,7 @@ class PersonalLayerServiceTest extends TestCase {
 		$service->save(
 			userId: 'handler-anna',
 			dashboardId: 7,
-			overrides: [1 => ['sortOrder' => 2], 5 => ['gridWidth' => 3]],
-			hide: [3],
+			arrangement: ['overrides' => [1 => ['sortOrder' => 2], 5 => ['gridWidth' => 3]], 'hidden' => [3]],
 			placements: $this->dashboardOfSix()
 		);
 
@@ -177,7 +172,7 @@ class PersonalLayerServiceTest extends TestCase {
 
 	public function testALayerLeftEmptyByTheSweepIsRemovedEntirely(): void {
 		$service = $this->service();
-		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [5 => ['gridWidth' => 3]], hide: [3], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-anna', dashboardId: 7, arrangement: ['overrides' => [5 => ['gridWidth' => 3]], 'hidden' => [3]], placements: $this->dashboardOfSix());
 
 		$service->pruneOrphans(userId: 'handler-anna', dashboardId: 7, liveIds: [1, 2]);
 
@@ -188,9 +183,9 @@ class PersonalLayerServiceTest extends TestCase {
 
 	public function testTheDashboardSweepPrunesEveryPersonsLayerAndNoOtherDashboard(): void {
 		$service = $this->service();
-		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [1 => ['sortOrder' => 2], 5 => ['gridWidth' => 3]], hide: [], placements: $this->dashboardOfSix());
-		$service->save(userId: 'handler-ben', dashboardId: 7, overrides: [], hide: [3, 4], placements: $this->dashboardOfSix());
-		$service->save(userId: 'handler-anna', dashboardId: 8, overrides: [5 => ['gridWidth' => 3]], hide: [], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-anna', dashboardId: 7, arrangement: ['overrides' => [1 => ['sortOrder' => 2], 5 => ['gridWidth' => 3]], 'hidden' => []], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-ben', dashboardId: 7, arrangement: ['overrides' => [], 'hidden' => [3, 4]], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-anna', dashboardId: 8, arrangement: ['overrides' => [5 => ['gridWidth' => 3]], 'hidden' => []], placements: $this->dashboardOfSix());
 
 		$dropped = $service->pruneDashboard(dashboardId: 7, liveIds: [1, 2]);
 
@@ -210,10 +205,10 @@ class PersonalLayerServiceTest extends TestCase {
 	 */
 	public function testASecondSaveUpdatesTheSameLayer(): void {
 		$service = $this->service();
-		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [1 => ['sortOrder' => 2]], hide: [], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-anna', dashboardId: 7, arrangement: ['overrides' => [1 => ['sortOrder' => 2]], 'hidden' => []], placements: $this->dashboardOfSix());
 		$first = $this->stored['handler-anna|7'];
 
-		$this->assertSame(['saved' => true], $service->save(userId: 'handler-anna', dashboardId: 7, overrides: [], hide: [4], placements: $this->dashboardOfSix()));
+		$this->assertSame(['saved' => true], $service->save(userId: 'handler-anna', dashboardId: 7, arrangement: ['overrides' => [], 'hidden' => [4]], placements: $this->dashboardOfSix()));
 
 		$this->assertCount(1, $this->stored);
 		$this->assertSame($first, $this->stored['handler-anna|7']);
@@ -232,7 +227,7 @@ class PersonalLayerServiceTest extends TestCase {
 		$this->assertSame(0, $service->pruneOrphans(userId: 'handler-anna', dashboardId: 7, liveIds: [1]));
 		$this->assertSame(0, $service->pruneOrphans(userId: '', dashboardId: 7, liveIds: [1]));
 
-		$service->save(userId: 'handler-anna', dashboardId: 7, overrides: [1 => ['sortOrder' => 2]], hide: [2], placements: $this->dashboardOfSix());
+		$service->save(userId: 'handler-anna', dashboardId: 7, arrangement: ['overrides' => [1 => ['sortOrder' => 2]], 'hidden' => [2]], placements: $this->dashboardOfSix());
 		$this->assertSame(0, $service->pruneOrphans(userId: 'handler-anna', dashboardId: 7, liveIds: [1, 2, 3]));
 		$this->assertSame([1 => ['sortOrder' => 2]], $this->stored['handler-anna|7']->overridesArray());
 		$this->assertSame([2], $this->stored['handler-anna|7']->hiddenArray());

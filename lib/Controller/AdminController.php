@@ -30,6 +30,7 @@ use OCA\LaunchPad\Exception\ResourceException;
 use OCA\LaunchPad\ResponseDefinitions;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\ResourceService;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -369,11 +370,9 @@ class AdminController extends Controller {
 
 		try {
 			$result = $this->templates->resyncService->resync(
-				templateId: $id,
-				strategy: $strategy,
+				request: new TemplateResyncRequest(templateId: $id, strategy: $strategy, publishCopies: $publishCopies),
 				dryRun: $dryRun,
-				actingAdminId: $actingAdminId,
-				publishCopies: $publishCopies
+				actingAdminId: $actingAdminId
 			);
 
 			return $this->context->responseHelper->success(data: $result);

@@ -97,6 +97,27 @@ class ArchiveParser {
 	 * @spec openspec/specs/confluence-html-import/spec.md
 	 */
 	public function parse(string $zipPath): ParsedArchive {
+		$zip = $this->openZip(zipPath: $zipPath);
+
+		try {
+			return $this->archiveOf(entries: $this->collectEntries(zip: $zip));
+		} finally {
+			$zip->close();
+		}
+	}//end parse()
+
+	/**
+	 * Open the export read-only.
+	 *
+	 * @param string $zipPath Absolute path to the export ZIP.
+	 *
+	 * @return ZipArchive The opened archive; the caller closes it.
+	 *
+	 * @throws InvalidArgumentException When the file is missing or not a ZIP.
+	 *
+	 * @spec openspec/specs/confluence-html-import/spec.md
+	 */
+	private function openZip(string $zipPath): ZipArchive {
 		if (file_exists(filename: $zipPath) === false) {
 			throw new InvalidArgumentException(
 				message: 'Confluence export not found: ' . $zipPath
@@ -110,45 +131,64 @@ class ArchiveParser {
 			);
 		}
 
-		try {
-			$entries = $this->collectEntries(zip: $zip);
+		return $zip;
+	}//end openZip()
 
-			if ($entries['indexHtml'] === null) {
-				throw new InvalidArgumentException(
-					message: 'index.html not found in archive'
-				);
-			}
-
-			$orderMap = $this->extractPageOrderFromIndex(html: $entries['indexHtml']);
-			$pages = [];
-			$warnings = [];
-
-			foreach ($entries['htmlFiles'] as $relPath => $html) {
-				$page = $this->parsePage(
-					relPath: $relPath,
-					html: $html,
-					orderMap: $orderMap
-				);
-				if ($page === null) {
-					$warnings[] = 'Failed to parse ' . $relPath;
-					continue;
-				}
-
-				$pages[] = $page;
-			}
-
-			$this->applyDirectoryHierarchy(pages: $pages);
-
-			return new ParsedArchive(
-				pages: $pages,
-				attachments: $entries['attachments'],
-				images: $entries['images'],
-				warnings: $warnings
+	/**
+	 * Parse the collected entries into pages in the export's order and
+	 * folder hierarchy, with a warning for each page that does not parse.
+	 *
+	 * @param array{indexHtml: string|null, htmlFiles: array<string, string>, attachments: string[], images: string[]} $entries The entries read.
+	 *
+	 * @return ParsedArchive The parsed archive.
+	 *
+	 * @throws InvalidArgumentException When the export has no index.html.
+	 *
+	 * @spec openspec/specs/confluence-html-import/spec.md
+	 */
+	private function archiveOf(array $entries): ParsedArchive {
+		if ($entries['indexHtml'] === null) {
+			throw new InvalidArgumentException(
+				message: 'index.html not found in archive'
 			);
-		} finally {
-			$zip->close();
-		}//end try
-	}//end parse()
+		}
+
+		$orderMap = $this->extractPageOrderFromIndex(html: $entries['indexHtml']);
+		[$pages, $warnings] = $this->parsePages(htmlFiles: $entries['htmlFiles'], orderMap: $orderMap);
+
+		$this->applyDirectoryHierarchy(pages: $pages);
+
+		return new ParsedArchive(
+			pages: $pages,
+			attachments: $entries['attachments'],
+			images: $entries['images'],
+			warnings: $warnings
+		);
+	}//end archiveOf()
+
+	/**
+	 * Parse every HTML entry, collecting a warning for each one that fails.
+	 *
+	 * @param array<string, string> $htmlFiles The HTML entries by relative path.
+	 * @param array<string, int>    $orderMap  The page order read from index.html.
+	 *
+	 * @return array{0: array, 1: string[]} The parsed pages and the warnings.
+	 */
+	private function parsePages(array $htmlFiles, array $orderMap): array {
+		$pages    = [];
+		$warnings = [];
+		foreach ($htmlFiles as $relPath => $html) {
+			$page = $this->parsePage(relPath: $relPath, html: $html, orderMap: $orderMap);
+			if ($page === null) {
+				$warnings[] = 'Failed to parse ' . $relPath;
+				continue;
+			}
+
+			$pages[] = $page;
+		}
+
+		return [$pages, $warnings];
+	}//end parsePages()
 
 	/**
 	 * Read every relevant entry out of the ZIP into memory.
@@ -248,20 +288,11 @@ class ArchiveParser {
 		$lower = strtolower(string: $name);
 
 		if ($lower === 'index.html') {
-			return $this->collectIndexHtml(
-				zip: $zip,
-				index: $index,
-				entries: $entries
-			);
+			return $this->collectIndexHtml(zip: $zip, index: $index, entries: $entries);
 		}
 
 		if (str_ends_with(haystack: $lower, needle: '.html') === true) {
-			return $this->collectPageHtml(
-				zip: $zip,
-				index: $index,
-				name: $name,
-				entries: $entries
-			);
+			return $this->collectPageHtml(zip: $zip, index: $index, name: $name, entries: $entries);
 		}
 
 		if (str_starts_with(haystack: $lower, needle: 'attachments/') === true) {
@@ -271,7 +302,6 @@ class ArchiveParser {
 
 		if (str_starts_with(haystack: $lower, needle: 'images/') === true) {
 			$entries->collected['images'][] = $name;
-			return true;
 		}
 
 		return true;
@@ -504,31 +534,44 @@ class ArchiveParser {
 		$xpath = new DOMXPath(document: $doc);
 
 		foreach (self::BODY_SELECTORS as $selector) {
-			$nodes = $xpath->query(expression: $selector);
-			if ($nodes === false || $nodes->length === 0) {
-				continue;
-			}
-
-			$node = $nodes->item(index: 0);
-			if ($node === null) {
-				continue;
-			}
-
-			$this->stripUnwanted(xpath: $xpath, root: $node);
-
-			$out = '';
-			foreach ($node->childNodes as $child) {
-				$out .= $doc->saveHTML(node: $child);
-			}
-
-			$trimmed = trim(self::restoreStorageMarkup(html: $out));
+			$trimmed = $this->bodyForSelector(doc: $doc, xpath: $xpath, selector: $selector);
 			if ($trimmed !== '') {
 				return $trimmed;
 			}
-		}//end foreach
+		}
 
 		return $this->extractBodyFallback(html: $html);
 	}//end extractBody()
+
+	/**
+	 * The cleaned inner HTML of the first node a selector matches, empty when none matches or it holds nothing.
+	 *
+	 * @param DOMDocument $doc      The parsed page.
+	 * @param DOMXPath    $xpath    The page's XPath.
+	 * @param string      $selector The body selector.
+	 *
+	 * @return string
+	 */
+	private function bodyForSelector(DOMDocument $doc, DOMXPath $xpath, string $selector): string {
+		$nodes = $xpath->query(expression: $selector);
+		$node  = null;
+		if ($nodes !== false && $nodes->length > 0) {
+			$node = $nodes->item(index: 0);
+		}
+
+		if ($node === null) {
+			return '';
+		}
+
+		$this->stripUnwanted(xpath: $xpath, root: $node);
+
+		$out = '';
+		foreach ($node->childNodes as $child) {
+			$out .= $doc->saveHTML(node: $child);
+		}
+
+		return trim(self::restoreStorageMarkup(html: $out));
+	}//end bodyForSelector()
 
 	/**
 	 * Hide Confluence storage markup from the HTML parser, which drops the

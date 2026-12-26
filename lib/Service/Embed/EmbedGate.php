@@ -133,14 +133,7 @@ class EmbedGate {
 	public function authenticate(IRequest $request, bool $allowQuery): array {
 		$credentials = $this->credentials(request: $request, allowQuery: $allowQuery);
 		if ($credentials === null) {
-			throw new EmbedRefusalException(
-				status: 401,
-				body: [
-					'error' => 'missing_token',
-					'message' => 'No token provided. Include ?token=<jwt> or use the Authorization: Bearer <jwt> header',
-				],
-				headers: ['WWW-Authenticate' => 'Bearer']
-			);
+			throw self::missingToken();
 		}
 
 		try {
@@ -167,6 +160,22 @@ class EmbedGate {
 
 		return ['token' => $token, 'form' => $credentials['form']];
 	}//end authenticate()
+
+	/**
+	 * The 401 for a request that carries no token.
+	 *
+	 * @return EmbedRefusalException The refusal.
+	 */
+	private static function missingToken(): EmbedRefusalException {
+		return new EmbedRefusalException(
+			status: 401,
+			body: [
+				'error' => 'missing_token',
+				'message' => 'No token provided. Include ?token=<jwt> or use the Authorization: Bearer <jwt> header',
+			],
+			headers: ['WWW-Authenticate' => 'Bearer']
+		);
+	}//end missingToken()
 
 	/**
 	 * The 403 for a request the token's scope does not allow, or null. GET and

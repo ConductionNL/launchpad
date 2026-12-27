@@ -575,7 +575,7 @@ class HealthPingService {
 			connectTimeout: self::CONNECT_TIMEOUT,
 			timeout: self::REQUEST_TIMEOUT,
 			guard: new EgressGuard(),
-			reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+			reach: EgressGuard::reachFor(appConfig: $this->settings->appConfig)
 		))
 			->send(client: $this->transport->clientService->newClient(), url: $url);
 	}//end sendPing()

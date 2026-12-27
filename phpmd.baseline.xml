@@ -77,7 +77,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/LiveTileListMapper.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/RoleFeaturePermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/StatusReport/StatusReportService.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/TileLinkValidator.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/Dashboard.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/WidgetPlacement.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnnouncementController.php"/>

@@ -550,6 +550,7 @@ Tile click recording MUST reuse the existing `launchpad.analytics_enabled` globa
 - AND the system MUST NOT persist any per-event row
 
 #### Scenario: Per-user opt-out makes that user's clicks a no-op
+@e2e exclude covered by tests/Unit/Controller/TileAnalyticsControllerTest.php::testRecordClickReturns204EvenWhenServiceNoOps (phpunit: 204 when the service records nothing) and tests/Unit/Service/TileAnalyticsServiceTest.php::testRecordClickSkipsWhenUserOptedOut (phpunit: no counter is touched and no viewer hash is checked)
 
 - GIVEN user "eve" has set `launchpad.user_setting.analytics_optout = true`
 - WHEN she sends `POST /api/tile-click/plc-105`

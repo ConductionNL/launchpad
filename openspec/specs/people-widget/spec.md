@@ -159,6 +159,7 @@ Response shape:
 ```
 
 #### Scenario: Fetch first page of users
+@e2e exclude covered in part by tests/Unit/Service/PeopleWidgetServiceTest.php::testListUsersReturnsPaginationShape (phpunit: a page of 2 of 3 users returns total 3, hasMore true, the empty email omitted and the avatar route; the 150 users of the scenario are 3 in the test)
 - **GIVEN** 150 visible users
 - **WHEN** client sends `GET /api/people?limit=50&offset=0`
 - **THEN** the system MUST return HTTP 200 with the first 50 users
@@ -173,18 +174,21 @@ Response shape:
 - **AND** results MUST NOT overlap with the first page
 
 #### Scenario: Last page returns hasMore false
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testListUsersLastPageHasMoreFalse (phpunit: a window that holds all users returns hasMore false and the full total)
 - **GIVEN** the last page of results (fewer users remaining than limit)
 - **WHEN** client fetches that page
 - **THEN** `hasMore` MUST be `false`
 - **AND** `total` MUST reflect the full result count
 
 #### Scenario: limit exceeds maximum returns 400
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testListUsersRejectsLimitOverMax (phpunit: a limit above MAX_LIMIT is refused) and tests/Unit/Controller/PeopleWidgetControllerTest.php::testReturns400WithTheMessageOfARefusedWindow (phpunit: the refusal becomes HTTP 400 carrying the "limit must be between 1 and 100" message)
 - **GIVEN** client sends `GET /api/people?limit=200`
 - **WHEN** request is processed
 - **THEN** the system MUST return HTTP 400
 - **AND** response MUST contain a clear error message indicating the maximum is 100
 
 #### Scenario: Invalid offset or limit type handled
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testListUsersRejectsNegativeOffset (phpunit: a negative offset is refused) and tests/Unit/Controller/PeopleWidgetControllerTest.php::testReturns400ForANonIntegerLimit (phpunit: limit "abc" gives HTTP 400 "limit must be an integer" and the directory is not read)
 - **GIVEN** a malformed offset or limit (e.g. negative or non-integer)
 - **WHEN** client sends the request
 - **THEN** the system MUST return HTTP 400 with a clear error message
@@ -233,6 +237,7 @@ Days-to-birthday display logic MUST be computed client-side from the returned `b
 **NOTE (Feb-29 guard)**: The `within_next_days` filter operator constructs the current-year birthday date as `YYYY-MM-DD` from the stored month-day without a Feb-29 guard. This will throw an exception on non-leap years for users with a Feb-29 birthday. A guard must be added (see Open Follow-Ups).
 
 #### Scenario: Upcoming birthday returned as ISO string
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testBirthdateIsNormalisedToIso (phpunit: the stored 10-06-1990 is returned as 1990-06-10)
 - **GIVEN** today is 2026-05-15
 - **AND** user "alice" has birthdate stored as "10-06-1990"
 - **WHEN** system returns alice's profile
@@ -260,6 +265,7 @@ Days-to-birthday display logic MUST be computed client-side from the returned `b
 - **THEN** dave's entry MUST NOT include a `birthdate` field
 
 #### Scenario: showBirthdays false omits birthdate
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testShowBirthdaysFalseStripsBirthdate (phpunit: with showBirthdays false the entry has no birthdate key)
 - **GIVEN** placement config has `showBirthdays: false`
 - **WHEN** system computes results
 - **THEN** all entries MUST NOT include a `birthdate` field
@@ -284,12 +290,14 @@ Group filtering is implemented via `IGroupManager::get($groupId)->getUsers()`. A
 - **AND** `groups` field MUST show all groups the user belongs to (not just the matched group)
 
 #### Scenario: Multiple group values (union)
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testGroupFilterUnionDeduplicates (phpunit: management and product with a shared member list alice, bob and carol once each, total 3)
 - **GIVEN** `filters: [{"fieldName": "group", "operator": "in", "values": ["management", "product"]}]`
 - **WHEN** system fetches user list
 - **THEN** users in either "management" OR "product" MUST be returned
 - **AND** users belonging to both groups MUST appear only once (deduplicated)
 
 #### Scenario: Unknown group name handled gracefully
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testUnknownGroupYieldsZeroUsersWithoutError (phpunit: an unknown group gives no users, total 0 and hasMore false, no exception)
 - **GIVEN** `filters: [{"fieldName": "group", "operator": "in", "values": ["nonexistent-group"]}]`
 - **WHEN** system fetches user list
 - **THEN** no users MUST be returned (the unknown group yields zero users)

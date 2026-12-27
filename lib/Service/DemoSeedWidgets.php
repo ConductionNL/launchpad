@@ -75,6 +75,13 @@ class DemoSeedWidgets {
 	];
 
 	/**
+	 * Turns a seed tile's count source into the stored shape (REQ-ICT-002).
+	 *
+	 * @var SeedTileCountSource
+	 */
+	private readonly SeedTileCountSource $countSources;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, array<string, mixed>> $tiles       The seed's tile catalogue, keyed by tile key.
@@ -89,6 +96,7 @@ class DemoSeedWidgets {
 		private readonly array $enabledApps,
 		private readonly ?Closure $imagePath = null,
 	) {
+		$this->countSources = new SeedTileCountSource();
 	}//end __construct()
 
 	/**
@@ -368,7 +376,7 @@ class DemoSeedWidgets {
 		// REQ-ICT-004: the tile renders through its theme token; REQ-ICT-002:
 		// it reads its count live from its source, never a static value.
 		$content = ['colour' => $colour, 'colourToken' => '--sc-' . $colour];
-		$source  = $this->countSourceOf(source: $tile['countSource'] ?? null);
+		$source  = $this->countSources->normalise(source: $tile['countSource'] ?? null);
 		if ($source !== null) {
 			$content['countSource'] = $source;
 		}
@@ -386,38 +394,6 @@ class DemoSeedWidgets {
 			'content'             => $content,
 		];
 	}//end launcherTileFields()
-
-	/**
-	 * A catalogue count source in the shape a launcher tile reads: a
-	 * register source with its register, schema and filter, or the items of
-	 * a Nextcloud dashboard widget.
-	 *
-	 * @param mixed $source The catalogue's count source.
-	 *
-	 * @return array<string, mixed>|null The tile's count source, null for none.
-	 *
- * @spec openspec/changes/archive/2026-11-25-icon-only-app-tiles/specs/tiles/spec.md#requirement-an-app-tile-shows-a-live-count-req-ict-002
-	 */
-	private function countSourceOf(mixed $source): ?array {
-		if (is_array($source) === false) {
-			return null;
-		}
-
-		if (is_string($source['dashboardWidget'] ?? null) === true && $source['dashboardWidget'] !== '') {
-			return ['type' => 'nc-widget', 'widgetId' => $source['dashboardWidget']];
-		}
-
-		if (is_string($source['register'] ?? null) === true && is_string($source['schema'] ?? null) === true) {
-			$filter = [];
-			if (is_array($source['filter'] ?? null) === true) {
-				$filter = $source['filter'];
-			}
-
-			return ['type' => 'register', 'register' => $source['register'], 'schema' => $source['schema'], 'filter' => $filter];
-		}
-
-		return null;
-	}//end countSourceOf()
 
 	/**
 	 * A readable name for a skipped entry.

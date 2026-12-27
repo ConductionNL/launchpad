@@ -1172,7 +1172,7 @@ class DashboardService {
 	public function deleteDashboard(
 		int $dashboardId,
 		string $userId,
-		bool $cascade = false,
+		bool $cascade,
 	): void {
 		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
 		$this->limits->publicShareContext?->requireMutable();

@@ -189,7 +189,7 @@ class DashboardCascadeEventDispatchTest extends TestCase {
 			));
 
 		$service = $this->buildDashboardService();
-		$service->deleteDashboard(dashboardId: 42, userId: 'alice');
+		$service->deleteDashboard(dashboardId: 42, userId: 'alice', cascade: false);
 	}//end testDeleteDashboardDispatchesEvent()
 
 	/**
@@ -204,7 +204,7 @@ class DashboardCascadeEventDispatchTest extends TestCase {
 		$this->eventDispatcher->expects($this->never())->method('dispatchTyped');
 
 		$service = $this->buildDashboardService();
-		$service->deleteDashboard(dashboardId: 42, userId: 'alice');
+		$service->deleteDashboard(dashboardId: 42, userId: 'alice', cascade: false);
 	}//end testDeleteDashboardSkipsEventWhenUuidEmpty()
 
 	// =========================================================================

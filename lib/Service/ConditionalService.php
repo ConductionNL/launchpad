@@ -430,7 +430,7 @@ class ConditionalService implements ConditionalServiceInterface {
 		int $placementId,
 		string $ruleType,
 		array $ruleConfig,
-		bool $isInclude = true,
+		bool $isInclude,
 	): ConditionalRule {
 		$rule = new ConditionalRule();
 		$rule->setWidgetPlacementId(

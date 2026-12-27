@@ -23,6 +23,7 @@ namespace Unit\Service\ActivityReport;
 
 use OCA\LaunchPad\Service\ActivityReport\ActivityEventReader;
 use OCA\LaunchPad\Service\ActivityReport\ActivityReportingPolicy;
+use OCA\LaunchPad\Service\ActivityReport\ActivityReportDisabledException;
 use OCA\LaunchPad\Service\ActivityReport\ActivityReportRefusedException;
 use OCA\LaunchPad\Service\ActivityReport\ActivityReportService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -69,7 +70,8 @@ class ActivityReportServiceTest extends TestCase {
 			$this->fail('the read was not refused');
 		} catch (ActivityReportRefusedException $refused) {
 			$this->assertSame(403, $refused->statusCode);
-			$this->assertTrue($refused->disabled);
+			$this->assertInstanceOf(ActivityReportDisabledException::class, $refused);
+			$this->assertTrue($refused->isDisabled());
 			$this->assertSame(ActivityReportService::DISABLED_MESSAGE, $refused->getMessage());
 		}
 

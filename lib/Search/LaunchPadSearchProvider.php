@@ -168,6 +168,8 @@ class LaunchPadSearchProvider implements IProvider {
 	 *      hit/miss, result cap), not of nested logic. Each branch is a flat
 	 *      early return, so the paths multiply without the method getting
 	 *      harder to follow.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult is built through its static factories, which is how Nextcloud's search API is used.
 	 */
 	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {

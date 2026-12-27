@@ -452,6 +452,8 @@ class HealthPingService {
 	 * @return string[] Validation error codes; empty when the config is valid.
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList is a stateless helper of pure functions.
 	 */
 	public function validateConfig(array $config): array {
 		if (($config['healthPingEnabled'] ?? false) !== true) {
@@ -569,6 +571,8 @@ class HealthPingService {
 	 * @return IResponse The response.
 	 *
 	 * @throws Throwable When the request fails.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard is a stateless helper of pure functions.
 	 */
 	private function sendPing(string $url): IResponse {
 		return (new NoRedirectGet(
@@ -612,6 +616,8 @@ class HealthPingService {
 	 * @return string|null The URL, or null when it may not be pinged.
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList is a stateless helper of pure functions.
 	 */
 	private function pingableUrl(array $config): ?string {
 		$url = trim(string: (string)($config['healthUrl'] ?? ''));

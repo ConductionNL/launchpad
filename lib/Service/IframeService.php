@@ -147,6 +147,8 @@ class IframeService {
 	 * @param string $url The embed URL, already allowed.
 	 *
 	 * @return IResponse|null The response, or null when the request failed.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard is a stateless helper of pure functions.
 	 */
 	private function probeResponse(string $url): ?IResponse {
 		try {

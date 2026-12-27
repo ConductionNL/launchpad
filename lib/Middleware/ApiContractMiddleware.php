@@ -140,6 +140,8 @@ class ApiContractMiddleware extends Middleware {
 	 * @return Response The same response, decorated.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) ApiPathAliases is a stateless helper of pure functions.
 	 */
 	private function decorate(Response $response): Response {
 		if ($this->isApiRequest() === false) {

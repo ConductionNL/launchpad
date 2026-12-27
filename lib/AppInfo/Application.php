@@ -62,6 +62,8 @@ class Application extends App implements IBootstrap {
 	 *      parameter. This boot step only installs a process-level libxml
 	 *      entity loader, which needs nothing from the context, but the
 	 *      parameter cannot be dropped without breaking the interface.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) OCP\Util is Nextcloud's static asset API, which has no injectable form.
 	 */
 	#[\Override]
 	public function boot(IBootContext $context): void {

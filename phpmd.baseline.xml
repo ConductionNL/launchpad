@@ -61,7 +61,6 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PeopleWidgetService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Controller/AnnouncementController.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Controller/EmbedTokenApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/DashboardShareMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/WidgetPlacementMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/CatalogueService.php"/>

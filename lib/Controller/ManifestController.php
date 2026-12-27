@@ -253,7 +253,11 @@ class ManifestController extends Controller {
 				]
 			);
 
-			return (is_array($ownedResults) === true) ? $ownedResults : [];
+			if (is_array($ownedResults) === false) {
+				return [];
+			}
+
+			return $ownedResults;
 		} catch (DoesNotExistException $e) {
 			// The 'mydash' register or 'dashboard' schema has not been
 			// provisioned in OpenRegister on this instance yet. That simply

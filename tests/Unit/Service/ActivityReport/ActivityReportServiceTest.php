@@ -69,7 +69,6 @@ class ActivityReportServiceTest extends TestCase {
 			$this->fail('the read was not refused');
 		} catch (ActivityReportRefusedException $refused) {
 			$this->assertSame(403, $refused->statusCode);
-			$this->assertTrue($refused->disabled);
 			$this->assertSame(ActivityReportService::DISABLED_MESSAGE, $refused->getMessage());
 		}
 

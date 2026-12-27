@@ -73,7 +73,7 @@ class ActivityReportControllerTest extends TestCase {
 
 	public function testARefusalAnswersItsStatusSentenceAndTheSwitch(): void {
 		$reports = $this->createMock(ActivityReportService::class);
-		$reports->method('report')->willThrowException(new ActivityReportRefusedException(ActivityReportService::DISABLED_MESSAGE, 403, true));
+		$reports->method('report')->willThrowException(new ActivityReportRefusedException(ActivityReportService::DISABLED_MESSAGE, 403));
 		$policy = $this->createMock(ActivityReportingPolicy::class);
 		$policy->method('isEnabled')->willReturn(false);
 

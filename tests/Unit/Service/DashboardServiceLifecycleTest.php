@@ -455,6 +455,20 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testGroupAccessFollowsAMembershipThatChanges()
 
 	/**
+	 * A UUID is stored as the user's explicit default-dashboard pin and
+	 * nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testADefaultPreferenceIsStoredForTheUser(): void {
+		$this->config->expects($this->once())->method('setUserValue')
+			->with(userId: 'alice', appName: 'launchpad', key: DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY, value: 'u-9');
+		$this->config->expects($this->never())->method('deleteUserValue');
+
+		$this->service()->setDefaultPreference(userId: 'alice', uuid: 'u-9');
+	}//end testADefaultPreferenceIsStoredForTheUser()
+
+	/**
 	 * An empty UUID clears the default-dashboard preference instead of
 	 * storing an empty one.
 	 *

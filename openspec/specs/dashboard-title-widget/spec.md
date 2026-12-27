@@ -54,11 +54,17 @@ page SHALL show one in memory at the top outside edit mode, until the repair ste
 - **WHEN** the create response arrives
 - **THEN** its placements hold one `title` widget at `(x:0, y:0, w:12, h:2)` before any other placement
 
+@e2e exclude creating a dashboard on the shared test instance adds one for every user there; the title placement at (0, 0, 12, 2), compulsory, is asserted by tests/Unit/Service/TitlePlacementServiceTest.php::testANewDashboardGetsItsTitleAtTheTopFullWidth
+
+
 #### Scenario: A second title is refused
 
 - **GIVEN** "Projecten" has its title widget
 - **WHEN** a client posts a second placement with `widgetId: title`
 - **THEN** the API answers 409 and the dashboard still has one title widget
+
+@e2e exclude covered by tests/Unit/Service/TitlePlacementServiceTest.php::testASecondTitleIsRefused (phpunit: nothing is inserted, TitleWidgetException) and tests/Unit/Controller/WidgetApiControllerTitleAndTileTest.php::testAddingASecondTitleWidgetAnswers409 (phpunit: the controller answers 409 with the reason)
+
 
 #### Scenario: A showcase without a title gets one on import
 @e2e exclude installing a showcase on the shared test instance adds a dashboard for every user there; the move down by 2 on import is asserted by tests/Unit/Service/TitlePlacementServiceTest.php::testAShowcaseWithoutTitleMovesItsWidgetsDownByTwo
@@ -88,6 +94,9 @@ me" SHALL NOT render on the title widget, also when its placement is not flagged
 - **GIVEN** the title placement id 10 on Pieter's dashboard
 - **WHEN** he sends `DELETE /api/widgets/10`
 - **THEN** the system answers 409 and the placement still exists
+
+@e2e exclude covered by tests/Unit/Service/TitlePlacementServiceTest.php::testTheTitleIsNotRemoved (phpunit: nothing is deleted) and tests/Unit/Controller/WidgetApiControllerTitleAndTileTest.php::testRemovingTheTitleWidgetAnswers409 (phpunit: the controller answers 409)
+
 
 #### Scenario: Hide for me skips the title
 
@@ -350,10 +359,16 @@ variable `--lp-cell-end-trim`, and SHALL write nothing when the option is left o
 - **WHEN** the dashboard renders
 - **THEN** the title's grid item carries `--lp-cell-end-trim: 19.4px`
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.cellEndTrim.spec.js "writes the trim on the grid item" (vitest: the property on the grid item reads 19.4px)
+
+
 #### Scenario: A placement without a trim
 - **GIVEN** a title placement without `cellEndTrim`
 - **WHEN** the dashboard renders
 - **THEN** the grid item carries no `--lp-cell-end-trim` and the page looks as before
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.cellEndTrim.spec.js "writes nothing when left out or out of range" (vitest: no property when the key is left out, out of range or not a number)
+
 
 ### Requirement: REQ-TTL-015 A title can hide the page's controls
 
@@ -385,15 +400,24 @@ Without them the date line SHALL be the date alone.
 - **WHEN** a Dutch reader opens the page on Monday 30 November 2026
 - **THEN** the line above the greeting reads "maandag 30 november 2026 · team registratie Utrecht · week 49"
 
+@e2e exclude the text depends on the clock of the run; asserted with a fixed moment by src/utils/__tests__/titleWidget.spec.js "adds the context and the week after the date when asked" (vitest, Tuesday 24 November 2026: the date, the context and week 48 in that order)
+
+
 #### Scenario: Nothing asked
 - **GIVEN** a title with `heading` "greeting" and neither key
 - **WHEN** the page renders
 - **THEN** the line above the greeting is the date alone
 
+@e2e exclude the text depends on the clock of the run; asserted with a fixed moment by src/utils/__tests__/titleWidget.spec.js "writes only the date by default" (vitest)
+
+
 #### Scenario: The date is off
 - **GIVEN** a title with `showDate` false and both keys set
 - **WHEN** the page renders
 - **THEN** no date line is drawn
+
+@e2e exclude covered by src/utils/__tests__/titleWidget.spec.js "writes no date line when the date is off, whatever else is asked" (vitest: the date line is empty with the context and the week set)
+
 
 ### Requirement: REQ-TTL-014 A figure's second line shows in the reader's language
 

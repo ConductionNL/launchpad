@@ -225,6 +225,34 @@ class OrphanedDataCleanupServiceTest extends TestCase {
 	}
 
 	/**
+	 * A fresh full scan MUST be stored under the scan key for exactly
+	 * five minutes, so the next scan inside the TTL is served from cache.
+	 *
+	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
+	 *
+	 * @return void
+	 */
+	public function testFullScanIsCachedForFiveMinutesUnderTheScanKey(): void {
+		$a = $this->makeCategory(name: 'a', count: 3);
+
+		$this->registry->method('getCategoryNames')->willReturn(['a']);
+		$this->registry->method('getCategoryByName')->willReturn($a);
+		$this->cache->method('get')->willReturn(null);
+
+		$this->cache->expects($this->once())
+			->method('set')
+			->with(
+				self::equalTo('launchpad.cleanup.scan'),
+				self::anything(),
+				self::equalTo(300)
+			);
+
+		$result = $this->service->scan();
+
+		$this->assertSame(expected: 3, actual: $result->getTotalRows());
+	}
+
+	/**
 	 * A successful real purge MUST invalidate the cache.
 	 *
 	 * @return void

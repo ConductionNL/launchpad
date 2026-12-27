@@ -28,7 +28,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Command/SetupCommand.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ActivityReportController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardTranslationApiController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/PageController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/PeopleWidgetController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/StorageReportController.php"/>
@@ -56,10 +55,8 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version002001Date20260603000000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Search/LaunchPadSearchProvider.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AdminSettingsService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AnalyticsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CalendarWidgetService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CatalogueService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ConfluenceImportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CustomCssSanitiser.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CustomCssService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardFactory.php"/>

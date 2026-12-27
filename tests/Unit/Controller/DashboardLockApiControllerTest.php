@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardLock;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Exception\LockConflictException;
+use OCA\LaunchPad\Exception\LockForbiddenException;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\DashboardLockService;
 use OCA\LaunchPad\Service\PermissionService;
@@ -161,5 +162,27 @@ class DashboardLockApiControllerTest extends TestCase {
 			'Conflict 409 response MUST NOT expose the lock holder userId'
 		);
 		$this->assertArrayHasKey('displayName', $lock);
+	}
+
+	/**
+	 * A non-owner's DELETE of another user's lock answers 403 with the
+	 * service's refusal message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-locking/spec.md#scenario-non-owner-cannot-release-another-user-s-lock
+	 */
+	public function testReleaseByNonOwnerAnswers403WithTheRefusal(): void {
+		$this->lockService
+			->expects($this->once())
+			->method('releaseLock')
+			->with('d1', 'bob', true)
+			->willThrowException(new LockForbiddenException(message: 'Only the lock owner or an admin can release this lock'));
+
+		$response = $this->makeController(userId: 'bob')->release(uuid: 'd1');
+
+		$this->assertSame(expected: Http::STATUS_FORBIDDEN, actual: $response->getStatus());
+		$this->assertSame(expected: 'Only the lock owner or an admin can release this lock', actual: $response->getData()['error']);
+		$this->assertSame(expected: LockForbiddenException::ERROR_CODE, actual: $response->getData()['code']);
 	}
 }

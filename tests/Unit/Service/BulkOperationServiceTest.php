@@ -284,7 +284,7 @@ class BulkOperationServiceTest extends TestCase {
 		$dash = $this->makeDashboard(uuid: 'parent', id: 1);
 		$this->dashboardMapper->method('findByUuid')->willReturn($dash);
 		$this->dashboardMapper->method('countChildrenByParent')->willReturn(5);
-		$this->treeService->method('deleteSubtree')->willReturn(6);
+		$this->treeService->expects(self::once())->method('deleteSubtree')->willReturn(6);
 
 		$this->dashboardMapper->expects(self::never())->method('delete');
 
@@ -297,6 +297,7 @@ class BulkOperationServiceTest extends TestCase {
 
 		self::assertSame(6, $result['deletedCount']);
 		self::assertSame(0, $result['skippedCount']);
+		self::assertSame([], $result['errors']);
 	}//end testBulkDeleteCascadeTrueDelegatesToTreeService()
 
 	public function testBulkDeleteRejectsRequestExceedingCap(): void {

@@ -422,14 +422,18 @@ class DashboardLockServiceTest extends TestCase {
 
 	/**
 	 * REQ-LOCK-003: non-owner non-admin cannot release another user's
-	 * lock.
+	 * lock; the lock stays and the refusal says who may release it.
+	 *
+	 * @spec openspec/specs/dashboard-locking/spec.md#scenario-non-owner-cannot-release-another-user-s-lock
 	 */
 	public function testReleaseByNonOwnerNonAdminThrowsForbidden(): void {
 		$existing = $this->makeLock(userId: 'alice');
 		$this->lockMapper->method('findActive')->willReturn($existing);
 		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->lockMapper->expects($this->never())->method('delete');
 
 		$this->expectException(LockForbiddenException::class);
+		$this->expectExceptionMessage('Only the lock owner or an admin can release this lock');
 		$this->service->releaseLock(
 			dashboardUuid: 'd1',
 			userId: 'bob'

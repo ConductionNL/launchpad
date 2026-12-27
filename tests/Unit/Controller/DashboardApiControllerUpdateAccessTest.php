@@ -698,9 +698,9 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 
 		$version = new \OCA\LaunchPad\Db\DashboardVersion();
 		$version->setId(15);
-		$steps[1](dashboard: $dashboard, version: $version);
+		$steps[1]($dashboard, $version);
 		$this->assertNull(actual: $dashboard->getPublishedVersionId());
-		$steps[0](dashboard: $dashboard, version: $version);
+		$steps[0]($dashboard, $version);
 		$this->assertSame(expected: 15, actual: $dashboard->getPublishedVersionId());
 	}//end testSaveAndPublishPublishesTheSavedVersion()
 }//end class

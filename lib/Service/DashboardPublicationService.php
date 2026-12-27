@@ -256,17 +256,16 @@ class DashboardPublicationService {
 	 * After a save wrote its version: a dashboard without readers, or a save
 	 * asked to publish, makes that version the published version.
 	 *
-	 * @param Dashboard        $dashboard The saved dashboard.
-	 * @param DashboardVersion $version   The version the save wrote.
-	 * @param string           $userId    The actor.
-	 * @param bool             $publish   Whether the save asked to publish (checked by the caller).
+	 * @param Dashboard $dashboard The saved dashboard.
+	 * @param string    $userId    The actor.
+	 * @param bool      $publish   Whether the save asked to publish (checked by the caller).
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-a-dashboard-nobody-else-can-see-publishes-on-save-req-pub-002
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-the-draft-bar-says-what-colleagues-see-req-pub-007
 	 */
-	public function afterSave(Dashboard $dashboard, DashboardVersion $version, string $userId, bool $publish): Dashboard {
+	public function afterSave(Dashboard $dashboard, string $userId, bool $publish): Dashboard {
 		if ($publish === false && $this->audience->hasReaders(dashboard: $dashboard) === true) {
 			return $dashboard;
 		}

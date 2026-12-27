@@ -970,6 +970,8 @@ THEN the response SHALL be 429 with:
   }
   ```
 
+@e2e exclude covered by RateLimitServiceTest::testTheRefusalBody (phpunit)
+
 #### Scenario: 7.4 — Rate-limited request logged in usage events
 
 GIVEN a request that hits the rate limit

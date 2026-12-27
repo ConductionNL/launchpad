@@ -1517,6 +1517,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/kvk-team-lead-band-figures/spec.md
+	 * @spec openspec/specs/kvk-team-lead-greeting-band/spec.md
 	 */
 	public function testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight(): void {
 		$vars = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['styleConfig']['cssVars'];

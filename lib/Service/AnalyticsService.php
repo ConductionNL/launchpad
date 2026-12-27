@@ -249,6 +249,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 * @return bool `true` when an event was recorded, `false` when
 	 *              the call was short-circuited.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UniqueViewerDedup::utcDateFor is a pure clock-to-date function the dedup layer shares.
+	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
 	#[\Override]

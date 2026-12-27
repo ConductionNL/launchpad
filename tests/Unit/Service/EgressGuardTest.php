@@ -119,6 +119,16 @@ class EgressGuardTest extends TestCase {
 	}//end testRefusesLocalhostByName()
 
 	/**
+	 * A name the system resolver cannot resolve is left to the transport (no refusal) and raises no warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableNameThroughTheSystemResolverIsNotRefused(): void {
+		$guard = new EgressGuard();
+		$this->assertNull(actual: $guard->refusal(url: 'https://no-such-host.invalid/health'));
+	}//end testAnUnresolvableNameThroughTheSystemResolverIsNotRefused()
+
+	/**
 	 * The escape hatch lets a listed intranet host through, never in Allow all.
 	 *
 	 * @return void

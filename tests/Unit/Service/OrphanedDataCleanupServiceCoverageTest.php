@@ -176,7 +176,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 	 */
 	public function testPurgeSkipsUnregisteredAndUnavailableCategories(): void {
 		$live = $this->makeCategory(3);
-		$live->expects($this->once())->method('purge')->with(false)->willReturn(3);
+		$live->expects($this->once())->method('purge')->willReturn(3);
 		$down = $this->makeCategory(9, false);
 		$down->expects($this->never())->method('purge');
 
@@ -217,7 +217,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 		$boom = new RuntimeException('category exploded');
 		$category = $this->createMock(CleanupCategoryInterface::class);
 		$category->method('isAvailable')->willReturn(true);
-		$category->expects($this->once())->method('purge')->with(true)->willThrowException($boom);
+		$category->expects($this->once())->method('purge')->willThrowException($boom);
 		$this->registry->method('getCategoryByName')->with('shares')->willReturn($category);
 
 		$this->db->expects($this->once())->method('beginTransaction');

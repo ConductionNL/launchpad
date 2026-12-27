@@ -37,6 +37,20 @@ use Throwable;
 class ProviderUrlReading {
 
 	/**
+	 * App config key of the provider URL template.
+	 *
+	 * @var string
+	 */
+	public const CONFIG_KEY_PROVIDER_URL = 'weather_provider_url';
+
+	/**
+	 * App config key of the provider's server-held API key.
+	 *
+	 * @var string
+	 */
+	public const CONFIG_KEY_PROVIDER_API_KEY = 'weather_provider_api_key';
+
+	/**
 	 * HTTP connect timeout in seconds for the fallback provider fetch.
 	 *
 	 * @var integer
@@ -131,7 +145,7 @@ class ProviderUrlReading {
 	 * @return string|null The URL, or null when there is none to call.
 	 */
 	private function providerUrl(WeatherQuery $query): ?string {
-		$template = $this->providerSetting(key: WeatherService::CONFIG_KEY_PROVIDER_URL);
+		$template = $this->providerSetting(key: self::CONFIG_KEY_PROVIDER_URL);
 		if ($template === '') {
 			$this->connectionReporter?->reportWeatherNotConfigured();
 			return null;
@@ -172,7 +186,7 @@ class ProviderUrlReading {
 	 * @return string The URL.
 	 */
 	private function expandProviderTemplate(string $template, WeatherQuery $query): string {
-		$apiKey = $this->providerSetting(key: WeatherService::CONFIG_KEY_PROVIDER_API_KEY);
+		$apiKey = $this->providerSetting(key: self::CONFIG_KEY_PROVIDER_API_KEY);
 
 		return str_replace(
 			search: ['{location}', '{apiKey}', '{units}', '{lang}'],

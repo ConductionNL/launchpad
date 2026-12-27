@@ -94,7 +94,7 @@ class WeatherService implements WeatherServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY_PROVIDER_URL = 'weather_provider_url';
+	public const CONFIG_KEY_PROVIDER_URL = ProviderUrlReading::CONFIG_KEY_PROVIDER_URL;
 
 	/**
 	 * IAppConfig key — the fallback provider's server-held API key. Never
@@ -105,7 +105,7 @@ class WeatherService implements WeatherServiceInterface {
 	 *
 	 * @var string
 	 */
-	public const CONFIG_KEY_PROVIDER_API_KEY = 'weather_provider_api_key';
+	public const CONFIG_KEY_PROVIDER_API_KEY = ProviderUrlReading::CONFIG_KEY_PROVIDER_API_KEY;
 
 	/**
 	 * Reading sources, as `sourceFor()` picks them: the viewer's

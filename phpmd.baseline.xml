@@ -105,7 +105,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/TileLinkValidator.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/Dashboard.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/WidgetPlacement.php"/>
-  <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Command/CleanupScanCommand.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnnouncementController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedContent.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>

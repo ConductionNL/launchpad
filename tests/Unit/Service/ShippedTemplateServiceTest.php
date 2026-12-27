@@ -887,6 +887,14 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame('Days overdue', $widgets[8]['content']['columns'][3]['label']['en']);
 		self::assertSame('dueDate', $widgets[8]['content']['columns'][3]['daysSince'], 'a computed column stays as written');
 
+		// Won and lost leads count by the day they closed, not by the day they entered their stage.
+		self::assertSame('wonAt', $dashboard['widgets'][4]['content']['source']['periodField']);
+		$closed = $dashboard['widgets'][10]['content'];
+		self::assertSame('closedAt', $closed['source']['periodField']);
+		self::assertSame(['closedAt' => 'desc'], $closed['source']['order']);
+		self::assertSame('closedAt', $closed['columns'][4]['key']);
+		self::assertStringNotContainsString('stageEnteredAt', json_encode($dashboard['widgets']));
+
 		// Every Dutch text of the English file is used, and none is left without English.
 		$used = json_encode($definition, JSON_UNESCAPED_UNICODE);
 		foreach (array_keys($english['strings']) as $dutch) {

@@ -418,7 +418,7 @@ class EmbedTokenServiceTest extends TestCase {
 		$this->assertSame(['Gemeente Zeist WOO', 'beheer', '2026-05-22T14:30:00Z'], $this->sent[0]->getSubjectParameters());
 
 		$again = $service->revokeToken(id: $created['id'], reason: 'compromised', notes: null, userId: 'admin');
-		$this->assertSame([null, null], [$again['unrevokedAt'], $again['unrevokedBy']]);
+		$this->assertSame([null, null], [($again['unrevokedAt'] ?? null), ($again['unrevokedBy'] ?? null)]);
 	}//end testAnUnrevokedTokenRecordsWhoRestoredItAndTellsItsCreator()
 
 	/**

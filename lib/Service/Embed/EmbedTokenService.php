@@ -299,13 +299,14 @@ class EmbedTokenService {
 			return null;
 		}
 
-		$restored = $token->unrevoked(restoredAt: $this->nowIso(), restoredBy: $userId);
-		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $restored->toObject());
+		$restored = $token->unrevoked(restoredAt: $this->nowIso());
+		$history = ['unrevokedAt' => $restored->updatedAt, 'unrevokedBy' => $userId];
+		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $restored->toObject() + $history);
 		$this->revocations->purge(tokenId: $token->id);
 		$this->audit(message: 'LaunchPad embed token "%s" (%s) restored by %s', params: [$restored->name, $restored->id, (string)$userId]);
-		$this->notifyCreatorRestored(token: $restored);
+		$this->notifyCreatorRestored(token: $restored, history: $history);
 
-		return $restored->metadata() + ['actions' => self::actionsOf(token: $restored)];
+		return $restored->metadata() + $history + ['actions' => self::actionsOf(token: $restored)];
 	}//end unrevokeToken()
 
 	/**
@@ -332,7 +333,7 @@ class EmbedTokenService {
 		}
 
 		$fresh = $token->toObject();
-		$dropped = ['id', 'tokenHash', 'keyId', 'revokedAt', 'revocationReason', 'revocationNotes', 'revokedBy', 'unrevokedAt', 'unrevokedBy', 'updatedAt'];
+		$dropped = ['id', 'tokenHash', 'keyId', 'revokedAt', 'revocationReason', 'revocationNotes', 'revokedBy', 'updatedAt'];
 		foreach ($dropped as $field) {
 			unset($fresh[$field]);
 		}
@@ -646,24 +647,21 @@ class EmbedTokenService {
 	/**
 	 * Tell the token's creator it was restored; a failure is logged, never thrown.
 	 *
-	 * @param EmbedToken $token The restored token.
+	 * @param EmbedToken            $token   The restored token.
+	 * @param array<string, string|null> $history The restore time and the admin.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/embedded-analytics/spec.md
 	 */
-	private function notifyCreatorRestored(EmbedToken $token): void {
-		if ($token->createdBy === '' || $token->unrevokedAt === null) {
-			return;
-		}
-
+	private function notifyCreatorRestored(EmbedToken $token, array $history): void {
 		try {
 			$notification = $this->notifications->createNotification();
 			$notification->setApp(Application::APP_ID)
 				->setUser($token->createdBy)
-				->setDateTime(new DateTime($token->unrevokedAt))
+				->setDateTime(new DateTime((string)$history['unrevokedAt']))
 				->setObject('embed_token', $token->id)
-				->setSubject(self::RESTORED_SUBJECT, [$token->name, (string)$token->unrevokedBy, $token->unrevokedAt]);
+				->setSubject(self::RESTORED_SUBJECT, [$token->name, (string)$history['unrevokedBy'], (string)$history['unrevokedAt']]);
 			$this->notifications->notify($notification);
 		} catch (Throwable $failure) {
 			$this->logger->warning('[EmbedTokenService] The restore notice could not be sent: ' . $failure->getMessage(), ['token' => $token->id]);

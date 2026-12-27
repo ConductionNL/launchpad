@@ -515,9 +515,9 @@ class AdminSettingsService {
 		$this->persistLeaverHandover(handover: $settings['leaverHandover'] ?? null);
 
 		$this->persistSharingAndBridgeSettings(
-			defaultSharePermissionLevel: $settings['defaultSharePermissionLevel'] ?? null,
+			sharePermission: $settings['defaultSharePermissionLevel'] ?? null,
 			forcedShareGroups: $settings['forcedShareGroups'] ?? null,
-			legacyWidgetBridgeEnabled: $settings['legacyWidgetBridgeEnabled'] ?? null
+			bridgeEnabled: $settings['legacyWidgetBridgeEnabled'] ?? null
 		);
 
 		$this->persistIfGiven(key: AdminSettingKey::FILTER_TELEMETRY_ENABLED->value, value: $settings['filterTelemetryEnabled'] ?? null);
@@ -683,9 +683,9 @@ class AdminSettingsService {
 	private function persistQuotaAndQuicksearchSettings(array $settings): void {
 		$this->persistQuotas(settings: $settings);
 
-		$quicksearchFallbackTarget = $settings['quicksearchFallbackTarget'] ?? null;
-		if ($quicksearchFallbackTarget !== null) {
-			$this->persistQuicksearchFallbackTarget(target: $quicksearchFallbackTarget);
+		$fallback = $settings['quicksearchFallbackTarget'] ?? null;
+		if ($fallback !== null) {
+			$this->persistQuicksearchFallbackTarget(target: $fallback);
 		}
 	}//end persistQuotaAndQuicksearchSettings()
 
@@ -826,22 +826,22 @@ class AdminSettingsService {
 	 * stays under the cyclomatic-complexity threshold. Each value is only
 	 * written when non-null (partial-patch contract).
 	 *
-	 * @param string|null $defaultSharePermissionLevel Org-wide default share
+	 * @param string|null $sharePermission Org-wide default share
 	 *                                                 permission level.
 	 * @param array|null $forcedShareGroups Forced-share group ids.
-	 * @param bool|null $legacyWidgetBridgeEnabled Bridge enable flag.
+	 * @param bool|null $bridgeEnabled Bridge enable flag.
 	 *
 	 * @return void
 	 *
 	 * @throws \InvalidArgumentException When the share permission level is invalid.
 	 */
 	private function persistSharingAndBridgeSettings(
-		?string $defaultSharePermissionLevel,
+		?string $sharePermission,
 		?array $forcedShareGroups,
-		?bool $legacyWidgetBridgeEnabled,
+		?bool $bridgeEnabled,
 	): void {
-		if ($defaultSharePermissionLevel !== null) {
-			if (in_array(needle: $defaultSharePermissionLevel, haystack: self::VALID_SHARE_PERMISSION_LEVELS, strict: true) === false) {
+		if ($sharePermission !== null) {
+			if (in_array(needle: $sharePermission, haystack: self::VALID_SHARE_PERMISSION_LEVELS, strict: true) === false) {
 				throw new InvalidArgumentException(
 					message: "Invalid value for defaultSharePermissionLevel. Must be 'view_only', 'add_only' or 'full'."
 				);
@@ -849,7 +849,7 @@ class AdminSettingsService {
 
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_DEFAULT_SHARE_PERMISSION_LEVEL,
-				value: $defaultSharePermissionLevel
+				value: $sharePermission
 			);
 		}
 
@@ -860,10 +860,10 @@ class AdminSettingsService {
 			);
 		}
 
-		if ($legacyWidgetBridgeEnabled !== null) {
+		if ($bridgeEnabled !== null) {
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_LEGACY_WIDGET_BRIDGE_ENABLED,
-				value: $legacyWidgetBridgeEnabled
+				value: $bridgeEnabled
 			);
 		}
 	}//end persistSharingAndBridgeSettings()

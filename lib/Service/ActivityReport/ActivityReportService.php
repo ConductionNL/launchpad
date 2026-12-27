@@ -223,7 +223,7 @@ class ActivityReportService {
 	 */
 	private function requireMayReadOthers(bool $readerIsAdmin): void {
 		if ($this->policy->isEnabled() === false) {
-			throw new ActivityReportRefusedException(message: self::DISABLED_MESSAGE, statusCode: 403, disabled: true);
+			throw new ActivityReportDisabledException(message: self::DISABLED_MESSAGE, statusCode: 403);
 		}
 
 		if ($readerIsAdmin === false) {

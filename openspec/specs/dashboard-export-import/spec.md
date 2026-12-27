@@ -75,6 +75,8 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - AND the manifest MUST declare `scope: "site"` and `dashboardCount: N` matching the actual count
 - AND a single `metadata-fields.json` MUST be present (what it should contain is REQ-EXIM-006, which is not implemented: the file is always an empty list)
 
+@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testExportSiteCollectsAllDashboards and ::testExportSiteCollectsGroupDashboardsOnce (phpunit: an admin template, personal dashboards with their descendants and group dashboards each get a `dashboards/<uuid>.json`, none twice, the manifest says `scope: site` with a `dashboardCount` equal to the file count, and `metadata-fields.json` is present). That the file is an empty list is the unbuilt REQ-EXIM-006.
+
 #### Scenario: Manifest schema version enforces forward compatibility
 - GIVEN the export ZIP is created with `manifest.json`
 - WHEN the manifest is written
@@ -102,6 +104,8 @@ An admin MUST be able to export a single dashboard with all its configuration, w
 - AND the ZIP MUST contain exactly one dashboard JSON file
 - AND the dashboards JSON MUST include all 3 widgets with their full config (row, column, width, height, config object)
 - AND the metadata-fields.json MUST include only the 2 fields referenced by the dashboard (not unrelated instance metadata)
+
+@e2e exclude partly covered by tests/Unit/Service/ExportServiceTest.php::testSerializeDashboardEmbedsWidgets and ::testExportDashboardProducesValidArchive (phpunit: the archive holds one dashboard file, its widgets are embedded without database ids, and the manifest counts 1). Not asserted: the HTTP 200 and `application/zip` header, all of a widget's grid fields with 3 widgets, and the two metadata fields, which are not built (REQ-EXIM-006).
 
 #### Scenario: Export non-existent dashboard
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard&dashboardUuid=00000000-0000-0000-0000-000000000000`

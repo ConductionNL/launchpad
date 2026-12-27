@@ -54,11 +54,17 @@ page SHALL show one in memory at the top outside edit mode, until the repair ste
 - **WHEN** the create response arrives
 - **THEN** its placements hold one `title` widget at `(x:0, y:0, w:12, h:2)` before any other placement
 
+@e2e exclude creating a dashboard on the shared test instance adds one for every user there; the title placement at (0, 0, 12, 2), compulsory, is asserted by tests/Unit/Service/TitlePlacementServiceTest.php::testANewDashboardGetsItsTitleAtTheTopFullWidth
+
+
 #### Scenario: A second title is refused
 
 - **GIVEN** "Projecten" has its title widget
 - **WHEN** a client posts a second placement with `widgetId: title`
 - **THEN** the API answers 409 and the dashboard still has one title widget
+
+@e2e exclude covered by tests/Unit/Service/TitlePlacementServiceTest.php::testASecondTitleIsRefused (phpunit: nothing is inserted, TitleWidgetException) and tests/Unit/Controller/WidgetApiControllerTitleAndTileTest.php::testAddingASecondTitleWidgetAnswers409 (phpunit: the controller answers 409 with the reason)
+
 
 #### Scenario: A showcase without a title gets one on import
 @e2e exclude installing a showcase on the shared test instance adds a dashboard for every user there; the move down by 2 on import is asserted by tests/Unit/Service/TitlePlacementServiceTest.php::testAShowcaseWithoutTitleMovesItsWidgetsDownByTwo
@@ -88,6 +94,9 @@ me" SHALL NOT render on the title widget, also when its placement is not flagged
 - **GIVEN** the title placement id 10 on Pieter's dashboard
 - **WHEN** he sends `DELETE /api/widgets/10`
 - **THEN** the system answers 409 and the placement still exists
+
+@e2e exclude covered by tests/Unit/Service/TitlePlacementServiceTest.php::testTheTitleIsNotRemoved (phpunit: nothing is deleted) and tests/Unit/Controller/WidgetApiControllerTitleAndTileTest.php::testRemovingTheTitleWidgetAnswers409 (phpunit: the controller answers 409)
+
 
 #### Scenario: Hide for me skips the title
 

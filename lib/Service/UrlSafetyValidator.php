@@ -33,7 +33,7 @@ use OCP\IAppConfig;
  * @spec openspec/specs/news-widget/spec.md
  * @spec openspec/specs/calendar-widget/spec.md
  *
- * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::mayReachPrivate is a stateless read of the escape hatch.
+ * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::isPublicAddress is a pure check of its argument.
  */
 class UrlSafetyValidator {
 	/**

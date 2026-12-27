@@ -38,6 +38,8 @@ use InvalidArgumentException;
  * result lists what was dropped, so the administrator can see it.
  *
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::isOwnResource is a pure function of its argument.
  */
 final class CustomCssSanitiser {
 

@@ -55,31 +55,21 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version001024Date20260503130000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version002001Date20260603000000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Search/LaunchPadSearchProvider.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AdminSettingsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AnalyticsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CalendarWidgetService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CatalogueService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ConfluenceImportService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CustomCssSanitiser.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CustomCssService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardFactory.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardTranslationService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoShowcasesService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/EmbedTokenService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/SigningKeyService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/TenantThemeService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/Embed/UsageTelemetryService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/HealthPingService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/IframeService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileListMapper.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/OrphanedDataCleanupService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PublicStartPage.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SearchShortcutService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StatusReport/StatusReportService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TemplateService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/UrlSafetyValidator.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/PlacementUpdater.php" method="applyDisplayUpdates"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Command/DashboardDeleteCommand.php"/>
@@ -145,7 +135,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnnouncementController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedContent.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedWidgets.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardPayloads.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/ManifestController.php"/>
@@ -153,5 +142,4 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintLayout.php"/>
   <violation rule="PHPMD\Rule\Naming\ShortVariable" file="lib/Service/FirstPaintLayout.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintShell.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StartPageReaderTexts.php"/>
 </phpmd-baseline>

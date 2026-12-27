@@ -30,6 +30,8 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
  * @spec openspec/specs/admin-templates/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A copy reads the template, its placements and its published version.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class TemplateService {
 	/**

@@ -33,6 +33,8 @@ use OCP\IAppConfig;
  *     of many trivial members rather than any intricate logic, so splitting the
  *     class would scatter the settings surface without simplifying anything.
  * @spec                                             openspec/changes/groupfolder-storage-backend/tasks.md#task-7
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) AdminSettingInput and QueryUrlTemplate are pure validators of their arguments.
  */
 class AdminSettingsService {
 	/**

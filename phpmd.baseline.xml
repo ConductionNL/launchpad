@@ -41,7 +41,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/IframeService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileListMapper.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/OrphanedDataCleanupService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PublicStartPage.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SearchShortcutService.php"/>
@@ -75,7 +74,6 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FilesWidgetService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FooterService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ImportService.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/MetadataService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/NewsWidgetService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PeopleWidgetService.php"/>

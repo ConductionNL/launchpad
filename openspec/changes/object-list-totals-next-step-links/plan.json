@@ -44,8 +44,8 @@
     },
     {
       "id": 8,
-      "title": "Live check on an instance with pipelinq's conduction example set (not run here: no Nextcloud instance in this lane)",
-      "status": "pending"
+      "title": "Live check on an instance with pipelinq's conduction example set",
+      "status": "done"
     }
   ]
 }

@@ -181,4 +181,25 @@ class AdminControllerResyncTemplateTest extends TestCase {
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($plan, $response->getData());
 	}
+
+	/**
+	 * A request that names neither dryRun nor publishCopies previews the plan
+	 * and publishes no copies: the defaults the parameters stand for.
+	 */
+	public function testOmittedFlagsPreviewWithoutPublishing(): void {
+		$this->loginAsAdmin();
+
+		$this->resyncService->expects($this->once())
+			->method('resync')
+			->with(
+				$this->equalTo(new TemplateResyncRequest(templateId: 1, strategy: 'merge', publishCopies: false)),
+				true,
+				'admin1'
+			)
+			->willReturn(['dryRun' => true]);
+
+		$response = $this->controller->resyncTemplate(id: 1, strategy: 'merge');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
 }

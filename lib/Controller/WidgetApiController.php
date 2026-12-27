@@ -629,6 +629,8 @@ class WidgetApiController extends Controller {
 	 * @param int $dashboardId The dashboard ID.
 	 *
 	 * @return object The created placement.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
 	 */
 	private function addTileFromRequest(int $dashboardId): object {
 		$tileData = RequestDataExtractor::extractTileData(
@@ -793,6 +795,8 @@ class WidgetApiController extends Controller {
 	 * @return JSONResponse The updated placement.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
 	 */
 	private function updatedPlacement(int $placementId): JSONResponse {
 		$data     = RequestDataExtractor::extractPlacementData(request: $this->request);
@@ -861,6 +865,8 @@ class WidgetApiController extends Controller {
 	 * @param array<string,mixed> $compiled  The compiled fields, with the `previous` state.
 	 *
 	 * @return array{placement: object, warnings: list<array<string,string>>} The placement to answer with and the warnings.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
 	private function materialisedPlacement(int $placementId, object $placement, array $compiled): array {
 		$written =  $this->sources->calculatedFields->materializeForOpenRegister(
@@ -900,6 +906,8 @@ class WidgetApiController extends Controller {
 	 * @throws CalculatedFieldCycleError      When the dashboard's fields form a cycle.
 	 *
 	 * @spec openspec/changes/widget-calculated-fields/tasks.md#task-24
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
 	private function compiledCalculatedFields(int $placementId, array $data): array {
 		$current     = $this->sources->widgetService->getPlacement(placementId: $placementId);
@@ -946,6 +954,8 @@ class WidgetApiController extends Controller {
 	 * @spec openspec/specs/rest-api-reference/spec.md
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-36
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
 	#[NoAdminRequired]
 	public function removePlacement(int $placementId): JSONResponse {

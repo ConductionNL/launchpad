@@ -317,6 +317,8 @@ class AdminSettingsService {
 	 * @return string The token, or '' for a blank entry.
 	 *
 	 * @throws InvalidArgumentException When the entry is not a token.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdminSettingInput is a stateless helper of pure functions.
 	 */
 	private function checkedCommunityToken(mixed $token): string {
 		if (is_string($token) === true) {
@@ -445,6 +447,8 @@ class AdminSettingsService {
 	 *
 	 * @return bool true when `$value` is a valid `https` URL template
 	 *              containing `{query}`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a stateless helper of pure functions.
 	 */
 	private function isValidQuicksearchFallbackUrlTemplate(string $value): bool {
 		return QueryUrlTemplate::isValid(value: $value);
@@ -1003,6 +1007,8 @@ class AdminSettingsService {
 	 * @param array $input Raw admin input.
 	 *
 	 * @return array<int, string> The normalised allow-list.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdminSettingInput is a stateless helper of pure functions.
 	 */
 	private function normaliseExtensions(array $input): array {
 		$normalised = [];

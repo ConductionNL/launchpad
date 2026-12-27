@@ -62,6 +62,7 @@ use Throwable;
  *                                                   total complexity past
  *                                                   the project default.
  * @SuppressWarnings(PHPMD.TooManyMethods) One small method per calendar source and recurrence step.
+ * @SuppressWarnings(PHPMD.StaticAccess) CalendarFetchResult is a stateless helper of pure functions; Sabre's Reader is a static API.
  */
 class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	/**

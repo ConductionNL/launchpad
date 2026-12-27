@@ -77,20 +77,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	public const DEFAULT_RETENTION_DAYS = 365;
 
 	/**
-	 * Minimum retention window in days (REQ-ANLT-009).
-	 *
-	 * @var int
-	 */
-	public const MIN_RETENTION_DAYS = 30;
-
-	/**
-	 * Maximum retention window in days (REQ-ANLT-009).
-	 *
-	 * @var int
-	 */
-	public const MAX_RETENTION_DAYS = 3650;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param DashboardViewMapper $viewMapper Aggregate-row mapper.

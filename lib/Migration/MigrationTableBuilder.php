@@ -22,6 +22,8 @@ use OCP\DB\ISchemaWrapper;
 
 /**
  * Facade for building all database table schemas in migrations.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) The facade forwards to stateless static table builders.
  */
 class MigrationTableBuilder {
 	/**

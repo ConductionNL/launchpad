@@ -19,6 +19,9 @@ without an end time, or with an end time before its publish time, with HTTP 400;
 without an end time MUST keep showing until a manager sets one. The form MUST explain that the announcement disappears
 from every dashboard after its end time, MUST name the end time in its preview ("zichtbaar tot 30 oktober 17:00"), and
 its confirm button MUST read "Schedule" ("Inplannen") when the publish time lies in the future and "Publish" otherwise.
+A new announcement's "Show until" MUST start 30 days after the moment the form opens. Whenever the confirm button is
+disabled, the form MUST show why next to it ("Title is required", or the end-time problem) and reference that text from
+the button with `aria-describedby`. "Confirm before" MUST be labelled optional.
 
 #### Scenario: News for one group
 
@@ -52,6 +55,23 @@ its confirm button MUST read "Schedule" ("Inplannen") when the publish time lies
 - **GIVEN** Karin sets the publish time to next Monday 08:00 on the Announcements tab
 - **THEN** the confirm button reads "Schedule"
 
+#### Scenario: Title and text are enough to publish
+
+- **GIVEN** Karin opens "New announcement" on 1 December 09:00
+- **THEN** "Show until" reads 31 December 09:00
+- **AND** next to the disabled Publish stands "Title is required"
+- **WHEN** she types a title and a text
+- **THEN** Publish is enabled
+
+@e2e exclude Unit: vitest src/components/Announcements/__tests__/announcements.spec.js
+
+#### Scenario: A cleared end time is named next to Publish
+
+- **GIVEN** Karin clears "Show until"
+- **THEN** Publish is disabled and "Choose until when the announcement shows" stands next to it
+
+@e2e exclude Unit: vitest src/components/Announcements/__tests__/announcements.spec.js
+
 ### Requirement: Readers like and comment through Nextcloud comments (REQ-ANN-002)
 
 Readers MUST be able to like an announcement that targets them and, when the author allowed it, comment on it, in the
@@ -82,6 +102,9 @@ receive one Nextcloud notification.
 ### Requirement: Authors preview before publishing (REQ-ANN-004)
 
 The editor MUST offer a preview that renders the announcement with the same component readers see, as a card for news and as a banner for a notice, together with the number of people the targeting reaches. Publishing MUST be a separate action after the preview.
+"Preview as" MUST offer the people the targeting reaches (everyone on the instance without target groups), searched by
+name or user id through `GET /api/announcements/people`, which only announcement authors may call; the sharing limits
+of the dashboard share picker MUST NOT narrow it.
 
 #### Scenario: Preview a notice
 
@@ -89,6 +112,14 @@ The editor MUST offer a preview that renders the announcement with the same comp
 - **WHEN** she chooses "Preview"
 - **THEN** she sees the warning banner as readers will and "Reaches 42 people"
 - **AND** nobody else sees it until she chooses "Publish"
+
+#### Scenario: Preview as finds a person on an instance that restricts sharing
+
+- **GIVEN** sharing is limited to group members and Karin's announcement has no target groups
+- **WHEN** she types "san" under "Preview as"
+- **THEN** Sanne de Vries is offered, and "Check" says whether she sees the announcement
+
+@e2e exclude Needs announcement authors and several users on the instance; pinned by announcements.spec.js, AnnouncementServiceTest and AnnouncementControllerTest.
 
 ### Requirement: Notices show above every targeted dashboard for their period (REQ-ANN-005)
 

@@ -121,6 +121,41 @@ final class EgressGuard {
 	}//end refusalFor()
 
 	/**
+	 * The reach a request gets under the deployment's escape hatch.
+	 *
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return AddressReach Private addresses allowed when the escape hatch is on, else public only.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public static function reachFor(IAppConfig $appConfig): AddressReach {
+		if (self::mayReachPrivate(appConfig: $appConfig) === true) {
+			return AddressReach::PrivateAllowed;
+		}
+
+		return AddressReach::PublicOnly;
+	}//end reachFor()
+
+	/**
+	 * The reach a request gets when its URL is, or is not, on a list of trusted URLs.
+	 *
+	 * @param string $url    The URL about to be requested.
+	 * @param array  $listed The URLs the administrator listed.
+	 *
+	 * @return AddressReach Private addresses allowed for a listed URL, else public only.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public function reachForListed(string $url, array $listed): AddressReach {
+		if (in_array(needle: $url, haystack: $listed, strict: true) === true) {
+			return AddressReach::PrivateAllowed;
+		}
+
+		return AddressReach::PublicOnly;
+	}//end reachForListed()
+
+	/**
 	 * Whether this deployment lets the server reach a listed intranet host:
 	 * `allowed_sites_reach_private` is `yes` and the mode is not Allow all.
 	 *

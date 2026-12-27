@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Exception\BlockedSiteException;
+use OCA\LaunchPad\Service\AddressReach;
 use OCA\LaunchPad\Service\EgressGuard;
 use OCA\LaunchPad\Service\NoRedirectGet;
 use OCP\Http\Client\IClient;
@@ -205,8 +206,41 @@ class EgressGuardTest extends TestCase {
 			connectTimeout: 2,
 			timeout: 4,
 			guard: $this->guard(dns: ['kcc-api.intern' => ['10.20.4.8']]),
-			reachPrivate: true
+			reach: AddressReach::PrivateAllowed
 		);
 		$this->assertSame(expected: $response, actual: $get->send(client: $client, url: 'https://kcc-api.intern/wachttijd'));
 	}//end testTheGuardedGetReachesAPrivateHostThroughTheEscapeHatch()
+
+	/**
+	 * A guarded GET that is not given the escape hatch keeps Nextcloud's local-address refusal on.
+	 *
+	 * @return void
+	 */
+	public function testTheGuardedGetKeepsTheLocalAddressRefusalOnByDefault(): void {
+		$response = $this->createMock(IResponse::class);
+		$client   = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			'https://example.org/wachttijd',
+			$this->callback(callback: static fn (array $options): bool => $options['nextcloud'] === ['allow_local_address' => false])
+		)->willReturn($response);
+		$get = new NoRedirectGet(
+			connectTimeout: 2,
+			timeout: 4,
+			guard: $this->guard(dns: ['example.org' => ['93.184.216.34']])
+		);
+		$this->assertSame(expected: $response, actual: $get->send(client: $client, url: 'https://example.org/wachttijd'));
+	}//end testTheGuardedGetKeepsTheLocalAddressRefusalOnByDefault()
+
+	/**
+	 * Only a URL the administrator listed gets to reach a private address.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAListedUrlReachesAPrivateAddress(): void {
+		$listed = ['https://kcc-api.intern/wachttijd'];
+		$guard = new EgressGuard();
+		$this->assertSame(expected: AddressReach::PrivateAllowed, actual: $guard->reachForListed(url: 'https://kcc-api.intern/wachttijd', listed: $listed));
+		$this->assertSame(expected: AddressReach::PublicOnly, actual: $guard->reachForListed(url: 'https://other.intern/', listed: $listed));
+		$this->assertSame(expected: AddressReach::PublicOnly, actual: $guard->reachForListed(url: 'https://kcc-api.intern/wachttijd', listed: []));
+	}//end testOnlyAListedUrlReachesAPrivateAddress()
 }//end class

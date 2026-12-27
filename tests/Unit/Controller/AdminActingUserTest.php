@@ -25,6 +25,7 @@ use OCA\LaunchPad\Controller\CleanupSources;
 use OCA\LaunchPad\Db\CleanupResult;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\BulkOperationService;
+use OCA\LaunchPad\Service\BulkRunMode;
 use OCA\LaunchPad\Service\Cleanup\CategoryRegistryService;
 use OCA\LaunchPad\Service\OrphanedDataCleanupService;
 use OCA\LaunchPad\Service\RequestGuard;
@@ -47,6 +48,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Controller\CleanupSources::class)]
 #[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
+#[UsesClass(BulkRunMode::class)]
 class AdminActingUserTest extends TestCase {
 	/**
 	 * A request whose user-shaped parameters are forged.
@@ -89,7 +91,7 @@ class AdminActingUserTest extends TestCase {
 	 */
 	public function testBulkDeleteActsAsTheSessionUser(): void {
 		$service = $this->createMock(BulkOperationService::class);
-		$service->expects($this->once())->method('bulkDelete')->with(['uuid-1'], 'alice', false, false)->willReturn([]);
+		$service->expects($this->once())->method('bulkDelete')->with(['uuid-1'], 'alice', $this->equalTo(new BulkRunMode(dryRun: false, cascade: false)))->willReturn([]);
 		$controller = new AdminBulkController(request: $this->forgedRequest(), bulkService: $service, guard: $this->guard(uid: 'alice'));
 
 		$this->assertSame(200, $controller->bulkDelete(dashboardUuids: ['uuid-1'])->getStatus());
@@ -102,7 +104,7 @@ class AdminActingUserTest extends TestCase {
 	 */
 	public function testBulkMoveActsAsTheSessionUser(): void {
 		$service = $this->createMock(BulkOperationService::class);
-		$service->expects($this->once())->method('bulkMove')->with(['uuid-1'], 'parent-1', 'alice', false)->willReturn([]);
+		$service->expects($this->once())->method('bulkMove')->with(['uuid-1'], 'parent-1', 'alice', $this->equalTo(new BulkRunMode(dryRun: false, cascade: false)))->willReturn([]);
 		$controller = new AdminBulkController(request: $this->forgedRequest(), bulkService: $service, guard: $this->guard(uid: 'alice'));
 
 		$this->assertSame(200, $controller->bulkMove(dashboardUuids: ['uuid-1'], parentUuid: 'parent-1')->getStatus());
@@ -115,7 +117,7 @@ class AdminActingUserTest extends TestCase {
 	 */
 	public function testBulkReindexActsAsTheSessionUser(): void {
 		$service = $this->createMock(BulkOperationService::class);
-		$service->expects($this->once())->method('bulkReindex')->with(['uuid-1'], 'alice', false)->willReturn([]);
+		$service->expects($this->once())->method('bulkReindex')->with(['uuid-1'], 'alice', $this->equalTo(new BulkRunMode(dryRun: false, cascade: false)))->willReturn([]);
 		$controller = new AdminBulkController(request: $this->forgedRequest(), bulkService: $service, guard: $this->guard(uid: 'alice'));
 
 		$this->assertSame(200, $controller->bulkReindex(dashboardUuids: ['uuid-1'])->getStatus());

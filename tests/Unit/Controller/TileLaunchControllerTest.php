@@ -50,6 +50,7 @@ use ReflectionProperty;
 #[UsesClass(WidgetPlacement::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RdpConnectionFields::class)]
 class TileLaunchControllerTest extends TestCase {
 
 	/**

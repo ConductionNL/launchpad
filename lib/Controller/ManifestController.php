@@ -190,6 +190,35 @@ class ManifestController extends Controller {
 		$dashboards = [];
 		$seen = [];
 
+		$this->foldInto(
+			rows: $this->fetchOwnedDashboards(objectService: $objectService, userId: $userId),
+			dashboards: $dashboards,
+			seen: $seen,
+			extract: true
+		);
+
+		// Second source: dashboards explicitly granted to this user. Additive,
+		// and folded through the SAME $seen map so a dashboard the user both
+		// owns and was granted appears once.
+		$this->foldInto(
+			rows: $this->fetchGrantedDashboards(objectService: $objectService, userId: $userId),
+			dashboards: $dashboards,
+			seen: $seen,
+			extract: false
+		);
+
+		return $dashboards;
+	}//end fetchUserDashboards()
+
+	/**
+	 * Fetch the dashboards the user owns, or an empty list when none can be read.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService instance.
+	 * @param string $userId The authenticated Nextcloud user ID.
+	 *
+	 * @return array<int, mixed> The raw rows owned by the user.
+	 */
+	private function fetchOwnedDashboards(object $objectService, string $userId): array {
 		try {
 			// C5 fix: use the real ObjectService::findAll() API.
 			// `findObjects()` does not exist; the old call threw
@@ -224,9 +253,7 @@ class ManifestController extends Controller {
 				]
 			);
 
-			if (is_array($ownedResults) === true) {
-				$this->foldInto(rows: $ownedResults, dashboards: $dashboards, seen: $seen, extract: true);
-			}
+			return (is_array($ownedResults) === true) ? $ownedResults : [];
 		} catch (DoesNotExistException $e) {
 			// The 'mydash' register or 'dashboard' schema has not been
 			// provisioned in OpenRegister on this instance yet. That simply
@@ -247,18 +274,8 @@ class ManifestController extends Controller {
 			);
 		}//end try
 
-		// Second source: dashboards explicitly granted to this user. Additive,
-		// and folded through the SAME $seen map so a dashboard the user both
-		// owns and was granted appears once.
-		$this->foldInto(
-			rows: $this->fetchGrantedDashboards(objectService: $objectService, userId: $userId),
-			dashboards: $dashboards,
-			seen: $seen,
-			extract: false
-		);
-
-		return $dashboards;
-	}//end fetchUserDashboards()
+		return [];
+	}//end fetchOwnedDashboards()
 
 	/**
 	 * Fold one source's rows into the accumulator, skipping ones already seen.

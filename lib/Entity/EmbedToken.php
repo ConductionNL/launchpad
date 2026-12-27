@@ -78,6 +78,8 @@ final class EmbedToken {
 	 * @param string|null               $revocationReason One of REASONS once revoked.
 	 * @param string|null               $revocationNotes  Free text once revoked.
 	 * @param string|null               $revokedBy        The admin who revoked it.
+	 * @param string|null               $unrevokedAt      ISO 8601 when an admin restored it.
+	 * @param string|null               $unrevokedBy      The admin who restored it.
 	 * @param string|null               $updatedAt        ISO 8601 of the last change.
 	 */
 	public function __construct(
@@ -98,6 +100,8 @@ final class EmbedToken {
 		public readonly ?string $revocationReason=null,
 		public readonly ?string $revocationNotes=null,
 		public readonly ?string $revokedBy=null,
+		public readonly ?string $unrevokedAt=null,
+		public readonly ?string $unrevokedBy=null,
 		public readonly ?string $updatedAt=null,
 	) {
 	}//end __construct()
@@ -130,6 +134,8 @@ final class EmbedToken {
 			revocationReason: self::optional(value: $object['revocationReason'] ?? null),
 			revocationNotes: self::optional(value: $object['revocationNotes'] ?? null),
 			revokedBy: self::optional(value: $object['revokedBy'] ?? null),
+			unrevokedAt: self::optional(value: $object['unrevokedAt'] ?? null),
+			unrevokedBy: self::optional(value: $object['unrevokedBy'] ?? null),
 			updatedAt: self::optional(value: $object['updatedAt'] ?? null),
 		);
 	}//end fromObject()
@@ -192,6 +198,8 @@ final class EmbedToken {
 			'revocationReason' => $this->revocationReason,
 			'revocationNotes'  => $this->revocationNotes,
 			'revokedBy'        => $this->revokedBy,
+			'unrevokedAt'      => $this->unrevokedAt,
+			'unrevokedBy'      => $this->unrevokedBy,
 			'updatedAt'        => $this->updatedAt,
 		];
 		if ($this->id !== '') {
@@ -282,23 +290,27 @@ final class EmbedToken {
 	}//end revoked()
 
 	/**
-	 * A copy with the revocation cleared.
+	 * A copy with the revocation cleared and who restored it, and when.
 	 *
-	 * @param string $restoredAt ISO 8601.
+	 * @param string      $restoredAt ISO 8601.
+	 * @param string|null $restoredBy The admin who restored it.
 	 *
 	 * @return self
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
-	public function unrevoked(string $restoredAt): self {
-		return $this->with(revocation: [], updatedAt: $restoredAt);
+	public function unrevoked(string $restoredAt, ?string $restoredBy=null): self {
+		return $this->with(
+			revocation: ['unrevokedAt' => $restoredAt, 'unrevokedBy' => $restoredBy],
+			updatedAt: $restoredAt
+		);
 	}//end unrevoked()
 
 	/**
 	 * A copy with other revocation fields.
 	 *
 	 * @param array<string, string|null> $revocation The revocation fields (revokedAt, revocationReason, revocationNotes,
-	 *                                               revokedBy); a missing one is null (not revoked).
+	 *                                               revokedBy, unrevokedAt, unrevokedBy); a missing one is null.
 	 * @param string                     $updatedAt  ISO 8601.
 	 *
 	 * @return self
@@ -322,6 +334,8 @@ final class EmbedToken {
 			revocationReason: ($revocation['revocationReason'] ?? null),
 			revocationNotes: ($revocation['revocationNotes'] ?? null),
 			revokedBy: ($revocation['revokedBy'] ?? null),
+			unrevokedAt: ($revocation['unrevokedAt'] ?? null),
+			unrevokedBy: ($revocation['unrevokedBy'] ?? null),
 			updatedAt: $updatedAt,
 		);
 	}//end with()

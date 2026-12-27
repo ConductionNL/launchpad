@@ -164,7 +164,7 @@ class Notifier implements INotifier {
 			return $this->buildDashboardUrlFromUuid(uuid: $notification->getObjectId());
 		}
 
-		if ($notification->getSubject() === 'embed_token_revoked') {
+		if (in_array($notification->getSubject(), ['embed_token_revoked', 'embed_token_restored'], true) === true) {
 			return $this->adminPageLink(tab: 'embeds');
 		}
 
@@ -253,6 +253,7 @@ class Notifier implements INotifier {
 		return match ($notification->getSubject()) {
 			'mentioned_in_comment' => $this->mentionCopy(params: $params, l: $l),
 			'embed_token_revoked' => $this->embedRevokedCopy(params: $params, l: $l),
+			'embed_token_restored' => $this->embedRestoredCopy(params: $params, l: $l),
 			'dashboard_shared' => $this->sharedCopy(params: $params, l: $l),
 			'dashboard_ownership_transferred' => $this->transferredCopy(params: $params, l: $l),
 			'dashboard_template_resynced' => $this->resyncedCopy(params: $params, l: $l),
@@ -314,6 +315,27 @@ class Notifier implements INotifier {
 
 		return $copy;
 	}//end embedRevokedCopy()
+
+	/**
+	 * Copy for an embed token that was restored: who and when.
+	 *
+	 * @param array<int|string, mixed> $params [name, unrevokedBy, unrevokedAt].
+	 * @param IL10N                    $l      Translations.
+	 *
+	 * @return NotificationCopy
+	 *
+	 * @spec openspec/specs/embedded-analytics/spec.md
+	 */
+	private function embedRestoredCopy(array $params, IL10N $l): NotificationCopy {
+		$names = [(string)($params[0] ?? ''), (string)($params[1] ?? '')];
+
+		$copy = new NotificationCopy();
+		$copy->richSubject   = $l->t('Token **%1$s** has been restored by %2$s', $names);
+		$copy->parsedSubject = $l->t('Token %1$s has been restored by %2$s', $names);
+		$copy->message       = $l->t('Restored on: %1$s', [(string)($params[2] ?? '')]);
+
+		return $copy;
+	}//end embedRestoredCopy()
 
 	/**
 	 * Render a `dashboard_shared` notification.

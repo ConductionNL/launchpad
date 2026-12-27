@@ -1823,7 +1823,7 @@ export default {
 		 * The signed-in user's id, for the discussion widget.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 */
 		currentUserId() {
 			return typeof window.OC?.currentUser === 'string'

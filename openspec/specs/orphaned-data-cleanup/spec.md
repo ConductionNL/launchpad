@@ -322,7 +322,6 @@ Scan results MUST be cached in the distributed cache (`ICacheFactory::createDist
 - WHEN another scan is requested at T+30s (within TTL)
 - THEN the system MUST return cached results with `cached: true` and `cachedAt` equal to the original `scannedAt`
 
-@e2e exclude covered by tests/Unit/Service/OrphanedDataCleanupServiceTest.php::testScanReturnsCachedResultWhenAvailable (phpunit: a cached full scan is returned without touching the registry, with its original scannedAt) and ::testFullScanIsCachedForFiveMinutesUnderTheScanKey (phpunit: a fresh scan is stored under launchpad.cleanup.scan for 300 seconds)
 
 #### Scenario: Cache expires after the TTL
 
@@ -338,7 +337,6 @@ Scan results MUST be cached in the distributed cache (`ICacheFactory::createDist
 - WHEN an administrator calls `POST /api/admin/cleanup/purge` with `dryRun=false` (success)
 - THEN the cache MUST be cleared immediately (`ICache::remove(key: 'launchpad.cleanup.scan')`)
 
-@e2e exclude covered by tests/Unit/Service/OrphanedDataCleanupServiceTest.php::testRealPurgeInvalidatesCache (phpunit: a real purge removes launchpad.cleanup.scan exactly once)
 
 #### Scenario: Dry-run purge does NOT invalidate cache
 
@@ -346,7 +344,6 @@ Scan results MUST be cached in the distributed cache (`ICacheFactory::createDist
 - WHEN an administrator calls `POST /api/admin/cleanup/purge` with `dryRun=true`
 - THEN the cache MUST remain untouched
 
-@e2e exclude covered by tests/Unit/Service/OrphanedDataCleanupServiceTest.php::testDryRunRollsBackAndDoesNotEmitEvent (phpunit: a dry-run purge never calls remove on the cache)
 
 ### Requirement: REQ-CLN-011 Registry Pattern Extensibility
 

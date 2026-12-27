@@ -59,6 +59,13 @@ class WeatherService implements WeatherServiceInterface {
 	use ReadsPlacementContent;
 
 	/**
+	 * Turns a met.no forecast into a reading.
+	 *
+	 * @var MetNoReading
+	 */
+	private readonly MetNoReading $metNo;
+
+	/**
 	 * Default reading cache TTL in seconds (REQ-WEATHER-002). Overridden
 	 * at runtime by the app-config key `weather_cache_ttl_seconds`.
 	 *
@@ -138,35 +145,6 @@ class WeatherService implements WeatherServiceInterface {
 	private const IMPERIAL_TERRITORIES = ['US', 'LR', 'MM'];
 
 	/**
-	 * Met.no `symbol_code` prefixes (weather_status's upstream) mapped to
-	 * our normalised `condition` codes. Suffixes like `_day`/`_night`/
-	 * `_polartwilight` are stripped before lookup.
-	 *
-	 * @var array<string,string>
-	 */
-	private const METNO_CONDITION_MAP = [
-		'clearsky' => 'clear',
-		'fair' => 'clear',
-		'partlycloudy' => 'partly-cloudy',
-		'cloudy' => 'cloudy',
-		'fog' => 'fog',
-		'lightrain' => 'rain',
-		'rain' => 'rain',
-		'lightrainshowers' => 'rain',
-		'rainshowers' => 'rain',
-		'heavyrain' => 'heavy-rain',
-		'heavyrainshowers' => 'heavy-rain',
-		'lightsnow' => 'snow',
-		'snow' => 'snow',
-		'snowshowers' => 'snow',
-		'heavysnow' => 'snow',
-		'sleet' => 'snow',
-		'thunder' => 'thunderstorm',
-		'rainandthunder' => 'thunderstorm',
-		'sleetandthunder' => 'thunderstorm',
-	];
-
-	/**
 	 * OpenWeatherMap-family `weather[0].main` values mapped to our
 	 * normalised `condition` codes (the common default shape for the
 	 * configurable-provider-URL fallback).
@@ -214,6 +192,7 @@ class WeatherService implements WeatherServiceInterface {
 		private readonly ?ConnectionReporter $connectionReporter = null,
 		private readonly ?MetNoPlaceForecast $placeForecast = null,
 	) {
+		$this->metNo = new MetNoReading();
 	}//end __construct()
 
 	/**
@@ -435,7 +414,7 @@ class WeatherService implements WeatherServiceInterface {
 			return null;
 		}
 
-		return $this->normaliseMetNoForecast(forecast: $forecast, locationInfo: ['address' => $query->location], units: $query->units);
+		return $this->metNo->normalise(forecast: $forecast, locationInfo: ['address' => $query->location], units: $query->units);
 	}//end fetchFromPlace()
 
 	/**
@@ -533,7 +512,7 @@ class WeatherService implements WeatherServiceInterface {
 			return null;
 		}
 
-		return $this->normaliseMetNoForecast(forecast: $forecast, locationInfo: $locationInfo, units: $units);
+		return $this->metNo->normalise(forecast: $forecast, locationInfo: $locationInfo, units: $units);
 	}//end fetchFromWeatherStatus()
 
 	/**
@@ -620,121 +599,6 @@ class WeatherService implements WeatherServiceInterface {
 			context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
 		);
 	}//end logWeatherStatusFailure()
-
-	/**
-	 * Normalise met.no's compact-format timeseries (weather_status's
-	 * `getForecast()` return shape) into our reading shape, using the
-	 * nearest ("current") timeseries entry.
-	 *
-	 * @param array<int,mixed> $forecast The timeseries list.
-	 * @param array<string,mixed> $locationInfo weather_status's `getLocation()` result.
-	 * @param string $units `metric` or `imperial`.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function normaliseMetNoForecast(array $forecast, array $locationInfo, string $units): ?array {
-		$details = $this->metNoInstantDetails(current: ($forecast[0] ?? null));
-		if ($details === null) {
-			return null;
-		}
-
-		$condition = $this->mapMetNoSymbol(symbolCode: $this->metNoSymbolCode(current: $forecast[0]));
-
-		return [
-			'location' => $this->labelOr(label: (string)($locationInfo['address'] ?? ''), fallback: 'Current location'),
-			'tempValue' => $this->celsiusIn(celsius: (float)$details['air_temperature'], units: $units),
-			'units' => $units,
-			'condition' => $condition,
-			'conditionText' => $this->humaniseCondition(code: $condition),
-			// Met.no/weather_status carries no per-language forecast text —
-			// the humanised fallback above is always English (REQ-WEATHER-003
-			// "English MUST be the fallback when the provider has no
-			// localisation"). `language` still reports what was requested so
-			// the frontend never re-guesses.
-			'language' => 'en',
-		];
-	}//end normaliseMetNoForecast()
-
-	/**
-	 * The instant details of a met.no timeseries entry, when the entry is
-	 * an array whose details carry an air temperature.
-	 *
-	 * @param mixed $current The timeseries entry.
-	 *
-	 * @return array<string,mixed>|null The details, or null when unusable.
-	 */
-	private function metNoInstantDetails(mixed $current): ?array {
-		if (is_array(value: $current) === false) {
-			return null;
-		}
-
-		$details = ($current['data']['instant']['details'] ?? null);
-		if (is_array(value: $details) === false || isset($details['air_temperature']) === false) {
-			return null;
-		}
-
-		return $details;
-	}//end metNoInstantDetails()
-
-	/**
-	 * The next-hour symbol code of a met.no timeseries entry, falling back
-	 * to the next-six-hours one, then `''`.
-	 *
-	 * @param array<string,mixed> $current The timeseries entry.
-	 *
-	 * @return string The raw symbol code.
-	 */
-	private function metNoSymbolCode(array $current): string {
-		return (string)(
-			$current['data']['next_1_hours']['summary']['symbol_code'] ?? $current['data']['next_6_hours']['summary']['symbol_code'] ?? ''
-		);
-	}//end metNoSymbolCode()
-
-	/**
-	 * A Celsius temperature in the requested units.
-	 *
-	 * @param float  $celsius The temperature in Celsius.
-	 * @param string $units   `metric` or `imperial`.
-	 *
-	 * @return float Celsius, or Fahrenheit when `imperial`.
-	 */
-	private function celsiusIn(float $celsius, string $units): float {
-		if ($units === 'imperial') {
-			return (($celsius * 9.0 / 5.0) + 32.0);
-		}
-
-		return $celsius;
-	}//end celsiusIn()
-
-	/**
-	 * A location label, or the fallback when it is empty.
-	 *
-	 * @param string $label    The label the upstream gave.
-	 * @param string $fallback The label to use when it gave none.
-	 *
-	 * @return string The label to show.
-	 */
-	private function labelOr(string $label, string $fallback): string {
-		if ($label === '') {
-			return $fallback;
-		}
-
-		return $label;
-	}//end labelOr()
-
-	/**
-	 * Map a met.no `symbol_code` (e.g. `partlycloudy_day`) to our
-	 * normalised condition code, stripping the day/night/twilight suffix
-	 * before lookup.
-	 *
-	 * @param string $symbolCode The raw symbol code.
-	 *
-	 * @return string One of `self::METNO_CONDITION_MAP`'s values, or `unknown`.
-	 */
-	private function mapMetNoSymbol(string $symbolCode): string {
-		$prefix = preg_replace(pattern: '/_(day|night|polartwilight)$/', replacement: '', subject: $symbolCode);
-		return self::METNO_CONDITION_MAP[$prefix] ?? 'unknown';
-	}//end mapMetNoSymbol()
 
 	/**
 	 * Fetch from the admin-configured fallback provider URL
@@ -997,25 +861,8 @@ class WeatherService implements WeatherServiceInterface {
 			return ucfirst(string: $description);
 		}
 
-		return $this->humaniseCondition(code: $condition);
+		return $this->metNo->humaniseCondition(code: $condition);
 	}//end providerConditionText()
-
-	/**
-	 * Title-cased English fallback description for a condition code, used
-	 * when a provider carries no localised description string
-	 * (REQ-WEATHER-003 "English MUST be the fallback").
-	 *
-	 * @param string $code One of the normalised condition codes.
-	 *
-	 * @return string A human-readable English label.
-	 */
-	private function humaniseCondition(string $code): string {
-		if ($code === 'unknown' || $code === '') {
-			return 'Unknown conditions';
-		}
-
-		return ucwords(string: str_replace(search: '-', replace: ' ', subject: $code));
-	}//end humaniseCondition()
 
 	/**
 	 * Build the reading cache key — location + units + language, per

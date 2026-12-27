@@ -93,15 +93,7 @@ class HealthController extends Controller {
 		$appId = $this->appName;
 
 		if ($this->manifestLoader === null || $this->executor === null) {
-			return new JSONResponse(
-				[
-					'status' => 'unavailable',
-					'app' => $appId,
-					'error' => 'OpenRegister AppHost observability engine unavailable',
-					'checks' => [],
-				],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->unavailable(appId: $appId, error: 'OpenRegister AppHost observability engine unavailable');
 		}
 
 		try {
@@ -125,15 +117,27 @@ class HealthController extends Controller {
 
 			return $response;
 		} catch (Throwable $e) {
-			return new JSONResponse(
-				[
-					'status' => 'unavailable',
-					'app' => $appId,
-					'error' => $e->getMessage(),
-					'checks' => [],
-				],
-				Http::STATUS_SERVICE_UNAVAILABLE
-			);
+			return $this->unavailable(appId: $appId, error: $e->getMessage());
 		}//end try
 	}//end index()
+
+	/**
+	 * Answer that the health check could not run.
+	 *
+	 * @param string $appId The app id.
+	 * @param string $error Why the check is unavailable.
+	 *
+	 * @return JSONResponse The 503 body with no checks.
+	 */
+	private function unavailable(string $appId, string $error): JSONResponse {
+		return new JSONResponse(
+			[
+				'status' => 'unavailable',
+				'app' => $appId,
+				'error' => $error,
+				'checks' => [],
+			],
+			Http::STATUS_SERVICE_UNAVAILABLE
+		);
+	}//end unavailable()
 }//end class

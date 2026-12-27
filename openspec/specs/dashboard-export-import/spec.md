@@ -75,11 +75,15 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - AND the manifest MUST declare `scope: "site"` and `dashboardCount: N` matching the actual count
 - AND a single `metadata-fields.json` MUST be present (what it should contain is REQ-EXIM-006, which is not implemented: the file is always an empty list)
 
+@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testExportSiteCollectsAllDashboards and ::testExportSiteCollectsGroupDashboardsOnce (phpunit: an admin template, personal dashboards with their descendants and group dashboards each get a `dashboards/<uuid>.json`, none twice, the manifest says `scope: site` with a `dashboardCount` equal to the file count, and `metadata-fields.json` is present). That the file is an empty list is the unbuilt REQ-EXIM-006.
+
 #### Scenario: Manifest schema version enforces forward compatibility
 - GIVEN the export ZIP is created with `manifest.json`
 - WHEN the manifest is written
 - THEN `schemaVersion` MUST be set to `1`
 - AND the importer MUST reject any ZIP with unsupported schemaVersion (e.g., 2, 0) with HTTP 400
+
+@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testManifestStructure (phpunit: the manifest carries schemaVersion 1) and tests/Unit/Service/ImportServiceManifestValidationTest.php::testAVersionBelowOneOrNotAnIntegerIsRefusedWithoutUpgradeAdvice and ::testAnUnsupportedSchemaVersionImportsNoDashboard (phpunit: versions 0, "2" and 2 are refused); the HTTP 400 status itself is not asserted
 
 #### Scenario: Asset paths are normalized in dashboard JSON
 - GIVEN a dashboard contains an icon and a widget with an uploaded image
@@ -103,18 +107,26 @@ An admin MUST be able to export a single dashboard with all its configuration, w
 - AND the dashboards JSON MUST include all 3 widgets with their full config (row, column, width, height, config object)
 - AND the metadata-fields.json MUST include only the 2 fields referenced by the dashboard (not unrelated instance metadata)
 
+@e2e exclude partly covered by tests/Unit/Service/ExportServiceTest.php::testSerializeDashboardEmbedsWidgets and ::testExportDashboardProducesValidArchive (phpunit: the archive holds one dashboard file, its widgets are embedded without database ids, and the manifest counts 1). Not asserted: the HTTP 200 and `application/zip` header, all of a widget's grid fields with 3 widgets, and the two metadata fields, which are not built (REQ-EXIM-006).
+
 #### Scenario: Export non-existent dashboard
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard&dashboardUuid=00000000-0000-0000-0000-000000000000`
 - AND that UUID does not exist in the instance
 - THEN the system MUST return HTTP 404
 
+@e2e exclude covered by tests/Unit/Controller/AdminControllerExportImportTest.php::testExportDashboardNotFoundReturns404 (phpunit: a UUID the service does not find answers 404)
+
 #### Scenario: Invalid UUID format rejected
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard&dashboardUuid=invalid-uuid-format`
 - THEN the system MUST return HTTP 400 with error message `"Invalid dashboard UUID format"`
 
+@e2e exclude covered by tests/Unit/Controller/AdminControllerExportImportTest.php::testExportDashboardRejectsInvalidUuidFormat (phpunit: status 400 and the exact message)
+
 #### Scenario: dashboardUuid parameter required for scope=dashboard
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard` (missing dashboardUuid)
 - THEN the system MUST return HTTP 400 with error message `"dashboardUuid parameter is required when scope=dashboard"`
+
+@e2e exclude covered by tests/Unit/Controller/AdminControllerExportImportTest.php::testExportDashboardRequiresUuid (phpunit: status 400 and the exact message)
 
 ### Requirement: REQ-EXIM-003 Site Scope Export
 
@@ -382,6 +394,8 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 - WHEN the export ZIP is generated
 - THEN the manifest MUST contain `schemaVersion: 1`
 
+@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testManifestStructure and ::testExportDashboardProducesValidArchive (phpunit: the generated archive's manifest.json has schemaVersion 1)
+
 #### Scenario: Version 2 migration path documented
 - GIVEN that a future version of LaunchPad might export `schemaVersion: 2`
 - WHEN the specification is updated
@@ -397,6 +411,8 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 - THEN the import MUST fail cleanly (HTTP 400)
 - AND the instance database MUST remain unchanged
 - AND the user MUST be instructed to upgrade LaunchPad if they need to import v2 archives
+
+@e2e exclude covered by tests/Unit/Service/ImportServiceManifestValidationTest.php::testANewerSchemaVersionIsRefusedWithUpgradeAdvice and ::testAnUnsupportedSchemaVersionImportsNoDashboard (phpunit: a version 2 archive is refused with the upgrade advice and no dashboard is inserted or updated); the HTTP 400 mapping is the controller's catch of InvalidArgumentException, not asserted for this case
 
 ### Requirement: REQ-EXIM-010 CLI Commands for Export and Import
 

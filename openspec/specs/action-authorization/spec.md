@@ -150,7 +150,10 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - AND an instance that applied baseline v2 MUST receive exactly these six actions on upgrade, keeping any of them an administrator changed
 
 #### Scenario: The owner may manage their own dashboard's language versions
+@e2e exclude covered by tests/Unit/Repair/ApplyActionBaselineTest.php::testAnInstanceAtV3GainsTheOwnersTranslationWrites (phpunit: a v3 instance gains the three owner writes open to `@all` and keeps an entry an admin changed), tests/Unit/Controller/DashboardTranslationApiControllerSetPrimaryTest.php::testSetPrimaryRefusesNonOwnerWith403 and tests/Unit/Controller/DashboardTranslationApiControllerGuardsTest.php::testGuardMatrix (phpunit: the owner passes, another user's dashboard is refused by the route's own ownership check)
 - GIVEN the seed grants `dashboard-translation.create`, `.update`, `.destroy` and `.set-primary` to `@all` (baseline v4)
 - WHEN a non-admin owner adds, edits, deletes or promotes a language version of their own dashboard
 - THEN the action check MUST let the call through, and the route's own ownership check MUST still refuse another user's dashboard
 - AND an instance that applied baseline v3 MUST receive exactly these four actions on upgrade, keeping any of them an administrator changed
+
+@e2e exclude covered by ActionAuthBaselineTest::testShippedSeedCoversTheWholeOrdinaryUserSurface (phpunit: the four `dashboard-translation` write actions are in the shipped seed's ordinary-user surface, so an ordinary user passes the action check), DashboardTranslationApiControllerGuardsTest::testGuardMatrix (phpunit: every translation write answers 403 for a user who is not the dashboard's owner) and ApplyActionBaselineTest::testAnInstanceAtV3GainsTheOwnersTranslationWrites (phpunit: an instance at v3 gains create, update and destroy for all users and keeps an entry an administrator narrowed). Not asserted: that an unchanged `set-primary` entry is also opened on upgrade; the test only covers it as the narrowed, kept entry.

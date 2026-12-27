@@ -51,6 +51,9 @@ use Throwable;
  *
  * @spec openspec/changes/role-based-content/tasks.md#task-3
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor and CalculatedFieldService::sourceKey are
+ *                                       pure functions of the request or the placement content.
+ *
  * @psalm-import-type LaunchPadPlacement from ResponseDefinitions
  * @psalm-import-type LaunchPadStatusOk from ResponseDefinitions
  */

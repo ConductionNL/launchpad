@@ -35,6 +35,8 @@ use OCA\LaunchPad\Service\VariantLanguages;
 /**
  * Builds the visible-dashboards list and the active-dashboard envelope.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) VariantLanguages and StartPageWidgetSeeds are pure functions of their arguments.
+ *
  * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
  */
 class DashboardPayloads {

@@ -52,6 +52,9 @@ use Throwable;
  *                                                  dashboard, settings and
  *                                                  group services to fill
  *                                                  the contract.
+ * @SuppressWarnings(PHPMD.StaticAccess) AllowedWidgetFilter, FirstPaintPage and VisibleDashboards are
+ *                                       pure functions of their arguments, and Nextcloud registers page
+ *                                       assets only through the static OCP\Util.
  */
 class PageController extends Controller {
 	/**

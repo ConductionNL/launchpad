@@ -30,6 +30,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Creates, updates and renders tenant themes.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) The entity classes are stateless value helpers: named constructors and pure converters.
+ *
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-005--per-tenant-theming-via-css-variables
  */
 class TenantThemeService {

@@ -268,7 +268,7 @@ class FirstPaintPageTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+	 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 	 */
 	public function testTheDiscussionNeedsTalkAndOpenRegister(): void {
 		$this->assertTrue(condition: FirstPaintPage::offered(widgetId: 'discussion', apps: ['spreed' => true, 'openregister' => true]));

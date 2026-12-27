@@ -32,6 +32,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/permissions/spec.md
  */
 #[CoversClass(\OCA\LaunchPad\Service\PlacedWidget::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 class PlacedWidgetTest extends TestCase {
 
 	/**

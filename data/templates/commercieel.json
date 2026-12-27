@@ -596,6 +596,65 @@
 				},
 				"showTitle": 1,
 				"sortOrder": 10
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 0,
+				"gridY": 20,
+				"gridWidth": 12,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Prognose per maand",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar",
+					"options": {
+						"chart": {
+							"stacked": true
+						}
+					},
+					"dataSource": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"overdue"
+							]
+						},
+						"bucket": {
+							"field": "dueDate",
+							"interval": "month",
+							"metric": "sum",
+							"metricField": "netAmount",
+							"name": "Te ontvangen",
+							"relativeRange": {
+								"unit": "month",
+								"count": 6
+							},
+							"sources": [
+								{
+									"name": "Open pijplijn",
+									"register": "pipelinq",
+									"schema": "lead",
+									"field": "expectedCloseDate",
+									"metricField": "value",
+									"filter": {
+										"status": [
+											"open"
+										]
+									}
+								}
+							]
+						}
+					},
+					"footnote": "De komende zes maanden: openstaande facturen per vervaldatum plus de open pijplijn per verwachte sluitdatum. De pijplijn is niet gewogen.",
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 11
 			}
 		]
 	}

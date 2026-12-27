@@ -827,7 +827,7 @@ class AdminSettingsService {
 	 * written when non-null (partial-patch contract).
 	 *
 	 * @param string|null $sharePermission Org-wide default share
-	 *                                                 permission level.
+	 *                                       permission level.
 	 * @param array|null $forcedShareGroups Forced-share group ids.
 	 * @param bool|null $bridgeEnabled Bridge enable flag.
 	 *

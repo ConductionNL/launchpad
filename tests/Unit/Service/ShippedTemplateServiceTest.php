@@ -871,7 +871,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertStringContainsString('--group=conduction-medewerkers', $dashboard['templateDescription']);
 		self::assertArrayNotHasKey('isDefault', $dashboard);
 		$types = array_count_values(array_map(static fn (array $w): string => $w['widgetId'], $dashboard['widgets']));
-		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 2, 'object-table' => 3], $types);
+		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 3, 'object-table' => 3], $types);
 		foreach ($dashboard['widgets'] as $widget) {
 			if ($widget['widgetId'] !== 'title') {
 				self::assertTrue($widget['content']['hideWhenUnavailable'], $widget['widgetId'] . ' hides when its app is missing');
@@ -886,6 +886,12 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame('Open pipeline', $widgets[5]['content']['segments'][1]['label']['en']);
 		self::assertSame('Days overdue', $widgets[8]['content']['columns'][3]['label']['en']);
 		self::assertSame('dueDate', $widgets[8]['content']['columns'][3]['daysSince'], 'a computed column stays as written');
+
+		// The forecast shows this month and the five after it, whatever the date chip says.
+		$forecast = $dashboard['widgets'][11]['content']['dataSource']['bucket'];
+		self::assertSame(['unit' => 'month', 'count' => 6], $forecast['relativeWindow']);
+		self::assertSame('expectedCloseDate', $forecast['sources'][0]['field']);
+		self::assertSame(['nl' => 'Prognose per maand', 'en' => 'Forecast per month'], $widgets[11]['customTitle']);
 
 		// Won and lost leads count by the day they closed, not by the day they entered their stage.
 		self::assertSame('wonAt', $dashboard['widgets'][4]['content']['source']['periodField']);

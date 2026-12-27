@@ -5,6 +5,8 @@
 	],
 	"language": "en",
 	"strings": {
+		"Prognose per maand": "Forecast per month",
+		"Deze maand en de vijf maanden erna: gefactureerd per factuurdatum en de waarde van open leads per verwachte sluitdatum, ongewogen.": "This month and the five after it: invoiced by invoice date and the value of open leads by expected close date, unweighted.",
 		"Je pijplijn telt {open} en {late}.": "Your pipeline holds {open} and {late}.",
 		"{n} open lead": "{n} open lead",
 		"{n} open leads": "{n} open leads",

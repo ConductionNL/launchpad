@@ -596,6 +596,70 @@
 				},
 				"showTitle": 1,
 				"sortOrder": 10
+			},
+			{
+				"widgetId": "chart",
+				"gridX": 0,
+				"gridY": 20,
+				"gridWidth": 12,
+				"gridHeight": 5,
+				"isCompulsory": 0,
+				"isVisible": 1,
+				"styleConfig": {},
+				"customTitle": "Prognose per maand",
+				"customIcon": null,
+				"content": {
+					"chartKind": "bar",
+					"dataSource": {
+						"register": "shillinq",
+						"schema": "ARInvoice",
+						"filter": {
+							"lifecycleState": [
+								"issued",
+								"paid",
+								"overdue"
+							]
+						},
+						"bucket": {
+							"field": "invoiceDate",
+							"interval": "month",
+							"metric": "sum",
+							"metricField": "netAmount",
+							"name": "Gefactureerd",
+							"sources": [
+								{
+									"name": "Open pijplijn",
+									"register": "pipelinq",
+									"schema": "lead",
+									"field": "expectedCloseDate",
+									"metricField": "value",
+									"filter": {
+										"status": [
+											"open"
+										]
+									}
+								}
+							],
+							"relativeWindow": {
+								"unit": "month",
+								"count": 6
+							}
+						}
+					},
+					"options": {
+						"chart": {
+							"stacked": true
+						}
+					},
+					"footnote": "Deze maand en de vijf maanden erna: gefactureerd per factuurdatum en de waarde van open leads per verwachte sluitdatum, ongewogen.",
+					"emptyAction": {
+						"label": "Naar de leads",
+						"route": "/index.php/apps/pipelinq/"
+					},
+					"hideWhenUnavailable": true
+				},
+				"showTitle": 1,
+				"sortOrder": 11
 			}
 		]
 	}

@@ -81,7 +81,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/SearchShortcutService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StatusReport/StatusReportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TemplateService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TileUpdater.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/UrlSafetyValidator.php"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/PlacementUpdater.php" method="applyDisplayUpdates"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Command/DashboardDeleteCommand.php"/>

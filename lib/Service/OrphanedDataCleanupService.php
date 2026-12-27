@@ -280,7 +280,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 					continue;
 				}
 
-				$byCategory[$name] = (int)$category->purge(dryRun: $dryRun);
+				$byCategory[$name] = (int)$category->purge();
 			}
 
 			if ($dryRun === true) {

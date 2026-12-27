@@ -121,14 +121,12 @@ class OrphanedSharesCategory implements CleanupCategoryInterface {
 	 * call in a transaction and rolling back; this implementation
 	 * runs the same delete in either mode.
 	 *
-	 * @param bool $dryRun True for dry-run.
-	 *
 	 * @return int The number of rows deleted.
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
 	#[\Override]
-	public function purge(bool $dryRun = false): int {
+	public function purge(): int {
 		return $this->shareMapper->deleteOrphaned();
 	}//end purge()
 }//end class

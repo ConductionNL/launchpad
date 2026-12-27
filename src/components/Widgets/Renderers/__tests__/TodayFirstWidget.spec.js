@@ -273,6 +273,26 @@ describe('TodayFirstWidget', () => {
 		expect(metas.map((meta) => meta.text())).toContain('09:30')
 	})
 
+	it('shows no clock time for a task due today at midnight with a local offset, but a time for a timed due', async () => {
+		const due = (id, title, dueDate) => ({
+			...row('due', title, 'warning', { id, dueDate }, `${title} reason`),
+			dueField: 'dueDate',
+			whenField: 'dueDate',
+		})
+		const wrapper = await mountWith({
+			items: [
+				due('d1', 'Date only', '2026-12-12T00:00:00+01:00'),
+				due('d2', 'Timed', '2026-12-12T14:30:00'),
+			],
+		})
+		const metas = wrapper
+			.findAll('[data-testid="today-first-meta"]')
+			.map((meta) => meta.text())
+		expect(metas).toContain('Date only reason')
+		expect(metas).toContain('14:30')
+		expect(metas.join(' ')).not.toMatch(/12:00|00:00/)
+	})
+
 	it("shows a record row's reference when it has no time today", async () => {
 		const wrapper = await mountWith({
 			items: [

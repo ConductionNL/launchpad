@@ -23,6 +23,7 @@ namespace Unit\Service\ActivityReport;
 
 use OCA\LaunchPad\Service\ActivityReport\ActivityEventReader;
 use OCA\LaunchPad\Service\ActivityReport\ActivityReportingPolicy;
+use OCA\LaunchPad\Service\ActivityReport\ActivityReportDisabledException;
 use OCA\LaunchPad\Service\ActivityReport\ActivityReportRefusedException;
 use OCA\LaunchPad\Service\ActivityReport\ActivityReportService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -69,7 +70,8 @@ class ActivityReportServiceTest extends TestCase {
 			$this->fail('the read was not refused');
 		} catch (ActivityReportRefusedException $refused) {
 			$this->assertSame(403, $refused->statusCode);
-			$this->assertTrue($refused->disabled);
+			$this->assertInstanceOf(ActivityReportDisabledException::class, $refused);
+			$this->assertTrue($refused->isDisabled());
 			$this->assertSame(ActivityReportService::DISABLED_MESSAGE, $refused->getMessage());
 		}
 
@@ -152,8 +154,9 @@ class ActivityReportServiceTest extends TestCase {
 
 	public function testTheCsvCarriesTheSameNumbersAsTheScreen(): void {
 		$events = [self::event('file_changed', '2026-09-01 08:00'), self::event('comments', '2026-09-01 09:00'), self::event('file_changed', '2026-09-02 08:00')];
-		$report = $this->service(true, 'workload, "balancing"', $events)->report(['id' => 'admin', 'admin' => true], ['subject' => 'anna', 'from' => '2026-09-01', 'to' => '2026-09-30']);
-		$rows = array_map('str_getcsv', array_filter(explode("\n", ActivityReportService::csv($report))));
+		$service = $this->service(true, 'workload, "balancing"', $events);
+		$report = $service->report(['id' => 'admin', 'admin' => true], ['subject' => 'anna', 'from' => '2026-09-01', 'to' => '2026-09-30']);
+		$rows = array_map('str_getcsv', array_filter(explode("\n", $service->csv($report))));
 
 		$this->assertSame(['kind', 'key', 'count'], $rows[0]);
 		$this->assertSame(['purpose', 'workload, "balancing"', ''], $rows[1]);

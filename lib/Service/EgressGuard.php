@@ -178,7 +178,14 @@ final class EgressGuard {
 			return array_values(array_map('strval', ($this->resolver)($host)));
 		}
 
-		$records = @dns_get_record(hostname: $host, type: (DNS_A | DNS_AAAA));
+		// A failed lookup warns; it is left to the connection here, not an error.
+		set_error_handler(callback: static fn (): bool => true);
+		try {
+			$records = dns_get_record(hostname: $host, type: (DNS_A | DNS_AAAA));
+		} finally {
+			restore_error_handler();
+		}
+
 		if (is_array(value: $records) === false) {
 			return [];
 		}

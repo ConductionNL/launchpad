@@ -163,4 +163,32 @@ final class OutboundDnsLookupTest extends TestCase {
 		$this->assertNull(actual: (new EgressGuard())->refusal(url: 'https://nowhere.example.com/'));
 		$this->assertSame(expected: ['nowhere.example.com'], actual: self::asked());
 	}//end testTheEgressGuardLeavesAFailedLookupToTheConnection()
+
+	/**
+	 * A failed lookup is left to the connection, and the warning PHP raises for it is swallowed.
+	 *
+	 * @return void
+	 */
+	public function testTheEgressGuardSwallowsTheWarningOfAFailedLookup(): void {
+		FunctionShadow::override(name: 'dns_get_record', override: static function (array $args): bool {
+			trigger_error(message: 'dns_get_record(): A temporary server error occurred.', error_level: E_USER_WARNING);
+			return false;
+		});
+
+		$warnings = [];
+		set_error_handler(
+			callback: static function (int $level, string $message) use (&$warnings): bool {
+				$warnings[] = $message;
+				return true;
+			}
+		);
+		try {
+			$refusal = (new EgressGuard())->refusal(url: 'https://nowhere.example.com/');
+		} finally {
+			restore_error_handler();
+		}
+
+		$this->assertNull(actual: $refusal);
+		$this->assertSame(expected: [], actual: $warnings);
+	}//end testTheEgressGuardSwallowsTheWarningOfAFailedLookup()
 }//end class

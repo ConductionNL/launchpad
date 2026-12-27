@@ -522,12 +522,16 @@ unavailable.
 - **THEN** `allowReaction('bob', 'abc')` MUST return `false` in request 2
 - **AND** no second reaction activity row MUST be written
 
+@e2e exclude partly covered by tests/Unit/Activity/DebounceHelperTest.php::testDistributedCachePathDebouncesAcrossClaims (phpunit: without APCu the claim is written to the distributed cache and a second claim inside the window is refused, while another actor is not). The test shares one fake cache object between two calls; it does not make two HTTP requests, and it is skipped on a runner where APCu is usable.
+
 #### Scenario: Debounce still uses APCu when available
 
 - **GIVEN** a Nextcloud instance with APCu installed and enabled
 - **WHEN** `allowReaction()` is called
 - **THEN** the claim MUST be served via `apcu_add()` exactly as before this
   change (no regression to the fast path)
+
+@e2e exclude covered by tests/Unit/Activity/DebounceHelperApcuTest.php::testAnEnabledApcuAnswersTheClaimAndTheCacheIsNotUsed and ::testTheApcuClaimCarriesEachKindsKeyAndTtl (phpunit: with APCu enabled the claim goes through `apcu_add` with the key `launchpad_act_react_<actor>_<dashboard>` and the TTL, and the distributed cache is never touched).
 
 ### Requirement: REQ-ACT-008 Global fan-out debounce holds regardless of deployment topology
 
@@ -546,6 +550,8 @@ The per-`(dashboardUuid, eventType)` fan-out debounce (900-second window) MUST h
   `false` in request 2
 - **AND** the fan-out MUST be skipped silently, exactly as the existing
   single-request scenario requires
+
+@e2e exclude partly covered by tests/Unit/Activity/DebounceHelperTest.php::testDistributedCachePathDebouncesGlobalFanout (phpunit: without APCu a second `allowGlobalFanout` for the same dashboard and event type is refused and another event type is not). Same limit as the reaction scenario above: one shared fake cache, not two HTTP requests.
 
 #### Scenario: Deterministic unit tests remain unaffected
 

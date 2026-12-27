@@ -279,6 +279,8 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND each dashboard's `metadataFieldAssignments` MUST name the fields it uses
 - NOTE: This is where REQ-EXIM-001, REQ-EXIM-002 and REQ-EXIM-003 used to state the same promise in passing. It is written once, here, beside the import half that has to read it back.
 
+@e2e exclude never built, no test can exist: lib/Service/ExportService.php writes `metadata-fields.json` as an empty list and every dashboard's `metadataFieldAssignments` as `[]` (REQ-EXIM-006 is not implemented, as the spec says above). tests/Unit/Service/ExportServiceTest.php only asserts that the file is present.
+
 #### Scenario: Reuse existing field on key collision (same type)
 - GIVEN the instance has a metadata field `{key: "department", type: "string"}`
 - AND the imported ZIP contains a dashboard that references `{fieldKey: "department", type: "string"}`
@@ -286,6 +288,8 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - THEN the system MUST NOT create a duplicate field
 - AND the dashboard MUST be updated to reference the existing field's ID (not the imported field ID)
 - AND import MUST succeed with that dashboard counted in `importedDashboardCount`
+
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
 
 #### Scenario: Skip dashboard on field type mismatch
 - GIVEN the instance has a metadata field `{key: "priority", type: "string", id: 5}`
@@ -296,6 +300,8 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the `errors` array MUST include: `{type: "metadataFieldTypeMismatch", field: "priority", message: "Field 'priority' exists as type 'string' but import requires type 'number'"}`
 - AND the dashboard count MUST be in `skippedDashboardCount`
 
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
+
 #### Scenario: New fields created if not present
 - GIVEN the imported ZIP contains a dashboard that references `{fieldKey: "custom_field", type: "string"}`
 - AND `custom_field` does NOT exist in the instance
@@ -304,11 +310,15 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the dashboard MUST reference the newly created field
 - AND import MUST succeed
 
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
+
 #### Scenario: Field remapping preserves dashboard integrity
 - GIVEN a ZIP with 2 dashboards both referencing field `{key: "team", type: "string", id: 42}`
 - WHEN the ZIP is imported into an instance that already has `{key: "team", type: "string", id: 99}`
 - THEN the system MUST update both dashboards' field references to use ID `99`
 - AND both dashboards MUST be imported with correct field bindings
+
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
 
 ### Requirement: REQ-EXIM-007 Asset Import and Collision Handling
 
@@ -324,11 +334,15 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - AND write it to Nextcloud storage at the original path (e.g., `/admin/dashboard-icons/dashboard-logo.png` or equivalent)
 - AND update the dashboard JSON to reference the new Nextcloud path
 
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `assets/` entries (a dashboard's `icon` is imported as the plain string it was exported as), and ExportService only reserves empty `assets/icons/` and `assets/widgets/` directories. Built by launchpad#4794.
+
 #### Scenario: Widget uploads imported to storage
 - GIVEN a ZIP with widget upload `assets/widgets/<placement-uuid>/chart-data.csv`
 - WHEN admin imports
 - THEN the system MUST extract the CSV and write it to Nextcloud storage
 - AND the dashboard's widget config MUST reference the new Nextcloud path
+
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `assets/` entries (a dashboard's `icon` is imported as the plain string it was exported as), and ExportService only reserves empty `assets/icons/` and `assets/widgets/` directories. Built by launchpad#4794.
 
 #### Scenario: Asset filename collision triggers rename
 - GIVEN a ZIP with icon file `assets/icons/logo.png`
@@ -337,6 +351,8 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - THEN the system MUST NOT overwrite the existing file
 - AND instead write the imported asset to `/admin/dashboard-icons/logo-imported-20260501T143200Z.png` (or similar collision-suffix pattern)
 - AND update the dashboard JSON to reference the renamed path
+
+@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `assets/` entries (a dashboard's `icon` is imported as the plain string it was exported as), and ExportService only reserves empty `assets/icons/` and `assets/widgets/` directories. Built by launchpad#4794.
 
 #### Scenario: Missing asset in ZIP does not block dashboard import
 - GIVEN a ZIP with a dashboard that references `assets/icons/missing-icon.png`

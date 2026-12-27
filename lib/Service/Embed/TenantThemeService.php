@@ -173,7 +173,7 @@ class TenantThemeService {
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
 	 */
-	public function deleteTheme(string $id, bool $force=false): ?array {
+	public function deleteTheme(string $id, bool $force): ?array {
 		if ($this->getTheme(id: $id) === null) {
 			return null;
 		}

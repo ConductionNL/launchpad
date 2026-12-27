@@ -357,7 +357,7 @@ class DemoShowcasesService {
 	 * @param string $lang Optional locale (accepted for forward
 	 *                     compatibility, always resolves to `nl`
 	 *                     in v1 — REQ-DEMO-007).
-	 * @param bool $force When true, reinstall even if the
+	 * @param bool|null $force When true, reinstall even if the
 	 *                    showcase is already installed.
 	 *
 	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
@@ -370,7 +370,7 @@ class DemoShowcasesService {
 	public function installShowcase(
 		string $showcaseId,
 		string $lang = 'nl',
-		bool $force = false,
+		?bool $force = null,
 	): array {
 		$this->assertInstallable(showcaseId: $showcaseId);
 
@@ -382,7 +382,7 @@ class DemoShowcasesService {
 		$this->acquireInstallLock(lockKey: $lockKey, showcaseId: $showcaseId);
 
 		try {
-			return $this->installLocked(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: $force));
+			return $this->installLocked(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: $force ?? false));
 		} finally {
 			$this->releaseInstallLock(lockKey: $lockKey);
 		}

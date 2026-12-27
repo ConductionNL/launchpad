@@ -137,8 +137,8 @@ class BulkOperationService {
 	public function bulkDelete(
 		array $dashboardUuids,
 		string $userId,
-		bool $dryRun = false,
-		bool $cascade = false,
+		bool $dryRun,
+		bool $cascade,
 	): array {
 		$start = microtime(as_float: true);
 		$this->assertPermissions(uuids: $dashboardUuids, userId: $userId);
@@ -193,7 +193,7 @@ class BulkOperationService {
 		array $dashboardUuids,
 		?string $parentUuid,
 		string $userId,
-		bool $dryRun = false,
+		bool $dryRun,
 	): array {
 		$start = microtime(as_float: true);
 		$this->assertPermissions(uuids: $dashboardUuids, userId: $userId);
@@ -313,7 +313,7 @@ class BulkOperationService {
 	public function bulkReindex(
 		array $dashboardUuids,
 		string $userId,
-		bool $dryRun = false,
+		bool $dryRun,
 	): array {
 		$start = microtime(as_float: true);
 		$this->assertPermissions(uuids: $dashboardUuids, userId: $userId);

@@ -27,7 +27,6 @@
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/OrphanedDataCleanupService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Service/EgressGuard.php" method="resolve"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Registrations.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Command/SetupCommand.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ActivityReportController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardTranslationApiController.php"/>
@@ -86,16 +85,7 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TemplateService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TileUpdater.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/UrlSafetyValidator.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/CatalogueService.php" method="apply"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Embed/EmbedTokenService.php" method="originRefusal"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Embed/TenantThemeService.php" method="refusalFor"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Embed/UsageTelemetryService.php" method="report"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/LiveTileListMapper.php" method="configErrors"/>
   <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/PlacementUpdater.php" method="applyDisplayUpdates"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/RecurrenceResolver.php" method="validate"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/Reporting/AreaAggregation.php" method="inPeriod"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/StatusReport/StatusReportService.php" method="health"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/TileLaunchSettings.php" method="isLaunchAddress"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Command/DashboardDeleteCommand.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnalyticsController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardTranslationApiController.php"/>
@@ -113,18 +103,11 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RoleFeaturePermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/WidgetApiController.php"/>
-  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/AdminSettingsService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/NewsWidgetService.php"/>
-  <violation rule="PHPMD\Rule\Design\LongMethod" file="lib/Service/AdminSettingsService.php" method="getSettings"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/AdminController.php" method="updateSettings"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Entity/EmbedToken.php" method="__construct"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Entity/EmbedUsageEvent.php" method="build"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Listener/UserDeletedListener.php" method="__construct"/>
-  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/CatalogueService.php" method="apply"/>
-  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/Embed/TenantThemeService.php" method="refusalFor"/>
-  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/Embed/UsageTelemetryService.php" method="report"/>
   <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/PlacementUpdater.php" method="applyDisplayUpdates"/>
-  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/RecurrenceResolver.php" method="validate"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/DashboardMapper.php"/>
@@ -169,20 +152,11 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedWidgets.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/DemoSeedWidgets.php" method="tileFields"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardPayloads.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/ManifestController.php"/>
-  <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Service/DashboardVersionService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintLayout.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/FirstPaintLayout.php" method="flowScaled"/>
-  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/FirstPaintLayout.php" method="flowScaled"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/FirstPaintLayout.php" method="sharedRows"/>
-  <violation rule="PHPMD\Rule\Design\CountInLoopExpression" file="lib/Service/FirstPaintLayout.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/FirstPaintLayout.php" method="shareRow"/>
-  <violation rule="PHPMD\Rule\Design\NpathComplexity" file="lib/Service/FirstPaintLayout.php" method="shareRow"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintShell.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StartPageReaderTexts.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/StartPageWidgetSeeds.php"/>
-  <violation rule="PHPMD\Rule\CyclomaticComplexity" file="lib/Service/StatusReport/StatusReportStore.php" method="save"/>
 </phpmd-baseline>

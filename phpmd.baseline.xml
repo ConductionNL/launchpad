@@ -33,8 +33,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/PeopleWidgetController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/StorageReportController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/WidgetApiController.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/Dashboard.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Db/DashboardMapper.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Listener/PublicStartRedirectListener.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Middleware/ApiContractMiddleware.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/MigrationTableBuilder.php"/>

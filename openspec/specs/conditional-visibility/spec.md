@@ -51,6 +51,7 @@ NOTE: Date rules use camelCase keys (`startDate`, `endDate`). Both fields are op
 Users MUST be able to add conditional visibility rules to widget placements on dashboards they own. The owner needs no administrator role: the shipped action matrix opens `rule.add-rule` to every user, and the route checks placement ownership before it writes (Ruben, 21 Nov 2026). An existing instance gets this from the action baseline repair step (revision 5).
 
 #### Scenario: Create a group-based inclusion rule
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerAddRuleTest.php::testOwnedPlacementGetsTheRuleCreated (phpunit: a group rule on an owned placement is stored and answered with HTTP 201 and the rule object; the test uses isInclude false)
 - GIVEN user "alice" has widget placement id 10 on her dashboard
 - WHEN she sends POST /api/widgets/10/rules with body:
   ```json
@@ -103,6 +104,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 - THEN the system MUST create a rule that shows the widget only for users with language set to "nl"
 
 #### Scenario: Create rule with invalid ruleType
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerAddRuleTest.php::testUnknownRuleTypeIsABadRequestNamingTheRuleType and ::testUnknownRuleTypeOnUpdateIsABadRequest (phpunit: ruleType "weather" gives HTTP 400 naming ruleType, before ownership is checked or anything is stored)
 - GIVEN widget placement id 10 on alice's dashboard
 - WHEN she sends POST /api/widgets/10/rules with body `{"ruleType": "weather", "ruleConfig": {}, "isInclude": true}`
 - THEN the system SHOULD return HTTP 400 with an error indicating the ruleType is invalid
@@ -110,6 +112,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 - NOTE: `RuleApiController::addRule()` and `updateRule()` refuse a ruleType outside `ConditionalRule::ALLOWED_TYPES` with 400 `invalid_argument` before anything is stored.
 
 #### Scenario: Create rule on another user's placement
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testANonOwnerIsForbiddenOnEveryWrite (phpunit: a non-owner refused by verifyPlacementOwnership gets HTTP 403 on add, update and delete and nothing is written)
 - GIVEN widget placement id 10 belongs to alice's dashboard
 - WHEN user "bob" sends POST /api/widgets/10/rules
 - THEN the system MUST return HTTP 403 (via `PermissionService::verifyPlacementOwnership()`)
@@ -119,6 +122,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 Users MUST be able to retrieve all conditional rules for a widget placement they own.
 
 #### Scenario: List rules for a placement with multiple rules
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesReturnsTheRulesAndTheEvaluatedVisibility (phpunit: the owner gets HTTP 200 with the serialised rules and the evaluated visibility; the test holds one rule, not three, and does not assert each field)
 - GIVEN widget placement id 10 has 3 conditional rules:
   - Rule 1: group-based, include, groups: ["marketing"]
   - Rule 2: time-based, include, 09:00-17:00
@@ -128,11 +132,13 @@ Users MUST be able to retrieve all conditional rules for a widget placement they
 - AND each rule MUST include: id, widgetPlacementId, ruleType, ruleConfig, isInclude, createdAt
 
 #### Scenario: List rules for a placement with no rules
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesReturnsAnEmptyListForAnUnruledPlacement (phpunit: HTTP 200 with an empty rules array)
 - GIVEN widget placement id 11 has no conditional rules
 - WHEN the user sends GET /api/widgets/11/rules
 - THEN the system MUST return HTTP 200 with an empty array
 
 #### Scenario: List rules for another user's placement
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesAnswersANonOwnerWith403 (phpunit: a non-owner gets HTTP 403)
 - GIVEN widget placement id 10 belongs to alice's dashboard
 - WHEN user "bob" sends GET /api/widgets/10/rules
 - THEN the system MUST return HTTP 403 (via `verifyPlacementOwnership()`)
@@ -142,6 +148,7 @@ Users MUST be able to retrieve all conditional rules for a widget placement they
 Users MUST be able to modify existing conditional rules on placements they own, without an administrator role, and a Nextcloud administrator on every placement (Ruben, 21 Nov 2026). The shipped action matrix opens `rule.update-rule` to every user; the route checks placement ownership before it writes, and the action baseline repair step (revision 7) opens it on an existing instance where the entry is still the pristine admin-only default.
 
 #### Scenario: Update rule configuration
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testUpdateRulePassesConfigAndIncludeFlag (phpunit: a new ruleConfig reaches the service and the answer is HTTP 200; the test uses another config than the scenario)
 - GIVEN conditional rule id 5 with `ruleConfig: {"groups": ["marketing"]}`
 - WHEN the user sends PUT /api/rules/5 with body:
   ```json
@@ -151,12 +158,14 @@ Users MUST be able to modify existing conditional rules on placements they own, 
 - AND the response MUST return HTTP 200 with the updated rule
 
 #### Scenario: Change rule from inclusion to exclusion
+@e2e exclude covered by tests/Unit/Service/ConditionalServiceRulesTest.php::testAnUpdateChangesOnlyTheGivenFields (phpunit: an update with isInclude false stores an exclusion rule) and tests/Unit/Controller/RuleApiControllerSecurityTest.php::testUpdateRulePassesConfigAndIncludeFlag (phpunit: the flag reaches the service)
 - GIVEN conditional rule id 5 with `isInclude: true`
 - WHEN the user sends PUT /api/rules/5 with body `{"isInclude": false}`
 - THEN the system MUST update the rule to an exclusion rule
 - AND the widget MUST now be hidden when this rule matches
 
 #### Scenario: Update rule type
+@e2e exclude covered by tests/Unit/Service/ConditionalServiceRulesTest.php::testAnUpdateChangesOnlyTheGivenFields (phpunit: updating the ruleType to time with a new ruleConfig replaces the old config, it is not merged)
 - GIVEN conditional rule id 5 with `ruleType: "group"`
 - WHEN the user sends PUT /api/rules/5 with body:
   ```json
@@ -166,12 +175,14 @@ Users MUST be able to modify existing conditional rules on placements they own, 
 - AND the old ruleConfig MUST be fully replaced (not merged)
 
 #### Scenario: Update another user's rule
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testANonOwnerIsForbiddenOnEveryWrite (phpunit: a non-owner refused by verifyPlacementOwnership gets HTTP 403 on updateRule and nothing is written); the NOTE below is stale, the controller does verify ownership on update and delete
 - GIVEN rule id 5 belongs to a placement on alice's dashboard
 - WHEN user "bob" sends PUT /api/rules/5
 - THEN the system MUST return HTTP 403
 - NOTE: Ownership verification for update is NOT currently implemented in `RuleApiController`. Only `addRule()` and `getRules()` call `verifyPlacementOwnership()`.
 
 #### Scenario: Partial update preserves unspecified fields
+@e2e exclude covered by tests/Unit/Service/ConditionalServiceRulesTest.php::testAnUpdateChangesOnlyTheGivenFields (phpunit: an update with only isInclude false leaves ruleType and ruleConfig as stored)
 - GIVEN conditional rule id 5 with `ruleType: "group"`, `ruleConfig: {"groups": ["marketing"]}`, `isInclude: true`
 - WHEN the user sends PUT /api/rules/5 with body `{"isInclude": false}`
 - THEN only `isInclude` MUST be updated to `false`
@@ -182,6 +193,7 @@ Users MUST be able to modify existing conditional rules on placements they own, 
 Users MUST be able to remove conditional rules from their widget placements, without an administrator role, and a Nextcloud administrator on every placement (Ruben, 21 Nov 2026). `rule.delete-rule` is opened the same way as `rule.update-rule` (REQ-VIS-003).
 
 #### Scenario: Delete a rule
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testDeleteRuleByOwnerCallsService (phpunit: the owner deleting rule 55 gets HTTP 200 and the service deletes it) and tests/Unit/Service/ConditionalServiceRulesTest.php::testARuleIsFoundAndDeletedById (phpunit: the rule is found and deleted by id); the `{"status": "ok"}` body and the two remaining rules are not asserted
 - GIVEN widget placement id 10 has 3 conditional rules, including rule id 5
 - WHEN the user sends DELETE /api/rules/5
 - THEN the system MUST delete rule 5
@@ -198,6 +210,7 @@ Users MUST be able to remove conditional rules from their widget placements, wit
 - NOTE: There is no automatic state change when the last rule is deleted.
 
 #### Scenario: Delete another user's rule
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testANonOwnerIsForbiddenOnEveryWrite (phpunit: a non-owner gets HTTP 403 on deleteRule and nothing is deleted); the NOTE below is stale, the controller does verify ownership
 - GIVEN rule id 5 belongs to a placement on alice's dashboard
 - WHEN user "bob" sends DELETE /api/rules/5
 - THEN the system MUST return HTTP 403
@@ -208,30 +221,35 @@ Users MUST be able to remove conditional rules from their widget placements, wit
 Group-based rules MUST show or hide widgets based on the current user's Nextcloud group memberships, resolved via `IGroupManager::getUserGroupIds()`.
 
 #### Scenario: User is in a matching group (inclusion rule)
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: a user who shares a group with the rule matches) and tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching (phpunit: a matching include rule makes the widget visible)
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing", "sales"]`
 - AND user "alice" is a member of the "marketing" group
 - WHEN the dashboard is rendered for alice
 - THEN the widget MUST be visible (rule matches, isInclude=true means show)
 
 #### Scenario: User is not in any matching group (inclusion rule)
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleDoesNotMatchADisjointUser (phpunit: a user with no shared group does not match) and tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching (phpunit: a non-matching include rule hides the widget)
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing", "sales"]`
 - AND user "bob" is a member of only the "engineering" group
 - WHEN the dashboard is rendered for bob
 - THEN the widget MUST be hidden (rule does not match, isInclude=true means only show on match)
 
 #### Scenario: User is in a matching group (exclusion rule)
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: the group rule matches) and tests/Unit/Service/VisibilityCheckerTest.php::testSingleExcludeRuleMatching (phpunit: a matching exclude rule hides the widget)
 - GIVEN widget placement id 10 has a group exclusion rule with `groups: ["contractors"]`
 - AND user "carol" is a member of the "contractors" group
 - WHEN the dashboard is rendered for carol
 - THEN the widget MUST be hidden (rule matches, isInclude=false means hide on match)
 
 #### Scenario: User in multiple groups with partial match
+@e2e exclude covered in part by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: a user in staff and editors matches a rule for editors; the test has two groups, not three)
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing"]`
 - AND user "dave" is a member of groups ["engineering", "marketing", "all-staff"]
 - WHEN the dashboard is rendered for dave
 - THEN the widget MUST be visible (user is in at least one of the specified groups via `array_intersect()`)
 
 #### Scenario: Empty groups array in rule config
+@e2e exclude covered in part by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleWithoutTargetGroupsNeverMatches (phpunit: a group rule without target groups never matches and the group lookup is not made); the hidden widget follows from tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: []`
 - WHEN the dashboard is rendered
 - THEN the rule MUST evaluate as not matching (empty target groups returns false)

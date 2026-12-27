@@ -206,6 +206,7 @@ class AdminController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-3
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $isDefault is a request field Nextcloud binds by name.
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function createTemplate(
@@ -349,6 +350,7 @@ class AdminController extends Controller {
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $dryRun and $publishCopies are request fields Nextcloud binds by name.
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function resyncTemplate(
@@ -750,6 +752,7 @@ class AdminController extends Controller {
 	 * @spec openspec/specs/rest-api-reference/spec.md
 	 * @spec openspec/specs/admin-templates/spec.md
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $preserveUuids is a request field Nextcloud binds by name.
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function import(bool $preserveUuids = false): JSONResponse {

@@ -329,4 +329,19 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 		$this->assertSame(5, $result->getTotalRows());
 		$this->assertFalse($result->isDryRun());
 	}
+
+	/**
+	 * A dry-run purge answers a result that says it was a dry run, with the counts it found.
+	 *
+	 * @return void
+	 */
+	public function testDryRunPurgeAnswersADryRunResult(): void {
+		$this->registry->method('getCategoryNames')->willReturn(['live']);
+		$this->registry->method('getCategoryByName')->willReturn($this->makeCategory(3));
+
+		$result = $this->service->purge([], true);
+
+		$this->assertTrue($result->isDryRun());
+		$this->assertSame(3, $result->getTotalRows());
+	}
 }

@@ -221,30 +221,35 @@ Users MUST be able to remove conditional rules from their widget placements, wit
 Group-based rules MUST show or hide widgets based on the current user's Nextcloud group memberships, resolved via `IGroupManager::getUserGroupIds()`.
 
 #### Scenario: User is in a matching group (inclusion rule)
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: a user who shares a group with the rule matches) and tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching (phpunit: a matching include rule makes the widget visible)
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing", "sales"]`
 - AND user "alice" is a member of the "marketing" group
 - WHEN the dashboard is rendered for alice
 - THEN the widget MUST be visible (rule matches, isInclude=true means show)
 
 #### Scenario: User is not in any matching group (inclusion rule)
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleDoesNotMatchADisjointUser (phpunit: a user with no shared group does not match) and tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching (phpunit: a non-matching include rule hides the widget)
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing", "sales"]`
 - AND user "bob" is a member of only the "engineering" group
 - WHEN the dashboard is rendered for bob
 - THEN the widget MUST be hidden (rule does not match, isInclude=true means only show on match)
 
 #### Scenario: User is in a matching group (exclusion rule)
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: the group rule matches) and tests/Unit/Service/VisibilityCheckerTest.php::testSingleExcludeRuleMatching (phpunit: a matching exclude rule hides the widget)
 - GIVEN widget placement id 10 has a group exclusion rule with `groups: ["contractors"]`
 - AND user "carol" is a member of the "contractors" group
 - WHEN the dashboard is rendered for carol
 - THEN the widget MUST be hidden (rule matches, isInclude=false means hide on match)
 
 #### Scenario: User in multiple groups with partial match
+@e2e exclude covered in part by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: a user in staff and editors matches a rule for editors; the test has two groups, not three)
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing"]`
 - AND user "dave" is a member of groups ["engineering", "marketing", "all-staff"]
 - WHEN the dashboard is rendered for dave
 - THEN the widget MUST be visible (user is in at least one of the specified groups via `array_intersect()`)
 
 #### Scenario: Empty groups array in rule config
+@e2e exclude covered in part by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleWithoutTargetGroupsNeverMatches (phpunit: a group rule without target groups never matches and the group lookup is not made); the hidden widget follows from tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: []`
 - WHEN the dashboard is rendered
 - THEN the rule MUST evaluate as not matching (empty target groups returns false)

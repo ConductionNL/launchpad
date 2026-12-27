@@ -75,7 +75,7 @@ interface OrphanedDataCleanupServiceInterface {
 	 * (REQ-CLN-009).
 	 *
 	 * @param array<int, string> $categoryNames Names to purge, or [].
-	 * @param bool $dryRun True for simulation.
+	 * @param bool|null $dryRun True for simulation; omitted means a real purge.
 	 * @param string|null $userId The actor for audit
 	 *                            (null = system).
 	 * @param string $source Origin label for the
@@ -85,12 +85,10 @@ interface OrphanedDataCleanupServiceInterface {
 	 * @return CleanupResult The result.
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The contract mirrors the existing signature.
 	 */
 	public function purge(
 		array $categoryNames = [],
-		bool $dryRun = false,
+		?bool $dryRun = null,
 		?string $userId = null,
 		string $source = 'api',
 	): CleanupResult;

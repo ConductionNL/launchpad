@@ -180,7 +180,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 * (REQ-CLN-009).
 	 *
 	 * @param array<int, string> $categoryNames Names to purge, or [].
-	 * @param bool $dryRun True for simulation.
+	 * @param bool|null $dryRun True for simulation; omitted means a real purge.
 	 * @param string|null $userId The actor for audit
 	 *                            (null = system).
 	 * @param string $source Origin label for the
@@ -194,16 +194,17 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	#[\Override]
 	public function purge(
 		array $categoryNames = [],
-		bool $dryRun = false,
+		?bool $dryRun = null,
 		?string $userId = null,
 		string $source = 'api',
 	): CleanupResult {
-		$result = $this->timedPurge(
+		$simulate = $dryRun ?? false;
+		$result   = $this->timedPurge(
 			names: $this->resolveCategoryNames(requested: $categoryNames),
-			dryRun: $dryRun
+			dryRun: $simulate
 		);
 
-		if ($dryRun === false) {
+		if ($simulate === false) {
 			$this->recordPurgeOutcome(
 				result: $result,
 				byCategory: $result->getByCategory(),

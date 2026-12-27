@@ -33,3 +33,11 @@ missing, and no block SHALL show made-up numbers.
 - AND Pijplijn per fase shows each stage's open value with a darker bar weighted by the stage's chance
 
 @e2e exclude Needs pipelinq and shillinq data on the instance; pinned by ShippedTemplateServiceTest.
+
+#### Scenario: Won and lost leads count by the day they closed
+- GIVEN a lead won in the quarter and moved to another stage afterwards
+- WHEN a member of `conduction-medewerkers` opens Commercieel and chooses Kwartaal
+- THEN Gewonnen counts the lead by its `wonAt`
+- AND the table Gewonnen en verloren orders and dates its rows by `closedAt`
+
+@e2e exclude Needs pipelinq data on the instance; pinned by ShippedTemplateServiceTest.

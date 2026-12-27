@@ -128,7 +128,7 @@ class AdminActingUserTest extends TestCase {
 	 */
 	public function testCleanupPurgeActsAsTheSessionUser(): void {
 		$service = $this->createMock(OrphanedDataCleanupService::class);
-		$service->expects($this->once())->method('purge')->with([], false, 'alice', 'api')->willReturn($this->createMock(CleanupResult::class));
+		$service->expects($this->once())->method('purge')->with([], 'alice', 'api')->willReturn($this->createMock(CleanupResult::class));
 		$controller = new AdminCleanupController(
 			request: $this->forgedRequest(),
 			cleanup: new CleanupSources(cleanupService: $service, registry: $this->createMock(CategoryRegistryService::class)),

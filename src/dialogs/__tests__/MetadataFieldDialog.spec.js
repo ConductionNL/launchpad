@@ -113,6 +113,20 @@ describe('MetadataFieldDialog', () => {
 		expect(wrapper.emitted('save')).toEqual([[{ label: 'Team name', required: 1 }]])
 	})
 
+	it('REQ-ADM-037: Save sends Required as 0 for a field that is not required and for one switched off', async () => {
+		const wrapper = open(textField)
+		const required = () => wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' })
+
+		await dialog(wrapper).vm.$emit('primary')
+		expect(wrapper.emitted('save')[0]).toEqual([{ label: 'Team', required: 0 }])
+
+		const mandatory = open(selectField)
+		await mandatory.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		await dialog(mandatory).vm.$emit('primary')
+		expect(mandatory.emitted('save')[0][0].required).toBe(0)
+		expect(required().props('modelValue')).toBe(false)
+	})
+
 	it('REQ-ADM-037: Save sends the options of a select as a list', async () => {
 		const wrapper = open(selectField)
 

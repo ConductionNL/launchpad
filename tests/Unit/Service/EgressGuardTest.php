@@ -135,7 +135,8 @@ class EgressGuardTest extends TestCase {
 	 */
 	public function testTheEscapeHatch(): void {
 		$guard = $this->guard(dns: ['kcc-api.intern' => ['10.20.4.8']]);
-		$this->assertNull(actual: $guard->refusal(url: 'https://kcc-api.intern/wachttijd', reachPrivate: true));
+		$url   = 'https://kcc-api.intern/wachttijd';
+		$this->assertSame(expected: 'blocked-private', actual: $guard->refusal(url: $url));
 
 		foreach ([['yes', 'list', true], ['yes', '', true], ['yes', 'all', false], ['', 'list', false]] as [$hatch, $mode, $expected]) {
 			$config = $this->createMock(IAppConfig::class);
@@ -145,7 +146,17 @@ class EgressGuardTest extends TestCase {
 					['launchpad', 'allowed_sites_mode', '', $mode],
 				]
 			);
+			$refused = 'blocked-private';
+			if ($expected === true) {
+				$refused = null;
+			}
+
 			$this->assertSame(expected: $expected, actual: EgressGuard::mayReachPrivate(appConfig: $config), message: $hatch.'/'.$mode);
+			$this->assertSame(
+				expected: $refused,
+				actual: $guard->refusalFor(url: $url, appConfig: $config),
+				message: $hatch.'/'.$mode
+			);
 		}
 	}//end testTheEscapeHatch()
 
@@ -177,4 +188,25 @@ class EgressGuardTest extends TestCase {
 		$guarded = new NoRedirectGet(connectTimeout: 2, timeout: 4, guard: $this->guard(dns: ['www.zuiddrecht.nl' => ['203.0.113.10']]));
 		$this->assertSame(expected: $response, actual: $guarded->send(client: $open, url: 'https://www.zuiddrecht.nl/'));
 	}//end testTheGuardedGetRefusesBeforeConnecting()
+
+	/**
+	 * With the escape hatch open the guarded GET reaches a private host and tells the client to allow it.
+	 *
+	 * @return void
+	 */
+	public function testTheGuardedGetReachesAPrivateHostThroughTheEscapeHatch(): void {
+		$response = $this->createMock(IResponse::class);
+		$client   = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			'https://kcc-api.intern/wachttijd',
+			$this->callback(callback: static fn (array $options): bool => $options['nextcloud'] === ['allow_local_address' => true])
+		)->willReturn($response);
+		$get = new NoRedirectGet(
+			connectTimeout: 2,
+			timeout: 4,
+			guard: $this->guard(dns: ['kcc-api.intern' => ['10.20.4.8']]),
+			reachPrivate: true
+		);
+		$this->assertSame(expected: $response, actual: $get->send(client: $client, url: 'https://kcc-api.intern/wachttijd'));
+	}//end testTheGuardedGetReachesAPrivateHostThroughTheEscapeHatch()
 }//end class

@@ -73,18 +73,13 @@ final class EgressGuard {
 	 * Why the server may not request the URL, or null when it may.
 	 * A host that does not resolve is left to the transport, which fails.
 	 *
-	 * @param string $url           The URL.
-	 * @param bool   $reachPrivate  Whether a private address is allowed (the escape hatch).
+	 * @param string $url The URL.
 	 *
 	 * @return string|null `blocked-private`, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
-	public function refusal(string $url, bool $reachPrivate=false): ?string {
-		if ($reachPrivate === true) {
-			return null;
-		}
-
+	public function refusal(string $url): ?string {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
 		if (is_string(value: $host) === false || $host === '') {
 			return self::REASON_PRIVATE;
@@ -104,6 +99,26 @@ final class EgressGuard {
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why the server may not request the URL under the deployment's escape hatch, or null when it may.
+	 *
+	 * Null when the deployment lets the server reach private addresses (see mayReachPrivate), else refusal().
+	 *
+	 * @param string     $url       The URL.
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return string|null `blocked-private`, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public function refusalFor(string $url, IAppConfig $appConfig): ?string {
+		if (self::mayReachPrivate(appConfig: $appConfig) === true) {
+			return null;
+		}
+
+		return $this->refusal(url: $url);
+	}//end refusalFor()
 
 	/**
 	 * Whether this deployment lets the server reach a listed intranet host:

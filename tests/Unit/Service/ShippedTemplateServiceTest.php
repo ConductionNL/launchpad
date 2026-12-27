@@ -889,7 +889,7 @@ class ShippedTemplateServiceTest extends TestCase {
 
 		// The forecast shows this month and the five after it, whatever the date chip says.
 		$forecast = $dashboard['widgets'][11]['content']['dataSource']['bucket'];
-		self::assertSame(['unit' => 'month', 'count' => 6], $forecast['relativeWindow']);
+		self::assertSame(['unit' => 'month', 'count' => 6], $forecast['relativeRange']);
 		self::assertSame('expectedCloseDate', $forecast['sources'][0]['field']);
 		self::assertSame(['nl' => 'Prognose per maand', 'en' => 'Forecast per month'], $widgets[11]['customTitle']);
 

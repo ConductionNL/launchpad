@@ -640,7 +640,7 @@
 									}
 								}
 							],
-							"relativeWindow": {
+							"relativeRange": {
 								"unit": "month",
 								"count": 6
 							}

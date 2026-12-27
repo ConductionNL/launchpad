@@ -55,7 +55,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version001024Date20260503130000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Migration/Version002001Date20260603000000.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Search/LaunchPadSearchProvider.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ActivityReport/ActivityReportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AdminSettingsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/AnalyticsService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/CalendarWidgetService.php"/>

@@ -118,18 +118,18 @@ class TenantThemeApiController extends Controller {
 	/**
 	 * Delete a theme; one that tokens use only with `force`.
 	 *
-	 * @param string $id    The theme id.
-	 * @param bool   $force Delete even when tokens use it.
+	 * @param string    $id    The theme id.
+	 * @param bool|null $force Delete even when tokens use it.
 	 *
 	 * @return JSONResponse 200, 409 while tokens use it, 404 for an unknown theme.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function destroy(string $id, bool $force=false): JSONResponse {
+	public function destroy(string $id, ?bool $force=null): JSONResponse {
 		return $this->asAdmin(
 			action: function () use ($id, $force): JSONResponse {
-				$result = $this->themes->deleteTheme(id: $id, force: $force);
+				$result = $this->themes->deleteTheme(id: $id, force: $force ?? false);
 				if ($result === null) {
 					return self::notFound();
 				}

@@ -102,7 +102,7 @@ class RuleApiController extends Controller {
 	 * @param int $placementId The placement ID.
 	 * @param string|null $ruleType The rule type.
 	 * @param array|null $ruleConfig The rule configuration.
-	 * @param bool $isInclude Whether this is an include rule.
+	 * @param bool|null $isInclude Whether this is an include rule; omitted means include.
 	 *
 	 * @return JSONResponse The created rule.
 	 *
@@ -114,7 +114,7 @@ class RuleApiController extends Controller {
 		int $placementId,
 		?string $ruleType = null,
 		?array $ruleConfig = null,
-		bool $isInclude = true,
+		?bool $isInclude = null,
 	): JSONResponse {
 		$refusal = $this->actionRefusal(action: 'rule.add-rule');
 		if ($refusal !== null) {
@@ -135,7 +135,7 @@ class RuleApiController extends Controller {
 				placementId: $placementId,
 				ruleType: (string) $ruleType,
 				ruleConfig: (array) $ruleConfig,
-				isInclude: $isInclude
+				isInclude: $isInclude ?? true
 			);
 
 			return $this->context->responseHelper->success(

@@ -77,6 +77,8 @@ languages that hold a value.
 
 #### Scenario: A new announcement takes the author's language
 
+@e2e exclude covered by Vitest src/dialogs/__tests__/AnnouncementDialog.authorLanguage.spec.js: a Dutch author's new announcement has `nl` as the primary language of the form (a regional `nl-NL` reduces to `nl`, another author's language is followed, a stored announcement keeps its own); seen failing when `authorLanguage()` returned a fixed language.
+
 - **GIVEN** Femke's Nextcloud language is Dutch
 - **WHEN** she opens New announcement
 - **THEN** Dutch MUST be the primary language of the form

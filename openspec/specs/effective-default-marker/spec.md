@@ -96,15 +96,21 @@ in the same render tick.
 - **WHEN** the user pins dashboard B via the cog menu
 - **THEN** the marker MUST move to dashboard B in the same render tick without a page reload
 
-### Requirement: REQ-EDM-005 Color uses theme variable
+### Requirement: REQ-EDM-005 Color uses theme variables
 
-The marker's color MUST be `var(--color-warning, #e9a800)` so it
-inherits Nextcloud theme overrides (light/dark variants).
+The marker is a small outlined pill on a More menu row
+(`.lp-more-menu__pill`). Its border, background and text colours MUST
+come from Nextcloud theme variables (`--color-primary-element`,
+`--color-main-background`, `--color-primary-element-light-text`) and a
+hex value MAY appear only as the fallback inside `var()`, so theme and
+dark-mode overrides apply.
 
 #### Scenario: Marker color uses theme variable
 - **GIVEN** the marker is rendered
-- **WHEN** its color is computed
-- **THEN** it MUST resolve to `var(--color-warning, #e9a800)` so it follows theme overrides
+- **WHEN** its colours are computed
+- **THEN** its border, background and text colour MUST resolve from Nextcloud theme variables, with any hex value only as a `var()` fallback
+
+@e2e exclude covered by LaunchpadMoreMenuItemPill.spec.js (vitest: the pill's style rule takes border, background and text colour from theme variables and fails when a bare hex replaces one; a computed colour needs no browser)
 
 ## Test coverage
 

@@ -385,15 +385,24 @@ Without them the date line SHALL be the date alone.
 - **WHEN** a Dutch reader opens the page on Monday 30 November 2026
 - **THEN** the line above the greeting reads "maandag 30 november 2026 · team registratie Utrecht · week 49"
 
+@e2e exclude the text depends on the clock of the run; asserted with a fixed moment by src/utils/__tests__/titleWidget.spec.js "adds the context and the week after the date when asked" (vitest, Tuesday 24 November 2026: the date, the context and week 48 in that order)
+
+
 #### Scenario: Nothing asked
 - **GIVEN** a title with `heading` "greeting" and neither key
 - **WHEN** the page renders
 - **THEN** the line above the greeting is the date alone
 
+@e2e exclude the text depends on the clock of the run; asserted with a fixed moment by src/utils/__tests__/titleWidget.spec.js "writes only the date by default" (vitest)
+
+
 #### Scenario: The date is off
 - **GIVEN** a title with `showDate` false and both keys set
 - **WHEN** the page renders
 - **THEN** no date line is drawn
+
+@e2e exclude covered by src/utils/__tests__/titleWidget.spec.js "writes no date line when the date is off, whatever else is asked" (vitest: the date line is empty with the context and the week set)
+
 
 ### Requirement: REQ-TTL-014 A figure's second line shows in the reader's language
 

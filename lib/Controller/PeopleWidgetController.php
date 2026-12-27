@@ -193,6 +193,8 @@ class PeopleWidgetController extends Controller {
 	 *
 	 * @return PeopleQuery
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) PeopleQuery::window is the value object's named constructor for the page window.
+	 *
 	 * @spec openspec/specs/people-widget/spec.md
 	 */
 	private static function query(array $params): PeopleQuery {

@@ -40,6 +40,8 @@ THEN the response SHALL be 201 with body:
     - `tokenHash` = sha256("eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0...")
     - ALL other fields matching the request + createdAt
 
+@e2e exclude covered by EmbedTokenServiceTest::testCreateReturnsTheJwtOnceAndStoresItsHash (phpunit: the create answer holds id, name, jwt, warning and createdAt, only the JWT's sha256 is stored, and the JWT is signed RS256 with the active key's kid) and EmbedTokenApiControllerTest::testCreateIsCreatedOrRefused (a create answers 201 with that body)
+
 #### Scenario: 1.2 — Subsequent GET returns metadata but not JWT
 
 GIVEN an existing `embed_token` row with id="token-1" and tokenHash set
@@ -62,6 +64,8 @@ THEN the response SHALL be 200 with body:
   ```
   AND the response SHALL NOT include the `jwt` field
   AND the response SHALL NOT include the `tokenHash` field
+
+@e2e exclude covered by EmbedTokenServiceTest::testMetadataHasNoJwtAndNoHash (phpunit: the metadata holds id and subject and the re-issue action, never jwt or tokenHash; the actions also list revoke) and EmbedTokenApiControllerTest::testTokenActionsPassThroughAndAnswer404 (show answers 200, or 404 for an unknown token)
 
 #### Scenario: 1.3 — Token creation rejects malformed hostOrigins
 
@@ -86,6 +90,8 @@ THEN the response SHALL be 400 with body:
   }
   ```
   AND the `embed_token` row SHALL NOT be persisted
+
+@e2e exclude covered by EmbedTokenServiceTest::testAMalformedOriginIsRefusedAndNothingIsStored (phpunit: the exact body with invalid_hostOrigins, the index-1 message and the hostOrigins[1] field error, and nothing stored) and EmbedTokenApiControllerTest::testCreateIsCreatedOrRefused (a refused create answers 400)
 
 #### Scenario: 1.4 — Re-issue token (revoke + create new)
 
@@ -182,6 +188,8 @@ THEN the response SHALL be 401 with body:
     "message": "The provided token is invalid or malformed"
   }
   ```
+
+@e2e exclude covered by EmbedGateTest::testAnInvalidTokenIsA401WithoutAnId (phpunit: a query-parameter token whose signature fails validation is refused 401 with error invalid_token and the scenario's message)
 
 #### Scenario: 2.6 — Missing token returns 401
 

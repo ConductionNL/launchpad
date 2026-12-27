@@ -1280,6 +1280,8 @@ THEN:
   - The toggle is auditable (audit log records who disabled telemetry and when)
   - Re-enabling telemetry immediately resumes event capture
 
+@e2e exclude covered by UsageTelemetryServiceTest::testTheKillSwitchStopsWritesAndIsAudited (nothing is written while off, each change is audited once with who and which state, and writes resume when it is turned on; the service has no delete path, so stored events stay) (phpunit)
+
 #### Scenario: 8.11 — Data retention policy
 
 GIVEN the org's data retention policy (e.g., "keep events for 90 days")

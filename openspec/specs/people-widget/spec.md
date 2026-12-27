@@ -521,6 +521,7 @@ A person MUST be able to fill the fields sourced from themselves on their Launch
 With a query of 2 or more characters, the people widget MUST ask the server, which MUST match display name, email, role, headline, biography and every searchable custom field across the whole directory and return the matches a page at a time. Shorter queries MUST keep the current-page filter of REQ-PPL-011.
 
 #### Scenario: Sanne finds the subsidies expert
+@e2e exclude covered in part by tests/Unit/Service/PeopleWidgetServiceTest.php::testSearchFindsPieterByHisTagAcrossTheDirectory (phpunit: the query "subsidie" returns Pieter, whose tag matches and whose name does not, with his tags in customFields; the highlight is a browser matter and no test pins it)
 
 - **GIVEN** Pieter has the tag "subsidies" and is not on the first page of the people widget
 - **WHEN** Sanne types "subsidie" in the widget's search box
@@ -537,6 +538,7 @@ With a query of 2 or more characters, the people widget MUST ask the server, whi
 A standard profile field MUST be matched and shown only when the person's Nextcloud visibility setting lets the viewer see it. A custom field MUST be matched and shown only to the audience its definition allows. Search results MUST NOT be served from a cache shared between viewers.
 
 #### Scenario: Private biography is not searchable
+@e2e exclude covered by tests/Unit/Service/PeopleWidgetServiceTest.php::testAPrivateBiographyNeitherMatchesNorShows (phpunit: a private biography neither matches the search nor shows on the card, and Karin still sees her own)
 
 - **GIVEN** Karin's biography mentions "subsidies" and its visibility is private
 - **WHEN** Sanne searches "subsidies"
@@ -640,12 +642,14 @@ widget's group filter) and `GET /api/people/new` alike:
 An administrator who narrowed `people-widget.get-users` before revision 9 SHALL keep that setting.
 
 #### Scenario: Every user may list people
+@e2e exclude covered in part by tests/Unit/Service/UserEnumerationScopeTest.php::testPeopleWidgetListsEveryoneWhenOpen (phpunit: with open enumeration the widget lists the whole directory; the upgrade to action baseline revision 9 is not exercised)
 
 - **GIVEN** an instance upgraded to action baseline revision 9 with enumeration open
 - **WHEN** Pieter, an ordinary user, opens a dashboard with a People widget
 - **THEN** the widget lists his colleagues instead of answering HTTP 403
 
 #### Scenario: Listing restricted to own groups
+@e2e exclude covered by tests/Unit/Service/UserEnumerationScopeTest.php::testPeopleWidgetListsOnlyOwnGroupMembersWhenRestricted (phpunit: browsing and searching list only members of the viewer's groups)
 
 - **GIVEN** Pieter and Anna are in the group "wonen" and Bram only in "zorg"
 - **AND** user enumeration is restricted to the user's own groups
@@ -653,6 +657,7 @@ An administrator who narrowed `people-widget.get-users` before revision 9 SHALL 
 - **THEN** he finds Anna and himself, and not Bram
 
 #### Scenario: Enumeration off lists nobody
+@e2e exclude covered in part by tests/Unit/Service/UserEnumerationScopeTest.php::testPeopleWidgetListsNobodyWhenOff (phpunit: with enumeration off the widget lists nobody, browsing or searching; the New colleagues list is not asserted for this setting)
 
 - **GIVEN** user enumeration is off
 - **WHEN** Pieter opens the People widget or the New colleagues list

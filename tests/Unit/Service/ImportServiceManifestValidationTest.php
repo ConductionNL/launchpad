@@ -100,6 +100,56 @@ class ImportServiceManifestValidationTest extends TestCase {
 	}
 
 	/**
+	 * Scenario "Version mismatch does not corrupt existing data": an archive
+	 * from a newer LaunchPad is refused with advice to upgrade, nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testANewerSchemaVersionIsRefusedWithUpgradeAdvice(): void {
+		$this->dashboardMapper->expects($this->never())->method('insert');
+		$this->dashboardMapper->expects($this->never())->method('update');
+		$zip = $this->makeZip(entries: [
+			'manifest.json' => (string)json_encode(value: ['schemaVersion' => 2, 'scope' => 'site']),
+		]);
+
+		try {
+			$this->service->import(zipPath: $zip, preserveUuids: false, currentUserId: 'admin');
+			$this->fail(message: 'a version 2 archive must be refused');
+		} catch (InvalidArgumentException $e) {
+			$this->assertSame(
+				expected: 'Unsupported manifest schema version: 2. Only version 1 is supported. Upgrade Launchpad to import archives of version 2.',
+				actual: $e->getMessage()
+			);
+		}
+	}
+
+	/**
+	 * Scenario "Manifest schema version enforces forward compatibility": version 0
+	 * and a non-integer version are broken manifests, refused without upgrade advice.
+	 *
+	 * @return void
+	 */
+	public function testAVersionBelowOneOrNotAnIntegerIsRefusedWithoutUpgradeAdvice(): void {
+		$this->dashboardMapper->expects($this->never())->method('insert');
+
+		foreach ([0, '2'] as $version) {
+			$zip = $this->makeZip(entries: [
+				'manifest.json' => (string)json_encode(value: ['schemaVersion' => $version, 'scope' => 'site']),
+			]);
+
+			try {
+				$this->service->import(zipPath: $zip, preserveUuids: false, currentUserId: 'admin');
+				$this->fail(message: 'schemaVersion ' . json_encode(value: $version) . ' must be refused');
+			} catch (InvalidArgumentException $e) {
+				$this->assertSame(
+					expected: 'Unsupported manifest schema version: ' . $version . '. Only version 1 is supported.',
+					actual: $e->getMessage()
+				);
+			}
+		}
+	}
+
+	/**
 	 * Scenario "Missing manifest.json fails import": the exact message, nothing imported.
 	 *
 	 * @return void

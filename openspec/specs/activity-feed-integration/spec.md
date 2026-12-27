@@ -278,6 +278,8 @@ The system MUST apply a debounce per `(actorUserId, dashboardUuid)` pair to `das
 - AND `IManager::publishActivity()` MUST NOT be called
 - AND zero new rows MUST be written to `oc_activity`
 
+@e2e exclude covered by tests/Unit/Activity/ExtensionTest.php::testReactionDebounceSuppressesSecondEmission and tests/Unit/Activity/DebounceHelperClockTest.php::testReactionIsAllowedOncePerActorAndDashboard (phpunit: the same actor reacting to the same dashboard again inside the window is refused by `allowReaction` and writes no second row). The tests use an injected clock, not a live APCu key.
+
 #### Scenario: Reaction from a different user is not suppressed by another user's debounce
 
 - GIVEN "bob" reacted to dashboard `abc` 5 minutes ago
@@ -285,12 +287,16 @@ The system MUST apply a debounce per `(actorUserId, dashboardUuid)` pair to `das
 - THEN `allowReaction('carol', 'abc')` MUST return true (separate APCu key)
 - AND one row MUST be written for "carol"
 
+@e2e exclude covered by tests/Unit/Activity/ExtensionTest.php::testReactionDebounceIsPerActorPerDashboard and tests/Unit/Activity/DebounceHelperClockTest.php::testReactionIsAllowedOncePerActorAndDashboard (phpunit: bob's claim does not block carol on the same dashboard, one row each, and a second dashboard is not blocked either).
+
 #### Scenario: Debounce TTL expires and next reaction is allowed
 
 - GIVEN "bob" reacted to dashboard `abc` and the APCu key `launchpad_act_react_bob_abc` has expired (TTL 900 s elapsed)
 - WHEN "bob" reacts again
 - THEN `allowReaction('bob', 'abc')` MUST return true
 - AND one row MUST be written
+
+@e2e exclude covered by tests/Unit/Activity/DebounceHelperClockTest.php::testReactionClaimExpiresAfterTheTtl and tests/Unit/Activity/ExtensionTest.php::testReactionDebounceSuppressesSecondEmission (phpunit: the claim holds at the TTL minus one second and is free at the TTL, and a third emission 901 seconds later writes a second row). The tests advance an injected clock; they do not expire a real APCu key.
 
 ### Requirement: REQ-ACT-008 Debounce — Global (Default-Group) Fan-Out
 
@@ -473,10 +479,14 @@ The system MUST include a PHPUnit test class `tests/Unit/Activity/ExtensionTest.
 - THEN each call MUST return a non-empty string
 - AND no call MUST throw
 
+@e2e exclude covered by tests/Unit/Activity/ExtensionTest.php::testGetIconReturnsNonEmptyForAllTypes (phpunit: every event type in `ALL_EVENTS` returns a URL naming its own svg, and an unknown type falls back to the launchpad icon without throwing).
+
 #### Scenario: `Extension::parse()` sets `richSubject` for all 13 types
 
 - GIVEN `Extension::parse()` is called with a mock `IEvent` for each of the 13 types, with both self-actor and other-actor variants
 - THEN the returned `IEvent` MUST have `richSubject` set to a non-empty string for every combination (26 assertions total)
+
+@e2e exclude covered by tests/Unit/Activity/ExtensionTest.php::testParseSetsRichSubjectForAllTypes (phpunit: every type, as self-actor and as other-actor, comes out with a non-empty `richSubject`).
 
 #### Scenario: Debounce suppresses second `dashboard_reacted` within window
 
@@ -484,6 +494,8 @@ The system MUST include a PHPUnit test class `tests/Unit/Activity/ExtensionTest.
 - AND `publish('dashboard_reacted', 'bob', 'uuid-1', ...)` has already been called once
 - WHEN `publish('dashboard_reacted', 'bob', 'uuid-1', ...)` is called a second time within 900 s
 - THEN `IManager::publishActivity()` MUST have been called exactly once in total (the second call is suppressed)
+
+@e2e exclude covered by tests/Unit/Activity/ExtensionTest.php::testReactionDebounceSuppressesSecondEmission (phpunit: the first publish writes a row, the second inside the window is refused and writes none). The scenario's APCu stub is an injected clock in the test.
 
 #### Scenario: PHPStan level 8 and PHPCS PSR-12 pass on the test file
 

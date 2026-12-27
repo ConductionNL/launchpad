@@ -124,6 +124,27 @@ class UnavailableNcWidgetsTest extends TestCase {
 	}//end testSharesOddWidthsAndLeavesAGappedRow()
 
 	/**
+	 * Columns that do not divide evenly go to the widget with the largest fraction, the leftmost on a tie.
+	 *
+	 * @return void
+	 */
+	public function testALeftOverColumnGoesToTheLargestFractionLeftmostOnATie(): void {
+		$row = [
+			self::place(id: 2, widgetId: 'nc-widget', gridX: 0, width: 4, content: ['widgetId' => 'gone']),
+			self::place(id: 3, widgetId: 'a', gridX: 4, width: 3),
+			self::place(id: 4, widgetId: 'b', gridX: 7, width: 3),
+			self::place(id: 5, widgetId: 'c', gridX: 10, width: 2),
+		];
+
+		$shown = UnavailableNcWidgets::without(placements: $row, catalogue: [['id' => 'other']]);
+
+		$this->assertSame(
+			expected: [[3, 0, 5], [4, 5, 4], [5, 9, 3]],
+			actual: array_map(static fn (array $p): array => [$p['id'], $p['gridX'], $p['gridWidth']], $shown)
+		);
+	}//end testALeftOverColumnGoesToTheLargestFractionLeftmostOnATie()
+
+	/**
 	 * A row that starts after column 0 closes up from where it started, and another row is left alone.
 	 *
 	 * @return void

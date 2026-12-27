@@ -33,7 +33,6 @@ A Dashboard Admin MUST be able to manage all dashboards through the normal API: 
 NOTE: Admin-roles is a net-new LaunchPad capability with no source counterpart. The source app has no named-role concept and resolves all permissions from the GroupFolder ACL bitmask alone. The three role names echo the source app's seeded group names for customer recognition, but the underlying mechanism is entirely different — LaunchPad does not read from those groups at runtime.
 
 #### Scenario: NC admin automatically has Dashboard Admin role
-@e2e exclude covered by tests/Unit/Service/RoleServiceTest.php::testNcAdminAlwaysGetsAdminRole (phpunit: a Nextcloud admin resolves to the admin role with source nc-admin and the assignment table is never read)
 - GIVEN a Nextcloud admin user (admin flag = true)
 - WHEN the system resolves the user's effective LaunchPad role
 - THEN the user's effective role MUST be "admin"
@@ -41,7 +40,6 @@ NOTE: Admin-roles is a net-new LaunchPad capability with no source counterpart. 
 - NOTE: NC admin status is an implicit grant — no explicit assignment record is created in `oc_launchpad_role_assignments`
 
 #### Scenario: Non-admin user assigned Dashboard Admin role
-@e2e exclude covered in part by tests/Unit/Service/RoleServiceTest.php::testDirectAssignmentBeatsHigherGroupRole (phpunit: a directly assigned role resolves with source user-assigned, shown for a viewer; the admin role and the HTTP 403 on the admin endpoints are not asserted)
 - GIVEN a non-admin Nextcloud user "alice"
 - WHEN an NC admin creates a role assignment with `userId = "alice"`, `role = "admin"`
 - THEN alice's effective role becomes "admin"

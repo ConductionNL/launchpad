@@ -148,6 +148,7 @@ Users MUST be able to retrieve all conditional rules for a widget placement they
 Users MUST be able to modify existing conditional rules on placements they own, without an administrator role, and a Nextcloud administrator on every placement (Ruben, 21 Nov 2026). The shipped action matrix opens `rule.update-rule` to every user; the route checks placement ownership before it writes, and the action baseline repair step (revision 7) opens it on an existing instance where the entry is still the pristine admin-only default.
 
 #### Scenario: Update rule configuration
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testUpdateRulePassesConfigAndIncludeFlag (phpunit: a new ruleConfig reaches the service and the answer is HTTP 200; the test uses another config than the scenario)
 - GIVEN conditional rule id 5 with `ruleConfig: {"groups": ["marketing"]}`
 - WHEN the user sends PUT /api/rules/5 with body:
   ```json
@@ -157,12 +158,14 @@ Users MUST be able to modify existing conditional rules on placements they own, 
 - AND the response MUST return HTTP 200 with the updated rule
 
 #### Scenario: Change rule from inclusion to exclusion
+@e2e exclude covered by tests/Unit/Service/ConditionalServiceRulesTest.php::testAnUpdateChangesOnlyTheGivenFields (phpunit: an update with isInclude false stores an exclusion rule) and tests/Unit/Controller/RuleApiControllerSecurityTest.php::testUpdateRulePassesConfigAndIncludeFlag (phpunit: the flag reaches the service)
 - GIVEN conditional rule id 5 with `isInclude: true`
 - WHEN the user sends PUT /api/rules/5 with body `{"isInclude": false}`
 - THEN the system MUST update the rule to an exclusion rule
 - AND the widget MUST now be hidden when this rule matches
 
 #### Scenario: Update rule type
+@e2e exclude covered by tests/Unit/Service/ConditionalServiceRulesTest.php::testAnUpdateChangesOnlyTheGivenFields (phpunit: updating the ruleType to time with a new ruleConfig replaces the old config, it is not merged)
 - GIVEN conditional rule id 5 with `ruleType: "group"`
 - WHEN the user sends PUT /api/rules/5 with body:
   ```json
@@ -172,12 +175,14 @@ Users MUST be able to modify existing conditional rules on placements they own, 
 - AND the old ruleConfig MUST be fully replaced (not merged)
 
 #### Scenario: Update another user's rule
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testANonOwnerIsForbiddenOnEveryWrite (phpunit: a non-owner refused by verifyPlacementOwnership gets HTTP 403 on updateRule and nothing is written); the NOTE below is stale, the controller does verify ownership on update and delete
 - GIVEN rule id 5 belongs to a placement on alice's dashboard
 - WHEN user "bob" sends PUT /api/rules/5
 - THEN the system MUST return HTTP 403
 - NOTE: Ownership verification for update is NOT currently implemented in `RuleApiController`. Only `addRule()` and `getRules()` call `verifyPlacementOwnership()`.
 
 #### Scenario: Partial update preserves unspecified fields
+@e2e exclude covered by tests/Unit/Service/ConditionalServiceRulesTest.php::testAnUpdateChangesOnlyTheGivenFields (phpunit: an update with only isInclude false leaves ruleType and ruleConfig as stored)
 - GIVEN conditional rule id 5 with `ruleType: "group"`, `ruleConfig: {"groups": ["marketing"]}`, `isInclude: true`
 - WHEN the user sends PUT /api/rules/5 with body `{"isInclude": false}`
 - THEN only `isInclude` MUST be updated to `false`
@@ -188,6 +193,7 @@ Users MUST be able to modify existing conditional rules on placements they own, 
 Users MUST be able to remove conditional rules from their widget placements, without an administrator role, and a Nextcloud administrator on every placement (Ruben, 21 Nov 2026). `rule.delete-rule` is opened the same way as `rule.update-rule` (REQ-VIS-003).
 
 #### Scenario: Delete a rule
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testDeleteRuleByOwnerCallsService (phpunit: the owner deleting rule 55 gets HTTP 200 and the service deletes it) and tests/Unit/Service/ConditionalServiceRulesTest.php::testARuleIsFoundAndDeletedById (phpunit: the rule is found and deleted by id); the `{"status": "ok"}` body and the two remaining rules are not asserted
 - GIVEN widget placement id 10 has 3 conditional rules, including rule id 5
 - WHEN the user sends DELETE /api/rules/5
 - THEN the system MUST delete rule 5
@@ -204,6 +210,7 @@ Users MUST be able to remove conditional rules from their widget placements, wit
 - NOTE: There is no automatic state change when the last rule is deleted.
 
 #### Scenario: Delete another user's rule
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testANonOwnerIsForbiddenOnEveryWrite (phpunit: a non-owner gets HTTP 403 on deleteRule and nothing is deleted); the NOTE below is stale, the controller does verify ownership
 - GIVEN rule id 5 belongs to a placement on alice's dashboard
 - WHEN user "bob" sends DELETE /api/rules/5
 - THEN the system MUST return HTTP 403

@@ -248,6 +248,31 @@ describe('TodayFirstWidget', () => {
 		expect(items[0].classes()).toContain('today-first__item--error')
 	})
 
+	it('shows the deadline, not a time, for a task due today served at midnight UTC', async () => {
+		const wrapper = await mountWith({
+			items: [
+				{
+					...row(
+						'due',
+						'Sign the contract',
+						'warning',
+						{ id: 'd1', dueDate: '2026-12-12T00:00:00+00:00' },
+						'due 12 December',
+					),
+					dueField: 'dueDate',
+					whenField: 'dueDate',
+				},
+				row('meeting', 'Team meeting', 'info', {
+					id: 'e1',
+					start: '2026-12-12T09:30:00',
+				}),
+			],
+		})
+		const metas = wrapper.findAll('[data-testid="today-first-meta"]')
+		expect(metas.map((meta) => meta.text())).toContain('due 12 December')
+		expect(metas.map((meta) => meta.text())).toContain('09:30')
+	})
+
 	it("shows a record row's reference when it has no time today", async () => {
 		const wrapper = await mountWith({
 			items: [

@@ -25,7 +25,6 @@
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/MetadataService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/NoRedirectGet.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/OrphanedDataCleanupService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\ErrorControlOperator" file="lib/Service/EgressGuard.php" method="resolve"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Command/SetupCommand.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/ActivityReportController.php"/>
@@ -146,7 +145,6 @@
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/Dashboard.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/WidgetPlacement.php"/>
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/AcknowledgementService.php"/>
-  <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Service/AdminSettingsService.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Command/CleanupScanCommand.php"/>
   <violation rule="PHPMD\Rule\UnusedFormalParameter" file="lib/Service/DashboardPublicationService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/AnnouncementController.php"/>

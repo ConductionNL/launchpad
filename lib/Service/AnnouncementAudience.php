@@ -100,7 +100,7 @@ class AnnouncementAudience {
 	 *
 	 * @return list<array{id: string, displayName: string}>
 	 *
-	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
 	public function search(array $groups, string $query): array {
 		$people = [];
@@ -122,7 +122,7 @@ class AnnouncementAudience {
 	 *
 	 * @return array<string, string> Display names by user id.
 	 *
-	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
 	private function matches(array $groups, string $query): array {
 		if ($groups === []) {
@@ -145,7 +145,7 @@ class AnnouncementAudience {
 	 *
 	 * @return array<string, string>
 	 *
-	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
 	private function named(iterable $users): array {
 		$names = [];

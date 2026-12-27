@@ -71,6 +71,8 @@ use Throwable;
  *     above: the dual-source resolution necessarily reaches Integriq, the
  *     HTTP client, the cache and the config. The collaborators are the feature.
  * @spec                                             openspec/specs/live-data-tile-widget/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList and EgressGuard::mayReachPrivate are stateless checks of their arguments.
  */
 class LiveTileService {
 	use ReadsJsonCache;

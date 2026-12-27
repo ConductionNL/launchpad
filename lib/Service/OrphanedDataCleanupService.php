@@ -51,6 +51,8 @@ use Throwable;
 
 /**
  * Orchestrates scan + purge across all registered cleanup categories.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) CleanupResult builds its result through named constructors.
  */
 class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface {
 	/**

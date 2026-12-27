@@ -62,6 +62,8 @@ use Throwable;
  *                                                   total complexity past
  *                                                   the project default.
  * @SuppressWarnings(PHPMD.TooManyMethods) One small method per calendar source and recurrence step.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) CalendarFetchResult builds its result through named constructors, and Sabre reads an ICS only through the static Reader::read.
  */
 class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	/**

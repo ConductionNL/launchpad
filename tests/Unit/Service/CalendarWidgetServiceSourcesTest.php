@@ -177,6 +177,29 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 	}//end testInternalAndExternalEventsAreMergedAndSorted()
 
 	/**
+	 * Results that cannot be read are logged and reported as one failure, never as a broken widget.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableInternalResultsAreReportedAsAFailure(): void {
+		$manager = $this->createMock(IManager::class);
+		$manager->method('search')->willReturn([]);
+		$manager->method('getCalendars')->willReturn(['not a calendar']);
+		$this->logger->expects(self::once())->method('warning')
+			->with(self::stringStartsWith('Calendar widget: reading internal events failed: '), self::arrayHasKey('exception'));
+
+		$result = $this->service($manager)->getEvents(
+			['internalCalendars' => ['team']],
+			'2026-05-01T00:00:00Z',
+			'2026-05-31T23:59:59Z'
+		);
+
+		self::assertSame([], $result['events']);
+		self::assertCount(1, $result['failures']);
+		self::assertStringStartsWith('internal: ', $result['failures'][0]);
+	}//end testUnreadableInternalResultsAreReportedAsAFailure()
+
+	/**
 	 * A configuration without sources answers no events and no failures.
 	 *
 	 * @return void

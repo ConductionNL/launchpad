@@ -1191,7 +1191,7 @@ function withViewerTitle(vm, placements) {
  *
  * @param {Array<object>} placements The viewer's placements.
  * @return {Array<object>}
- * @spec openspec/changes/today-first-no-title-row/specs/today-first-widget/spec.md
+ * @spec openspec/specs/today-first-widget/spec.md#requirement-req-tfw-010-nothing-stands-above-the-today-first-hero
  */
 function withoutTitleAboveHero(placements) {
 	const title = placements.find(isTitlePlacement)

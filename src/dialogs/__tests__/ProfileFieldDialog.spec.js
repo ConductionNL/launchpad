@@ -34,8 +34,8 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 
 const complete = { label: 'Department', key: 'department', source: 'manual' }
 
-function open (props = {}) {
-  return mount(ProfileFieldDialog, { props: { field: complete, ...props } })
+function open(props = {}) {
+	return mount(ProfileFieldDialog, { props: { field: complete, ...props } })
 }
 const dialog = (wrapper) => wrapper.findComponent({ name: 'CnDialog' })
 

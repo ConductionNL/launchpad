@@ -350,10 +350,16 @@ variable `--lp-cell-end-trim`, and SHALL write nothing when the option is left o
 - **WHEN** the dashboard renders
 - **THEN** the title's grid item carries `--lp-cell-end-trim: 19.4px`
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.cellEndTrim.spec.js "writes the trim on the grid item" (vitest: the property on the grid item reads 19.4px)
+
+
 #### Scenario: A placement without a trim
 - **GIVEN** a title placement without `cellEndTrim`
 - **WHEN** the dashboard renders
 - **THEN** the grid item carries no `--lp-cell-end-trim` and the page looks as before
+
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidget.cellEndTrim.spec.js "writes nothing when left out or out of range" (vitest: no property when the key is left out, out of range or not a number)
+
 
 ### Requirement: REQ-TTL-015 A title can hide the page's controls
 

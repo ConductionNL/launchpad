@@ -34,6 +34,8 @@ use DateTimeZone;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\MetadataFieldMapper;
+use OCA\LaunchPad\Db\MetadataValueMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Kernel\Contracts\ExportServiceInterface;
@@ -90,12 +92,16 @@ class ExportService implements ExportServiceInterface {
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
 	 * @param IGroupManager $groupManager Nextcloud group manager.
 	 * @param LoggerInterface $logger PSR-3 logger.
+	 * @param MetadataFieldMapper|null $fieldMapper Metadata field definitions; without it the export carries no fields.
+	 * @param MetadataValueMapper|null $valueMapper Metadata values per dashboard; without it the export carries no fields.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly ?MetadataFieldMapper $fieldMapper = null,
+		private readonly ?MetadataValueMapper $valueMapper = null,
 	) {
 	}//end __construct()
 
@@ -250,8 +256,9 @@ class ExportService implements ExportServiceInterface {
 			content: $this->encodeJson(payload: $manifest)
 		);
 
-		$assetsAdded = $this->addDashboards(zip: $zip, dashboards: $dashboards);
-		$this->closeArchive(zip: $zip, assetsAdded: $assetsAdded);
+		$metadataFields = $this->metadataFieldExport();
+		$assetsAdded = $this->addDashboards(zip: $zip, dashboards: $dashboards, metadataFields: $metadataFields);
+		$this->closeArchive(zip: $zip, assetsAdded: $assetsAdded, fieldDefinitions: $metadataFields?->definitions() ?? []);
 
 		return $tempPath;
 	}//end buildArchive()
@@ -283,18 +290,23 @@ class ExportService implements ExportServiceInterface {
 	/**
 	 * Write one JSON file per dashboard, with its asset placeholders.
 	 *
-	 * @param ZipArchive  $zip        The open archive.
-	 * @param Dashboard[] $dashboards The dashboards to include.
+	 * @param ZipArchive               $zip            The open archive.
+	 * @param Dashboard[]              $dashboards     The dashboards to include.
+	 * @param MetadataFieldExport|null $metadataFields The collector of field assignments, if fields are exported.
 	 *
 	 * @return bool Whether any asset placeholder was added.
 	 */
-	private function addDashboards(ZipArchive $zip, array $dashboards): bool {
+	private function addDashboards(ZipArchive $zip, array $dashboards, ?MetadataFieldExport $metadataFields): bool {
 		$assetsAdded = false;
 		foreach ($dashboards as $dashboard) {
 			$payload = $this->serializeDashboard(dashboard: $dashboard);
 			$uuid = (string)$dashboard->getUuid();
 			if ($uuid === '') {
 				continue;
+			}
+
+			if ($metadataFields !== null) {
+				$payload['metadataFieldAssignments'] = $metadataFields->assignments(dashboardUuid: $uuid);
 			}
 
 			$zip->addFromString(
@@ -315,19 +327,19 @@ class ExportService implements ExportServiceInterface {
 	 * Write the metadata-fields file, reserve the asset directories when no
 	 * asset was added, and close the archive.
 	 *
-	 * @param ZipArchive $zip         The open archive.
-	 * @param bool       $assetsAdded Whether any asset placeholder was added.
+	 * @param ZipArchive                     $zip              The open archive.
+	 * @param bool                           $assetsAdded      Whether any asset placeholder was added.
+	 * @param array<int,array<string,mixed>> $fieldDefinitions The metadata fields the dashboards use.
 	 *
 	 * @return void
 	 */
-	private function closeArchive(ZipArchive $zip, bool $assetsAdded): void {
-		// The metadata-fields.json is always emitted (empty list when
-		// no metadata-fields capability has been registered yet) so the
-		// downstream `confluence-html-import` consumer never has to
-		// handle a missing file.
+	private function closeArchive(ZipArchive $zip, bool $assetsAdded, array $fieldDefinitions): void {
+		// The metadata-fields.json is always emitted, an empty list when
+		// no dashboard uses a field, so the downstream
+		// `confluence-html-import` consumer never has to handle a missing file.
 		$zip->addFromString(
 			name: 'metadata-fields.json',
-			content: $this->encodeJson(payload: [])
+			content: $this->encodeJson(payload: $fieldDefinitions)
 		);
 
 		if ($assetsAdded === false) {
@@ -339,6 +351,19 @@ class ExportService implements ExportServiceInterface {
 
 		$zip->close();
 	}//end closeArchive()
+
+	/**
+	 * A fresh collector for one archive, or null without the field mappers.
+	 *
+	 * @return MetadataFieldExport|null The collector.
+	 */
+	private function metadataFieldExport(): ?MetadataFieldExport {
+		if ($this->fieldMapper === null || $this->valueMapper === null) {
+			return null;
+		}
+
+		return new MetadataFieldExport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper);
+	}//end metadataFieldExport()
 
 	/**
 	 * Add icon / widget asset placeholders for a dashboard.

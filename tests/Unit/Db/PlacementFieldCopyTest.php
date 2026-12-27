@@ -1,23 +1,23 @@
 <?php
 
 /**
- * PlacementFieldCopyTest
+ * PlacementFieldCopy Test
  *
- * What a forked placement carries over from its source: layout, tile and
- * acknowledgement fields (REQ-DASH-020, REQ-DASH-022, REQ-ACK-001).
+ * The field copy a dashboard fork uses: every layout, tile and
+ * acknowledgement field of a placement reaches the clone, and fields outside
+ * the three groups stay the clone's own.
  *
- * @category  Test
- * @package   Unit\Db
- * @author    Conduction b.v. <info@conduction.nl>
- * @copyright 2026 Conduction b.v.
+ * @category Test
+ * @package  OCA\LaunchPad\Tests\Unit\Db
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @version   GIT:auto
- * @link      https://conduction.nl
+ *
+ * @link https://conduction.nl
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
  */
 
 declare(strict_types=1);
@@ -26,127 +26,147 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\PlacementFieldCopy;
 use OCA\LaunchPad\Db\WidgetPlacement;
-use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(PlacementFieldCopy::class)]
-#[UsesClass(WidgetPlacement::class)]
 class PlacementFieldCopyTest extends TestCase {
 
 	/**
-	 * A placement with every copied field set to a distinct value.
+	 * A host that exposes the trait's private copies.
+	 *
+	 * @var object
+	 */
+	private object $copier;
+
+	/**
+	 * Build the trait host.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
+		$this->copier = new class {
+			use PlacementFieldCopy {
+				copyLayout as public;
+				copyTile as public;
+				copyAcknowledgement as public;
+			}
+		};
+	}//end setUp()
+
+	/**
+	 * A source placement with a non-default value in every copied field.
 	 *
 	 * @return WidgetPlacement
 	 */
-	private static function source(): WidgetPlacement {
+	private function source(): WidgetPlacement {
 		$row = new WidgetPlacement();
+		$row->setDashboardId(7);
 		$row->setWidgetId('nc-widget');
 		$row->setGridX(3);
-		$row->setGridY(4);
+		$row->setGridY(5);
 		$row->setGridWidth(6);
 		$row->setGridHeight(2);
-		$row->setCustomTitle('Mijn titel');
-		$row->setSortOrder(7);
-		$row->setRuleMatch('any');
+		$row->setIsCompulsory(1);
+		$row->setIsVisible(0);
+		$row->setStyleConfig('{"background":"#123456"}');
+		$row->setCustomTitle('Team news');
+		$row->setCustomIcon('icon-news');
+		$row->setShowTitle(0);
+		$row->setSortOrder(9);
+		$row->setRuleMatch(WidgetPlacement::RULE_MATCH_ALL);
 		$row->setTileType('link');
-		$row->setTileTitle('Portaal');
-		$row->setTileIcon('/apps/launchpad/resource/icon.svg');
+		$row->setTileTitle('Intranet');
+		$row->setTileIcon('/apps/launchpad/resource/42');
 		$row->setTileIconType('url');
-		$row->setTileBackgroundColor('#112233');
+		$row->setTileBackgroundColor('#ff0000');
 		$row->setTileTextColor('#ffffff');
 		$row->setTileLinkType('url');
-		$row->setTileLinkValue('https://example.nl');
-		$row->setContent('{"widgetId":"weather"}');
-		$row->setAnnouncementKey('ann-2026-12');
-		$row->setAcknowledgementPrompt('Ik heb dit gelezen');
-		$row->setAcknowledgementContentVersion(3);
-
+		$row->setTileLinkValue('https://intranet.example');
+		$row->setContent('{"widgetId":"activity"}');
+		$row->setRequiresAcknowledgement(1);
+		$row->setAcknowledgementPrompt('Read the policy');
+		$row->setAcknowledgementDeadline('2027-01-31');
+		$row->setReacknowledgeOnChange(1);
+		$row->setAcknowledgementContentVersion(4);
+		$row->setAnnouncementKey('policy-2027');
 		return $row;
 	}//end source()
 
 	/**
-	 * The trait's private copy steps, called through a throwaway holder.
-	 *
-	 * @param string $method The copy step.
-	 * @param WidgetPlacement $row The source.
-	 * @param WidgetPlacement $clone The clone.
+	 * The layout copy carries the widget, the grid, the style and the rule match.
 	 *
 	 * @return void
 	 */
-	private static function copy(string $method, WidgetPlacement $row, WidgetPlacement $clone): void {
-		$holder = new class () {
-			use PlacementFieldCopy;
+	public function testCopyLayoutCarriesEveryLayoutField(): void {
+		$clone = new WidgetPlacement();
+		$this->copier->copyLayout($this->source(), $clone);
 
-			/**
-			 * Call one of the trait's private steps.
-			 *
-			 * @param string $method The step.
-			 * @param WidgetPlacement $row The source.
-			 * @param WidgetPlacement $clone The clone.
-			 *
-			 * @return void
-			 */
-			public function run(string $method, WidgetPlacement $row, WidgetPlacement $clone): void {
-				$this->$method($row, $clone);
-			}//end run()
-		};
-		$holder->run($method, $row, $clone);
-	}//end copy()
+		$this->assertSame(expected: 'nc-widget', actual: $clone->getWidgetId());
+		$this->assertSame(expected: [3, 5, 6, 2], actual: [$clone->getGridX(), $clone->getGridY(), $clone->getGridWidth(), $clone->getGridHeight()]);
+		$this->assertSame(expected: 1, actual: $clone->getIsCompulsory());
+		$this->assertSame(expected: 0, actual: $clone->getIsVisible());
+		$this->assertSame(expected: '{"background":"#123456"}', actual: $clone->getStyleConfig());
+		$this->assertSame(expected: 'Team news', actual: $clone->getCustomTitle());
+		$this->assertSame(expected: 'icon-news', actual: $clone->getCustomIcon());
+		$this->assertSame(expected: 0, actual: $clone->getShowTitle());
+		$this->assertSame(expected: 9, actual: $clone->getSortOrder());
+		$this->assertSame(expected: WidgetPlacement::RULE_MATCH_ALL, actual: $clone->getRuleMatch());
+	}//end testCopyLayoutCarriesEveryLayoutField()
 
 	/**
-	 * The layout step copies widget, grid, title, order and how the visibility rules combine.
+	 * The layout copy leaves the tile, the content and the dashboard alone.
 	 *
 	 * @return void
 	 */
-	public function testTheLayoutStepCopiesGridTitleOrderAndRuleMatch(): void {
-		$row   = self::source();
+	public function testCopyLayoutLeavesOtherFieldsAlone(): void {
 		$clone = new WidgetPlacement();
+		$clone->setDashboardId(99);
+		$this->copier->copyLayout($this->source(), $clone);
 
-		self::copy('copyLayout', $row, $clone);
-
-		$this->assertSame('nc-widget', $clone->getWidgetId());
-		$this->assertSame([3, 4, 6, 2], [$clone->getGridX(), $clone->getGridY(), $clone->getGridWidth(), $clone->getGridHeight()]);
-		$this->assertSame('Mijn titel', $clone->getCustomTitle());
-		$this->assertSame(7, $clone->getSortOrder());
-		$this->assertSame('any', $clone->getRuleMatch());
-		$this->assertNull($clone->getTileTitle(), 'The layout step leaves the tile fields alone.');
-	}//end testTheLayoutStepCopiesGridTitleOrderAndRuleMatch()
+		$this->assertSame(expected: 99, actual: $clone->getDashboardId());
+		$this->assertNull(actual: $clone->getTileType());
+		$this->assertNull(actual: $clone->getContent());
+		$this->assertNull(actual: $clone->getAnnouncementKey());
+	}//end testCopyLayoutLeavesOtherFieldsAlone()
 
 	/**
-	 * The tile step copies the tile and the widget content, keeping the shared icon URL.
+	 * The tile copy carries every tile field and the widget content, and the
+	 * icon keeps the shared resource URL.
 	 *
 	 * @return void
 	 */
-	public function testTheTileStepCopiesTheTileAndTheWidgetContent(): void {
-		$row   = self::source();
+	public function testCopyTileCarriesTileFieldsAndContent(): void {
 		$clone = new WidgetPlacement();
+		$this->copier->copyTile($this->source(), $clone);
 
-		self::copy('copyTile', $row, $clone);
-
-		$this->assertSame('link', $clone->getTileType());
-		$this->assertSame('Portaal', $clone->getTileTitle());
-		$this->assertSame('/apps/launchpad/resource/icon.svg', $clone->getTileIcon());
-		$this->assertSame('#112233', $clone->getTileBackgroundColor());
-		$this->assertSame('https://example.nl', $clone->getTileLinkValue());
-		$this->assertSame('{"widgetId":"weather"}', $clone->getContent(), 'Dropping the content would fork the widget into a sourceless state.');
-		$this->assertNotSame('nc-widget', $clone->getWidgetId(), 'The tile step leaves the layout alone.');
-	}//end testTheTileStepCopiesTheTileAndTheWidgetContent()
+		$this->assertSame(expected: 'link', actual: $clone->getTileType());
+		$this->assertSame(expected: 'Intranet', actual: $clone->getTileTitle());
+		$this->assertSame(expected: '/apps/launchpad/resource/42', actual: $clone->getTileIcon());
+		$this->assertSame(expected: 'url', actual: $clone->getTileIconType());
+		$this->assertSame(expected: '#ff0000', actual: $clone->getTileBackgroundColor());
+		$this->assertSame(expected: '#ffffff', actual: $clone->getTileTextColor());
+		$this->assertSame(expected: 'url', actual: $clone->getTileLinkType());
+		$this->assertSame(expected: 'https://intranet.example', actual: $clone->getTileLinkValue());
+		$this->assertSame(expected: '{"widgetId":"activity"}', actual: $clone->getContent());
+		$this->assertSame(expected: '', actual: $clone->getWidgetId());
+	}//end testCopyTileCarriesTileFieldsAndContent()
 
 	/**
-	 * The acknowledgement step keeps the announcement identity and the requirement.
+	 * The acknowledgement copy carries the requirement and keeps the shared
+	 * announcement key.
 	 *
 	 * @return void
 	 */
-	public function testTheAcknowledgementStepKeepsTheAnnouncementKey(): void {
-		$row   = self::source();
+	public function testCopyAcknowledgementKeepsTheAnnouncementIdentity(): void {
 		$clone = new WidgetPlacement();
+		$this->copier->copyAcknowledgement($this->source(), $clone);
 
-		self::copy('copyAcknowledgement', $row, $clone);
-
-		$this->assertSame('ann-2026-12', $clone->getAnnouncementKey());
-		$this->assertSame('Ik heb dit gelezen', $clone->getAcknowledgementPrompt());
-		$this->assertSame(3, $clone->getAcknowledgementContentVersion());
-		$this->assertNull($clone->getCustomTitle(), 'The acknowledgement step leaves the layout alone.');
-	}//end testTheAcknowledgementStepKeepsTheAnnouncementKey()
+		$this->assertSame(expected: 1, actual: $clone->getRequiresAcknowledgement());
+		$this->assertSame(expected: 'Read the policy', actual: $clone->getAcknowledgementPrompt());
+		$this->assertSame(expected: '2027-01-31', actual: $clone->getAcknowledgementDeadline());
+		$this->assertSame(expected: 1, actual: $clone->getReacknowledgeOnChange());
+		$this->assertSame(expected: 4, actual: $clone->getAcknowledgementContentVersion());
+		$this->assertSame(expected: 'policy-2027', actual: $clone->getAnnouncementKey());
+		$this->assertNull(actual: $clone->getTileType());
+	}//end testCopyAcknowledgementKeepsTheAnnouncementIdentity()
 }//end class

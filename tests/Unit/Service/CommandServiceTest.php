@@ -153,7 +153,7 @@ class CommandServiceTest extends TestCase {
 		// Total args field is 100 chars including the `...` suffix; full
 		// line MUST therefore be shorter than the original arg-only
 		// length plus the surrounding tokens.
-		$this->assertLessThan(200, actual: mb_strlen(string: $line));
+		$this->assertLessThan(maximum: 200, actual: mb_strlen(string: $line));
 	}//end testFormatAuditLineTruncatesLongArgs()
 
 	/**

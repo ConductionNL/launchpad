@@ -358,7 +358,7 @@ class FirstPaintPage {
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 * @spec openspec/specs/widgets/spec.md
 	 * @spec openspec/specs/communities-widget/spec.md
-	 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+	 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 	 */
 	public static function offered(string $widgetId, array $apps): bool {
 		$app = self::REQUIRES_APP[$widgetId] ?? null;

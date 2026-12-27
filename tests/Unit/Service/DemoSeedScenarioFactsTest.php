@@ -1529,6 +1529,26 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight()
 
 	/**
+	 * The team lead's workload list flags, per assignee, the open cases whose deadline lies before today, and explains it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-overdue-flag/spec.md
+	 */
+	public function testTheKvkTeamLeadWorkloadListFlagsOverdueCasesPerAssignee(): void {
+		$chart = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[1];
+		$this->assertSame(expected: 'Werkvoorraad per medewerker', actual: $chart['customTitle']);
+		$group = $chart['content']['dataSource']['groupBy'];
+		$this->assertSame(expected: 'assignee', actual: $group['field']);
+		$this->assertSame(expected: ['deadline' => ['lt' => '@today']], actual: $group['flag']['filter']);
+		$this->assertSame(expected: '{n} over tijd', actual: $group['flag']['label']);
+		$this->assertSame(
+			expected: 'Balk: open zaken. Het eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen.',
+			actual: $chart['content']['footnote']
+		);
+	}//end testTheKvkTeamLeadWorkloadListFlagsOverdueCasesPerAssignee()
+
+	/**
 	 * The team lead's deadline table gives Zaak 240px and Onderneming 320px.
 	 *
 	 * @return void

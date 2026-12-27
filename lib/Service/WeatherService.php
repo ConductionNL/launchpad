@@ -822,7 +822,7 @@ class WeatherService implements WeatherServiceInterface {
 		$condition = self::OWM_CONDITION_MAP[strtolower(string: (string)($weather0['main'] ?? ''))] ?? 'unknown';
 
 		return [
-			'location' => $this->labelOr(label: (string)($payload['name'] ?? ''), fallback: $query->location),
+			'location' => $this->metNo->labelOr(label: (string)($payload['name'] ?? ''), fallback: $query->location),
 			'tempValue' => (float)$this->providerTemperature(payload: $payload),
 			'units' => $query->units,
 			'condition' => $condition,

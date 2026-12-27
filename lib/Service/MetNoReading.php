@@ -26,6 +26,8 @@ namespace OCA\LaunchPad\Service;
  * A met.no forecast (weather_status's compact timeseries) as a weather reading.
  *
  * Split out of WeatherService so that class stays within phpmd's method count.
+ *
+ * @spec openspec/specs/clock-weather-widgets/spec.md
  */
 class MetNoReading {
 
@@ -68,6 +70,8 @@ class MetNoReading {
 	 * @param string $units `metric` or `imperial`.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
 	public function normalise(array $forecast, array $locationInfo, string $units): ?array {
 		$details = $this->metNoInstantDetails(current: ($forecast[0] ?? null));
@@ -150,8 +154,10 @@ class MetNoReading {
 	 * @param string $fallback The label to use when it gave none.
 	 *
 	 * @return string The label to show.
+	 *
+	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
-	private function labelOr(string $label, string $fallback): string {
+	public function labelOr(string $label, string $fallback): string {
 		if ($label === '') {
 			return $fallback;
 		}
@@ -181,6 +187,8 @@ class MetNoReading {
 	 * @param string $code One of the normalised condition codes.
 	 *
 	 * @return string A human-readable English label.
+	 *
+	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
 	public function humaniseCondition(string $code): string {
 		if ($code === 'unknown' || $code === '') {

@@ -39,7 +39,7 @@ use InvalidArgumentException;
  *
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
  *
- * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::isOwnResource is a pure function of its argument.
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::isResourceName is a pure function of its argument.
  */
 final class CustomCssSanitiser {
 

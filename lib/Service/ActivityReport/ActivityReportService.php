@@ -163,7 +163,7 @@ class ActivityReportService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.6
 	 */
-	public static function csv(array $report): string {
+	public function csv(array $report): string {
 		$out = fopen('php://temp', 'r+');
 		fputcsv($out, ['kind', 'key', 'count'], ',', '"', '');
 		if (is_string($report['purpose'] ?? null) === true && $report['purpose'] !== '') {

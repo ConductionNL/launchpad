@@ -37,11 +37,15 @@ A controller method that performs a LaunchPad action MUST call `ActionAuthServic
 - THEN the service MUST throw `OCSForbiddenException` with the message "Action 'analytics.top-dashboards' requires admin rights"
 - AND the controller MUST NOT run the action
 
+@e2e exclude covered by ActionAuthBaselineTest::testAdministrativeActionIsStillRefusedForNonAdmins (phpunit: a non-admin calling an admin-only action gets OCSForbiddenException "Action '<id>' requires admin rights"; requireAction throws before the controller runs the action)
+
 #### Scenario: A member of an allowed group passes
 - GIVEN the matrix entry for `dashboard.publish` is `["admin", "redactie"]`
 - AND Pieter is a member of the group `redactie`
 - WHEN Pieter's session calls the endpoint behind that action
 - THEN `requireAction()` MUST return without throwing
+
+@e2e exclude covered by ActionAuthBaselineTest::testAGroupScopedActionFollowsGroupMembership (phpunit: a member of one of the action's groups passes, anyone else is refused)
 
 ### Requirement: How an action resolves (REQ-ACT-002)
 
@@ -54,16 +58,22 @@ The service SHALL resolve an action in this order. An administrator always passe
 - WHEN any signed-in user calls an endpoint behind `dashboard.list`
 - THEN the call MUST pass
 
+@e2e exclude covered by ActionAuthBaselineTest::testAllUsersSentinelGrantsAccessWithoutAnyGroupMembership (phpunit: an entry ["admin", "@all"] lets a user in no group through)
+
 #### Scenario: An unknown action is admin-only
 - GIVEN the matrix has no entry for `example.new-action`
 - WHEN a user who is not an administrator calls the endpoint behind it
 - THEN the service MUST refuse the call
+
+@e2e exclude covered by ActionAuthBaselineTest::testDefaultDenyIsUnchanged (phpunit: an action the matrix does not name refuses a non-admin) and ActionAuthMatrixGoldenTest::testReadingNormalises (an unknown action resolves to ["admin"])
 
 #### Scenario: An unreadable matrix denies by default
 - GIVEN the stored `actions` app config value is not valid JSON
 - WHEN the service reads the matrix
 - THEN it MUST treat the matrix as empty
 - AND every action MUST resolve to `["admin"]`
+
+@e2e exclude covered by ActionAuthMatrixGoldenTest::testReadingNormalises (phpunit: a stored value that is not JSON, or not an object, reads as an empty matrix, and an action then resolves to ["admin"])
 
 ### Requirement: The administrator edits the matrix in one grid (REQ-ACT-003)
 
@@ -123,6 +133,8 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - WHEN that user calls the dashboard API
 - THEN they MUST be able to list and read their dashboards and create one
 - AND the admin surfaces MUST answer 403
+
+@e2e exclude covered by ActionAuthBaselineTest::testShippedSeedLetsAnOrdinaryUserListDashboards, ::testShippedSeedLetsAnOrdinaryUserCreateADashboard, ::testShippedSeedCoversTheWholeOrdinaryUserSurface and ::testShippedSeedKeepsAdministrativeActionsAdminOnly (phpunit: under the seeded matrix a user in no admin group passes the dashboard actions, and the administrative actions stay ["admin"], whose refusal is the OCSForbiddenException answered as 403)
 
 #### Scenario: An administrator's narrowing survives the upgrade
 @e2e exclude Upgrade repair step; covered by tests/Unit/Repair/ApplyActionBaselineTest.php.

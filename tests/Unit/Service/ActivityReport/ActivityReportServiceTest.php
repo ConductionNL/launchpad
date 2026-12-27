@@ -154,8 +154,9 @@ class ActivityReportServiceTest extends TestCase {
 
 	public function testTheCsvCarriesTheSameNumbersAsTheScreen(): void {
 		$events = [self::event('file_changed', '2026-09-01 08:00'), self::event('comments', '2026-09-01 09:00'), self::event('file_changed', '2026-09-02 08:00')];
-		$report = $this->service(true, 'workload, "balancing"', $events)->report(['id' => 'admin', 'admin' => true], ['subject' => 'anna', 'from' => '2026-09-01', 'to' => '2026-09-30']);
-		$rows = array_map('str_getcsv', array_filter(explode("\n", ActivityReportService::csv($report))));
+		$service = $this->service(true, 'workload, "balancing"', $events);
+		$report = $service->report(['id' => 'admin', 'admin' => true], ['subject' => 'anna', 'from' => '2026-09-01', 'to' => '2026-09-30']);
+		$rows = array_map('str_getcsv', array_filter(explode("\n", $service->csv($report))));
 
 		$this->assertSame(['kind', 'key', 'count'], $rows[0]);
 		$this->assertSame(['purpose', 'workload, "balancing"', ''], $rows[1]);

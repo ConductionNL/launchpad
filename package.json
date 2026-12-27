@@ -98,7 +98,6 @@
 		"extends @nextcloud/browserslist-config"
 	],
 	"overrides": {
-		"pinia": "$pinia",
 		"@vueuse/core": "^14.0.0",
 		"@vueuse/shared": "^14.0.0",
 		"dompurify": "$dompurify",

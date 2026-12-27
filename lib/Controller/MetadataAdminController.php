@@ -230,7 +230,7 @@ class MetadataAdminController extends Controller {
 	 * REQ-MDFL-003.
 	 *
 	 * @param int $id The field id.
-	 * @param bool $cascade Whether to cascade-delete dependent values.
+	 * @param bool|null $cascade Whether to cascade-delete dependent values.
 	 *
 	 * @return JSONResponse 200 on success, 409 when soft-deletion blocked,
 	 *                      404 when missing, 403 for non-admins.
@@ -239,14 +239,14 @@ class MetadataAdminController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function deleteField(int $id, bool $cascade = false): JSONResponse {
+	public function deleteField(int $id, ?bool $cascade = null): JSONResponse {
 		$refusal = $this->guard->refusal() ?? $this->guard->actionRefusal(action: 'metadata-admin.delete-field');
 		if ($refusal !== null) {
 			return $refusal;
 		}
 
 		try {
-			$remove = match ($cascade) {
+			$remove = match ($cascade ?? false) {
 				true => $this->metadataService->deleteFieldDefinitionWithValues(...),
 				false => $this->metadataService->deleteFieldDefinition(...),
 			};

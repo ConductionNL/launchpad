@@ -147,6 +147,9 @@ class ActivityReportController extends Controller {
 	 *
 	 * @return JSONResponse {enabled, purpose}, or 400 naming what is missing.
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $enabled is a request field that Nextcloud binds to
+	 *                                               this parameter by name; the route's contract fixes it.
+	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.1
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]

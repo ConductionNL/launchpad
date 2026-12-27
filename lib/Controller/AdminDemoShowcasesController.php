@@ -106,6 +106,9 @@ class AdminDemoShowcasesController extends Controller {
 	 *
 	 * @return JSONResponse The install result, or an error.
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $force is a request field that Nextcloud binds to
+	 *                                               this parameter by name; the route's contract fixes it.
+	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]

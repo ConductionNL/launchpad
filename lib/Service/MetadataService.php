@@ -297,38 +297,47 @@ class MetadataService {
 	}//end patchOptions()
 
 	/**
-	 * Delete a field definition (REQ-MDFL-003).
+	 * Delete a field definition that holds no values (REQ-MDFL-003).
 	 *
-	 * Soft-by-default: when the field has dependent value rows the
-	 * caller MUST opt in via `$cascade = true`, otherwise a 409 is
-	 * raised.
+	 * Soft-by-default: when the field has dependent value rows a 409 is
+	 * raised, and the caller deletes it with deleteFieldDefinitionWithValues().
 	 *
 	 * @param int $id The field id.
-	 * @param bool $cascade Whether to cascade-delete dependent values.
 	 *
 	 * @return bool True on success.
 	 *
 	 * @throws DoesNotExistException When the field is missing.
-	 * @throws MetadataFieldHasValuesException When values exist and
-	 *                                         cascade is false.
+	 * @throws MetadataFieldHasValuesException When values exist.
 	 *
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
-	public function deleteFieldDefinition(int $id, bool $cascade = false): bool {
+	public function deleteFieldDefinition(int $id): bool {
 		$field = $this->fieldMapper->findById(id: $id);
 		$valueCount = $this->fieldMapper->countValuesForField(fieldId: $id);
 
-		if ($valueCount > 0 && $cascade === false) {
+		if ($valueCount > 0) {
 			throw new MetadataFieldHasValuesException(valueCount: $valueCount);
-		}
-
-		if ($cascade === true) {
-			return $this->fieldMapper->deleteWithCascade(fieldId: $id);
 		}
 
 		$this->fieldMapper->delete(entity: $field);
 		return true;
 	}//end deleteFieldDefinition()
+
+	/**
+	 * Delete a field definition together with its dependent values (REQ-MDFL-003, cascade).
+	 *
+	 * @param int $id The field id.
+	 *
+	 * @return bool True on success.
+	 *
+	 * @throws DoesNotExistException When the field is missing.
+	 *
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	public function deleteFieldDefinitionWithValues(int $id): bool {
+		$this->fieldMapper->findById(id: $id);
+		return $this->fieldMapper->deleteWithCascade(fieldId: $id);
+	}//end deleteFieldDefinitionWithValues()
 
 	/**
 	 * Read every metadata value for the dashboard, as a flat key→value

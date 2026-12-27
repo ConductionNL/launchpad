@@ -246,10 +246,11 @@ class MetadataAdminController extends Controller {
 		}
 
 		try {
-			$this->metadataService->deleteFieldDefinition(
-				id: $id,
-				cascade: $cascade
-			);
+			if ($cascade === true) {
+				$this->metadataService->deleteFieldDefinitionWithValues(id: $id);
+			} else {
+				$this->metadataService->deleteFieldDefinition(id: $id);
+			}
 		} catch (DoesNotExistException) {
 			return $this->failure(message: 'Field not found', statusCode: Http::STATUS_NOT_FOUND);
 		} catch (MetadataFieldHasValuesException $exception) {

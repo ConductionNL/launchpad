@@ -51,6 +51,7 @@ NOTE: Date rules use camelCase keys (`startDate`, `endDate`). Both fields are op
 Users MUST be able to add conditional visibility rules to widget placements on dashboards they own. The owner needs no administrator role: the shipped action matrix opens `rule.add-rule` to every user, and the route checks placement ownership before it writes (Ruben, 21 Nov 2026). An existing instance gets this from the action baseline repair step (revision 5).
 
 #### Scenario: Create a group-based inclusion rule
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerAddRuleTest.php::testOwnedPlacementGetsTheRuleCreated (phpunit: a group rule on an owned placement is stored and answered with HTTP 201 and the rule object; the test uses isInclude false)
 - GIVEN user "alice" has widget placement id 10 on her dashboard
 - WHEN she sends POST /api/widgets/10/rules with body:
   ```json
@@ -103,6 +104,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 - THEN the system MUST create a rule that shows the widget only for users with language set to "nl"
 
 #### Scenario: Create rule with invalid ruleType
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerAddRuleTest.php::testUnknownRuleTypeIsABadRequestNamingTheRuleType and ::testUnknownRuleTypeOnUpdateIsABadRequest (phpunit: ruleType "weather" gives HTTP 400 naming ruleType, before ownership is checked or anything is stored)
 - GIVEN widget placement id 10 on alice's dashboard
 - WHEN she sends POST /api/widgets/10/rules with body `{"ruleType": "weather", "ruleConfig": {}, "isInclude": true}`
 - THEN the system SHOULD return HTTP 400 with an error indicating the ruleType is invalid
@@ -110,6 +112,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 - NOTE: `RuleApiController::addRule()` and `updateRule()` refuse a ruleType outside `ConditionalRule::ALLOWED_TYPES` with 400 `invalid_argument` before anything is stored.
 
 #### Scenario: Create rule on another user's placement
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerSecurityTest.php::testANonOwnerIsForbiddenOnEveryWrite (phpunit: a non-owner refused by verifyPlacementOwnership gets HTTP 403 on add, update and delete and nothing is written)
 - GIVEN widget placement id 10 belongs to alice's dashboard
 - WHEN user "bob" sends POST /api/widgets/10/rules
 - THEN the system MUST return HTTP 403 (via `PermissionService::verifyPlacementOwnership()`)
@@ -119,6 +122,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 Users MUST be able to retrieve all conditional rules for a widget placement they own.
 
 #### Scenario: List rules for a placement with multiple rules
+@e2e exclude covered in part by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesReturnsTheRulesAndTheEvaluatedVisibility (phpunit: the owner gets HTTP 200 with the serialised rules and the evaluated visibility; the test holds one rule, not three, and does not assert each field)
 - GIVEN widget placement id 10 has 3 conditional rules:
   - Rule 1: group-based, include, groups: ["marketing"]
   - Rule 2: time-based, include, 09:00-17:00
@@ -128,11 +132,13 @@ Users MUST be able to retrieve all conditional rules for a widget placement they
 - AND each rule MUST include: id, widgetPlacementId, ruleType, ruleConfig, isInclude, createdAt
 
 #### Scenario: List rules for a placement with no rules
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesReturnsAnEmptyListForAnUnruledPlacement (phpunit: HTTP 200 with an empty rules array)
 - GIVEN widget placement id 11 has no conditional rules
 - WHEN the user sends GET /api/widgets/11/rules
 - THEN the system MUST return HTTP 200 with an empty array
 
 #### Scenario: List rules for another user's placement
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesAnswersANonOwnerWith403 (phpunit: a non-owner gets HTTP 403)
 - GIVEN widget placement id 10 belongs to alice's dashboard
 - WHEN user "bob" sends GET /api/widgets/10/rules
 - THEN the system MUST return HTTP 403 (via `verifyPlacementOwnership()`)

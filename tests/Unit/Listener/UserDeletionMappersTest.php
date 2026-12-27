@@ -33,6 +33,11 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(UserDeletionMappers::class)]
 class UserDeletionMappersTest extends TestCase {
+	/**
+	 * Each mapper comes back from the bundle under the property it was given for.
+	 *
+	 * @return void
+	 */
 	public function testEachMapperIsExposedUnderItsOwnName(): void {
 		$shares     = $this->createMock(DashboardShareMapper::class);
 		$dashboards = $this->createMock(DashboardMapper::class);

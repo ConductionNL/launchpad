@@ -1077,9 +1077,12 @@ THEN the response SHALL include rate-limit headers (RFC 6585 style):
   ```
   RateLimit-Limit: 60
   RateLimit-Remaining: 45
-  RateLimit-Reset: 2026-05-22T14:31:00Z
+  RateLimit-Reset: 12
   ```
+  (`RateLimit-Reset` is the number of seconds until the bucket is full again, as in the IETF RateLimit header draft, not a timestamp; the refusal body's `resetAt` is the timestamp)
   AND the host page / SDK can read these headers to show a rate-limit warning to the user
+
+@e2e exclude covered by EmbedControllerTest::testTheNamedWidgetRendersWithLimitHeadersAndAPageView (the three headers on a 200) and EmbedControllerTest::testASpentBucketIsA429WithRetryAfter (the same headers on the 429) (phpunit)
 
 ### Requirement: REQ-EMB-008 — Usage telemetry without leaking PII
 

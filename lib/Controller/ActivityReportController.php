@@ -120,7 +120,7 @@ class ActivityReportController extends Controller {
 		}
 
 		$name     = sprintf('activity-%s-%s-%s.csv', preg_replace('/[^A-Za-z0-9._-]+/', '-', (string) $report['subject']), $report['from'], $report['to']);
-		$response = new DataDisplayResponse(data: ActivityReportService::csv(report: $report), statusCode: Http::STATUS_OK);
+		$response = new DataDisplayResponse(data: $this->reports->csv(report: $report), statusCode: Http::STATUS_OK);
 		// After construction: DataDisplayResponse sets an inline disposition of its own.
 		$response->addHeader(name: 'Content-Type', value: 'text/csv; charset=utf-8');
 		$response->addHeader(name: 'Content-Disposition', value: 'attachment; filename="' . $name . '"');

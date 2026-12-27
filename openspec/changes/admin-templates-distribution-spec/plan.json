@@ -1,0 +1,26 @@
+{
+  "change": "admin-templates-distribution-spec",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4735,
+  "feature_branch": "feature/4735/admin-templates-distribution-spec",
+  "created": "2026-12-27",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Trace how a template reaches a new user today",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Write the spec delta for REQ-TMPL-005 and REQ-TMPL-021",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Re-run gate 19 and list what changed",
+      "status": "pending"
+    }
+  ]
+}

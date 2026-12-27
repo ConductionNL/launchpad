@@ -119,7 +119,7 @@
 						<span class="today-first__mark" aria-hidden="true">{{
 							index + 1
 						}}</span>
-						<span class="today-first__title">
+						<span class="today-first__title" :title="item.title">
 							<span class="today-first__sr">{{
 								severityLabel(item)
 							}}</span>
@@ -1037,13 +1037,19 @@ export default {
 	color: var(--today-first-severity-text);
 }
 
+/* One line per row, so three rows always fit the hero; the full title is the tooltip. */
 .today-first__title {
 	font-weight: 600;
-	overflow-wrap: anywhere;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .today-first__meta {
+	max-width: 14em;
+	overflow: hidden;
 	font-size: 13px;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 

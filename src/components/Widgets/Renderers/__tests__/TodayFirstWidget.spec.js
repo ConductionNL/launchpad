@@ -614,6 +614,15 @@ describe('TodayFirstWidget motion styles', () => {
 		)
 	})
 
+	it('keeps every row on one line and shows the full title as a tooltip', () => {
+		expect(css).toMatch(
+			/\.today-first__title \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/,
+		)
+		expect(css).toMatch(
+			/\.today-first__meta \{[^}]*max-width: 14em;[^}]*text-overflow: ellipsis;/,
+		)
+	})
+
 	it('lifts only the number on hover', () => {
 		expect(css).toMatch(
 			/\.today-first__row:hover \.today-first__mark \{[^}]*translateY/,

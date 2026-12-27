@@ -67,7 +67,6 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/DashboardMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FilesWidgetService.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FooterService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/NewsWidgetService.php"/>

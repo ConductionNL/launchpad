@@ -12,3 +12,5 @@ the hero. The read view then draws that stored title.
 - The read view leaves a stored title out when the dashboard holds the hero, and moves the widgets below it up by the
   title's rows, so dashboards installed or seeded before this fix lose the row without a migration. Edit mode still
   shows what is stored.
+
+Synced into the living today-first-widget spec as REQ-TFW-010. Rendered on a seeded instance on 27 Dec 2026: the conduction-boards seed and a `conduction` template install store no title widget, and a title widget put at row 0 above the hero is not drawn.

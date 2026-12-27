@@ -210,6 +210,8 @@ Administrators MUST be able to delete templates, with proper cleanup of associat
 - AND no template MUST be the default afterward (this is allowed)
 - AND new users without a group-targeted template will get no template on first access
 
+@e2e exclude covered by AdminTemplateDefaultAndDeleteTest::testDeletingTheDefaultTemplateIsAllowedWithoutPromotingAnother (phpunit; the template is deleted and no other template is promoted or updated)
+
 ### Requirement: Template Distribution on First Access (REQ-TMPL-005)
 
 When a user accesses LaunchPad for the first time, the system MUST create personal copies of matching templates via the `DashboardResolver` chain.
@@ -224,6 +226,8 @@ When a user accesses LaunchPad for the first time, the system MUST create person
 - AND the copy MUST include all 5 widget placements with their positions, sizes, and isCompulsory flags
 - AND `basedOnTemplate` on the copy MUST reference the template's ID
 - AND the copy MUST be set as alice's active dashboard
+
+@e2e exclude covered by TemplateServiceDistributionTest::testFirstCopyIsAnActiveUserDashboardBasedOnTheTemplate and ::testCopyKeepsEveryPlacementWithItsPositionSizeAndCompulsoryFlag (phpunit; the copy's type, owner, template reference, permission level, active flag and placements). The GET /api/dashboard trigger is not part of these tests.
 
 #### Scenario: First-time user receives group-targeted template
 - GIVEN template "Marketing Dashboard" targets groups ["marketing"]
@@ -426,6 +430,8 @@ The function MUST be deterministic and idempotent (no writes).
 - GIVEN admin has not configured any active groups (`group_order = []`)
 - WHEN `resolvePrimaryGroup` is called for any user
 - THEN it MUST return `"default"` regardless of the user's actual group memberships
+
+@e2e exclude covered by AdminTemplateServiceTest::testResolvePrimaryGroupReturnsDefaultWhenGroupOrderEmpty (phpunit; the user is in two groups and still gets the default)
 
 #### Scenario: Configured group that the user is NOT in is skipped
 

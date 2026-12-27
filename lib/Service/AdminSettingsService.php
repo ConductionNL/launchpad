@@ -683,9 +683,9 @@ class AdminSettingsService {
 	private function persistQuotaAndQuicksearchSettings(array $settings): void {
 		$this->persistQuotas(settings: $settings);
 
-		$quicksearchFallbackTarget = $settings['quicksearchFallbackTarget'] ?? null;
-		if ($quicksearchFallbackTarget !== null) {
-			$this->persistQuicksearchFallbackTarget(target: $quicksearchFallbackTarget);
+		$fallbackTarget = $settings['quicksearchFallbackTarget'] ?? null;
+		if ($fallbackTarget !== null) {
+			$this->persistQuicksearchFallbackTarget(target: $fallbackTarget);
 		}
 	}//end persistQuotaAndQuicksearchSettings()
 

@@ -332,7 +332,8 @@ class EmbedTokenService {
 		}
 
 		$fresh = $token->toObject();
-		foreach (['id', 'tokenHash', 'keyId', 'revokedAt', 'revocationReason', 'revocationNotes', 'revokedBy', 'unrevokedAt', 'unrevokedBy', 'updatedAt'] as $field) {
+		$dropped = ['id', 'tokenHash', 'keyId', 'revokedAt', 'revocationReason', 'revocationNotes', 'revokedBy', 'unrevokedAt', 'unrevokedBy', 'updatedAt'];
+		foreach ($dropped as $field) {
 			unset($fresh[$field]);
 		}
 

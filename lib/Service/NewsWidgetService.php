@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DOMDocument;
-use DOMNode;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
@@ -80,22 +78,6 @@ class NewsWidgetService {
 	 * IAppConfig key for the JSON-encoded allow-list of feed hostnames.
 	 */
 	private const CONFIG_KEY_ALLOWED_HOSTS = 'news_widget_allowed_feed_hosts';
-
-	/**
-	 * HTML tags retained by the summary sanitiser (REQ-NEWS-005).
-	 *
-	 * @var array<int,string>
-	 */
-	private const ALLOWED_SUMMARY_TAGS = [
-		'p',
-		'a',
-		'strong',
-		'em',
-		'br',
-		'ul',
-		'ol',
-		'li',
-	];
 
 	/**
 	 * Per-feed HTTP fetch timeout in seconds (REQ-NEWS-008).
@@ -671,95 +653,8 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sanitiseSummaryHtml(string $html): string {
-		if ($html === '') {
-			return '';
-		}
-
-		$allowed = '<' . implode(separator: '><', array: self::ALLOWED_SUMMARY_TAGS) . '>';
-		$stripped = strip_tags(string: $html, allowed_tags: $allowed);
-
-		// After tag stripping, any `javascript:` href that survives must
-		// be neutralised; reuse PHP's HTML parser via DOMDocument so we
-		// can rewrite href attributes safely without false-positives on
-		// body text containing the substring.
-		$document = self::loadSummaryDocument(html: $stripped);
-		self::neutraliseAnchors(document: $document);
-
-		// Re-serialise just the wrapper's children so we don't leak
-		// <html><body> from DOMDocument's auto-wrapping.
-		$body = $document->getElementsByTagName(qualifiedName: 'div')->item(index: 0);
-		if ($body === null) {
-			return $stripped;
-		}
-
-		return self::serialiseChildren(document: $document, parent: $body);
+		return (new NewsSummarySanitiser())->sanitise(html: $html);
 	}//end sanitiseSummaryHtml()
-
-	/**
-	 * Parse stripped summary HTML inside a `<div>` wrapper, silencing
-	 * libxml's warnings for the duration of the parse.
-	 *
-	 * C2: LIBXML_NOENT removed — resolves entities (XXE risk).
-	 *
-	 * @param string $html Tag-stripped summary HTML.
-	 *
-	 * @return DOMDocument
-	 */
-	private static function loadSummaryDocument(string $html): DOMDocument {
-		$previousErrors = libxml_use_internal_errors(use_errors: true);
-		$document = new DOMDocument();
-		$document->loadHTML(
-			source: '<?xml encoding="UTF-8"><div>' . $html . '</div>',
-			options: LIBXML_NONET
-		);
-		libxml_clear_errors();
-		libxml_use_internal_errors(use_errors: $previousErrors);
-
-		return $document;
-	}//end loadSummaryDocument()
-
-	/**
-	 * Point `javascript:` and `data:` anchors at `#` and force `rel` on
-	 * every anchor.
-	 *
-	 * @param DOMDocument $document Parsed summary document.
-	 *
-	 * @return void
-	 */
-	private static function neutraliseAnchors(DOMDocument $document): void {
-		$anchors = $document->getElementsByTagName(qualifiedName: 'a');
-		foreach ($anchors as $anchor) {
-			$href = $anchor->getAttribute(qualifiedName: 'href');
-			$normalised = strtolower(string: trim(string: $href));
-			if (str_starts_with(haystack: $normalised, needle: 'javascript:') === true
-				|| str_starts_with(haystack: $normalised, needle: 'data:') === true
-			) {
-				$anchor->setAttribute(qualifiedName: 'href', value: '#');
-			}
-
-			$anchor->setAttribute(qualifiedName: 'rel', value: 'noopener noreferrer');
-		}
-	}//end neutraliseAnchors()
-
-	/**
-	 * Serialise the child nodes of a parent element as HTML.
-	 *
-	 * @param DOMDocument $document Document the parent belongs to.
-	 * @param DOMNode $parent The wrapper element.
-	 *
-	 * @return string
-	 */
-	private static function serialiseChildren(DOMDocument $document, DOMNode $parent): string {
-		$out = '';
-		foreach ($parent->childNodes as $child) {
-			$serialised = $document->saveHTML(node: $child);
-			if (is_string(value: $serialised) === true) {
-				$out .= $serialised;
-			}
-		}
-
-		return $out;
-	}//end serialiseChildren()
 
 	/**
 	 * Whether the supplied URL's hostname passes the allowed websites

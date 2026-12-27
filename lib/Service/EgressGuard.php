@@ -178,7 +178,7 @@ final class EgressGuard {
 			return array_values(array_map('strval', ($this->resolver)($host)));
 		}
 
-		// The call warns when a name does not resolve; a silent handler keeps that out of the log.
+		// A failed lookup warns; it is left to the connection here, not an error.
 		set_error_handler(callback: static fn (): bool => true);
 		try {
 			$records = dns_get_record(hostname: $host, type: (DNS_A | DNS_AAAA));

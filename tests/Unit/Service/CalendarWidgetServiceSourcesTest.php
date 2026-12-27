@@ -430,6 +430,27 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 	}//end testUnreadableCalendarNamesStillListTheEvents()
 
 	/**
+	 * A calendar that breaks while its events are read leaves the widget empty
+	 * with the failure named, and the real error goes to the log.
+	 *
+	 * @return void
+	 */
+	public function testAFailureReadingTheInternalEventsIsReportedNotThrown(): void {
+		$broken = $this->createMock(ICalendar::class);
+		$broken->method('getKey')->willReturn('team');
+		$broken->method('getUri')->willThrowException(new RuntimeException('bad uri'));
+		$manager = $this->createMock(IManager::class);
+		$manager->method('search')->willReturn([['calendar-key' => 'team', 'SUMMARY' => 'Standup', 'DTSTART' => '2026-05-03T09:00:00Z', 'UID' => 'a']]);
+		$manager->method('getCalendars')->willReturn([$broken]);
+		$this->logger->expects(self::once())->method('warning')
+			->with('Calendar widget: reading internal events failed: bad uri');
+
+		$result = $this->service($manager)->fetchInternalEvents([], '2026-05-01T00:00:00Z', '2026-05-31T23:59:59Z');
+
+		self::assertSame(expected: ['events' => [], 'failures' => ['internal: bad uri']], actual: $result);
+	}//end testAFailureReadingTheInternalEventsIsReportedNotThrown()
+
+	/**
 	 * A VEVENT's description is kept when it has one.
 	 *
 	 * @return void

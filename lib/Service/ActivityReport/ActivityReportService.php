@@ -243,8 +243,8 @@ class ActivityReportService {
 	 */
 	private static function period(string $from, string $to): array {
 		$utc   = new DateTimeZone('UTC');
-		$start = DateTimeImmutable::createFromFormat('!Y-m-d', trim($from), $utc);
-		$end   = DateTimeImmutable::createFromFormat('!Y-m-d', trim($to), $utc);
+		$start = date_create_immutable_from_format('!Y-m-d', trim($from), $utc);
+		$end   = date_create_immutable_from_format('!Y-m-d', trim($to), $utc);
 		if ($start === false || $end === false || $start->format('Y-m-d') !== trim($from) || $end->format('Y-m-d') !== trim($to)) {
 			throw new ActivityReportRefusedException(message: 'The period needs a first and a last day, as YYYY-MM-DD.', statusCode: 400);
 		}

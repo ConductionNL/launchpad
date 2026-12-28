@@ -41,7 +41,7 @@ final class QueryUrlTemplate {
 	 *
 	 * @spec openspec/specs/tile-quick-search/spec.md
 	 */
-	public static function isValid(string $value): bool {
+	public function isValid(string $value): bool {
 		if (trim($value) === '' || str_contains(haystack: $value, needle: '{query}') === false) {
 			return false;
 		}

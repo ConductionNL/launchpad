@@ -121,6 +121,43 @@ class RuleApiController extends Controller {
 			return $refusal;
 		}
 
+		$bodyRefusal = $this->ruleBodyRefusal(ruleType: $ruleType, ruleConfig: $ruleConfig);
+		if ($bodyRefusal !== null) {
+			return $bodyRefusal;
+		}
+
+		try {
+			$this->permissionService->verifyPlacementOwnership(
+				userId: $this->context->userId,
+				placementId: $placementId
+			);
+			$rule = $this->conditionalService->addRule(
+				placementId: $placementId,
+				ruleType: (string) $ruleType,
+				ruleConfig: (array) $ruleConfig,
+				isInclude: $isInclude
+			);
+
+			return $this->context->responseHelper->success(
+				data: $rule->jsonSerialize(),
+				statusCode: Http::STATUS_CREATED
+			);
+		} catch (ForbiddenException $e) {
+			return $this->context->responseHelper->forbidden();
+		} catch (\Exception $e) {
+			return $this->context->responseHelper->error(exception: $e);
+		}//end try
+	}//end addRule()
+
+	/**
+	 * Refuse a rule body with a missing field or an unknown rule type.
+	 *
+	 * @param string|null $ruleType   The rule type from the request.
+	 * @param array|null  $ruleConfig The rule configuration from the request.
+	 *
+	 * @return JSONResponse|null The 400 response, or null when the body is valid.
+	 */
+	private function ruleBodyRefusal(?string $ruleType, ?array $ruleConfig): ?JSONResponse {
 		// Validate body shape explicitly so missing fields return a clean
 		// 400 instead of a TypeError 500 from the dispatcher. Mirrors the
 		// hardening on WidgetApiController::addWidget.
@@ -146,28 +183,8 @@ class RuleApiController extends Controller {
 			return $this->invalidRuleType();
 		}
 
-		try {
-			$this->permissionService->verifyPlacementOwnership(
-				userId: $this->context->userId,
-				placementId: $placementId
-			);
-			$rule = $this->conditionalService->addRule(
-				placementId: $placementId,
-				ruleType: $ruleType,
-				ruleConfig: $ruleConfig,
-				isInclude: $isInclude
-			);
-
-			return $this->context->responseHelper->success(
-				data: $rule->jsonSerialize(),
-				statusCode: Http::STATUS_CREATED
-			);
-		} catch (ForbiddenException $e) {
-			return $this->context->responseHelper->forbidden();
-		} catch (\Exception $e) {
-			return $this->context->responseHelper->error(exception: $e);
-		}//end try
-	}//end addRule()
+		return null;
+	}//end ruleBodyRefusal()
 
 	/**
 	 * Update a conditional rule.

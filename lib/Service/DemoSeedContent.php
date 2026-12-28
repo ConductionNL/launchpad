@@ -26,8 +26,6 @@ namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\Support\WidgetTexts;
 use OCA\LaunchPad\Support\AnnouncementTexts;
-use DateTime;
-use DateTimeZone;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Db\AnnouncementMapper;
@@ -50,6 +48,13 @@ class DemoSeedContent {
 	public const SHOW_FOR_DAYS = 90;
 
 	/**
+	 * The moments a seeded announcement carries.
+	 *
+	 * @var DemoSeedDates
+	 */
+	private readonly DemoSeedDates $dates;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CatalogueService         $catalogue     The app catalogue.
@@ -65,6 +70,7 @@ class DemoSeedContent {
 		private readonly ?ProfileFieldService $profileFields = null,
 		private readonly ?IURLGenerator $urlGenerator = null,
 	) {
+		$this->dates = new DemoSeedDates();
 	}//end __construct()
 
 	/**
@@ -269,7 +275,7 @@ class DemoSeedContent {
 	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-category-reads-in-the-readers-language-req-atl-007
 	 */
 	public function seedAnnouncements(array $entries, ?DemoSeedLanguages $languages=null, array $display=[]): int {
-		$now      = new DateTime();
+		$now      = $this->dates->now();
 		$language = AnnouncementTexts::FALLBACK_LANGUAGE;
 		if ($languages !== null) {
 			$language = $languages->languages()[0];
@@ -321,7 +327,7 @@ class DemoSeedContent {
 	 * @return Announcement The announcement.
 	 */
 	private function applyAnnouncement(Announcement $announcement, array $entry, string $language): Announcement {
-		$now = new DateTime();
+		$now = $this->dates->now();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$announcement->setUuid((string)$entry['uuid']);
 		$announcement->setKind((string)($entry['kind'] ?? Announcement::KIND_NEWS));
@@ -346,99 +352,14 @@ class DemoSeedContent {
 		$announcement->setDismissible((int)($entry['dismissible'] ?? 1));
 		$announcement->setTargetGroups((string)json_encode(value: array_values(array: (array)($entry['targetGroups'] ?? []))));
 		$announcement->setStatus(Announcement::STATUS_PUBLISHED);
-		$announcement->setPublishAt($this->publishedAt(entry: $entry));
-		$announcement->setExpiresAt($this->showUntil(entry: $entry));
+		$announcement->setPublishAt($this->dates->publishedAt(entry: $entry));
+		$announcement->setExpiresAt($this->dates->showUntil(entry: $entry));
 		$announcement->setRequiresConfirmation((int)($entry['requiresConfirmation'] ?? 0));
-		$announcement->setConfirmBefore($this->confirmBefore(entry: $entry));
+		$announcement->setConfirmBefore($this->dates->confirmBefore(entry: $entry));
 		$announcement->setAllowComments(0);
 		$announcement->setAuthorId((string)($entry['author'] ?? 'admin'));
 		$announcement->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		return $announcement;
 	}//end applyAnnouncement()
-
-	/**
-	 * The date a seeded announcement asks to be confirmed before: `confirmBeforeDays` whole days from now, or none
-	 * without a positive offset or without `requiresConfirmation` (REQ-ANN-007: the deadline lies after publication).
-	 *
-	 * @param array<string, mixed> $entry The seed announcement.
-	 *
-	 * @return DateTime|null The deadline.
-	 *
-	 * @spec openspec/changes/archive/2026-12-05-demo-seed-today-announcement-card/specs/announcements/spec.md
-	 */
-	private function confirmBefore(array $entry): ?DateTime {
-		$days = (int)($entry['confirmBeforeDays'] ?? 0);
-		if ((int)($entry['requiresConfirmation'] ?? 0) !== 1 || $days <= 0) {
-			return null;
-		}
-
-		$moment = new DateTime();
-		$moment->modify(modifier: '+'.$days.' days');
-		return $moment;
-	}//end confirmBefore()
-
-	/**
-	 * When a seeded announcement was published: now, or `publishedDaysAgo` whole days back, so a compact news list
-	 * reads "vandaag", "vrijdag", ... as the boards draw it (REQ-ANN-010). A past day may carry `publishedAtTime`
-	 * ("17:20", in `timezone`, else the server's zone), so a label with the time ("gisteren 17:20") reads as the
-	 * board; today keeps now, because a later time today would not be published yet.
-	 *
-	 * @param array<string, mixed> $entry The seed announcement.
-	 *
-	 * @return DateTime The publication moment.
-	 *
-	 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
-	 */
-	private function publishedAt(array $entry): DateTime {
-		$moment = new DateTime();
-		$days   = max(0, (int)($entry['publishedDaysAgo'] ?? 0));
-		if ($days === 0) {
-			return $moment;
-		}
-
-		$time  = (string)($entry['publishedAtTime'] ?? '');
-		$parts = [];
-		if (preg_match(pattern: '/^([01]\d|2[0-3]):([0-5]\d)$/', subject: $time, matches: $parts) === 1) {
-			$zone   = $this->zone(name: (string)($entry['timezone'] ?? ''));
-			$moment = new DateTime(datetime: 'now', timezone: $zone);
-			$moment->setTime(hour: (int)$parts[1], minute: (int)$parts[2]);
-		}
-
-		$moment->modify(modifier: '-'.$days.' days');
-		// The table stores the wall time without its zone, so hand it over in the server's zone.
-		$moment->setTimezone(timezone: new DateTimeZone(timezone: date_default_timezone_get()));
-		return $moment;
-	}//end publishedAt()
-
-	/**
-	 * The named time zone, or the server's own for an empty or unknown name.
-	 *
-	 * @param string $name An IANA zone name such as Europe/Amsterdam.
-	 *
-	 * @return DateTimeZone The zone.
-	 */
-	private function zone(string $name): DateTimeZone {
-		if ($name !== '' && in_array(needle: $name, haystack: DateTimeZone::listIdentifiers(), strict: true) === true) {
-			return new DateTimeZone(timezone: $name);
-		}
-
-		return new DateTimeZone(timezone: date_default_timezone_get());
-	}//end zone()
-
-	/**
-	 * Until when a seeded announcement shows: `showForDays` whole days from now, by default
-	 * SHOW_FOR_DAYS, so every seeded announcement has the end time the form requires (REQ-ANN-001).
-	 *
-	 * @param array<string, mixed> $entry The seed announcement.
-	 *
-	 * @return DateTime The end time.
-	 *
-	 * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
-	 */
-	private function showUntil(array $entry): DateTime {
-		$days = max(1, (int)($entry['showForDays'] ?? self::SHOW_FOR_DAYS));
-
-		return (new DateTime())->modify(modifier: '+'.$days.' days');
-	}//end showUntil()
 }//end class

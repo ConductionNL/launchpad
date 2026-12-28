@@ -100,7 +100,7 @@ class ResyncFollowUps {
 			$publisher = $author;
 		}
 
-		$this->publication->afterSave(dashboard: $copy, version: $version, userId: $publisher, publish: $publish);
+		$this->publication->afterSave(dashboard: $copy, userId: $publisher, publish: $publish);
 	}//end recordTemplateVersion()
 
 	/**

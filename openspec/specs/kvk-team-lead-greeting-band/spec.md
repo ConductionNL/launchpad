@@ -25,3 +25,5 @@ tighten it through `styleConfig.cssVars` and every other page keeps line-height 
 - **GIVEN** the kvk-boards seed is loaded
 - **WHEN** ruud.hofstede opens "Mijn team"
 - **THEN** the summary sentence has line-height 1.2 and the greeting sits 5px higher than before, at y 135 as on board kvk/LpTeamLead
+
+@e2e exclude covered by tests/Unit/Service/DemoSeedScenarioFactsTest.php 'testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight' (PHPUnit: the kvk-boards seed sets --cn-title-summary-line-height to 1.2 on the Mijn team band, and the 1.4 default is asserted in TitleWidget.summaryLineHeight.style.spec.js; the pixel position follows from the line height and is compared by compdiff, not asserted here)

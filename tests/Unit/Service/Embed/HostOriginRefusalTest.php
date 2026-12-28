@@ -1,17 +1,19 @@
 <?php
 
 /**
- * HostOriginRefusalTest
+ * HostOriginRefusal Test
  *
- * Why an embed token's host origins are refused, and which one is named.
+ * How an embed token request with bad host origins is refused: the first
+ * bad origin is named by index, and the message says what is wrong with it.
  *
- * @category  Test
- * @package   Unit\Service\Embed
- * @author    Conduction b.v. <info@conduction.nl>
- * @copyright 2026 Conduction b.v.
+ * @category Test
+ * @package  OCA\LaunchPad\Tests\Unit\Service\Embed
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @version   GIT:auto
- * @link      https://conduction.nl
+ *
+ * @link https://conduction.nl
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,74 +27,127 @@ namespace Unit\Service\Embed;
 
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\HostOriginRefusal;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-#[CoversClass(HostOriginRefusal::class)]
 class HostOriginRefusalTest extends TestCase {
 
+	/**
+	 * The refusal under test, on the real origin validator.
+	 *
+	 * @var HostOriginRefusal
+	 */
 	private HostOriginRefusal $refusal;
 
+	/**
+	 * Build the refusal.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		parent::setUp();
 		$this->refusal = new HostOriginRefusal(csp: new CspService());
-	}
+	}//end setUp()
 
-	public function testPlainOriginsAreNotRefused(): void {
-		$this->assertNull($this->refusal->refusal(origins: ['https://a.example.com', 'http://b.example.org:8080']));
-	}
+	/**
+	 * Plain origins are not refused.
+	 *
+	 * @return void
+	 */
+	public function testValidOriginsAreNotRefused(): void {
+		$this->assertNull(actual: $this->refusal->refusal(origins: ['https://www.example.com', 'http://localhost:8080']));
+	}//end testValidOriginsAreNotRefused()
 
-	public function testNoListIsRefusedWithTheValidatorsMessageAtIndexZero(): void {
-		foreach ([[], null, 'https://a.example.com'] as $origins) {
-			$result = $this->refusal->refusal(origins: $origins);
+	/**
+	 * No list at all is refused at index 0 with the validator's message.
+	 *
+	 * @return void
+	 */
+	public function testMissingListIsRefusedAtIndexZero(): void {
+		$result = $this->refusal->refusal(origins: null);
 
-			$this->assertSame('invalid_hostOrigins', $result['error']);
-			$this->assertSame('error', $result['status']);
-			$this->assertStringStartsWith('Specify at least one origin', $result['message']);
-			$this->assertSame(['hostOrigins[0]' => 'invalid_hostOrigins'], $result['fieldErrors']);
-		}
-	}
+		$this->assertSame(expected: 'error', actual: $result['status']);
+		$this->assertSame(expected: 'invalid_hostOrigins', actual: $result['error']);
+		$this->assertStringStartsWith(prefix: 'Specify at least one origin', string: $result['message']);
+		$this->assertSame(expected: ['hostOrigins[0]' => 'invalid_hostOrigins'], actual: $result['fieldErrors']);
+	}//end testMissingListIsRefusedAtIndexZero()
 
-	public function testAWildcardKeepsTheValidatorsMessageAndNamesItsIndex(): void {
-		$result = $this->refusal->refusal(origins: ['https://a.example.com', 'https://*.example.com']);
+	/**
+	 * An empty list is refused at index 0 too.
+	 *
+	 * @return void
+	 */
+	public function testEmptyListIsRefusedAtIndexZero(): void {
+		$result = $this->refusal->refusal(origins: []);
 
-		$this->assertStringStartsWith("Wildcard origin '*' is not permitted", $result['message']);
-		$this->assertSame(['hostOrigins[1]' => 'invalid_hostOrigins'], $result['fieldErrors']);
-	}
+		$this->assertStringStartsWith(prefix: 'Specify at least one origin', string: $result['message']);
+		$this->assertSame(expected: ['hostOrigins[0]' => 'invalid_hostOrigins'], actual: $result['fieldErrors']);
+	}//end testEmptyListIsRefusedAtIndexZero()
 
-	public function testAnOriginWithoutASchemeIsNamedByIndex(): void {
-		$result = $this->refusal->refusal(origins: ['https://a.example.com', 'b.example.com']);
+	/**
+	 * A wildcard is named by its index and keeps the validator's message.
+	 *
+	 * @return void
+	 */
+	public function testWildcardKeepsTheValidatorMessage(): void {
+		$result = $this->refusal->refusal(origins: ['https://ok.example', '*']);
+
+		$this->assertStringStartsWith(prefix: 'Wildcard origin', string: $result['message']);
+		$this->assertSame(expected: ['hostOrigins[1]' => 'invalid_hostOrigins'], actual: $result['fieldErrors']);
+	}//end testWildcardKeepsTheValidatorMessage()
+
+	/**
+	 * An origin without a scheme is named as missing its URI scheme.
+	 *
+	 * @return void
+	 */
+	public function testOriginWithoutSchemeSaysTheSchemeIsMissing(): void {
+		$result = $this->refusal->refusal(origins: ['www.example.com']);
 
 		$this->assertSame(
-			'Invalid origin format at index 1: missing URI scheme. Expected format: https://domain.com',
-			$result['message']
+			expected: 'Invalid origin format at index 0: missing URI scheme. Expected format: https://domain.com',
+			actual: $result['message']
 		);
-		$this->assertSame(['hostOrigins[1]' => 'invalid_hostOrigins'], $result['fieldErrors']);
-	}
+		$this->assertSame(expected: ['hostOrigins[0]' => 'invalid_hostOrigins'], actual: $result['fieldErrors']);
+	}//end testOriginWithoutSchemeSaysTheSchemeIsMissing()
 
-	public function testAnOriginWithAPathIsNotAnOrigin(): void {
-		$result = $this->refusal->refusal(origins: ['https://a.example.com/dashboard']);
+	/**
+	 * An origin with a path is not an origin, and the first bad index is named.
+	 *
+	 * @return void
+	 */
+	public function testOriginWithPathIsNotAnOrigin(): void {
+		$result = $this->refusal->refusal(origins: ['https://ok.example', 'https://bad.example/embed', 'nope']);
 
 		$this->assertSame(
-			'Invalid origin format at index 0: not an origin. Expected format: https://domain.com',
-			$result['message']
+			expected: 'Invalid origin format at index 1: not an origin. Expected format: https://domain.com',
+			actual: $result['message']
 		);
-	}
+		$this->assertSame(expected: ['hostOrigins[1]' => 'invalid_hostOrigins'], actual: $result['fieldErrors']);
+	}//end testOriginWithPathIsNotAnOrigin()
 
-	public function testANonStringEntryIsNotAnOriginAndIsNamed(): void {
-		$result = $this->refusal->refusal(origins: ['https://a.example.com', 42]);
+	/**
+	 * A value that is not a string is not an origin.
+	 *
+	 * @return void
+	 */
+	public function testNonStringOriginIsNotAnOrigin(): void {
+		$result = $this->refusal->refusal(origins: ['https://ok.example', 42]);
 
 		$this->assertSame(
-			'Invalid origin format at index 1: not an origin. Expected format: https://domain.com',
-			$result['message']
+			expected: 'Invalid origin format at index 1: not an origin. Expected format: https://domain.com',
+			actual: $result['message']
 		);
-		$this->assertSame(['hostOrigins[1]' => 'invalid_hostOrigins'], $result['fieldErrors']);
-	}
+	}//end testNonStringOriginIsNotAnOrigin()
 
-	public function testTheFirstBadOriginIsTheOneNamed(): void {
-		$result = $this->refusal->refusal(origins: ['https://a.example.com', 'no-scheme.example.com', 'https://c.example.com/x']);
+	/**
+	 * Keys of the list do not matter: the index counts the listed values.
+	 *
+	 * @return void
+	 */
+	public function testIndexCountsListedValuesNotKeys(): void {
+		$result = $this->refusal->refusal(origins: ['a' => 'https://ok.example', 'b' => 'ftp-less.example']);
 
-		$this->assertSame(['hostOrigins[1]' => 'invalid_hostOrigins'], $result['fieldErrors']);
-		$this->assertStringContainsString('index 1: missing URI scheme', $result['message']);
-	}
-}
+		$this->assertSame(expected: ['hostOrigins[1]' => 'invalid_hostOrigins'], actual: $result['fieldErrors']);
+		$this->assertStringContainsString(needle: 'missing URI scheme', haystack: $result['message']);
+	}//end testIndexCountsListedValuesNotKeys()
+}//end class

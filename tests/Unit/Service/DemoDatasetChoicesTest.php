@@ -100,6 +100,33 @@ class DemoDatasetChoicesTest extends TestCase {
 		$this->assertSame([], $result['passwords']);
 	}
 
+	public function testATemplateThatWasAlreadyInstalledSaysSo(): void {
+		$this->templates->method('install')->willReturn(['alreadyInstalled' => true]);
+
+		$result = $this->choices()->install('template:conduction');
+
+		$this->assertSame('The start page template was already installed.', $result['message']);
+		$this->assertSame(0, $result['objects']);
+	}
+
+	public function testATemplateInstalledNowSaysSo(): void {
+		$this->templates->method('install')->willReturn(['alreadyInstalled' => false]);
+
+		$this->assertSame('The start page template is installed.', $this->choices()->install('template:conduction')['message']);
+	}
+
+	public function testATemplateListThatCannotBeReadOffersOnlyTheSeeds(): void {
+		$templates = $this->createMock(ShippedTemplateService::class);
+		$templates->method('listTemplates')->willThrowException(new \RuntimeException('templates unreadable'));
+		$choices = new DemoDatasetChoices($this->seeds, $templates, $this->random, $this->locks);
+
+		$ids = array_column($choices->listChoices(), 'id');
+
+		foreach ($ids as $id) {
+			$this->assertStringStartsWith('seed:', $id);
+		}
+	}
+
 	public function testAnUnknownChoiceIsRefusedAndNothingLoads(): void {
 		$this->seeds->expects($this->never())->method('load');
 		$this->templates->expects($this->never())->method('install');

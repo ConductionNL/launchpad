@@ -72,7 +72,7 @@ class InfoXmlAlignmentTest extends TestCase {
 		$this->assertSame(expected: 'EUPL-1.2', actual: $licence);
 
 		$descriptions = $info->description;
-		$this->assertGreaterThanOrEqual(2, actual: count($descriptions));
+		$this->assertGreaterThanOrEqual(minimum: 2, actual: count($descriptions));
 		foreach ($descriptions as $description) {
 			$this->assertStringContainsString(needle: $licence, haystack: (string) $description);
 		}

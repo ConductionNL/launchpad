@@ -109,6 +109,8 @@ class ImportService {
 	 * @param IDBConnection $db Database connection.
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param MetadataFieldImport|null $fields Matches, creates and assigns metadata fields (REQ-EXIM-006).
+	 * @param DashboardAssetImport|null $assets Stores the archive's icons and widget uploads (REQ-EXIM-007).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -116,6 +118,8 @@ class ImportService {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly ?TitlePlacementService $titles = null,
+		private readonly ?MetadataFieldImport $fields = null,
+		private readonly ?DashboardAssetImport $assets = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 	}//end __construct()
@@ -199,16 +203,33 @@ class ImportService {
 			return $this->collisionResult(manifest: $manifest, collisions: $collisions);
 		}
 
-		$remapped = $this->remapUuids(
-			dashboards: $dashboards,
-			preserveUuids: $run->preserveUuids
-		);
+		$remapped = $this->remapUuids(dashboards: $dashboards, preserveUuids: $run->preserveUuids);
+		$run->fieldDefinitions = $this->readFieldDefinitions(zip: $zip);
+		$remapped = $this->restoreAssets(zip: $zip, dashboards: $remapped);
 
-		return [
-			'status' => 'ok',
-			'manifest' => $manifest,
-		] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
+		return ['status' => 'ok', 'manifest' => $manifest] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
 	}//end importArchive()
+
+	/**
+	 * Store the archive's assets and point the dashboards at the stored copies.
+	 *
+	 * @param ZipArchive                       $zip        The open archive.
+	 * @param array<int, array<string, mixed>> $dashboards The decoded dashboards.
+	 *
+	 * @return array<int, array<string, mixed>> The dashboards with their asset references rewritten.
+	 */
+	private function restoreAssets(ZipArchive $zip, array $dashboards): array {
+		if ($this->assets === null) {
+			return $dashboards;
+		}
+
+		$stored = $this->assets->store(zip: $zip);
+
+		return array_map(
+			fn (array $payload): array => $this->assets->rewrite(payload: $payload, stored: $stored),
+			$dashboards
+		);
+	}//end restoreAssets()
 
 	/**
 	 * The result of an import refused because kept UUIDs collide.
@@ -412,15 +433,48 @@ class ImportService {
 	 * @return void
 	 */
 	private function importOneDashboard(DashboardImportRun $run, array $payload): void {
-		// The archive's UUID, not the one a remap may have minted: it is
-		// what the admin can find in their file.
-		$uuid = $this->reportableUuid(payload: $payload);
-		$missing = $this->validateDashboardPayload(payload: $payload);
-		if ($missing !== null) {
-			$run->recordSkipped(error: $this->invalidDashboardError(payload: $payload, missing: $missing));
+		$skipped = $this->skipReason(payload: $payload);
+		if ($skipped !== null) {
+			$run->recordSkipped(error: $skipped);
 			return;
 		}
 
+		$this->persistInTransaction(run: $run, payload: $payload);
+	}//end importOneDashboard()
+
+	/**
+	 * Why a dashboard of the batch cannot be imported, or null when it can.
+	 *
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return array<string, mixed>|null The skip error.
+	 */
+	private function skipReason(array $payload): ?array {
+		$missing = $this->validateDashboardPayload(payload: $payload);
+		if ($missing !== null) {
+			return $this->invalidDashboardError(payload: $payload, missing: $missing);
+		}
+
+		$mismatch = $this->fields?->typeMismatch(assignments: $this->assignmentsOf(payload: $payload));
+		if ($mismatch !== null) {
+			return $this->fieldTypeMismatchError(uuid: $this->reportableUuid(payload: $payload), fieldKey: $mismatch);
+		}
+
+		return null;
+	}//end skipReason()
+
+	/**
+	 * Insert one dashboard in its own transaction, and record the outcome.
+	 *
+	 * @param DashboardImportRun   $run     The batch.
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return void
+	 */
+	private function persistInTransaction(DashboardImportRun $run, array $payload): void {
+		// The archive's UUID, not the one a remap may have minted: it is
+		// what the admin can find in their file.
+		$uuid = $this->reportableUuid(payload: $payload);
 		$this->db->beginTransaction();
 		try {
 			$persisted = $this->persistDashboard(run: $run, payload: $payload);
@@ -430,7 +484,7 @@ class ImportService {
 			$this->db->rollBack();
 			$run->recordSkipped(error: $this->failedDashboardError(payload: $payload, exception: $e));
 		}
-	}//end importOneDashboard()
+	}//end persistInTransaction()
 
 	/**
 	 * Insert one dashboard and its widget placements.
@@ -441,18 +495,70 @@ class ImportService {
 	 * @return Dashboard The inserted dashboard.
 	 */
 	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
-		$dashboard = $this->buildEntity(
-			payload: $payload,
-			currentUserId: $run->currentUserId,
-			preserveUuids: $run->preserveUuids
-		);
+		$dashboard = $this->buildEntity(payload: $payload, currentUserId: $run->currentUserId, preserveUuids: $run->preserveUuids);
 
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
 		$this->insertPlacements(persisted: $persisted, widgets: ($payload['widgets'] ?? []));
 		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+		$this->fields?->forArchive(definitions: $run->fieldDefinitions)
+			->assign(dashboardUuid: (string)$persisted->getUuid(), assignments: $this->assignmentsOf(payload: $payload));
 
 		return $persisted;
 	}//end persistDashboard()
+
+	/**
+	 * The metadata field assignments a dashboard payload carries.
+	 *
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return array<int, mixed> The assignments, empty when absent or malformed.
+	 */
+	private function assignmentsOf(array $payload): array {
+		$assignments = ($payload['metadataFieldAssignments'] ?? []);
+		if (is_array($assignments) === false) {
+			return [];
+		}
+
+		return array_values($assignments);
+	}//end assignmentsOf()
+
+	/**
+	 * The field definitions of the archive's `metadata-fields.json`.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<int, array<string, mixed>> The definitions, empty when the file is missing or malformed.
+	 */
+	private function readFieldDefinitions(ZipArchive $zip): array {
+		$raw = $zip->getFromName(name: 'metadata-fields.json');
+		if ($raw === false) {
+			return [];
+		}
+
+		$decoded = json_decode(json: $raw, associative: true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($decoded, 'is_array'));
+	}//end readFieldDefinitions()
+
+	/**
+	 * The error for a dashboard whose field has another type here.
+	 *
+	 * @param string $uuid     The archive's dashboard UUID.
+	 * @param string $fieldKey The conflicting field key.
+	 *
+	 * @return array<string, string> The entry for the `errors` array.
+	 */
+	private function fieldTypeMismatchError(string $uuid, string $fieldKey): array {
+		return [
+			'type' => self::ERR_FIELD_TYPE_MISMATCH,
+			'uuid' => $uuid,
+			'fieldKey' => $fieldKey,
+			'message' => 'Metadata field "' . $fieldKey . '" exists here with another type',
+		];
+	}//end fieldTypeMismatchError()
 
 	/**
 	 * Insert a placement for every widget entry that is an object; other

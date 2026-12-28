@@ -214,7 +214,7 @@ final class ImportServiceMetadataFieldsTest extends TestCase {
 	public function testASkippedDashboardStoresNoAssets(): void {
 		$this->fieldMapper->method('findByKey')->willReturn($this->local(id: 7, type: 'number'));
 		$resources = $this->createMock(type: ResourceService::class);
-		$resources->expects($this->once())->method('uploadRaw')
+		$resources->expects($this->once())->method('uploadRaw')->with('kept', 'png')
 			->willReturn(['url' => '/apps/launchpad/resource/kept.png', 'name' => 'kept.png', 'size' => 4]);
 		$dashboards = $this->createMock(type: DashboardMapper::class);
 		$dashboards->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'no'));

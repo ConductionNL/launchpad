@@ -86,11 +86,11 @@ final class DashboardAssetImport {
 		$stored = [];
 		for ($i = 0; $i < $zip->numFiles; $i++) {
 			$path = (string)$zip->getNameIndex(index: $i);
-			if ($this->isAssetFile(path: $path) === false || ($only !== null && in_array($path, $only, true) === false)) {
+			if ($this->isWanted(path: $path, only: $only) === false) {
 				continue;
 			}
 
-			$url = $this->storeOne(path: $path, bytes: $this->bytesOf(zip: $zip, index: $i, path: $path));
+			$url = $this->storeOne(path: $path, bytes: $this->bytesOf(zip: $zip, index: $i));
 			if ($url !== null) {
 				$stored[$path] = $url;
 			}
@@ -123,18 +123,29 @@ final class DashboardAssetImport {
 	}//end referencedPaths()
 
 	/**
+	 * Whether an archive entry is an asset file that should be stored.
+	 *
+	 * @param string                  $path The entry name.
+	 * @param array<int,string>|null $only The paths to keep; null keeps every asset file.
+	 *
+	 * @return bool True when it is stored.
+	 */
+	private function isWanted(string $path, ?array $only): bool {
+		return $this->isAssetFile(path: $path) === true && ($only === null || in_array($path, $only, true) === true);
+	}//end isWanted()
+
+	/**
 	 * One entry's bytes, or false when it is above the size limit (never read) or unreadable.
 	 *
 	 * @param ZipArchive $zip   The open archive.
 	 * @param int        $index The entry's index.
-	 * @param string     $path  The entry's name.
 	 *
 	 * @return string|false The contents.
 	 */
-	private function bytesOf(ZipArchive $zip, int $index, string $path): string|false {
+	private function bytesOf(ZipArchive $zip, int $index): string|false {
 		$size = ($zip->statIndex(index: $index)['size'] ?? 0);
 		if ($size > self::MAX_ENTRY_BYTES) {
-			$this->logger->warning('Asset not imported, above ' . self::MAX_ENTRY_BYTES . ' bytes: ' . $path);
+			$this->logger->warning('Asset not imported, above ' . self::MAX_ENTRY_BYTES . ' bytes: ' . (string)$zip->getNameIndex(index: $index));
 			return false;
 		}
 

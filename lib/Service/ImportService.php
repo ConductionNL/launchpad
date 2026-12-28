@@ -506,8 +506,7 @@ class ImportService {
 	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
 		$dashboard = $this->dashboardBuilder->build(
 			payload: $payload,
-			currentUserId: $run->currentUserId,
-			preserveUuids: $run->preserveUuids
+			ownership: new ImportOwnership(currentUserId: $run->currentUserId, preserveUuids: $run->preserveUuids)
 		);
 
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);

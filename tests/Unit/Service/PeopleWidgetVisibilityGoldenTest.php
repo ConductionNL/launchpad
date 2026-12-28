@@ -28,6 +28,7 @@ use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\PeopleQuery;
 use OCA\LaunchPad\Service\PeopleProfileProjector;
 use OCA\LaunchPad\Service\PeopleWidgetService;
+use OCA\LaunchPad\Service\ProfileAudience;
 use OCA\LaunchPad\Service\ProfileFieldService;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
@@ -87,7 +88,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 			$this->profileFields,
 		);
 
-		return (new ReflectionMethod(PeopleProfileProjector::class, 'buildAccountFields'))->invokeArgs($projector, [$user, $showBirthdays, null]);
+		return (new ReflectionMethod(PeopleProfileProjector::class, 'buildAccountFields'))->invokeArgs($projector, [$user, new ProfileAudience(showBirthdays: $showBirthdays, viewerId: null)]);
 	}
 
 	private function user(string $uid, bool $enabled = true): IUser {

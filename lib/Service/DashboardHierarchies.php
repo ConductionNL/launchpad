@@ -25,6 +25,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Db\Dashboard;
 
 /**
  * The hierarchy descriptors of a dashboard: `{id, levels: [{dimension, label, parentDimension}]}`.
@@ -106,6 +107,33 @@ class DashboardHierarchies {
 
 		return $result;
 	}//end validated()
+
+	/**
+	 * Write a payload's `hierarchies` onto a dashboard, when the payload has them.
+	 *
+	 * An invalid list is left out rather than thrown, so the caller can log it
+	 * and still build the rest of the dashboard.
+	 *
+	 * @param Dashboard            $dashboard The dashboard being built.
+	 * @param array<string, mixed> $payload   The payload that may carry `hierarchies`.
+	 *
+	 * @return string|null Why the list was left out, or null when it was written or absent.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 */
+	public function applyTo(Dashboard $dashboard, array $payload): ?string {
+		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
+			return null;
+		}
+
+		try {
+			$dashboard->setHierarchiesArray($this->validated(value: $payload['hierarchies']));
+		} catch (InvalidArgumentException $e) {
+			return $e->getMessage();
+		}
+
+		return null;
+	}//end applyTo()
 
 	/**
 	 * Record a hierarchy's dimensions, refusing one an earlier hierarchy or level already holds.

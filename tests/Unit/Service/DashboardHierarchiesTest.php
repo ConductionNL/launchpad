@@ -17,6 +17,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DashboardHierarchies;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -123,4 +124,44 @@ class DashboardHierarchiesTest extends TestCase {
 		$this->expectExceptionMessage(message: $message);
 		(new DashboardHierarchies())->validated(value: $value);
 	}//end testAMalformedValueIsRefused()
+
+	/**
+	 * A valid list in the payload is written onto the dashboard, normalised.
+	 *
+	 * @return void
+	 */
+	public function testApplyToWritesAValidList(): void {
+		$dashboard = new Dashboard();
+		$refusal   = (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: ['hierarchies' => [self::nlAdministrative()]]);
+
+		$this->assertNull(actual: $refusal);
+		$this->assertSame(expected: 'nl-administrative', actual: $dashboard->getHierarchiesArray()[0]['id']);
+		$this->assertSame(expected: 'District', actual: $dashboard->getHierarchiesArray()[0]['levels'][2]['label']);
+	}//end testApplyToWritesAValidList()
+
+	/**
+	 * A payload without hierarchies leaves the dashboard as it was.
+	 *
+	 * @return void
+	 */
+	public function testApplyToLeavesADashboardWithoutHierarchiesAlone(): void {
+		$dashboard = new Dashboard();
+		$dashboard->setHierarchiesArray([['id' => 'kept', 'levels' => []]]);
+
+		$this->assertNull(actual: (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: ['name' => 'x']));
+		$this->assertSame(expected: 'kept', actual: $dashboard->getHierarchiesArray()[0]['id']);
+	}//end testApplyToLeavesADashboardWithoutHierarchiesAlone()
+
+	/**
+	 * An invalid list is left out and its refusal returned, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testApplyToReturnsTheRefusalOfAnInvalidList(): void {
+		$dashboard = new Dashboard();
+		$refusal   = (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: ['hierarchies' => 'nl-administrative']);
+
+		$this->assertSame(expected: 'hierarchies must be a list', actual: $refusal);
+		$this->assertSame(expected: [], actual: $dashboard->getHierarchiesArray());
+	}//end testApplyToReturnsTheRefusalOfAnInvalidList()
 }//end class

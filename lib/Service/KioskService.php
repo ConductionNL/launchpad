@@ -60,42 +60,42 @@ class KioskService {
 	 *
 	 * @var integer
 	 */
-	public const DWELL_MIN = 10;
+	public const DWELL_MIN = KioskPlaylistValues::DWELL_MIN;
 
 	/**
 	 * Maximum dwell time per entry, in seconds (24 hours).
 	 *
 	 * @var integer
 	 */
-	public const DWELL_MAX = 86400;
+	public const DWELL_MAX = KioskPlaylistValues::DWELL_MAX;
 
 	/**
 	 * Minimum in-place refresh interval, in seconds.
 	 *
 	 * @var integer
 	 */
-	public const REFRESH_MIN = 30;
+	public const REFRESH_MIN = KioskPlaylistValues::REFRESH_MIN;
 
 	/**
 	 * Maximum in-place refresh interval, in seconds (24 hours).
 	 *
 	 * @var integer
 	 */
-	public const REFRESH_MAX = 86400;
+	public const REFRESH_MAX = KioskPlaylistValues::REFRESH_MAX;
 
 	/**
 	 * Default in-place refresh interval, in seconds.
 	 *
 	 * @var integer
 	 */
-	public const REFRESH_DEFAULT = 300;
+	public const REFRESH_DEFAULT = KioskPlaylistValues::REFRESH_DEFAULT;
 
 	/**
 	 * The transitions a playlist can pass between dashboards with (REQ-KIOSK-010).
 	 *
 	 * @var list<string>
 	 */
-	public const TRANSITIONS = ['instant', 'fade', 'scroll', 'build'];
+	public const TRANSITIONS = KioskPlaylistValues::TRANSITIONS;
 
 	/**
 	 * The transition of a playlist that names none (REQ-KIOSK-002).
@@ -103,6 +103,13 @@ class KioskService {
 	 * @var string
 	 */
 	public const TRANSITION_DEFAULT = 'fade';
+
+	/**
+	 * The dwell, refresh and transition rules of a playlist.
+	 *
+	 * @var KioskPlaylistValues
+	 */
+	private readonly KioskPlaylistValues $values;
 
 	/**
 	 * Constructor.
@@ -126,6 +133,7 @@ class KioskService {
 		private readonly ?PlacementReader $reader = null,
 		private readonly ?InstanceNcWidgets $ncWidgets = null,
 	) {
+		$this->values = new KioskPlaylistValues();
 	}//end __construct()
 
 	/**
@@ -148,7 +156,7 @@ class KioskService {
 	 * @spec openspec/changes/kiosk-playlist-transitions/tasks.md#task-1
 	 */
 	public function createPlaylist(KioskPlaylistDraft $draft, string $callerId): KioskPlaylist {
-		$transition = $this->checkTransition(transition: ($draft->transition ?? self::TRANSITION_DEFAULT));
+		$transition = $this->values->transition(transition: ($draft->transition ?? self::TRANSITION_DEFAULT));
 
 		$normalised = $this->validateAndNormaliseEntries(
 			entries: $draft->entries,
@@ -158,7 +166,7 @@ class KioskService {
 		$playlist = $this->newPlaylist(
 			name: $draft->name,
 			entries: $normalised,
-			refresh: $this->clampRefresh(refresh: $draft->refresh),
+			refresh: $this->values->refresh(refresh: $draft->refresh),
 			callerId: $callerId
 		);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- Entity setters resolve via __call.
@@ -240,7 +248,7 @@ class KioskService {
 		// No transition in the request keeps the stored one.
 		$transition = null;
 		if ($draft->transition !== null) {
-			$transition = $this->checkTransition(transition: $draft->transition);
+			$transition = $this->values->transition(transition: $draft->transition);
 		}
 
 		$normalised = $this->validateAndNormaliseEntries(
@@ -251,7 +259,7 @@ class KioskService {
 		// phpcs:disable CustomSn.Functions.NamedParameters
 		$playlist->setName($draft->name);
 		$playlist->setEntries((string)json_encode($normalised));
-		$playlist->setRefreshSeconds($this->clampRefresh(refresh: $draft->refresh));
+		$playlist->setRefreshSeconds($this->values->refresh(refresh: $draft->refresh));
 		if ($transition !== null) {
 			$playlist->setTransition($transition);
 		}
@@ -517,41 +525,21 @@ class KioskService {
 		$normalised = [];
 
 		foreach ($entries as $entry) {
-			$uuid = self::entryUuid(entry: $entry);
+			$uuid = $this->values->entryUuid(entry: $entry);
 			if ($uuid === '') {
 				throw new OCSForbiddenException('Invalid playlist entry');
 			}
 
 			$this->authoriseEntry(uuid: $uuid, callerId: $callerId);
 
-			$dwell = self::DWELL_MIN;
-			if (is_array($entry) === true && isset($entry['dwellSeconds']) === true) {
-				$dwell = $this->clampDwell(dwell: (int)$entry['dwellSeconds']);
-			}
-
 			$normalised[] = [
 				'dashboardUuid' => $uuid,
-				'dwellSeconds' => $dwell,
+				'dwellSeconds' => $this->values->entryDwell(entry: $entry),
 			];
 		}//end foreach
 
 		return $normalised;
 	}//end validateAndNormaliseEntries()
-
-	/**
-	 * The dashboard UUID of one raw playlist entry, empty when it has none.
-	 *
-	 * @param mixed $entry The raw entry.
-	 *
-	 * @return string
-	 */
-	private static function entryUuid(mixed $entry): string {
-		if (is_array($entry) === true && isset($entry['dashboardUuid']) === true) {
-			return (string)$entry['dashboardUuid'];
-		}
-
-		return '';
-	}//end entryUuid()
 
 	/**
 	 * Require that the caller may share the dashboard of a playlist entry.
@@ -638,49 +626,4 @@ class KioskService {
 			return null;
 		}
 	}//end dashboardTitle()
-
-	/**
-	 * Check a requested transition against TRANSITIONS (REQ-KIOSK-002).
-	 *
-	 * @param string $transition The requested transition.
-	 *
-	 * @return string The transition.
-	 *
-	 * @throws InvalidArgumentException When it is not one of TRANSITIONS (HTTP 400, naming `transition`).
-	 */
-	private function checkTransition(string $transition): string {
-		if (in_array(needle: $transition, haystack: self::TRANSITIONS, strict: true) === false) {
-			throw new InvalidArgumentException(
-				message: 'transition must be one of: '.implode(separator: ', ', array: self::TRANSITIONS)
-			);
-		}
-
-		return $transition;
-	}//end checkTransition()
-
-	/**
-	 * Clamp a dwell value to [DWELL_MIN, DWELL_MAX].
-	 *
-	 * @param int $dwell Requested dwell seconds.
-	 *
-	 * @return int Clamped dwell seconds.
-	 */
-	private function clampDwell(int $dwell): int {
-		return max(self::DWELL_MIN, min(self::DWELL_MAX, $dwell));
-	}//end clampDwell()
-
-	/**
-	 * Clamp a refresh value to [REFRESH_MIN, REFRESH_MAX].
-	 *
-	 * @param int $refresh Requested refresh seconds.
-	 *
-	 * @return int Clamped refresh seconds.
-	 */
-	private function clampRefresh(int $refresh): int {
-		if ($refresh <= 0) {
-			return self::REFRESH_DEFAULT;
-		}
-
-		return max(self::REFRESH_MIN, min(self::REFRESH_MAX, $refresh));
-	}//end clampRefresh()
 }//end class

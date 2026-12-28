@@ -40,6 +40,7 @@ use ReflectionProperty;
 #[UsesClass(WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RdpConnectionFields::class)]
 class RdpTileDownloadTest extends TestCase {
 
 	/**

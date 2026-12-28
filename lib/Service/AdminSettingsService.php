@@ -451,7 +451,7 @@ class AdminSettingsService {
 	 * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a stateless helper of pure functions.
 	 */
 	private function isValidQuicksearchFallbackUrlTemplate(string $value): bool {
-		return QueryUrlTemplate::isValid(value: $value);
+		return (new QueryUrlTemplate())->isValid(value: $value);
 	}//end isValidQuicksearchFallbackUrlTemplate()
 
 	/**

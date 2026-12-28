@@ -29,8 +29,8 @@ use OCA\LaunchPad\Exception\StalePlacementException;
 use OCA\LaunchPad\Exception\TitleWidgetException;
 use OCA\LaunchPad\ResponseDefinitions;
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleError;
+use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources;
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValidationError;
-use OCA\LaunchPad\Service\CalculatedFieldService;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCP\AppFramework\Controller;
@@ -633,7 +633,7 @@ class WidgetApiController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
 	 */
 	private function addTileFromRequest(int $dashboardId): object {
-		$tileData = RequestDataExtractor::extractTileData(
+		$tileData = (new RequestDataExtractor())->extractTileData(
 			request: $this->request
 		);
 		// A program, remote-desktop or sso tile carries its settings in
@@ -799,7 +799,7 @@ class WidgetApiController extends Controller {
 	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
 	 */
 	private function updatedPlacement(int $placementId): JSONResponse {
-		$data     = RequestDataExtractor::extractPlacementData(request: $this->request);
+		$data     = (new RequestDataExtractor())->extractPlacementData(request: $this->request);
 		$warnings = [];
 		$data     = $this->keepingServerFields(placementId: $placementId, data: $data);
 
@@ -873,7 +873,7 @@ class WidgetApiController extends Controller {
 			widget: [
 				'id'               => (string) $placementId,
 				'calculatedFields' => $compiled['fields'],
-				'source'           => CalculatedFieldService::sourceKey(content: $placement->getContentArray()),
+				'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
 			],
 			previous: $compiled['previous']
 		);
@@ -916,11 +916,11 @@ class WidgetApiController extends Controller {
 		$keys        = [];
 		foreach ($this->sources->widgetService->getDashboardPlacements(dashboardId: $dashboardId) as $placement) {
 			$others[] = ['id' => (string) $placement->getId(), 'calculatedFields' => $placement->getCalculatedFieldsArray()];
-			$keys[(string) $placement->getId()] = CalculatedFieldService::sourceKey(content: $placement->getContentArray());
+			$keys[(string) $placement->getId()] = (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray());
 		}
 
 		if (is_array($data['content'] ?? null) === true) {
-			$keys[(string) $placementId] = CalculatedFieldService::sourceKey(content: $data['content']);
+			$keys[(string) $placementId] = (new CalculatedFieldSources())->sourceKey(content: $data['content']);
 		}
 
 		$result = $this->sources->calculatedFields->validateAndCompile(
@@ -935,7 +935,7 @@ class WidgetApiController extends Controller {
 			'fields'   => $planned['fields'],
 			'warnings' => array_merge($result['warnings'], $planned['warnings']),
 			'previous' => [
-				'source'           => CalculatedFieldService::sourceKey(content: $current->getContentArray()),
+				'source'           => (new CalculatedFieldSources())->sourceKey(content: $current->getContentArray()),
 				'calculatedFields' => $current->getCalculatedFieldsArray(),
 			],
 		];
@@ -989,7 +989,7 @@ class WidgetApiController extends Controller {
 				$warnings = $this->sources->calculatedFields->cleanupServerFields(
 					widget: [
 						'id'     => (string) $placementId,
-						'source' => CalculatedFieldService::sourceKey(content: $placement->getContentArray()),
+						'source' => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
 					]
 				);
 			}

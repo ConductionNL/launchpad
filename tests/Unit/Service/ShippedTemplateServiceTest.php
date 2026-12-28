@@ -895,6 +895,15 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame('closedAt', $closed['columns'][4]['key']);
 		self::assertStringNotContainsString('stageEnteredAt', json_encode($dashboard['widgets']));
 
+		// Open invoices show the total and, beside it, the overdue amount (not a count) as money.
+		$invoices = $dashboard['widgets'][2]['content'];
+		self::assertSame('Openstaande facturen', $invoices['label']);
+		self::assertTrue($invoices['captionFigure']);
+		self::assertSame('sum', $invoices['captionSource']['metric']);
+		self::assertSame('amountDue', $invoices['captionSource']['field']);
+		self::assertSame(['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0], $invoices['captionFormat']);
+		self::assertSame($invoices['format'], $invoices['captionFormat']);
+
 		// Every Dutch text of the English file is used, and none is left without English.
 		$used = json_encode($definition, JSON_UNESCAPED_UNICODE);
 		foreach (array_keys($english['strings']) as $dutch) {

@@ -127,7 +127,13 @@
 				"customIcon": null,
 				"content": {
 					"label": "Openstaande facturen",
-					"caption": "{count} te laat",
+					"caption": "te laat",
+					"captionFigure": true,
+					"captionFormat": {
+						"style": "currency",
+						"currency": "EUR",
+						"decimals": 0
+					},
 					"layout": "stacked",
 					"format": {
 						"style": "currency",
@@ -150,7 +156,8 @@
 					"captionSource": {
 						"register": "shillinq",
 						"schema": "ARInvoice",
-						"metric": "count",
+						"metric": "sum",
+						"field": "amountDue",
 						"filter": {
 							"lifecycleState": [
 								"issued",

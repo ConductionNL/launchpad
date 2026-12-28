@@ -28,6 +28,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use OCA\LaunchPad\Service\ShowcasePlatform;
 use OCA\LaunchPad\Service\ShowcaseStores;
 use OCP\Dashboard\IManager;
@@ -199,7 +200,7 @@ class DemoShowcasesInstallGoldenTest extends TestCase {
 		$this->archive('de-bron');
 		$this->installed['showcase_installed_de-bron'] = 'old-uuid';
 
-		$result = $this->service->installShowcase(showcaseId: 'de-bron', lang: 'en', force: true);
+		$result = $this->service->installShowcase(showcaseId: 'de-bron', options: new ShowcaseInstallOptions(lang: 'en', force: true));
 
 		$this->assertSame(['installedDashboardUuid' => 'new-uuid', 'skippedWidgets' => [], 'alreadyInstalled' => false], $result);
 		$lock = 'launchpad-showcase-install-de-bron:' . ILockingProvider::LOCK_EXCLUSIVE;
@@ -211,7 +212,7 @@ class DemoShowcasesInstallGoldenTest extends TestCase {
 	public function testFreshInstallMarksAndReleases(): void {
 		$this->archive('de-bron');
 
-		$result = $this->service->installShowcase(showcaseId: 'de-bron', force: true);
+		$result = $this->service->installShowcase(showcaseId: 'de-bron', options: new ShowcaseInstallOptions(lang: 'nl', force: true));
 
 		$this->assertFalse($result['alreadyInstalled']);
 		$this->assertNotContains('unmark:showcase_installed_de-bron', $this->log);

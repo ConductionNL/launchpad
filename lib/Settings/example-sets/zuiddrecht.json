@@ -7,6 +7,22 @@
 		"options": {
 			"retireShowcases": true,
 			"followPassword": true,
+			"userSettings": [
+				{
+					"$comment": "The accounts the seed makes read the same clean first visit as the set's cast (openregister REQ-EXS-029/030): no first-run wizard, the Zuiddrecht weather, no support letters.",
+					"app": "firstrunwizard",
+					"key": "show",
+					"value": "0"
+				},
+				{"app": "weather_status", "key": "mode", "value": "2"},
+				{"app": "weather_status", "key": "address", "value": "Zuiddrecht"},
+				{"app": "weather_status", "key": "lat", "value": "51.8133"},
+				{"app": "weather_status", "key": "lon", "value": "4.6901"},
+				{"app": "weather_status", "key": "altitude", "value": "2"},
+				{"app": "launchpad", "key": "pref_support-dialog-seen", "value": "1"},
+				{"app": "openregister", "key": "pref_support-dialog-seen", "value": "1"},
+				{"app": "decidiq", "key": "pref_support-dialog-seen", "value": "1"}
+			],
 			"preferences": [
 				{
 					"$comment": "Hanneke closed the case system's maintenance notice.",

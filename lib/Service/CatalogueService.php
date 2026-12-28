@@ -49,6 +49,13 @@ use Throwable;
  */
 class CatalogueService {
 	/**
+	 * Mints the uuid of a new entry or request.
+	 *
+	 * @var UuidV4
+	 */
+	private readonly UuidV4 $uuids;
+
+	/**
 	 * Most open requests one user may have (REQ-ACAT-003).
 	 *
 	 * @var int
@@ -123,7 +130,6 @@ class CatalogueService {
 	 * @param AdminSettingMapper   $settingMapper       The catalogue manager group setting.
 	 * @param INotificationManager $notificationManager Sends the notifications.
 	 * @param LoggerInterface      $logger              Logs a notification that could not be sent.
-	 * @param UuidV4               $uuids               Mints the uuid of a new entry or request.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
 	 */
@@ -136,8 +142,8 @@ class CatalogueService {
 		private readonly AdminSettingMapper $settingMapper,
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
-		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
+		$this->uuids = new UuidV4();
 	}//end __construct()
 
 	/**
@@ -185,6 +191,8 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function create(array $input): CatalogueApp {
 		$now = self::now();
@@ -251,6 +259,8 @@ class CatalogueService {
 	 * @throws DomainException          When the user already has the most open requests allowed (code `request_limit`).
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-can-ask-for-a-missing-app-req-acat-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function request(string $userId, string $appName, string $purpose): AppRequest {
 		$appName = trim(string: $appName);

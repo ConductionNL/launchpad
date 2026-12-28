@@ -100,15 +100,16 @@ final class MetadataFieldImportTest extends TestCase {
 			}
 		);
 
-		(new MetadataFieldImport($mapper, $values))->assign(
-			'dash-1',
-			[
-				['fieldKey' => 'dept', 'type' => 'text', 'value' => 'IT'],
-				['fieldKey' => 'level', 'type' => 'select', 'value' => 'high'],
-				'junk',
-			],
-			[['key' => 'level', 'label' => 'Level', 'type' => 'select', 'options' => ['high', 'low'], 'required' => 1, 'sortOrder' => 3]]
-		);
+		(new MetadataFieldImport($mapper, $values))
+			->forArchive([['key' => 'level', 'label' => 'Level', 'type' => 'select', 'options' => ['high', 'low'], 'required' => 1, 'sortOrder' => 3]])
+			->assign(
+				'dash-1',
+				[
+					['fieldKey' => 'dept', 'type' => 'text', 'value' => 'IT'],
+					['fieldKey' => 'level', 'type' => 'select', 'value' => 'high'],
+					'junk',
+				]
+			);
 
 		$this->assertSame([['dash-1', 5, 'IT'], ['dash-1', 99, 'high']], $calls);
 	}
@@ -130,11 +131,9 @@ final class MetadataFieldImportTest extends TestCase {
 			}
 		);
 
-		(new MetadataFieldImport($mapper, $this->createStub(MetadataValueMapper::class)))->assign(
-			'dash-1',
-			[['fieldKey' => 'level', 'type' => 'select', 'value' => 'low']],
-			[['key' => 'level', 'label' => 'Level', 'type' => 'select', 'options' => ['high', 'low'], 'required' => 1, 'sortOrder' => 3]]
-		);
+		(new MetadataFieldImport($mapper, $this->createStub(MetadataValueMapper::class)))
+			->forArchive([['key' => 'level', 'label' => 'Level', 'type' => 'select', 'options' => ['high', 'low'], 'required' => 1, 'sortOrder' => 3]])
+			->assign('dash-1', [['fieldKey' => 'level', 'type' => 'select', 'value' => 'low']]);
 
 		$this->assertSame('level', $created->getFieldKey());
 		$this->assertSame('Level', $created->getLabel());

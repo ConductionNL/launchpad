@@ -40,6 +40,13 @@ use OCP\AppFramework\Db\DoesNotExistException;
 final class MetadataFieldImport {
 
 	/**
+	 * The archive's field definitions by key, set by forArchive().
+	 *
+	 * @var array<string,array<string,mixed>>
+	 */
+	private array $definitions = [];
+
+	/**
 	 * Build the importer.
 	 *
 	 * @param MetadataFieldMapper $fieldMapper The field definitions.
@@ -50,6 +57,27 @@ final class MetadataFieldImport {
 		private readonly MetadataValueMapper $valueMapper,
 	) {
 	}//end __construct()
+
+	/**
+	 * An importer for one archive, which creates missing fields from that archive's definitions.
+	 *
+	 * @param array<int,mixed> $definitions The archive's `metadata-fields.json`.
+	 *
+	 * @return self The importer for the archive.
+	 *
+	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-006-metadata-field-collision-handling
+	 */
+	public function forArchive(array $definitions): self {
+		$import = clone $this;
+		$import->definitions = [];
+		foreach ($definitions as $definition) {
+			if (is_array($definition) === true && is_string(($definition['key'] ?? null)) === true) {
+				$import->definitions[$definition['key']] = $definition;
+			}
+		}
+
+		return $import;
+	}//end forArchive()
 
 	/**
 	 * The first field key of a dashboard whose type differs from the local field's.
@@ -63,18 +91,9 @@ final class MetadataFieldImport {
 	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-006-metadata-field-collision-handling
 	 */
 	public function typeMismatch(array $assignments): ?string {
-		foreach ($assignments as $assignment) {
-			if (is_array($assignment) === false || is_string(($assignment['fieldKey'] ?? null)) === false) {
-				continue;
-			}
-
-			try {
-				$local = $this->fieldMapper->findByKey(key: $assignment['fieldKey']);
-			} catch (DoesNotExistException) {
-				continue;
-			}
-
-			if ((string)$local->getType() !== (string)($assignment['type'] ?? '')) {
+		foreach (self::wellFormed(assignments: $assignments) as $assignment) {
+			$local = $this->localField(key: $assignment['fieldKey']);
+			if ($local !== null && (string)$local->getType() !== (string)($assignment['type'] ?? '')) {
 				return $assignment['fieldKey'];
 			}
 		}
@@ -85,32 +104,16 @@ final class MetadataFieldImport {
 	/**
 	 * Give an imported dashboard its field values, creating missing fields.
 	 *
-	 * @param string                         $dashboardUuid The imported dashboard.
-	 * @param array<int,mixed>               $assignments   The dashboard's `metadataFieldAssignments`.
-	 * @param array<int,array<string,mixed>> $definitions   The archive's `metadata-fields.json`.
+	 * @param string           $dashboardUuid The imported dashboard.
+	 * @param array<int,mixed> $assignments   The dashboard's `metadataFieldAssignments`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-006-metadata-field-collision-handling
 	 */
-	public function assign(string $dashboardUuid, array $assignments, array $definitions): void {
-		$byKey = [];
-		foreach ($definitions as $definition) {
-			if (is_array($definition) === true && is_string(($definition['key'] ?? null)) === true) {
-				$byKey[$definition['key']] = $definition;
-			}
-		}
-
-		foreach ($assignments as $assignment) {
-			if (is_array($assignment) === false || is_string(($assignment['fieldKey'] ?? null)) === false) {
-				continue;
-			}
-
-			$field = $this->fieldFor(
-				key: $assignment['fieldKey'],
-				type: (string)($assignment['type'] ?? ''),
-				definition: ($byKey[$assignment['fieldKey']] ?? [])
-			);
+	public function assign(string $dashboardUuid, array $assignments): void {
+		foreach (self::wellFormed(assignments: $assignments) as $assignment) {
+			$field = ($this->localField(key: $assignment['fieldKey']) ?? $this->newField(assignment: $assignment));
 			$this->valueMapper->upsert(
 				dashboardUuid: $dashboardUuid,
 				fieldId: (int)$field->getId(),
@@ -120,38 +123,77 @@ final class MetadataFieldImport {
 	}//end assign()
 
 	/**
-	 * The local field for a key: the existing one, or a new one from the archive.
+	 * The assignments that name a field key; anything else is ignored.
 	 *
-	 * @param string               $key        The field key.
-	 * @param string               $type       The type the archive gives it.
-	 * @param array<string,mixed>  $definition The archive's definition, when it has one.
+	 * @param array<int,mixed> $assignments The dashboard's `metadataFieldAssignments`.
 	 *
-	 * @return MetadataField The local field.
+	 * @return array<int,array<string,mixed>> The well-formed assignments.
 	 */
-	private function fieldFor(string $key, string $type, array $definition): MetadataField {
+	private static function wellFormed(array $assignments): array {
+		return array_values(
+			array_filter(
+				array: $assignments,
+				callback: static fn (mixed $assignment): bool => is_array($assignment) === true && is_string(($assignment['fieldKey'] ?? null)) === true
+			)
+		);
+	}//end wellFormed()
+
+	/**
+	 * The local field with this key, or null when there is none.
+	 *
+	 * @param string $key The field key.
+	 *
+	 * @return MetadataField|null The local field.
+	 */
+	private function localField(string $key): ?MetadataField {
 		try {
 			return $this->fieldMapper->findByKey(key: $key);
 		} catch (DoesNotExistException) {
-			// Not there yet: created below.
+			return null;
 		}
+	}//end localField()
 
-		$field = new MetadataField();
+	/**
+	 * Create the local field for an assignment, from the archive's definition when it has one.
+	 *
+	 * @param array<string,mixed> $assignment The assignment naming the field.
+	 *
+	 * @return MetadataField The created field.
+	 */
+	private function newField(array $assignment): MetadataField {
+		$key        = (string)$assignment['fieldKey'];
+		$definition = ($this->definitions[$key] ?? []);
+		$field      = new MetadataField();
 		// Entity __call routes setter args via $args[0]; named params would land in the wrong slot.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$field->setFieldKey($key);
 		$field->setLabel((string)($definition['label'] ?? $key));
-		$field->setType($type);
-		$options = ($definition['options'] ?? null);
-		$encoded = null;
-		if (is_array($options) === true) {
-			$encoded = json_encode($options);
-		}
-
-		$field->setOptions($encoded);
+		$field->setType((string)($assignment['type'] ?? ''));
+		$field->setOptions(self::encodedOptions(options: ($definition['options'] ?? null)));
 		$field->setRequired((int)($definition['required'] ?? 0));
 		$field->setSortOrder((int)($definition['sortOrder'] ?? 0));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
 		return $this->fieldMapper->insert(entity: $field);
-	}//end fieldFor()
+	}//end newField()
+
+	/**
+	 * A definition's options as stored: JSON, or null when it has none.
+	 *
+	 * @param mixed $options The archive's options.
+	 *
+	 * @return string|null The encoded options.
+	 */
+	private static function encodedOptions(mixed $options): ?string {
+		if (is_array($options) === false) {
+			return null;
+		}
+
+		$encoded = json_encode($options);
+		if ($encoded === false) {
+			return null;
+		}
+
+		return $encoded;
+	}//end encodedOptions()
 }//end class

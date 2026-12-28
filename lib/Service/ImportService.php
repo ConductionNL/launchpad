@@ -203,17 +203,11 @@ class ImportService {
 			return $this->collisionResult(manifest: $manifest, collisions: $collisions);
 		}
 
-		$remapped = $this->remapUuids(
-			dashboards: $dashboards,
-			preserveUuids: $run->preserveUuids
-		);
+		$remapped = $this->remapUuids(dashboards: $dashboards, preserveUuids: $run->preserveUuids);
 		$run->fieldDefinitions = $this->readFieldDefinitions(zip: $zip);
 		$remapped = $this->restoreAssets(zip: $zip, dashboards: $remapped);
 
-		return [
-			'status' => 'ok',
-			'manifest' => $manifest,
-		] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
+		return ['status' => 'ok', 'manifest' => $manifest] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
 	}//end importArchive()
 
 	/**
@@ -439,21 +433,48 @@ class ImportService {
 	 * @return void
 	 */
 	private function importOneDashboard(DashboardImportRun $run, array $payload): void {
-		// The archive's UUID, not the one a remap may have minted: it is
-		// what the admin can find in their file.
-		$uuid = $this->reportableUuid(payload: $payload);
+		$skipped = $this->skipReason(payload: $payload);
+		if ($skipped !== null) {
+			$run->recordSkipped(error: $skipped);
+			return;
+		}
+
+		$this->persistInTransaction(run: $run, payload: $payload);
+	}//end importOneDashboard()
+
+	/**
+	 * Why a dashboard of the batch cannot be imported, or null when it can.
+	 *
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return array<string, mixed>|null The skip error.
+	 */
+	private function skipReason(array $payload): ?array {
 		$missing = $this->validateDashboardPayload(payload: $payload);
 		if ($missing !== null) {
-			$run->recordSkipped(error: $this->invalidDashboardError(payload: $payload, missing: $missing));
-			return;
+			return $this->invalidDashboardError(payload: $payload, missing: $missing);
 		}
 
 		$mismatch = $this->fields?->typeMismatch(assignments: $this->assignmentsOf(payload: $payload));
 		if ($mismatch !== null) {
-			$run->recordSkipped(error: $this->fieldTypeMismatchError(uuid: $uuid, fieldKey: $mismatch));
-			return;
+			return $this->fieldTypeMismatchError(uuid: $this->reportableUuid(payload: $payload), fieldKey: $mismatch);
 		}
 
+		return null;
+	}//end skipReason()
+
+	/**
+	 * Insert one dashboard in its own transaction, and record the outcome.
+	 *
+	 * @param DashboardImportRun   $run     The batch.
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return void
+	 */
+	private function persistInTransaction(DashboardImportRun $run, array $payload): void {
+		// The archive's UUID, not the one a remap may have minted: it is
+		// what the admin can find in their file.
+		$uuid = $this->reportableUuid(payload: $payload);
 		$this->db->beginTransaction();
 		try {
 			$persisted = $this->persistDashboard(run: $run, payload: $payload);
@@ -463,7 +484,7 @@ class ImportService {
 			$this->db->rollBack();
 			$run->recordSkipped(error: $this->failedDashboardError(payload: $payload, exception: $e));
 		}
-	}//end importOneDashboard()
+	}//end persistInTransaction()
 
 	/**
 	 * Insert one dashboard and its widget placements.
@@ -474,20 +495,13 @@ class ImportService {
 	 * @return Dashboard The inserted dashboard.
 	 */
 	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
-		$dashboard = $this->buildEntity(
-			payload: $payload,
-			currentUserId: $run->currentUserId,
-			preserveUuids: $run->preserveUuids
-		);
+		$dashboard = $this->buildEntity(payload: $payload, currentUserId: $run->currentUserId, preserveUuids: $run->preserveUuids);
 
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
 		$this->insertPlacements(persisted: $persisted, widgets: ($payload['widgets'] ?? []));
 		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
-		$this->fields?->assign(
-			dashboardUuid: (string)$persisted->getUuid(),
-			assignments: $this->assignmentsOf(payload: $payload),
-			definitions: $run->fieldDefinitions
-		);
+		$this->fields?->forArchive(definitions: $run->fieldDefinitions)
+			->assign(dashboardUuid: (string)$persisted->getUuid(), assignments: $this->assignmentsOf(payload: $payload));
 
 		return $persisted;
 	}//end persistDashboard()

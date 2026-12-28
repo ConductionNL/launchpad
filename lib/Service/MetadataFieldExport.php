@@ -70,15 +70,11 @@ final class MetadataFieldExport {
 	public function assignments(string $dashboardUuid): array {
 		$assignments = [];
 		foreach ($this->valueMapper->findByDashboard(dashboardUuid: $dashboardUuid) as $value) {
-			try {
-				$field = $this->fieldMapper->findById(id: (int)$value->getFieldId());
-			} catch (DoesNotExistException) {
+			$definition = $this->noteDefinition(fieldId: (int)$value->getFieldId());
+			if ($definition === null) {
 				continue;
 			}
 
-			$definition = $field->jsonSerialize();
-			unset($definition['id'], $definition['createdAt'], $definition['updatedAt']);
-			$this->definitions[(string)$definition['key']] = $definition;
 			$assignments[] = [
 				'fieldKey' => (string)$definition['key'],
 				'type' => (string)$definition['type'],
@@ -88,6 +84,27 @@ final class MetadataFieldExport {
 
 		return $assignments;
 	}//end assignments()
+
+	/**
+	 * The exported definition of a field, noted for definitions().
+	 *
+	 * @param int $fieldId The field.
+	 *
+	 * @return array<string,mixed>|null The definition, or null when the field no longer exists.
+	 */
+	private function noteDefinition(int $fieldId): ?array {
+		try {
+			$field = $this->fieldMapper->findById(id: $fieldId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+
+		$definition = $field->jsonSerialize();
+		unset($definition['id'], $definition['createdAt'], $definition['updatedAt']);
+		$this->definitions[(string)$definition['key']] = $definition;
+
+		return $definition;
+	}//end noteDefinition()
 
 	/**
 	 * Every definition the dashboards seen so far use, once per key.

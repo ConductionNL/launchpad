@@ -86,6 +86,13 @@ class ExportService implements ExportServiceInterface {
 	public const ASSET_WIDGETS_DIR = 'assets/widgets';
 
 	/**
+	 * The field collector of the archive being built, reset at the start of every export.
+	 *
+	 * @var MetadataFieldExport|null
+	 */
+	private ?MetadataFieldExport $archiveFields = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard data mapper.
@@ -247,20 +254,16 @@ class ExportService implements ExportServiceInterface {
 	): string {
 		[$zip, $tempPath] = $this->openArchive();
 
-		$manifest = $this->buildManifest(
-			scope: $scope,
-			dashboardCount: count($dashboards),
-			currentUserId: $currentUserId
-		);
+		$manifest = $this->buildManifest(scope: $scope, dashboardCount: count($dashboards), currentUserId: $currentUserId);
 
 		$zip->addFromString(
 			name: 'manifest.json',
 			content: $this->encodeJson(payload: $manifest)
 		);
 
-		$metadataFields = $this->metadataFieldExport();
-		$assetsAdded = $this->addDashboards(zip: $zip, dashboards: $dashboards, metadataFields: $metadataFields);
-		$this->closeArchive(zip: $zip, assetsAdded: $assetsAdded, fieldDefinitions: $metadataFields?->definitions() ?? []);
+		$this->archiveFields = $this->metadataFieldExport();
+		$assetsAdded = $this->addDashboards(zip: $zip, dashboards: $dashboards);
+		$this->closeArchive(zip: $zip, assetsAdded: $assetsAdded);
 
 		return $tempPath;
 	}//end buildArchive()
@@ -292,60 +295,67 @@ class ExportService implements ExportServiceInterface {
 	/**
 	 * Write one JSON file per dashboard, with its asset placeholders.
 	 *
-	 * @param ZipArchive               $zip            The open archive.
-	 * @param Dashboard[]              $dashboards     The dashboards to include.
-	 * @param MetadataFieldExport|null $metadataFields The collector of field assignments, if fields are exported.
+	 * @param ZipArchive  $zip        The open archive.
+	 * @param Dashboard[] $dashboards The dashboards to include.
 	 *
 	 * @return bool Whether any asset placeholder was added.
 	 */
-	private function addDashboards(ZipArchive $zip, array $dashboards, ?MetadataFieldExport $metadataFields): bool {
+	private function addDashboards(ZipArchive $zip, array $dashboards): bool {
 		$assetsAdded = false;
 		foreach ($dashboards as $dashboard) {
-			$payload = $this->serializeDashboard(dashboard: $dashboard);
 			$uuid = (string)$dashboard->getUuid();
 			if ($uuid === '') {
 				continue;
 			}
 
-			if ($metadataFields !== null) {
-				$payload['metadataFieldAssignments'] = $metadataFields->assignments(dashboardUuid: $uuid);
-			}
-
-			if ($this->assets !== null) {
-				$payload = $this->assets->bundle(zip: $zip, payload: $payload);
-			}
-
 			$zip->addFromString(
 				name: 'dashboards/' . $uuid . '.json',
-				content: $this->encodeJson(payload: $payload)
+				content: $this->encodeJson(payload: $this->dashboardPayload(zip: $zip, dashboard: $dashboard))
 			);
 
-			$assetsAdded = $this->addPlaceholderAssets(
-				zip: $zip,
-				dashboardUuid: $uuid
-			) || $assetsAdded;
+			$assetsAdded = $this->addPlaceholderAssets(zip: $zip, dashboardUuid: $uuid) || $assetsAdded;
 		}
 
 		return $assetsAdded;
 	}//end addDashboards()
 
 	/**
+	 * One dashboard's archive payload, with its field assignments and bundled assets.
+	 *
+	 * @param ZipArchive $zip       The open archive the assets are bundled into.
+	 * @param Dashboard  $dashboard The dashboard.
+	 *
+	 * @return array<string,mixed> The payload to write.
+	 */
+	private function dashboardPayload(ZipArchive $zip, Dashboard $dashboard): array {
+		$payload = $this->serializeDashboard(dashboard: $dashboard);
+		if ($this->archiveFields !== null) {
+			$payload['metadataFieldAssignments'] = $this->archiveFields->assignments(dashboardUuid: (string)$dashboard->getUuid());
+		}
+
+		if ($this->assets !== null) {
+			$payload = $this->assets->bundle(zip: $zip, payload: $payload);
+		}
+
+		return $payload;
+	}//end dashboardPayload()
+
+	/**
 	 * Write the metadata-fields file, reserve the asset directories when no
 	 * asset was added, and close the archive.
 	 *
-	 * @param ZipArchive                     $zip              The open archive.
-	 * @param bool                           $assetsAdded      Whether any asset placeholder was added.
-	 * @param array<int,array<string,mixed>> $fieldDefinitions The metadata fields the dashboards use.
+	 * @param ZipArchive $zip         The open archive.
+	 * @param bool       $assetsAdded Whether any asset placeholder was added.
 	 *
 	 * @return void
 	 */
-	private function closeArchive(ZipArchive $zip, bool $assetsAdded, array $fieldDefinitions): void {
+	private function closeArchive(ZipArchive $zip, bool $assetsAdded): void {
 		// The metadata-fields.json is always emitted, an empty list when
 		// no dashboard uses a field, so the downstream
 		// `confluence-html-import` consumer never has to handle a missing file.
 		$zip->addFromString(
 			name: 'metadata-fields.json',
-			content: $this->encodeJson(payload: $fieldDefinitions)
+			content: $this->encodeJson(payload: ($this->archiveFields?->definitions() ?? []))
 		);
 
 		if ($assetsAdded === false) {

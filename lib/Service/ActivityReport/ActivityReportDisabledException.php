@@ -38,6 +38,7 @@ class ActivityReportDisabledException extends ActivityReportRefusedException {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.4
 	 */
+	#[\Override]
 	public function isDisabled(): bool {
 		return true;
 	}//end isDisabled()

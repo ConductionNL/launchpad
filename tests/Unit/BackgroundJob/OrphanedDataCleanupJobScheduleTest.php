@@ -67,7 +67,7 @@ class OrphanedDataCleanupJobScheduleTest extends TestCase {
 		$result = $this->createMock(CleanupResult::class);
 		$this->service->expects($this->once())
 			->method('purge')
-			->with(['locks'], false, null, 'job')
+			->with(['locks'], null, 'job')
 			->willReturn($result);
 
 		(new ReflectionMethod($this->job, 'run'))->invoke($this->job, null);

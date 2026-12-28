@@ -36,6 +36,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Service\RequestGuard;
 use OCA\LaunchPad\Service\BulkOperationService;
+use OCA\LaunchPad\Service\BulkRunMode;
 use OCA\LaunchPad\Service\BulkStatusRequest;
 use OCA\LaunchPad\Service\PermissionDeniedException;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
@@ -98,8 +99,7 @@ class AdminBulkController extends Controller {
 			operation: fn (): array => $this->bulkService->bulkDelete(
 				dashboardUuids: $uuids,
 				userId: $userId,
-				dryRun: $isDryRun,
-				cascade: $doCascade
+				mode: new BulkRunMode(dryRun: $isDryRun, cascade: $doCascade)
 			)
 		);
 	}//end bulkDelete()
@@ -135,7 +135,7 @@ class AdminBulkController extends Controller {
 				dashboardUuids: $uuids,
 				parentUuid: $parentUuid,
 				userId: $userId,
-				dryRun: $isDryRun
+				mode: new BulkRunMode(dryRun: $isDryRun, cascade: false)
 			)
 		);
 	}//end bulkMove()
@@ -211,7 +211,7 @@ class AdminBulkController extends Controller {
 			operation: fn (): array => $this->bulkService->bulkReindex(
 				dashboardUuids: $uuids,
 				userId: $userId,
-				dryRun: $isDryRun
+				mode: new BulkRunMode(dryRun: $isDryRun, cascade: false)
 			)
 		);
 	}//end bulkReindex()

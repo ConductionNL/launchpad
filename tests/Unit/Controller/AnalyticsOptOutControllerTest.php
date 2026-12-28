@@ -139,6 +139,22 @@ class AnalyticsOptOutControllerTest extends TestCase {
 	}//end testTheCallerWritesTheirOwnValue()
 
 	/**
+	 * A request without optedOut turns counting back on, as an unchecked box does.
+	 *
+	 * @return void
+	 */
+	public function testAnOmittedValueTurnsCountingOn(): void {
+		$this->signedIn();
+		$this->analytics->method('isGloballyEnabled')->willReturn(true);
+		$this->analytics->expects($this->once())->method('setUserOptedOut')
+			->with('eva', false)
+			->willReturn(false);
+
+		$this->assertSame(['enabled' => true, 'optedOut' => false], $this->controller->update()->getData());
+
+	}//end testAnOmittedValueTurnsCountingOn()
+
+	/**
 	 * A request naming another user is refused and writes nothing.
 	 *
 	 * @return void

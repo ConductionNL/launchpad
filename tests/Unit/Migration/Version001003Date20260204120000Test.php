@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests for Version001003Date20260204120000.
  *
- * @spec openspec/specs/tiles/spec.md
+ * @spec openspec/specs/app-tile-widget/spec.md
  */
 class Version001003Date20260204120000Test extends TestCase {
 

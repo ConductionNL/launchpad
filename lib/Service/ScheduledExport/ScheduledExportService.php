@@ -222,7 +222,7 @@ class ScheduledExportService {
 	 */
 	public function delete(string $id, string $userId): void {
 		$this->stored(id: $id, userId: $userId);
-		$this->store->delete(uuid: $id);
+		$this->store->delete(schema: ExportObjectStore::SCHEMA_EXPORT, uuid: $id);
 	}//end delete()
 
 	/**

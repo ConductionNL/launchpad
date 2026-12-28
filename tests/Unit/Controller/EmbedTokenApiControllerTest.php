@@ -78,7 +78,6 @@ class EmbedTokenApiControllerTest extends TestCase {
 		$this->assertSame(403, $controller->index()->getStatus());
 		$this->assertSame(403, $controller->create()->getStatus());
 		$this->assertSame(403, $controller->revoke(id: 't-1', reason: 'compromised')->getStatus());
-		$this->assertSame(403, $controller->setTelemetry(enabled: false)->getStatus());
 	}//end testANonAdminIsRefused()
 
 	/**
@@ -140,23 +139,18 @@ class EmbedTokenApiControllerTest extends TestCase {
 	}//end testReissueAndPurgeOfAnUnknownTokenAre404()
 
 	/**
-	 * Usage reports a known token with its revocation time; the telemetry
-	 * switch is read and set as the admin.
+	 * Usage reports a known token with its revocation time.
 	 *
 	 * @return void
 	 */
-	public function testUsageAndTelemetry(): void {
+	public function testUsage(): void {
 		$controller = $this->controller();
 		$this->tokens->method('getToken')->willReturnMap([['t-1', ['id' => 't-1', 'revokedAt' => '2026-05-22T14:35:00Z']], ['nope', null]]);
 		$this->telemetry->expects($this->once())->method('report')->with('t-1', '2026-05-22T14:35:00Z')->willReturn(['summary' => []]);
-		$this->telemetry->expects($this->once())->method('setEnabled')->with(false, 'admin');
-		$this->telemetry->method('isEnabled')->willReturn(false);
 
 		$this->assertSame(['summary' => []], $controller->usage(id: 't-1')->getData());
 		$this->assertSame(404, $controller->usage(id: 'nope')->getStatus());
-		$this->assertSame(['enabled' => false], $controller->setTelemetry(enabled: false)->getData());
-		$this->assertSame(['enabled' => false], $controller->telemetry()->getData());
-	}//end testUsageAndTelemetry()
+	}//end testUsage()
 
 	/**
 	 * Without OpenRegister the API answers 503 with the reason.

@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\BulkDashboardStores;
 use OCA\LaunchPad\Service\BulkOperationAccess;
 use OCA\LaunchPad\Service\BulkOperationService;
+use OCA\LaunchPad\Service\BulkRunMode;
 use OCA\LaunchPad\Service\BulkStatusRequest;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\PermissionService;
@@ -65,13 +66,13 @@ class BulkOperationOutcomesGoldenTest extends TestCase {
 		foreach ([false, true] as $dryRun) {
 			$flag = $dryRun ? 'dry run' : 'real';
 			foreach ([false, true] as $cascade) {
-				$batches['delete / '.$flag.' / cascade '.($cascade ? 'on' : 'off')] = fn (BulkOperationService $s): array => $s->bulkDelete(dashboardUuids: self::UUIDS, userId: 'admin', dryRun: $dryRun, cascade: $cascade);
+				$batches['delete / '.$flag.' / cascade '.($cascade ? 'on' : 'off')] = fn (BulkOperationService $s): array => $s->bulkDelete(dashboardUuids: self::UUIDS, userId: 'admin', mode: new BulkRunMode(dryRun: $dryRun, cascade: $cascade));
 			}
-			$batches['move / '.$flag] = fn (BulkOperationService $s): array => $s->bulkMove(dashboardUuids: self::UUIDS, parentUuid: 'p-new', userId: 'admin', dryRun: $dryRun);
-			$batches['move to root / '.$flag] = fn (BulkOperationService $s): array => $s->bulkMove(dashboardUuids: self::UUIDS, parentUuid: null, userId: 'admin', dryRun: $dryRun);
+			$batches['move / '.$flag] = fn (BulkOperationService $s): array => $s->bulkMove(dashboardUuids: self::UUIDS, parentUuid: 'p-new', userId: 'admin', mode: new BulkRunMode(dryRun: $dryRun, cascade: false));
+			$batches['move to root / '.$flag] = fn (BulkOperationService $s): array => $s->bulkMove(dashboardUuids: self::UUIDS, parentUuid: null, userId: 'admin', mode: new BulkRunMode(dryRun: $dryRun, cascade: false));
 			$batches['publish / '.$flag] = fn (BulkOperationService $s): array => $s->bulkStatus(dashboardUuids: self::UUIDS, request: new BulkStatusRequest(publicationStatus: Dashboard::STATUS_PUBLISHED, publishAt: null, dryRun: $dryRun), userId: 'admin');
 			$batches['draft / '.$flag] = fn (BulkOperationService $s): array => $s->bulkStatus(dashboardUuids: self::UUIDS, request: new BulkStatusRequest(publicationStatus: Dashboard::STATUS_DRAFT, publishAt: null, dryRun: $dryRun), userId: 'admin');
-			$batches['reindex / '.$flag] = fn (BulkOperationService $s): array => $s->bulkReindex(dashboardUuids: self::UUIDS, userId: 'admin', dryRun: $dryRun);
+			$batches['reindex / '.$flag] = fn (BulkOperationService $s): array => $s->bulkReindex(dashboardUuids: self::UUIDS, userId: 'admin', mode: new BulkRunMode(dryRun: $dryRun, cascade: false));
 		}
 
 		$actual = [];

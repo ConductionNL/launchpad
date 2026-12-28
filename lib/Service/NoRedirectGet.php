@@ -43,13 +43,13 @@ final class NoRedirectGet {
 	 * @param integer          $connectTimeout Connect timeout in seconds.
 	 * @param integer          $timeout        Total timeout in seconds.
 	 * @param EgressGuard|null $guard          The egress guard; none for a fixed, trusted address.
-	 * @param bool             $reachPrivate   Whether a private address is allowed (the escape hatch).
+	 * @param AddressReach     $reach          Whether a private address is allowed (the escape hatch).
 	 */
 	public function __construct(
 		private readonly int $connectTimeout,
 		private readonly int $timeout,
 		private readonly ?EgressGuard $guard=null,
-		private readonly bool $reachPrivate=false,
+		private readonly AddressReach $reach=AddressReach::PublicOnly,
 	) {
 	}//end __construct()
 
@@ -68,7 +68,7 @@ final class NoRedirectGet {
 	 */
 	public function send(IClient $client, string $url): IResponse {
 		$reason = null;
-		if ($this->reachPrivate === false) {
+		if ($this->reach === AddressReach::PublicOnly) {
 			$reason = $this->guard?->refusal(url: $url);
 		}
 
@@ -83,7 +83,7 @@ final class NoRedirectGet {
 			'allow_redirects' => false,
 		];
 		if ($this->guard !== null) {
-			$options['nextcloud'] = ['allow_local_address' => $this->reachPrivate];
+			$options['nextcloud'] = ['allow_local_address' => $this->reach === AddressReach::PrivateAllowed];
 		}
 
 		return $client->get(uri: $url, options: $options);

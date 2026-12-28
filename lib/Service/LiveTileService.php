@@ -543,7 +543,7 @@ class LiveTileService {
 				connectTimeout: self::CONNECT_TIMEOUT,
 				timeout: self::REQUEST_TIMEOUT,
 				guard: new EgressGuard(),
-				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->settings->appConfig)
+				reach: EgressGuard::reachFor(appConfig: $this->settings->appConfig)
 			))
 				->send(client: $client, url: $url);
 		} catch (Throwable $exception) {

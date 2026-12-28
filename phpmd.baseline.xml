@@ -14,7 +14,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardFactory.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DashboardService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoShowcasesService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/HealthPingService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/OrphanedDataCleanupService.php"/>

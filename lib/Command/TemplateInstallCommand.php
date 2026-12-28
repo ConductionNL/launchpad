@@ -252,7 +252,7 @@ class TemplateInstallCommand extends Command {
 		}
 
 		// Off means a member is shown the template itself, view only, and its
-		// compulsory flags do nothing (REQ-TMPL-019). An administrator rolling
+		// compulsory flags do nothing (REQ-TMPL-025). An administrator rolling
 		// out a template needs to know before the members do.
 		if (($this->settings->getSettings()['allowUserDashboards'] ?? false) !== true) {
 			$output->writeln(

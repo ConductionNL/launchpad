@@ -185,6 +185,8 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function create(array $input): CatalogueApp {
 		$now = self::now();
@@ -251,6 +253,8 @@ class CatalogueService {
 	 * @throws DomainException          When the user already has the most open requests allowed (code `request_limit`).
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-can-ask-for-a-missing-app-req-acat-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function request(string $userId, string $appName, string $purpose): AppRequest {
 		$appName = trim(string: $appName);

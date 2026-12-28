@@ -252,8 +252,7 @@ class Notifier implements INotifier {
 
 		return match ($notification->getSubject()) {
 			'mentioned_in_comment' => $this->mentionCopy(params: $params, l: $l),
-			'embed_token_revoked' => $this->embedRevokedCopy(params: $params, l: $l),
-			'embed_token_restored' => $this->embedRestoredCopy(params: $params, l: $l),
+			'embed_token_revoked', 'embed_token_restored' => $this->embedCopyFor(notification: $notification, l: $l),
 			'dashboard_shared' => $this->sharedCopy(params: $params, l: $l),
 			'dashboard_ownership_transferred' => $this->transferredCopy(params: $params, l: $l),
 			'dashboard_template_resynced' => $this->resyncedCopy(params: $params, l: $l),
@@ -289,6 +288,23 @@ class Notifier implements INotifier {
 
 		return $copy;
 	}//end mentionCopy()
+
+	/**
+	 * Copy for an embed token notice, chosen by its subject: revoked or restored.
+	 *
+	 * @param INotification $notification The notification.
+	 * @param IL10N         $l            Translations.
+	 *
+	 * @return NotificationCopy
+	 */
+	private function embedCopyFor(INotification $notification, IL10N $l): NotificationCopy {
+		$params = $notification->getSubjectParameters();
+		if ($notification->getSubject() === 'embed_token_restored') {
+			return $this->embedRestoredCopy(params: $params, l: $l);
+		}
+
+		return $this->embedRevokedCopy(params: $params, l: $l);
+	}//end embedCopyFor()
 
 	/**
 	 * Copy for an embed token that was revoked: who, why and when (REQ-EMB-009 9.2).

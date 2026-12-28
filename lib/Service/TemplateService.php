@@ -97,7 +97,7 @@ class TemplateService {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$published = $this->reader?->dashboardFieldsForViewer(dashboard: $template, mayChange: false) ?? [];
 		$dashboard = new Dashboard();
-		$dashboard->setUuid(UuidV4::generate());
+		$dashboard->setUuid((new UuidV4())->generate());
 		$dashboard->setName($published['name'] ?? $template->getName());
 		$dashboard->setDescription(
 			$published['description'] ?? $template->getDescription()

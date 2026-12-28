@@ -363,7 +363,7 @@ class ImportService {
 				continue;
 			}
 
-			$uuidMap[$original] = UuidV4::generate();
+			$uuidMap[$original] = (new UuidV4())->generate();
 		}
 
 		$result = [];

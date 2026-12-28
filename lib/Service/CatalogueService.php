@@ -189,7 +189,7 @@ class CatalogueService {
 		$app = new CatalogueApp();
 		// Entity setters take their argument positionally.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$app->setUuid(UuidV4::generate());
+		$app->setUuid((new UuidV4())->generate());
 		$app->setCreatedAt($now);
 		$app->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -262,7 +262,7 @@ class CatalogueService {
 
 		$request = new AppRequest();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$request->setUuid(UuidV4::generate());
+		$request->setUuid((new UuidV4())->generate());
 		$request->setRequestedBy($userId);
 		$request->setAppName($appName);
 		$request->setPurpose(trim(string: $purpose));

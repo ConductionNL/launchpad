@@ -241,7 +241,7 @@ class DemoSeedDashboards {
 		}
 
 		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $definition['hierarchies']));
+			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $definition['hierarchies']));
 		} catch (InvalidArgumentException $e) {
 			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
 		}

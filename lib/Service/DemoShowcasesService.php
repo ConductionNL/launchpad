@@ -846,7 +846,7 @@ class DemoShowcasesService {
 		$now       = (new DateTime())->format(format: 'Y-m-d H:i:s');
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$dashboard->setUuid(UuidV4::generate());
+		$dashboard->setUuid((new UuidV4())->generate());
 		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
 		$dashboard->setUserId(null);
 		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);
@@ -930,7 +930,7 @@ class DemoShowcasesService {
 		}
 
 		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
+			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $payload['hierarchies']));
 		} catch (InvalidArgumentException $e) {
 			$this->logger->warning(
 				message: 'Showcase {id}: hierarchies left out: {reason}',

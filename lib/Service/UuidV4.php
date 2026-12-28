@@ -36,7 +36,7 @@ final class UuidV4 {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	public static function generate(): string {
+	public function generate(): string {
 		$data = random_bytes(length: 16);
 		$data[6] = chr(codepoint: ord(character: $data[6]) & 0x0f | 0x40);
 		$data[8] = chr(codepoint: ord(character: $data[8]) & 0x3f | 0x80);

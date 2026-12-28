@@ -74,6 +74,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *                                                   share recipient.
 	 * @param AcknowledgementRequestStore|null $requests Keeps the resolved audience of each
 	 *                                                   announcement version in the register.
+	 * @param AcknowledgementReceiptStore|null $receipts Writes each new receipt into the register too.
 	 */
 	public function __construct(
 		private readonly AcknowledgementMapper $ackMapper,
@@ -84,6 +85,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly DashboardShareMapper $shareMapper,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly ?AcknowledgementRequestStore $requests=null,
+		private readonly ?AcknowledgementReceiptStore $receipts=null,
 	) {
 	}//end __construct()
 
@@ -131,6 +133,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return $this->receiptThatWon(exception: $exception, announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		}//end try
 
+		$this->storeReceipt(receipt: $receipt);
 		$this->emitAcknowledgedActivity(receipt: $receipt);
 
 		return $receipt;
@@ -524,6 +527,30 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return;
 		}
 	}//end storeRequest()
+
+	/**
+	 * Write a new receipt into the register as well, so the report template counts it.
+	 *
+	 * A failed write never fails the acknowledgement: the table row is the record until
+	 * the report reads the register.
+	 *
+	 * @param Acknowledgement $receipt The receipt just recorded.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
+	 */
+	private function storeReceipt(Acknowledgement $receipt): void {
+		if ($this->receipts === null) {
+			return;
+		}
+
+		try {
+			$this->receipts->recordNew(row: $receipt);
+		} catch (\RuntimeException) {
+			return;
+		}
+	}//end storeReceipt()
 
 	/**
 	 * The "Widgets that ask for confirmation" list (REQ-ACK-008): one row

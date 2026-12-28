@@ -24,6 +24,7 @@ namespace OCA\LaunchPad\Service;
 
 use DateTimeInterface;
 use OCA\LaunchPad\Db\Acknowledgement;
+use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -37,15 +38,22 @@ class AcknowledgementReceiptStore {
 
 	public const SCHEMA = 'acknowledgement_receipt';
 
+	/**
+	 * App config key set once the one-off copy of the stored receipts has finished.
+	 */
+	public const COPIED = 'acknowledgement_receipts_copied';
+
 	private const SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
 
 	/**
 	 * Constructor.
 	 *
 	 * @param ContainerInterface $container Resolves OpenRegister's object service when it is installed.
+	 * @param IAppConfig|null    $config    Tells whether the one-off copy has finished; null when only the copy uses the store.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
+		private readonly ?IAppConfig $config=null,
 	) {
 	}//end __construct()
 
@@ -69,6 +77,29 @@ class AcknowledgementReceiptStore {
 			'acknowledgedAt'  => $at,
 		];
 	}//end receiptOf()
+
+	/**
+	 * Write a receipt that was just recorded into the register as well.
+	 *
+	 * Until the one-off copy has finished, nothing is written here: the copy walks the
+	 * table by id and brings the new receipt over itself, so writing it now would store it twice.
+	 *
+	 * @param Acknowledgement $row The receipt just recorded.
+	 *
+	 * @return bool True when the receipt was written to the register now.
+	 *
+	 * @throws RuntimeException When OpenRegister is missing or the save fails.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
+	 */
+	public function recordNew(Acknowledgement $row): bool {
+		if ($this->config === null || $this->config->getValueBool(app: 'launchpad', key: self::COPIED) !== true) {
+			return false;
+		}
+
+		$this->save(receipt: self::receiptOf(row: $row));
+		return true;
+	}//end recordNew()
 
 	/**
 	 * Save one receipt in the launchpad register, outside any user's rights (a system write).

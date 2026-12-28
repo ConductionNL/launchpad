@@ -34,6 +34,7 @@ use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\AcknowledgementReceiptStore;
 use OCA\LaunchPad\Service\AcknowledgementRequestStore;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\AdminTemplateService;
@@ -254,6 +255,57 @@ class AcknowledgementServiceTest extends TestCase {
 		);
 
 		$this->assertSame(expected: 'alice', actual: $receipt->getUserId());
+	}
+
+	/**
+	 * A new receipt is written into the register as well; a failing register write does not fail the acknowledgement.
+	 *
+	 * @return void
+	 */
+	public function testANewReceiptIsWrittenToTheRegisterAndAFailedWriteIsIgnored(): void {
+		$recorded = $this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1);
+		$this->ackMapper->method('findOneFor')->willReturn(null);
+		$this->ackMapper->method('record')->willReturn($recorded);
+		$this->placementMapper->method('findByAnnouncementKey')->willReturn([]);
+
+		$receipts = $this->createMock(AcknowledgementReceiptStore::class);
+		$receipts->expects($this->once())->method('recordNew')->with($recorded)
+			->willThrowException(new \RuntimeException('register unavailable'));
+		$service = new AcknowledgementService(
+			ackMapper: $this->ackMapper,
+			placementMapper: $this->placementMapper,
+			dashboardMapper: $this->dashboardMapper,
+			groupManager: $this->groupManager,
+			activityPublisher: $this->activityPublisher,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService,
+			receipts: $receipts,
+		);
+
+		$this->assertSame(expected: $recorded, actual: $service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1));
+	}
+
+	/**
+	 * A repeated acknowledgement writes nothing new into the register.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedAcknowledgementWritesNothingToTheRegister(): void {
+		$this->ackMapper->method('findOneFor')->willReturn($this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1));
+		$receipts = $this->createMock(AcknowledgementReceiptStore::class);
+		$receipts->expects($this->never())->method('recordNew');
+		$service = new AcknowledgementService(
+			ackMapper: $this->ackMapper,
+			placementMapper: $this->placementMapper,
+			dashboardMapper: $this->dashboardMapper,
+			groupManager: $this->groupManager,
+			activityPublisher: $this->activityPublisher,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService,
+			receipts: $receipts,
+		);
+
+		$service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1);
 	}
 
 	/**

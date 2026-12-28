@@ -37,7 +37,7 @@ use Throwable;
  */
 class CopyAcknowledgementReceipts implements IRepairStep {
 
-	public const DONE = 'acknowledgement_receipts_copied';
+	public const DONE = AcknowledgementReceiptStore::COPIED;
 
 	public const CURSOR = 'acknowledgement_receipts_copied_upto';
 

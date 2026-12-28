@@ -416,9 +416,8 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * Add a rule to a placement.
 	 *
 	 * @param int $placementId The placement ID.
-	 * @param string $ruleType The rule type.
-	 * @param array $ruleConfig The rule configuration.
-	 * @param bool $isInclude Whether this is an include rule.
+	 * @param array{ruleType: string, ruleConfig: array, isInclude?: bool} $definition The rule definition;
+	 *                                                                                `isInclude` defaults to true.
 	 *
 	 * @return ConditionalRule The created rule.
 	 *
@@ -426,12 +425,10 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @spec openspec/specs/conditional-visibility/spec.md
 	 */
 	#[\Override]
-	public function addRule(
-		int $placementId,
-		string $ruleType,
-		array $ruleConfig,
-		bool $isInclude = true,
-	): ConditionalRule {
+	public function addRule(int $placementId, array $definition): ConditionalRule {
+		$ruleType = $definition['ruleType'];
+		$ruleConfig = $definition['ruleConfig'];
+		$isInclude = (($definition['isInclude'] ?? true) !== false);
 		$rule = new ConditionalRule();
 		$rule->setWidgetPlacementId(
 			$placementId

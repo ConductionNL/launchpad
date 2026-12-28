@@ -166,7 +166,7 @@ class RuleApiControllerAddRuleTest extends TestCase {
 		$this->permissions->expects($this->once())->method('verifyPlacementOwnership')->with('alice', 4);
 		$this->rules->expects($this->once())
 			->method('addRule')
-			->with(4, 'group', ['groups' => ['a']], false)
+			->with(4, ['ruleType' => 'group', 'ruleConfig' => ['groups' => ['a']], 'isInclude' => false])
 			->willReturn($rule);
 
 		$response = $this->controller()->addRule(placementId: 4, ruleType: 'group', ruleConfig: ['groups' => ['a']], isInclude: false);

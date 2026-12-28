@@ -112,9 +112,7 @@ class DraftRules {
 		foreach ($rules as $rule) {
 			$this->rules->addRule(
 				placementId: $placementId,
-				ruleType: $rule['ruleType'],
-				ruleConfig: $rule['ruleConfig'],
-				isInclude: $rule['isInclude']
+				definition: $rule,
 			);
 		}
 	}//end replace()

@@ -133,9 +133,7 @@ class RuleApiController extends Controller {
 			);
 			$rule = $this->conditionalService->addRule(
 				placementId: $placementId,
-				ruleType: (string) $ruleType,
-				ruleConfig: (array) $ruleConfig,
-				isInclude: $isInclude
+				definition: ['ruleType' => (string) $ruleType, 'ruleConfig' => (array) $ruleConfig, 'isInclude' => $isInclude],
 			);
 
 			return $this->context->responseHelper->success(

@@ -174,7 +174,7 @@ class ConditionalServiceRulesTest extends TestCase {
 	public function testANewRuleIsStoredWithItsFields(): void {
 		$this->rules->expects(self::once())->method('insert')->willReturnArgument(0);
 
-		$rule = $this->service->addRule(7, 'group', ['group' => 'staff'], false);
+		$rule = $this->service->addRule(7, ['ruleType' => 'group', 'ruleConfig' => ['group' => 'staff'], 'isInclude' => false]);
 
 		self::assertSame(expected: 7, actual: $rule->getWidgetPlacementId());
 		self::assertSame(expected: 'group', actual: $rule->getRuleType());
@@ -182,6 +182,19 @@ class ConditionalServiceRulesTest extends TestCase {
 		self::assertFalse(condition: $rule->getIsInclude());
 		self::assertNotFalse(condition: DateTimeImmutable::createFromFormat('Y-m-d H:i:s', (string)$rule->getCreatedAt()));
 	}//end testANewRuleIsStoredWithItsFields()
+
+	/**
+	 * A rule definition without an include flag is an include rule.
+	 *
+	 * @return void
+	 */
+	public function testARuleWithoutAnIncludeFlagIsAnIncludeRule(): void {
+		$this->rules->expects(self::once())->method('insert')->willReturnArgument(0);
+
+		$rule = $this->service->addRule(7, ['ruleType' => 'group', 'ruleConfig' => ['group' => 'staff']]);
+
+		self::assertTrue(condition: $rule->getIsInclude());
+	}//end testARuleWithoutAnIncludeFlagIsAnIncludeRule()
 
 	/**
 	 * An update changes only the fields it is given.

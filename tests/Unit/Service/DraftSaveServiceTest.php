@@ -220,8 +220,8 @@ class DraftSaveServiceTest extends TestCase {
 			$this->writes[] = 'delete rule '.$ruleId;
 		});
 		$this->rules->method('addRule')->willReturnCallback(
-			function (int $placementId, string $ruleType, array $ruleConfig, bool $isInclude): \OCA\LaunchPad\Db\ConditionalRule {
-				$this->writes[] = 'add rule '.$placementId.' '.$ruleType.' '.json_encode(value: $ruleConfig).' '.var_export(value: $isInclude, return: true);
+			function (int $placementId, array $definition): \OCA\LaunchPad\Db\ConditionalRule {
+				$this->writes[] = 'add rule '.$placementId.' '.$definition['ruleType'].' '.json_encode(value: $definition['ruleConfig']).' '.var_export(value: $definition['isInclude'], return: true);
 				return new \OCA\LaunchPad\Db\ConditionalRule();
 			}
 		);

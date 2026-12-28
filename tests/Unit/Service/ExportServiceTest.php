@@ -412,6 +412,62 @@ class ExportServiceTest extends TestCase {
 	}//end readArchive()
 
 	/**
+	 * An export lists the fields its dashboard uses and names its assignments.
+	 *
+	 * @return void
+	 */
+	public function testExportCarriesTheMetadataFieldsItsDashboardUses(): void {
+		$uuid = 'ccc-333-444-555-zzz3';
+		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard(id: 7, uuid: $uuid));
+		$this->placementMapper->method('findByDashboardId')->willReturn([]);
+		$field = new \OCA\LaunchPad\Db\MetadataField();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$field->setId(4);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$field->setFieldKey('department');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$field->setLabel('Department');
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$field->setType('text');
+		$value = new \OCA\LaunchPad\Db\MetadataValue();
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$value->setDashboardUuid($uuid);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$value->setFieldId(4);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$value->setValue('Finance');
+		$fieldMapper = $this->createStub(\OCA\LaunchPad\Db\MetadataFieldMapper::class);
+		$fieldMapper->method('findById')->willReturn($field);
+		$valueMapper = $this->createStub(\OCA\LaunchPad\Db\MetadataValueMapper::class);
+		$valueMapper->method('findByDashboard')->willReturn([$value]);
+		$service = new ExportService(
+			dashboardMapper: $this->dashboardMapper,
+			placementMapper: $this->placementMapper,
+			groupManager: $this->groupManager,
+			logger: new NullLogger(),
+			fieldMapper: $fieldMapper,
+			valueMapper: $valueMapper,
+		);
+
+		$response = $service->exportDashboard(dashboardUuid: $uuid, currentUserId: 'admin');
+		$prop = (new \ReflectionObject(object: $response))->getProperty(name: 'filePath');
+		$tempPath = (string)$prop->getValue(object: $response);
+		$zip = new ZipArchive();
+		$this->assertTrue(condition: $zip->open(filename: $tempPath) === true);
+		$fields = json_decode(json: (string)$zip->getFromName(name: 'metadata-fields.json'), associative: true);
+		$dashboard = json_decode(json: (string)$zip->getFromName(name: 'dashboards/' . $uuid . '.json'), associative: true);
+		$zip->close();
+		@unlink(filename: $tempPath);
+
+		$this->assertSame(expected: ['department'], actual: array_column(array: $fields, column_key: 'key'));
+		$this->assertSame(expected: 'text', actual: $fields[0]['type']);
+		$this->assertSame(
+			expected: [['fieldKey' => 'department', 'type' => 'text', 'value' => 'Finance']],
+			actual: $dashboard['metadataFieldAssignments']
+		);
+	}
+
+	/**
 	 * Build a Dashboard entity for the test harness.
 	 *
 	 * @param int $id The DB primary key.

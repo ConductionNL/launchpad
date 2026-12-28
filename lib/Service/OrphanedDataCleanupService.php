@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use DateTime;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\CleanupResult;
 use OCA\LaunchPad\Kernel\Contracts\OrphanedDataCleanupServiceInterface;
@@ -150,7 +151,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 		}
 
 		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
-		$result = CleanupResult::fromCounts(
+		$result = $this->countedResult(
 			byCategory: $byCategory,
 			durationMs: $duration,
 			skipped: $skipped,
@@ -253,19 +254,59 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 
 		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
 		if ($dryRun === true) {
-			return CleanupResult::fromDryRunCounts(
+			return $this->previewedResult(
 				byCategory: $byCategory,
 				durationMs: $duration,
 				skipped: $skipped,
 			);
 		}
 
-		return CleanupResult::fromCounts(
+		return $this->countedResult(
 			byCategory: $byCategory,
 			durationMs: $duration,
 			skipped: $skipped,
 		);
 	}//end timedPurge()
+
+	/**
+	 * The result of a scan or a real purge, with its total derived from the counts.
+	 *
+	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param array<int, string> $skipped Skipped category names.
+	 *
+	 * @return CleanupResult The result.
+	 */
+	private function countedResult(array $byCategory, int $durationMs, array $skipped): CleanupResult {
+		return new CleanupResult(
+			byCategory: $byCategory,
+			totalRows: (int)array_sum(array: array_map(callback: 'intval', array: $byCategory)),
+			durationMs: $durationMs,
+			dryRun: false,
+			scannedAt: (new DateTime())->format(format: 'Y-m-d\TH:i:s\Z'),
+			skipped: $skipped,
+		);
+	}//end countedResult()
+
+	/**
+	 * The result of a dry-run purge, flagged as one.
+	 *
+	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param array<int, string> $skipped Skipped category names.
+	 *
+	 * @return CleanupResult The result, marked as a dry run.
+	 */
+	private function previewedResult(array $byCategory, int $durationMs, array $skipped): CleanupResult {
+		return new CleanupResult(
+			byCategory: $byCategory,
+			totalRows: (int)array_sum(array: array_map(callback: 'intval', array: $byCategory)),
+			durationMs: $durationMs,
+			dryRun: true,
+			scannedAt: (new DateTime())->format(format: 'Y-m-d\TH:i:s\Z'),
+			skipped: $skipped,
+		);
+	}//end previewedResult()
 
 	/**
 	 * Run every named category's purge and collect the counts and skips.

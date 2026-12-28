@@ -106,48 +106,53 @@ class PeopleProfileProjector {
 	/**
 	 * Project a single user to the response shape.
 	 *
-	 * @param IUser       $user          The user to project.
-	 * @param bool        $showBirthdays When false, omits the birthdate field
-	 *                                   unconditionally (REQ-PPL-005).
-	 * @param string|null $viewerId      Who the profile is for.
+	 * @param IUser           $user     The user to project.
+	 * @param ProfileAudience $audience Who the profile is for; without showBirthdays the
+	 *                                  birthdate field is omitted unconditionally (REQ-PPL-005).
 	 *
 	 * @return array<string, mixed>
 	 * @spec   openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
 	 */
-	public function buildUserProfile(IUser $user, bool $showBirthdays, ?string $viewerId): array {
+	public function buildUserProfile(IUser $user, ProfileAudience $audience): array {
 		$uid = $user->getUID();
 
 		$profile = [
 			'uid' => $uid,
 			'displayName' => $user->getDisplayName(),
 			'avatarUrl' => $this->buildAvatarUrl(uid: $uid),
-			'groups' => array_values(
-				array: $this->adminTemplateService->getUserGroupIdsFor(userId: $uid)
-			),
+			'groups' => array_values(array: $this->adminTemplateService->getUserGroupIdsFor(userId: $uid)),
 		];
 
+		return array_merge($profile, self::emailField(user: $user), $this->buildAccountFields(user: $user, audience: $audience));
+	}//end buildUserProfile()
+
+	/**
+	 * The user's email address as a profile field, or nothing when it is not set.
+	 *
+	 * @param IUser $user The user.
+	 *
+	 * @return array<string, string>
+	 */
+	private static function emailField(IUser $user): array {
 		$email = $user->getEMailAddress();
 		if (is_string(value: $email) === true && $email !== '') {
-			$profile['email'] = $email;
+			return ['email' => $email];
 		}
 
-		$accountFields = $this->buildAccountFields(user: $user, showBirthdays: $showBirthdays, viewerId: $viewerId);
-
-		return array_merge($profile, $accountFields);
-	}//end buildUserProfile()
+		return [];
+	}//end emailField()
 
 	/**
 	 * Read the standard `IAccountManager` properties for a user, omitting
 	 * empty values. Birthdate is normalised to ISO-8601.
 	 *
-	 * @param IUser       $user          The user.
-	 * @param bool        $showBirthdays When false, the birthdate property is
-	 *                                   skipped even if set.
-	 * @param string|null $viewerId      Who the fields are for.
+	 * @param IUser           $user     The user.
+	 * @param ProfileAudience $audience Who the fields are for; without showBirthdays the
+	 *                                  birthdate property is skipped even if set.
 	 *
 	 * @return array<string, string>
 	 */
-	private function buildAccountFields(IUser $user, bool $showBirthdays, ?string $viewerId): array {
+	private function buildAccountFields(IUser $user, ProfileAudience $audience): array {
 		try {
 			$account = $this->accountManager->getAccount(user: $user);
 		} catch (Exception $e) {
@@ -155,8 +160,8 @@ class PeopleProfileProjector {
 		}
 
 		$fields = [];
-		foreach (self::shownProperties(showBirthdays: $showBirthdays) as $property) {
-			$value = $this->visibleValue(account: $account, property: $property, ownerId: $user->getUID(), viewerId: $viewerId);
+		foreach (self::shownProperties(showBirthdays: $audience->showBirthdays) as $property) {
+			$value = $this->visibleValue(account: $account, property: $property, ownerId: $user->getUID(), viewerId: $audience->viewerId);
 			$fields += self::accountField(property: $property, value: $value);
 		}
 

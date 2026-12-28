@@ -392,7 +392,7 @@ class WeatherService implements WeatherServiceInterface {
 			return null;
 		}
 
-		return $this->metNo->normalise(forecast: $forecast, locationInfo: ['address' => $query->location], units: $query->units);
+		return $this->metNo->normalise(forecast: $forecast, context: ['locationInfo' => ['address' => $query->location], 'units' => $query->units]);
 	}//end fetchFromPlace()
 
 	/**
@@ -490,7 +490,7 @@ class WeatherService implements WeatherServiceInterface {
 			return null;
 		}
 
-		return $this->metNo->normalise(forecast: $forecast, locationInfo: $locationInfo, units: $units);
+		return $this->metNo->normalise(forecast: $forecast, context: ['locationInfo' => $locationInfo, 'units' => $units]);
 	}//end fetchFromWeatherStatus()
 
 	/**

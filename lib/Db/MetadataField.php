@@ -263,6 +263,6 @@ class MetadataField extends Entity implements JsonSerializable {
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
 	public function matches(string $storedValue, mixed $criterion): bool {
-		return (new MetadataCriterionMatch())->matches(field: $this, storedValue: $storedValue, criterion: $criterion);
+		return (new MetadataCriterionMatch())->matches(field: $this, candidate: ['stored' => $storedValue, 'criterion' => $criterion]);
 	}//end matches()
 }//end class

@@ -120,14 +120,31 @@ class AdminDemoShowcasesController extends Controller {
 		}
 
 		try {
-			$svc    = $this->showcases->showcasesSvc;
-			$result = (($force ?? false) === true) ? $svc->reinstallShowcase(showcaseId: $id, lang: $lang) : $svc->installShowcase(showcaseId: $id, lang: $lang);
+			$result = $this->installed(showcaseId: $id, lang: $lang, force: ($force ?? false));
 		} catch (Throwable $e) {
 			return $this->installFailure(exception: $e, showcaseId: $id);
 		}
 
 		return self::installedResponse(result: $result);
 	}//end install()
+
+	/**
+	 * Install the showcase, or replace an existing install when forced.
+	 *
+	 * @param string $showcaseId The showcase id.
+	 * @param string $lang       The locale.
+	 * @param bool   $force      Whether to replace an existing install.
+	 *
+	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
+	 */
+	private function installed(string $showcaseId, string $lang, bool $force): array {
+		$svc = $this->showcases->showcasesSvc;
+		if ($force === true) {
+			return $svc->reinstallShowcase(showcaseId: $showcaseId, lang: $lang);
+		}
+
+		return $svc->installShowcase(showcaseId: $showcaseId, lang: $lang);
+	}//end installed()
 
 	/**
 	 * Answer a failed install: 404 for an unknown showcase, otherwise a

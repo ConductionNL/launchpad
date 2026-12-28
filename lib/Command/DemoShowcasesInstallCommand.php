@@ -97,7 +97,7 @@ class DemoShowcasesInstallCommand extends Command {
 		$force = (bool)$input->getOption(name: 'force');
 
 		try {
-			$result = ($force === true) ? $this->showcases->reinstallShowcase(showcaseId: $id, lang: $lang) : $this->showcases->installShowcase(showcaseId: $id, lang: $lang);
+			$result = $this->installed(showcaseId: $id, lang: $lang, force: $force);
 		} catch (Throwable $e) {
 			$output->writeln(messages: self::failureLine(exception: $e, showcaseId: $id));
 			return self::FAILURE;
@@ -109,6 +109,23 @@ class DemoShowcasesInstallCommand extends Command {
 
 		return self::SUCCESS;
 	}//end execute()
+
+	/**
+	 * Install the showcase, or replace an existing install when `--force` is given.
+	 *
+	 * @param string $showcaseId The showcase id.
+	 * @param string $lang       The locale.
+	 * @param bool   $force      Whether to replace an existing install.
+	 *
+	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
+	 */
+	private function installed(string $showcaseId, string $lang, bool $force): array {
+		if ($force === true) {
+			return $this->showcases->reinstallShowcase(showcaseId: $showcaseId, lang: $lang);
+		}
+
+		return $this->showcases->installShowcase(showcaseId: $showcaseId, lang: $lang);
+	}//end installed()
 
 	/**
 	 * The error line of a failed install.

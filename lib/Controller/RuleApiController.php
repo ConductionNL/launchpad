@@ -106,6 +106,9 @@ class RuleApiController extends Controller {
 	 *
 	 * @return JSONResponse The created rule.
 	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) $isInclude is a request field that Nextcloud binds to
+	 *                                               this parameter by name; the route's contract fixes it.
+	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-8
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */

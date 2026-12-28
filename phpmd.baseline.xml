@@ -46,7 +46,6 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/FooterService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/MetadataService.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/NewsWidgetService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Controller/AnnouncementController.php"/>

@@ -326,30 +326,35 @@ Date-based rules MUST show or hide widgets based on the current date, with optio
 Attribute-based rules MUST show or hide widgets based on user profile attributes, resolved by `UserAttributeResolver`.
 
 #### Scenario: Attribute matches with "equals" operator
+@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "equals match", and tests/Unit/Service/RuleEvaluatorServiceTest.php::testAttributeRuleDelegatesTheComparisonToTheResolver (phpunit: the rule asks the resolver for the user's value and compares it with the operator; an include rule that matches shows the widget, tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has an attribute inclusion rule with `attribute: "language", operator: "equals", value: "nl"`
 - AND user "alice" has her language set to "nl"
 - WHEN the dashboard is rendered for alice
 - THEN the widget MUST be visible
 
 #### Scenario: Attribute does not match with "equals" operator
+@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "equals is case sensitive" (phpunit: a different value does not match; an include rule that does not match hides the widget, tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has an attribute inclusion rule with `attribute: "language", operator: "equals", value: "nl"`
 - AND user "bob" has his language set to "en"
 - WHEN the dashboard is rendered for bob
 - THEN the widget MUST be hidden
 
 #### Scenario: Attribute with "not_equals" operator
+@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "not_equals differs" (phpunit); server logic with no screen of its own
 - GIVEN an attribute inclusion rule with `attribute: "language", operator: "not_equals", value: "en"`
 - AND user "carol" has her language set to "de"
 - WHEN the dashboard is rendered for carol
 - THEN the widget MUST be visible (language "de" is not equal to "en")
 
 #### Scenario: Attribute with "contains" operator
+@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "contains hit" (phpunit); server logic with no screen of its own
 - GIVEN an attribute inclusion rule with `attribute: "email", operator: "contains", value: "@company.com"`
 - AND user "dave" has email "dave@company.com"
 - WHEN the dashboard is rendered for dave
 - THEN the widget MUST be visible
 
 #### Scenario: Non-existent attribute
+@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testAttributeRuleDoesNotMatchAUserWithoutTheAttribute (phpunit: a user without the attribute never matches and the operator is never evaluated); an exclude rule that does not match leaves the widget visible (tests/Unit/Service/VisibilityCheckerTest.php::testSingleExcludeRuleNotMatching) and an include rule that does not match hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN an attribute rule referencing `attribute: "department"` which does not exist for the current user
 - WHEN the dashboard is rendered
 - THEN `UserAttributeResolver` MUST return null

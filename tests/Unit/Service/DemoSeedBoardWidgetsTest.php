@@ -459,4 +459,40 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 		$this->assertArrayHasKey(key: 'Verjaardagen', array: $seen);
 		$this->assertArrayHasKey(key: 'Vind een collega op expertise', array: $seen);
 	}//end testListPeoplePlacementsHaveNoSearchBox()
+	/**
+	 * A markdown table in a text widget a third of the board wide fits its
+	 * widget: no cell is longer than a narrow column holds, in Dutch or in
+	 * English, so the last column is not clipped (the opening hours on LpToday).
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards
+	 *
+	 * @return void
+	 */
+	public function testNarrowTextTablesFitTheirWidget(): void {
+		$english = json_decode(json: (string)file_get_contents(self::SEED), associative: true);
+		$tables  = 0;
+		foreach ([self::seed(), $english] as $seed) {
+			foreach ($seed['dashboards'] as $dashboard) {
+				foreach ($dashboard['widgets'] as $widget) {
+					if (($widget['widgetId'] ?? null) !== 'text' || (int)($widget['gridWidth'] ?? 12) > 4) {
+						continue;
+					}
+
+					preg_match_all('/^\|(.+)\|$/m', (string)($widget['content']['text'] ?? ''), $rows);
+					foreach ($rows[1] as $row) {
+						$tables++;
+						foreach (explode('|', $row) as $cell) {
+							$this->assertLessThanOrEqual(
+								maximum: 12,
+								actual: mb_strlen(trim($cell)),
+								message: ($widget['customTitle'] ?? '').': "'.trim($cell).'" is too wide for a narrow table'
+							);
+						}
+					}
+				}
+			}
+		}
+
+		$this->assertGreaterThan(minimum: 0, actual: $tables);
+	}//end testNarrowTextTablesFitTheirWidget()
 }//end class

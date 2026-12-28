@@ -1052,7 +1052,7 @@
 					"showTitle": 1,
 					"customTitle": "Working at the city office",
 					"content": {
-						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Building | Reception |\n|---|---|---|\n| Mon to Thu | 07:00–19:00 | 08:00–17:30 |\n| Friday | 07:00–17:00 | 08:00–16:00 |\n| Saturday | 09:00–12:00 | Closed |\n\nOn Saturday only Civil affairs is open.",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2036,7 +2036,7 @@
 					"showTitle": 1,
 					"customTitle": "Working at the city office",
 					"content": {
-						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Building | Reception |\n|---|---|---|\n| Mon to Thu | 07:00–19:00 | 08:00–17:30 |\n| Friday | 07:00–17:00 | 08:00–16:00 |\n| Saturday | 09:00–12:00 | Closed |\n\nOn Saturday only Civil affairs is open.",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",

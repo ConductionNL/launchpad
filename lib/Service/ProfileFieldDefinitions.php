@@ -57,26 +57,39 @@ class ProfileFieldDefinitions {
 		}
 
 		$result = [];
-		$seen = [];
 		foreach (array_values(array: $raw) as $entry) {
-			$definition = $this->validateDefinition(entry: $entry);
-			if (isset($seen[$definition['key']]) === true) {
-				throw new InvalidArgumentException(message: 'Duplicate field key: ' . $definition['key']);
-			}
-
-			$seen[$definition['key']] = true;
-			if ($definition['startDate'] === true) {
-				// REQ-PEX-005: marking another field as the start date unmarks the previous one.
-				$result = array_map(callback: static fn (array $earlier): array => array_merge($earlier, ['startDate' => false]), array: $result);
-			}
-
-			$result[] = $definition;
+			$result = self::withDefinition(definitions: $result, definition: $this->validateDefinition(entry: $entry));
 		}
 
 		self::requireOneDepartmentAtMost(definitions: $result);
 
 		return $result;
 	}//end validate()
+
+	/**
+	 * The checked definitions with one more at the end; its key must be new, and a start date unmarks the earlier one.
+	 *
+	 * @param array<int, array<string, mixed>> $definitions The definitions checked so far.
+	 * @param array<string, mixed>             $definition  The next checked definition.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 *
+	 * @throws InvalidArgumentException When the key is already taken.
+	 */
+	private static function withDefinition(array $definitions, array $definition): array {
+		if (in_array(needle: $definition['key'], haystack: array_column(array: $definitions, column_key: 'key'), strict: true) === true) {
+			throw new InvalidArgumentException(message: 'Duplicate field key: ' . $definition['key']);
+		}
+
+		if ($definition['startDate'] === true) {
+			// REQ-PEX-005: marking another field as the start date unmarks the previous one.
+			$definitions = array_map(callback: static fn (array $earlier): array => array_merge($earlier, ['startDate' => false]), array: $definitions);
+		}
+
+		$definitions[] = $definition;
+
+		return $definitions;
+	}//end withDefinition()
 
 	/**
 	 * At most one field is the department of read confirmations (REQ-ACK-010).

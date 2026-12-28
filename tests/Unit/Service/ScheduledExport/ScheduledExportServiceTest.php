@@ -281,7 +281,7 @@ class ScheduledExportServiceTest extends TestCase {
 	public function testSetEnabledAndDelete(): void {
 		$this->store->method('find')->willReturn($this->export() + ['id' => 'e1', 'owner' => 'alice', 'createdBy' => 'alice', 'runTimezone' => 'Europe/Amsterdam', 'nextRunAt' => '2026-11-16T09:00:00+01:00']);
 		$this->store->method('save')->willReturnArgument(1);
-		$this->store->expects($this->once())->method('delete')->with('e1')->willReturn(true);
+		$this->store->expects($this->once())->method('delete')->with('scheduled_export', 'e1')->willReturn(true);
 
 		$this->assertFalse($this->service->setEnabled(id: 'e1', enabled: false, userId: 'alice')['enabled']);
 		$this->service->delete(id: 'e1', userId: 'alice');

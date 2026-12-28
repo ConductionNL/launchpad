@@ -20,7 +20,7 @@
     {
       "id": 3,
       "title": "3. Proof: the Workspace budget and workspace-first-paint in a full CI dispatch of ci.yml on the branch (before: dispatch 50532477850, 1429 ms, +727 over the floor, first content 1137 ms)",
-      "status": "pending"
+      "status": "done"
     },
     {
       "id": 4,

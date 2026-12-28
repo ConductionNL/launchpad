@@ -136,10 +136,11 @@ class AdminCleanupControllerEnvelopeTest extends TestCase {
 		$this->registry->method('getCategoryNames')->willReturn(['expired_locks']);
 		$asked = null;
 		$this->cleanupService->expects($this->once())
-			->method('purge')
+			->method('previewPurge')
 			->willReturnCallback(
-				function (array $categoryNames, bool $dryRun) use (&$asked): CleanupResult {
-					$asked = $dryRun;
+				function (array $categoryNames) use (&$asked): CleanupResult {
+					$dryRun = true;
+					$asked  = $dryRun;
 
 					return new CleanupResult(
 						byCategory: ['expired_locks' => 4],

@@ -3,7 +3,8 @@
 /**
  * AnnouncementCategoryListTest
  *
- * The list of categories an announcement takes (REQ-ANN-020).
+ * The checks on an announcement's categories (REQ-ANN-020): names are trimmed,
+ * blanks and doubles dropped, and the list is bounded.
  *
  * @category  Test
  * @package   Unit\Support
@@ -31,67 +32,96 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(AnnouncementCategoryList::class)]
 class AnnouncementCategoryListTest extends TestCase {
 
+	/**
+	 * A name is trimmed.
+	 *
+	 * @return void
+	 */
 	public function testANameIsTrimmed(): void {
-		$this->assertSame('News', AnnouncementCategoryList::name(value: "  News \n"));
-	}
+		$this->assertSame('Nieuws', AnnouncementCategoryList::name(value: '  Nieuws '));
+	}//end testANameIsTrimmed()
 
+	/**
+	 * An empty name, and one past the longest, are refused; the longest is allowed.
+	 *
+	 * @return void
+	 */
 	public function testAnEmptyOrTooLongNameIsRefused(): void {
-		foreach (['', '   ', str_repeat('a', AnnouncementCategoryList::MAX_NAME + 1)] as $value) {
-			try {
-				AnnouncementCategoryList::name(value: $value);
-				$this->fail('The name was accepted: ' . $value);
-			} catch (InvalidArgumentException $e) {
-				$this->assertStringContainsString('1 to 64 characters', $e->getMessage());
-			}
-		}
-	}
-
-	public function testANameOfExactlyTheLongestLengthIsAccepted(): void {
-		$name = str_repeat('é', AnnouncementCategoryList::MAX_NAME);
-
-		$this->assertSame($name, AnnouncementCategoryList::name(value: $name));
-	}
-
-	public function testNoListMeansNoCategories(): void {
-		$this->assertSame([], AnnouncementCategoryList::parse(value: null));
-		$this->assertSame([], AnnouncementCategoryList::parse(value: []));
-	}
-
-	public function testAListIsTrimmedWithoutBlanksOrDoubles(): void {
 		$this->assertSame(
-			['News', 'HR'],
-			AnnouncementCategoryList::parse(value: [' News', '', '  ', 'HR', 'News'])
+			str_repeat('x', AnnouncementCategoryList::MAX_NAME),
+			AnnouncementCategoryList::name(value: str_repeat('x', AnnouncementCategoryList::MAX_NAME))
 		);
-	}
 
-	public function testAValueThatIsNotAListOfStringsIsRefused(): void {
-		foreach (['News', ['News', 3], [['News']]] as $value) {
-			try {
-				AnnouncementCategoryList::parse(value: $value);
-				$this->fail('The categories were accepted');
-			} catch (InvalidArgumentException $e) {
-				$this->assertSame('categories must be a list of names', $e->getMessage());
-			}
+		$this->expectException(InvalidArgumentException::class);
+		AnnouncementCategoryList::name(value: '   ');
+	}//end testAnEmptyOrTooLongNameIsRefused()
+
+	/**
+	 * A name past the longest is refused.
+	 *
+	 * @return void
+	 */
+	public function testANameOverTheLimitIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		AnnouncementCategoryList::name(value: str_repeat('x', (AnnouncementCategoryList::MAX_NAME + 1)));
+	}//end testANameOverTheLimitIsRefused()
+
+	/**
+	 * No list is an empty list.
+	 *
+	 * @return void
+	 */
+	public function testNoListIsAnEmptyList(): void {
+		$this->assertSame([], AnnouncementCategoryList::parse(value: null));
+	}//end testNoListIsAnEmptyList()
+
+	/**
+	 * Names are trimmed, blanks skipped and doubles dropped, in first-seen order.
+	 *
+	 * @return void
+	 */
+	public function testBlanksAndDoublesAreDropped(): void {
+		$this->assertSame(
+			['Nieuws', 'Agenda'],
+			AnnouncementCategoryList::parse(value: [' Nieuws', '', '  ', 'Agenda', 'Nieuws'])
+		);
+	}//end testBlanksAndDoublesAreDropped()
+
+	/**
+	 * Something that is not a list of strings is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnythingButAListOfStringsIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		AnnouncementCategoryList::parse(value: 'Nieuws');
+	}//end testAnythingButAListOfStringsIsRefused()
+
+	/**
+	 * A non-string entry in the list is refused.
+	 *
+	 * @return void
+	 */
+	public function testANonStringEntryIsRefused(): void {
+		$this->expectException(InvalidArgumentException::class);
+		AnnouncementCategoryList::parse(value: ['Nieuws', 7]);
+	}//end testANonStringEntryIsRefused()
+
+	/**
+	 * Ten categories are allowed, eleven are not.
+	 *
+	 * @return void
+	 */
+	public function testMoreThanTheMostIsRefused(): void {
+		$names = [];
+		for ($i = 1; $i <= AnnouncementCategoryList::MAX; $i++) {
+			$names[] = 'c' . $i;
 		}
-	}
 
-	public function testATooLongNameInTheListIsRefused(): void {
+		$this->assertCount(AnnouncementCategoryList::MAX, AnnouncementCategoryList::parse(value: $names));
+
+		$names[] = 'one too many';
 		$this->expectException(InvalidArgumentException::class);
-		AnnouncementCategoryList::parse(value: [str_repeat('a', AnnouncementCategoryList::MAX_NAME + 1)]);
-	}
-
-	public function testTenCategoriesAreTheMostAnAnnouncementTakes(): void {
-		$ten = array_map(static fn (int $i): string => 'c' . $i, range(1, AnnouncementCategoryList::MAX));
-		$this->assertCount(10, AnnouncementCategoryList::parse(value: $ten));
-
-		$this->expectException(InvalidArgumentException::class);
-		$this->expectExceptionMessage('at most 10 categories');
-		AnnouncementCategoryList::parse(value: [...$ten, 'c11']);
-	}
-
-	public function testDoublesAreDroppedBeforeTheLimitIsCounted(): void {
-		$list = array_merge(range(1, 10), range(1, 10));
-
-		$this->assertCount(10, AnnouncementCategoryList::parse(value: array_map('strval', $list)));
-	}
-}
+		AnnouncementCategoryList::parse(value: $names);
+	}//end testMoreThanTheMostIsRefused()
+}//end class

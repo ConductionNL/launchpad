@@ -24,3 +24,5 @@ dashboard yet" box above the hero. Pages are manifest configuration over configu
 
 ## Out of scope
 The server side of the leaf (register.d overlay, `DashboardDiscussionMirror`, the listener) is unchanged.
+
+Synced into the living dashboard-talk-leaf spec (REQ-LEAF-002 renamed and rewritten, REQ-LEAF-004 updated). Checked on a seeded instance with Talk on 27 Dec 2026: on the group dashboard "Vandaag" a placed discussion widget first said the conversation was switched off in the Sharing tab. With the conversation switched on, it showed that no conversation was linked yet. Once a Talk group room for the dashboard existed, it rendered that room. A user outside the dashboard's groups does not reach the dashboard, and the leaf answers that user 404.

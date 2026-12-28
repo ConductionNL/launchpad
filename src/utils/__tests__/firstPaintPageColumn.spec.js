@@ -12,7 +12,7 @@ const template = readFileSync(
 	'utf8',
 )
 
-// @spec openspec/changes/first-paint-page-column/specs/first-paint-shell/spec.md#requirement-req-fps-012-the-shell-keeps-the-loaded-pages-column
+// @spec openspec/specs/first-paint-shell/spec.md#requirement-req-fps-014-the-shell-keeps-the-loaded-pages-column
 describe('the first-paint shell keeps the loaded page column', () => {
 	it('centres its region in --lp-first-paint-column-width with the 20px inset, full width by default', () => {
 		const region = (template.match(/\.lp-fp__c\{[^}]*\}/) ?? [''])[0]

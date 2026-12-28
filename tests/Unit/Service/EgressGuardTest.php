@@ -153,6 +153,7 @@ class EgressGuardTest extends TestCase {
 			}
 
 			$this->assertSame(expected: $expected, actual: EgressGuard::mayReachPrivate(appConfig: $config), message: $hatch.'/'.$mode);
+			$this->assertSame(expected: $expected, actual: $guard->allowsPrivateReach(appConfig: $config), message: $hatch.'/'.$mode);
 			$this->assertSame(
 				expected: $refused,
 				actual: $guard->refusalFor(url: $url, appConfig: $config),

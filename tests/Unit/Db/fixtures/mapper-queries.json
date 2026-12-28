@@ -90,6 +90,26 @@
             ],
             "outcome": "returned OCA\\LaunchPad\\Db\\Acknowledgement {\"id\":5,\"announcementKey\":null,\"userId\":null,\"contentVersion\":1,\"acknowledgedAt\":null}"
         },
+        "findAllReceipts all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_acknowledgements\", null)",
+                "qb1.orderBy(\"id\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findAllReceipts rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_acknowledgements\", null)",
+                "qb1.orderBy(\"id\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Acknowledgement {\\\"id\\\":5,\\\"announcementKey\\\":null,\\\"userId\\\":null,\\\"contentVersion\\\":1,\\\"acknowledgedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Acknowledgement {\\\"id\\\":6,\\\"announcementKey\\\":null,\\\"userId\\\":null,\\\"contentVersion\\\":1,\\\"acknowledgedAt\\\":null}\"]"
+        },
         "findByAnnouncement all": {
             "calls": [
                 "qb1 new",

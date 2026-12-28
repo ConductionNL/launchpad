@@ -105,6 +105,21 @@ class AcknowledgementMapper extends QBMapper {
 	}//end findOneFor()
 
 	/**
+	 * Every stored confirmation in id order: the rows the one-off copy into the register reads.
+	 *
+	 * @return list<Acknowledgement> The confirmations.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 */
+	public function findAllReceipts(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->getTableName())
+			->orderBy(sort: 'id', order: 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findAllReceipts()
+
+	/**
 	 * Find every receipt for an announcement at a given content version.
 	 * Backs the read-receipt report (REQ-ACK-004).
 	 *

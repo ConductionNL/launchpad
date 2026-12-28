@@ -163,11 +163,11 @@ class DashboardShareApiController extends Controller {
 
 		return $this->respond(
 			operation: function () use ($shareId): DataResponse {
-				$this->shareService->removeShare(
+				$dashboardId = $this->shareService->removeShare(
 					shareId: $shareId,
 					callerId: $this->userId
 				);
-				$this->tools->audienceChanged(ownerId: $this->userId);
+				$this->tools->audienceChanged(dashboardId: $dashboardId);
 				return new DataResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 			},
 			notFound: 'Share not found'
@@ -233,13 +233,16 @@ class DashboardShareApiController extends Controller {
 		}
 
 		try {
-			$count = $this->shareService->revokeAllForRecipient(
+			$dashboardIds = $this->shareService->revokeAllForRecipient(
 				shareType: $shareType,
 				shareWith: $shareWith,
 				callerId: $this->userId
 			);
-			$this->tools->audienceChanged(ownerId: $this->userId);
-			return new DataResponse(data: ['deleted' => $count]);
+			foreach ($dashboardIds as $dashboardId) {
+				$this->tools->audienceChanged(dashboardId: $dashboardId);
+			}
+
+			return new DataResponse(data: ['deleted' => count($dashboardIds)]);
 		} catch (InvalidArgumentException $e) {
 			return new DataResponse(
 				data: ['error' => $e->getMessage()],

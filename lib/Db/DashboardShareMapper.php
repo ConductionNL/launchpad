@@ -371,6 +371,45 @@ class DashboardShareMapper extends QBMapper {
 	}//end deleteByOwnerAndRecipient()
 
 	/**
+	 * The ids of the dashboards one owner shares with the named recipient.
+	 *
+	 * @param string $shareType The share type.
+	 * @param string $shareWith The recipient user/group ID.
+	 * @param string $ownerId   The dashboard owner.
+	 *
+	 * @return list<int> The dashboard ids.
+	 *
+	 * @spec openspec/specs/dashboard-sharing/spec.md
+	 */
+	public function findDashboardIdsByOwnerAndRecipient(
+		string $shareType,
+		string $shareWith,
+		string $ownerId,
+	): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectDistinct('dashboard_id')
+			->from(from: $this->getTableName())
+			->where(
+				$qb->expr()->in(
+					x: 'dashboard_id',
+					y: $this->dashboardIdsOwnedBy(qb: $qb, ownerId: $ownerId)
+				)
+			)
+			->andWhere($this->columnEquals(qb: $qb, column: 'share_type', value: $shareType))
+			->andWhere($this->columnEquals(qb: $qb, column: 'share_with', value: $shareWith));
+
+		$result = $qb->executeQuery();
+		$ids    = [];
+		while (($row = $result->fetch()) !== false) {
+			$ids[] = (int)$row['dashboard_id'];
+		}
+
+		$result->closeCursor();
+
+		return $ids;
+	}//end findDashboardIdsByOwnerAndRecipient()
+
+	/**
 	 * The subquery of the dashboards one user owns, bound on the caller's builder.
 	 *
 	 * @param IQueryBuilder $qb      The builder the value is bound on.

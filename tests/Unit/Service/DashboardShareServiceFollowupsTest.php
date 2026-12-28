@@ -329,6 +329,20 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 		);
 	}//end testReplaceSharesRejectsInvalidShareType()
 
+	/**
+	 * Removing a share answers the dashboard it was on.
+	 *
+	 * @return void
+	 */
+	public function testRemoveShareAnswersItsDashboard(): void {
+		$share = $this->makeShare(id: 3, dashboardId: 7, shareType: 'user', shareWith: 'bob');
+		$this->shareMapper->method('find')->with(3)->willReturn($share);
+		$this->dashboardMapper->method('find')->with(7)->willReturn($this->makeDashboard(id: 7, userId: 'alice'));
+		$this->shareMapper->expects($this->once())->method('delete')->with($share);
+
+		$this->assertSame(7, $this->service->removeShare(shareId: 3, callerId: 'alice'));
+	}//end testRemoveShareAnswersItsDashboard()
+
 	// =========================================================================
 	// revokeAllForRecipient tests
 	// =========================================================================
@@ -340,17 +354,21 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 	 */
 	public function testRevokeAllForRecipientRemovesOnlyCallerOwnedShares(): void {
 		$this->shareMapper->expects($this->once())
+			->method('findDashboardIdsByOwnerAndRecipient')
+			->with('user', 'bob', 'alice')
+			->willReturn([4, 9]);
+		$this->shareMapper->expects($this->once())
 			->method('deleteByOwnerAndRecipient')
 			->with('user', 'bob', 'alice')
 			->willReturn(2);
 
-		$count = $this->service->revokeAllForRecipient(
+		$dashboardIds = $this->service->revokeAllForRecipient(
 			shareType: 'user',
 			shareWith: 'bob',
 			callerId: 'alice'
 		);
 
-		$this->assertSame(2, $count);
+		$this->assertSame([4, 9], $dashboardIds);
 	}//end testRevokeAllForRecipientRemovesOnlyCallerOwnedShares()
 
 	/**
@@ -374,19 +392,34 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRevokeAllForRecipientWorksForGroupType(): void {
+		$this->shareMapper->method('findDashboardIdsByOwnerAndRecipient')
+			->with('group', 'marketing', 'alice')
+			->willReturn([4, 5, 6]);
 		$this->shareMapper->expects($this->once())
 			->method('deleteByOwnerAndRecipient')
 			->with('group', 'marketing', 'alice')
 			->willReturn(3);
 
-		$count = $this->service->revokeAllForRecipient(
+		$dashboardIds = $this->service->revokeAllForRecipient(
 			shareType: 'group',
 			shareWith: 'marketing',
 			callerId: 'alice'
 		);
 
-		$this->assertSame(3, $count);
+		$this->assertSame([4, 5, 6], $dashboardIds);
 	}//end testRevokeAllForRecipientWorksForGroupType()
+
+	/**
+	 * A recipient with no share on the caller's dashboards deletes nothing.
+	 *
+	 * @return void
+	 */
+	public function testRevokeAllForRecipientWithoutSharesDeletesNothing(): void {
+		$this->shareMapper->method('findDashboardIdsByOwnerAndRecipient')->willReturn([]);
+		$this->shareMapper->expects($this->never())->method('deleteByOwnerAndRecipient');
+
+		$this->assertSame([], $this->service->revokeAllForRecipient(shareType: 'user', shareWith: 'bob', callerId: 'alice'));
+	}//end testRevokeAllForRecipientWithoutSharesDeletesNothing()
 
 	// =========================================================================
 	// resolveSharedDashboards / ownership tests

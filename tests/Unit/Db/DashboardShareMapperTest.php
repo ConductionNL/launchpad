@@ -224,6 +224,28 @@ class DashboardShareMapperTest extends TestCase {
 	}//end testDeleteByOwnerAndRecipientScopesToTheOwnersDashboards()
 
 	/**
+	 * The dashboards an owner shares with a recipient are read through the same owner subquery, as ids.
+	 *
+	 * @return void
+	 */
+	public function testFindDashboardIdsByOwnerAndRecipientScopesToTheOwnersDashboards(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['dashboard_id' => '4'], ['dashboard_id' => '9']];
+
+		$ids = (new DashboardShareMapper($recorder->connection()))->findDashboardIdsByOwnerAndRecipient('user', 'bob', 'owner');
+
+		$this->assertSame(expected: [4, 9], actual: $ids);
+		$this->assertContains(needle: 'qb1.selectDistinct("dashboard_id")', haystack: $recorder->calls);
+		$this->assertContains(
+			needle: 'qb1.createFunction("(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1)")',
+			haystack: $recorder->calls
+		);
+		$this->assertContains(needle: 'qb1.expr.eq("share_type", ":p2", null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.expr.eq("share_with", ":p3", null)', haystack: $recorder->calls);
+		$this->assertSame(expected: [], actual: preg_grep('/^qb2\./', $recorder->calls), message: 'one query builder binds every value');
+	}//end testFindDashboardIdsByOwnerAndRecipientScopesToTheOwnersDashboards()
+
+	/**
 	 * Deleting by dashboard uuid selects the dashboard id by its bound uuid.
 	 *
 	 * @return void

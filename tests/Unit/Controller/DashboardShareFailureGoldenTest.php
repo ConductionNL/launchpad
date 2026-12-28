@@ -211,6 +211,10 @@ class DashboardShareFailureGoldenTest extends TestCase {
 			return 0;
 		});
 
+		$shares->method('findDashboardIdsByOwnerAndRecipient')->willReturnCallback(static function () use ($readFails): array {
+			$readFails();
+			return [1, 2];
+		});
 		$shares->method('deleteByOwnerAndRecipient')->willReturnCallback(static function (string $shareType, string $shareWith, string $ownerId) use ($writeFails): int {
 			$writeFails('revoke ' . $shareType . ':' . $shareWith . ' owner ' . $ownerId);
 			return 2;

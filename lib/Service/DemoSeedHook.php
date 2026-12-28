@@ -94,21 +94,19 @@ class DemoSeedHook {
 
 		$this->markSetUp();
 		$this->writePreferences(preferences: (array)($options['preferences'] ?? []));
-		return $this->record(seed: $seed, report: $report, settings: (array)($options['userSettings'] ?? []));
+		return self::record(report: $report, wrote: $this->writeUserSettings(seed: $seed, settings: (array)($options['userSettings'] ?? [])));
 	}//end apply()
 
 	/**
 	 * What apply() returns: the created boards and, when any were written, the user settings.
 	 *
-	 * @param string                           $seed     The seed id.
-	 * @param array<string, mixed>             $report   What the load did.
-	 * @param array<int, array<string, mixed>> $settings The `userSettings` option.
+	 * @param array<string, mixed>             $report What the load did.
+	 * @param list<array<string, mixed>>       $wrote  The user settings written.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function record(string $seed, array $report, array $settings): array {
+	private static function record(array $report, array $wrote): array {
 		$record = self::createdBoards(report: $report);
-		$wrote  = $this->writeUserSettings(seed: $seed, settings: $settings);
 		if ($wrote !== []) {
 			$record['settings'] = $wrote;
 		}

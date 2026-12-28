@@ -103,7 +103,6 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 - THEN the system MUST create a rule that shows the widget only for users with language set to "nl"
 
 #### Scenario: Create rule with invalid ruleType
-@e2e exclude covered by tests/Unit/Controller/RuleApiControllerAddRuleTest.php::testUnknownRuleTypeIsABadRequestNamingTheRuleType (phpunit: an unknown ruleType answers 400 and names ruleType); the rule API is a controller contract with no screen of its own
 - GIVEN widget placement id 10 on alice's dashboard
 - WHEN she sends POST /api/widgets/10/rules with body `{"ruleType": "weather", "ruleConfig": {}, "isInclude": true}`
 - THEN the system SHOULD return HTTP 400 with an error indicating the ruleType is invalid
@@ -129,13 +128,11 @@ Users MUST be able to retrieve all conditional rules for a widget placement they
 - AND each rule MUST include: id, widgetPlacementId, ruleType, ruleConfig, isInclude, createdAt
 
 #### Scenario: List rules for a placement with no rules
-@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesReturnsAnEmptyListForAnUnruledPlacement (phpunit: an unruled placement answers an empty list); the rule API is a controller contract with no screen of its own
 - GIVEN widget placement id 11 has no conditional rules
 - WHEN the user sends GET /api/widgets/11/rules
 - THEN the system MUST return HTTP 200 with an empty array
 
 #### Scenario: List rules for another user's placement
-@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesAnswersANonOwnerWith403 and ::testGetRulesRefusesANonOwnerWithoutReadingTheRules (phpunit: a non-owner gets 403 and the rules are never read); the rule API is a controller contract with no screen of its own
 - GIVEN widget placement id 10 belongs to alice's dashboard
 - WHEN user "bob" sends GET /api/widgets/10/rules
 - THEN the system MUST return HTTP 403 (via `verifyPlacementOwnership()`)
@@ -211,14 +208,12 @@ Users MUST be able to remove conditional rules from their widget placements, wit
 Group-based rules MUST show or hide widgets based on the current user's Nextcloud group memberships, resolved via `IGroupManager::getUserGroupIds()`.
 
 #### Scenario: User is in a matching group (inclusion rule)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: a group rule matches when the user shares a group); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing", "sales"]`
 - AND user "alice" is a member of the "marketing" group
 - WHEN the dashboard is rendered for alice
 - THEN the widget MUST be visible (rule matches, isInclude=true means show)
 
 #### Scenario: User is not in any matching group (inclusion rule)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleDoesNotMatchADisjointUser (phpunit: a user with no shared group does not match); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing", "sales"]`
 - AND user "bob" is a member of only the "engineering" group
 - WHEN the dashboard is rendered for bob
@@ -231,14 +226,12 @@ Group-based rules MUST show or hide widgets based on the current user's Nextclou
 - THEN the widget MUST be hidden (rule matches, isInclude=false means hide on match)
 
 #### Scenario: User in multiple groups with partial match
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleMatchesWhenTheUserSharesAGroup (phpunit: sharing one group is enough); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: ["marketing"]`
 - AND user "dave" is a member of groups ["engineering", "marketing", "all-staff"]
 - WHEN the dashboard is rendered for dave
 - THEN the widget MUST be visible (user is in at least one of the specified groups via `array_intersect()`)
 
 #### Scenario: Empty groups array in rule config
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testGroupRuleWithoutTargetGroupsNeverMatches (phpunit: a group rule without target groups never matches); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a group inclusion rule with `groups: []`
 - WHEN the dashboard is rendered
 - THEN the rule MUST evaluate as not matching (empty target groups returns false)
@@ -249,21 +242,18 @@ Group-based rules MUST show or hide widgets based on the current user's Nextclou
 Time-based rules MUST show or hide widgets based on the current time of day using the server's local time via `new DateTime()`.
 
 #### Scenario: Current time is within the time window (inclusion rule)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testTimeRule, data sets "inside the window" and "on the end minute" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a time inclusion rule with `startTime: "09:00", endTime: "17:00"`
 - AND the current server time is 14:30
 - WHEN the dashboard is rendered
 - THEN the widget MUST be visible
 
 #### Scenario: Current time is outside the time window (inclusion rule)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testTimeRule, data sets "before the window" and "after the window" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a time inclusion rule with `startTime: "09:00", endTime: "17:00"`
 - AND the current server time is 20:00
 - WHEN the dashboard is rendered
 - THEN the widget MUST be hidden
 
 #### Scenario: Time window spanning midnight
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testTimeRule, data sets "night window at 02:00", "night window at 23:00" and "night window at noon" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a time inclusion rule with `startTime: "22:00", endTime: "06:00"`
 - AND the current server time is 02:00
 - WHEN the dashboard is rendered
@@ -279,7 +269,6 @@ Time-based rules MUST show or hide widgets based on the current time of day usin
 - NOTE: The `timezone` field in ruleConfig is NOT supported. `RuleEvaluatorService` creates `new DateTime()` which uses the server's default timezone.
 
 #### Scenario: Time rule with day-of-week filter
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testTimeRule, data sets "listed day" and "unlisted day" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a time inclusion rule with `startTime: "09:00", endTime: "17:00", days: ["mon", "tue", "wed", "thu", "fri"]`
 - AND the current server day is "sat" (Saturday)
 - WHEN the dashboard is rendered
@@ -293,7 +282,6 @@ Time-based rules MUST show or hide widgets based on the current time of day usin
 - THEN the widget MUST be visible (no day filter means all days are allowed)
 
 #### Scenario: Time rule with default start and end times
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testTimeRule, data set "no config is the whole day" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN a time inclusion rule with neither `startTime` nor `endTime` specified
 - WHEN the rule is evaluated
 - THEN `startTime` MUST default to `"00:00"` and `endTime` MUST default to `"23:59"`
@@ -304,35 +292,30 @@ Time-based rules MUST show or hide widgets based on the current time of day usin
 Date-based rules MUST show or hide widgets based on the current date, with optional open-ended ranges.
 
 #### Scenario: Current date is within the date range (inclusion rule)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testDateRule, data set "inside" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a date inclusion rule with `startDate: "2026-12-01", endDate: "2026-12-31"`
 - AND today is 2026-12-15
 - WHEN the dashboard is rendered
 - THEN the widget MUST be visible
 
 #### Scenario: Current date is outside the date range (inclusion rule)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testDateRule, data sets "before" and "after" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has a date inclusion rule with `startDate: "2026-12-01", endDate: "2026-12-31"`
 - AND today is 2026-11-15
 - WHEN the dashboard is rendered
 - THEN the widget MUST be hidden
 
 #### Scenario: Open-ended date range (no end date)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testDateRule, data set "open end" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN a date inclusion rule with `startDate: "2026-01-01"` and no `endDate`
 - AND today is 2027-06-15
 - WHEN the dashboard is rendered
 - THEN the widget MUST be visible (no endDate means the rule matches indefinitely from the start date)
 
 #### Scenario: Open-ended date range (no start date)
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testDateRule, data set "open start" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN a date inclusion rule with `endDate: "2026-12-31"` and no `startDate`
 - AND today is 2025-06-15
 - WHEN the dashboard is rendered
 - THEN the widget MUST be visible (no startDate means matches from the beginning of time)
 
 #### Scenario: Date range boundary inclusivity
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testDateRule, data sets "first day" and "last day" (phpunit); an include rule that matches shows the widget and one that does not hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching and ::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN a date inclusion rule with `startDate: "2026-12-01", endDate: "2026-12-31"`
 - AND today is 2026-12-01 (the start date)
 - WHEN the dashboard is rendered
@@ -343,35 +326,30 @@ Date-based rules MUST show or hide widgets based on the current date, with optio
 Attribute-based rules MUST show or hide widgets based on user profile attributes, resolved by `UserAttributeResolver`.
 
 #### Scenario: Attribute matches with "equals" operator
-@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "equals match", and tests/Unit/Service/RuleEvaluatorServiceTest.php::testAttributeRuleDelegatesTheComparisonToTheResolver (phpunit: the rule asks the resolver for the user's value and compares it with the operator; an include rule that matches shows the widget, tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has an attribute inclusion rule with `attribute: "language", operator: "equals", value: "nl"`
 - AND user "alice" has her language set to "nl"
 - WHEN the dashboard is rendered for alice
 - THEN the widget MUST be visible
 
 #### Scenario: Attribute does not match with "equals" operator
-@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "equals is case sensitive" (phpunit: a different value does not match; an include rule that does not match hides the widget, tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN widget placement id 10 has an attribute inclusion rule with `attribute: "language", operator: "equals", value: "nl"`
 - AND user "bob" has his language set to "en"
 - WHEN the dashboard is rendered for bob
 - THEN the widget MUST be hidden
 
 #### Scenario: Attribute with "not_equals" operator
-@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "not_equals differs" (phpunit); server logic with no screen of its own
 - GIVEN an attribute inclusion rule with `attribute: "language", operator: "not_equals", value: "en"`
 - AND user "carol" has her language set to "de"
 - WHEN the dashboard is rendered for carol
 - THEN the widget MUST be visible (language "de" is not equal to "en")
 
 #### Scenario: Attribute with "contains" operator
-@e2e exclude covered by tests/Unit/Service/UserAttributeResolverTest.php::testEvaluateOperator, data set "contains hit" (phpunit); server logic with no screen of its own
 - GIVEN an attribute inclusion rule with `attribute: "email", operator: "contains", value: "@company.com"`
 - AND user "dave" has email "dave@company.com"
 - WHEN the dashboard is rendered for dave
 - THEN the widget MUST be visible
 
 #### Scenario: Non-existent attribute
-@e2e exclude covered by tests/Unit/Service/RuleEvaluatorServiceTest.php::testAttributeRuleDoesNotMatchAUserWithoutTheAttribute (phpunit: a user without the attribute never matches and the operator is never evaluated); an exclude rule that does not match leaves the widget visible (tests/Unit/Service/VisibilityCheckerTest.php::testSingleExcludeRuleNotMatching) and an include rule that does not match hides it (tests/Unit/Service/VisibilityCheckerTest.php::testSingleIncludeRuleNotMatching); server logic with no screen of its own
 - GIVEN an attribute rule referencing `attribute: "department"` which does not exist for the current user
 - WHEN the dashboard is rendered
 - THEN `UserAttributeResolver` MUST return null
@@ -384,7 +362,6 @@ Attribute-based rules MUST show or hide widgets based on user profile attributes
 When a widget placement has multiple conditional rules, they MUST be combined using the VisibilityChecker logic: include rules use OR (at least one must match), exclude rules use AND (any match hides).
 
 #### Scenario: Multiple include rules -- at least one matches
-@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testIncludeRulesOrLogicOneMatches (phpunit: with two include rules where the first does not match and the second does, the widget is visible); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has two inclusion rules:
   - Rule 1: group rule, groups: ["marketing"] -- user is NOT in marketing
   - Rule 2: group rule, groups: ["sales"] -- user IS in sales
@@ -392,7 +369,6 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST be visible (at least one include rule matches -- OR logic)
 
 #### Scenario: Multiple include rules -- none match
-@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testIncludeRulesOrLogicNoneMatch (phpunit: no include rule matches, so the widget is hidden); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has two inclusion rules:
   - Rule 1: group rule, groups: ["marketing"] -- user is NOT in marketing
   - Rule 2: time rule, 09:00-17:00 -- current time is 20:00
@@ -400,7 +376,6 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST be hidden (no include rule matches)
 
 #### Scenario: Exclude rule overrides include
-@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testMixedRulesIncludePassesExcludeFails (phpunit: a matching include rule and a matching exclude rule hide the widget); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has:
   - Rule 1: group inclusion rule, groups: ["marketing"] -- user is in marketing (matches)
   - Rule 2: date exclusion rule, 2026-07-01 to 2026-07-31 -- today is 2026-07-15 (matches)
@@ -414,7 +389,6 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST default to visible (no rules means no restrictions)
 
 #### Scenario: No include rules but exclude rules exist
-@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testSingleExcludeRuleNotMatching (phpunit: an exclude rule that does not match leaves the widget visible when there is no include rule); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has only exclusion rules (no inclusion rules)
 - AND no exclusion rule matches
 - WHEN the dashboard is rendered
@@ -507,7 +481,6 @@ The admin settings tab "Versioning and audit" MUST list every widget placement, 
 A widget placement SHALL store how its include rules combine in `ruleMatch`: `any` (one include rule that matches is enough, the behaviour of REQ-VIS-009) or `all` (every include rule must match). A placement without a stored mode SHALL read as `any`, so every existing dashboard stays as it is. Exclude rules SHALL keep hiding the widget when any of them matches, in both modes. The mode SHALL be evaluated in `VisibilityChecker`, the one place the rules are combined, at render time and in the preview. `PUT /api/widgets/{placementId}` SHALL accept only `any` or `all` (HTTP 400 otherwise), and only from the dashboard owner or an administrator (HTTP 403 otherwise). Copying a dashboard, a template and an export SHALL carry the mode.
 
 #### Scenario: All rules must match
-@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testAllModeNeedsEveryIncludeRule (phpunit: in all mode one failing include rule hides the widget, in any mode the same rules show it); the rule combination is server logic with no screen of its own
 
 - **GIVEN** widget placement 10 has `ruleMatch: all` and two include rules: group KCC and Monday to Friday 08:00 to 17:00
 - **AND** the user is in KCC and it is Saturday 10:00
@@ -515,7 +488,6 @@ A widget placement SHALL store how its include rules combine in `ruleMatch`: `an
 - **THEN** the widget MUST be hidden, because the time rule does not match
 
 #### Scenario: One rule is enough
-@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testAllModeNeedsEveryIncludeRule (phpunit: in any mode one matching include rule shows the widget that all mode hides); the rule combination is server logic with no screen of its own
 
 - **GIVEN** the same placement with `ruleMatch: any`
 - **AND** the user is in KCC and it is Saturday 10:00

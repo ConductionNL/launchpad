@@ -26,9 +26,11 @@ namespace Unit\Service\Embed;
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\HostOriginRefusal;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(HostOriginRefusal::class)]
+#[UsesClass(CspService::class)]
 class HostOriginRefusalEdgesTest extends TestCase {
 
 	private HostOriginRefusal $refusal;

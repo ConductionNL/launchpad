@@ -24,14 +24,17 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\ViewerApps;
+use OCA\LaunchPad\Support\FleetAppId;
 use OCP\App\IAppManager;
 use OCP\IUser;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ViewerApps::class)]
+#[UsesClass(FleetAppId::class)]
 class ViewerAppsSliceTest extends TestCase {
 
 	private IUserSession&MockObject $session;

@@ -68,19 +68,9 @@ class FilesWidgetFolders {
 	 * @spec openspec/specs/files-widget/spec.md
 	 */
 	public function resolveConfiguredFolder(string $userId, array $config): Folder {
-		try {
-			$userFolder = $this->rootFolder->getUserFolder(userId: $userId);
-		} catch (Throwable $e) {
-			throw new FolderNotFoundException();
-		}
-
-		$node = $this->configuredNode(userFolder: $userFolder, config: $config);
+		$node = $this->configuredNode(userFolder: $this->userFolderOf(userId: $userId), config: $config);
 		if ($node === null) {
-			if ($this->existsOutsideViewer(fileId: $this->extractFileId(config: $config)) === true) {
-				throw new NoAccessException();
-			}
-
-			throw new FolderNotFoundException();
+			throw $this->missingFolder(config: $config);
 		}
 
 		if ($node->isReadable() === false) {
@@ -89,6 +79,39 @@ class FilesWidgetFolders {
 
 		return $node;
 	}//end resolveConfiguredFolder()
+
+	/**
+	 * The viewing user's root folder.
+	 *
+	 * @param string $userId Viewing user's UID.
+	 *
+	 * @return Folder
+	 *
+	 * @throws FolderNotFoundException When the user has no folder.
+	 */
+	private function userFolderOf(string $userId): Folder {
+		try {
+			return $this->rootFolder->getUserFolder(userId: $userId);
+		} catch (Throwable $e) {
+			throw new FolderNotFoundException();
+		}
+	}//end userFolderOf()
+
+	/**
+	 * The refusal for a configured folder the viewer cannot resolve: no
+	 * access when it exists elsewhere, not found otherwise.
+	 *
+	 * @param array $config Placement config.
+	 *
+	 * @return Throwable
+	 */
+	private function missingFolder(array $config): Throwable {
+		if ($this->existsOutsideViewer(fileId: $this->extractFileId(config: $config)) === true) {
+			return new NoAccessException();
+		}
+
+		return new FolderNotFoundException();
+	}//end missingFolder()
 
 	/**
 	 * Whether a folder id the viewer cannot resolve still exists in

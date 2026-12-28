@@ -194,7 +194,7 @@ class LiveTileListMapper {
 			return null;
 		}
 
-		$this->extract = Closure::fromCallable($extract);
+		$this->extract = $extract(...);
 		$mapping       = array_values((array)($config['mapping'] ?? []));
 		if ($this->displayOf(config: $config) === 'keyvalue') {
 			return $this->pairsOf(node: $node, mapping: $mapping);

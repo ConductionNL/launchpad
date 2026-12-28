@@ -1152,40 +1152,48 @@ class DashboardService {
 	}//end updateDashboard()
 
 	/**
-	 * Delete a dashboard, with cascade-delete guard for the tree.
+	 * Delete a dashboard that has no children (REQ-DASH-030).
 	 *
-	 * REQ-DASH-030: when the dashboard has children the caller MUST pass
-	 * `$cascade = true`; otherwise `Exception` is raised with the
-	 * sentinel message `Dashboard has children` so the controller can
-	 * map it to HTTP 409 with the child count. With `$cascade = true`
-	 * the entire subtree (including placements) is removed via
-	 * {@see DashboardTreeService::deleteSubtree()}.
+	 * A dashboard with children is refused with
+	 * {@see DashboardHasChildrenException} so the controller can map it to
+	 * HTTP 409 with the child count; {@see self::deleteDashboardTree()}
+	 * removes a dashboard together with its subtree.
 	 *
-	 * @param int $dashboardId The dashboard ID.
-	 * @param string $userId The user ID.
-	 * @param bool $cascade When true, remove the entire subtree.
+	 * @param int    $dashboardId The dashboard ID.
+	 * @param string $userId      The user ID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	public function deleteDashboard(
-		int $dashboardId,
-		string $userId,
-		bool $cascade,
-	): void {
-		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
-		$this->limits->publicShareContext?->requireMutable();
-		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
-
-		if ($dashboard->getUserId() !== $userId) {
-			throw new ForbiddenException(message: 'Access denied');
-		}
-
+	public function deleteDashboard(int $dashboardId, string $userId): void {
+		$dashboard = $this->ownedDashboardToDelete(dashboardId: $dashboardId, userId: $userId);
 		$uuid = (string)$dashboard->getUuid();
-		$this->assertNoChildrenUnlessCascading(uuid: $uuid, cascade: $cascade);
+		$this->assertNoChildrenUnlessCascading(uuid: $uuid, cascade: false);
 
-		if ($cascade === true && $uuid !== '') {
+		$this->deleteLeafWithChildRows(
+			dashboard: $dashboard,
+			dashboardId: $dashboardId,
+			uuid: $uuid,
+			fallbackOwnerId: $userId
+		);
+	}//end deleteDashboard()
+
+	/**
+	 * Delete a dashboard and its entire subtree, placements included
+	 * (REQ-DASH-030), via {@see DashboardTreeService::deleteSubtree()}.
+	 *
+	 * @param int    $dashboardId The dashboard ID.
+	 * @param string $userId      The user ID.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function deleteDashboardTree(int $dashboardId, string $userId): void {
+		$dashboard = $this->ownedDashboardToDelete(dashboardId: $dashboardId, userId: $userId);
+		$uuid = (string)$dashboard->getUuid();
+		if ($uuid !== '') {
 			$this->deleteSubtreeWithChildRows(dashboard: $dashboard, uuid: $uuid);
 			return;
 		}
@@ -1196,7 +1204,29 @@ class DashboardService {
 			uuid: $uuid,
 			fallbackOwnerId: $userId
 		);
-	}//end deleteDashboard()
+	}//end deleteDashboardTree()
+
+	/**
+	 * The dashboard to delete, after the public-share and ownership checks.
+	 *
+	 * @param int    $dashboardId The dashboard ID.
+	 * @param string $userId      The user ID.
+	 *
+	 * @return Dashboard The caller's own dashboard.
+	 *
+	 * @throws ForbiddenException When the caller does not own it.
+	 */
+	private function ownedDashboardToDelete(int $dashboardId, string $userId): Dashboard {
+		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
+		$this->limits->publicShareContext?->requireMutable();
+		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
+
+		if ($dashboard->getUserId() !== $userId) {
+			throw new ForbiddenException(message: 'Access denied');
+		}
+
+		return $dashboard;
+	}//end ownedDashboardToDelete()
 
 	/**
 	 * Refuse a non-cascading delete of a dashboard that still has
@@ -4228,9 +4258,10 @@ class DashboardService {
 			return;
 		}
 
-		$result = (new CustomCssSanitiser())->sanitise(
+		$sanitiser = new CustomCssSanitiser();
+		$result    = $sanitiser->sanitise(
 			css: (string)$data['customCss'],
-			scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+			scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
 		);
 
 		$stored = null;

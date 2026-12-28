@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(\OCA\LaunchPad\Controller\ManifestController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ManifestTools::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ManifestWidgetEntries::class)]
 class ManifestControllerCoverageTest extends TestCase {
 	private ContainerInterface&MockObject $container;
 

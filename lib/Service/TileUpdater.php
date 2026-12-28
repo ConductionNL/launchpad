@@ -54,28 +54,44 @@ class TileUpdater {
 		WidgetPlacement $placement,
 		array $tileData,
 	): void {
+		$this->applyTileLook(placement: $placement, tileData: $tileData);
+		$this->applyTileContent(placement: $placement, tileData: $tileData);
+		$this->requireWebAddress(placement: $placement);
+		$this->checkLaunchLink(placement: $placement);
+	}//end applyTileConfig()
+
+	/**
+	 * Set the tile's type, title, icon, colours and link, each with its default.
+	 *
+	 * @param WidgetPlacement      $placement The placement to configure.
+	 * @param array<string, mixed> $tileData  The tile fields from the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-tile-widget/spec.md
+	 */
+	private function applyTileLook(WidgetPlacement $placement, array $tileData): void {
 		$placement->setTileType('custom');
-		$placement->setTileTitle(
-			$tileData['title'] ?? 'New Tile'
-		);
-		$placement->setTileIcon(
-			$tileData['icon'] ?? 'icon-link'
-		);
-		$placement->setTileIconType(
-			$tileData['iconType'] ?? 'class'
-		);
-		$placement->setTileBackgroundColor(
-			$tileData['bgColor'] ?? ''
-		);
-		$placement->setTileTextColor(
-			$tileData['txtColor'] ?? '#ffffff'
-		);
-		$placement->setTileLinkType(
-			$tileData['linkType'] ?? 'app'
-		);
-		$placement->setTileLinkValue(
-			$tileData['linkVal'] ?? ''
-		);
+		$placement->setTileTitle($tileData['title'] ?? 'New Tile');
+		$placement->setTileIcon($tileData['icon'] ?? 'icon-link');
+		$placement->setTileIconType($tileData['iconType'] ?? 'class');
+		$placement->setTileBackgroundColor($tileData['bgColor'] ?? '');
+		$placement->setTileTextColor($tileData['txtColor'] ?? '#ffffff');
+		$placement->setTileLinkType($tileData['linkType'] ?? 'app');
+		$placement->setTileLinkValue($tileData['linkVal'] ?? '');
+	}//end applyTileLook()
+
+	/**
+	 * Store the tile's content, after checking its internal URL, and its link target.
+	 *
+	 * @param WidgetPlacement      $placement The placement to configure.
+	 * @param array<string, mixed> $tileData  The tile fields from the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-tile-widget/spec.md
+	 */
+	private function applyTileContent(WidgetPlacement $placement, array $tileData): void {
 		if (is_array($tileData['content'] ?? null) === true) {
 			if (array_key_exists('internalUrl', $tileData['content']) === true) {
 				$this->assertValidInternalUrl(url: $tileData['content']['internalUrl']);
@@ -86,14 +102,9 @@ class TileUpdater {
 
 		$linkTarget = $this->validatedLinkTarget(value: ($tileData['linkTarget'] ?? null), field: 'linkTarget');
 		if ($linkTarget !== null) {
-			$placement->setContentArray(
-				array_merge($placement->getContentArray(), ['linkTarget' => $linkTarget])
-			);
+			$placement->setContentArray(array_merge($placement->getContentArray(), ['linkTarget' => $linkTarget]));
 		}
-
-		$this->requireWebAddress(placement: $placement);
-		$this->checkLaunchLink(placement: $placement);
-	}//end applyTileConfig()
+	}//end applyTileContent()
 
 	/**
 	 * Apply tile-specific field updates to a placement.
@@ -283,7 +294,7 @@ class TileUpdater {
 		}
 
 		$type = $placement->getTileLinkType();
-		if (TileLinkValidator::isLaunchType(type: $type) === false) {
+		if ($this->isLaunchType(type: $type) === false) {
 			return;
 		}
 
@@ -301,6 +312,17 @@ class TileUpdater {
 	}//end checkLaunchLink()
 
 	/**
+	 * Whether a link type is one the link validator owns.
+	 *
+	 * @param string|null $type The tile's link type.
+	 *
+	 * @return bool
+	 */
+	private function isLaunchType(?string $type): bool {
+		return in_array($type, TileLinkValidator::LAUNCH_TYPES, true);
+	}//end isLaunchType()
+
+	/**
 	 * Check the launch link of a `tile` widget that keeps its link in
 	 * content, and store the link value the check returns in that content.
 	 *
@@ -310,14 +332,12 @@ class TileUpdater {
 	 *
 	 * @throws InvalidArgumentException When the tile may not be saved like this (HTTP 400).
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TileLinkValidator::isLaunchType holds the rule as a pure function.
-	 *
 	 * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 	 */
 	private function checkContentLaunchLink(WidgetPlacement $placement): void {
 		$content = $placement->getContentArray();
 		$type    = $content['linkType'] ?? null;
-		if (is_string($type) === false || TileLinkValidator::isLaunchType(type: $type) === false) {
+		if (is_string($type) === false || $this->isLaunchType(type: $type) === false) {
 			return;
 		}
 

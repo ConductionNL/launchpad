@@ -256,9 +256,9 @@ class DashboardPublicationService {
 	 * After a save wrote its version: a dashboard without readers, or a save
 	 * asked to publish, makes that version the published version.
 	 *
-	 * @param Dashboard $dashboard The saved dashboard.
-	 * @param string    $userId    The actor.
-	 * @param bool      $publish   Whether the save asked to publish (checked by the caller).
+	 * @param Dashboard        $dashboard The saved dashboard.
+	 * @param string           $userId    The actor.
+	 * @param bool             $publish   Whether the save asked to publish (checked by the caller).
 	 *
 	 * @return Dashboard The stored dashboard.
 	 *

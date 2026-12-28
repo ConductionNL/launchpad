@@ -65,6 +65,7 @@ use Unit\Support\OpenEnumeration;
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Service\Birthdate::class)]
 #[UsesClass(\OCA\LaunchPad\Service\UserEnumerationScope::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PeopleProfileProjector::class)]
 class PeopleDirectoryGoldenTest extends TestCase {
 	use OpenEnumeration;
 

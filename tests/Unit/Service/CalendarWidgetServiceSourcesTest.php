@@ -38,6 +38,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
 #[UsesClass(\OCA\LaunchPad\Service\CalendarScope::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ExternalIcsRead::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalendarFetchResult::class)]
 class CalendarWidgetServiceSourcesTest extends TestCase {
 
 	/**
@@ -175,6 +176,29 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 		self::assertSame(['Early', 'Late'], array_column($result['events'], 'title'));
 		self::assertSame(['external: fetch failed https://ics.example/feed.ics'], $result['failures']);
 	}//end testInternalAndExternalEventsAreMergedAndSorted()
+
+	/**
+	 * Results that cannot be read are logged and reported as one failure, never as a broken widget.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableInternalResultsAreReportedAsAFailure(): void {
+		$manager = $this->createMock(IManager::class);
+		$manager->method('search')->willReturn([]);
+		$manager->method('getCalendars')->willReturn(['not a calendar']);
+		$this->logger->expects(self::once())->method('warning')
+			->with(self::stringStartsWith('Calendar widget: reading internal events failed: '), self::arrayHasKey('exception'));
+
+		$result = $this->service($manager)->getEvents(
+			['internalCalendars' => ['team']],
+			'2026-05-01T00:00:00Z',
+			'2026-05-31T23:59:59Z'
+		);
+
+		self::assertSame([], $result['events']);
+		self::assertCount(1, $result['failures']);
+		self::assertStringStartsWith('internal: ', $result['failures'][0]);
+	}//end testUnreadableInternalResultsAreReportedAsAFailure()
 
 	/**
 	 * A configuration without sources answers no events and no failures.
@@ -428,6 +452,27 @@ class CalendarWidgetServiceSourcesTest extends TestCase {
 		self::assertSame(expected: ['Standup'], actual: array_column($result['events'], 'title'));
 		self::assertSame(expected: [], actual: $result['failures']);
 	}//end testUnreadableCalendarNamesStillListTheEvents()
+
+	/**
+	 * A calendar that breaks while its events are read leaves the widget empty
+	 * with the failure named, and the real error goes to the log.
+	 *
+	 * @return void
+	 */
+	public function testAFailureReadingTheInternalEventsIsReportedNotThrown(): void {
+		$broken = $this->createMock(ICalendar::class);
+		$broken->method('getKey')->willReturn('team');
+		$broken->method('getUri')->willThrowException(new RuntimeException('bad uri'));
+		$manager = $this->createMock(IManager::class);
+		$manager->method('search')->willReturn([['calendar-key' => 'team', 'SUMMARY' => 'Standup', 'DTSTART' => '2026-05-03T09:00:00Z', 'UID' => 'a']]);
+		$manager->method('getCalendars')->willReturn([$broken]);
+		$this->logger->expects(self::once())->method('warning')
+			->with('Calendar widget: reading internal events failed: bad uri');
+
+		$result = $this->service($manager)->fetchInternalEvents([], '2026-05-01T00:00:00Z', '2026-05-31T23:59:59Z');
+
+		self::assertSame(expected: ['events' => [], 'failures' => ['internal: bad uri']], actual: $result);
+	}//end testAFailureReadingTheInternalEventsIsReportedNotThrown()
 
 	/**
 	 * A VEVENT's description is kept when it has one.

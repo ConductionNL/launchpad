@@ -89,7 +89,7 @@ import {
  * provided by Views): `{dashboard, sharedWithMe, currentUserId}`, or a ref to
  * it. Without it (a public page) the widget renders nothing.
  *
- * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+ * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
  */
 export default {
 	name: 'DiscussionWidget',
@@ -123,7 +123,7 @@ export default {
 		 * The page's context, unwrapped.
 		 *
 		 * @return {{dashboard?: object, sharedWithMe?: Array<object>, currentUserId?: string}}
-		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 */
 		context() {
 			return unref(this.dashboardDiscussionContext) || {}
@@ -133,7 +133,7 @@ export default {
 		 * The open dashboard.
 		 *
 		 * @return {object|null}
-		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 */
 		dashboard() {
 			return this.context.dashboard || null
@@ -143,7 +143,7 @@ export default {
 		 * The sample messages the miniature draws.
 		 *
 		 * @return {Array<{author: string, text: string}>}
-		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 */
 		sampleMessages() {
 			return Array.isArray(this.content?.sampleMessages)
@@ -157,7 +157,7 @@ export default {
 		 * `switched-off` or `shown`.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 * @spec openspec/changes/archive/2026-11-24-sharing-tab-embed-and-conversation/specs/dashboard-talk-leaf/spec.md#requirement-the-conversation-is-switched-on-from-the-sharing-tab-req-leaf-006
 		 */
 		state() {

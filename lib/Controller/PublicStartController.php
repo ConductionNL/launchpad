@@ -66,7 +66,7 @@ class PublicStartController extends Controller {
 	/**
 	 * Choose the link and switch the start page on or off; a link that cannot be shown is refused with 400.
 	 *
-	 * @param bool   $enabled Whether the start page is on.
+	 * @param bool|null $enabled Whether the start page is on.
 	 * @param string $token   The chosen link's token, or '' for none.
 	 *
 	 * @return JSONResponse The new status, or `{message}` with 400.
@@ -74,9 +74,9 @@ class PublicStartController extends Controller {
 	 * @spec openspec/changes/sharing-public-start-page/specs/dashboard-public-share/spec.md#requirement-administrators-choose-a-public-link-as-the-start-page-req-psp-001
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function update(bool $enabled = false, string $token = ''): JSONResponse {
+	public function update(?bool $enabled = null, string $token = ''): JSONResponse {
 		try {
-			return new JSONResponse($this->startPage->configure(enabled: $enabled, token: $token));
+			return new JSONResponse($this->startPage->configure(enabled: $enabled ?? false, token: $token));
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

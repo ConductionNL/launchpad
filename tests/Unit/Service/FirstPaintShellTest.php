@@ -19,6 +19,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\FirstPaintContentRules;
 use OCA\LaunchPad\Service\FirstPaintShell;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -38,6 +39,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintContentRules::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
 class FirstPaintShellTest extends TestCase {
 
 	/**
@@ -351,8 +354,8 @@ class FirstPaintShellTest extends TestCase {
 			['shape' => 'rows'],
 		];
 
-		$this->assertSame(expected: 'tiles', actual: FirstPaintShell::contentShape(rules: $rules, content: ['mode' => 'grid']));
-		$this->assertSame(expected: 'rows', actual: FirstPaintShell::contentShape(rules: $rules, content: ['mode' => 'list']));
-		$this->assertNull(FirstPaintShell::contentShape(rules: ['x', ['shape' => null]], content: []));
+		$this->assertSame(expected: 'tiles', actual: (new FirstPaintContentRules())->shapeFor(rules: $rules, content: ['mode' => 'grid']));
+		$this->assertSame(expected: 'rows', actual: (new FirstPaintContentRules())->shapeFor(rules: $rules, content: ['mode' => 'list']));
+		$this->assertNull((new FirstPaintContentRules())->shapeFor(rules: ['x', ['shape' => null]], content: []));
 	}//end testContentShapeSkipsRulesWithoutAShape()
 }//end class

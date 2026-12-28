@@ -241,7 +241,7 @@ class MetadataServiceTest extends TestCase {
 
 		$this->expectException(MetadataFieldHasValuesException::class);
 		try {
-			$this->service->deleteFieldDefinition(id: 5, cascade: false);
+			$this->service->deleteFieldDefinition(id: 5);
 		} catch (MetadataFieldHasValuesException $e) {
 			$this->assertSame(3, $e->getValueCount());
 			throw $e;
@@ -257,7 +257,15 @@ class MetadataServiceTest extends TestCase {
 			->with($this->equalTo(5))
 			->willReturn(true);
 
-		$this->assertTrue($this->service->deleteFieldDefinition(id: 5, cascade: true));
+		$this->assertTrue($this->service->deleteFieldDefinitionWithValues(id: 5));
+	}
+
+	public function testDeleteFieldDefinitionWithValuesRefusesAMissingField(): void {
+		$this->fieldMapper->method('findById')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException(''));
+		$this->fieldMapper->expects($this->never())->method('deleteWithCascade');
+
+		$this->expectException(\OCP\AppFramework\Db\DoesNotExistException::class);
+		$this->service->deleteFieldDefinitionWithValues(id: 99);
 	}
 
 	public function testGetMetadataForDashboardReturnsKeyValueMap(): void {

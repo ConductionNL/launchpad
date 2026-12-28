@@ -343,7 +343,7 @@ class ConnectionsDeclarationTest extends TestCase {
 	public function testEveryNamedConfigKeyIsOneTheCodeReads(): void {
 		$byKey = $this->connectionsByKey();
 		$named = [
-			'weather' => ['weather_provider_url', '/lib/Service/WeatherService.php'],
+			'weather' => ['weather_provider_url', '/lib/Service/ProviderUrlReading.php'],
 		];
 
 		foreach ($named as $key => [$configKey, $file]) {

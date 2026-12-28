@@ -167,12 +167,11 @@ class AdminCleanupController extends Controller {
 			);
 		}
 
-		$result = $this->cleanup->cleanupService->purge(
-			categoryNames: $names,
-			dryRun: ($dryRun ?? false),
-			userId: $this->actingUserId(),
-			source: 'api',
-		);
+		$service = $this->cleanup->cleanupService;
+		$result  = match ($dryRun ?? false) {
+			true => $service->previewPurge(categoryNames: $names),
+			false => $service->purge(categoryNames: $names, userId: $this->actingUserId(), source: 'api'),
+		};
 
 		return new JSONResponse(
 			data: [

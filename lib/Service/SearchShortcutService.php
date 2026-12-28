@@ -157,7 +157,7 @@ class SearchShortcutService implements SearchShortcutServiceInterface {
 		}
 
 		$template = trim(string: (string)($entry['urlTemplate'] ?? ''));
-		if (QueryUrlTemplate::isValid(value: $template) === false) {
+		if ((new QueryUrlTemplate())->isValid(value: $template) === false) {
 			throw new InvalidArgumentException(message: 'Use an https address that contains {query}: ' . $prefix);
 		}
 

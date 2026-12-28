@@ -149,13 +149,24 @@ class DemoSeedCalendar {
 			'DTEND:'.$stamps['end'],
 			'SUMMARY:'.self::text(value: (string)($event['title'] ?? '')),
 		];
+		return array_merge($lines, self::locationLines(event: $event), ['END:VEVENT']);
+	}//end eventLines()
+
+	/**
+	 * The LOCATION line of an event, none when it names no place.
+	 *
+	 * @param array<string, mixed> $event The event.
+	 *
+	 * @return array<int, string> Zero or one line.
+	 */
+	private static function locationLines(array $event): array {
 		$place = trim((string)($event['location'] ?? ''));
-		if ($place !== '') {
-			$lines[] = 'LOCATION:'.self::text(value: $place);
+		if ($place === '') {
+			return [];
 		}
 
-		return array_merge($lines, ['END:VEVENT']);
-	}//end eventLines()
+		return ['LOCATION:'.self::text(value: $place)];
+	}//end locationLines()
 
 	/**
 	 * The start and end of an event on its day, as UTC iCalendar stamps.

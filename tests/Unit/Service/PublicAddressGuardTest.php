@@ -150,4 +150,19 @@ class PublicAddressGuardTest extends TestCase {
 
 		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://mixed.example.com/'));
 	}//end testRefusesAHostWithOneInwardAddress()
+
+	/**
+	 * Without a resolver the guard asks DNS; a name that cannot be resolved
+	 * (the reserved `.invalid` domain never resolves) is refused and the
+	 * failed lookup is no warning.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultResolverRefusesAHostDnsCannotResolve(): void {
+		$guard = new PublicAddressGuard();
+
+		$this->assertFalse(condition: $guard->isPublicHost(host: 'no-such-host.invalid'));
+		$this->assertFalse(condition: $guard->permitsUrl(url: 'https://no-such-host.invalid/path'));
+		$this->assertTrue(condition: $guard->isPublicHost(host: '93.184.216.34'));
+	}//end testTheDefaultResolverRefusesAHostDnsCannotResolve()
 }//end class

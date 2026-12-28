@@ -758,7 +758,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			)
 		);
 		$this->assertCount(expectedCount: 1, haystack: $titles);
-		$this->assertGreaterThanOrEqual(2, actual: $titles[0]['gridHeight']);
+		$this->assertGreaterThanOrEqual(minimum: 2, actual: $titles[0]['gridHeight']);
 		$content = $titles[0]['content'];
 		$this->assertSame(expected: 'description', actual: $content['subline']);
 		$this->assertFalse(condition: $content['greeting']);
@@ -1441,7 +1441,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertTrue(condition: $band['content']['figuresBelow']);
 		$this->assertCount(expectedCount: 2, haystack: $band['content']['figures']);
 		foreach (array_slice(array: $widgets, offset: 1) as $other) {
-			$this->assertGreaterThanOrEqual($band['gridHeight'], actual: $other['gridY'], message: (string)($other['widgetId'] ?? ''));
+			$this->assertGreaterThanOrEqual(minimum: $band['gridHeight'], actual: $other['gridY'], message: (string)($other['widgetId'] ?? ''));
 		}
 	}//end testTheFrankendeskTodayOpensOnAGreetingBandWithFigures()
 
@@ -1517,6 +1517,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	 * @return void
 	 *
 	 * @spec openspec/specs/kvk-team-lead-band-figures/spec.md
+	 * @spec openspec/specs/kvk-team-lead-greeting-band/spec.md
 	 */
 	public function testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight(): void {
 		$vars = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['styleConfig']['cssVars'];
@@ -1526,6 +1527,26 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$figures = array_column(array: self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['content']['figures'], column_key: null, index_key: 'caption');
 		$this->assertStringStartsWith(prefix: 'var(--kvk-basis-color-warning-color-default', string: $figures['termijnen deze week']['valueColor']);
 	}//end testTheKvkTeamLeadBandDrawsTheSummaryAndFigureNumbersAtTheBoardsLineHeight()
+
+	/**
+	 * The team lead's workload list flags, per assignee, the open cases whose deadline lies before today, and explains it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-overdue-flag/spec.md
+	 */
+	public function testTheKvkTeamLeadWorkloadListFlagsOverdueCasesPerAssignee(): void {
+		$chart = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[1];
+		$this->assertSame(expected: 'Werkvoorraad per medewerker', actual: $chart['customTitle']);
+		$group = $chart['content']['dataSource']['groupBy'];
+		$this->assertSame(expected: 'assignee', actual: $group['field']);
+		$this->assertSame(expected: ['deadline' => ['lt' => '@today']], actual: $group['flag']['filter']);
+		$this->assertSame(expected: '{n} over tijd', actual: $group['flag']['label']);
+		$this->assertSame(
+			expected: 'Balk: open zaken. Het eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen.',
+			actual: $chart['content']['footnote']
+		);
+	}//end testTheKvkTeamLeadWorkloadListFlagsOverdueCasesPerAssignee()
 
 	/**
 	 * The team lead's deadline table gives Zaak 240px and Onderneming 320px.

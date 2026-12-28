@@ -138,8 +138,6 @@ Administrators MUST be able to call an HTTP API endpoint to retrieve scan result
 
 #### Scenario: GET /api/admin/cleanup/scan returns current orphan counts
 
-@e2e exclude covered by PHPUnit tests/Unit/Controller/AdminCleanupControllerEnvelopeTest.php (testTheScanEnvelopeCarriesEveryFieldOfTheSpec: HTTP 200, all eight fields, a fresh scan with `cached` false) and AdminCleanupControllerCoverageTest::testAnUncachedScanRunsAFreshScanAndSaysSo.
-
 - GIVEN a LaunchPad installation with orphans
 - WHEN an administrator (admin role) sends `GET /api/admin/cleanup/scan`
 - THEN the system MUST return HTTP 200 with a JSON body containing `byCategory`, `totalRows`, `durationMs`, `dryRun`, `scannedAt`, `skipped`, `cached`, and `cachedAt` fields
@@ -176,8 +174,6 @@ Administrators MUST be able to POST to an API endpoint to trigger purge with per
 - THEN the system MUST delete the orphans in those categories and return HTTP 200 with `purgedByCategory`, `totalRows`, `durationMs`, `dryRun`, and `skipped` fields
 
 #### Scenario: Purge with dryRun=true
-
-@e2e exclude covered by PHPUnit tests/Unit/Controller/AdminCleanupControllerEnvelopeTest.php (testADryRunPurgeAsksForADryRunAndSaysSo: the service is asked for a dry run and the purge envelope says `dryRun: true`); seen failing when the controller ignored the flag. That the data stays untouched is the service's dry-run guarantee: OrphanedDataCleanupServiceTest::testDryRunRollsBackAndDoesNotEmitEvent asserts the rollback and no activity event.
 
 - GIVEN orphaned data exists
 - WHEN an administrator sends `POST /api/admin/cleanup/purge` with `dryRun: true`
@@ -322,13 +318,14 @@ Scan results MUST be cached in the distributed cache (`ICacheFactory::createDist
 - WHEN another scan is requested at T+30s (within TTL)
 - THEN the system MUST return cached results with `cached: true` and `cachedAt` equal to the original `scannedAt`
 
+
 #### Scenario: Cache expires after the TTL
 
 - GIVEN a cached result from T
 - WHEN a new scan is requested at T+CACHE_TTL_SECONDS+1
 - THEN the system MUST discard the cache and perform a fresh scan returning `cached: false`
 
-@e2e exclude needs the server clock to move past CACHE_TTL_SECONDS (300s): the suite cannot set the instance clock, and a five-minute sleep in the serial shared suite is not acceptable. Expiry itself is the ICache backend's job. Gap: no PHPUnit test asserts the `ttl: 300` argument OrphanedDataCleanupService::setCachedScanResult passes.
+@e2e exclude needs the server clock to move past CACHE_TTL_SECONDS (300s): the suite cannot set the instance clock, and a five-minute sleep in the serial shared suite is not acceptable. Expiry itself is the ICache backend's job. The `ttl: 300` argument the service hands the cache is asserted by tests/Unit/Service/OrphanedDataCleanupServiceTest.php::testFullScanIsCachedForFiveMinutesUnderTheScanKey (seen failing with the TTL changed to 301).
 
 #### Scenario: Real purge invalidates cache
 
@@ -336,11 +333,13 @@ Scan results MUST be cached in the distributed cache (`ICacheFactory::createDist
 - WHEN an administrator calls `POST /api/admin/cleanup/purge` with `dryRun=false` (success)
 - THEN the cache MUST be cleared immediately (`ICache::remove(key: 'launchpad.cleanup.scan')`)
 
+
 #### Scenario: Dry-run purge does NOT invalidate cache
 
 - GIVEN a cached scan result
 - WHEN an administrator calls `POST /api/admin/cleanup/purge` with `dryRun=true`
 - THEN the cache MUST remain untouched
+
 
 ### Requirement: REQ-CLN-011 Registry Pattern Extensibility
 

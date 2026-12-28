@@ -17,3 +17,5 @@ before today, so a person with overdue cases has a red bar and the overdue count
 - WHEN Ruud opens his start page
 - THEN Iris Brouwer's bar is red and reads "1 6"
 - AND the footnote reads "Balk: open zaken. Het eerste getal is het aantal over tijd; Petra en Lotte dragen de ambtshalve zaken en de deponeringen."
+
+@e2e exclude Covered in two parts. tests/Unit/Service/DemoSeedScenarioFactsTest.php::testTheKvkTeamLeadWorkloadListFlagsOverdueCasesPerAssignee asserts that the seeded placement groups by assignee, flags `deadline < @today` with the label "{n} over tijd" and carries this footnote. The red row and the "1 6" reading come from the bar list's `groupBy.flag` option, which nextcloud-vue's tests/components/CnChartWidgetBarListFlag.spec.js asserts (a flagged row reads "1 6").

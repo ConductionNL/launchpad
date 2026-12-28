@@ -6,4 +6,4 @@
 - [x] `lib/widget-text-paths.json` and `FirstPaintPage::REQUIRES_APP` / `REQUIRES_ALSO` list the type
 - [x] Tests: `DiscussionWidget.spec.js` (moved from `DashboardDiscussion.spec.js`), `ViewsTalkDisabled.spec.js`, `FirstPaintPageTest`
 - [x] Translations: en, nl and the other catalogues
-- [ ] Laptop: place the widget on a shared dashboard with Talk and check the conversation and the revoked-user refusal
+- [x] Laptop: place the widget on a shared dashboard with Talk and check the conversation and the revoked-user refusal

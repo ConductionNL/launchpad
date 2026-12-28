@@ -121,7 +121,7 @@ class RuleApiController extends Controller {
 			return $refusal;
 		}
 
-		$bodyRefusal = $this->ruleBodyRefusal(ruleType: $ruleType, ruleConfig: $ruleConfig);
+		$bodyRefusal = $this->ruleBodyRefusal(ruleType: ($ruleType ?? ''), hasConfig: $ruleConfig !== null);
 		if ($bodyRefusal !== null) {
 			return $bodyRefusal;
 		}
@@ -152,31 +152,21 @@ class RuleApiController extends Controller {
 	/**
 	 * Refuse a rule body with a missing field or an unknown rule type.
 	 *
-	 * @param string|null $ruleType   The rule type from the request.
-	 * @param array|null  $ruleConfig The rule configuration from the request.
+	 * @param string $ruleType  The rule type from the request, '' when it was not given.
+	 * @param bool   $hasConfig Whether the request carried a rule configuration.
 	 *
 	 * @return JSONResponse|null The 400 response, or null when the body is valid.
 	 */
-	private function ruleBodyRefusal(?string $ruleType, ?array $ruleConfig): ?JSONResponse {
+	private function ruleBodyRefusal(string $ruleType, bool $hasConfig): ?JSONResponse {
 		// Validate body shape explicitly so missing fields return a clean
 		// 400 instead of a TypeError 500 from the dispatcher. Mirrors the
 		// hardening on WidgetApiController::addWidget.
-		if ($ruleType === null || $ruleType === '') {
-			return $this->context->responseHelper->error(
-				exception: new InvalidArgumentException(
-					'Missing required field: ruleType'
-				),
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+		if ($ruleType === '') {
+			return $this->missingField(field: 'ruleType');
 		}
 
-		if ($ruleConfig === null) {
-			return $this->context->responseHelper->error(
-				exception: new InvalidArgumentException(
-					'Missing required field: ruleConfig'
-				),
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
+		if ($hasConfig === false) {
+			return $this->missingField(field: 'ruleConfig');
 		}
 
 		if (self::isAllowedRuleType(ruleType: $ruleType) === false) {
@@ -185,6 +175,20 @@ class RuleApiController extends Controller {
 
 		return null;
 	}//end ruleBodyRefusal()
+
+	/**
+	 * The 400 for a rule body without a required field.
+	 *
+	 * @param string $field The missing field.
+	 *
+	 * @return JSONResponse The 400 response.
+	 */
+	private function missingField(string $field): JSONResponse {
+		return $this->context->responseHelper->error(
+			exception: new InvalidArgumentException('Missing required field: ' . $field),
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end missingField()
 
 	/**
 	 * Update a conditional rule.

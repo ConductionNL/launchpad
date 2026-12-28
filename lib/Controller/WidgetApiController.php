@@ -812,7 +812,7 @@ class WidgetApiController extends Controller {
 		);
 
 		if ($compiled !== null) {
-			$written   = $this->materialisedPlacement(placementId: $placementId, placement: $placement, compiled: $compiled);
+			$written   = $this->materialisedPlacement(placement: $placement, compiled: $compiled);
 			$placement = $written['placement'];
 			$warnings  = array_merge($warnings, $written['warnings']);
 		}
@@ -856,30 +856,41 @@ class WidgetApiController extends Controller {
 	 * Written once the widget is persisted (widget-calculated-fields, task 27);
 	 * when that downgrades fields the widget is saved again with them as client.
 	 *
-	 * @param int                 $placementId The placement ID.
-	 * @param object              $placement The persisted placement.
+	 * @param WidgetPlacement     $placement The persisted placement.
 	 * @param array<string,mixed> $compiled  The compiled fields, with the `previous` state.
 	 *
 	 * @return array{placement: object, warnings: list<array<string,string>>} The placement to answer with and the warnings.
 	 */
-	private function materialisedPlacement(int $placementId, object $placement, array $compiled): array {
-		$written =  $this->sources->calculatedFields->materializeForOpenRegister(
-			widget: [
-				'id'               => (string) $placementId,
-				'calculatedFields' => $compiled['fields'],
-				'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
-			],
+	private function materialisedPlacement(WidgetPlacement $placement, array $compiled): array {
+		$written = $this->sources->calculatedFields->materializeForOpenRegister(
+			widget: self::calculatedWidget(placement: $placement, fields: $compiled['fields']),
 			previous: $compiled['previous']
 		);
 		if ($written['changed'] === true) {
 			$placement = $this->sources->widgetService->updatePlacement(
-				placementId: $placementId,
+				placementId: (int) $placement->getId(),
 				data: ['calculatedFields' => $written['fields']]
 			);
 		}
 
 		return ['placement' => $placement, 'warnings' => $written['warnings']];
 	}//end materialisedPlacement()
+
+	/**
+	 * The widget as the calculated-field materializer reads it: its id, its fields and its source.
+	 *
+	 * @param WidgetPlacement $placement The persisted placement.
+	 * @param mixed           $fields    The compiled calculated fields.
+	 *
+	 * @return array<string,mixed> The widget.
+	 */
+	private static function calculatedWidget(WidgetPlacement $placement, mixed $fields): array {
+		return [
+			'id'               => (string) $placement->getId(),
+			'calculatedFields' => $fields,
+			'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
+		];
+	}//end calculatedWidget()
 
 	/**
 	 * Validate a placement's new calculated fields against its dashboard and

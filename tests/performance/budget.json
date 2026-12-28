@@ -27,5 +27,15 @@
 		{ "request": "POST /ocs/v2.php/cloud/groups", "budgetMs": 300, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core creates the test group after a password confirmation (an app password is refused); measured up to 724 ms on a clean NC34+PG16 php -S stack (10 Dec 2026). Not a launchpad route and not on any page." },
 		{ "request": "POST /index.php/apps/settings/settings/authorizedgroups/saveSettings", "budgetMs": 334, "expires": "2027-03-01", "reason": "Newman setup and teardown only (launchpad.postman_collection, the announcements delegation): Nextcloud core's settings app saves an admin delegation behind a password confirmation, so it signs in with the login password (an app password is refused) and verifies its slow hash; measured 349 and 556 ms on the GitHub runners (run 52187403104) and 765 ms (run 52277390230), so it allows about 1000 ms on a 300 ms run. Not a launchpad route and not on any page." },
 		{ "request": "POST /ocs/v2.php/cloud/users/*/groups", "budgetMs": 300, "expires": "2027-03-01", "reason": "Newman setup only: Nextcloud core adds the test user to the test group after a password confirmation; measured up to 623 ms on a clean NC34+PG16 php -S stack (10 Dec 2026). Not a launchpad route and not on any page." }
+	],
+	"changesNoData": [
+		{ "request": "POST /index.php/apps/launchpad/api/health-ping/validate", "reason": "Checks a health-ping config against the allow-list and answers which errors it has; stores nothing and calls no URL." },
+		{ "request": "POST /index.php/apps/launchpad/api/livetile/validate-source", "reason": "Checks a live-tile source config against the allow-list and answers which errors it has; stores nothing." },
+		{ "request": "POST /index.php/apps/launchpad/api/iframe/validate-url", "reason": "Checks an iframe config against the allow-list and answers which errors it has; stores nothing." },
+		{ "request": "POST /index.php/apps/launchpad/api/iframe/framable", "reason": "Asks an allowed site for its framing headers and answers whether it may be framed; stores nothing." },
+		{ "request": "POST /index.php/apps/launchpad/api/visibility/preview", "reason": "Evaluates the posted visibility rules for a user and answers the outcome; the rules are not saved." },
+		{ "request": "POST /index.php/apps/launchpad/api/widgets/video/parse", "reason": "Parses a video URL into its provider and embed URL; stores nothing." },
+		{ "request": "POST /index.php/apps/launchpad/api/exports/*/preview", "reason": "Renders an export's files and answers them without storing them or recording a run." },
+		{ "request": "POST /index.php/apps/launchpad/api/status-reports/draft", "reason": "Answers a prefilled status report for a body of work without keeping it; keeping is POST /api/status-reports." }
 	]
 }

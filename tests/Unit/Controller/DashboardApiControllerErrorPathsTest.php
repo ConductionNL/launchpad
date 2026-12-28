@@ -333,9 +333,13 @@ class DashboardApiControllerErrorPathsTest extends TestCase {
 	public function testDeleteParsesTheCascadeFlag(mixed $raw, bool $expected): void {
 		$this->params = ['cascade' => $raw];
 		$this->permissionService->method('canDeleteDashboards')->willReturn(true);
+		$method = match ($expected) {
+			true => 'deleteDashboardTree',
+			false => 'deleteDashboard',
+		};
 		$this->dashboardService->expects($this->once())
-			->method('deleteDashboard')
-			->with(5, 'alice', $expected);
+			->method($method)
+			->with(5, 'alice');
 
 		$response = $this->makeController()->delete(id: 5);
 

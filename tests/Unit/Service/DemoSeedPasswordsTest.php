@@ -9,7 +9,7 @@
  * @copyright 2026 Conduction b.v.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @link      https://conduction.nl
- * @spec      openspec/changes/demo-seed-hook/specs/demo-data-showcases/spec.md#requirement-an-example-set-loads-a-demo-seed-through-the-seed-hook
+ * @spec      openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-043-an-example-set-loads-a-demo-seed-through-the-seed-hook
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

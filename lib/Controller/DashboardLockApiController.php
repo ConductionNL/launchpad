@@ -180,8 +180,7 @@ class DashboardLockApiController extends Controller {
 		try {
 			$this->caller->sources->lockService->releaseLock(
 				dashboardUuid: $uuid,
-				userId: $this->userId,
-				allowAdminOverride: true
+				userId: $this->userId
 			);
 			return new JSONResponse(
 				data: [],

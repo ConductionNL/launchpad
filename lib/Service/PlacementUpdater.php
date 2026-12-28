@@ -105,6 +105,22 @@ class PlacementUpdater {
 			);
 		}
 
+		$this->applyContentUpdates(placement: $placement, data: $data);
+	}//end applyDisplayUpdates()
+
+	/**
+	 * Apply the content and calculated-field updates of a placement.
+	 *
+	 * @param WidgetPlacement $placement The placement entity.
+	 * @param array $data The update data.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidWidgetContentException When the content holds a language map on a path that is not a widget text (HTTP 400).
+	 *
+	 * @spec openspec/specs/widgets/spec.md
+	 */
+	private function applyContentUpdates(WidgetPlacement $placement, array $data): void {
 		if (isset($data['content']) === true && is_array($data['content']) === true) {
 			self::assertTextMapsOnTextPaths(widgetId: (string)$placement->getWidgetId(), content: $data['content']);
 			$placement->setContentArray(
@@ -116,7 +132,7 @@ class PlacementUpdater {
 		if (isset($data['calculatedFields']) === true && is_array($data['calculatedFields']) === true) {
 			$placement->setCalculatedFieldsArray(fields: $data['calculatedFields']);
 		}
-	}//end applyDisplayUpdates()
+	}//end applyContentUpdates()
 
 	/**
 	 * Apply mandatory-read acknowledgement updates to a placement and mint

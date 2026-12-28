@@ -119,7 +119,7 @@
 						<span class="today-first__mark" aria-hidden="true">{{
 							index + 1
 						}}</span>
-						<span class="today-first__title">
+						<span class="today-first__title" :title="item.title">
 							<span class="today-first__sr">{{
 								severityLabel(item)
 							}}</span>
@@ -262,6 +262,11 @@ export function heroActions(raw) {
  *
  * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
  */
+// A stamp at midnight, in UTC or with any offset, is a date without a time: a
+// CalDAV due date served as `2026-12-27T00:00:00+00:00` would show as 01:00, and
+// one served as `2026-12-27T00:00:00+01:00` as 12:00 AM.
+const DATE_ONLY_STAMP = /T00:00(:00(\.0+)?)?(Z|[+-]\d{2}:?\d{2})?$/
+
 export default {
 	name: 'TodayFirstWidget',
 
@@ -678,6 +683,7 @@ export default {
 				date
 				&& date.toDateString() === now.toDateString()
 				&& raw.includes('T')
+				&& !DATE_ONLY_STAMP.test(raw)
 			) {
 				return date.toLocaleTimeString(readerLocale(), {
 					hour: '2-digit',
@@ -1032,13 +1038,19 @@ export default {
 	color: var(--today-first-severity-text);
 }
 
+/* One line per row, so three rows always fit the hero; the full title is the tooltip. */
 .today-first__title {
 	font-weight: 600;
-	overflow-wrap: anywhere;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 .today-first__meta {
+	max-width: 14em;
+	overflow: hidden;
 	font-size: 13px;
+	text-overflow: ellipsis;
 	white-space: nowrap;
 }
 

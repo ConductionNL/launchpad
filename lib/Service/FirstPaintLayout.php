@@ -156,9 +156,9 @@ class FirstPaintLayout {
 		}
 
 		$ratio = ((float)$column / (float)$oldColumn);
-		foreach ($nodes as $i => $node) {
-			$nodes[$i]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
-			$nodes[$i]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
+		foreach ($nodes as $index => $node) {
+			$nodes[$index]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
+			$nodes[$index]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
 		}
 
 		return $nodes;
@@ -196,9 +196,9 @@ class FirstPaintLayout {
 			'column'  => $column,
 			'ratio'   => ((float) $column / (float) $fromColumns),
 		];
-		foreach (array_keys($from) as $i) {
-			self::placeOne(state: $state, i: $i);
-			$state['placed'][] = $i;
+		foreach (array_keys($from) as $index) {
+			self::placeOne(state: $state, index: $index);
+			$state['placed'][] = $index;
 		}
 
 		return $state['nodes'];
@@ -216,9 +216,9 @@ class FirstPaintLayout {
 	 */
 	private static function headingNodes(array $from, int $fromColumns): array {
 		$headings = [];
-		foreach ($from as $i => $node) {
+		foreach ($from as $index => $node) {
 			if ((int) $node['h'] === 1 && self::isCell(node: $node, fromColumns: $fromColumns) === false) {
-				$headings[$i] = $node;
+				$headings[$index] = $node;
 			}
 		}
 
@@ -239,10 +239,10 @@ class FirstPaintLayout {
 	private static function cellOwners(array $from, int $fromColumns): array {
 		$headings = self::headingNodes(from: $from, fromColumns: $fromColumns);
 		$owners   = [];
-		foreach ($from as $i => $was) {
-			$owners[$i] = null;
+		foreach ($from as $index => $was) {
+			$owners[$index] = null;
 			if (self::isCell(node: $was, fromColumns: $fromColumns) === true) {
-				$owners[$i] = self::ownerIndex(node: $was, headings: $headings);
+				$owners[$index] = self::ownerIndex(node: $was, headings: $headings);
 			}
 		}
 
@@ -250,40 +250,40 @@ class FirstPaintLayout {
 	}//end cellOwners()
 
 	/**
-	 * Place node $i: an app tile flows under its heading, any other widget
+	 * Place node $index: an app tile flows under its heading, any other widget
 	 * keeps its scaled edges at the highest free spot.
 	 *
 	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
-	 * @param int                  $i     The node index.
+	 * @param int                  $index     The node index.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
-	private static function placeOne(array &$state, int $i): void {
-		if ($state['owners'][$i] !== null) {
-			self::placeCell(state: $state, i: $i);
+	private static function placeOne(array &$state, int $index): void {
+		if ($state['owners'][$index] !== null) {
+			self::placeCell(state: $state, index: $index);
 			return;
 		}
 
-		self::placeWidget(state: $state, i: $i);
+		self::placeWidget(state: $state, index: $index);
 	}//end placeOne()
 
 	/**
-	 * The flow of node $i's heading before the tile is placed: started under
+	 * The flow of node $index's heading before the tile is placed: started under
 	 * the heading, or wrapped to the next line when the tile stood on another
 	 * row or the line is full.
 	 *
 	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
-	 * @param int                  $i     The node index of the app tile.
+	 * @param int                  $index     The node index of the app tile.
 	 *
 	 * @return array{x: int, y: int, rowHeight: int, row: int} The flow.
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
-	private static function flowBefore(array $state, int $i): array {
-		$was   = $state['from'][$i];
-		$owner = $state['owners'][$i];
+	private static function flowBefore(array $state, int $index): array {
+		$was   = $state['from'][$index];
+		$owner = $state['owners'][$index];
 		$span  = $state['nodes'][$owner];
 		$spanX = (int) $span['x'];
 		$flow  = $state['flows'][$owner] ?? ['x' => $spanX, 'y' => ((int) $span['y'] + (int) $span['h']), 'rowHeight' => 0, 'row' => (int) $was['y']];
@@ -297,45 +297,45 @@ class FirstPaintLayout {
 	}//end flowBefore()
 
 	/**
-	 * Place app tile $i one cell wide in its heading's flow.
+	 * Place app tile $index one cell wide in its heading's flow.
 	 *
 	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
-	 * @param int                  $i     The node index of the app tile.
+	 * @param int                  $index     The node index of the app tile.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
-	private static function placeCell(array &$state, int $i): void {
-		$was         = $state['from'][$i];
-		$flow        = self::flowBefore(state: $state, i: $i);
+	private static function placeCell(array &$state, int $index): void {
+		$was         = $state['from'][$index];
+		$flow        = self::flowBefore(state: $state, index: $index);
 		$flow['row'] = (int) $was['y'];
-		$x           = min($flow['x'], ($state['column'] - 1));
-		$y           = max($flow['y'], $state['skyline'][$x]);
-		$state['nodes'][$i] = ['x' => $x, 'y' => $y, 'w' => 1] + $was;
+		$spotX           = min($flow['x'], ($state['column'] - 1));
+		$spotY           = max($flow['y'], $state['skyline'][$spotX]);
+		$state['nodes'][$index] = ['x' => $spotX, 'y' => $spotY, 'w' => 1] + $was;
 		$flow['x']  += 1;
-		$flow['rowHeight'] = max($flow['rowHeight'], ($y + (int) $was['h'] - $flow['y']));
-		$state['flows'][$state['owners'][$i]] = $flow;
-		$state['skyline'][$x] = max($state['skyline'][$x], ($y + (int) $was['h']));
+		$flow['rowHeight'] = max($flow['rowHeight'], ($spotY + (int) $was['h'] - $flow['y']));
+		$state['flows'][$state['owners'][$index]] = $flow;
+		$state['skyline'][$spotX] = max($state['skyline'][$spotX], ($spotY + (int) $was['h']));
 	}//end placeCell()
 
 	/**
-	 * Node $i's scaled left and right edge, or its shared row's.
+	 * Node $index's scaled left and right edge, or its shared row's.
 	 *
 	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
-	 * @param int                  $i     The node index.
+	 * @param int                  $index     The node index.
 	 *
 	 * @return array{0: int, 1: int} The left and right edge.
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
-	private static function scaledEdges(array $state, int $i): array {
-		if (isset($state['shares'][$i]) === true) {
-			$share = $state['shares'][$i];
+	private static function scaledEdges(array $state, int $index): array {
+		if (isset($state['shares'][$index]) === true) {
+			$share = $state['shares'][$index];
 			return [$share['x'], ($share['x'] + $share['w'])];
 		}
 
-		$was = $state['from'][$i];
+		$was = $state['from'][$index];
 		return [
 			min(self::round(value: ((float) $was['x'] * $state['ratio'])), ($state['column'] - 1)),
 			min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $state['ratio'])), $state['column']),
@@ -356,11 +356,11 @@ class FirstPaintLayout {
 	private static function bestSpot(array $state, array $want): array {
 		// Width never exceeds the column count, so column 0 is always tried.
 		$best = ['x' => 0, 'y' => PHP_INT_MAX, 'distance' => PHP_INT_MAX];
-		for ($x = 0; ($x + $want['width']) <= $state['column']; $x++) {
-			$y        = max($want['floor'], max(array_slice($state['skyline'], $x, $want['width'])));
-			$distance = abs($x - $want['x']);
-			if ([$y, $distance] < [$best['y'], $best['distance']]) {
-				$best = ['x' => $x, 'y' => $y, 'distance' => $distance];
+		for ($spotX = 0; ($spotX + $want['width']) <= $state['column']; $spotX++) {
+			$spotY        = max($want['floor'], max(array_slice($state['skyline'], $spotX, $want['width'])));
+			$distance = abs($spotX - $want['x']);
+			if ([$spotY, $distance] < [$best['y'], $best['distance']]) {
+				$best = ['x' => $spotX, 'y' => $spotY, 'distance' => $distance];
 			}
 		}
 
@@ -368,23 +368,23 @@ class FirstPaintLayout {
 	}//end bestSpot()
 
 	/**
-	 * Place widget $i with its scaled edges at the highest free spot nearest
+	 * Place widget $index with its scaled edges at the highest free spot nearest
 	 * its own column, not above what stood over it.
 	 *
 	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
-	 * @param int                  $i     The node index.
+	 * @param int                  $index     The node index.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
-	private static function placeWidget(array &$state, int $i): void {
-		$was           = $state['from'][$i];
-		[$left, $right] = self::scaledEdges(state: $state, i: $i);
+	private static function placeWidget(array &$state, int $index): void {
+		$was           = $state['from'][$index];
+		[$left, $right] = self::scaledEdges(state: $state, index: $index);
 		$width         = min(max(($right - $left), (int) ($was['minW'] ?? 1), 1), $state['column']);
 		$floor         = self::floorOf(was: $was, from: $state['from'], nodes: $state['nodes'], placed: $state['placed']);
 		$best          = self::bestSpot(state: $state, want: ['width' => $width, 'x' => min($left, ($state['column'] - $width)), 'floor' => $floor]);
-		$state['nodes'][$i] = ['x' => $best['x'], 'y' => $best['y'], 'w' => $width] + $was;
+		$state['nodes'][$index] = ['x' => $best['x'], 'y' => $best['y'], 'w' => $width] + $was;
 		for ($c = $best['x']; $c < ($best['x'] + $width); $c++) {
 			$state['skyline'][$c] = max($state['skyline'][$c], ($best['y'] + (int) $was['h']));
 		}
@@ -486,9 +486,9 @@ class FirstPaintLayout {
 		usort(
 			$keyed,
 			static function (array $left, array $right): int {
-				foreach ($left['key'] as $i => $value) {
-					if ($value !== $right['key'][$i]) {
-						return ($value <=> $right['key'][$i]);
+				foreach ($left['key'] as $index => $value) {
+					if ($value !== $right['key'][$index]) {
+						return ($value <=> $right['key'][$index]);
 					}
 				}
 
@@ -516,7 +516,7 @@ class FirstPaintLayout {
 		$col       = 0;
 		$row       = 0;
 		$rowHeight = 0;
-		foreach ($nodes as $i => $node) {
+		foreach ($nodes as $index => $node) {
 			$cell = self::isCell(node: $node, fromColumns: $fromColumns);
 			if ($cell === false || ($col + 1) > $column) {
 				// A new row: below the tiles placed so far.
@@ -529,13 +529,13 @@ class FirstPaintLayout {
 			}
 
 			if ($cell === true) {
-				$nodes[$i] = ['x' => $col, 'y' => $row, 'w' => 1] + $node;
+				$nodes[$index] = ['x' => $col, 'y' => $row, 'w' => 1] + $node;
 				$col      += 1;
 				$rowHeight = max($rowHeight, (int) $node['h']);
 				continue;
 			}
 
-			$nodes[$i] = ['x' => 0, 'y' => $row, 'w' => $column] + $node;
+			$nodes[$index] = ['x' => 0, 'y' => $row, 'w' => $column] + $node;
 			$row      += (int) $node['h'];
 		}
 

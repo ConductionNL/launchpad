@@ -686,7 +686,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturn($version);
 		$publication = $this->createMock(DashboardPublicationService::class);
-		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', false);
+		$publication->expects($this->once())->method('afterSave')->with($copy, 'admin1', false);
 
 		$result = $this->mergeTemplateOne(service: $this->serviceWithVersions(versions: $versions, publication: $publication));
 
@@ -706,7 +706,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturn($version);
 		$publication = $this->createMock(DashboardPublicationService::class);
-		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
+		$publication->expects($this->once())->method('afterSave')->with($copy, 'admin1', true);
 
 		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->applyResync(
 			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, publishCopies: true),
@@ -729,7 +729,7 @@ class TemplateResyncServiceTest extends TestCase {
 		$versions    = $this->createMock(DashboardVersionService::class);
 		$versions->method('captureSnapshot')->willReturn($version);
 		$publication = $this->createMock(DashboardPublicationService::class);
-		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', true);
+		$publication->expects($this->once())->method('afterSave')->with($copy, 'admin1', true);
 
 		$result = $this->serviceWithVersions(versions: $versions, publication: $publication)->resync(
 			request: new TemplateResyncRequest(templateId: 1, strategy: TemplateResyncService::STRATEGY_MERGE, publishCopies: true),

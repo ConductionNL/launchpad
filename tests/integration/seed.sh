@@ -68,26 +68,78 @@ ${OCC} config:system:set auth.bruteforce.max-attempts --type=integer --value=100
 
 if OC_PASS="$PASSWORD" ${OCC} user:add --password-from-env newman-regular; then
 	echo 'seeded newman-regular'
-	echo 'newman seed complete'
-	exit 0
+elif ${OCC} user:info newman-regular >/dev/null 2>&1; then
+	# `user:add` failed. The only tolerable reason is that the account is
+	# already there from an earlier run: ask the instance rather than trusting
+	# the exit code to mean one specific thing. Without this account the 403
+	# assertion authenticates with unresolved credentials and the endpoint
+	# answers 400, so the assertion fails while testing nothing about
+	# authorization, which is the failure this seed exists to prevent.
+	echo 'newman-regular already present, idempotent re-run, continuing'
+else
+	echo "FATAL: could not create 'newman-regular', and it does not exist afterwards." >&2
+	echo 'The collection authenticates as this user to assert a 403; without it the' >&2
+	echo 'request answers 400 and the assertion fails while proving nothing.' >&2
+	exit 1
 fi
 
-# `user:add` failed. The only tolerable reason is that the account is already
-# there from an earlier run — ask the instance rather than trusting the exit
-# code to mean one specific thing.
-#
-# The previous branch here said "already present (or could not be created) —
-# the collection will show it" and continued. It does not show it: without this
-# account the 403 assertion authenticates with unresolved credentials and the
-# endpoint answers 400, so the assertion fails while testing nothing about
-# authorization — which is the failure this seed exists to prevent.
-if ${OCC} user:info newman-regular >/dev/null 2>&1; then
-	echo 'newman-regular already present — idempotent re-run, continuing'
-	echo 'newman seed complete'
-	exit 0
+# App passwords for the collections' admin and non-admin requests, written into
+# the environment file as {{adminAppPassword}} and {{regularAppPassword}}.
+# Signing in with the login password verifies a deliberately slow hash, and
+# Newman's cookie jar keeps no Nextcloud session over plain http, so a
+# collection that sends the login password pays that hash on every request: on
+# the GitHub runners about 100 ms of the 300 ms request budget, charged to
+# whichever launchpad route the request happened to call. An app password is
+# checked with one indexed lookup. The committed environment file holds the
+# login passwords under the same keys, so a run without this seed still works,
+# only slower. Only in CI (or with NEWMAN_APP_PASSWORDS=1), so a local seed
+# never writes a secret into the tracked file.
+ENV_FILE="${APP_DIR}/tests/integration/local.env.json"
+if [ "${GITHUB_ACTIONS:-}" = 'true' ] || [ "${NEWMAN_APP_PASSWORDS:-}" = '1' ]; then
+	ADMIN_USER_NAME="${ADMIN_USER:-admin}"
+	ADMIN_APP_PASSWORD="$(${OCC} user:auth-tokens:add "${ADMIN_USER_NAME}" </dev/null | grep -oE '[A-Za-z0-9]{72}' | tail -n 1)"
+	REGULAR_APP_PASSWORD="$(${OCC} user:auth-tokens:add newman-regular </dev/null | grep -oE '[A-Za-z0-9]{72}' | tail -n 1)"
+	if [ -z "${ADMIN_APP_PASSWORD}" ] || [ -z "${REGULAR_APP_PASSWORD}" ]; then
+		echo 'FATAL: occ user:auth-tokens:add printed no app password.' >&2
+		exit 1
+	fi
+	ADMIN_APP_PASSWORD="${ADMIN_APP_PASSWORD}" REGULAR_APP_PASSWORD="${REGULAR_APP_PASSWORD}" python3 - "${ENV_FILE}" <<'PY'
+import json, os, sys
+path = sys.argv[1]
+with open(path, encoding="utf-8") as fh:
+    env = json.load(fh)
+wanted = {"adminAppPassword": os.environ["ADMIN_APP_PASSWORD"], "regularAppPassword": os.environ["REGULAR_APP_PASSWORD"]}
+for value in env["values"]:
+    if value.get("key") in wanted:
+        value["value"] = wanted.pop(value["key"])
+for key, secret in wanted.items():
+    env["values"].append({"key": key, "value": secret, "type": "secret", "enabled": True})
+with open(path, "w", encoding="utf-8") as fh:
+    json.dump(env, fh, indent="\t")
+PY
+	echo 'wrote the app passwords into the Newman environment'
+
+	# Warm the server before the first collection runs: the budget is for a
+	# warm server, and without this the first request to reach each code path
+	# fills OPcache for it. On run 52187403104 that was the job's first request
+	# (1.6 s), the first page render (/start, 615 ms) and the first OpenRegister
+	# write (the registry save, 356 ms). The registry save is undone by the
+	# second one: empty values are what a fresh instance reads back.
+	BASE="${BASE_URL:-http://localhost:8080}"
+	warm() {
+		curl -s -o /dev/null -u "${ADMIN_USER_NAME}:${ADMIN_APP_PASSWORD}" -H 'OCS-APIRequest: true' \
+			-H 'Content-Type: application/json' "$@" || true
+	}
+	for _ in 1 2 3 4 5 6 7 8; do
+		warm "${BASE}/index.php/apps/launchpad/api/admin/allowed-sites" &
+		warm "${BASE}/index.php/apps/launchpad/start" &
+	done
+	wait
+	warm -X PUT --data '{"registryUrl": "https://example.org/newman-warm-up", "registryToken": "warm-up", "registryRegister": "warm-up"}' \
+		"${BASE}/index.php/apps/launchpad/api/store/config"
+	warm -X PUT --data '{"registryUrl": "", "registryToken": "", "registryRegister": "", "registryName": ""}' \
+		"${BASE}/index.php/apps/launchpad/api/store/config"
+	echo 'warmed the server'
 fi
 
-echo "FATAL: could not create 'newman-regular', and it does not exist afterwards." >&2
-echo 'The collection authenticates as this user to assert a 403; without it the' >&2
-echo 'request answers 400 and the assertion fails while proving nothing.' >&2
-exit 1
+echo 'newman seed complete'

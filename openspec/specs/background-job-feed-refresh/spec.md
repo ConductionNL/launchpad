@@ -450,6 +450,8 @@ Administrators MUST be able to trigger an immediate feed refresh via `POST /api/
 - THEN `FeedRefreshService::refreshAll(null)` MUST be called synchronously
 - AND the response MUST be HTTP 200 with body `{processedCount, successCount, failureCount, durationMs}`
 
+@e2e exclude covered by AdminControllerRefreshFeedsTest::testAdminFullRefreshReturns200WithSummary (phpunit: refreshAll(null) is called once and its summary comes back with HTTP 200)
+
 #### Scenario: Single-URL refresh triggered by admin
 
 - GIVEN an admin sends `POST /api/admin/feeds/refresh-now?feedUrl=https%3A%2F%2Fexample.com%2Frss`
@@ -458,6 +460,8 @@ Administrators MUST be able to trigger an immediate feed refresh via `POST /api/
 - AND only that one feed MUST be fetched and updated
 - AND the response MUST include `processedCount: 1`
 
+@e2e exclude covered by AdminControllerRefreshFeedsTest::testAdminSingleUrlRefreshDelegates (phpunit: refreshAll receives https://example.com/rss and the 200 answer carries processedCount 1)
+
 #### Scenario: Non-admin receives HTTP 403
 
 - GIVEN a regular user "alice" sends `POST /api/admin/feeds/refresh-now`
@@ -465,6 +469,8 @@ Administrators MUST be able to trigger an immediate feed refresh via `POST /api/
 - THEN the system MUST return HTTP 403
 - AND no feed refresh MUST occur
 - NOTE: Access is restricted because the `AdminController` does not carry `#[NoAdminRequired]`
+
+@e2e exclude covered by AdminControllerRefreshFeedsTest::testNonAdminReceivesForbidden (phpunit: alice, not an admin, gets 403 and refreshAll is never called)
 
 #### Scenario: Invalid feedUrl scheme rejected
 

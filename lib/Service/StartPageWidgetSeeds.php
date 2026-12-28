@@ -107,9 +107,14 @@ final class StartPageWidgetSeeds {
 			$mailEnabled = ($mailAnswer === true);
 		}
 
+		$workingDay = self::workingDayWithoutMail(l10n: $l10n);
+		if ($mailEnabled === true) {
+			$workingDay = self::workingDayWithMail(l10n: $l10n);
+		}
+
 		$seeds = array_merge(
 			self::today(l10n: $l10n, brandTiles: $brandTiles),
-			self::workingDay(l10n: $l10n, mailEnabled: $mailEnabled),
+			$workingDay,
 			self::newsAndColleagues(l10n: $l10n)
 		);
 		foreach (array_keys($seeds) as $order) {
@@ -200,34 +205,61 @@ final class StartPageWidgetSeeds {
 	}//end brandTiles()
 
 	/**
-	 * The working day: unread mail, today's calendar and recent work.
+	 * The working day with the Mail app: unread mail, today's calendar and recent work.
 	 *
-	 * Unread mail needs the Mail app; without it the calendar and recent work
-	 * share the row (#3439).
-	 *
-	 * @param IL10N $l10n        Translates the titles.
-	 * @param bool  $mailEnabled Whether the Mail app is enabled for anyone.
+	 * @param IL10N $l10n Translates the titles.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
-	private static function workingDay(IL10N $l10n, bool $mailEnabled=true): array {
-		$width   = 6;
-		$column  = 0;
-		$heading = $l10n->t('Calendar and where you left off');
-		if ($mailEnabled === true) {
-			$width   = 4;
-			$column  = 4;
-			$heading = $l10n->t('Mail, calendar and where you left off');
-		}
+	private static function workingDayWithMail(IL10N $l10n): array {
+		$mail = self::widget(type: 'nc-widget', grid: [0, 7, 4, 7], title: $l10n->t('Unread mail'), content: [
+			'widgetId' => 'mail-unread',
+			'displayMode' => 'vertical',
+			'showActions' => false,
+			'showHeader' => false,
+		]);
 
+		return self::workingDayRow(
+			l10n: $l10n,
+			heading: $l10n->t('Mail, calendar and where you left off'),
+			lead: [$mail],
+			width: 4,
+			column: 4
+		);
+	}//end workingDayWithMail()
+
+	/**
+	 * The working day without the Mail app: the calendar and recent work share the row (#3439).
+	 *
+	 * @param IL10N $l10n Translates the titles.
+	 *
+	 * @return array<int, array<string, mixed>> The seeds.
+	 */
+	private static function workingDayWithoutMail(IL10N $l10n): array {
+		return self::workingDayRow(
+			l10n: $l10n,
+			heading: $l10n->t('Calendar and where you left off'),
+			lead: [],
+			width: 6,
+			column: 0
+		);
+	}//end workingDayWithoutMail()
+
+	/**
+	 * The working day's heading, the leading seeds, today's calendar and recent work.
+	 *
+	 * @param IL10N                            $l10n    Translates the titles.
+	 * @param string                           $heading The heading's description.
+	 * @param array<int, array<string, mixed>> $lead    Seeds placed before the calendar.
+	 * @param int                              $width   The width of the calendar and of recent work.
+	 * @param int                              $column  The calendar's first column.
+	 *
+	 * @return array<int, array<string, mixed>> The seeds.
+	 */
+	private static function workingDayRow(IL10N $l10n, string $heading, array $lead, int $width, int $column): array {
 		$seeds = [self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $heading)];
-		if ($mailEnabled === true) {
-			$seeds[] = self::widget(type: 'nc-widget', grid: [0, 7, 4, 7], title: $l10n->t('Unread mail'), content: [
-				'widgetId' => 'mail-unread',
-				'displayMode' => 'vertical',
-				'showActions' => false,
-				'showHeader' => false,
-			]);
+		foreach ($lead as $seed) {
+			$seeds[] = $seed;
 		}
 
 		$seeds[] = self::widget(type: 'calendar', grid: [$column, 7, $width, 7], title: $l10n->t('Calendar today'), content: [
@@ -245,7 +277,7 @@ final class StartPageWidgetSeeds {
 		]);
 
 		return $seeds;
-	}//end workingDay()
+	}//end workingDayRow()
 
 	/**
 	 * The organisation's news and its people.

@@ -153,7 +153,6 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 		$result = CleanupResult::fromCounts(
 			byCategory: $byCategory,
 			durationMs: $duration,
-			dryRun: false,
 			skipped: $skipped,
 		);
 
@@ -253,10 +252,17 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 		);
 
 		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
+		if ($dryRun === true) {
+			return CleanupResult::fromDryRunCounts(
+				byCategory: $byCategory,
+				durationMs: $duration,
+				skipped: $skipped,
+			);
+		}
+
 		return CleanupResult::fromCounts(
 			byCategory: $byCategory,
 			durationMs: $duration,
-			dryRun: $dryRun,
 			skipped: $skipped,
 		);
 	}//end timedPurge()

@@ -186,6 +186,8 @@ class DashboardTranslationService {
 	 * @param string $preferredLanguage The caller's raw language preference.
 	 *
 	 * @return DashboardTranslation|null The variant, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardTranslationMapper::normaliseLanguageCode is a pure string function the mapper shares.
 	 */
 	private function exactVariant(string $dashboardUuid, string $preferredLanguage): DashboardTranslation|null {
 		$normalised = DashboardTranslationMapper::normaliseLanguageCode(
@@ -301,6 +303,8 @@ class DashboardTranslationService {
 	 *
 	 * @throws InvalidArgumentException When the code normalises to nothing.
 	 * @throws Exception               When the dashboard already has that language.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardTranslationMapper::normaliseLanguageCode is a pure string function the mapper shares.
 	 */
 	private function unusedLanguageCode(string $dashboardUuid, string $languageCode): string {
 		$normalised = DashboardTranslationMapper::normaliseLanguageCode(
@@ -613,6 +617,8 @@ class DashboardTranslationService {
 	 * @param string|null $userId The dashboard owner's user ID.
 	 *
 	 * @return string The normalised language code.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardTranslationMapper::normaliseLanguageCode is a pure string function the mapper shares.
 	 */
 	private function resolveOwnerLocale(string|null $userId): string {
 		if ($userId === null || $userId === '') {

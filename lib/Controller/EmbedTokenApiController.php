@@ -5,7 +5,8 @@
  *
  * The admin API of embed tokens (REQ-EMB-001, REQ-EMB-008, REQ-EMB-009):
  * list, show, issue, update, revoke, un-revoke, re-issue, purge the
- * revocation cache, the aggregate usage report, and the telemetry switch.
+ * revocation cache and the aggregate usage report. The telemetry switch is
+ * EmbedTelemetryApiController.
  * Admin-only: the admin-setting attribute plus the request guard.
  *
  * @category  Controller
@@ -63,7 +64,7 @@ class EmbedTokenApiController extends Controller {
 	 *
 	 * @param IRequest              $request   The request.
 	 * @param EmbedTokenService     $tokens    The token lifecycle.
-	 * @param UsageTelemetryService $telemetry Usage reports and the telemetry switch.
+	 * @param UsageTelemetryService $telemetry Usage reports.
 	 * @param RequestGuard          $guard     The admin check.
 	 */
 	public function __construct(
@@ -241,38 +242,6 @@ class EmbedTokenApiController extends Controller {
 			}
 		);
 	}//end usage()
-
-	/**
-	 * Whether embed usage telemetry is collected.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/embedded-analytics/tasks.md#task-30
-	 */
-	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function telemetry(): JSONResponse {
-		return $this->asAdmin(action: fn (): JSONResponse => new JSONResponse(data: ['enabled' => $this->telemetry->isEnabled()]));
-	}//end telemetry()
-
-	/**
-	 * Turn embed usage telemetry on or off.
-	 *
-	 * @param bool $enabled Whether to collect.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/embedded-analytics/tasks.md#task-30
-	 */
-	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function setTelemetry(bool $enabled): JSONResponse {
-		return $this->asAdmin(
-			action: function (string $admin) use ($enabled): JSONResponse {
-				$this->telemetry->setEnabled(enabled: $enabled, userId: $admin);
-
-				return new JSONResponse(data: ['enabled' => $this->telemetry->isEnabled()]);
-			}
-		);
-	}//end setTelemetry()
 
 	/**
 	 * Run an action as the signed-in admin; 401/403 otherwise, 503 without OpenRegister.

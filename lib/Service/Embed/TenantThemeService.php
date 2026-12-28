@@ -162,24 +162,22 @@ class TenantThemeService {
 	}//end listThemes()
 
 	/**
-	 * Delete a theme. A theme tokens still use is kept unless `force` is set:
-	 * those tokens then render with the platform default (5.4).
+	 * Delete a theme. A theme tokens still use is kept: a refusal names how many tokens use it.
 	 *
-	 * @param string $id    The theme id.
-	 * @param bool   $force Delete even when tokens use it.
+	 * @param string $id The theme id.
 	 *
 	 * @return array<string, mixed>|null {deleted, tokenCount}, a refusal {status: error, error: theme_in_use, tokenCount},
 	 *                                   or null when there is no such theme.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
 	 */
-	public function deleteTheme(string $id, bool $force=false): ?array {
+	public function deleteTheme(string $id): ?array {
 		if ($this->getTheme(id: $id) === null) {
 			return null;
 		}
 
 		$tokenCount = count($this->store->findBy(schema: EmbedObjectStore::TOKENS, filters: ['tenantThemeId' => $id]));
-		if ($tokenCount > 0 && $force === false) {
+		if ($tokenCount > 0) {
 			return [
 				'status'     => 'error',
 				'error'      => 'theme_in_use',
@@ -190,8 +188,28 @@ class TenantThemeService {
 
 		$this->store->delete(schema: EmbedObjectStore::THEMES, id: $id);
 
-		return ['deleted' => true, 'tokenCount' => $tokenCount];
+		return ['deleted' => true, 'tokenCount' => 0];
 	}//end deleteTheme()
+
+	/**
+	 * Delete a theme even when tokens use it: those tokens then render with the platform default (5.4).
+	 *
+	 * @param string $id The theme id.
+	 *
+	 * @return array<string, mixed>|null {deleted, tokenCount}, or null when there is no such theme.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
+	 */
+	public function forceDeleteTheme(string $id): ?array {
+		if ($this->getTheme(id: $id) === null) {
+			return null;
+		}
+
+		$tokenCount = count($this->store->findBy(schema: EmbedObjectStore::TOKENS, filters: ['tenantThemeId' => $id]));
+		$this->store->delete(schema: EmbedObjectStore::THEMES, id: $id);
+
+		return ['deleted' => true, 'tokenCount' => $tokenCount];
+	}//end forceDeleteTheme()
 
 	/**
 	 * The CSS an embed injects for a theme: its variables and custom CSS on

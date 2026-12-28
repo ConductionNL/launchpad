@@ -397,6 +397,36 @@ class EmbedTokenServiceTest extends TestCase {
 	}//end testRevocationTakesEffectAndCanBeUndone()
 
 	/**
+	 * Un-revoking records who restored the token and when, tells the creator,
+	 * and a later revocation starts the history again.
+	 *
+	 * @return void
+	 */
+	public function testAnUnrevokedTokenRecordsWhoRestoredItAndTellsItsCreator(): void {
+		$service = $this->service();
+		$created = $service->createToken(input: self::INPUT, userId: 'creator');
+		$service->revokeToken(id: $created['id'], reason: 'no_longer_needed', notes: null, userId: 'admin');
+		$this->sent = [];
+
+		$restored = $service->unrevokeToken(id: $created['id'], userId: 'beheer');
+
+		$this->assertSame(['2026-05-22T14:30:00Z', 'beheer'], [$restored['unrevokedAt'], $restored['unrevokedBy']]);
+		$this->assertNull($restored['revokedAt']);
+		$this->assertCount(1, $this->sent);
+		$this->assertSame('creator', $this->sent[0]->getUser());
+		$this->assertSame('embed_token_restored', $this->sent[0]->getSubject());
+		$this->assertSame(['Gemeente Zeist WOO', 'beheer', '2026-05-22T14:30:00Z'], $this->sent[0]->getSubjectParameters());
+
+		$row = $this->objects->objects['launchpad/embed_token'][$created['id']];
+		$this->assertSame(['2026-05-22T14:30:00Z', 'beheer'], [$row['unrevokedAt'], $row['unrevokedBy']]);
+
+		$service->revokeToken(id: $created['id'], reason: 'compromised', notes: null, userId: 'admin');
+		$row = $this->objects->objects['launchpad/embed_token'][$created['id']];
+		$this->assertArrayNotHasKey('unrevokedAt', $row);
+		$this->assertArrayNotHasKey('unrevokedBy', $row);
+	}//end testAnUnrevokedTokenRecordsWhoRestoredItAndTellsItsCreator()
+
+	/**
 	 * A revoked token is refused only after the same constant-time hash
 	 * comparison every other token passes: a revoked row whose stored hash
 	 * does not match is refused as invalid, not as revoked, so the revoked

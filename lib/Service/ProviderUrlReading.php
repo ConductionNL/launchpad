@@ -88,21 +88,27 @@ class ProviderUrlReading {
 
 
 	/**
+	 * Labels and condition text shared with the met.no path (stateless).
+	 *
+	 * @var MetNoReading
+	 */
+	private readonly MetNoReading $metNo;
+
+	/**
 	 * Build the provider reading.
 	 *
 	 * @param ReadingSources          $sources            The HTTP client service among others.
 	 * @param WeatherSettings         $settings           The app config.
 	 * @param WeatherStore            $store              The logger.
 	 * @param ConnectionReporter|null $connectionReporter Tells integriq what a provider reading met, or nothing.
-	 * @param MetNoReading            $metNo              Labels and condition text shared with the met.no path.
 	 */
 	public function __construct(
 		private readonly ReadingSources $sources,
 		private readonly WeatherSettings $settings,
 		private readonly WeatherStore $store,
 		private readonly ?ConnectionReporter $connectionReporter,
-		private readonly MetNoReading $metNo,
 	) {
+		$this->metNo = new MetNoReading();
 	}//end __construct()
 
 	/**

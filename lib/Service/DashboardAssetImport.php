@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Throwable;
 use ZipArchive;
 
@@ -144,7 +145,7 @@ final class DashboardAssetImport {
 	private function storeOne(string $path, string|false $bytes): ?string {
 		try {
 			if ($bytes === false) {
-				throw new \RuntimeException(message: 'unreadable');
+				throw new RuntimeException(message: 'unreadable');
 			}
 
 			$type = strtolower(string: pathinfo($path, PATHINFO_EXTENSION));

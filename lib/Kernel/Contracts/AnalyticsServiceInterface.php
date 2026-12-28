@@ -38,6 +38,20 @@ namespace OCA\LaunchPad\Kernel\Contracts;
  */
 interface AnalyticsServiceInterface {
 	/**
+	 * Minimum retention window in days (REQ-ANLT-009).
+	 *
+	 * @var int
+	 */
+	public const MIN_RETENTION_DAYS = 30;
+
+	/**
+	 * Maximum retention window in days (REQ-ANLT-009).
+	 *
+	 * @var int
+	 */
+	public const MAX_RETENTION_DAYS = 3650;
+
+	/**
 	 * Report whether analytics are enabled instance-wide
 	 * (REQ-ANLT-005). Default `true` when the setting is absent.
 	 *

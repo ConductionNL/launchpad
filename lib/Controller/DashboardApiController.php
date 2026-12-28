@@ -1309,11 +1309,13 @@ class DashboardApiController extends Controller {
 		$cascade = $this->resolveCascadeFlag();
 
 		try {
-			$this->services->dashboardService->deleteDashboard(
-				dashboardId: $id,
-				userId: $this->context->userId,
-				cascade: $cascade
-			);
+			if ($cascade === true) {
+				$this->services->dashboardService->deleteDashboardTree(dashboardId: $id, userId: $this->context->userId);
+			}
+
+			if ($cascade === false) {
+				$this->services->dashboardService->deleteDashboard(dashboardId: $id, userId: $this->context->userId);
+			}
 
 			return $this->context->responseHelper->success(data: ['status' => 'ok']);
 		} catch (DashboardHasChildrenException $e) {

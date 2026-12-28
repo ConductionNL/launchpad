@@ -323,7 +323,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->treeService->expects($this->once())->method('deleteSubtree')->with(dashboard: $root);
 		$this->dashboardMapper->expects($this->never())->method('delete');
 
-		$this->service(translations: $translations, locks: $locks)->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: true);
+		$this->service(translations: $translations, locks: $locks)->deleteDashboardTree(dashboardId: 5, userId: 'alice');
 
 		$this->assertSame(expected: ['u-6', 'u-5'], actual: $cleared);
 	}//end testACascadingDeleteClearsTheSubtree()
@@ -340,7 +340,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->dashboardMapper->expects($this->never())->method('findDescendants');
 		$this->treeService->expects($this->once())->method('deleteSubtree')->with(dashboard: $root);
 
-		$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: true);
+		$this->service()->deleteDashboardTree(dashboardId: 5, userId: 'alice');
 	}//end testACascadingDeleteWithoutOptionalStoresOnlyWalksTheTree()
 
 	/**

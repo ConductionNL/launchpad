@@ -84,10 +84,12 @@ if (class_exists(ObjectDeletion::class) === false) {
 	 */
 	final class ObjectDeletion {
 		/**
-		 * @param string $uuid The object.
+		 * @param string                $uuid   The object.
+		 * @param ObjectFindTarget|null $target The register and schema it lives in.
 		 */
 		public function __construct(
 			public readonly string $uuid,
+			public readonly ?ObjectFindTarget $target = null,
 		) {
 		}
 	}

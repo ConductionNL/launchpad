@@ -200,7 +200,7 @@ class AdminController extends Controller {
 	 * @param string|null $description The description.
 	 * @param array|null $targetGroups The target groups.
 	 * @param string $permissionLevel The permission level.
-	 * @param bool $isDefault Whether default.
+	 * @param bool|null $isDefault Whether default.
 	 *
 	 * @return JSONResponse The created template.
 	 *
@@ -213,7 +213,7 @@ class AdminController extends Controller {
 		string|null $description = null,
 		array|null $targetGroups = null,
 		string $permissionLevel = Dashboard::PERMISSION_ADD_ONLY,
-		bool $isDefault = false,
+		?bool $isDefault = null,
 	): JSONResponse {
 		try {
 			$template = $this->templates->templateService->createTemplate(
@@ -222,7 +222,7 @@ class AdminController extends Controller {
 					'description'     => $description,
 					'targetGroups'    => $targetGroups,
 					'permissionLevel' => $permissionLevel,
-					'isDefault'       => $isDefault,
+					'isDefault'       => $isDefault ?? false,
 				]
 			);
 
@@ -337,9 +337,9 @@ class AdminController extends Controller {
 	 *
 	 * @param int $id The admin template's dashboard ID.
 	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
-	 * @param bool $dryRun When true (default), report without
+	 * @param bool|null $dryRun When true (default), report without
 	 *                     mutating.
-	 * @param bool $publishCopies Whether every changed copy publishes its
+	 * @param bool|null $publishCopies Whether every changed copy publishes its
 	 *                            new version ("Publish all copies").
 	 *
 	 * @return JSONResponse The plan, the applied result, or the
@@ -354,8 +354,8 @@ class AdminController extends Controller {
 	public function resyncTemplate(
 		int $id,
 		string $strategy = '',
-		bool $dryRun = true,
-		bool $publishCopies = false,
+		?bool $dryRun = null,
+		?bool $publishCopies = null,
 	): JSONResponse {
 		$guard = $this->assertAdmin();
 		if ($guard !== null) {
@@ -370,8 +370,8 @@ class AdminController extends Controller {
 
 		try {
 			$result = $this->templates->resyncService->resync(
-				request: new TemplateResyncRequest(templateId: $id, strategy: $strategy, publishCopies: $publishCopies),
-				dryRun: $dryRun,
+				request: new TemplateResyncRequest(templateId: $id, strategy: $strategy, publishCopies: $publishCopies ?? false),
+				dryRun: $dryRun ?? true,
 				actingAdminId: $actingAdminId
 			);
 
@@ -740,7 +740,7 @@ class AdminController extends Controller {
 	 * Multipart body: a `file` field containing the ZIP archive.
 	 * Query parameter: `preserveUuids` (default false).
 	 *
-	 * @param bool $preserveUuids When true, fail on UUID collision.
+	 * @param bool|null $preserveUuids When true, fail on UUID collision.
 	 *
 	 * @return JSONResponse The import summary, or an error response.
 	 *
@@ -752,7 +752,7 @@ class AdminController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function import(bool $preserveUuids = false): JSONResponse {
+	public function import(?bool $preserveUuids = null): JSONResponse {
 		$guard = $this->assertAdmin();
 		if ($guard !== null) {
 			return $guard;
@@ -768,7 +768,7 @@ class AdminController extends Controller {
 		try {
 			$result = $this->templates->importService->import(
 				zipPath: $tmpName,
-				preserveUuids: $preserveUuids,
+				preserveUuids: $preserveUuids ?? false,
 				currentUserId: $userId
 			);
 		} catch (InvalidArgumentException $e) {

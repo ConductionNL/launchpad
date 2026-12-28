@@ -46,4 +46,15 @@ final class UuidV4 {
 			values: str_split(string: bin2hex(string: $data), length: 4)
 		);
 	}//end generate()
+
+	/**
+	 * Mint one UUID through an injected generator, for callers that avoid static access.
+	 *
+	 * @return string The UUID.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function mint(): string {
+		return self::generate();
+	}//end mint()
 }//end class

@@ -66,14 +66,16 @@ class MetNoReading {
 	 * nearest ("current") timeseries entry.
 	 *
 	 * @param array<int,mixed> $forecast The timeseries list.
-	 * @param array<string,mixed> $locationInfo weather_status's `getLocation()` result.
-	 * @param string $units `metric` or `imperial`.
+	 * @param array{locationInfo: array<string,mixed>, units: string} $context The `locationInfo` is weather_status's
+	 *        `getLocation()` result; `units` is `metric` or `imperial`.
 	 *
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
-	public function normalise(array $forecast, array $locationInfo, string $units): ?array {
+	public function normalise(array $forecast, array $context): ?array {
+		$locationInfo = $context['locationInfo'];
+		$units        = $context['units'];
 		$details = $this->metNoInstantDetails(current: ($forecast[0] ?? null));
 		if ($details === null) {
 			return null;

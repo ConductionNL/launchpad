@@ -45,6 +45,19 @@ class UuidV4GoldenTest extends TestCase {
 	}
 
 	/**
+	 * The instance method mints a v4 UUID of the same shape and never repeats one.
+	 */
+	public function testAnInjectedGeneratorMintsDistinctV4Uuids(): void {
+		$generator = new UuidV4();
+		$first = $generator->mint();
+		$second = $generator->mint();
+
+		$this->assertMatchesRegularExpression(self::SHAPE, $first);
+		$this->assertMatchesRegularExpression(self::SHAPE, $second);
+		$this->assertNotSame($first, $second);
+	}
+
+	/**
 	 * The four services that minted their own copy now mint through UuidV4.
 	 */
 	public function testTheServicesNoLongerCarryTheirOwnCopy(): void {

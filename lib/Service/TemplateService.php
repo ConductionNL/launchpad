@@ -38,11 +38,13 @@ class TemplateService {
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
 	 * @param PlacementReader|null $reader Gives a copy the template's published version (REQ-PUB-003).
+	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly ?PlacementReader $reader=null,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 	}//end __construct()
 
@@ -97,7 +99,7 @@ class TemplateService {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$published = $this->reader?->dashboardFieldsForViewer(dashboard: $template, mayChange: false) ?? [];
 		$dashboard = new Dashboard();
-		$dashboard->setUuid((new UuidV4())->generate());
+		$dashboard->setUuid($this->uuids->mint());
 		$dashboard->setName($published['name'] ?? $template->getName());
 		$dashboard->setDescription(
 			$published['description'] ?? $template->getDescription()

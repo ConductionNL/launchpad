@@ -158,6 +158,7 @@ class DemoShowcasesService {
 	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 * @param ShowcaseTranslations|null $translations Writes the dashboard's translation rows from the manifest (REQ-DEMO-013).
+	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
@@ -166,6 +167,7 @@ class DemoShowcasesService {
 		private readonly ?CatalogueService $catalogue = null,
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly ?ShowcaseTranslations $translations = null,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->listing = new ShowcaseListing();
@@ -846,7 +848,7 @@ class DemoShowcasesService {
 		$now       = (new DateTime())->format(format: 'Y-m-d H:i:s');
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$dashboard->setUuid((new UuidV4())->generate());
+		$dashboard->setUuid($this->uuids->mint());
 		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
 		$dashboard->setUserId(null);
 		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);

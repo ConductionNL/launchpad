@@ -400,7 +400,7 @@ export const announcementsApi = {
 	 * @param {Array<string>} groups The target groups; none means everyone.
 	 * @param {string} query The typed text.
 	 * @return {Promise<Array<{id: string, displayName: string}>>}
-	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
 	async people(groups, query) {
 		return (

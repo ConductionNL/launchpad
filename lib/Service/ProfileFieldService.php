@@ -37,8 +37,7 @@ use OCP\IUser;
 /**
  * Definitions, values and visibility of custom profile fields.
  *
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Definition validation,
- *  self edits, the LDAP sync, the standard-field mirror and the visibility
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Self edits, the LDAP sync, the standard-field mirror and the visibility
  *  rule share one data model; splitting them would scatter that rule.
  * @SuppressWarnings(PHPMD.TooManyPublicMethods) Same reason: the listener,
  *  the job, both controllers, the people service and the demo installer each
@@ -86,10 +85,6 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 		'nc:biography' => IAccountManager::PROPERTY_BIOGRAPHY,
 	];
 
-	private const TYPES = ['text', 'tags', 'date'];
-	private const SOURCES = ['self', 'ldap'];
-	private const VISIBILITIES = ['everyone', 'groups'];
-
 	/**
 	 * Group ids per user, memoised for one request.
 	 *
@@ -130,7 +125,7 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 		}
 
 		try {
-			return $this->validateDefinitions(raw: $raw);
+			return $this->tools->definitions->validate(raw: $raw);
 		} catch (InvalidArgumentException) {
 			return [];
 		}
@@ -149,199 +144,11 @@ class ProfileFieldService implements ProfileFieldServiceInterface {
 	 */
 	#[\Override]
 	public function saveDefinitions(array $raw): array {
-		$definitions = $this->validateDefinitions(raw: $raw);
+		$definitions = $this->tools->definitions->validate(raw: $raw);
 		$this->settingMapper->setSetting(key: self::SETTING_KEY, value: $definitions);
 
 		return $definitions;
 	}//end saveDefinitions()
-
-	/**
-	 * Check and normalise a list of definitions.
-	 *
-	 * @param array $raw Raw definitions.
-	 *
-	 * @return array<int, array<string, mixed>>
-	 *
-	 * @throws InvalidArgumentException When a definition is invalid.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
-	 * @spec openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-a-profile-field-can-hold-a-start-date-req-pex-005
-	 */
-	private function validateDefinitions(array $raw): array {
-		if (count(value: $raw) > self::MAX_FIELDS) {
-			throw new InvalidArgumentException(message: 'At most ' . self::MAX_FIELDS . ' profile fields');
-		}
-
-		$result = [];
-		$seen = [];
-		foreach (array_values(array: $raw) as $entry) {
-			$definition = $this->validateDefinition(entry: $entry);
-			if (isset($seen[$definition['key']]) === true) {
-				throw new InvalidArgumentException(message: 'Duplicate field key: ' . $definition['key']);
-			}
-
-			$seen[$definition['key']] = true;
-			if ($definition['startDate'] === true) {
-				// REQ-PEX-005: marking another field as the start date unmarks the previous one.
-				$result = array_map(callback: static fn (array $earlier): array => array_merge($earlier, ['startDate' => false]), array: $result);
-			}
-
-			$result[] = $definition;
-		}
-
-		self::requireOneDepartmentAtMost(definitions: $result);
-
-		return $result;
-	}//end validateDefinitions()
-
-	/**
-	 * At most one field is the department of read confirmations (REQ-ACK-010).
-	 *
-	 * @param array<int, array<string, mixed>> $definitions The checked definitions.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When two fields are marked as the department.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
-	 */
-	private static function requireOneDepartmentAtMost(array $definitions): void {
-		$departments = array_filter(array: $definitions, callback: static fn (array $definition): bool => $definition['department'] === true);
-		if (count(value: $departments) > 1) {
-			throw new InvalidArgumentException(message: 'Only one profile field can be the department');
-		}
-	}//end requireOneDepartmentAtMost()
-
-	/**
-	 * Check and normalise one definition.
-	 *
-	 * @param mixed $entry Raw definition.
-	 *
-	 * @return array<string, mixed>
-	 *
-	 * @throws InvalidArgumentException When the definition is invalid.
-	 */
-	private function validateDefinition(mixed $entry): array {
-		if (is_array(value: $entry) === false) {
-			throw new InvalidArgumentException(message: 'A profile field must be an object');
-		}
-
-		$definition = $this->definitionFrom(entry: $entry, key: self::validKey(entry: $entry));
-
-		return self::withCheckedLdapAttribute(definition: $definition);
-	}//end validateDefinition()
-
-	/**
-	 * The definition's key, checked: lower case letters, digits or `_`,
-	 * starting with a letter, at most 32 characters.
-	 *
-	 * @param array<string, mixed> $entry Raw definition.
-	 *
-	 * @return string The key.
-	 *
-	 * @throws InvalidArgumentException When the key is malformed.
-	 */
-	private static function validKey(array $entry): string {
-		$key = (string)($entry['key'] ?? '');
-		if (preg_match(pattern: '/^[a-z][a-z0-9_]{0,31}$/', subject: $key) !== 1) {
-			throw new InvalidArgumentException(message: 'Field key must be lower case letters, digits or _: ' . $key);
-		}
-
-		return $key;
-	}//end validKey()
-
-	/**
-	 * The definition's trimmed label, checked: 1 to 64 characters.
-	 *
-	 * @param array<string, mixed> $entry Raw definition.
-	 * @param string               $key   The checked key (for the message).
-	 *
-	 * @return string The label.
-	 *
-	 * @throws InvalidArgumentException When the label is empty or too long.
-	 */
-	private static function validLabel(array $entry, string $key): string {
-		$label = trim(string: (string)($entry['label'] ?? ''));
-		if ($label === '' || mb_strlen(string: $label) > 64) {
-			throw new InvalidArgumentException(message: 'Field label must be 1 to 64 characters: ' . $key);
-		}
-
-		return $label;
-	}//end validLabel()
-
-	/**
-	 * The normalised definition: label, then type, source and visibility
-	 * checked in that order; flags default to not searchable and shown.
-	 *
-	 * @param array<string, mixed> $entry Raw definition.
-	 * @param string               $key   The checked key.
-	 *
-	 * @return array<string, mixed> The definition, LDAP attribute unchecked.
-	 *
-	 * @throws InvalidArgumentException When a field is invalid.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-the-read-confirmations-dialog-req-ack-010
-	 * @spec openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-a-profile-field-can-hold-a-start-date-req-pex-005
-	 */
-	private function definitionFrom(array $entry, string $key): array {
-		return [
-			'key' => $key,
-			'label' => self::validLabel(entry: $entry, key: $key),
-			'type' => $this->oneOf(value: $entry['type'] ?? 'text', allowed: self::TYPES, name: 'type'),
-			'source' => $this->oneOf(value: $entry['source'] ?? 'self', allowed: self::SOURCES, name: 'source'),
-			'ldapAttribute' => trim(string: (string)($entry['ldapAttribute'] ?? '')),
-			'searchable' => ($entry['searchable'] ?? false) === true,
-			'shownInWidget' => ($entry['shownInWidget'] ?? true) === true,
-			'visibility' => $this->oneOf(value: $entry['visibility'] ?? 'everyone', allowed: self::VISIBILITIES, name: 'visibility'),
-			// REQ-ACK-010: the field read confirmations show as Department.
-			'department' => ($entry['department'] ?? false) === true,
-			// REQ-PEX-005: the date field that holds the start date ("in dienst sinds").
-			'startDate' => ($entry['startDate'] ?? false) === true && ($entry['type'] ?? 'text') === 'date',
-		];
-	}//end definitionFrom()
-
-	/**
-	 * An LDAP field must name a valid LDAP attribute; any other field keeps
-	 * none.
-	 *
-	 * @param array<string, mixed> $definition The normalised definition.
-	 *
-	 * @return array<string, mixed> The definition.
-	 *
-	 * @throws InvalidArgumentException When an LDAP field has no valid attribute.
-	 */
-	private static function withCheckedLdapAttribute(array $definition): array {
-		if ($definition['source'] === 'ldap'
-			&& preg_match(pattern: '/^[A-Za-z][A-Za-z0-9-]{0,63}$/', subject: $definition['ldapAttribute']) !== 1
-		) {
-			throw new InvalidArgumentException(message: 'An LDAP field needs an LDAP attribute name: ' . $definition['key']);
-		}
-
-		if ($definition['source'] !== 'ldap') {
-			$definition['ldapAttribute'] = '';
-		}
-
-		return $definition;
-	}//end withCheckedLdapAttribute()
-
-	/**
-	 * Check that a value is one of the allowed strings.
-	 *
-	 * @param mixed $value The value.
-	 * @param string[] $allowed Allowed values.
-	 * @param string $name Property name for the message.
-	 *
-	 * @return string The value.
-	 *
-	 * @throws InvalidArgumentException When it is not allowed.
-	 */
-	private function oneOf(mixed $value, array $allowed, string $name): string {
-		if (is_string(value: $value) === false || in_array(needle: $value, haystack: $allowed, strict: true) === false) {
-			throw new InvalidArgumentException(message: 'Field ' . $name . ' must be one of ' . implode(separator: ', ', array: $allowed));
-		}
-
-		return $value;
-	}//end oneOf()
 
 	/**
 	 * A person's own fields with their values, for the personal settings (REQ-PEX-002).

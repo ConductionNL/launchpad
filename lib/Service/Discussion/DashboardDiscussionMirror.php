@@ -148,7 +148,7 @@ class DashboardDiscussionMirror {
 		try {
 			$mirror = $this->store->find(schema: self::SCHEMA, uuid: $dashboardUuid);
 			if ($mirror !== null) {
-				$this->store->delete(uuid: (string)$mirror['id']);
+				$this->store->delete(schema: self::SCHEMA, uuid: (string)$mirror['id']);
 			}
 		} catch (Throwable $e) {
 			$this->logFailure(subject: 'dashboard '.$dashboardUuid, error: $e);

@@ -27,6 +27,7 @@ namespace OCA\LaunchPad\Controller;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Exception\InvalidPeopleRequestException;
+use OCA\LaunchPad\Service\PeoplePage;
 use OCA\LaunchPad\Service\PeopleQuery;
 use OCA\LaunchPad\Service\PeopleWidgetService;
 use OCA\LaunchPad\Service\UserEnumerationScope;
@@ -202,7 +203,7 @@ class PeopleWidgetController extends Controller {
 			filters: $params['filters'],
 			sortBy: $params['sortBy'],
 			search: $params['q'],
-			page: PeopleQuery::window(
+			page: new PeoplePage(
 				excludeDisabled: $params['excludeDisabled'],
 				showBirthdays: $params['showBirthdays'],
 				limit: $params['limit'],

@@ -68,6 +68,21 @@ final class HostAllowList {
 	}//end hasHttpScheme()
 
 	/**
+	 * Whether a URL's scheme is `http` or `https`, for callers that hold an allow-list.
+	 *
+	 * Instance form of hasHttpScheme.
+	 *
+	 * @param string $url The URL to check.
+	 *
+	 * @return boolean
+	 *
+	 * @spec openspec/specs/service-health-ping/spec.md
+	 */
+	public function usesHttpScheme(string $url): bool {
+		return self::hasHttpScheme(url: $url);
+	}//end usesHttpScheme()
+
+	/**
 	 * Whether a URL may be reached: {@see self::refusal()} gives no reason.
 	 *
 	 * @param string $url The URL to check.

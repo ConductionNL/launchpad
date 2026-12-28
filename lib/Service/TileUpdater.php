@@ -54,28 +54,44 @@ class TileUpdater {
 		WidgetPlacement $placement,
 		array $tileData,
 	): void {
+		$this->applyTileLook(placement: $placement, tileData: $tileData);
+		$this->applyTileContent(placement: $placement, tileData: $tileData);
+		$this->requireWebAddress(placement: $placement);
+		$this->checkLaunchLink(placement: $placement);
+	}//end applyTileConfig()
+
+	/**
+	 * Set the tile's type, title, icon, colours and link, each with its default.
+	 *
+	 * @param WidgetPlacement      $placement The placement to configure.
+	 * @param array<string, mixed> $tileData  The tile fields from the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-tile-widget/spec.md
+	 */
+	private function applyTileLook(WidgetPlacement $placement, array $tileData): void {
 		$placement->setTileType('custom');
-		$placement->setTileTitle(
-			$tileData['title'] ?? 'New Tile'
-		);
-		$placement->setTileIcon(
-			$tileData['icon'] ?? 'icon-link'
-		);
-		$placement->setTileIconType(
-			$tileData['iconType'] ?? 'class'
-		);
-		$placement->setTileBackgroundColor(
-			$tileData['bgColor'] ?? ''
-		);
-		$placement->setTileTextColor(
-			$tileData['txtColor'] ?? '#ffffff'
-		);
-		$placement->setTileLinkType(
-			$tileData['linkType'] ?? 'app'
-		);
-		$placement->setTileLinkValue(
-			$tileData['linkVal'] ?? ''
-		);
+		$placement->setTileTitle($tileData['title'] ?? 'New Tile');
+		$placement->setTileIcon($tileData['icon'] ?? 'icon-link');
+		$placement->setTileIconType($tileData['iconType'] ?? 'class');
+		$placement->setTileBackgroundColor($tileData['bgColor'] ?? '');
+		$placement->setTileTextColor($tileData['txtColor'] ?? '#ffffff');
+		$placement->setTileLinkType($tileData['linkType'] ?? 'app');
+		$placement->setTileLinkValue($tileData['linkVal'] ?? '');
+	}//end applyTileLook()
+
+	/**
+	 * Store the tile's content, after checking its internal URL, and its link target.
+	 *
+	 * @param WidgetPlacement      $placement The placement to configure.
+	 * @param array<string, mixed> $tileData  The tile fields from the request.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-tile-widget/spec.md
+	 */
+	private function applyTileContent(WidgetPlacement $placement, array $tileData): void {
 		if (is_array($tileData['content'] ?? null) === true) {
 			if (array_key_exists('internalUrl', $tileData['content']) === true) {
 				$this->assertValidInternalUrl(url: $tileData['content']['internalUrl']);
@@ -86,14 +102,9 @@ class TileUpdater {
 
 		$linkTarget = $this->validatedLinkTarget(value: ($tileData['linkTarget'] ?? null), field: 'linkTarget');
 		if ($linkTarget !== null) {
-			$placement->setContentArray(
-				array_merge($placement->getContentArray(), ['linkTarget' => $linkTarget])
-			);
+			$placement->setContentArray(array_merge($placement->getContentArray(), ['linkTarget' => $linkTarget]));
 		}
-
-		$this->requireWebAddress(placement: $placement);
-		$this->checkLaunchLink(placement: $placement);
-	}//end applyTileConfig()
+	}//end applyTileContent()
 
 	/**
 	 * Apply tile-specific field updates to a placement.

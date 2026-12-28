@@ -190,11 +190,16 @@ class McpDashboardWriteTools {
 		}
 
 		try {
-			$this->services->dashboardService->deleteDashboard(
-				dashboardId: (int)$args['dashboardId'],
-				userId: $this->gate->currentUserId(),
-				cascade: (($args['cascade'] ?? false) === true)
-			);
+			$dashboardId = (int)$args['dashboardId'];
+			$userId      = $this->gate->currentUserId();
+			$cascade     = (($args['cascade'] ?? false) === true);
+			if ($cascade === true) {
+				$this->services->dashboardService->deleteDashboardTree(dashboardId: $dashboardId, userId: $userId);
+			}
+
+			if ($cascade === false) {
+				$this->services->dashboardService->deleteDashboard(dashboardId: $dashboardId, userId: $userId);
+			}
 		} catch (DashboardHasChildrenException $e) {
 			return $this->validator->refuse(code: DashboardHasChildrenException::ERROR_CODE, message: $e->getMessage())
 				+ ['childCount' => $e->getChildCount()];

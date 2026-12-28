@@ -570,6 +570,8 @@ class ConfluenceImportService implements ConfluenceImportServiceInterface {
 	 * @param string $pageId The Confluence page identifier.
 	 *
 	 * @return string The suffix.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator::slugify is a pure string function shared by every slug in the app.
 	 */
 	private function pageIdSlugSuffix(string $pageId): string {
 		$suffix = SlugGenerator::slugify(name: $pageId);

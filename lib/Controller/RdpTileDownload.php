@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Kernel\Contracts\RdpFileWriterInterface;
 use OCA\LaunchPad\Service\TileLinkValidator;
@@ -73,6 +74,18 @@ class RdpTileDownload {
 			return null;
 		}
 
+		return $this->download(placement: $placement, connection: $connection);
+	}//end response()
+
+	/**
+	 * The .rdp file of a connection, named after the tile.
+	 *
+	 * @param WidgetPlacement $placement  The placement, for the tile title.
+	 * @param array           $connection The remote desktop connection.
+	 *
+	 * @return DataDisplayResponse
+	 */
+	private function download(WidgetPlacement $placement, array $connection): DataDisplayResponse {
 		$response = new DataDisplayResponse(
 			data: $this->rdpFiles->contents(connection: $connection),
 			statusCode: Http::STATUS_OK
@@ -84,5 +97,5 @@ class RdpTileDownload {
 			value: $this->rdpFiles->disposition(fileName: $this->rdpFiles->fileName(title: $placement->linkTileField(field: 'title')))
 		);
 		return $response;
-	}//end response()
+	}//end download()
 }//end class

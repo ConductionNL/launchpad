@@ -148,6 +148,19 @@ class AdminDemoShowcasesControllerTest extends TestCase {
 		$this->assertSame(expected: 'fresh-uuid', actual: $data['installedDashboardUuid']);
 	}
 
+	public function testInstallWithForceReinstalls(): void {
+		$this->loginAsAdmin();
+		$this->service->expects($this->never())->method('installShowcase');
+		$this->service->expects($this->once())->method('reinstallShowcase')->with('de-bron', 'nl')->willReturn([
+			'installedDashboardUuid' => 'replaced-uuid',
+			'skippedWidgets' => [],
+			'alreadyInstalled' => false,
+		]);
+		$response = $this->controller->install(id: 'de-bron', force: true);
+		$this->assertSame(expected: Http::STATUS_CREATED, actual: $response->getStatus());
+		$this->assertSame(expected: 'replaced-uuid', actual: $response->getData()['installedDashboardUuid']);
+	}
+
 	public function testInstallReturns200WhenAlreadyInstalled(): void {
 		$this->loginAsAdmin();
 		$this->service->method('installShowcase')->willReturn([

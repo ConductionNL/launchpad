@@ -347,18 +347,15 @@ class DemoShowcasesService {
 	/**
 	 * Install a showcase as a `group_shared` dashboard.
 	 *
-	 * Idempotent: when the showcase is already installed and `$force`
-	 * is `false` the existing UUID is returned without further work.
-	 * When `$force` is `true` any existing install is uninstalled first
-	 * so the caller always receives a fresh dashboard UUID
-	 * (REQ-DEMO-004, REQ-DEMO-009 `--force` flag).
+	 * Idempotent: when the showcase is already installed the existing UUID
+	 * is returned without further work. {@see self::reinstallShowcase()}
+	 * uninstalls an existing install first, so the caller always receives
+	 * a fresh dashboard UUID (REQ-DEMO-004, REQ-DEMO-009 `--force` flag).
 	 *
 	 * @param string $showcaseId The showcase ID.
 	 * @param string $lang Optional locale (accepted for forward
 	 *                     compatibility, always resolves to `nl`
 	 *                     in v1 — REQ-DEMO-007).
-	 * @param bool $force When true, reinstall even if the
-	 *                    showcase is already installed.
 	 *
 	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
 	 *
@@ -367,11 +364,39 @@ class DemoShowcasesService {
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
-	public function installShowcase(
-		string $showcaseId,
-		string $lang = 'nl',
-		bool $force = false,
-	): array {
+	public function installShowcase(string $showcaseId, string $lang = 'nl'): array {
+		return $this->installWith(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: false));
+	}//end installShowcase()
+
+	/**
+	 * Install a showcase, replacing an install that already exists.
+	 *
+	 * @param string $showcaseId The showcase ID.
+	 * @param string $lang       Optional locale (always resolves to `nl` in v1, REQ-DEMO-007).
+	 *
+	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
+	 *
+	 * @throws ShowcaseNotFoundException When the showcase ID is unknown.
+	 * @throws RuntimeException On ZIP / persistence failures.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function reinstallShowcase(string $showcaseId, string $lang = 'nl'): array {
+		return $this->installWith(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: true));
+	}//end reinstallShowcase()
+
+	/**
+	 * Install a showcase under the install lock.
+	 *
+	 * @param string                 $showcaseId The showcase ID.
+	 * @param ShowcaseInstallOptions $options    The language and force flag.
+	 *
+	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
+	 *
+	 * @throws ShowcaseNotFoundException When the showcase ID is unknown.
+	 * @throws RuntimeException On ZIP / persistence failures.
+	 */
+	private function installWith(string $showcaseId, ShowcaseInstallOptions $options): array {
 		$this->assertInstallable(showcaseId: $showcaseId);
 
 		// M8: acquire an exclusive advisory lock keyed on the showcase ID
@@ -382,11 +407,11 @@ class DemoShowcasesService {
 		$this->acquireInstallLock(lockKey: $lockKey, showcaseId: $showcaseId);
 
 		try {
-			return $this->installLocked(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: $force));
+			return $this->installLocked(showcaseId: $showcaseId, options: $options);
 		} finally {
 			$this->releaseInstallLock(lockKey: $lockKey);
 		}
-	}//end installShowcase()
+	}//end installWith()
 
 	/**
 	 * Refuse an unknown showcase or one whose archive is missing.

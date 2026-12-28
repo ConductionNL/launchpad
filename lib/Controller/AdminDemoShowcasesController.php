@@ -120,11 +120,8 @@ class AdminDemoShowcasesController extends Controller {
 		}
 
 		try {
-			$result = $this->showcases->showcasesSvc->installShowcase(
-				showcaseId: $id,
-				lang: $lang,
-				force: $force ?? false
-			);
+			$svc    = $this->showcases->showcasesSvc;
+			$result = (($force ?? false) === true) ? $svc->reinstallShowcase(showcaseId: $id, lang: $lang) : $svc->installShowcase(showcaseId: $id, lang: $lang);
 		} catch (Throwable $e) {
 			return $this->installFailure(exception: $e, showcaseId: $id);
 		}

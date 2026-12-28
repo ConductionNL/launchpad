@@ -199,7 +199,7 @@ class DemoShowcasesInstallGoldenTest extends TestCase {
 		$this->archive('de-bron');
 		$this->installed['showcase_installed_de-bron'] = 'old-uuid';
 
-		$result = $this->service->installShowcase(showcaseId: 'de-bron', lang: 'en', force: true);
+		$result = $this->service->reinstallShowcase(showcaseId: 'de-bron', lang: 'en');
 
 		$this->assertSame(['installedDashboardUuid' => 'new-uuid', 'skippedWidgets' => [], 'alreadyInstalled' => false], $result);
 		$lock = 'launchpad-showcase-install-de-bron:' . ILockingProvider::LOCK_EXCLUSIVE;
@@ -211,7 +211,7 @@ class DemoShowcasesInstallGoldenTest extends TestCase {
 	public function testFreshInstallMarksAndReleases(): void {
 		$this->archive('de-bron');
 
-		$result = $this->service->installShowcase(showcaseId: 'de-bron', force: true);
+		$result = $this->service->reinstallShowcase(showcaseId: 'de-bron');
 
 		$this->assertFalse($result['alreadyInstalled']);
 		$this->assertNotContains('unmark:showcase_installed_de-bron', $this->log);

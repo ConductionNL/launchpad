@@ -4,8 +4,11 @@
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Controller/TenantThemeApiController.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Db/CleanupResult.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/ConditionalService.php"/>
+<<<<<<< Updated upstream
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/DemoShowcasesService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\BooleanArgumentFlag" file="lib/Service/Embed/TenantThemeService.php"/>
+=======
+>>>>>>> Stashed changes
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/AppInfo/Application.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Command/SetupCommand.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/PageController.php"/>

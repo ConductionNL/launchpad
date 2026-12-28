@@ -97,11 +97,7 @@ class DemoShowcasesInstallCommand extends Command {
 		$force = (bool)$input->getOption(name: 'force');
 
 		try {
-			$result = $this->showcases->installShowcase(
-				showcaseId: $id,
-				lang: $lang,
-				force: $force
-			);
+			$result = ($force === true) ? $this->showcases->reinstallShowcase(showcaseId: $id, lang: $lang) : $this->showcases->installShowcase(showcaseId: $id, lang: $lang);
 		} catch (Throwable $e) {
 			$output->writeln(messages: self::failureLine(exception: $e, showcaseId: $id));
 			return self::FAILURE;

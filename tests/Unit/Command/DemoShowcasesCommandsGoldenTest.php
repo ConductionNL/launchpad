@@ -35,21 +35,25 @@ class DemoShowcasesCommandsGoldenTest extends TestCase {
 
 	public function testInstallOutput(): void {
 		$service = $this->createMock(DemoShowcasesService::class);
-		$service->method('installShowcase')->willReturnCallback(static function (string $showcaseId, string $lang, bool $force): array {
-			if ($showcaseId === 'nope') {
-				throw new ShowcaseNotFoundException(message: 'gone');
-			}
+		$outcome = static function (bool $force): \Closure {
+			return static function (string $showcaseId, string $lang) use ($force): array {
+				if ($showcaseId === 'nope') {
+					throw new ShowcaseNotFoundException(message: 'gone');
+				}
 
-			if ($showcaseId === 'broken') {
-				throw new \RuntimeException('disk');
-			}
+				if ($showcaseId === 'broken') {
+					throw new \RuntimeException('disk');
+				}
 
-			return [
-				'installedDashboardUuid' => 'u-' . $lang,
-				'skippedWidgets' => ($force === true) ? ['w1', 'w2'] : [],
-				'alreadyInstalled' => ($showcaseId === 'old'),
-			];
-		});
+				return [
+					'installedDashboardUuid' => 'u-' . $lang,
+					'skippedWidgets' => ($force === true) ? ['w1', 'w2'] : [],
+					'alreadyInstalled' => ($showcaseId === 'old'),
+				];
+			};
+		};
+		$service->method('installShowcase')->willReturnCallback($outcome(false));
+		$service->method('reinstallShowcase')->willReturnCallback($outcome(true));
 		$tester = new CommandTester(new DemoShowcasesInstallCommand($service));
 
 		$outputs = [];

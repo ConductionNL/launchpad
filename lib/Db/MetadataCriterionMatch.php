@@ -36,36 +36,24 @@ class MetadataCriterionMatch {
 	 * Whether a stored value satisfies one filter criterion: a range for a
 	 * number or a date, membership for a multi-select, else equality.
 	 *
-	 * @param MetadataField $field The field definition.
-	 * @param string $storedValue The persisted value string.
-	 * @param mixed $criterion The raw filter value.
+	 * @param MetadataField        $field     The field definition.
+	 * @param array<string, mixed> $candidate The persisted value string (`stored`) and the raw filter value (`criterion`).
+	 *
+	 * @psalm-param array{stored: string, criterion: mixed} $candidate
 	 *
 	 * @return bool True when the value satisfies the criterion.
 	 *
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
-	public function matches(
-		MetadataField $field,
-		string $storedValue,
-		mixed $criterion,
-	): bool {
+	public function matches(MetadataField $field, array $candidate): bool {
+		$stored = $candidate['stored'];
+		$criterion = $candidate['criterion'];
+
 		return match ($field->getType()) {
-			MetadataField::TYPE_NUMBER => self::matchesNumberRange(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			MetadataField::TYPE_DATE => self::matchesDateRange(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			MetadataField::TYPE_MULTI_SELECT => self::matchesMultiSelect(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			default => self::matchesExact(
-				stored: $storedValue,
-				criterion: $criterion
-			),
+			MetadataField::TYPE_NUMBER => self::matchesNumberRange(stored: $stored, criterion: $criterion),
+			MetadataField::TYPE_DATE => self::matchesDateRange(stored: $stored, criterion: $criterion),
+			MetadataField::TYPE_MULTI_SELECT => self::matchesMultiSelect(stored: $stored, criterion: $criterion),
+			default => self::matchesExact(stored: $stored, criterion: $criterion),
 		};
 	}//end matches()
 

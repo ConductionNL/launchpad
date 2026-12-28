@@ -42,7 +42,7 @@ class MetNoReadingTest extends TestCase {
 	}
 
 	public function testTheFirstEntryBecomesAReading(): void {
-		$reading = (new MetNoReading())->normalise(forecast: [$this->entry(12.5, 'partlycloudy_day'), $this->entry(3.0, 'fog')], locationInfo: ['address' => 'Amsterdam'], units: 'metric');
+		$reading = (new MetNoReading())->normalise(forecast: [$this->entry(12.5, 'partlycloudy_day'), $this->entry(3.0, 'fog')], context: ['locationInfo' => ['address' => 'Amsterdam'], 'units' => 'metric']);
 
 		$this->assertSame(
 			['location' => 'Amsterdam', 'tempValue' => 12.5, 'units' => 'metric', 'condition' => 'partly-cloudy', 'conditionText' => 'Partly Cloudy', 'language' => 'en'],
@@ -51,7 +51,7 @@ class MetNoReadingTest extends TestCase {
 	}
 
 	public function testImperialConvertsAndAMissingAddressReadsCurrentLocation(): void {
-		$reading = (new MetNoReading())->normalise(forecast: [$this->entry(10.0, 'clearsky_night')], locationInfo: [], units: 'imperial');
+		$reading = (new MetNoReading())->normalise(forecast: [$this->entry(10.0, 'clearsky_night')], context: ['locationInfo' => [], 'units' => 'imperial']);
 
 		$this->assertSame(50.0, $reading['tempValue']);
 		$this->assertSame('Current location', $reading['location']);
@@ -61,11 +61,11 @@ class MetNoReadingTest extends TestCase {
 	public function testTheSixHourSymbolIsUsedWhenTheHourHasNone(): void {
 		$entry = ['data' => ['instant' => ['details' => ['air_temperature' => 1.0]], 'next_6_hours' => ['summary' => ['symbol_code' => 'cloudy']]]];
 
-		$this->assertSame('cloudy', (new MetNoReading())->normalise(forecast: [$entry], locationInfo: [], units: 'metric')['condition']);
+		$this->assertSame('cloudy', (new MetNoReading())->normalise(forecast: [$entry], context: ['locationInfo' => [], 'units' => 'metric'])['condition']);
 	}
 
 	public function testAnUnknownSymbolReadsUnknownConditions(): void {
-		$reading = (new MetNoReading())->normalise(forecast: [$this->entry(1.0, 'meteorshower')], locationInfo: [], units: 'metric');
+		$reading = (new MetNoReading())->normalise(forecast: [$this->entry(1.0, 'meteorshower')], context: ['locationInfo' => [], 'units' => 'metric']);
 
 		$this->assertSame('unknown', $reading['condition']);
 		$this->assertSame('Unknown conditions', $reading['conditionText']);
@@ -74,8 +74,8 @@ class MetNoReadingTest extends TestCase {
 	public function testAForecastWithoutATemperatureIsNoReading(): void {
 		$reading = new MetNoReading();
 
-		$this->assertNull($reading->normalise(forecast: [], locationInfo: [], units: 'metric'));
-		$this->assertNull($reading->normalise(forecast: [['data' => ['instant' => ['details' => []]]]], locationInfo: [], units: 'metric'));
+		$this->assertNull($reading->normalise(forecast: [], context: ['locationInfo' => [], 'units' => 'metric']));
+		$this->assertNull($reading->normalise(forecast: [['data' => ['instant' => ['details' => []]]]], context: ['locationInfo' => [], 'units' => 'metric']));
 	}
 
 	public function testLabelOrFallsBackOnlyWhenEmpty(): void {

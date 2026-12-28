@@ -190,16 +190,7 @@ class McpDashboardWriteTools {
 		}
 
 		try {
-			$dashboardId = (int)$args['dashboardId'];
-			$userId      = $this->gate->currentUserId();
-			$cascade     = (($args['cascade'] ?? false) === true);
-			if ($cascade === true) {
-				$this->services->dashboardService->deleteDashboardTree(dashboardId: $dashboardId, userId: $userId);
-			}
-
-			if ($cascade === false) {
-				$this->services->dashboardService->deleteDashboard(dashboardId: $dashboardId, userId: $userId);
-			}
+			$this->removeDashboard(dashboardId: (int)$args['dashboardId'], cascade: (($args['cascade'] ?? false) === true));
 		} catch (DashboardHasChildrenException $e) {
 			return $this->validator->refuse(code: DashboardHasChildrenException::ERROR_CODE, message: $e->getMessage())
 				+ ['childCount' => $e->getChildCount()];
@@ -209,6 +200,24 @@ class McpDashboardWriteTools {
 
 		return ['deleted' => true];
 	}//end deleteDashboard()
+
+	/**
+	 * Delete one dashboard, or its whole tree when cascading, as the caller.
+	 *
+	 * @param int  $dashboardId The dashboard id.
+	 * @param bool $cascade     Whether its children go with it.
+	 *
+	 * @return void
+	 */
+	private function removeDashboard(int $dashboardId, bool $cascade): void {
+		$userId = $this->gate->currentUserId();
+		if ($cascade === true) {
+			$this->services->dashboardService->deleteDashboardTree(dashboardId: $dashboardId, userId: $userId);
+			return;
+		}
+
+		$this->services->dashboardService->deleteDashboard(dashboardId: $dashboardId, userId: $userId);
+	}//end removeDashboard()
 
 	/**
 	 * Make a dashboard the one the app opens on for the caller.

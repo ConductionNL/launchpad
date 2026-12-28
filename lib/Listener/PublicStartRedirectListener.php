@@ -137,6 +137,8 @@ class PublicStartRedirectListener implements IEventListener {
 	 * Add the redirect script to the login page.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud registers page scripts only through the static OCP\Util::addScript.
 	 */
 	protected function addRedirectScript(): void {
 		Util::addScript(application: Application::APP_ID, file: self::SCRIPT);

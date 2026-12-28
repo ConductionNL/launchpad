@@ -323,7 +323,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->treeService->expects($this->once())->method('deleteSubtree')->with(dashboard: $root);
 		$this->dashboardMapper->expects($this->never())->method('delete');
 
-		$this->service(translations: $translations, locks: $locks)->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: true);
+		$this->service(translations: $translations, locks: $locks)->deleteDashboardTree(dashboardId: 5, userId: 'alice');
 
 		$this->assertSame(expected: ['u-6', 'u-5'], actual: $cleared);
 	}//end testACascadingDeleteClearsTheSubtree()
@@ -340,7 +340,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->dashboardMapper->expects($this->never())->method('findDescendants');
 		$this->treeService->expects($this->once())->method('deleteSubtree')->with(dashboard: $root);
 
-		$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: true);
+		$this->service()->deleteDashboardTree(dashboardId: 5, userId: 'alice');
 	}//end testACascadingDeleteWithoutOptionalStoresOnlyWalksTheTree()
 
 	/**
@@ -453,6 +453,20 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->assertTrue(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
 		$this->assertFalse(condition: $service->userCanAccessGroup(userId: 'pieter', groupId: 'KCC'));
 	}//end testGroupAccessFollowsAMembershipThatChanges()
+
+	/**
+	 * A UUID is stored as the user's explicit default-dashboard pin and
+	 * nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testADefaultPreferenceIsStoredForTheUser(): void {
+		$this->config->expects($this->once())->method('setUserValue')
+			->with(userId: 'alice', appName: 'launchpad', key: DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY, value: 'u-9');
+		$this->config->expects($this->never())->method('deleteUserValue');
+
+		$this->service()->setDefaultPreference(userId: 'alice', uuid: 'u-9');
+	}//end testADefaultPreferenceIsStoredForTheUser()
 
 	/**
 	 * An empty UUID clears the default-dashboard preference instead of

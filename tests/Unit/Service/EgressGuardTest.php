@@ -22,6 +22,7 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use OCA\LaunchPad\Exception\BlockedSiteException;
+use OCA\LaunchPad\Service\AddressReach;
 use OCA\LaunchPad\Service\EgressGuard;
 use OCA\LaunchPad\Service\NoRedirectGet;
 use OCP\Http\Client\IClient;
@@ -119,13 +120,24 @@ class EgressGuardTest extends TestCase {
 	}//end testRefusesLocalhostByName()
 
 	/**
+	 * A name the system resolver cannot resolve is left to the transport (no refusal) and raises no warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnresolvableNameThroughTheSystemResolverIsNotRefused(): void {
+		$guard = new EgressGuard();
+		$this->assertNull(actual: $guard->refusal(url: 'https://no-such-host.invalid/health'));
+	}//end testAnUnresolvableNameThroughTheSystemResolverIsNotRefused()
+
+	/**
 	 * The escape hatch lets a listed intranet host through, never in Allow all.
 	 *
 	 * @return void
 	 */
 	public function testTheEscapeHatch(): void {
 		$guard = $this->guard(dns: ['kcc-api.intern' => ['10.20.4.8']]);
-		$this->assertNull(actual: $guard->refusal(url: 'https://kcc-api.intern/wachttijd', reachPrivate: true));
+		$url   = 'https://kcc-api.intern/wachttijd';
+		$this->assertSame(expected: 'blocked-private', actual: $guard->refusal(url: $url));
 
 		foreach ([['yes', 'list', true], ['yes', '', true], ['yes', 'all', false], ['', 'list', false]] as [$hatch, $mode, $expected]) {
 			$config = $this->createMock(IAppConfig::class);
@@ -135,7 +147,17 @@ class EgressGuardTest extends TestCase {
 					['launchpad', 'allowed_sites_mode', '', $mode],
 				]
 			);
+			$refused = 'blocked-private';
+			if ($expected === true) {
+				$refused = null;
+			}
+
 			$this->assertSame(expected: $expected, actual: EgressGuard::mayReachPrivate(appConfig: $config), message: $hatch.'/'.$mode);
+			$this->assertSame(
+				expected: $refused,
+				actual: $guard->refusalFor(url: $url, appConfig: $config),
+				message: $hatch.'/'.$mode
+			);
 		}
 	}//end testTheEscapeHatch()
 
@@ -167,4 +189,58 @@ class EgressGuardTest extends TestCase {
 		$guarded = new NoRedirectGet(connectTimeout: 2, timeout: 4, guard: $this->guard(dns: ['www.zuiddrecht.nl' => ['203.0.113.10']]));
 		$this->assertSame(expected: $response, actual: $guarded->send(client: $open, url: 'https://www.zuiddrecht.nl/'));
 	}//end testTheGuardedGetRefusesBeforeConnecting()
+
+	/**
+	 * With the escape hatch open the guarded GET reaches a private host and tells the client to allow it.
+	 *
+	 * @return void
+	 */
+	public function testTheGuardedGetReachesAPrivateHostThroughTheEscapeHatch(): void {
+		$response = $this->createMock(IResponse::class);
+		$client   = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			'https://kcc-api.intern/wachttijd',
+			$this->callback(callback: static fn (array $options): bool => $options['nextcloud'] === ['allow_local_address' => true])
+		)->willReturn($response);
+		$get = new NoRedirectGet(
+			connectTimeout: 2,
+			timeout: 4,
+			guard: $this->guard(dns: ['kcc-api.intern' => ['10.20.4.8']]),
+			reach: AddressReach::PrivateAllowed
+		);
+		$this->assertSame(expected: $response, actual: $get->send(client: $client, url: 'https://kcc-api.intern/wachttijd'));
+	}//end testTheGuardedGetReachesAPrivateHostThroughTheEscapeHatch()
+
+	/**
+	 * A guarded GET that is not given the escape hatch keeps Nextcloud's local-address refusal on.
+	 *
+	 * @return void
+	 */
+	public function testTheGuardedGetKeepsTheLocalAddressRefusalOnByDefault(): void {
+		$response = $this->createMock(IResponse::class);
+		$client   = $this->createMock(IClient::class);
+		$client->expects($this->once())->method('get')->with(
+			'https://example.org/wachttijd',
+			$this->callback(callback: static fn (array $options): bool => $options['nextcloud'] === ['allow_local_address' => false])
+		)->willReturn($response);
+		$get = new NoRedirectGet(
+			connectTimeout: 2,
+			timeout: 4,
+			guard: $this->guard(dns: ['example.org' => ['93.184.216.34']])
+		);
+		$this->assertSame(expected: $response, actual: $get->send(client: $client, url: 'https://example.org/wachttijd'));
+	}//end testTheGuardedGetKeepsTheLocalAddressRefusalOnByDefault()
+
+	/**
+	 * Only a URL the administrator listed gets to reach a private address.
+	 *
+	 * @return void
+	 */
+	public function testOnlyAListedUrlReachesAPrivateAddress(): void {
+		$listed = ['https://kcc-api.intern/wachttijd'];
+		$guard = new EgressGuard();
+		$this->assertSame(expected: AddressReach::PrivateAllowed, actual: $guard->reachForListed(url: 'https://kcc-api.intern/wachttijd', listed: $listed));
+		$this->assertSame(expected: AddressReach::PublicOnly, actual: $guard->reachForListed(url: 'https://other.intern/', listed: $listed));
+		$this->assertSame(expected: AddressReach::PublicOnly, actual: $guard->reachForListed(url: 'https://kcc-api.intern/wachttijd', listed: []));
+	}//end testOnlyAListedUrlReachesAPrivateAddress()
 }//end class

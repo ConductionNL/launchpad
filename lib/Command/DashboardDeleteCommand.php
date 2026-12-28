@@ -32,12 +32,10 @@ use OCA\LaunchPad\Service\DashboardTreeService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IUserSession;
-use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Symfony\Component\Console\Question\ConfirmationQuestion;
 
 /**
  * `launchpad:dashboard:delete` console command.
@@ -216,17 +214,15 @@ class DashboardDeleteCommand extends CommandBase {
 			return true;
 		}
 
-		$helper = new QuestionHelper();
-		$question = new ConfirmationQuestion(
+		return $this->confirm(
+			input: $input,
+			output: $output,
 			question: sprintf(
 				'Delete dashboard "%s" (%s)? [y/N] ',
 				(string)$dashboard->getName(),
 				$uuid
-			),
-			default: false
+			)
 		);
-
-		return (bool)$helper->ask(input: $input, output: $output, question: $question);
 	}//end confirmDeletion()
 
 	/**

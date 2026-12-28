@@ -57,7 +57,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	/**
 	 * Constructor
 	 *
-	 * @param AcknowledgementMapper $acknowledgementMapper The receipt mapper.
+	 * @param AcknowledgementMapper $ackMapper The receipt mapper.
 	 * @param WidgetPlacementMapper $placementMapper Placement lookups by
 	 *                                               announcement key.
 	 * @param DashboardMapper $dashboardMapper Dashboard lookups
@@ -74,7 +74,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *                                                   share recipient.
 	 */
 	public function __construct(
-		private readonly AcknowledgementMapper $acknowledgementMapper,
+		private readonly AcknowledgementMapper $ackMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly IGroupManager $groupManager,
@@ -109,7 +109,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		string $userId,
 		int $contentVersion,
 	): Acknowledgement {
-		$existing = $this->acknowledgementMapper->findOneFor(
+		$existing = $this->ackMapper->findOneFor(
 			announcementKey: $announcementKey,
 			userId: $userId,
 			contentVersion: $contentVersion
@@ -119,7 +119,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		}
 
 		try {
-			$receipt = $this->acknowledgementMapper->record(
+			$receipt = $this->ackMapper->record(
 				announcementKey: $announcementKey,
 				userId: $userId,
 				contentVersion: $contentVersion
@@ -155,7 +155,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			throw $exception;
 		}
 
-		$winner = $this->acknowledgementMapper->findOneFor(
+		$winner = $this->ackMapper->findOneFor(
 			announcementKey: $announcementKey,
 			userId: $userId,
 			contentVersion: $contentVersion
@@ -228,7 +228,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 */
 	private function confirmedVersions(string $userId, array $keys): array {
 		$versions = [];
-		foreach ($this->acknowledgementMapper->findByUserForAnnouncements(userId: $userId, announcementKeys: $keys) as $receipt) {
+		foreach ($this->ackMapper->findByUserForAnnouncements(userId: $userId, announcementKeys: $keys) as $receipt) {
 			$versions[(string)$receipt->getAnnouncementKey()][] = (int)$receipt->getContentVersion();
 		}
 
@@ -558,7 +558,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 */
 	private function acknowledgedAtByUser(string $announcementKey, int $contentVersion): array {
 		$ackMap = [];
-		$receipts = $this->acknowledgementMapper->findByAnnouncement(
+		$receipts = $this->ackMapper->findByAnnouncement(
 			announcementKey: $announcementKey,
 			contentVersion: $contentVersion
 		);

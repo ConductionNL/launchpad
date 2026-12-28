@@ -440,7 +440,7 @@ final class CustomCssSanitiser {
 
 		$isOwnPath = preg_match('~^(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*/apps/launchpad/resource/([^/?#]+)$~', $target, $match) === 1;
 
-		return $isOwnPath === true && DashboardLook::isResourceName(name: $match[1]) === true;
+		return $isOwnPath === true && (new DashboardLook())->isResourceName(name: $match[1]) === true;
 	}//end isOwnResource()
 
 	/**

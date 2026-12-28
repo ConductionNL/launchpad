@@ -4226,7 +4226,7 @@ class DashboardService {
 		}
 
 		$resource = trim((string)$data['themeBackgroundResource']);
-		if ($resource !== '' && DashboardLook::isResourceName(name: $resource) === false) {
+		if ($resource !== '' && (new DashboardLook())->isResourceName(name: $resource) === false) {
 			throw new InvalidArgumentException('The background image must be an image uploaded to Launchpad.');
 		}
 

@@ -60,3 +60,4 @@ wrap theirs. The host
 - Permissions: none new. Every request runs as the reader; records the reader may not read are not counted.
 - Templates: placements without the new keys render exactly as before.
 - Archive order: REQ-TMPL-026 is added by `conduction-dashboard-seed`, still open; archive that change first, then this one.
+- Since 20 Dec 2026 "Mijn leads" sits on the Sales dashboard (`conduction-sales`, board `conduction/LpSales`) and no shipped board places "Pijplijn Uitbreidingen"; REQ-TMPL-026 in this change follows the shipped boards.

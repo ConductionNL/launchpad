@@ -163,7 +163,7 @@ class ActivityReportService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.6
 	 */
-	public static function csv(array $report): string {
+	public function csv(array $report): string {
 		$out = fopen('php://temp', 'r+');
 		fputcsv($out, ['kind', 'key', 'count'], ',', '"', '');
 		if (is_string($report['purpose'] ?? null) === true && $report['purpose'] !== '') {
@@ -223,7 +223,7 @@ class ActivityReportService {
 	 */
 	private function requireMayReadOthers(bool $readerIsAdmin): void {
 		if ($this->policy->isEnabled() === false) {
-			throw new ActivityReportRefusedException(message: self::DISABLED_MESSAGE, statusCode: 403, disabled: true);
+			throw new ActivityReportDisabledException(message: self::DISABLED_MESSAGE, statusCode: 403);
 		}
 
 		if ($readerIsAdmin === false) {
@@ -243,8 +243,8 @@ class ActivityReportService {
 	 */
 	private static function period(string $from, string $to): array {
 		$utc   = new DateTimeZone('UTC');
-		$start = DateTimeImmutable::createFromFormat('!Y-m-d', trim($from), $utc);
-		$end   = DateTimeImmutable::createFromFormat('!Y-m-d', trim($to), $utc);
+		$start = date_create_immutable_from_format('!Y-m-d', trim($from), $utc);
+		$end   = date_create_immutable_from_format('!Y-m-d', trim($to), $utc);
 		if ($start === false || $end === false || $start->format('Y-m-d') !== trim($from) || $end->format('Y-m-d') !== trim($to)) {
 			throw new ActivityReportRefusedException(message: 'The period needs a first and a last day, as YYYY-MM-DD.', statusCode: 400);
 		}

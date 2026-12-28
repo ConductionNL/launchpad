@@ -72,11 +72,10 @@ class CleanupResult implements JsonSerializable {
 	}//end __construct()
 
 	/**
-	 * Build a CleanupResult from a per-category map.
+	 * Build a CleanupResult from a per-category map (scan or real purge).
 	 *
 	 * Sums `byCategory` to derive `totalRows` and stamps `scannedAt`
-	 * with the current UTC time. Convenience constructor for the scan
-	 * path and for a purge that was really run.
+	 * with the current UTC time.
 	 *
 	 * @param array<string, int> $byCategory Per-category counts.
 	 * @param int $durationMs Wall-clock duration in ms.
@@ -89,66 +88,53 @@ class CleanupResult implements JsonSerializable {
 		int $durationMs,
 		array $skipped = [],
 	): CleanupResult {
-		return new CleanupResult(
-			byCategory: $byCategory,
-			totalRows: self::totalOf(byCategory: $byCategory),
-			durationMs: $durationMs,
-			dryRun: false,
-			scannedAt: self::now(),
-			skipped: $skipped,
-		);
+		return self::build(byCategory: $byCategory, durationMs: $durationMs, dryRun: false, skipped: $skipped);
 	}//end fromCounts()
 
 	/**
-	 * Build the CleanupResult of a dry-run purge from a per-category map.
-	 *
-	 * Same as `fromCounts`, except `isDryRun()` answers true.
+	 * Build a CleanupResult for a dry-run purge.
 	 *
 	 * @param array<string, int> $byCategory Per-category counts.
 	 * @param int $durationMs Wall-clock duration in ms.
 	 * @param array<int, string> $skipped Skipped category names.
 	 *
-	 * @return CleanupResult The constructed DTO.
+	 * @return CleanupResult The constructed DTO, flagged as a dry-run.
 	 */
 	public static function fromDryRunCounts(
 		array $byCategory,
 		int $durationMs,
 		array $skipped = [],
 	): CleanupResult {
-		return new CleanupResult(
-			byCategory: $byCategory,
-			totalRows: self::totalOf(byCategory: $byCategory),
-			durationMs: $durationMs,
-			dryRun: true,
-			scannedAt: self::now(),
-			skipped: $skipped,
-		);
+		return self::build(byCategory: $byCategory, durationMs: $durationMs, dryRun: true, skipped: $skipped);
 	}//end fromDryRunCounts()
 
 	/**
-	 * The sum of a per-category map.
+	 * Sum the counts and construct the DTO.
 	 *
 	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param bool $dryRun Whether the result is a dry-run.
+	 * @param array<int, string> $skipped Skipped category names.
 	 *
-	 * @return int The total.
+	 * @return CleanupResult The constructed DTO.
 	 */
-	private static function totalOf(array $byCategory): int {
+	private static function build(array $byCategory, int $durationMs, bool $dryRun, array $skipped): CleanupResult {
 		$total = 0;
 		foreach ($byCategory as $count) {
 			$total += (int)$count;
 		}
 
-		return $total;
-	}//end totalOf()
+		$scannedAt = (new DateTime())->format(format: 'Y-m-d\TH:i:s\Z');
 
-	/**
-	 * The current UTC time as an ISO-8601 stamp.
-	 *
-	 * @return string The timestamp.
-	 */
-	private static function now(): string {
-		return (new DateTime())->format(format: 'Y-m-d\TH:i:s\Z');
-	}//end now()
+		return new CleanupResult(
+			byCategory: $byCategory,
+			totalRows: $total,
+			durationMs: $durationMs,
+			dryRun: $dryRun,
+			scannedAt: $scannedAt,
+			skipped: $skipped,
+		);
+	}//end build()
 
 	/**
 	 * Get the per-category orphan count map.

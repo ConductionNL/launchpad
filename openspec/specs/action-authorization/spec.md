@@ -37,11 +37,15 @@ A controller method that performs a LaunchPad action MUST call `ActionAuthServic
 - THEN the service MUST throw `OCSForbiddenException` with the message "Action 'analytics.top-dashboards' requires admin rights"
 - AND the controller MUST NOT run the action
 
+@e2e exclude covered by ActionAuthBaselineTest::testAdministrativeActionIsStillRefusedForNonAdmins (phpunit: a non-admin calling an admin-only action gets OCSForbiddenException "Action '<id>' requires admin rights"; requireAction throws before the controller runs the action)
+
 #### Scenario: A member of an allowed group passes
 - GIVEN the matrix entry for `dashboard.publish` is `["admin", "redactie"]`
 - AND Pieter is a member of the group `redactie`
 - WHEN Pieter's session calls the endpoint behind that action
 - THEN `requireAction()` MUST return without throwing
+
+@e2e exclude covered by ActionAuthBaselineTest::testAGroupScopedActionFollowsGroupMembership (phpunit: a member of one of the action's groups passes, anyone else is refused)
 
 ### Requirement: How an action resolves (REQ-ACT-002)
 
@@ -54,16 +58,22 @@ The service SHALL resolve an action in this order. An administrator always passe
 - WHEN any signed-in user calls an endpoint behind `dashboard.list`
 - THEN the call MUST pass
 
+@e2e exclude covered by ActionAuthBaselineTest::testAllUsersSentinelGrantsAccessWithoutAnyGroupMembership (phpunit: an entry ["admin", "@all"] lets a user in no group through)
+
 #### Scenario: An unknown action is admin-only
 - GIVEN the matrix has no entry for `example.new-action`
 - WHEN a user who is not an administrator calls the endpoint behind it
 - THEN the service MUST refuse the call
+
+@e2e exclude covered by ActionAuthBaselineTest::testDefaultDenyIsUnchanged (phpunit: an action the matrix does not name refuses a non-admin) and ActionAuthMatrixGoldenTest::testReadingNormalises (an unknown action resolves to ["admin"])
 
 #### Scenario: An unreadable matrix denies by default
 - GIVEN the stored `actions` app config value is not valid JSON
 - WHEN the service reads the matrix
 - THEN it MUST treat the matrix as empty
 - AND every action MUST resolve to `["admin"]`
+
+@e2e exclude covered by ActionAuthMatrixGoldenTest::testReadingNormalises (phpunit: a stored value that is not JSON, or not an object, reads as an empty matrix, and an action then resolves to ["admin"])
 
 ### Requirement: The administrator edits the matrix in one grid (REQ-ACT-003)
 
@@ -124,6 +134,8 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - THEN they MUST be able to list and read their dashboards and create one
 - AND the admin surfaces MUST answer 403
 
+@e2e exclude covered by ActionAuthBaselineTest::testShippedSeedLetsAnOrdinaryUserListDashboards, ::testShippedSeedLetsAnOrdinaryUserCreateADashboard, ::testShippedSeedCoversTheWholeOrdinaryUserSurface and ::testShippedSeedKeepsAdministrativeActionsAdminOnly (phpunit: under the seeded matrix a user in no admin group passes the dashboard actions, and the administrative actions stay ["admin"], whose refusal is the OCSForbiddenException answered as 403)
+
 #### Scenario: An administrator's narrowing survives the upgrade
 @e2e exclude Upgrade repair step; covered by tests/Unit/Repair/ApplyActionBaselineTest.php.
 - GIVEN an administrator set `dashboard.list` to `["admin", "medewerkers"]`
@@ -138,7 +150,10 @@ On install, when the stored matrix is empty, the `InitializeActions` repair step
 - AND an instance that applied baseline v2 MUST receive exactly these six actions on upgrade, keeping any of them an administrator changed
 
 #### Scenario: The owner may manage their own dashboard's language versions
+@e2e exclude covered by tests/Unit/Repair/ApplyActionBaselineTest.php::testAnInstanceAtV3GainsTheOwnersTranslationWrites (phpunit: a v3 instance gains the three owner writes open to `@all` and keeps an entry an admin changed), tests/Unit/Controller/DashboardTranslationApiControllerSetPrimaryTest.php::testSetPrimaryRefusesNonOwnerWith403 and tests/Unit/Controller/DashboardTranslationApiControllerGuardsTest.php::testGuardMatrix (phpunit: the owner passes, another user's dashboard is refused by the route's own ownership check)
 - GIVEN the seed grants `dashboard-translation.create`, `.update`, `.destroy` and `.set-primary` to `@all` (baseline v4)
 - WHEN a non-admin owner adds, edits, deletes or promotes a language version of their own dashboard
 - THEN the action check MUST let the call through, and the route's own ownership check MUST still refuse another user's dashboard
 - AND an instance that applied baseline v3 MUST receive exactly these four actions on upgrade, keeping any of them an administrator changed
+
+@e2e exclude covered by ActionAuthBaselineTest::testShippedSeedCoversTheWholeOrdinaryUserSurface (phpunit: the four `dashboard-translation` write actions are in the shipped seed's ordinary-user surface, so an ordinary user passes the action check), DashboardTranslationApiControllerGuardsTest::testGuardMatrix (phpunit: every translation write answers 403 for a user who is not the dashboard's owner) and ApplyActionBaselineTest::testAnInstanceAtV3GainsTheOwnersTranslationWrites (phpunit: an instance at v3 gains create, update and destroy for all users and keeps an entry an administrator narrowed). Not asserted: that an unchanged `set-primary` entry is also opened on upgrade; the test only covers it as the narrowed, kept entry.

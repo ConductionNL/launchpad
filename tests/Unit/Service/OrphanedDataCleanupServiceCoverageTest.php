@@ -176,7 +176,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 	 */
 	public function testPurgeSkipsUnregisteredAndUnavailableCategories(): void {
 		$live = $this->makeCategory(3);
-		$live->expects($this->once())->method('purge')->with(false)->willReturn(3);
+		$live->expects($this->once())->method('purge')->willReturn(3);
 		$down = $this->makeCategory(9, false);
 		$down->expects($this->never())->method('purge');
 
@@ -200,7 +200,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 			)
 		);
 
-		$result = $this->service->purge(['ghost', 'down', 'live'], false, 'alice', 'cli');
+		$result = $this->service->purge(['ghost', 'down', 'live'], 'alice', 'cli');
 
 		$this->assertSame(['live' => 3], $result->getByCategory());
 		$this->assertSame(['ghost', 'down'], $result->getSkipped());
@@ -217,7 +217,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 		$boom = new RuntimeException('category exploded');
 		$category = $this->createMock(CleanupCategoryInterface::class);
 		$category->method('isAvailable')->willReturn(true);
-		$category->expects($this->once())->method('purge')->with(true)->willThrowException($boom);
+		$category->expects($this->once())->method('purge')->willThrowException($boom);
 		$this->registry->method('getCategoryByName')->with('shares')->willReturn($category);
 
 		$this->db->expects($this->once())->method('beginTransaction');
@@ -227,7 +227,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 		$this->logger->expects($this->never())->method('info');
 
 		try {
-			$this->service->purge(['shares'], true);
+			$this->service->previewPurge(['shares']);
 			$this->fail('Expected the category exception to propagate.');
 		} catch (RuntimeException $e) {
 			$this->assertSame($boom, $e);
@@ -252,7 +252,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('gone');
 
-		$this->service->purge(['shares'], true);
+		$this->service->previewPurge(['shares']);
 	}
 
 	/**
@@ -275,7 +275,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('real failure');
 
-		$this->service->purge(['shares'], false);
+		$this->service->purge(['shares']);
 	}
 
 	/**
@@ -298,7 +298,7 @@ class OrphanedDataCleanupServiceCoverageTest extends TestCase {
 			->with('launchpad.cleanup.activity_emit_failed: missing subject');
 		$this->logger->expects($this->once())->method('info');
 
-		$result = $this->service->purge([], false, null, 'job');
+		$result = $this->service->purge([], null, 'job');
 
 		$this->assertSame(2, $result->getTotalRows());
 		$this->assertSame(['live' => 2], $result->getByCategory());

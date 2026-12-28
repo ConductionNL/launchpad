@@ -262,7 +262,11 @@ final class EgressGuard {
 			restore_error_handler();
 		}
 
-		return is_array(value: $records) === true ? $records : [];
+		if (is_array(value: $records) === false) {
+			return [];
+		}
+
+		return $records;
 	}//end dnsRecords()
 
 	/**

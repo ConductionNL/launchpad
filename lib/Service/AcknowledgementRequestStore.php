@@ -1,0 +1,134 @@
+<?php
+
+/**
+ * Writes the audience of a mandatory-read announcement version as an object of the launchpad register.
+ *
+ * @category Service
+ * @package  OCA\LaunchPad\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * SPDX-License-Identifier: EUPL-1.2
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/acknowledgements-report-template/proposal.md
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Service;
+
+use Closure;
+use Psr\Container\ContainerInterface;
+use RuntimeException;
+use Throwable;
+
+/**
+ * The register side of the acknowledgement requests: one object per announcement key and content version.
+ *
+ * The object holds the resolved audience, so the report template can count who has not confirmed yet.
+ */
+class AcknowledgementRequestStore {
+
+	public const REGISTER = 'launchpad';
+
+	public const SCHEMA = 'acknowledgement_request';
+
+	private const SERVICE = 'OCA\\OpenRegister\\Service\\ObjectService';
+
+	private const VALUE_NS = 'OCA\\OpenRegister\\Kernel\\Contracts\\Value\\';
+
+	/**
+	 * Constructor.
+	 *
+	 * @param ContainerInterface $container      Resolves OpenRegister's object service when it is installed.
+	 * @param Closure|null       $optionsFactory Builds the save options from the object's uuid; null uses OpenRegister's own.
+	 */
+	public function __construct(
+		private readonly ContainerInterface $container,
+		private readonly ?Closure $optionsFactory=null,
+	) {
+	}//end __construct()
+
+	/**
+	 * The request object for one announcement version: the same key and version always give the same id.
+	 *
+	 * @param string            $announcementKey The announcement identity.
+	 * @param int               $contentVersion  The version of the announcement's text.
+	 * @param array<int,string> $audience        The user ids who must confirm it.
+	 * @param string|null       $deadline        The deadline, or null for none.
+	 * @param string            $resolvedAt      When the audience was resolved (ISO 8601).
+	 *
+	 * @return array{uuid: string, object: array<string, mixed>}
+	 */
+	public static function requestOf(string $announcementKey, int $contentVersion, array $audience, ?string $deadline, string $resolvedAt): array {
+		$hash = md5(string: 'launchpad:acknowledgement-request:' . $announcementKey . ':' . $contentVersion);
+		$uuid = sprintf(
+			'%s-%s-%s-%s-%s',
+			substr(string: $hash, offset: 0, length: 8),
+			substr(string: $hash, offset: 8, length: 4),
+			substr(string: $hash, offset: 12, length: 4),
+			substr(string: $hash, offset: 16, length: 4),
+			substr(string: $hash, offset: 20, length: 12)
+		);
+
+		$object = [
+			'announcementKey' => $announcementKey,
+			'contentVersion'  => $contentVersion,
+			'audience'        => array_values(array: $audience),
+			'resolvedAt'      => $resolvedAt,
+		];
+		if ($deadline !== null && $deadline !== '') {
+			$object['deadline'] = $deadline;
+		}
+
+		return ['uuid' => $uuid, 'object' => $object];
+	}//end requestOf()
+
+	/**
+	 * Create or update the request of one announcement version, as a system write.
+	 *
+	 * @param string              $uuid   The object's id from {@see self::requestOf()}.
+	 * @param array<string,mixed> $object The request object.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When OpenRegister is missing or the save fails.
+	 */
+	public function save(string $uuid, array $object): void {
+		try {
+			$service = $this->container->get(self::SERVICE);
+		} catch (Throwable $failure) {
+			throw new RuntimeException(message: 'Acknowledgement requests need OpenRegister, which is not available.', previous: $failure);
+		}
+
+		try {
+			$service->saveObject(object: $object, options: $this->options(uuid: $uuid), _rbac: false, _multitenancy: false);
+		} catch (Throwable $failure) {
+			throw new RuntimeException(message: 'An acknowledgement request could not be saved.', previous: $failure);
+		}
+	}//end save()
+
+	/**
+	 * The save options that name the register, the schema and the object to update.
+	 *
+	 * @param string $uuid The object's id.
+	 *
+	 * @return object
+	 */
+	private function options(string $uuid): object {
+		if ($this->optionsFactory !== null) {
+			return ($this->optionsFactory)($uuid);
+		}
+
+		$targetClass  = self::VALUE_NS . 'ObjectFindTarget';
+		$optionsClass = self::VALUE_NS . 'ObjectSaveOptions';
+		$target       = new $targetClass(register: self::REGISTER, schema: self::SCHEMA);
+
+		return new $optionsClass(target: $target, uuid: $uuid);
+	}//end options()
+}//end class

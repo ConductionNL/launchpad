@@ -72,6 +72,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *                                          audience.
 	 * @param AdminTemplateService $adminTemplateService The groups of a
 	 *                                                   share recipient.
+	 * @param AcknowledgementRequestStore|null $requests Keeps the resolved audience of each
+	 *                                                   announcement version in the register.
 	 */
 	public function __construct(
 		private readonly AcknowledgementMapper $ackMapper,
@@ -81,6 +83,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly ActivityPublisher $activityPublisher,
 		private readonly DashboardShareMapper $shareMapper,
 		private readonly AdminTemplateService $adminTemplateService,
+		private readonly ?AcknowledgementRequestStore $requests=null,
 	) {
 	}//end __construct()
 
@@ -474,6 +477,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$deadline = $blueprint->getAcknowledgementDeadline();
 
 		$audience = $this->resolveAudience(placements: $placements);
+		$this->storeRequest(announcementKey: $announcementKey, contentVersion: $contentVersion, audience: $audience, deadline: $deadline);
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
 		$report = new AcknowledgementReport();
@@ -486,6 +490,40 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			rows: $rows
 		);
 	}//end report()
+
+	/**
+	 * Keep the audience of one announcement version in the register, so the report template can subtract the receipts from it.
+	 *
+	 * A failed save never stops the report: the register copy is refreshed the next time the audience is resolved.
+	 *
+	 * @param string            $announcementKey The announcement identity.
+	 * @param int               $contentVersion  The version of the announcement's text.
+	 * @param array<int,string> $audience        The user ids who must confirm it.
+	 * @param string|null       $deadline        The deadline, or null for none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 */
+	private function storeRequest(string $announcementKey, int $contentVersion, array $audience, ?string $deadline): void {
+		if ($this->requests === null) {
+			return;
+		}
+
+		$request = AcknowledgementRequestStore::requestOf(
+			announcementKey: $announcementKey,
+			contentVersion: $contentVersion,
+			audience: $audience,
+			deadline: $deadline,
+			resolvedAt: gmdate(format: \DATE_ATOM)
+		);
+
+		try {
+			$this->requests->save(uuid: $request['uuid'], object: $request['object']);
+		} catch (\RuntimeException) {
+			return;
+		}
+	}//end storeRequest()
 
 	/**
 	 * The "Widgets that ask for confirmation" list (REQ-ACK-008): one row

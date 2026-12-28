@@ -84,15 +84,12 @@ class DemoSeedCalendar {
 			return [];
 		}
 
-		$zone    = new DateTimeZone((string)($entry['timeZone'] ?? self::TIME_ZONE));
+		$day     = new DateTimeImmutable($today.' 00:00', new DateTimeZone((string)($entry['timeZone'] ?? self::TIME_ZONE)));
 		$written = [];
 		foreach (array_values($events) as $index => $event) {
-			foreach ((array)($event['users'] ?? []) as $userId) {
-				$name = 'launchpad-demo-'.$today.'-'.$index.'-'.$userId;
-				$ics  = self::ics(event: $event, day: new DateTimeImmutable($today.' 00:00', $zone), uid: $name);
-				if ($this->write(userId: (string)$userId, object: ['name' => $name.'.ics', 'ics' => $ics]) === true) {
-					$written[(string)$userId] = (($written[(string)$userId] ?? 0) + 1);
-				}
+			$stamp = ['day' => $day, 'name' => 'launchpad-demo-'.$today.'-'.$index.'-'];
+			foreach ($this->seedEvent(event: $event + $stamp) as $userId => $count) {
+				$written[$userId] = (($written[$userId] ?? 0) + $count);
 			}
 		}
 
@@ -100,41 +97,81 @@ class DemoSeedCalendar {
 	}//end seedToday()
 
 	/**
+	 * Write one event into the calendar of each account it names.
+	 *
+	 * @param array<string, mixed> $event The event, with its `day` and the `name` prefix of its objects.
+	 *
+	 * @return array<string, int> The events written, per account.
+	 */
+	private function seedEvent(array $event): array {
+		$written = [];
+		foreach ((array)($event['users'] ?? []) as $userId) {
+			$name = (string)$event['name'].$userId;
+			$ics  = self::ics(event: $event + ['uid' => $name]);
+			if ($this->write(userId: (string)$userId, object: ['name' => $name.'.ics', 'ics' => $ics]) === true) {
+				$written[(string)$userId] = 1;
+			}
+		}
+
+		return $written;
+	}//end seedEvent()
+
+	/**
 	 * One event as an iCalendar object, its times in UTC.
 	 *
-	 * @param array<string, mixed> $event The event: `{title, start: "HH:MM", minutes, location?}`.
-	 * @param DateTimeImmutable    $day   Midnight of the event's day, in the seed's time zone.
-	 * @param string               $uid   The event's unique id.
+	 * @param array<string, mixed> $event The event: `{title, start: "HH:MM", minutes, location?, day, uid}`; `day` is
+	 *                                    midnight of the event's day (a DateTimeImmutable in the seed's time zone) and `uid` its unique id.
 	 *
 	 * @return string
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards
 	 */
-	public static function ics(array $event, DateTimeImmutable $day, string $uid): string {
-		[$hour, $minute] = array_map('intval', explode(':', (string)($event['start'] ?? '09:00')) + [1 => '0']);
-		$start = $day->setTime($hour, $minute);
-		$end   = $start->modify('+'.max(1, (int)($event['minutes'] ?? 30)).' minutes');
-		$utc   = new DateTimeZone('UTC');
-		$lines = [
-			'BEGIN:VCALENDAR',
-			'VERSION:2.0',
-			'PRODID:-//Conduction//LaunchPad demo seed//EN',
+	public static function ics(array $event): string {
+		$head = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Conduction//LaunchPad demo seed//EN'];
+
+		return implode("\r\n", array_merge($head, self::eventLines(event: $event), ['END:VCALENDAR']))."\r\n";
+	}//end ics()
+
+	/**
+	 * The VEVENT lines of one event.
+	 *
+	 * @param array<string, mixed> $event The event, with its `day` and `uid`.
+	 *
+	 * @return array<int, string> The lines.
+	 */
+	private static function eventLines(array $event): array {
+		$stamps = self::stamps(event: $event);
+		$lines  = [
 			'BEGIN:VEVENT',
-			'UID:'.$uid,
-			'DTSTAMP:'.$start->setTimezone($utc)->format('Ymd\THis\Z'),
-			'DTSTART:'.$start->setTimezone($utc)->format('Ymd\THis\Z'),
-			'DTEND:'.$end->setTimezone($utc)->format('Ymd\THis\Z'),
+			'UID:'.(string)$event['uid'],
+			'DTSTAMP:'.$stamps['start'],
+			'DTSTART:'.$stamps['start'],
+			'DTEND:'.$stamps['end'],
 			'SUMMARY:'.self::text(value: (string)($event['title'] ?? '')),
 		];
-		if (trim((string)($event['location'] ?? '')) !== '') {
-			$lines[] = 'LOCATION:'.self::text(value: (string)$event['location']);
-		}
+		$place = trim((string)($event['location'] ?? ''));
 
-		$lines[] = 'END:VEVENT';
-		$lines[] = 'END:VCALENDAR';
+		return array_merge($lines, ($place === '' ? [] : ['LOCATION:'.self::text(value: $place)]), ['END:VEVENT']);
+	}//end eventLines()
 
-		return implode("\r\n", $lines)."\r\n";
-	}//end ics()
+	/**
+	 * The start and end of an event on its day, as UTC iCalendar stamps.
+	 *
+	 * @param array<string, mixed> $event The event, with its `day`.
+	 *
+	 * @return array{start: string, end: string} The stamps.
+	 */
+	private static function stamps(array $event): array {
+		[$hour, $minute] = array_map('intval', explode(':', (string)($event['start'] ?? '09:00')) + [1 => '0']);
+		$start = $event['day']->setTime($hour, $minute);
+		$end   = $start->modify('+'.max(1, (int)($event['minutes'] ?? 30)).' minutes');
+		$utc   = new DateTimeZone('UTC');
+
+		return [
+			'start' => $start->setTimezone($utc)->format('Ymd\THis\Z'),
+			'end'   => $end->setTimezone($utc)->format('Ymd\THis\Z'),
+		];
+	}//end stamps()
 
 	/**
 	 * Write one calendar object into an account's personal calendar.

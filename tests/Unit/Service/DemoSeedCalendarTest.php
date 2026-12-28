@@ -117,9 +117,13 @@ class DemoSeedCalendarTest extends TestCase {
 	 */
 	public function testTheEventTextIsEscapedAndItsTimesAreUtc(): void {
 		$ics = DemoSeedCalendar::ics(
-			event: ['title' => 'Plan; review, part 1', 'start' => '14:15', 'minutes' => 45],
-			day: new DateTimeImmutable('2026-07-01 00:00', new DateTimeZone('Europe/Amsterdam')),
-			uid: 'demo-1'
+			event: [
+				'title'   => 'Plan; review, part 1',
+				'start'   => '14:15',
+				'minutes' => 45,
+				'day'     => new DateTimeImmutable('2026-07-01 00:00', new DateTimeZone('Europe/Amsterdam')),
+				'uid'     => 'demo-1',
+			]
 		);
 
 		$this->assertStringContainsString("SUMMARY:Plan\\; review\\, part 1\r\n", $ics);

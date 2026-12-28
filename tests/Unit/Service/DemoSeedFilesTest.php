@@ -331,7 +331,7 @@ class DemoSeedFilesTest extends TestCase {
 		]);
 
 		$files = new DemoSeedFiles(rootFolder: $this->rootFolder, shareManager: $this->shares, logger: $this->logger);
-		$aged  = $files->ageHomeFiles(users: ['pieter'], spec: '-60 days', teamFolder: 'Vergunningen');
+		$aged  = $files->ageHomeFiles(age: ['users' => ['pieter'], 'to' => '-60 days'], teamFolder: 'Vergunningen');
 
 		$this->assertSame(expected: 3, actual: $aged);
 		$this->assertSame(expected: ['Readme.md', 'Welcome.odt', 'Notes.md'], actual: array_keys(array: $touched));
@@ -348,6 +348,6 @@ class DemoSeedFilesTest extends TestCase {
 	public function testAnUnreadableTimeDatesNothingBack(): void {
 		$files = new DemoSeedFiles(rootFolder: $this->rootFolder, shareManager: $this->shares, logger: $this->logger);
 
-		$this->assertSame(expected: 0, actual: $files->ageHomeFiles(users: ['pieter'], spec: 'not a time'));
+		$this->assertSame(expected: 0, actual: $files->ageHomeFiles(age: ['users' => ['pieter'], 'to' => 'not a time']));
 	}//end testAnUnreadableTimeDatesNothingBack()
 }//end class

@@ -95,40 +95,61 @@ class DemoSeedFiles {
 	public function ensure(array $definition): array {
 		$owner      = (string)$definition['owner'];
 		$folderName = (string)$definition['folder'];
-		$home       = $this->rootFolder->getUserFolder(userId: $owner);
+		$folder     = $this->folderIn(home: $this->rootFolder->getUserFolder(userId: $owner), name: $folderName);
 
-		$folder = $this->folderIn(home: $home, name: $folderName);
-		$modified     = (array)($definition['modified'] ?? []);
-		$createdFiles = 0;
+		$result = [
+			'createdFiles' => $this->createFiles(folder: $folder, definition: $definition),
+			'shared'       => $this->shareFrom(folder: $folder, definition: $definition),
+		];
+		$age    = (array)($definition['ageHomeFiles'] ?? []);
+		if ($age !== []) {
+			$result['agedHomeFiles'] = $this->ageHomeFiles(age: $age, teamFolder: $folderName);
+		}
+
+		return $result;
+	}//end ensure()
+
+	/**
+	 * Create the definition's files in the folder, dating the ones that name a time.
+	 *
+	 * @param Folder               $folder     The seeded folder.
+	 * @param array<string, mixed> $definition The definition: `{directory, names, modified}`.
+	 *
+	 * @return int The number of files created in this run.
+	 */
+	private function createFiles(Folder $folder, array $definition): int {
+		$modified = (array)($definition['modified'] ?? []);
+		$created  = 0;
 		foreach ((array)($definition['names'] ?? []) as $name) {
 			$content = self::shippedContent(directory: (string)($definition['directory'] ?? ''), name: (string)$name);
-			$exists = $folder->nodeExists(path: (string)$name);
-			$node   = $this->fileIn(folder: $folder, name: (string)$name, content: $content);
+			$exists  = $folder->nodeExists(path: (string)$name);
+			$node    = $this->fileIn(folder: $folder, name: (string)$name, content: $content);
 			if ($exists === false) {
-				$createdFiles++;
+				$created++;
 			}
 
 			$this->date(node: $node, spec: (string)($modified[(string)$name] ?? ''));
 		}
 
-		$group  = (string)($definition['shareWithGroup'] ?? '');
-		$shared = false;
-		if ($group !== '') {
-			$shared = $this->shareWithGroup(folder: $folder, share: ['owner' => $owner, 'group' => $group]);
+		return $created;
+	}//end createFiles()
+
+	/**
+	 * Share the folder with the definition's group, when it names one.
+	 *
+	 * @param Folder               $folder     The seeded folder.
+	 * @param array<string, mixed> $definition The definition: `{owner, shareWithGroup}`.
+	 *
+	 * @return bool Whether the share exists.
+	 */
+	private function shareFrom(Folder $folder, array $definition): bool {
+		$group = (string)($definition['shareWithGroup'] ?? '');
+		if ($group === '') {
+			return false;
 		}
 
-		$result = ['createdFiles' => $createdFiles, 'shared' => $shared];
-		$age    = (array)($definition['ageHomeFiles'] ?? []);
-		if ($age !== []) {
-			$result['agedHomeFiles'] = $this->ageHomeFiles(
-				users: array_map(callback: 'strval', array: (array)($age['users'] ?? [])),
-				spec: (string)($age['to'] ?? ''),
-				teamFolder: $folderName
-			);
-		}
-
-		return $result;
-	}//end ensure()
+		return $this->shareWithGroup(folder: $folder, share: ['owner' => (string)$definition['owner'], 'group' => $group]);
+	}//end shareFrom()
 
 	/**
 	 * Date every file already in the given accounts' homes back to one time, so
@@ -136,34 +157,63 @@ class DemoSeedFiles {
 	 * below the seeded team files in a recent-files list. Files in the seeded
 	 * team folder are left alone.
 	 *
-	 * @param array<int, string> $users      The demo accounts.
-	 * @param string             $spec       A relative time, such as "-60 days".
-	 * @param string             $teamFolder The seeded folder's name, '' for none.
+	 * @param array<string, mixed> $age        `{users, to}`: the demo accounts and a relative time such as "-60 days".
+	 * @param string               $teamFolder The seeded folder's name, '' for none.
 	 *
 	 * @return int The number of files dated back.
 	 *
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
-	public function ageHomeFiles(array $users, string $spec, string $teamFolder=''): int {
-		$time = self::modifiedAt(spec: $spec, now: time());
+	public function ageHomeFiles(array $age, string $teamFolder=''): int {
+		$time = self::modifiedAt(spec: (string)($age['to'] ?? ''), now: time());
 		if ($time === null) {
 			return 0;
 		}
 
 		$aged = 0;
-		foreach ($users as $user) {
-			$home = $this->rootFolder->getUserFolder(userId: (string)$user);
-			foreach ($home->getDirectoryListing() as $node) {
-				if ($node instanceof Folder && $node->getName() === $teamFolder) {
-					continue;
-				}
-
-				$aged += $this->ageNode(node: $node, time: $time);
-			}
+		foreach ((array)($age['users'] ?? []) as $user) {
+			$nodes = $this->homeNodes(user: (string)$user, teamFolder: $teamFolder);
+			$aged += $this->ageNodes(nodes: $nodes, time: $time);
 		}
 
 		return $aged;
 	}//end ageHomeFiles()
+
+	/**
+	 * What an account's home holds, without the seeded team folder.
+	 *
+	 * @param string $user       The account.
+	 * @param string $teamFolder The seeded folder's name, '' for none.
+	 *
+	 * @return array<int, mixed> The nodes.
+	 */
+	private function homeNodes(string $user, string $teamFolder): array {
+		$nodes = [];
+		foreach ($this->rootFolder->getUserFolder(userId: $user)->getDirectoryListing() as $node) {
+			if ($node instanceof Folder === false || $node->getName() !== $teamFolder) {
+				$nodes[] = $node;
+			}
+		}
+
+		return $nodes;
+	}//end homeNodes()
+
+	/**
+	 * Date every node, and the files under it, back to the given time.
+	 *
+	 * @param array<int, mixed> $nodes The files and folders.
+	 * @param int               $time  The Unix time.
+	 *
+	 * @return int The number of files dated back.
+	 */
+	private function ageNodes(array $nodes, int $time): int {
+		$aged = 0;
+		foreach ($nodes as $node) {
+			$aged += $this->ageNode(node: $node, time: $time);
+		}
+
+		return $aged;
+	}//end ageNodes()
 
 	/**
 	 * Date a file, or every file under a folder, back to the given time.

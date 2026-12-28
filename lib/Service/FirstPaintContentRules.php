@@ -81,7 +81,18 @@ final class FirstPaintContentRules {
 		return match (true) {
 			array_key_exists('equals', $rule) => $value === $rule['equals'],
 			isset($rule['in']) === true       => in_array($value, (array) $rule['in'], true),
-			default                           => $value !== null && $value !== '' && $value !== [] && $value !== false,
+			default                           => $this->isFilled(value: $value),
 		};
 	}//end matches()
+
+	/**
+	 * Whether a field value is set and not empty.
+	 *
+	 * @param mixed $value The field's value.
+	 *
+	 * @return bool True when it is neither null, an empty string, an empty array nor false.
+	 */
+	private function isFilled(mixed $value): bool {
+		return $value !== null && $value !== '' && $value !== [] && $value !== false;
+	}//end isFilled()
 }//end class

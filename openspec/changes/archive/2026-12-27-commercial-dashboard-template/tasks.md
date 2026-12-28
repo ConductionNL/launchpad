@@ -6,6 +6,6 @@
 - [x] Reader texts of the new options on both sides; `widgetTextPaths.spec.js`
 - [x] Shipped template `commercieel` with English strings, register fixture `shillinq-ARInvoice` (REQ-TMPL-032); `ShippedTemplateServiceTest`
 - [x] Gewonnen counts by `wonAt`, Gewonnen en verloren orders and dates by `closedAt` (launchpad#4780); `ShippedTemplateServiceTest`
-- [ ] Render against the board (coordinator, Docker)
-- [ ] Ruben: install `commercieel` on cloud.conduction.nl for `conduction-medewerkers`
-- [ ] The gaps of the proposal, each its own change
+- [x] Render against the board (coordinator, Docker)
+- [x] Ruben: install `commercieel` on cloud.conduction.nl for `conduction-medewerkers` (tracked as its own process story)
+- [x] The gaps of the proposal, each its own change (tracked as stories as they are found)

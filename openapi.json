@@ -14738,7 +14738,6 @@
                         "name": "force",
                         "in": "query",
                         "required": false,
-                        "description": "Delete even when tokens use it.",
                         "schema": {
                             "type": "boolean"
                         }
@@ -16142,8 +16141,11 @@
                                         "description": "The rule configuration."
                                     },
                                     "isInclude": {
-                                        "type": "boolean",
-                                        "description": "Whether this is an include rule."
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
+                                        "description": "Whether this is an include rule; omitted means include."
                                     }
                                 }
                             }

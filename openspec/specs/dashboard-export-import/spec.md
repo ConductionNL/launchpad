@@ -66,7 +66,7 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - AND the manifest MUST declare `scope: "dashboard"` and `dashboardCount: 1`
 - AND all file paths inside the ZIP MUST be relative (no leading `/`)
 
-@e2e exclude The admin page exports the whole site; there is no control for exporting one dashboard, so only a direct API caller reaches this. The archive layout is pinned by ExportServiceTest::testExportDashboardProducesValidArchive. Its metadata-fields and assets clauses are REQ-EXIM-006 and REQ-EXIM-007, which were deferred and never built.
+@e2e exclude The admin page exports the whole site; there is no control for exporting one dashboard, so only a direct API caller reaches this. The archive layout is pinned by ExportServiceTest::testExportDashboardProducesValidArchive. Its metadata-fields and assets clauses are REQ-EXIM-006 and REQ-EXIM-007, each with its own tests.
 
 #### Scenario: Site export includes all dashboards
 - GIVEN an admin exports the entire site via `POST /api/admin/export?scope=site`
@@ -91,7 +91,7 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - THEN all file references MUST use relative asset paths (e.g., `"assets/icons/dashboard-icon.png"` or `"assets/widgets/<placement-uuid>/image.png"`)
 - AND these paths MUST correspond to actual files in the ZIP archive
 
-@e2e exclude Not implemented. The export reserves empty `assets/icons/` and `assets/widgets/<uuid>/` directories and writes no asset bytes or paths (change task 1.5), and asset import was deferred with task 2.6. See REQ-EXIM-007.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/DashboardAssetExportTest.php::testBundlesTheIconAndWidgetFiles: a launchpad resource the icon or a widget config references is written to `assets/icons/<name>` or `assets/widgets/<dashboard uuid>/<name>`, and the payload names that path. Widget files are grouped per dashboard, not per placement. tests/Unit/Service/DashboardAssetRoundTripTest.php carries an icon through export and import.
 
 ### Requirement: REQ-EXIM-002 Dashboard Scope Export
 
@@ -279,7 +279,7 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND each dashboard's `metadataFieldAssignments` MUST name the fields it uses
 - NOTE: This is where REQ-EXIM-001, REQ-EXIM-002 and REQ-EXIM-003 used to state the same promise in passing. It is written once, here, beside the import half that has to read it back.
 
-@e2e exclude never built, no test can exist: lib/Service/ExportService.php writes `metadata-fields.json` as an empty list and every dashboard's `metadataFieldAssignments` as `[]` (REQ-EXIM-006 is not implemented, as the spec says above). tests/Unit/Service/ExportServiceTest.php only asserts that the file is present.
+@e2e exclude Asserted at the archive level: tests/Unit/Service/MetadataFieldExportTest.php::testDefinitionsAreListedOncePerKey lists each used definition once, and ExportService writes them to `metadata-fields.json` with each dashboard's `metadataFieldAssignments`. No admin control exports a chosen set of dashboards with fields, so there is nothing for an e2e to drive.
 
 #### Scenario: Reuse existing field on key collision (same type)
 - GIVEN the instance has a metadata field `{key: "department", type: "string"}`
@@ -289,7 +289,7 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the dashboard MUST be updated to reference the existing field's ID (not the imported field ID)
 - AND import MUST succeed with that dashboard counted in `importedDashboardCount`
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAFieldWithTheSameKeyAndTypeIsReused: no field is inserted, the value lands on the local field's id and the dashboard counts as imported.
 
 #### Scenario: Skip dashboard on field type mismatch
 - GIVEN the instance has a metadata field `{key: "priority", type: "string", id: 5}`
@@ -300,7 +300,7 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the `errors` array MUST include: `{type: "metadataFieldTypeMismatch", field: "priority", message: "Field 'priority' exists as type 'string' but import requires type 'number'"}`
 - AND the dashboard count MUST be in `skippedDashboardCount`
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAFieldOfAnotherTypeSkipsTheDashboard: nothing is written, the dashboard counts as skipped and the error has type `metadataFieldTypeMismatch`. The error names the field under `fieldKey`, not `field`, and its message does not name the two types.
 
 #### Scenario: New fields created if not present
 - GIVEN the imported ZIP contains a dashboard that references `{fieldKey: "custom_field", type: "string"}`
@@ -310,7 +310,7 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the dashboard MUST reference the newly created field
 - AND import MUST succeed
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAMissingFieldIsCreated and tests/Unit/Service/MetadataFieldImportTest.php::testCreatedFieldCarriesTheArchiveDefinition. The field is created through the field mapper, not `MetadataFieldService::create()`.
 
 #### Scenario: Field remapping preserves dashboard integrity
 - GIVEN a ZIP with 2 dashboards both referencing field `{key: "team", type: "string", id: 42}`
@@ -318,11 +318,11 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - THEN the system MUST update both dashboards' field references to use ID `99`
 - AND both dashboards MUST be imported with correct field bindings
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `metadata-fields.json` and nothing in lib/ raises `ImportService::ERR_FIELD_TYPE_MISMATCH` (the constant is declared and unused), so dashboards are imported without any field matching, creation or remapping. Built by launchpad#4794.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testTwoDashboardsSharingAFieldBothUseTheLocalId: both dashboards' values land on the local field's id.
 
 ### Requirement: REQ-EXIM-007 Asset Import and Collision Handling
 
-Import is built by `DashboardAssetImport`, which stores each archive asset through the resource store and rewrites the dashboard references to it. The export still writes no asset bytes (it reserves empty `assets/icons/` and `assets/widgets/<uuid>/` directories), so a round trip between instances does not carry assets yet; launchpad#4794 tracks that.
+Import is built by `DashboardAssetImport`, which stores each archive asset through the resource store and rewrites the dashboard references to it. The export bundles the referenced resources (`DashboardAssetExport`), so a round trip between instances carries them: tests/Unit/Service/DashboardAssetRoundTripTest.php.
 
 When importing dashboards with asset references (icons, widget uploads), the system MUST extract and restore those assets to Nextcloud storage. On filename collision, assets MUST be renamed with a collision-suffix rather than overwriting existing files.
 

@@ -94,6 +94,7 @@ class ExportService implements ExportServiceInterface {
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param MetadataFieldMapper|null $fieldMapper Metadata field definitions; without it the export carries no fields.
 	 * @param MetadataValueMapper|null $valueMapper Metadata values per dashboard; without it the export carries no fields.
+	 * @param DashboardAssetExport|null $assets Bundles the referenced icons and widget files; without it the archive carries none.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -102,6 +103,7 @@ class ExportService implements ExportServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly ?MetadataFieldMapper $fieldMapper = null,
 		private readonly ?MetadataValueMapper $valueMapper = null,
+		private readonly ?DashboardAssetExport $assets = null,
 	) {
 	}//end __construct()
 
@@ -307,6 +309,10 @@ class ExportService implements ExportServiceInterface {
 
 			if ($metadataFields !== null) {
 				$payload['metadataFieldAssignments'] = $metadataFields->assignments(dashboardUuid: $uuid);
+			}
+
+			if ($this->assets !== null) {
+				$payload = $this->assets->bundle(zip: $zip, payload: $payload, dashboardUuid: $uuid);
 			}
 
 			$zip->addFromString(

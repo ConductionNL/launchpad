@@ -199,4 +199,34 @@ final class ImportServiceMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: 'd1', actual: $result['errors'][0]['uuid']);
 		$this->assertSame(expected: 'owner', actual: $result['errors'][0]['fieldKey']);
 	}
+
+	/**
+	 * Two dashboards that use the same field both land on the one local field.
+	 *
+	 * @return void
+	 */
+	public function testTwoDashboardsSharingAFieldBothUseTheLocalId(): void {
+		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-import-fields-');
+		$this->files[] = $path;
+		$zip = new ZipArchive();
+		$zip->open(filename: $path, flags: ZipArchive::OVERWRITE);
+		$zip->addFromString(name: 'manifest.json', content: (string)json_encode(value: ['schemaVersion' => 1, 'scope' => 'site']));
+		$definition = ['key' => 'owner', 'label' => 'Owner', 'type' => 'text', 'options' => null, 'required' => 0, 'sortOrder' => 2];
+		$zip->addFromString(name: 'metadata-fields.json', content: (string)json_encode(value: [$definition]));
+		foreach (['d1', 'd2'] as $uuid) {
+			$assignment = ['fieldKey' => 'owner', 'type' => 'text', 'value' => 'Finance'];
+			$dashboard  = ['uuid' => $uuid, 'name' => $uuid, 'widgets' => [], 'metadataFieldAssignments' => [$assignment]];
+			$zip->addFromString(name: 'dashboards/' . $uuid . '.json', content: (string)json_encode(value: $dashboard));
+		}
+
+		$zip->close();
+		$this->fieldMapper->method('findByKey')->willReturn($this->local(id: 99, type: 'text'));
+		$this->fieldMapper->expects($this->never())->method('insert');
+		$this->valueMapper->expects($this->exactly(2))->method('upsert')
+			->with($this->anything(), 99, 'Finance');
+
+		$result = $this->service->import(zipPath: $path, preserveUuids: false, currentUserId: 'admin');
+
+		$this->assertSame(expected: 2, actual: $result['importedDashboardCount']);
+	}
 }

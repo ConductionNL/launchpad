@@ -26,7 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -272,7 +271,6 @@ class NewsWidgetService {
 		return $this->allowList;
 	}//end allowList()
 
-
 	/**
 	 * Fetch and parse every feed URL in order, tolerating failures.
 	 *
@@ -405,8 +403,6 @@ class NewsWidgetService {
 		return $this->itemPipeline()->deduplicate(items: $items);
 	}//end deduplicateItems()
 
-
-
 	/**
 	 * Sort items by ISO 8601 `pubDate`, descending (newest first).
 	 * Items with an invalid or missing pubDate sink to the end, in
@@ -450,7 +446,6 @@ class NewsWidgetService {
 		return $this->allowList()->checkAllowList(url: $url);
 	}//end checkAllowList()
 
-
 	/**
 	 * Whether the dashboard's metadata value for the filter's field equals
 	 * the filter's value (REQ-NEWS-007). A field the dashboard has no value
@@ -490,7 +485,6 @@ class NewsWidgetService {
 
 		return min(self::HARD_ITEM_CEILING, $limit);
 	}//end clampLimit()
-
 
 	/**
 	 * Canonical empty response so callers don't repeat the literal.

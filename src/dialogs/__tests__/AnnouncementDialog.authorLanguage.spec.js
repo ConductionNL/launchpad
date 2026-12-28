@@ -34,7 +34,7 @@ import AnnouncementDialog, {
 	formFromAnnouncement,
 } from '../AnnouncementDialog.vue'
 
-describe('A new announcement takes the author\'s language', () => {
+describe("A new announcement takes the author's language", () => {
 	beforeEach(() => {
 		getLanguageMock.mockReset()
 	})
@@ -43,7 +43,9 @@ describe('A new announcement takes the author\'s language', () => {
 		getLanguageMock.mockReturnValue('nl')
 
 		expect(authorLanguage()).toBe('nl')
-		expect(AnnouncementDialog.data.call({ announcement: null }).form.language).toBe('nl')
+		expect(
+			AnnouncementDialog.data.call({ announcement: null }).form.language,
+		).toBe('nl')
 	})
 
 	it('reduces a regional language to its base language', () => {

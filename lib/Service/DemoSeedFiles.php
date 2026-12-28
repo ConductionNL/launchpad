@@ -85,9 +85,10 @@ class DemoSeedFiles {
 	/**
 	 * Ensure the folder, its files and its group share exist.
 	 *
-	 * @param array<string, mixed> $definition `{owner, folder, directory, shareWithGroup, names, modified}`; `modified` maps a name to a relative time.
+	 * @param array<string, mixed> $definition `{owner, folder, directory, shareWithGroup, names, modified, ageHomeFiles}`;
+	 *                                         `modified` maps a name to a relative time, `ageHomeFiles` is `{users, to}`.
 	 *
-	 * @return array{createdFiles: int, shared: bool} What this run added.
+	 * @return array{createdFiles: int, shared: bool, agedHomeFiles?: int} What this run added.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
@@ -116,8 +117,77 @@ class DemoSeedFiles {
 			$shared = $this->shareWithGroup(folder: $folder, share: ['owner' => $owner, 'group' => $group]);
 		}
 
-		return ['createdFiles' => $createdFiles, 'shared' => $shared];
+		$result = ['createdFiles' => $createdFiles, 'shared' => $shared];
+		$age    = (array)($definition['ageHomeFiles'] ?? []);
+		if ($age !== []) {
+			$result['agedHomeFiles'] = $this->ageHomeFiles(
+				users: array_map(callback: 'strval', array: (array)($age['users'] ?? [])),
+				spec: (string)($age['to'] ?? ''),
+				teamFolder: $folderName
+			);
+		}
+
+		return $result;
 	}//end ensure()
+
+	/**
+	 * Date every file already in the given accounts' homes back to one time, so
+	 * the files a new account gets at its first login (Nextcloud's skeleton) sort
+	 * below the seeded team files in a recent-files list. Files in the seeded
+	 * team folder are left alone.
+	 *
+	 * @param array<int, string> $users      The demo accounts.
+	 * @param string             $spec       A relative time, such as "-60 days".
+	 * @param string             $teamFolder The seeded folder's name, '' for none.
+	 *
+	 * @return int The number of files dated back.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function ageHomeFiles(array $users, string $spec, string $teamFolder=''): int {
+		$time = self::modifiedAt(spec: $spec, now: time());
+		if ($time === null) {
+			return 0;
+		}
+
+		$aged = 0;
+		foreach ($users as $user) {
+			$home = $this->rootFolder->getUserFolder(userId: (string)$user);
+			foreach ($home->getDirectoryListing() as $node) {
+				if ($node instanceof Folder && $node->getName() === $teamFolder) {
+					continue;
+				}
+
+				$aged += $this->ageNode(node: $node, time: $time);
+			}
+		}
+
+		return $aged;
+	}//end ageHomeFiles()
+
+	/**
+	 * Date a file, or every file under a folder, back to the given time.
+	 *
+	 * @param mixed $node The file or folder.
+	 * @param int   $time The Unix time.
+	 *
+	 * @return int The number of files dated back.
+	 */
+	private function ageNode(mixed $node, int $time): int {
+		if ($node instanceof File) {
+			$node->touch(mtime: $time);
+			return 1;
+		}
+
+		$aged = 0;
+		if ($node instanceof Folder) {
+			foreach ($node->getDirectoryListing() as $child) {
+				$aged += $this->ageNode(node: $child, time: $time);
+			}
+		}
+
+		return $aged;
+	}//end ageNode()
 
 	/**
 	 * The named file in a folder: an existing one gets the shipped content

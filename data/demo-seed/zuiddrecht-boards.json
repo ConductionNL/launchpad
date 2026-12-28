@@ -378,6 +378,7 @@
 			"Checklist omgevingsvergunning.xlsx",
 			"Planning Havenpark Q4.xlsx"
 		],
+		"ageHomeFiles": {"_note": "Nextcloud copies its skeleton files into a home at first login with that moment's time; dated back, the shared Vergunningen files lead Continue where you were.", "users": ["pieter", "hanneke", "marieke"], "to": "-60 days"},
 		"modified": {
 			"Besluit kapvergunning Molenweg 4.docx": "today 10:12",
 			"Advies welstand Havenpark.pdf": "-3 days 11:40",

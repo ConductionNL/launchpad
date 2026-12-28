@@ -301,4 +301,53 @@ class DemoSeedFilesTest extends TestCase {
 			actual: $this->service()->ensureSafely(definition: ['owner' => 'pieter', 'folder' => 'Team'])
 		);
 	}//end testEnsureSafelyReportsAFailure()
+
+	/**
+	 * Files in a demo account's home are dated back, inside folders too, and the
+	 * seeded team folder is left alone.
+	 *
+	 * @return void
+	 */
+	public function testHomeFilesAreDatedBackExceptTheTeamFolder(): void {
+		$expected = strtotime(datetime: '-60 days');
+		$touched  = [];
+		$file     = function (string $name) use (&$touched): File {
+			$node = $this->createMock(type: File::class);
+			$node->method('touch')->willReturnCallback(function (?int $mtime=null) use ($name, &$touched): void {
+				$touched[$name] = $mtime;
+			});
+			return $node;
+		};
+		$folder   = function (string $name, array $children): Folder {
+			$node = $this->createMock(type: Folder::class);
+			$node->method('getName')->willReturn($name);
+			$node->method('getDirectoryListing')->willReturn($children);
+			return $node;
+		};
+		$this->home->method('getDirectoryListing')->willReturn([
+			$file('Readme.md'),
+			$folder('Documents', [$file('Welcome.odt'), $folder('Old', [$file('Notes.md')])]),
+			$folder('Vergunningen', [$file('Besluit.docx')]),
+		]);
+
+		$files = new DemoSeedFiles(rootFolder: $this->rootFolder, shareManager: $this->shares, logger: $this->logger);
+		$aged  = $files->ageHomeFiles(users: ['pieter'], spec: '-60 days', teamFolder: 'Vergunningen');
+
+		$this->assertSame(expected: 3, actual: $aged);
+		$this->assertSame(expected: ['Readme.md', 'Welcome.odt', 'Notes.md'], actual: array_keys(array: $touched));
+		foreach ($touched as $mtime) {
+			$this->assertEqualsWithDelta(expected: $expected, actual: $mtime, delta: 5);
+		}
+	}//end testHomeFilesAreDatedBackExceptTheTeamFolder()
+
+	/**
+	 * A time strtotime cannot read dates nothing back.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableTimeDatesNothingBack(): void {
+		$files = new DemoSeedFiles(rootFolder: $this->rootFolder, shareManager: $this->shares, logger: $this->logger);
+
+		$this->assertSame(expected: 0, actual: $files->ageHomeFiles(users: ['pieter'], spec: 'not a time'));
+	}//end testAnUnreadableTimeDatesNothingBack()
 }//end class

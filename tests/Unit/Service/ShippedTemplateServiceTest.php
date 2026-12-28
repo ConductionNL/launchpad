@@ -871,7 +871,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertStringContainsString('--group=conduction-medewerkers', $dashboard['templateDescription']);
 		self::assertArrayNotHasKey('isDefault', $dashboard);
 		$types = array_count_values(array_map(static fn (array $w): string => $w['widgetId'], $dashboard['widgets']));
-		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 2, 'object-table' => 3], $types);
+		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 3, 'object-table' => 3], $types);
 		foreach ($dashboard['widgets'] as $widget) {
 			if ($widget['widgetId'] !== 'title') {
 				self::assertTrue($widget['content']['hideWhenUnavailable'], $widget['widgetId'] . ' hides when its app is missing');

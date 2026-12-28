@@ -173,6 +173,21 @@ final class EgressGuard {
 	}//end mayReachPrivate()
 
 	/**
+	 * Whether the deployment lets the server reach private addresses.
+	 *
+	 * Instance form of mayReachPrivate, for callers that hold a guard.
+	 *
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public function allowsPrivateReach(IAppConfig $appConfig): bool {
+		return self::mayReachPrivate(appConfig: $appConfig);
+	}//end allowsPrivateReach()
+
+	/**
 	 * Whether one address is a public unicast address.
 	 *
 	 * @param string $address An IPv4 or IPv6 address.

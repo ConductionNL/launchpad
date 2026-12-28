@@ -3985,11 +3985,8 @@ class DashboardService {
 		}
 
 		if ($seedSet === self::SEED_SET_START) {
-			$seeds = StartPageWidgetSeeds::seeds(
-				l10n: $this->platform->l10nFactory->get(app: Application::APP_ID),
-				brandTiles: $seeds,
-				isEnabled: $this->appEnabledCheck()
-			);
+			$startPage = new StartPageWidgetSeeds(l10n: $this->platform->l10nFactory->get(app: Application::APP_ID));
+			$seeds     = $startPage->seeds(brandTiles: $seeds, isEnabled: $this->appEnabledCheck());
 		}
 
 		$placements = [];

@@ -119,6 +119,7 @@ class ImportService {
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 * @param MetadataFieldImport|null $fields Matches, creates and assigns metadata fields (REQ-EXIM-006).
 	 * @param DashboardAssetImport|null $assets Stores the archive's icons and widget uploads (REQ-EXIM-007).
+	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -128,6 +129,7 @@ class ImportService {
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly ?MetadataFieldImport $fields = null,
 		private readonly ?DashboardAssetImport $assets = null,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->dashboardBuilder  = new ImportedDashboardBuilder(logger: $logger);
@@ -386,7 +388,7 @@ class ImportService {
 				continue;
 			}
 
-			$uuidMap[$original] = UuidV4::generate();
+			$uuidMap[$original] = $this->uuids->mint();
 		}
 
 		$result = [];
@@ -506,8 +508,7 @@ class ImportService {
 	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
 		$dashboard = $this->dashboardBuilder->build(
 			payload: $payload,
-			currentUserId: $run->currentUserId,
-			preserveUuids: $run->preserveUuids
+			ownership: new ImportOwnership(currentUserId: $run->currentUserId, preserveUuids: $run->preserveUuids)
 		);
 
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);

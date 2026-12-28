@@ -218,8 +218,7 @@ class DashboardDeleteCommand extends CommandBase {
 		}
 
 		return $this->confirm(
-			input: $input,
-			output: $output,
+			console: ['input' => $input, 'output' => $output],
 			question: sprintf(
 				'Delete dashboard "%s" (%s)? [y/N] ',
 				(string)$dashboard->getName(),

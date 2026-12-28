@@ -131,7 +131,10 @@ class TenantThemeApiController extends Controller {
 		return $this->asAdmin(
 			action: function () use ($id): JSONResponse {
 				$force  = filter_var(($this->request->getParams()['force'] ?? false), FILTER_VALIDATE_BOOLEAN);
-				$result = ($force === true) ? $this->themes->forceDeleteTheme(id: $id) : $this->themes->deleteTheme(id: $id);
+				$result = match ($force) {
+					true    => $this->themes->forceDeleteTheme(id: $id),
+					default => $this->themes->deleteTheme(id: $id),
+				};
 				if ($result === null) {
 					return self::notFound();
 				}

@@ -35,7 +35,6 @@ namespace OCA\LaunchPad\Service;
 
 use DateTime;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
@@ -926,16 +925,11 @@ class DemoShowcasesService {
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function applyHierarchies(Dashboard $dashboard, array $payload, string $showcaseId): void {
-		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $payload['hierarchies']));
-		} catch (InvalidArgumentException $e) {
+		$refusal = (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: $payload);
+		if ($refusal !== null) {
 			$this->logger->warning(
 				message: 'Showcase {id}: hierarchies left out: {reason}',
-				context: ['id' => $showcaseId, 'reason' => $e->getMessage()]
+				context: ['id' => $showcaseId, 'reason' => $refusal]
 			);
 		}
 	}//end applyHierarchies()

@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
-use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use Psr\Log\LoggerInterface;
 
@@ -232,16 +231,11 @@ class ImportedDashboardBuilder {
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function applyEntityHierarchies(Dashboard $dashboard, array $payload): void {
-		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $payload['hierarchies']));
-		} catch (InvalidArgumentException $e) {
+		$refusal = (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: $payload);
+		if ($refusal !== null) {
 			$this->logger->warning(
 				message: 'LaunchPad import: hierarchies left out of dashboard {name}: {reason}',
-				context: ['name' => (string)$dashboard->getName(), 'reason' => $e->getMessage()]
+				context: ['name' => (string)$dashboard->getName(), 'reason' => $refusal]
 			);
 		}
 	}//end applyEntityHierarchies()

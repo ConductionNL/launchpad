@@ -296,7 +296,10 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		try {
 			$matches = $this->internalMatches(calendars: $this->calendarMgr, search: ['timerange' => $timerange, 'principals' => $principals]);
 		} catch (Throwable $exception) {
-			return CalendarFetchResult::internalFailure(logger: $this->logger, logMessage: 'Calendar widget internal search failed: ', exception: $exception);
+			return CalendarFetchResult::internalFailure(
+				exception: $exception,
+				log: ['logger' => $this->logger, 'message' => 'Calendar widget internal search failed: ']
+			);
 		}
 
 		return $this->internalEvents(matches: $matches, principals: $principals);
@@ -339,10 +342,12 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		} catch (Throwable $exception) {
 			// Never fail the widget over reading the results; the real error goes to the log.
 			return CalendarFetchResult::internalFailure(
-				logger: $this->logger,
-				logMessage: 'Calendar widget: reading internal events failed: ',
 				exception: $exception,
-				context: ['exception' => $exception]
+				log: [
+					'logger' => $this->logger,
+					'message' => 'Calendar widget: reading internal events failed: ',
+					'context' => ['exception' => $exception],
+				]
 			);
 		}
 	}//end internalEvents()

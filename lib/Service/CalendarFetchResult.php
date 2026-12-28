@@ -76,17 +76,18 @@ final class CalendarFetchResult {
 	/**
 	 * Logs a failed internal fetch and returns it as a result without events.
 	 *
-	 * @param LoggerInterface      $logger     The logger.
-	 * @param string               $logMessage The log message, before the exception's message.
-	 * @param Throwable            $exception  The failure.
-	 * @param array<string, mixed> $context    The log context.
+	 * @param Throwable            $exception The failure.
+	 * @param array<string, mixed> $log       The logger (`logger`), the message before the exception's message (`message`)
+	 *                                        and the optional log context (`context`).
+	 *
+	 * @psalm-param array{logger: LoggerInterface, message: string, context?: array<string, mixed>} $log
 	 *
 	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md
 	 */
-	public static function internalFailure(LoggerInterface $logger, string $logMessage, Throwable $exception, array $context=[]): array {
-		$logger->warning(message: $logMessage . $exception->getMessage(), context: $context);
+	public static function internalFailure(Throwable $exception, array $log): array {
+		$log['logger']->warning(message: $log['message'] . $exception->getMessage(), context: ($log['context'] ?? []));
 		return self::build(events: [], failure: 'internal: ' . $exception->getMessage());
 	}//end internalFailure()
 }//end class

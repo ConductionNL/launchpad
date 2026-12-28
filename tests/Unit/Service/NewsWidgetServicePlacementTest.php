@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\FeedFetchTools;
 use OCA\LaunchPad\Service\MetadataService;
+use OCA\LaunchPad\Service\NewsMetadataFilter;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\UrlSafetyValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -104,8 +105,9 @@ class NewsWidgetServicePlacementTest extends TestCase {
 			),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
-			metadata: $withMetadata === true ? $this->metadata : null,
-			dashboards: $withMetadata === true ? $this->dashboards : null
+			metadataFilter: $withMetadata === true
+				? new NewsMetadataFilter(metadata: $this->metadata, dashboards: $this->dashboards, logger: $this->logger)
+				: null
 		);
 	}//end service()
 

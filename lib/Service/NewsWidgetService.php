@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -78,24 +77,23 @@ class NewsWidgetService {
 	private ?NewsWidgetConfigReader $configReader = null;
 
 	/**
-	 * Parses RSS and Atom feeds into items (REQ-NEWS-003).
+	 * Parses, de-duplicates, orders and sanitises items.
 	 *
-	 * @var NewsFeedParser|null Built on first use.
+	 * @var NewsItemPipeline|null Built on first use.
 	 */
-	private ?NewsFeedParser $feedParser = null;
+	private ?NewsItemPipeline $itemPipeline = null;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param WidgetPlacementMapper $placementMapper Resolves placements by id.
-	 * @param FeedFetchTools        $fetch The HTTP client service, cache factory, URL validator and
-	 *                                     connection reporter.
-	 * @param IAppConfig            $appConfig Reads admin settings: `news_widget_feed_cache_ttl_seconds` and
-	 *                                         `news_widget_allowed_feed_hosts`.
-	 * @param LoggerInterface       $logger PSR logger.
-	 * @param MetadataService|null  $metadata Reads a dashboard's metadata for the placement's metadata filter;
-	 *                                        without it a configured filter never matches.
-	 * @param DashboardMapper|null  $dashboards Resolves the placement's dashboard to its uuid.
+	 * @param WidgetPlacementMapper   $placementMapper Resolves placements by id.
+	 * @param FeedFetchTools          $fetch The HTTP client service, cache factory, URL validator and
+	 *                                       connection reporter.
+	 * @param IAppConfig              $appConfig Reads admin settings: `news_widget_feed_cache_ttl_seconds` and
+	 *                                           `news_widget_allowed_feed_hosts`.
+	 * @param LoggerInterface         $logger PSR logger.
+	 * @param NewsMetadataFilter|null $metadataFilter Applies the placement's metadata filter; without it a
+	 *                                                configured filter never matches.
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
@@ -104,8 +102,7 @@ class NewsWidgetService {
 		private readonly FeedFetchTools $fetch,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly ?MetadataService $metadata=null,
-		private readonly ?DashboardMapper $dashboards=null,
+		private readonly ?NewsMetadataFilter $metadataFilter=null,
 	) {
 	}//end __construct()
 
@@ -254,6 +251,17 @@ class NewsWidgetService {
 	}//end blockedFeeds()
 
 	/**
+	 * The item pipeline, built on first use.
+	 *
+	 * @return NewsItemPipeline
+	 */
+	private function itemPipeline(): NewsItemPipeline {
+		$this->itemPipeline ??= new NewsItemPipeline(logger: $this->logger);
+
+		return $this->itemPipeline;
+	}//end itemPipeline()
+
+	/**
 	 * The feed allow-list, built on first use.
 	 *
 	 * @return NewsFeedAllowList
@@ -380,8 +388,7 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function parseRssFeed(string $feedContent, string $sourceUrl, string $sourceTitle): array {
-		$this->feedParser ??= new NewsFeedParser(logger: $this->logger);
-		return $this->feedParser->parse(feedContent: $feedContent, sourceUrl: $sourceUrl, sourceTitle: $sourceTitle);
+		return $this->itemPipeline()->parse(feedContent: $feedContent, sourceUrl: $sourceUrl, sourceTitle: $sourceTitle);
 	}//end parseRssFeed()
 
 	/**
@@ -395,42 +402,10 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function deduplicateItems(array $items): array {
-		$seen = [];
-		$out = [];
-		foreach ($items as $item) {
-			// Items missing a guid bypass the dedupe map but still flow
-			// through so we don't lose them; the synthetic guid in
-			// normaliseRssItem / normaliseAtomEntry ensures this path is
-			// rarely hit.
-			$guid = self::itemGuid(item: $item);
-			if ($guid !== '' && isset($seen[$guid]) === true) {
-				continue;
-			}
-
-			if ($guid !== '') {
-				$seen[$guid] = true;
-			}
-
-			$out[] = $item;
-		}
-
-		return $out;
+		return $this->itemPipeline()->deduplicate(items: $items);
 	}//end deduplicateItems()
 
-	/**
-	 * An item's guid as a string, or '' when it has none.
-	 *
-	 * @param array<string, mixed> $item Item.
-	 *
-	 * @return string
-	 */
-	private static function itemGuid(array $item): string {
-		if (isset($item['guid']) === true) {
-			return (string)$item['guid'];
-		}
 
-		return '';
-	}//end itemGuid()
 
 	/**
 	 * Sort items by ISO 8601 `pubDate`, descending (newest first).
@@ -444,10 +419,7 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sortItemsByDate(array $items): array {
-		$sortable = $items;
-		usort(array: $sortable, callback: (new NewsItemDateOrder())->compare(...));
-
-		return $sortable;
+		return $this->itemPipeline()->sortByDate(items: $items);
 	}//end sortItemsByDate()
 
 	/**
@@ -462,7 +434,7 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sanitiseSummaryHtml(string $html): string {
-		return (new NewsSummarySanitiser())->sanitise(html: $html);
+		return $this->itemPipeline()->sanitise(html: $html);
 	}//end sanitiseSummaryHtml()
 
 	/**
@@ -494,23 +466,11 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function checkMetadataFilter(int $dashboardId, array $metadataFilter): bool {
-		if ($this->metadata === null || $this->dashboards === null) {
+		if ($this->metadataFilter === null) {
 			return false;
 		}
 
-		try {
-			$uuid   = (string)$this->dashboards->find(id: $dashboardId)->getUuid();
-			$values = $this->metadata->getMetadataForDashboard(dashboardUuid: $uuid);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				message: 'News widget: dashboard metadata unreadable, metadata filter fails',
-				context: ['app' => Application::APP_ID, 'dashboardId' => $dashboardId, 'exception' => $exception->getMessage()]
-			);
-			return false;
-		}
-
-		$actual = ($values[$metadataFilter['fieldKey']] ?? null);
-		return $actual !== null && (string)$actual === $metadataFilter['value'];
+		return $this->metadataFilter->passes(dashboardId: $dashboardId, metadataFilter: $metadataFilter);
 	}//end checkMetadataFilter()
 
 	/**

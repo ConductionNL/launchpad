@@ -40,6 +40,8 @@ THEN the response SHALL be 201 with body:
     - `tokenHash` = sha256("eyJhbGciOiJSUzI1NiIsImtpZCI6InJzYS0xIn0...")
     - ALL other fields matching the request + createdAt
 
+@e2e exclude covered by EmbedTokenServiceTest::testCreateReturnsTheJwtOnceAndStoresItsHash (phpunit: the create answer holds id, name, jwt, warning and createdAt, only the JWT's sha256 is stored, and the JWT is signed RS256 with the active key's kid) and EmbedTokenApiControllerTest::testCreateIsCreatedOrRefused (a create answers 201 with that body)
+
 #### Scenario: 1.2 — Subsequent GET returns metadata but not JWT
 
 GIVEN an existing `embed_token` row with id="token-1" and tokenHash set
@@ -62,6 +64,8 @@ THEN the response SHALL be 200 with body:
   ```
   AND the response SHALL NOT include the `jwt` field
   AND the response SHALL NOT include the `tokenHash` field
+
+@e2e exclude covered by EmbedTokenServiceTest::testMetadataHasNoJwtAndNoHash (phpunit: the metadata holds id and subject and the re-issue action, never jwt or tokenHash; the actions also list revoke) and EmbedTokenApiControllerTest::testTokenActionsPassThroughAndAnswer404 (show answers 200, or 404 for an unknown token)
 
 #### Scenario: 1.3 — Token creation rejects malformed hostOrigins
 
@@ -86,6 +90,8 @@ THEN the response SHALL be 400 with body:
   }
   ```
   AND the `embed_token` row SHALL NOT be persisted
+
+@e2e exclude covered by EmbedTokenServiceTest::testAMalformedOriginIsRefusedAndNothingIsStored (phpunit: the exact body with invalid_hostOrigins, the index-1 message and the hostOrigins[1] field error, and nothing stored) and EmbedTokenApiControllerTest::testCreateIsCreatedOrRefused (a refused create answers 400)
 
 #### Scenario: 1.4 — Re-issue token (revoke + create new)
 
@@ -183,6 +189,8 @@ THEN the response SHALL be 401 with body:
   }
   ```
 
+@e2e exclude covered by EmbedGateTest::testAnInvalidTokenIsA401WithoutAnId (phpunit: a query-parameter token whose signature fails validation is refused 401 with error invalid_token and the scenario's message)
+
 #### Scenario: 2.6 — Missing token returns 401
 
 GIVEN a request to the embed render route without a token
@@ -249,6 +257,8 @@ THEN the response SHALL include header:
   `Content-Security-Policy: frame-ancestors https://intranet.zeist.nl https://www.zeist.nl`
   AND the browser SHALL allow framing from either origin
 
+@e2e exclude covered by EmbedRenderServiceTest::testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme (phpunit: a token with two host origins gets a frame-ancestors policy that lists both, next to 'self'); what a browser then does with that policy is the browser's, not the app's
+
 #### Scenario: 3.4 — Wildcard hostOrigins rejected at token creation
 
 GIVEN an admin user
@@ -266,6 +276,8 @@ THEN the response SHALL be 400 with body:
   ```
   AND the token SHALL NOT be created
 
+@e2e exclude covered by CspServiceTest::testWildcardsAndMalformedOriginsAreRefused (phpunit: the exact message and the wildcard_not_permitted field error for '*' and for a wildcard host) and EmbedTokenApiControllerTest::testCreateIsCreatedOrRefused (a refused create answers 400)
+
 #### Scenario: 3.5 — X-Frame-Options fallback for legacy browsers
 
 GIVEN any render route response
@@ -273,6 +285,8 @@ WHEN the response is generated
 THEN the response SHALL ALSO include header:
   `X-Frame-Options: SAMEORIGIN`
   (As a fallback for browsers that do not support CSP Level 3; no protective claim is made about X-Frame-Options sufficiency on modern browsers per W3C spec)
+
+@e2e exclude covered by EmbedRenderServiceTest::testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme (phpunit: the page response carries X-Frame-Options SAMEORIGIN and X-Content-Type-Options nosniff)
 
 #### Scenario: 3.6 — Referer header check (defence in depth)
 
@@ -324,6 +338,8 @@ THEN the API SHALL respond 403 before the controller runs, with body:
 WHEN it sends a write to a route that needs a Nextcloud login, such as `POST /api/dashboard/{id}/widgets` to add a widget to dashboard D
 THEN Nextcloud SHALL refuse it with 401 before LaunchPad runs, because an embed token is not a Nextcloud login
   AND NO state SHALL be mutated (no widget added, no audit log entry)
+
+@e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (phpunit: POST, PUT, PATCH and DELETE under a read token get 403 read_only_token with the scenario's message) and EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (the refusal comes in beforeController, so the controller never runs); the 401 on a route that needs a Nextcloud login is Nextcloud's own, before LaunchPad runs
 
 #### Scenario: 4.2 — Read-mode token rejects DELETE
 
@@ -394,6 +410,8 @@ WHEN the JavaScript in the iframe is patched (via browser DevTools) to remove th
 THEN the API-tier check SHALL still respond 403
   AND the tampered frontend cannot bypass the API check
 
+@e2e exclude covered by EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed (phpunit: a POST to /api/dashboards/D/widgets/new under a read token is refused 403 read_only_token in the middleware, whatever the frontend did)
+
 #### Scenario: 4.8 — Scope metadata visible in token detail view
 
 GIVEN an admin viewing an embed token's details
@@ -415,6 +433,8 @@ THEN the filter interaction SHALL succeed (read-with-interactions mode allows it
   BUT the filter SHALL NOT persist across page reloads — the next page load resets the gemeente filter to "Amsterdam"
   AND the filter context is enforced by the render route, not by the frontend
 
+@e2e exclude covered by ScopeEnforcementServiceTest::testTheFilterContextIsPinned (phpunit: the token's gemeente Amsterdam wins over a requested Rotterdam) and EmbedRenderServiceTest::testAWidgetComesWithItsScopeFiltersAndTheme (the render route applies the pinned context to every render, so a reload starts from it again)
+
 #### Scenario: 4.10 — API middleware integration point
 
 GIVEN the LaunchPad API middleware/controller base
@@ -425,6 +445,8 @@ THEN the middleware SHALL:
   3. For non-GET/HEAD requests, check if `scope.mode=read` and respond 403 before the controller is invoked
   4. For GET/HEAD requests, proceed to the controller (the subject-match verification happens per-endpoint)
   5. For actions with allowedActions restrictions, check the action name against the allowed set before invoking the handler
+
+@e2e exclude covered by EmbedTokenMiddlewareTest::testAReadTokenCannotWriteAnywhereEvenWhenTheUiIsBypassed and ::testAReadTokenMayStillRead (phpunit: a write under a read token is refused before the controller, a GET goes on with the token in context), EmbedGateTest::testARevokedTokenIsA401 (validity and revocation are checked first) and ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions and ::testTheActionOfAWriteComesFromItsPath (an action outside allowedActions is refused)
 
 ### Requirement: REQ-EMB-005 — Per-tenant theming via CSS variables
 
@@ -470,11 +492,15 @@ THEN the response SHALL include:
   AND the widget's styles SHALL use these CSS variables
   AND the widget SHALL paint with the gemeente's brand colour (primary), font, and surface colour
 
+@e2e exclude covered by TenantThemeServiceTest::testAValidThemeIsStoredAndRendered (phpunit: the theme's CSS variables render as one :root block), TenantThemeValidatorTest::testTheRootBlock (only custom properties reach :root, nothing breaks out of it) and EmbedRenderServiceTest::testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme (the embed page carries that :root block); how the widget then paints with the variables is the browser's
+
 #### Scenario: 5.2 — Custom CSS restricted to :root only
 
 GIVEN a `tenant_theme` with `customCss=":root { --spacing: 8px; }"`
 WHEN the theme is saved via `POST /api/tenant-themes`
 THEN the API SHALL accept the theme and respond 201
+
+@e2e exclude covered by TenantThemeValidatorTest::testCustomCssIsRestrictedToRoot (phpunit: ':root { --spacing: 8px; }' is accepted) and TenantThemeApiControllerTest::testIndexAndCreate (a create the service accepts answers 201)
 
 #### Scenario: 5.3 — Custom CSS with non-:root selector rejected
 
@@ -493,12 +519,16 @@ THEN the API SHALL respond 400 with body:
   ```
   AND the theme SHALL NOT be created
 
+@e2e exclude covered by TenantThemeServiceTest::testANonRootSelectorIsRefused (phpunit: '.widget-title' is refused with error invalid_customCss, the 5.3 message and the non_root_selector field error, and nothing is stored), TenantThemeValidatorTest::testCustomCssIsRestrictedToRoot (the selector named in the message) and TenantThemeApiControllerTest::testIndexAndCreate (a refused create answers 400)
+
 #### Scenario: 5.4 — No theme uses platform default
 
 GIVEN an `embed_token` with `tenantThemeId: null` (no theme selected)
 WHEN the embed render route generates HTML
 THEN the response SHALL use the platform's default NL Design theme (no custom :root injection)
   AND the widget SHALL render with standard LaunchPad colours and fonts
+
+@e2e exclude covered by TenantThemeServiceTest::testAValidThemeIsStoredAndRendered (phpunit: no theme id, or an unknown one, gives no :root block) and EmbedRenderServiceTest::testAThemeLogoHeadsThePage (a token without a theme gets no logo header)
 
 #### Scenario: 5.5 — Theme logo displayed in embed header
 
@@ -513,6 +543,8 @@ THEN the render route MAY include a minimal embed header with:
   ```
   AND the header SHALL be minimal (no chrome, no navigation, no user menu)
   OR the header MAY be omitted if the embed is configured for full-bleed rendering
+
+@e2e exclude covered by EmbedRenderServiceTest::testAThemeLogoHeadsThePage (phpunit: a theme with a logo hands the template its url, the theme's name as alt text and its origin, and the image policy admits that origin; templates/embed.php draws the embed-header with the embed-logo image from it)
 
 #### Scenario: 5.6 — Theme inheritance in admin UI
 
@@ -531,6 +563,8 @@ WHEN two different `embed_token` objects both reference `tenantThemeId="theme-ze
 THEN both embeds SHALL render with the same brand
   AND theme updates affect both embeds immediately
   AND the theme is a reusable resource, not cloned per token
+
+@e2e exclude covered by TenantThemeServiceTest::testUpdateAndListCountTokens (phpunit: two tokens referencing one theme are counted on that one theme, and an update keeps its id) and TenantThemeServiceTest::testAValidThemeIsStoredAndRendered (the render reads the theme by id, so an update reaches every token that names it)
 
 ---
 
@@ -892,14 +926,16 @@ The system SHALL apply the token's `rateLimitPolicy` to all requests, return 429
 
 #### Scenario: 7.1 — Token-bucket rate limiting with burst
 
-GIVEN a token with `rateLimitPolicy={requestsPerMinute: 60, burstSize: 10}`
-  AND the current time is T=0
-WHEN 70 requests arrive between T=0 and T=10 seconds (10 seconds into the first minute)
+GIVEN a token with `rateLimitPolicy={requestsPerMinute: 60, burstSize: 10}` (one token refills per second, up to 10)
+  AND the current time is T=0 with a full bucket
+WHEN 70 requests arrive at T=0
 THEN:
-  - Requests 1-10 SHALL be processed (up to burst size)
-  - Requests 11-70 SHALL receive 429 responses with `Retry-After: 50` (seconds until next bucket refill)
+  - Requests 1-10 SHALL be processed (up to burst size), the remaining count dropping from 9 to 0
+  - Requests 11-70 SHALL receive 429 responses with `Retry-After: 1` (seconds until one token has refilled at 60 per minute)
   AND each 429 response SHALL include an `embed_usage_event` with `responseStatusCode: 429`
-  AND after 60 seconds (one full minute), the bucket is refilled and new requests can be processed
+  AND one second later a new request can be processed, and after 10 seconds the bucket is full again (`resetAt`)
+
+@e2e exclude covered by RateLimitServiceTest::testTheBurstIsAdmittedAndThenRefused (phpunit)
 
 #### Scenario: 7.2 — Org-default rate limit for tokens without policy
 
@@ -934,6 +970,8 @@ THEN the response SHALL be 429 with:
   }
   ```
 
+@e2e exclude covered by RateLimitServiceTest::testTheRefusalBody (phpunit)
+
 #### Scenario: 7.4 — Rate-limited request logged in usage events
 
 GIVEN a request that hits the rate limit
@@ -960,13 +998,15 @@ THEN an `embed_usage_event` row SHALL be written with:
 #### Scenario: 7.5 — Bucket refill and sliding window
 
 GIVEN a token with `requestsPerMinute: 60, burstSize: 10` (1 req/sec, burst 10)
-  AND 8 requests have been consumed at T=0
+  AND 8 requests have been consumed at T=0, leaving 2
 WHEN new requests arrive at T=30 seconds (midway through the first minute)
 THEN:
-  - 30 seconds of refill grants 30 requests (60 rpm ÷ 60 sec × 30 sec)
-  - Bucket now has: 10 (burst) + 30 (refilled) - 8 (used) = 32 capacity
-  - New request consumes 1, bucket now 31
+  - The bucket refills continuously at the per-minute rate (60 rpm ÷ 60 sec = 1 per second), up to the burst size: at T=5 it holds 7
+  - 30 seconds of refill would grant 30, but the bucket is capped at the burst size, so it holds 10, not 32
+  - New request consumes 1, bucket now 9
   AND this is a token-bucket algorithm, not a fixed sliding window (continuous refill, not window resets)
+
+@e2e exclude covered by RateLimitServiceTest::testTheBucketRefills (phpunit)
 
 #### Scenario: 7.6 — Query-parameter vs Bearer-header rate limit distinction
 
@@ -1037,9 +1077,12 @@ THEN the response SHALL include rate-limit headers (RFC 6585 style):
   ```
   RateLimit-Limit: 60
   RateLimit-Remaining: 45
-  RateLimit-Reset: 2026-05-22T14:31:00Z
+  RateLimit-Reset: 12
   ```
+  (`RateLimit-Reset` is the number of seconds until the bucket is full again, as in the IETF RateLimit header draft, not a timestamp; the refusal body's `resetAt` is the timestamp)
   AND the host page / SDK can read these headers to show a rate-limit warning to the user
+
+@e2e exclude covered by EmbedControllerTest::testTheNamedWidgetRendersWithLimitHeadersAndAPageView (the three headers on a 200) and EmbedControllerTest::testASpentBucketIsA429WithRetryAfter (the same headers on the 429) (phpunit)
 
 ### Requirement: REQ-EMB-008 — Usage telemetry without leaking PII
 
@@ -1225,6 +1268,8 @@ THEN they SHALL NOT see:
   - Correlation of two views to the same person (no fingerprinting via UA hash + viewport)
 AND the report answers only: "Did this embed get traffic?" and "From where?"
 
+@e2e exclude covered by UsageTelemetryServiceTest::testTheReportAggregatesOnly (phpunit: the report holds counts per day, host origin, viewport, browser, interaction and status, and no per-person rows) and ::testARecordedEventHoldsNoPersonalData (an event keeps no IP, full user agent or host page path)
+
 #### Scenario: 8.10 — Org-level telemetry kill-switch
 
 GIVEN an admin with org configuration access
@@ -1234,6 +1279,8 @@ THEN:
   - Existing events are NOT deleted (audit trail remains)
   - The toggle is auditable (audit log records who disabled telemetry and when)
   - Re-enabling telemetry immediately resumes event capture
+
+@e2e exclude covered by UsageTelemetryServiceTest::testTheKillSwitchStopsWritesAndIsAudited (nothing is written while off, each change is audited once with who and which state, and writes resume when it is turned on; the service has no delete path, so stored events stay) (phpunit)
 
 #### Scenario: 8.11 — Data retention policy
 
@@ -1314,6 +1361,8 @@ THEN the `embed_token` row SHALL be updated with:
     Revocation timestamp: 2026-05-22T14:35:00Z
     ```
 
+@e2e exclude covered by EmbedTokenServiceTest::testRevocationTakesEffectAndCanBeUndone (phpunit: the stored token gets revokedAt, revocationReason, revocationNotes and revokedBy, and the creator gets the embed_token_revoked notification with the token name, the admin, the reason, the notes and the time) and EmbedTokenApiControllerTest::testTokenActionsPassThroughAndAnswer404 (the revoke route passes reason and notes through and answers 200)
+
 #### Scenario: 9.3 — Render-route workers reject revoked token within 60 seconds
 
 GIVEN a revoked token (revokedAt set 5 seconds ago)
@@ -1335,6 +1384,8 @@ AND the response SHALL be 401 with:
     "message": "The provided token has been revoked"
   }
   ```
+
+@e2e exclude covered by EmbedGateTest::testARevokedTokenIsA401 (phpunit: the 401 body token_revoked with its message), RevocationCacheTest::testTheSixtySecondWindowBoundsEveryWorker (a cached answer holds at most 60 seconds, then the store is read) and EmbedTokenServiceTest::testRevocationTakesEffectAndCanBeUndone (a revoked token stops validating at once on the worker that revoked it)
 
 #### Scenario: 9.4 — Usage event written even for revoked token
 
@@ -1403,6 +1454,8 @@ THEN the system SHALL:
 AND the old token is rejected starting immediately (cache expires within 60s, database rejects immediately)
 AND subsequent integration uses the new token
 
+@e2e exclude covered by EmbedTokenServiceTest::testReissueRevokesTheOldAndIssuesALikeToken (phpunit: a new id and JWT with the same subject, the old token stored with revocationReason re-issued, the new token validates and the old one is refused)
+
 #### Scenario: 9.8 — Revocation audit trail
 
 GIVEN the audit log for a token
@@ -1452,6 +1505,8 @@ GIVEN multiple tokens that are no longer needed
 WHEN an admin selects them and invokes "Revoke selected" (future v1.1 feature)
 THEN all tokens are revoked in a single operation
   (This is a note for future; not implemented in v1, but the schema supports bulk operations)
+
+@e2e exclude out of scope for v1, as the scenario itself says: there is no bulk revocation to test
 
 #### Scenario: 9.12 — Revocation email notification
 

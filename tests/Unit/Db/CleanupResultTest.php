@@ -66,14 +66,14 @@ class CleanupResultTest extends TestCase {
 	 * @return void
 	 */
 	public function testDryRunFlagRoundTrips(): void {
-		$result = CleanupResult::fromCounts(
+		$result = CleanupResult::fromDryRunCounts(
 			byCategory: ['x' => 1],
 			durationMs: 5,
-			dryRun: true,
 			skipped: ['y'],
 		);
 
 		$this->assertTrue(condition: $result->isDryRun());
+		$this->assertFalse(condition: CleanupResult::fromCounts(byCategory: ['x' => 1], durationMs: 5)->isDryRun());
 		$this->assertSame(expected: ['y'], actual: $result->getSkipped());
 	}
 
@@ -83,10 +83,9 @@ class CleanupResultTest extends TestCase {
 	 * @return void
 	 */
 	public function testJsonSerializeExposesEveryField(): void {
-		$result = CleanupResult::fromCounts(
+		$result = CleanupResult::fromDryRunCounts(
 			byCategory: ['a' => 1, 'b' => 2],
 			durationMs: 9,
-			dryRun: true,
 			skipped: ['c'],
 		);
 

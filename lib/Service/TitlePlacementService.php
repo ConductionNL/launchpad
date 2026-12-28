@@ -148,7 +148,7 @@ class TitlePlacementService {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/today-first-no-title-row/specs/today-first-widget/spec.md
+	 * @spec openspec/specs/today-first-widget/spec.md#requirement-req-tfw-010-nothing-stands-above-the-today-first-hero
 	 */
 	public static function opensWithHero(iterable $placements): bool {
 		foreach ($placements as $placement) {

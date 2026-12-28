@@ -109,14 +109,12 @@ class OrphanedWidgetPlacementsCategory implements CleanupCategoryInterface {
 	/**
 	 * Delete orphan placement rows.
 	 *
-	 * @param bool $dryRun True for dry-run.
-	 *
 	 * @return int The number of rows deleted.
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
 	#[\Override]
-	public function purge(bool $dryRun = false): int {
+	public function purge(): int {
 		return $this->placementMapper->deleteOrphaned();
 	}//end purge()
 }//end class

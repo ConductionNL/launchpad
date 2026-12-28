@@ -39,6 +39,8 @@ use Throwable;
 /**
  * Records embed usage and reports it in aggregate.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) The entity classes are stateless value helpers: named constructors and pure converters.
+ *
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
  */
 class UsageTelemetryService {

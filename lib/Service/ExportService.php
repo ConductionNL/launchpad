@@ -34,6 +34,8 @@ use DateTimeZone;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
+use OCA\LaunchPad\Db\MetadataFieldMapper;
+use OCA\LaunchPad\Db\MetadataValueMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Kernel\Contracts\ExportServiceInterface;
@@ -84,18 +86,31 @@ class ExportService implements ExportServiceInterface {
 	public const ASSET_WIDGETS_DIR = 'assets/widgets';
 
 	/**
+	 * The field collector of the archive being built, reset at the start of every export.
+	 *
+	 * @var MetadataFieldExport|null
+	 */
+	private ?MetadataFieldExport $archiveFields = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard data mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
 	 * @param IGroupManager $groupManager Nextcloud group manager.
 	 * @param LoggerInterface $logger PSR-3 logger.
+	 * @param MetadataFieldMapper|null $fieldMapper Metadata field definitions; without it the export carries no fields.
+	 * @param MetadataValueMapper|null $valueMapper Metadata values per dashboard; without it the export carries no fields.
+	 * @param DashboardAssetExport|null $assets Bundles the referenced icons and widget files; without it the archive carries none.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly IGroupManager $groupManager,
 		private readonly LoggerInterface $logger,
+		private readonly ?MetadataFieldMapper $fieldMapper = null,
+		private readonly ?MetadataValueMapper $valueMapper = null,
+		private readonly ?DashboardAssetExport $assets = null,
 	) {
 	}//end __construct()
 
@@ -239,17 +254,14 @@ class ExportService implements ExportServiceInterface {
 	): string {
 		[$zip, $tempPath] = $this->openArchive();
 
-		$manifest = $this->buildManifest(
-			scope: $scope,
-			dashboardCount: count($dashboards),
-			currentUserId: $currentUserId
-		);
+		$manifest = $this->buildManifest(scope: $scope, dashboardCount: count($dashboards), currentUserId: $currentUserId);
 
 		$zip->addFromString(
 			name: 'manifest.json',
 			content: $this->encodeJson(payload: $manifest)
 		);
 
+		$this->archiveFields = $this->metadataFieldExport();
 		$assetsAdded = $this->addDashboards(zip: $zip, dashboards: $dashboards);
 		$this->closeArchive(zip: $zip, assetsAdded: $assetsAdded);
 
@@ -291,7 +303,6 @@ class ExportService implements ExportServiceInterface {
 	private function addDashboards(ZipArchive $zip, array $dashboards): bool {
 		$assetsAdded = false;
 		foreach ($dashboards as $dashboard) {
-			$payload = $this->serializeDashboard(dashboard: $dashboard);
 			$uuid = (string)$dashboard->getUuid();
 			if ($uuid === '') {
 				continue;
@@ -299,17 +310,35 @@ class ExportService implements ExportServiceInterface {
 
 			$zip->addFromString(
 				name: 'dashboards/' . $uuid . '.json',
-				content: $this->encodeJson(payload: $payload)
+				content: $this->encodeJson(payload: $this->dashboardPayload(zip: $zip, dashboard: $dashboard))
 			);
 
-			$assetsAdded = $this->addPlaceholderAssets(
-				zip: $zip,
-				dashboardUuid: $uuid
-			) || $assetsAdded;
+			$assetsAdded = $this->addPlaceholderAssets(zip: $zip, dashboardUuid: $uuid) || $assetsAdded;
 		}
 
 		return $assetsAdded;
 	}//end addDashboards()
+
+	/**
+	 * One dashboard's archive payload, with its field assignments and bundled assets.
+	 *
+	 * @param ZipArchive $zip       The open archive the assets are bundled into.
+	 * @param Dashboard  $dashboard The dashboard.
+	 *
+	 * @return array<string,mixed> The payload to write.
+	 */
+	private function dashboardPayload(ZipArchive $zip, Dashboard $dashboard): array {
+		$payload = $this->serializeDashboard(dashboard: $dashboard);
+		if ($this->archiveFields !== null) {
+			$payload['metadataFieldAssignments'] = $this->archiveFields->assignments(dashboardUuid: (string)$dashboard->getUuid());
+		}
+
+		if ($this->assets !== null) {
+			$payload = $this->assets->bundle(zip: $zip, payload: $payload);
+		}
+
+		return $payload;
+	}//end dashboardPayload()
 
 	/**
 	 * Write the metadata-fields file, reserve the asset directories when no
@@ -321,13 +350,12 @@ class ExportService implements ExportServiceInterface {
 	 * @return void
 	 */
 	private function closeArchive(ZipArchive $zip, bool $assetsAdded): void {
-		// The metadata-fields.json is always emitted (empty list when
-		// no metadata-fields capability has been registered yet) so the
-		// downstream `confluence-html-import` consumer never has to
-		// handle a missing file.
+		// The metadata-fields.json is always emitted, an empty list when
+		// no dashboard uses a field, so the downstream
+		// `confluence-html-import` consumer never has to handle a missing file.
 		$zip->addFromString(
 			name: 'metadata-fields.json',
-			content: $this->encodeJson(payload: [])
+			content: $this->encodeJson(payload: ($this->archiveFields?->definitions() ?? []))
 		);
 
 		if ($assetsAdded === false) {
@@ -339,6 +367,19 @@ class ExportService implements ExportServiceInterface {
 
 		$zip->close();
 	}//end closeArchive()
+
+	/**
+	 * A fresh collector for one archive, or null without the field mappers.
+	 *
+	 * @return MetadataFieldExport|null The collector.
+	 */
+	private function metadataFieldExport(): ?MetadataFieldExport {
+		if ($this->fieldMapper === null || $this->valueMapper === null) {
+			return null;
+		}
+
+		return new MetadataFieldExport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper);
+	}//end metadataFieldExport()
 
 	/**
 	 * Add icon / widget asset placeholders for a dashboard.

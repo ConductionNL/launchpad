@@ -107,7 +107,7 @@ class CustomCssService {
 		$dashboard = $this->dashboards->findByUuid(uuid: $uuid);
 		$result    = $this->sanitiser->sanitise(
 			css: $css,
-			scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+			scope: $this->sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
 		);
 
 		$stored = null;

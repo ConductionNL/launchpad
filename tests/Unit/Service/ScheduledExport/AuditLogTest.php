@@ -147,7 +147,7 @@ class AuditLogTest extends TestCase {
 	 */
 	public function testUpdateAndDelete(): void {
 		$this->store->expects($this->once())->method('save')->with(ExportObjectStore::SCHEMA_RUN, ['id' => 'r1'])->willReturnArgument(1);
-		$this->store->expects($this->once())->method('delete')->with('r1')->willReturn(true);
+		$this->store->expects($this->once())->method('delete')->with('scheduled_export_run', 'r1')->willReturn(true);
 		$this->store->expects($this->once())->method('findAll')->with(ExportObjectStore::SCHEMA_RUN, [])->willReturn([]);
 
 		$this->log->update(run: ['id' => 'r1']);

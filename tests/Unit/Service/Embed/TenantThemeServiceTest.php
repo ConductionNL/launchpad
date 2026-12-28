@@ -175,7 +175,7 @@ class TenantThemeServiceTest extends TestCase {
 		$this->assertNotNull($service->getTheme(id: 'obj-1'));
 
 		$this->assertSame(['deleted' => true, 'tokenCount' => 0], $service->deleteTheme(id: 'obj-2'));
-		$this->assertSame(['deleted' => true, 'tokenCount' => 2], $service->deleteTheme(id: 'obj-1', force: true));
+		$this->assertSame(['deleted' => true, 'tokenCount' => 2], $service->forceDeleteTheme(id: 'obj-1'));
 		$this->assertNull($service->getTheme(id: 'obj-1'));
 		$this->assertNull($service->deleteTheme(id: 'obj-1'));
 	}//end testDeleteKeepsAThemeInUseUnlessForced()

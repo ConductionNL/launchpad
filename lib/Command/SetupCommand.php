@@ -35,7 +35,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Yaml\Exception\ParseException;
-use Symfony\Component\Yaml\Yaml;
+use Symfony\Component\Yaml\Parser;
 use Throwable;
 
 /**
@@ -135,7 +135,7 @@ class SetupCommand extends Command {
 		}
 
 		try {
-			$config = Yaml::parseFile(filename: $configPath);
+			$config = (new Parser())->parseFile(filename: $configPath);
 		} catch (ParseException $e) {
 			$output->writeln(
 				messages: '<error>Invalid setup.yaml: ' . $e->getMessage() . '</error>'

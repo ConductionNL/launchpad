@@ -57,7 +57,7 @@ class CustomCssSanitiserTest extends TestCase {
 	 * The spec's scenario "CSS cannot reach outside LaunchPad".
 	 */
 	public function testADashboardRuleIsScopedToThatDashboardsRegion(): void {
-		$scope  = CustomCssSanitiser::dashboardScope(uuid: 'a1b2c3d4-0000-4000-8000-000000000001');
+		$scope  = (new CustomCssSanitiser())->dashboardScope(uuid: 'a1b2c3d4-0000-4000-8000-000000000001');
 		$result = $this->sanitiser->sanitise(css: 'body { display: none; }', scope: $scope);
 
 		$this->assertSame(
@@ -115,7 +115,7 @@ class CustomCssSanitiserTest extends TestCase {
 	}
 
 	public function testADashboardRuleReachingTheRegionsSiblingIsScoped(): void {
-		$scope  = CustomCssSanitiser::dashboardScope(uuid: 'a1b2c3d4-0000-4000-8000-000000000001');
+		$scope  = (new CustomCssSanitiser())->dashboardScope(uuid: 'a1b2c3d4-0000-4000-8000-000000000001');
 		$result = $this->sanitiser->sanitise(css: $scope . ' ~ .other { display: none; }', scope: $scope);
 
 		$this->assertSame($scope . ' ' . $scope . " ~ .other {\n  display: none;\n}", $result['css']);
@@ -231,7 +231,7 @@ class CustomCssSanitiserTest extends TestCase {
 
 	public function testADashboardScopeRefusesAnIdentifierThatCouldBreakOut(): void {
 		$this->expectException(InvalidArgumentException::class);
-		CustomCssSanitiser::dashboardScope(uuid: 'x"] , body');
+		(new CustomCssSanitiser())->dashboardScope(uuid: 'x"] , body');
 	}
 	/**
 	 * A media group that keeps no rule is dropped as a whole.

@@ -251,14 +251,15 @@ class TemplateInstallCommand extends Command {
 			);
 		}
 
-		// Off means a member is shown the template itself, view only, and its
-		// compulsory flags do nothing (REQ-TMPL-025). An administrator rolling
-		// out a template needs to know before the members do.
+		// Off means a member cannot start a dashboard from the template: New from a
+		// template follows the same rule as New dashboard, and a template is never
+		// served as a live dashboard (REQ-TMPL-025). An administrator rolling out a
+		// template needs to know before the members do.
 		if (($this->settings->getSettings()['allowUserDashboards'] ?? false) !== true) {
 			$output->writeln(
-				messages: '<comment>Personal dashboards are off. Members will see this template read-only and its'
-					. ' compulsory widgets have no effect. Turn on "allow personal dashboards" in the Launchpad'
-					. ' admin settings to give each member their own copy.</comment>'
+				messages: '<comment>Personal dashboards are off, so members cannot start a dashboard from this'
+					. ' template. Turn on "allow personal dashboards" in the Launchpad admin settings so they can'
+					. ' choose it in New from a template.</comment>'
 			);
 		}
 	}//end writeInstallNotes()

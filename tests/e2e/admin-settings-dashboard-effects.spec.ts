@@ -33,6 +33,7 @@ import {
 	restoreSettings,
 	writeSettings,
 } from './support/adminSettings.ts'
+import { legacyCopy } from './support/adminTemplates.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -150,8 +151,8 @@ async function createTemplate(
 }
 
 /**
- * Have a user who owns nothing open LaunchPad's API once, which is where a
- * targeted template is copied for them (admin-templates REQ-TMPL-019).
+ * Have a user open LaunchPad's API once and read what it opens. Opening
+ * LaunchPad never copies a template (admin-templates REQ-TMPL-025).
  *
  * @param user the member.
  * @return the dashboard GET /api/dashboard answers with.
@@ -463,8 +464,8 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 		expect(await ownDashboardIds(alice.api)).toEqual([made[0]])
 	})
 
-	// @e2e admin-settings::a-new-template-reaches-only-users-on-their-first-access
-	test('with multiple dashboards off a new template for the group reaches a first-time member, not one who has a dashboard', async () => {
+	// @e2e admin-settings::a-new-template-makes-no-copy-when-a-member-opens-launchpad
+	test('with multiple dashboards off a new template for the group makes no copy for a member who has a dashboard or one who has none', async () => {
 		const alice = await freshUser('e2e-aset-tmpl-multi')
 		const bob = await freshUser('e2e-aset-tmpl-first')
 		const group = await freshGroup('e2e-aset-tmpl-multi')
@@ -475,16 +476,17 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 
 		await writeSettings(admin, { allowMultiDash: false })
 		const template = await createTemplate({
-			name: `E2E Distributed ${Date.now()}`,
+			name: `E2E Not handed out ${Date.now()}`,
 			targetGroups: [group],
 			permissionLevel: 'add_only',
 		})
 
-		// The distribution runs when a member opens LaunchPad.
+		// WHEN both members open LaunchPad.
 		const visit = await alice.api.get(`${API}/dashboard`)
 		expect(visit.status(), await visit.text()).toBe(200)
+		const first = await firstVisit(bob)
 
-		// THEN: alice already has a dashboard, so no copy is made for her.
+		// THEN: alice keeps exactly her one dashboard and no copy is made for her.
 		expect(await ownDashboardIds(alice.api)).toEqual([Number(own.id)])
 		const res = await alice.api.get(`${API}/dashboards`)
 		const items = listItems(await res.json())
@@ -492,10 +494,15 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 			Number(template.id),
 		)
 
-		// AND: bob opens LaunchPad for the first time and gets the copy.
-		const first = await firstVisit(bob)
-		expect(first.dashboard.basedOnTemplate).toBe(Number(template.id))
-		expect(await ownDashboardIds(bob.api)).toHaveLength(1)
+		// AND: bob's first visit does not open or make a copy of the template.
+		expect(first.dashboard?.basedOnTemplate ?? null).not.toBe(
+			Number(template.id),
+		)
+		const bobRes = await bob.api.get(`${API}/dashboards`)
+		const bobItems = listItems(await bobRes.json())
+		expect(bobItems.map((d) => d.basedOnTemplate)).not.toContain(
+			Number(template.id),
+		)
 	})
 })
 
@@ -535,7 +542,9 @@ test.describe('REQ-ASET-005 the default permission level', () => {
 			permissionLevel: 'full',
 		})
 
-		const visit = await firstVisit(member)
+		// A copy as members carry them from before the first-visit hand-out
+		// was retired: nothing makes one on a request any more.
+		const visit = await legacyCopy(member.api, member.username, Number(template.id))
 		expect(
 			visit.dashboard.basedOnTemplate,
 			'precondition: no copy of the template was made',
@@ -575,7 +584,7 @@ test.describe('REQ-ASET-005 the default permission level', () => {
 			targetGroups: [group],
 			permissionLevel: 'full',
 		})
-		const copy = (await firstVisit(member)).dashboard
+		const copy = (await legacyCopy(member.api, member.username, Number(template.id))).dashboard
 		expect(
 			copy.basedOnTemplate,
 			'precondition: no copy of the template was made',
@@ -655,7 +664,7 @@ test.describe('REQ-ASET-006 the default grid columns', () => {
 		})
 		expect(set.status(), await set.text()).toBe(200)
 
-		const copy = (await firstVisit(member)).dashboard
+		const copy = (await legacyCopy(member.api, member.username, Number(template.id))).dashboard
 		expect(
 			copy.basedOnTemplate,
 			'precondition: no copy of the template was made',

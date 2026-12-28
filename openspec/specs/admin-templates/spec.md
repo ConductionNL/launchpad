@@ -535,7 +535,7 @@ Administrators MUST be able to upload a preview image for a template, persisted 
 
 ### Requirement: REQ-RESYNC-001 Re-sync action pushes template updates to existing copies
 
-Administrators MUST be able to push an updated admin template to its already-provisioned user copies via `POST /api/admin/templates/{id}/resync`, choosing a `strategy` of `overwrite` or `merge`. The action MUST be restricted to Nextcloud admins and MUST target only copies whose `basedOnTemplate` references the given template. Re-sync is an explicit, opt-in override of template copy independence (REQ-TMPL-006); first-access distribution (REQ-TMPL-005) MUST be unaffected.
+Administrators MUST be able to push an updated admin template to its already-provisioned user copies via `POST /api/admin/templates/{id}/resync`, choosing a `strategy` of `overwrite` or `merge`. The action MUST be restricted to Nextcloud admins and MUST target only copies whose `basedOnTemplate` references the given template. Re-sync is an explicit, opt-in override of template copy independence (REQ-TMPL-006); it MUST NOT make a copy for a member who has none, and opening Launchpad still makes no copy (REQ-TMPL-025).
 
 A re-sync MUST write the change to each copy as a draft (publication-is-a-version, dashboards REQ-PUB-001): the copy gets one new version, and colleagues who read the copy keep the published version until it is published. A copy nobody else can see publishes the new version at once (dashboards REQ-PUB-002). With `publishCopies: true` (the re-sync window's "Publish all copies") every changed copy MUST publish its new version, inline and in the background job alike. A dry run MUST NOT publish.
 

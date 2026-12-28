@@ -466,7 +466,7 @@ class HealthPingService {
 			return $errors;
 		}
 
-		if (HostAllowList::hasHttpScheme(url: $url) === false) {
+		if ($this->allowList()->usesHttpScheme(url: $url) === false) {
 			$errors[] = 'invalid_url';
 			return $errors;
 		}
@@ -571,11 +571,17 @@ class HealthPingService {
 	 * @throws Throwable When the request fails.
 	 */
 	private function sendPing(string $url): IResponse {
+		$guard = new EgressGuard();
+		$reach = AddressReach::PublicOnly;
+		if ($guard->allowsPrivateReach(appConfig: $this->settings->appConfig) === true) {
+			$reach = AddressReach::PrivateAllowed;
+		}
+
 		return (new NoRedirectGet(
 			connectTimeout: self::CONNECT_TIMEOUT,
 			timeout: self::REQUEST_TIMEOUT,
-			guard: new EgressGuard(),
-			reach: EgressGuard::reachFor(appConfig: $this->settings->appConfig)
+			guard: $guard,
+			reach: $reach
 		))
 			->send(client: $this->transport->clientService->newClient(), url: $url);
 	}//end sendPing()
@@ -615,7 +621,7 @@ class HealthPingService {
 	 */
 	private function pingableUrl(array $config): ?string {
 		$url = trim(string: (string)($config['healthUrl'] ?? ''));
-		if ($url === '' || HostAllowList::hasHttpScheme(url: $url) === false) {
+		if ($url === '' || $this->allowList()->usesHttpScheme(url: $url) === false) {
 			return null;
 		}
 

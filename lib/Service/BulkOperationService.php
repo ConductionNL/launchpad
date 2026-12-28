@@ -124,8 +124,7 @@ class BulkOperationService {
 	 *
 	 * @param string[] $dashboardUuids The dashboard UUIDs to delete.
 	 * @param string $userId The acting NC user ID.
-	 * @param bool $dryRun When true, preview only.
-	 * @param bool $cascade When true, recurse into children.
+	 * @param BulkRunMode $mode Preview or real run, and whether to recurse into children.
 	 *
 	 * @return array<string, mixed> The result envelope.
 	 *
@@ -137,9 +136,10 @@ class BulkOperationService {
 	public function bulkDelete(
 		array $dashboardUuids,
 		string $userId,
-		bool $dryRun,
-		bool $cascade,
+		BulkRunMode $mode=new BulkRunMode(dryRun: false, cascade: false),
 	): array {
+		$dryRun = $mode->dryRun;
+		$cascade = $mode->cascade;
 		$start = microtime(as_float: true);
 		$this->assertPermissions(uuids: $dashboardUuids, userId: $userId);
 		$this->assertWithinCap(uuids: $dashboardUuids);
@@ -179,7 +179,7 @@ class BulkOperationService {
 	 * @param string|null $parentUuid The new parent UUID
 	 *                                (NULL ⇒ root).
 	 * @param string $userId The acting NC user ID.
-	 * @param bool $dryRun When true, preview only.
+	 * @param BulkRunMode $mode Preview or real run.
 	 *
 	 * @return array<string, mixed> The result envelope.
 	 *
@@ -193,8 +193,9 @@ class BulkOperationService {
 		array $dashboardUuids,
 		?string $parentUuid,
 		string $userId,
-		bool $dryRun,
+		BulkRunMode $mode=new BulkRunMode(dryRun: false, cascade: false),
 	): array {
+		$dryRun = $mode->dryRun;
 		$start = microtime(as_float: true);
 		$this->assertPermissions(uuids: $dashboardUuids, userId: $userId);
 		$this->assertWithinCap(uuids: $dashboardUuids);
@@ -301,7 +302,7 @@ class BulkOperationService {
 	 *
 	 * @param string[] $dashboardUuids The dashboards to mark for reindex.
 	 * @param string $userId The acting NC user ID.
-	 * @param bool $dryRun When true, preview only.
+	 * @param BulkRunMode $mode Preview or real run.
 	 *
 	 * @return array<string, mixed> The result envelope.
 	 *
@@ -313,8 +314,9 @@ class BulkOperationService {
 	public function bulkReindex(
 		array $dashboardUuids,
 		string $userId,
-		bool $dryRun,
+		BulkRunMode $mode=new BulkRunMode(dryRun: false, cascade: false),
 	): array {
+		$dryRun = $mode->dryRun;
 		$start = microtime(as_float: true);
 		$this->assertPermissions(uuids: $dashboardUuids, userId: $userId);
 		$this->assertWithinCap(uuids: $dashboardUuids);

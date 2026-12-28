@@ -188,7 +188,7 @@ class AuditLog {
 	 * @spec openspec/changes/scheduled-exports/tasks.md#task-7
 	 */
 	public function delete(string $runId): bool {
-		return $this->store->delete(uuid: $runId);
+		return $this->store->delete(schema: ExportObjectStore::SCHEMA_RUN, uuid: $runId);
 	}//end delete()
 
 	/**

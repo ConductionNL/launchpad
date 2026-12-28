@@ -170,13 +170,13 @@ class TenantThemeServiceTest extends TestCase {
 
 		$this->assertSame(
 			['status' => 'error', 'error' => 'theme_in_use', 'tokenCount' => 2],
-			array_intersect_key($service->deleteTheme(id: 'obj-1', force: false), ['status' => 1, 'error' => 1, 'tokenCount' => 1])
+			array_intersect_key($service->deleteTheme(id: 'obj-1'), ['status' => 1, 'error' => 1, 'tokenCount' => 1])
 		);
 		$this->assertNotNull($service->getTheme(id: 'obj-1'));
 
-		$this->assertSame(['deleted' => true, 'tokenCount' => 0], $service->deleteTheme(id: 'obj-2', force: false));
-		$this->assertSame(['deleted' => true, 'tokenCount' => 2], $service->deleteTheme(id: 'obj-1', force: true));
+		$this->assertSame(['deleted' => true, 'tokenCount' => 0], $service->deleteTheme(id: 'obj-2'));
+		$this->assertSame(['deleted' => true, 'tokenCount' => 2], $service->forceDeleteTheme(id: 'obj-1'));
 		$this->assertNull($service->getTheme(id: 'obj-1'));
-		$this->assertNull($service->deleteTheme(id: 'obj-1', force: false));
+		$this->assertNull($service->deleteTheme(id: 'obj-1'));
 	}//end testDeleteKeepsAThemeInUseUnlessForced()
 }//end class

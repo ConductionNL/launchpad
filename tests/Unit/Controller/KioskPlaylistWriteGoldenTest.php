@@ -52,6 +52,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\LaunchPad\Db\KioskPlaylist::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\PlaylistNotFoundException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\KioskPlaylistValues::class)]
 class KioskPlaylistWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/kiosk-playlist-write.json';

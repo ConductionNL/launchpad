@@ -147,10 +147,6 @@ REQ-LP-CONN-003 reports it. A connection no placement uses SHALL NOT be listed. 
 - **THEN** "Koppelingen van dit dashboard" lists Live tiles with "werkt" and last success 10:44, and News feeds with the error, its time and the host
 - **AND** it does not list the weather provider, which no widget on this dashboard uses
 
-@e2e tests/e2e/dashboard-connections-widget.spec.ts
-
-That test lists Live tiles with its state and last success, and no weather provider row. The News feeds error with its message is asserted by src/components/Widgets/Renderers/__tests__/ConnectionsWidget.spec.js ('lists the connections the management dashboard uses with their states, not the weather provider'). The UI is English, so the state reads "Configured" where the scenario says "werkt".
-
 #### Scenario: Without integriq
 
 - **GIVEN** integriq is not installed

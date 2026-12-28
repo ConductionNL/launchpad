@@ -28,8 +28,10 @@ use OCA\LaunchPad\Db\MetadataField;
 use OCA\LaunchPad\Db\MetadataFieldMapper;
 use OCA\LaunchPad\Db\MetadataValueMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\DashboardAssetImport;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\MetadataFieldImport;
+use OCA\LaunchPad\Service\ResourceService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -198,6 +200,52 @@ final class ImportServiceMetadataFieldsTest extends TestCase {
 		$this->assertSame(expected: ImportService::ERR_FIELD_TYPE_MISMATCH, actual: $result['errors'][0]['type']);
 		$this->assertSame(expected: 'd1', actual: $result['errors'][0]['uuid']);
 		$this->assertSame(expected: 'owner', actual: $result['errors'][0]['fieldKey']);
+		$this->assertSame(
+			expected: 'Metadata field "owner" exists here as type "number" but the archive requires type "text"',
+			actual: $result['errors'][0]['message']
+		);
+	}
+
+	/**
+	 * A skipped dashboard's icon is never written to storage; an importable one's is.
+	 *
+	 * @return void
+	 */
+	public function testASkippedDashboardStoresNoAssets(): void {
+		$this->fieldMapper->method('findByKey')->willReturn($this->local(id: 7, type: 'number'));
+		$resources = $this->createMock(type: ResourceService::class);
+		$resources->expects($this->once())->method('uploadRaw')
+			->willReturn(['url' => '/apps/launchpad/resource/kept.png', 'name' => 'kept.png', 'size' => 4]);
+		$dashboards = $this->createMock(type: DashboardMapper::class);
+		$dashboards->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'no'));
+		$dashboards->method('insert')->willReturnCallback(static fn (Dashboard $entity): Dashboard => $entity);
+		$service = new ImportService(
+			dashboardMapper: $dashboards,
+			placementMapper: $this->createMock(type: WidgetPlacementMapper::class),
+			db: $this->createMock(type: IDBConnection::class),
+			logger: new NullLogger(),
+			fields: new MetadataFieldImport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper),
+			assets: new DashboardAssetImport(resources: $resources, logger: new NullLogger()),
+		);
+
+		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-import-skip-');
+		$this->files[] = $path;
+		$zip = new ZipArchive();
+		$zip->open(filename: $path, flags: ZipArchive::OVERWRITE);
+		$zip->addFromString(name: 'manifest.json', content: (string)json_encode(value: ['schemaVersion' => 1, 'scope' => 'site']));
+		$zip->addFromString(name: 'assets/icons/skipped.png', content: 'skip');
+		$zip->addFromString(name: 'assets/icons/kept.png', content: 'kept');
+		$clash = ['fieldKey' => 'owner', 'type' => 'text', 'value' => 'Finance'];
+		$skipped = ['uuid' => 'd1', 'name' => 'Skipped', 'icon' => 'assets/icons/skipped.png', 'widgets' => [], 'metadataFieldAssignments' => [$clash]];
+		$kept = ['uuid' => 'd2', 'name' => 'Kept', 'icon' => 'assets/icons/kept.png', 'widgets' => []];
+		$zip->addFromString(name: 'dashboards/d1.json', content: (string)json_encode(value: $skipped));
+		$zip->addFromString(name: 'dashboards/d2.json', content: (string)json_encode(value: $kept));
+		$zip->close();
+
+		$result = $service->import(zipPath: $path, preserveUuids: false, currentUserId: 'admin');
+
+		$this->assertSame(expected: 1, actual: $result['importedDashboardCount']);
+		$this->assertSame(expected: 1, actual: $result['skippedDashboardCount']);
 	}
 
 	/**

@@ -50,6 +50,13 @@ final class DashboardAssetImport {
 	];
 
 	/**
+	 * The largest asset entry read into memory; a bigger one is refused from its listed size.
+	 *
+	 * @var int
+	 */
+	public const MAX_ENTRY_BYTES = (5 * 1024 * 1024);
+
+	/**
 	 * Build the importer.
 	 *
 	 * @param ResourceService $resources Validates and stores the bytes.
@@ -62,26 +69,28 @@ final class DashboardAssetImport {
 	}//end __construct()
 
 	/**
-	 * Store every asset file of the archive.
+	 * Store the asset files of the archive that the importable dashboards use.
 	 *
 	 * A file that fails validation (not an allowed image, too large, an
-	 * invalid SVG) is logged and left out; the import goes on.
+	 * invalid SVG) is logged and left out; the import goes on. An entry above
+	 * MAX_ENTRY_BYTES is refused from its listed size, before it is read.
 	 *
-	 * @param ZipArchive $zip The open archive.
+	 * @param ZipArchive              $zip  The open archive.
+	 * @param array<int,string>|null $only The archive paths to store; null stores every asset file.
 	 *
 	 * @return array<string,string> Archive path to the stored resource URL.
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-007-asset-import-and-collision-handling
 	 */
-	public function store(ZipArchive $zip): array {
+	public function store(ZipArchive $zip, ?array $only = null): array {
 		$stored = [];
 		for ($i = 0; $i < $zip->numFiles; $i++) {
 			$path = (string)$zip->getNameIndex(index: $i);
-			if ($this->isAssetFile(path: $path) === false) {
+			if ($this->isAssetFile(path: $path) === false || ($only !== null && in_array($path, $only, true) === false)) {
 				continue;
 			}
 
-			$url = $this->storeOne(path: $path, bytes: $zip->getFromIndex(index: $i));
+			$url = $this->storeOne(path: $path, bytes: $this->bytesOf(zip: $zip, index: $i, path: $path));
 			if ($url !== null) {
 				$stored[$path] = $url;
 			}
@@ -89,6 +98,48 @@ final class DashboardAssetImport {
 
 		return $stored;
 	}//end store()
+
+	/**
+	 * The asset paths that dashboards refer to.
+	 *
+	 * @param array<int,array<string,mixed>> $payloads The decoded dashboards.
+	 *
+	 * @return array<int,string> The distinct archive paths under an asset folder.
+	 *
+	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-007-asset-import-and-collision-handling
+	 */
+	public function referencedPaths(array $payloads): array {
+		$paths = [];
+		array_walk_recursive(
+			$payloads,
+			function (mixed $value) use (&$paths): void {
+				if (is_string($value) === true && $this->isAssetPath(path: $value) === true) {
+					$paths[$value] = $value;
+				}
+			}
+		);
+
+		return array_values($paths);
+	}//end referencedPaths()
+
+	/**
+	 * One entry's bytes, or false when it is above the size limit (never read) or unreadable.
+	 *
+	 * @param ZipArchive $zip   The open archive.
+	 * @param int        $index The entry's index.
+	 * @param string     $path  The entry's name.
+	 *
+	 * @return string|false The contents.
+	 */
+	private function bytesOf(ZipArchive $zip, int $index, string $path): string|false {
+		$size = ($zip->statIndex(index: $index)['size'] ?? 0);
+		if ($size > self::MAX_ENTRY_BYTES) {
+			$this->logger->warning('Asset not imported, above ' . self::MAX_ENTRY_BYTES . ' bytes: ' . $path);
+			return false;
+		}
+
+		return $zip->getFromIndex(index: $index);
+	}//end bytesOf()
 
 	/**
 	 * Point every asset reference in a dashboard payload at its stored copy.

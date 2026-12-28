@@ -325,6 +325,39 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end testTheManagementBoardShowsItsConnections()
 
 	/**
+	 * "Uitgaven per afdeling" sums shillinq's supplier invoices per department
+	 * in euros (the register keeps cents), and its reader may read them.
+	 *
+	 * @return void
+	 */
+	public function testTheManagementBoardChartsSpendFromShillinq(): void {
+		$this->assertSame(expected: [], actual: self::placementsOf(type: 'spend-analytics'));
+
+		$seed  = self::seed();
+		$spend = null;
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Uitgaven per afdeling') {
+					$this->assertSame(expected: 'LpManagement', actual: $dashboard['board']);
+					$spend = $widget;
+				}
+			}
+		}
+
+		$this->assertNotNull(actual: $spend);
+		$this->assertSame(expected: 'chart', actual: $spend['widgetId']);
+		$source = $spend['content']['dataSource'];
+		$this->assertSame(expected: ['shillinq', 'SupplierInvoice'], actual: [$source['register'], $source['schema']]);
+		$this->assertSame(expected: ['field' => 'costCenter', 'metric' => 'sum', 'metricField' => 'totalExclVat'], actual: array_intersect_key($source['groupBy'], array_flip(['field', 'metric', 'metricField'])));
+		$this->assertSame(expected: 100, actual: $spend['content']['props']['valueFormat']['divisor']);
+		$this->assertStringStartsWith(prefix: 'Inkoopfacturen', string: $spend['content']['footnote']);
+
+		$hanneke = array_values(array_filter($seed['users'], static fn (array $user): bool => $user['id'] === 'hanneke'))[0];
+		$this->assertContains(needle: 'shillinq_auditor', haystack: $hanneke['groups']);
+		$this->assertContains(needle: 'shillinq_auditor', haystack: array_column($seed['groups'], 'id'));
+	}//end testTheManagementBoardChartsSpendFromShillinq()
+
+	/**
 	 * The shared boards draw their widget cards without an Actions menu, as
 	 * the personal ones do.
 	 *

@@ -42,6 +42,10 @@
 		{
 			"id": "launchpad-beheer",
 			"name": "Launchpad beheer"
+		},
+		{
+			"id": "shillinq_auditor",
+			"name": "Shillinq auditors"
 		}
 	],
 	"users": [
@@ -126,7 +130,8 @@
 			"groups": [
 				"directie",
 				"bedrijfsvoering",
-				"medewerkers"
+				"medewerkers",
+				"shillinq_auditor"
 			]
 		},
 		{
@@ -2898,7 +2903,7 @@
 					}
 				},
 				{
-					"widgetId": "spend-analytics",
+					"widgetId": "chart",
 					"gridX": 0,
 					"gridY": 15,
 					"gridWidth": 8,
@@ -2906,6 +2911,26 @@
 					"showTitle": 1,
 					"customTitle": "Spending per department",
 					"content": {
+						"chartKind": "bar",
+						"dataSource": {
+							"register": "shillinq",
+							"schema": "SupplierInvoice",
+							"groupBy": {
+								"field": "costCenter",
+								"metric": "sum",
+								"metricField": "totalExclVat",
+								"sort": "desc",
+								"limit": 6
+							}
+						},
+						"props": {
+							"horizontal": true,
+							"valueFormat": {
+								"name": "currency-compact",
+								"divisor": 100
+							}
+						},
+						"footnote": "Supplier invoices of the last weeks per department, excluding VAT.",
 						"showActions": false
 					}
 				},

@@ -115,6 +115,7 @@ class ImportService {
 	 * @param IDBConnection $db Database connection.
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -122,6 +123,7 @@ class ImportService {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly ?TitlePlacementService $titles = null,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->dashboardBuilder  = new ImportedDashboardBuilder(logger: $logger);
@@ -363,7 +365,7 @@ class ImportService {
 				continue;
 			}
 
-			$uuidMap[$original] = UuidV4::generate();
+			$uuidMap[$original] = $this->uuids->mint();
 		}
 
 		$result = [];

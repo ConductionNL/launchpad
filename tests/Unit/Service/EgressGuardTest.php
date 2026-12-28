@@ -153,6 +153,7 @@ class EgressGuardTest extends TestCase {
 			}
 
 			$this->assertSame(expected: $expected, actual: EgressGuard::mayReachPrivate(appConfig: $config), message: $hatch.'/'.$mode);
+			$this->assertSame(expected: $expected, actual: $guard->allowsPrivateReach(appConfig: $config), message: $hatch.'/'.$mode);
 			$this->assertSame(
 				expected: $refused,
 				actual: $guard->refusalFor(url: $url, appConfig: $config),
@@ -243,4 +244,34 @@ class EgressGuardTest extends TestCase {
 		$this->assertSame(expected: AddressReach::PublicOnly, actual: $guard->reachForListed(url: 'https://other.intern/', listed: $listed));
 		$this->assertSame(expected: AddressReach::PublicOnly, actual: $guard->reachForListed(url: 'https://kcc-api.intern/wachttijd', listed: []));
 	}//end testOnlyAListedUrlReachesAPrivateAddress()
+
+	/**
+	 * Only a public unicast address counts as public.
+	 *
+	 * @param string $address The address.
+	 * @param bool   $public  Whether it is public.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('addresses')]
+	public function testOnlyAPublicUnicastAddressIsPublic(string $address, bool $public): void {
+		$this->assertSame(expected: $public, actual: (new EgressGuard())->isPublicAddress(address: $address), message: $address);
+	}//end testOnlyAPublicUnicastAddressIsPublic()
+
+	/**
+	 * Addresses and whether they are public.
+	 *
+	 * @return array<string, array{string, bool}>
+	 */
+	public static function addresses(): array {
+		return [
+			'public v4' => ['8.8.8.8', true],
+			'loopback' => ['127.0.0.1', false],
+			'private 10/8' => ['10.0.0.1', false],
+			'link local' => ['169.254.1.1', false],
+			'v6 loopback' => ['::1', false],
+			'v4 mapped private' => ['::ffff:10.0.0.1', false],
+			'not an address' => ['nope', false],
+		];
+	}//end addresses()
 }//end class

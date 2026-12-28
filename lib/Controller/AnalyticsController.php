@@ -40,7 +40,6 @@ use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Kernel\Contracts\AnalyticsServiceInterface;
 use OCA\LaunchPad\Service\ActionAuthService;
-use OCA\LaunchPad\Service\AnalyticsService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -260,8 +259,8 @@ class AnalyticsController extends Controller {
 	private function retentionBody(): array {
 		return [
 			'days' => $this->analyticsService->getRetentionDays(),
-			'min'  => AnalyticsService::MIN_RETENTION_DAYS,
-			'max'  => AnalyticsService::MAX_RETENTION_DAYS,
+			'min'  => AnalyticsServiceInterface::MIN_RETENTION_DAYS,
+			'max'  => AnalyticsServiceInterface::MAX_RETENTION_DAYS,
 		];
 	}//end retentionBody()
 

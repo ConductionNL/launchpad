@@ -160,7 +160,7 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	 */
 	public function testADeletedDashboardLosesItsObject(): void {
 		$this->store->method('find')->with('dashboard', 'uuid-7')->willReturn(['id' => 'obj-1']);
-		$this->store->expects($this->once())->method('delete')->with('obj-1')->willReturn(true);
+		$this->store->expects($this->once())->method('delete')->with('dashboard', 'obj-1')->willReturn(true);
 
 		$this->mirror->remove(dashboardUuid: 'uuid-7');
 	}//end testADeletedDashboardLosesItsObject()
@@ -240,7 +240,7 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	public function testAFailedRemovalIsLogged(): void {
 		$failure = new RuntimeException('locked');
 		$this->store->method('find')->willReturn(['id' => 'uuid-9']);
-		$this->store->method('delete')->with('uuid-9')->willThrowException($failure);
+		$this->store->method('delete')->with('dashboard', 'uuid-9')->willThrowException($failure);
 		$this->logger->expects($this->once())->method('warning')->with(
 			'LaunchPad: the discussion object of dashboard uuid-9 could not be updated: locked',
 			['app' => 'launchpad', 'exception' => $failure]

@@ -42,6 +42,15 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class DashboardDeleteCommand extends CommandBase {
 	/**
+	 * The error reported when the user answers no to the confirmation.
+	 */
+	private const ABORTED_ERROR = [
+		'exitCode' => CommandServiceInterface::EXIT_INVALID_ARGS,
+		'code'     => 'ABORTED',
+		'message'  => 'Deletion aborted by user.',
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param CommandServiceInterface        $commandService Shared CLI helper.
@@ -107,7 +116,6 @@ class DashboardDeleteCommand extends CommandBase {
 	#[\Override]
 	protected function handle(InputInterface $input, OutputInterface $output): int {
 		$uuid = (string)$input->getArgument(name: 'uuid');
-		$cascade = (bool)$input->getOption(name: 'cascade');
 
 		try {
 			$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
@@ -115,44 +123,39 @@ class DashboardDeleteCommand extends CommandBase {
 			return $this->emitDashboardNotFound(input: $input, output: $output, uuid: $uuid);
 		}
 
+		return $this->deleteDashboard(input: $input, output: $output, dashboard: $dashboard);
+	}//end handle()
+
+	/**
+	 * Delete a dashboard that exists: refuse when it has children and --cascade is not set,
+	 * ask for confirmation, then delete and report.
+	 *
+	 * @param InputInterface  $input     Console input.
+	 * @param OutputInterface $output    Console output.
+	 * @param Dashboard       $dashboard The dashboard the uuid argument names.
+	 *
+	 * @return int The exit code.
+	 *
+	 * @spec openspec/specs/cli-commands/spec.md
+	 */
+	private function deleteDashboard(InputInterface $input, OutputInterface $output, Dashboard $dashboard): int {
+		$uuid       = (string)$input->getArgument(name: 'uuid');
+		$cascade    = (bool)$input->getOption(name: 'cascade');
 		$childCount = $this->stores->dashboardMapper->countChildrenByParent(parentUuid: $uuid);
 		if ($childCount > 0 && $cascade === false) {
-			return $this->emitError(
-				input: $input,
-				output: $output,
-				error: $this->childrenExistError(uuid: $uuid, childCount: $childCount)
-			);
+			return $this->emitError(input: $input, output: $output, error: $this->childrenExistError(uuid: $uuid, childCount: $childCount));
 		}
 
-		if ($this->confirmDeletion(
-			input: $input,
-			output: $output,
-			dashboard: $dashboard,
-			uuid: $uuid
-		) === false
-		) {
-			return $this->emitError(
-				input: $input,
-				output: $output,
-				error: ['exitCode' => CommandServiceInterface::EXIT_INVALID_ARGS, 'code' => 'ABORTED', 'message' => 'Deletion aborted by user.']
-			);
+		if ($this->confirmDeletion(input: $input, output: $output, dashboard: $dashboard, uuid: $uuid) === false) {
+			return $this->emitError(input: $input, output: $output, error: self::ABORTED_ERROR);
 		}
 
-		$this->applyDeletion(
-			dashboard: $dashboard,
-			uuid: $uuid,
-			cascade: $cascade
-		);
-
-		$this->emitSuccess(
-			input: $input,
-			output: $output,
-			data: ['uuid' => $uuid, 'cascade' => $cascade, 'childCount' => $childCount],
-			human: 'Deleted dashboard ' . $uuid . $this->descendantsNote(cascade: $cascade, childCount: $childCount)
-		);
+		$this->applyDeletion(dashboard: $dashboard, uuid: $uuid, cascade: $cascade);
+		$human = 'Deleted dashboard ' . $uuid . $this->descendantsNote(cascade: $cascade, childCount: $childCount);
+		$this->emitSuccess(input: $input, output: $output, data: ['uuid' => $uuid, 'cascade' => $cascade, 'childCount' => $childCount], human: $human);
 
 		return CommandServiceInterface::EXIT_SUCCESS;
-	}//end handle()
+	}//end deleteDashboard()
 
 	/**
 	 * The refusal for a dashboard with children when --cascade is not given.

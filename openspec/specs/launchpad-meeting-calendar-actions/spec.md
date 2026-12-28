@@ -135,6 +135,7 @@ inline info chip:
 
 #### Scenario: decidesk present surfaces meetings inline
 
+@e2e exclude never built: `launchpad_meeting_actions`, `meeting-actions` and `decideskMeetings` appear nowhere under src, lib or appinfo, and neither widget type is in src/constants/widgetRegistry.js or lib/widget-types.json. No decidesk meeting query exists to test.
 
 - **GIVEN** decidesk is installed AND has 2 upcoming meetings in
   the window

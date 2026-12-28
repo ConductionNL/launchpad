@@ -3,8 +3,10 @@
 /**
  * FirstPaintRowShareTest
  *
- * Shared row widths on the medium grid (REQ-GRID-007). The shareRow cases
- * are the ones narrowGridLayout.spec.js asserts for its JavaScript twin.
+ * The shared widths of a row of side-by-side widgets on the medium grid
+ * (grid-layout REQ-GRID-007): widgets of one width stay one width, columns
+ * left over go to the largest rounding loss, and a row that cannot fill its
+ * columns is left to the caller.
  *
  * @category  Test
  * @package   Unit\Service
@@ -31,83 +33,131 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FirstPaintRowShare::class)]
 class FirstPaintRowShareTest extends TestCase {
 
-	private FirstPaintRowShare $share;
-
-	protected function setUp(): void {
-		parent::setUp();
-		$this->share = new FirstPaintRowShare();
-	}
-
-	public function testWidgetsOfOneWidthStayOneWidthAndFillTheRow(): void {
-		$row = [
-			['x' => 0, 'w' => 4, 'min' => 2],
-			['x' => 4, 'w' => 2, 'min' => 1],
-			['x' => 6, 'w' => 2, 'min' => 1],
-			['x' => 8, 'w' => 2, 'min' => 1],
-			['x' => 10, 'w' => 2, 'min' => 2],
-		];
-
-		$this->assertSame(
-			[
-				['x' => 0, 'w' => 3],
-				['x' => 3, 'w' => 1],
-				['x' => 4, 'w' => 1],
-				['x' => 5, 'w' => 1],
-				['x' => 6, 'w' => 2],
-			],
-			$this->share->shareRow(row: $row, grid: ['column' => 8, 'fromColumns' => 12])
+	/**
+	 * Two widgets of one width halve with the grid and stay equal.
+	 *
+	 * @return void
+	 */
+	public function testTwoEqualWidgetsHalveAndStayEqual(): void {
+		$cells = (new FirstPaintRowShare())->shareRow(
+			row: [['x' => 0, 'w' => 6], ['x' => 6, 'w' => 6]],
+			grid: ['column' => 6, 'fromColumns' => 12]
 		);
-	}
 
-	public function testTheColumnsLeftGoToTheOneWidgetOfItsWidth(): void {
-		$row = [
-			['x' => 0, 'w' => 4],
-			['x' => 4, 'w' => 2],
-			['x' => 6, 'w' => 2],
-			['x' => 8, 'w' => 2],
-			['x' => 10, 'w' => 2],
-		];
+		$this->assertSame([['x' => 0, 'w' => 3], ['x' => 3, 'w' => 3]], $cells);
+	}//end testTwoEqualWidgetsHalveAndStayEqual()
 
-		$cells = $this->share->shareRow(row: $row, grid: ['column' => 8, 'fromColumns' => 12]);
+	/**
+	 * The column left over goes to the single widget that lost the most to rounding.
+	 *
+	 * @return void
+	 */
+	public function testALeftOverColumnGoesToTheLargestRoundingLoss(): void {
+		$cells = (new FirstPaintRowShare())->shareRow(
+			row: [['x' => 0, 'w' => 5], ['x' => 5, 'w' => 7]],
+			grid: ['column' => 8, 'fromColumns' => 12]
+		);
 
-		$this->assertSame([4, 1, 1, 1, 1], array_column($cells, 'w'));
-	}
+		$this->assertSame([['x' => 0, 'w' => 3], ['x' => 3, 'w' => 5]], $cells);
+	}//end testALeftOverColumnGoesToTheLargestRoundingLoss()
 
-	public function testNoSharingWhenEqualWidthsCannotStayEqualAndFillTheRow(): void {
-		$row = [['x' => 0, 'w' => 4], ['x' => 4, 'w' => 4], ['x' => 8, 'w' => 4]];
+	/**
+	 * Equal widths that cannot stay equal and still fill the row leave the row to the caller.
+	 *
+	 * @return void
+	 */
+	public function testEqualWidthsThatCannotFillTheRowGiveNull(): void {
+		$cells = (new FirstPaintRowShare())->shareRow(
+			row: [['x' => 0, 'w' => 4], ['x' => 4, 'w' => 4], ['x' => 8, 'w' => 4]],
+			grid: ['column' => 8, 'fromColumns' => 12]
+		);
 
-		$this->assertNull($this->share->shareRow(row: $row, grid: ['column' => 8, 'fromColumns' => 12]));
-	}
+		$this->assertNull($cells);
+	}//end testEqualWidthsThatCannotFillTheRowGiveNull()
 
-	public function testNoSharingWhenTheMinimumsDoNotFit(): void {
-		$row = [['x' => 0, 'w' => 4, 'min' => 4], ['x' => 4, 'w' => 4, 'min' => 4], ['x' => 8, 'w' => 4, 'min' => 4]];
+	/**
+	 * A group of equal widths takes one more column each when the whole group fits.
+	 *
+	 * @return void
+	 */
+	public function testAGroupOfEqualWidthsGrowsTogether(): void {
+		$cells = (new FirstPaintRowShare())->shareRow(
+			row: [['x' => 0, 'w' => 4], ['x' => 4, 'w' => 4], ['x' => 8, 'w' => 4]],
+			grid: ['column' => 9, 'fromColumns' => 12]
+		);
 
-		$this->assertNull($this->share->shareRow(row: $row, grid: ['column' => 8, 'fromColumns' => 12]));
-	}
+		$this->assertSame([['x' => 0, 'w' => 3], ['x' => 3, 'w' => 3], ['x' => 6, 'w' => 3]], $cells);
+	}//end testAGroupOfEqualWidthsGrowsTogether()
 
-	public function testOnlyRowsOfTouchingWidgetsOutsideAHeadingAreShared(): void {
+	/**
+	 * A widget never gets less than its minimum; minimums that overrun the row give null.
+	 *
+	 * @return void
+	 */
+	public function testMinimumWidthsAreKeptOrTheRowIsLeftToTheCaller(): void {
+		$this->assertNull((new FirstPaintRowShare())->shareRow(
+			row: [['x' => 0, 'w' => 2, 'min' => 4], ['x' => 2, 'w' => 10]],
+			grid: ['column' => 6, 'fromColumns' => 12]
+		));
+
+		$lifted = (new FirstPaintRowShare())->shareRow(
+			row: [['x' => 0, 'w' => 3, 'min' => 2], ['x' => 3, 'w' => 3]],
+			grid: ['column' => 6, 'fromColumns' => 12]
+		);
+		$this->assertSame([['x' => 0, 'w' => 2], ['x' => 2, 'w' => 1]], $lifted, 'The first widget is lifted to its minimum of two.');
+	}//end testMinimumWidthsAreKeptOrTheRowIsLeftToTheCaller()
+
+	/**
+	 * A row starting off the left edge is moved with the grid, and its right edge is kept inside it.
+	 *
+	 * @return void
+	 */
+	public function testARowKeepsItsScaledLeftEdge(): void {
+		$cells = (new FirstPaintRowShare())->shareRow(
+			row: [['x' => 6, 'w' => 2], ['x' => 8, 'w' => 4]],
+			grid: ['column' => 6, 'fromColumns' => 12]
+		);
+
+		$this->assertSame([['x' => 3, 'w' => 1], ['x' => 4, 'w' => 2]], $cells);
+	}//end testARowKeepsItsScaledLeftEdge()
+
+	/**
+	 * Shared rows are found per old height: touching widgets share, a widget alone, a gap and an app tile do not.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTouchingRowsOfTwoOrMoreAreShared(): void {
 		$from = [
-			['x' => 6, 'y' => 0, 'w' => 6],
 			['x' => 0, 'y' => 0, 'w' => 6],
+			['x' => 6, 'y' => 0, 'w' => 6],
 			['x' => 0, 'y' => 2, 'w' => 12],
 			['x' => 0, 'y' => 4, 'w' => 4],
 			['x' => 8, 'y' => 4, 'w' => 4],
 			['x' => 0, 'y' => 6, 'w' => 6],
 			['x' => 6, 'y' => 6, 'w' => 6],
 		];
-		$owners = [null, null, null, null, null, 1, null];
+		$owners = [null, null, null, null, null, null, 5];
 
-		$shares = $this->share->sharedRows(from: $from, owners: $owners, column: 6, fromColumns: 12);
+		$shares = (new FirstPaintRowShare())->sharedRows(from: $from, owners: $owners, column: 6, fromColumns: 12);
 
 		$this->assertSame(
-			[1 => ['x' => 0, 'w' => 3], 0 => ['x' => 3, 'w' => 3]],
+			[0 => ['x' => 0, 'w' => 3], 1 => ['x' => 3, 'w' => 3]],
 			$shares
 		);
-	}
+	}//end testOnlyTouchingRowsOfTwoOrMoreAreShared()
 
-	public function testNothingIsSharedWithoutAnyRowOfTwo(): void {
-		$from = [['x' => 0, 'y' => 0, 'w' => 12]];
+	/**
+	 * A row's nodes are read left to right whatever order they come in.
+	 *
+	 * @return void
+	 */
+	public function testNodesOfARowAreReadLeftToRight(): void {
+		$from   = [
+			['x' => 6, 'y' => 0, 'w' => 6],
+			['x' => 0, 'y' => 0, 'w' => 6],
+		];
+		$shares = (new FirstPaintRowShare())->sharedRows(from: $from, owners: [null, null], column: 6, fromColumns: 12);
 
-		$this->assertSame([], $this->share->sharedRows(from: $from, owners: [null], column: 6, fromColumns: 12));
-	}
-}
+		$this->assertSame([1 => ['x' => 0, 'w' => 3], 0 => ['x' => 3, 'w' => 3]], $shares);
+	}//end testNodesOfARowAreReadLeftToRight()
+}//end class

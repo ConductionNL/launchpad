@@ -35,8 +35,9 @@ Clicking a "New ..." tile MUST ask for a name and folder, create the file from t
 @e2e exclude covered by OfficeTilesServiceTest::testCreateMakesTheFileFromTheBlankTemplate and ::testAnExistingNameGetsTheNextFreeNumber (phpunit; the name and folder dialog is the tile's, the file and its name are the service's)
 
 #### Scenario: Unknown creator refused
-@e2e exclude covered by tests/Unit/Service/OfficeTilesServiceTest.php::testAnUnknownCreatorIsRefused (the service refuses a creator it does not register with a 400 before any file is made) and tests/Unit/Controller/OfficeTilesControllerTest.php::testAnUnknownCreatorIsA400 (the endpoint answers 400 invalid_filename) (phpunit)
 
 - **GIVEN** a request to `POST /api/office-tiles/create` naming a creator id the server does not register
 - **WHEN** the server handles it
 - **THEN** the response is 400 and no file is created
+
+@e2e exclude covered by OfficeTilesServiceTest::testAnUnknownCreatorIsRefused (phpunit: the refusal is a 400 with "Unknown file creator" and createFromTemplate is never called) and OfficeTilesControllerTest::testAnUnknownCreatorIsA400 (phpunit: the route answers 400 `invalid_filename`). The dialog only offers registered creators, so no browser path sends an unknown one.

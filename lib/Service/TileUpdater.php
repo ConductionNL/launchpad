@@ -283,7 +283,7 @@ class TileUpdater {
 		}
 
 		$type = $placement->getTileLinkType();
-		if (TileLinkValidator::isLaunchType(type: $type) === false) {
+		if ($this->isLaunchType(type: $type) === false) {
 			return;
 		}
 
@@ -301,6 +301,17 @@ class TileUpdater {
 	}//end checkLaunchLink()
 
 	/**
+	 * Whether a link type is one the link validator owns.
+	 *
+	 * @param string|null $type The tile's link type.
+	 *
+	 * @return bool
+	 */
+	private function isLaunchType(?string $type): bool {
+		return in_array($type, TileLinkValidator::LAUNCH_TYPES, true);
+	}//end isLaunchType()
+
+	/**
 	 * Check the launch link of a `tile` widget that keeps its link in
 	 * content, and store the link value the check returns in that content.
 	 *
@@ -310,14 +321,12 @@ class TileUpdater {
 	 *
 	 * @throws InvalidArgumentException When the tile may not be saved like this (HTTP 400).
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) TileLinkValidator::isLaunchType holds the rule as a pure function.
-	 *
 	 * @spec openspec/specs/tiles/spec.md#requirement-req-tile-placement-inline-content-placement-model-promoted-to-canonical
 	 */
 	private function checkContentLaunchLink(WidgetPlacement $placement): void {
 		$content = $placement->getContentArray();
 		$type    = $content['linkType'] ?? null;
-		if (is_string($type) === false || TileLinkValidator::isLaunchType(type: $type) === false) {
+		if (is_string($type) === false || $this->isLaunchType(type: $type) === false) {
 			return;
 		}
 

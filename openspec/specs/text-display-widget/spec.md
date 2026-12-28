@@ -276,6 +276,8 @@ All HTML output produced by the markdown parser MUST be passed through the same 
 
 #### Scenario: target="_blank" links get rel attribute
 
+@e2e exclude covered by a component test in the library that draws the widget, ConductionNL/nextcloud-vue tests/components/CnTextWidgetAuthorContent.spec.js ('keeps target="_blank" and adds rel in markdown and html mode'): the link keeps `target="_blank"` and gains `rel="noopener noreferrer"`, and the app's own translate function never sees the text.
+
 - GIVEN `text = '<a href="https://example.com" target="_blank">x</a>'`
 - WHEN the widget renders
 - THEN the `<a>` element MUST have `target="_blank"` AND `rel="noopener noreferrer"`

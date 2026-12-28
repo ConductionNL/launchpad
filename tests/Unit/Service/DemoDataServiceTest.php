@@ -139,6 +139,28 @@ class DemoDataServiceTest extends TestCase {
 		$this->service()->install();
 	}
 
+	public function testASeedOrTemplateDatasetNeedsTheDatasetChoices(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('No dataset is called "seed:municipality".');
+
+		$this->service()->install('seed:municipality');
+	}
+
+	public function testASeedOrTemplateDatasetIsInstalledByTheDatasetChoices(): void {
+		$choices = $this->createMock(\OCA\LaunchPad\Service\DemoDatasetChoices::class);
+		$choices->expects($this->once())->method('install')->with('template:welcome')->willReturn(['objects' => 4]);
+		$service = new DemoDataService(
+			$this->appManager,
+			$this->container,
+			$this->createMock(LoggerInterface::class),
+			$this->profileFields,
+			null,
+			$choices
+		);
+
+		$this->assertSame(['objects' => 4], $service->install('template:welcome'));
+	}
+
 	public function testInstallThrowsOnInvalidJson(): void {
 		file_put_contents($this->descriptor(), 'not json at all');
 

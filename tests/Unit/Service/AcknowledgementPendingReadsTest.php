@@ -118,7 +118,7 @@ class AcknowledgementPendingReadsTest extends TestCase {
 		$templates->method('getUserGroupIdsFor')->willReturn([]);
 
 		$service = new AcknowledgementService(
-			acknowledgementMapper: $acks,
+			ackMapper: $acks,
 			placementMapper: $placements,
 			dashboardMapper: $dashboardMapper,
 			groupManager: $groups,
@@ -170,7 +170,7 @@ class AcknowledgementPendingReadsTest extends TestCase {
 		$groups->expects($this->never())->method('get');
 
 		$service = new AcknowledgementService(
-			acknowledgementMapper: $acks,
+			ackMapper: $acks,
 			placementMapper: $placements,
 			dashboardMapper: $dashboardMapper,
 			groupManager: $groups,

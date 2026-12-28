@@ -180,7 +180,6 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 * (REQ-CLN-009).
 	 *
 	 * @param array<int, string> $categoryNames Names to purge, or [].
-	 * @param bool $dryRun True for simulation.
 	 * @param string|null $userId The actor for audit
 	 *                            (null = system).
 	 * @param string $source Origin label for the
@@ -194,26 +193,41 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	#[\Override]
 	public function purge(
 		array $categoryNames = [],
-		bool $dryRun = false,
 		?string $userId = null,
 		string $source = 'api',
 	): CleanupResult {
 		$result = $this->timedPurge(
 			names: $this->resolveCategoryNames(requested: $categoryNames),
-			dryRun: $dryRun
+			dryRun: false
 		);
 
-		if ($dryRun === false) {
-			$this->recordPurgeOutcome(
-				result: $result,
-				byCategory: $result->getByCategory(),
-				userId: $userId,
-				source: $source,
-			);
-		}
+		$this->recordPurgeOutcome(
+			result: $result,
+			byCategory: $result->getByCategory(),
+			userId: $userId,
+			source: $source,
+		);
 
 		return $result;
 	}//end purge()
+
+	/**
+	 * Simulate a purge inside a rolled-back transaction (REQ-CLN-003).
+	 * Records nothing: no cache invalidation, no Activity event.
+	 *
+	 * @param array<int, string> $categoryNames Names to simulate, or [].
+	 *
+	 * @return CleanupResult The result, marked as a dry run.
+	 *
+	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
+	 */
+	#[\Override]
+	public function previewPurge(array $categoryNames = []): CleanupResult {
+		return $this->timedPurge(
+			names: $this->resolveCategoryNames(requested: $categoryNames),
+			dryRun: true
+		);
+	}//end previewPurge()
 
 	/**
 	 * Purge the named categories and time the run.
@@ -280,7 +294,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 					continue;
 				}
 
-				$byCategory[$name] = (int)$category->purge(dryRun: $dryRun);
+				$byCategory[$name] = (int)$category->purge();
 			}
 
 			if ($dryRun === true) {

@@ -22,7 +22,6 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
-use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use Psr\Log\LoggerInterface;
 
@@ -47,31 +46,33 @@ class ImportedDashboardBuilder {
 	/**
 	 * Hydrate a Dashboard entity from a payload.
 	 *
-	 * @param array<string, mixed> $payload The dashboard payload.
-	 * @param string $currentUserId The importing user.
-	 * @param bool $preserveUuids Preserve the source UUID.
+	 * @param array<string, mixed> $payload   The dashboard payload.
+	 * @param ImportOwnership      $ownership The importing user and whether the source identity is kept.
 	 *
 	 * @return Dashboard The new entity (not yet persisted).
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md
 	 */
-	public function build(
-		array $payload,
-		string $currentUserId,
-		bool $preserveUuids,
-	): Dashboard {
+	public function build(array $payload, ImportOwnership $ownership): Dashboard {
 		$dashboard = new Dashboard();
 
 		$this->applyEntityIdentity(dashboard: $dashboard, payload: $payload);
-		$this->applyEntityOwnership(
-			dashboard: $dashboard,
-			payload: $payload,
-			currentUserId: $currentUserId,
-			preserveUuids: $preserveUuids
-		);
+		$this->applyEntityOwnership(dashboard: $dashboard, payload: $payload, ownership: $ownership);
 		$this->applyEntityLayout(dashboard: $dashboard, payload: $payload);
 		$this->applyEntityPlacement(dashboard: $dashboard, payload: $payload);
+		$this->applyImportState(dashboard: $dashboard);
 
+		return $dashboard;
+	}//end build()
+
+	/**
+	 * Mark a freshly imported dashboard inactive and not default, created and updated now.
+	 *
+	 * @param Dashboard $dashboard The dashboard being built.
+	 *
+	 * @return void
+	 */
+	private function applyImportState(Dashboard $dashboard): void {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setIsActive(0);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -89,9 +90,7 @@ class ImportedDashboardBuilder {
 		$dashboard->setCreatedAt($now);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setUpdatedAt($now);
-
-		return $dashboard;
-	}//end build()
+	}//end applyImportState()
 
 	/**
 	 * Hydrate the dashboard's identity fields — uuid, name, description, icon.
@@ -145,26 +144,20 @@ class ImportedDashboardBuilder {
 	 *
 	 * @param Dashboard $dashboard The entity being hydrated.
 	 * @param array<string, mixed> $payload The dashboard payload.
-	 * @param string $currentUserId The importing user.
-	 * @param bool $preserveUuids Preserve the source identity.
+	 * @param ImportOwnership $ownership The importing user and whether the source identity is kept.
 	 *
 	 * @return void
 	 */
-	private function applyEntityOwnership(
-		Dashboard $dashboard,
-		array $payload,
-		string $currentUserId,
-		bool $preserveUuids,
-	): void {
+	private function applyEntityOwnership(Dashboard $dashboard, array $payload, ImportOwnership $ownership): void {
 		$type = (string)($payload['type'] ?? Dashboard::TYPE_USER);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$dashboard->setType($type);
 
 		// Imported personal dashboards are owned by the current user
 		// unless we are preserving identity for a same-instance restore.
-		$userId = (string)($payload['userId'] ?? $currentUserId);
-		if ($preserveUuids === false && $type === Dashboard::TYPE_USER) {
-			$userId = $currentUserId;
+		$userId = (string)($payload['userId'] ?? $ownership->currentUserId);
+		if ($ownership->preserveUuids === false && $type === Dashboard::TYPE_USER) {
+			$userId = $ownership->currentUserId;
 		}
 
 		// An admin template belongs to nobody (admin-templates data model:
@@ -238,16 +231,11 @@ class ImportedDashboardBuilder {
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function applyEntityHierarchies(Dashboard $dashboard, array $payload): void {
-		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
-		} catch (InvalidArgumentException $e) {
+		$refusal = (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: $payload);
+		if ($refusal !== null) {
 			$this->logger->warning(
 				message: 'LaunchPad import: hierarchies left out of dashboard {name}: {reason}',
-				context: ['name' => (string)$dashboard->getName(), 'reason' => $e->getMessage()]
+				context: ['name' => (string)$dashboard->getName(), 'reason' => $refusal]
 			);
 		}
 	}//end applyEntityHierarchies()

@@ -88,7 +88,7 @@ class DashboardSharesCascadeDatabaseTest extends TestCase {
 
 			$this->assertSame(2, $this->countShares(dashboardId: $dashboardId), 'CONTROL: both shares exist before the delete');
 
-			Server::get(DashboardService::class)->deleteDashboard(dashboardId: $dashboardId, userId: $owner, cascade: false);
+			Server::get(DashboardService::class)->deleteDashboard(dashboardId: $dashboardId, userId: $owner);
 
 			$this->assertSame(
 				0,

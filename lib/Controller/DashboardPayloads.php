@@ -194,6 +194,8 @@ class DashboardPayloads {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-dashboard-first-load-from-initial-state/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VariantLanguages is a stateless helper of pure functions.
 	 */
 	public function active(string $userId, ?array $opening=null, array $visible=[]): ?array {
 		$result = self::completeOpening(opening: $opening) ?? $this->services->dashboardService->getEffectiveDashboard(userId: $userId, visible: $visible);
@@ -275,6 +277,8 @@ class DashboardPayloads {
 	 * @return mixed The permission level.
 	 *
 	 * @spec openspec/changes/archive/2026-11-27-start-page-stays-vandaag/specs/dashboards/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StartPageWidgetSeeds is a stateless helper of pure functions.
 	 */
 	private function startPageLevel(array $result, string $userId): mixed {
 		$level = $result['permissionLevel'] ?? null;
@@ -474,6 +478,8 @@ class DashboardPayloads {
 	 * @return array{primaryLanguage: string, availableLanguages: list<string>}
 	 *
 	 * @spec openspec/changes/widget-texts-per-language/specs/widget-texts-per-language/spec.md#requirement-the-primary-language-is-the-primary-variant-req-wtl-002
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VariantLanguages is a stateless helper of pure functions.
 	 */
 	public function languages(string $uuid): array {
 		return VariantLanguages::fromRows(variants: $this->variantsOf(uuid: $uuid));

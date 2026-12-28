@@ -34,6 +34,7 @@ namespace OCA\LaunchPad\Controller;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
 use OCA\LaunchPad\Service\RequestGuard;
+use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -122,8 +123,7 @@ class AdminDemoShowcasesController extends Controller {
 		try {
 			$result = $this->showcases->showcasesSvc->installShowcase(
 				showcaseId: $id,
-				lang: $lang,
-				force: $force ?? false
+				options: new ShowcaseInstallOptions(lang: $lang, force: $force ?? false)
 			);
 		} catch (Throwable $e) {
 			return $this->installFailure(exception: $e, showcaseId: $id);

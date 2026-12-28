@@ -364,7 +364,7 @@ class DashboardServiceAllowFlagTest extends TestCase {
 		$this->dashboardMapper->expects($this->once())
 			->method('delete');
 
-		$this->service->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: false);
+		$this->service->deleteDashboard(dashboardId: 5, userId: 'alice');
 	}//end testExistingDashboardsRemainsDeleteableWhenFlagOff()
 
 	/**

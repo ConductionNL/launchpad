@@ -31,6 +31,7 @@ namespace OCA\LaunchPad\Service\Embed;
 
 use JsonSerializable;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use Psr\Container\ContainerInterface;
 use ReflectionMethod;
 use RuntimeException;
@@ -130,6 +131,10 @@ class EmbedObjectStore {
 	/**
 	 * One object by id, or null when there is none.
 	 *
+	 * A search on the schema's own table. OpenRegister's find() without a
+	 * register and schema probes every table of the instance, two queries per
+	 * table, for an object that is not there.
+	 *
 	 * @param string $schema The schema slug.
 	 * @param string $id     The object id.
 	 *
@@ -146,12 +151,12 @@ class EmbedObjectStore {
 
 		$service = $this->service(schema: $schema);
 		try {
-			$entity = $service->find(id: $id, _rbac: false, _multitenancy: false);
+			$rows = self::searchBySlug(service: $service, schema: $schema, filters: ['@self' => ['uuid' => $id], '_limit' => 1]);
 		} catch (Throwable) {
 			return null;
 		}
 
-		return self::toArray(entity: $entity);
+		return self::objects(rows: $rows)[0] ?? null;
 	}//end find()
 
 	/**
@@ -168,7 +173,18 @@ class EmbedObjectStore {
 	 */
 	public function findBy(string $schema, array $filters=[]): array {
 		$service = $this->service(schema: $schema);
-		$rows    = self::searchBySlug(service: $service, schema: $schema, filters: $filters);
+
+		return self::objects(rows: self::searchBySlug(service: $service, schema: $schema, filters: $filters));
+	}//end findBy()
+
+	/**
+	 * A search result as plain objects with their `id`.
+	 *
+	 * @param mixed $rows What the object service's search returned.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private static function objects(mixed $rows): array {
 		if (is_array($rows) === false) {
 			return [];
 		}
@@ -186,7 +202,7 @@ class EmbedObjectStore {
 		}
 
 		return $objects;
-	}//end findBy()
+	}//end objects()
 
 	/**
 	 * Delete an object, as the system; false when there was nothing to delete.
@@ -207,7 +223,8 @@ class EmbedObjectStore {
 
 		$service = $this->service(schema: $schema);
 		try {
-			return $service->deleteObject(deletion: new ObjectDeletion(uuid: $id), _rbac: false, _multitenancy: false) === true;
+			$target = new ObjectFindTarget(register: self::REGISTER, schema: $schema);
+			return $service->deleteObject(deletion: new ObjectDeletion(uuid: $id, target: $target), _rbac: false, _multitenancy: false) === true;
 		} catch (Throwable $failure) {
 			throw new RuntimeException(message: 'The ' . $schema . ' object could not be deleted.', previous: $failure);
 		} finally {

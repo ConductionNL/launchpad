@@ -67,6 +67,21 @@ final class NoRedirectGet {
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
 	public function send(IClient $client, string $url): IResponse {
+		$this->refuseBlocked(url: $url);
+
+		return $client->get(uri: $url, options: $this->requestOptions());
+	}//end send()
+
+	/**
+	 * Refuse a URL the guard blocks, when only public addresses may be reached.
+	 *
+	 * @param string $url The URL.
+	 *
+	 * @return void
+	 *
+	 * @throws BlockedSiteException When the guard refuses the URL.
+	 */
+	private function refuseBlocked(string $url): void {
 		$reason = null;
 		if ($this->reach === AddressReach::PublicOnly) {
 			$reason = $this->guard?->refusal(url: $url);
@@ -75,7 +90,14 @@ final class NoRedirectGet {
 		if ($reason !== null) {
 			throw new BlockedSiteException(reason: $reason, host: (string) parse_url(url: $url, component: PHP_URL_HOST));
 		}
+	}//end refuseBlocked()
 
+	/**
+	 * The HTTP client options of the GET.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function requestOptions(): array {
 		$options = [
 			'connect_timeout' => $this->connectTimeout,
 			'timeout'         => $this->timeout,
@@ -86,6 +108,6 @@ final class NoRedirectGet {
 			$options['nextcloud'] = ['allow_local_address' => $this->reach === AddressReach::PrivateAllowed];
 		}
 
-		return $client->get(uri: $url, options: $options);
-	}//end send()
+		return $options;
+	}//end requestOptions()
 }//end class

@@ -108,6 +108,13 @@ class ImportService {
 	private readonly ImportedDashboardBuilder $dashboardBuilder;
 
 	/**
+	 * Mints the uuid of a new dashboard.
+	 *
+	 * @var UuidV4
+	 */
+	private readonly UuidV4 $uuids;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard data mapper.
@@ -127,6 +134,7 @@ class ImportService {
 		private readonly ?MetadataFieldImport $fields = null,
 		private readonly ?DashboardAssetImport $assets = null,
 	) {
+		$this->uuids             = new UuidV4();
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->dashboardBuilder  = new ImportedDashboardBuilder(logger: $logger);
 	}//end __construct()
@@ -384,7 +392,7 @@ class ImportService {
 				continue;
 			}
 
-			$uuidMap[$original] = UuidV4::generate();
+			$uuidMap[$original] = $this->uuids->mint();
 		}
 
 		$result = [];
@@ -504,8 +512,7 @@ class ImportService {
 	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
 		$dashboard = $this->dashboardBuilder->build(
 			payload: $payload,
-			currentUserId: $run->currentUserId,
-			preserveUuids: $run->preserveUuids
+			ownership: new ImportOwnership(currentUserId: $run->currentUserId, preserveUuids: $run->preserveUuids)
 		);
 
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);

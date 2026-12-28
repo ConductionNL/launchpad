@@ -24,6 +24,7 @@ namespace Unit\Service;
 use Exception;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\PeopleProfileProjector;
+use OCA\LaunchPad\Service\ProfileAudience;
 use OCA\LaunchPad\Service\ProfileFieldService;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
@@ -119,7 +120,7 @@ class PeopleProfileProjectorTest extends TestCase {
 			['private']
 		);
 
-		$profile = $projector->buildUserProfile(user: $this->user('anna', 'anna@example.test'), showBirthdays: true, viewerId: 'bob');
+		$profile = $projector->buildUserProfile(user: $this->user('anna', 'anna@example.test'), audience: new ProfileAudience(showBirthdays: true, viewerId: 'bob'));
 
 		$this->assertSame('anna', $profile['uid']);
 		$this->assertSame('Anna', $profile['displayName']);
@@ -130,7 +131,7 @@ class PeopleProfileProjectorTest extends TestCase {
 		$this->assertArrayNotHasKey(IAccountManager::PROPERTY_PHONE, $profile);
 		$this->assertArrayNotHasKey(IAccountManager::PROPERTY_ADDRESS, $profile);
 
-		$own = $projector->buildUserProfile(user: $this->user('anna'), showBirthdays: true, viewerId: 'anna');
+		$own = $projector->buildUserProfile(user: $this->user('anna'), audience: new ProfileAudience(showBirthdays: true, viewerId: 'anna'));
 		$this->assertSame('+31 6 1234', $own[IAccountManager::PROPERTY_PHONE]);
 		$this->assertArrayNotHasKey('email', $own);
 	}//end testProfileHoldsBaseAndVisibleFields()
@@ -144,14 +145,14 @@ class PeopleProfileProjectorTest extends TestCase {
 	public function testBirthdateIsNormalisedAndFollowsTheSwitch(): void {
 		$projector = $this->projector([IAccountManager::PROPERTY_BIRTHDATE => ['10-06-1990', 'contacts']]);
 
-		$on = $projector->buildUserProfile(user: $this->user('anna'), showBirthdays: true, viewerId: 'bob');
+		$on = $projector->buildUserProfile(user: $this->user('anna'), audience: new ProfileAudience(showBirthdays: true, viewerId: 'bob'));
 		$this->assertSame('1990-06-10', $on['birthdate']);
 
-		$off = $projector->buildUserProfile(user: $this->user('anna'), showBirthdays: false, viewerId: 'bob');
+		$off = $projector->buildUserProfile(user: $this->user('anna'), audience: new ProfileAudience(showBirthdays: false, viewerId: 'bob'));
 		$this->assertArrayNotHasKey('birthdate', $off);
 
 		$bad = $this->projector([IAccountManager::PROPERTY_BIRTHDATE => ['not a date', 'contacts']]);
-		$this->assertArrayNotHasKey('birthdate', $bad->buildUserProfile(user: $this->user('anna'), showBirthdays: true, viewerId: 'bob'));
+		$this->assertArrayNotHasKey('birthdate', $bad->buildUserProfile(user: $this->user('anna'), audience: new ProfileAudience(showBirthdays: true, viewerId: 'bob')));
 	}//end testBirthdateIsNormalisedAndFollowsTheSwitch()
 
 	/**
@@ -160,7 +161,7 @@ class PeopleProfileProjectorTest extends TestCase {
 	 * @return void
 	 */
 	public function testUnreadableAccountGivesBaseCardOnly(): void {
-		$profile = $this->projector(null)->buildUserProfile(user: $this->user('anna'), showBirthdays: true, viewerId: 'bob');
+		$profile = $this->projector(null)->buildUserProfile(user: $this->user('anna'), audience: new ProfileAudience(showBirthdays: true, viewerId: 'bob'));
 
 		$this->assertSame(['uid', 'displayName', 'avatarUrl', 'groups'], array_keys($profile));
 	}//end testUnreadableAccountGivesBaseCardOnly()

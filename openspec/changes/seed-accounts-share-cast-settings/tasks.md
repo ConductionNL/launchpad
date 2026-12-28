@@ -1,0 +1,3 @@
+- [x] Decide the route: extend `DemoSeedHook` with a listed `userSettings` option.
+- [x] Implement `DemoSeedUserSettings`, wire it into apply and revert, list the settings in the zuiddrecht fragment.
+- [x] Unit tests for the writer and the hook.

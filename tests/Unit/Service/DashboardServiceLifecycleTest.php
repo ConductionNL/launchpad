@@ -250,7 +250,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->expectException(ForbiddenException::class);
 		$this->expectExceptionMessage('Access denied');
 
-		$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: false);
+		$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice');
 	}//end testDeletingAnotherUsersDashboardIsRefused()
 
 	/**
@@ -265,7 +265,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->dashboardMapper->expects($this->never())->method('delete');
 
 		try {
-			$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: false);
+			$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice');
 			$this->fail(message: 'Expected DashboardHasChildrenException');
 		} catch (DashboardHasChildrenException $e) {
 			$this->assertSame(expected: 3, actual: $e->getChildCount());
@@ -289,7 +289,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->placementMapper->expects($this->once())->method('deleteByDashboardId')->with(dashboardId: 5);
 		$this->dashboardMapper->expects($this->once())->method('delete')->with(entity: $dashboard);
 
-		$this->service(translations: $translations, locks: $locks)->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: false);
+		$this->service(translations: $translations, locks: $locks)->deleteDashboard(dashboardId: 5, userId: 'alice');
 	}//end testALeafDeleteClearsTranslationsPlacementsAndTheLock()
 
 	/**

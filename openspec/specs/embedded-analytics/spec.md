@@ -213,15 +213,15 @@ THEN the response SHALL be 200 with HTML body (same as Scenario 2.1)
 
 @e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (same render call and CSP, one shared bucket with the same limit headers) and EmbedGateTest::testTheBearerHeaderWinsAndTheQueryCountsOnlyWhereAllowed (phpunit)
 
-#### Scenario: 2.8 — Query-parameter tokens enforce stricter rate limits
+#### Scenario: 2.8 — Both token forms share one rate limit
+
+@e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (phpunit)
 
 GIVEN a token with `rateLimitPolicy: {requestsPerMinute: 600, burstSize: 60}`
   AND requests arriving via `?token=<jwt>` (query parameter)
   AND requests arriving via `Authorization: Bearer <jwt>` (header)
 WHEN both form-factors are used for the same embed in the same minute
-THEN the query-parameter form SHALL count against the token's configured rate limit
-  AND the Bearer-header form MAY have a separate (stricter) rate limit (e.g., 10× lower) to account for the token leak risk
-  AND the admin UI SHOULD surface this distinction in the token-creation flow
+THEN both SHALL count against the token's one configured rate limit, as scenario 2.7 states
 
 ### Requirement: REQ-EMB-003 — CSP frame-ancestors enforced from token hostOrigins
 
@@ -1008,18 +1008,13 @@ THEN:
 
 @e2e exclude covered by RateLimitServiceTest::testTheBucketRefills (phpunit)
 
-#### Scenario: 7.6 — Query-parameter vs Bearer-header rate limit distinction
+#### Scenario: 7.6 — Query-parameter and Bearer-header tokens share the rate limit
+
+@e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (phpunit)
 
 GIVEN a token with `rateLimitPolicy: {requestsPerMinute: 600, burstSize: 60}`
-WHEN requests arrive via `?token=<jwt>` (query parameter)
-THEN the query-parameter form MAY enforce a stricter limit:
-  - Override to 10× lower: 60 rpm, burst 6 (token leak risk warrants stricter throttling)
-  AND requests via `Authorization: Bearer <jwt>` (header) use the configured limit (600 rpm, burst 60)
-  AND the admin UI displays this distinction when creating a token:
-    ```
-    Query-parameter form: up to 60 requests/minute (stricter for security)
-    Bearer header form: up to 600 requests/minute (as configured)
-    ```
+WHEN requests arrive via `?token=<jwt>` (query parameter) and via `Authorization: Bearer <jwt>` (header)
+THEN both forms SHALL count against the same configured limit (600 rpm, burst 60)
 
 #### Scenario: 7.7 — Rate limit policy updateable after token creation
 
@@ -1488,6 +1483,8 @@ THEN each row SHALL display:
   - Actions: [View] [Edit] [Re-issue] [Revoke] (or [Un-revoke] if revoked — soft-revoke only)
 
 #### Scenario: 9.10 — Soft revocation (can be undone)
+
+@e2e exclude covered by EmbedTokenServiceTest::testAnUnrevokedTokenRecordsWhoRestoredItAndTellsItsCreator (phpunit) and NotifierTest::testEverySubjectRendersItsTextAndLink (phpunit): the restore is an admin call whose Then is the stored token and the creator's notification
 
 GIVEN a revoked token
 WHEN an admin clicks "Undo revocation" (or "Un-revoke")

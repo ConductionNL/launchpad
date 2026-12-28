@@ -55,6 +55,10 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
 #[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
 #[Small]
+#[UsesClass(\OCA\LaunchPad\Service\NewsFeedParser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsItemDateOrder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsSummarySanitiser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsWidgetConfigReader::class)]
 class NewsWidgetServicePlacementTest extends TestCase {
 
 	private const RSS = '<?xml version="1.0"?>

@@ -334,6 +334,19 @@ class FoundServicesService {
 			return $cached;
 		}
 
+		$state = $this->probe(url: $url);
+		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
+		return $state;
+	}//end stateOf()
+
+	/**
+	 * Ask the address whether it answers, through the egress guard.
+	 *
+	 * @param string $url The address.
+	 *
+	 * @return string `running` when it answers below 500, else `not_responding`.
+	 */
+	private function probe(string $url): string {
 		$state = 'not_responding';
 		try {
 			$guard = new EgressGuard();
@@ -355,9 +368,8 @@ class FoundServicesService {
 			);
 		}
 
-		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
 		return $state;
-	}//end stateOf()
+	}//end probe()
 
 	/**
 	 * Read a JSON app config value as an array.

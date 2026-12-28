@@ -76,7 +76,7 @@ class MetadataCriterionMatchTest extends TestCase {
 
 		$this->assertSame(
 			expected: $expected,
-			actual: (new MetadataCriterionMatch())->matches(field: $field, storedValue: $stored, criterion: $criterion)
+			actual: (new MetadataCriterionMatch())->matches(field: $field, candidate: ['stored' => $stored, 'criterion' => $criterion])
 		);
 		$this->assertSame(expected: $expected, actual: $field->matches(storedValue: $stored, criterion: $criterion), message: 'through the field');
 	}//end testAStoredValueMatchesByType()

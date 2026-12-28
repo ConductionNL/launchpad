@@ -1306,37 +1306,69 @@ class DashboardApiController extends Controller {
 			return $this->context->responseHelper->forbidden();
 		}
 
-		$cascade = $this->resolveCascadeFlag();
+		return $this->deleteResponse(id: $id, cascade: $this->resolveCascadeFlag());
+	}//end delete()
 
+	/**
+	 * Delete a dashboard and answer with the outcome.
+	 *
+	 * @param int  $id      The dashboard id.
+	 * @param bool $cascade Whether its children go with it.
+	 *
+	 * @return JSONResponse
+	 */
+	private function deleteResponse(int $id, bool $cascade): JSONResponse {
 		try {
-			if ($cascade === true) {
-				$this->services->dashboardService->deleteDashboardTree(dashboardId: $id, userId: $this->context->userId);
-			}
-
-			if ($cascade === false) {
-				$this->services->dashboardService->deleteDashboard(dashboardId: $id, userId: $this->context->userId);
-			}
+			$this->removeDashboard(id: $id, cascade: $cascade);
 
 			return $this->context->responseHelper->success(data: ['status' => 'ok']);
 		} catch (DashboardHasChildrenException $e) {
-			// REQ-DASH-030: stable 409 envelope with the child count so
-			// the frontend can render "Delete N children?" before
-			// retrying with cascade=true.
-			return new JSONResponse(
-				data: [
-					'status' => 'error',
-					'error' => DashboardHasChildrenException::ERROR_CODE,
-					'message' => $e->getMessage(),
-					'childCount' => $e->getChildCount(),
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
+			return $this->hasChildrenResponse(exception: $e);
 		} catch (ForbiddenException $e) {
 			return $this->context->responseHelper->forbidden();
 		} catch (\Exception $e) {
 			return $this->context->responseHelper->error(exception: $e);
 		}//end try
-	}//end delete()
+	}//end deleteResponse()
+
+	/**
+	 * Delete one dashboard, or its whole tree when cascading.
+	 *
+	 * @param int  $id      The dashboard id.
+	 * @param bool $cascade Whether its children go with it.
+	 *
+	 * @return void
+	 */
+	private function removeDashboard(int $id, bool $cascade): void {
+		if ($cascade === true) {
+			$this->services->dashboardService->deleteDashboardTree(dashboardId: $id, userId: $this->context->userId);
+			return;
+		}
+
+		$this->services->dashboardService->deleteDashboard(dashboardId: $id, userId: $this->context->userId);
+	}//end removeDashboard()
+
+	/**
+	 * The stable 409 answer for a dashboard that still has children.
+	 *
+	 * @param DashboardHasChildrenException $exception The refusal.
+	 *
+	 * @return JSONResponse
+	 */
+	private function hasChildrenResponse(DashboardHasChildrenException $exception): JSONResponse {
+		// REQ-DASH-030: stable 409 envelope with the child count so
+		// the frontend can render "Delete N children?" before
+		// retrying with cascade=true.
+		return new JSONResponse(
+			data: [
+				'status' => 'error',
+				'error' => DashboardHasChildrenException::ERROR_CODE,
+				'message' => $exception->getMessage(),
+				'childCount' => $exception->getChildCount(),
+			],
+			statusCode: Http::STATUS_CONFLICT
+		);
+	}//end hasChildrenResponse()
 
 	/**
 	 * GET /api/dashboards/tree — return the nested dashboard tree scoped

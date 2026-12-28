@@ -72,15 +72,13 @@ class CleanupResult implements JsonSerializable {
 	}//end __construct()
 
 	/**
-	 * Build a CleanupResult from a per-category map.
+	 * Build a CleanupResult from a per-category map (scan or real purge).
 	 *
 	 * Sums `byCategory` to derive `totalRows` and stamps `scannedAt`
-	 * with the current UTC time. Convenience constructor for both the
-	 * scan and purge paths.
+	 * with the current UTC time.
 	 *
 	 * @param array<string, int> $byCategory Per-category counts.
 	 * @param int $durationMs Wall-clock duration in ms.
-	 * @param bool $dryRun True for dry-run purges.
 	 * @param array<int, string> $skipped Skipped category names.
 	 *
 	 * @return CleanupResult The constructed DTO.
@@ -88,9 +86,39 @@ class CleanupResult implements JsonSerializable {
 	public static function fromCounts(
 		array $byCategory,
 		int $durationMs,
-		bool $dryRun = false,
 		array $skipped = [],
 	): CleanupResult {
+		return self::build(byCategory: $byCategory, durationMs: $durationMs, dryRun: false, skipped: $skipped);
+	}//end fromCounts()
+
+	/**
+	 * Build a CleanupResult for a dry-run purge.
+	 *
+	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param array<int, string> $skipped Skipped category names.
+	 *
+	 * @return CleanupResult The constructed DTO, flagged as a dry-run.
+	 */
+	public static function fromDryRunCounts(
+		array $byCategory,
+		int $durationMs,
+		array $skipped = [],
+	): CleanupResult {
+		return self::build(byCategory: $byCategory, durationMs: $durationMs, dryRun: true, skipped: $skipped);
+	}//end fromDryRunCounts()
+
+	/**
+	 * Sum the counts and construct the DTO.
+	 *
+	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param bool $dryRun Whether the result is a dry-run.
+	 * @param array<int, string> $skipped Skipped category names.
+	 *
+	 * @return CleanupResult The constructed DTO.
+	 */
+	private static function build(array $byCategory, int $durationMs, bool $dryRun, array $skipped): CleanupResult {
 		$total = 0;
 		foreach ($byCategory as $count) {
 			$total += (int)$count;
@@ -106,7 +134,7 @@ class CleanupResult implements JsonSerializable {
 			scannedAt: $scannedAt,
 			skipped: $skipped,
 		);
-	}//end fromCounts()
+	}//end build()
 
 	/**
 	 * Get the per-category orphan count map.

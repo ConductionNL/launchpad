@@ -56,13 +56,14 @@ final class DashboardAssetExportTest extends TestCase {
 	public function testBundlesTheIconAndWidgetFiles(): void {
 		$zip     = $this->open();
 		$payload = [
+			'uuid' => 'd1',
 			'icon' => '/apps/launchpad/resource/icon.png',
 			'name' => 'Sales',
 			'widgets' => [['config' => ['image' => '/apps/launchpad/resource/chart.svg', 'url' => 'https://example.org/x.png']]],
 		];
 
 		$result = $this->exporter(files: ['icon.png' => 'I', 'chart.svg' => 'C'])
-			->bundle(zip: $zip, payload: $payload, dashboardUuid: 'd1');
+			->bundle(zip: $zip, payload: $payload);
 		$zip->close();
 
 		$this->assertSame(expected: 'assets/icons/icon.png', actual: $result['icon']);
@@ -85,7 +86,7 @@ final class DashboardAssetExportTest extends TestCase {
 		$zip     = $this->open();
 		$payload = ['icon' => '/apps/launchpad/resource/gone.png', 'other' => '/apps/launchpad/resource/../secret'];
 
-		$result = $this->exporter(files: [])->bundle(zip: $zip, payload: $payload, dashboardUuid: 'd1');
+		$result = $this->exporter(files: [])->bundle(zip: $zip, payload: $payload);
 
 		$this->assertSame(expected: $payload, actual: $result);
 		$this->assertSame(expected: 0, actual: $zip->numFiles);

@@ -106,21 +106,32 @@ final class DashboardAssetImport {
 		array_walk_recursive(
 			$payload,
 			function (mixed &$value) use ($stored): void {
-				if (is_string($value) === false || $this->isAssetPath(path: $value) === false) {
-					return;
-				}
-
-				if (isset($stored[$value]) === true) {
-					$value = $stored[$value];
-					return;
-				}
-
-				$this->logger->warning('Asset not found in ZIP: ' . $value);
+				$value = $this->rewriteOne(value: $value, stored: $stored);
 			}
 		);
 
 		return $payload;
 	}//end rewrite()
+
+	/**
+	 * One payload value, pointed at its stored copy when it names an archive asset.
+	 *
+	 * @param mixed                $value  The value.
+	 * @param array<string,string> $stored Archive path to resource URL.
+	 *
+	 * @return mixed The stored copy's URL, or the value as it was.
+	 */
+	private function rewriteOne(mixed $value, array $stored): mixed {
+		if (is_string($value) === false || $this->isAssetPath(path: $value) === false) {
+			return $value;
+		}
+
+		if (isset($stored[$value]) === false) {
+			$this->logger->warning('Asset not found in ZIP: ' . $value);
+		}
+
+		return ($stored[$value] ?? $value);
+	}//end rewriteOne()
 
 	/**
 	 * Validate and store one asset file.
@@ -131,19 +142,15 @@ final class DashboardAssetImport {
 	 * @return string|null The stored resource URL, or null when it was refused.
 	 */
 	private function storeOne(string $path, string|false $bytes): ?string {
-		if ($bytes === false) {
-			$this->logger->warning('Asset could not be read from ZIP: ' . $path);
-			return null;
-		}
-
-		$type = strtolower(string: pathinfo($path, PATHINFO_EXTENSION));
 		try {
+			if ($bytes === false) {
+				throw new \RuntimeException(message: 'unreadable');
+			}
+
+			$type = strtolower(string: pathinfo($path, PATHINFO_EXTENSION));
 			return $this->resources->uploadRaw(bytes: $bytes, declaredType: $type)['url'];
 		} catch (Throwable $e) {
-			$this->logger->warning(
-				'Asset not imported: ' . $path,
-				['exception' => $e]
-			);
+			$this->logger->warning('Asset not imported: ' . $path, ['exception' => $e]);
 			return null;
 		}
 	}//end storeOne()

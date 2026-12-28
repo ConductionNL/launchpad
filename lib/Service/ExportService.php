@@ -312,7 +312,7 @@ class ExportService implements ExportServiceInterface {
 			}
 
 			if ($this->assets !== null) {
-				$payload = $this->assets->bundle(zip: $zip, payload: $payload, dashboardUuid: $uuid);
+				$payload = $this->assets->bundle(zip: $zip, payload: $payload);
 			}
 
 			$zip->addFromString(

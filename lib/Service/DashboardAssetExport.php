@@ -57,26 +57,24 @@ final class DashboardAssetExport {
 	 * `assets/widgets/<dashboard uuid>/`. A reference whose file is gone stays
 	 * as it was.
 	 *
-	 * @param ZipArchive          $zip           The open archive.
-	 * @param array<string,mixed> $payload       The serialised dashboard.
-	 * @param string              $dashboardUuid The dashboard's uuid.
+	 * @param ZipArchive          $zip     The open archive.
+	 * @param array<string,mixed> $payload The serialised dashboard, with its `uuid`.
 	 *
 	 * @return array<string,mixed> The payload with archive paths for its bundled resources.
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-001-zip-format-definition
 	 */
-	public function bundle(ZipArchive $zip, array $payload, string $dashboardUuid): array {
-		$icon = ($payload['icon'] ?? null);
-		if (is_string($icon) === true) {
-			$payload['icon'] = $this->bundleOne(zip: $zip, reference: $icon, folder: ExportService::ASSET_ICONS_DIR);
+	public function bundle(ZipArchive $zip, array $payload): array {
+		if (is_string($payload['icon'] ?? null) === true) {
+			$payload['icon'] = $this->bundleOne(zip: $zip, reference: new AssetReference(value: $payload['icon'], folder: ExportService::ASSET_ICONS_DIR));
 		}
 
-		$folder = ExportService::ASSET_WIDGETS_DIR . '/' . $dashboardUuid;
+		$folder = ExportService::ASSET_WIDGETS_DIR . '/' . (string)($payload['uuid'] ?? '');
 		array_walk_recursive(
 			$payload,
 			function (mixed &$value) use ($zip, $folder): void {
 				if (is_string($value) === true) {
-					$value = $this->bundleOne(zip: $zip, reference: $value, folder: $folder);
+					$value = $this->bundleOne(zip: $zip, reference: new AssetReference(value: $value, folder: $folder));
 				}
 			}
 		);
@@ -87,36 +85,45 @@ final class DashboardAssetExport {
 	/**
 	 * Add one referenced resource to the archive.
 	 *
-	 * @param ZipArchive $zip       The open archive.
-	 * @param string     $reference The value that may name a resource.
-	 * @param string     $folder    The archive folder to write it to.
+	 * @param ZipArchive     $zip       The open archive.
+	 * @param AssetReference $reference The value that may name a resource, and the folder it goes to.
 	 *
-	 * @return string The archive path, or the reference unchanged when it names no stored resource.
+	 * @return string The archive path, or the value unchanged when it names no readable stored resource.
 	 */
-	private function bundleOne(ZipArchive $zip, string $reference, string $folder): string {
-		$name = $this->resourceName(reference: $reference);
-		if ($name === null) {
-			return $reference;
+	private function bundleOne(ZipArchive $zip, AssetReference $reference): string {
+		$name    = $this->resourceName(reference: $reference->value);
+		$content = $this->contentOf(name: $name);
+		if ($name === null || $content === null) {
+			return $reference->value;
 		}
 
-		$file = $this->resources->findFile(filename: $name);
-		if ($file === null) {
-			return $reference;
-		}
-
-		try {
-			$content = $file->getContent();
-		} catch (Throwable) {
-			return $reference;
-		}
-
-		$path = $folder . '/' . $name;
+		$path = $reference->folder . '/' . $name;
 		if ($zip->locateName(name: $path) === false) {
 			$zip->addFromString(name: $path, content: $content);
 		}
 
 		return $path;
 	}//end bundleOne()
+
+	/**
+	 * The bytes of a stored resource.
+	 *
+	 * @param string|null $name The resource file name.
+	 *
+	 * @return string|null The bytes, or null when there is no such readable file.
+	 */
+	private function contentOf(?string $name): ?string {
+		$file = null;
+		if ($name !== null) {
+			$file = $this->resources->findFile(filename: $name);
+		}
+
+		try {
+			return $file?->getContent();
+		} catch (Throwable) {
+			return null;
+		}
+	}//end contentOf()
 
 	/**
 	 * The resource file name a value points at, if it is a resource URL.

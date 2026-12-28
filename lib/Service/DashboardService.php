@@ -562,6 +562,8 @@ class DashboardService {
 	 * @return array The result, with `permissionLevel` full for an editor of the start page.
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StartPageWidgetSeeds is a stateless helper of pure functions.
 	 */
 	private function withStartPageEditor(array $result, string $userId): array {
 		$dashboard = ($result['dashboard'] ?? null);
@@ -1152,40 +1154,48 @@ class DashboardService {
 	}//end updateDashboard()
 
 	/**
-	 * Delete a dashboard, with cascade-delete guard for the tree.
+	 * Delete a dashboard that has no children (REQ-DASH-030).
 	 *
-	 * REQ-DASH-030: when the dashboard has children the caller MUST pass
-	 * `$cascade = true`; otherwise `Exception` is raised with the
-	 * sentinel message `Dashboard has children` so the controller can
-	 * map it to HTTP 409 with the child count. With `$cascade = true`
-	 * the entire subtree (including placements) is removed via
-	 * {@see DashboardTreeService::deleteSubtree()}.
+	 * A dashboard with children is refused with
+	 * {@see DashboardHasChildrenException} so the controller can map it to
+	 * HTTP 409 with the child count; {@see self::deleteDashboardTree()}
+	 * removes a dashboard together with its subtree.
 	 *
-	 * @param int $dashboardId The dashboard ID.
-	 * @param string $userId The user ID.
-	 * @param bool $cascade When true, remove the entire subtree.
+	 * @param int    $dashboardId The dashboard ID.
+	 * @param string $userId      The user ID.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
-	public function deleteDashboard(
-		int $dashboardId,
-		string $userId,
-		bool $cascade = false,
-	): void {
-		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
-		$this->limits->publicShareContext?->requireMutable();
-		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
-
-		if ($dashboard->getUserId() !== $userId) {
-			throw new ForbiddenException(message: 'Access denied');
-		}
-
+	public function deleteDashboard(int $dashboardId, string $userId): void {
+		$dashboard = $this->ownedDashboardToDelete(dashboardId: $dashboardId, userId: $userId);
 		$uuid = (string)$dashboard->getUuid();
-		$this->assertNoChildrenUnlessCascading(uuid: $uuid, cascade: $cascade);
+		$this->assertNoChildrenUnlessCascading(uuid: $uuid, cascade: false);
 
-		if ($cascade === true && $uuid !== '') {
+		$this->deleteLeafWithChildRows(
+			dashboard: $dashboard,
+			dashboardId: $dashboardId,
+			uuid: $uuid,
+			fallbackOwnerId: $userId
+		);
+	}//end deleteDashboard()
+
+	/**
+	 * Delete a dashboard and its entire subtree, placements included
+	 * (REQ-DASH-030), via {@see DashboardTreeService::deleteSubtree()}.
+	 *
+	 * @param int    $dashboardId The dashboard ID.
+	 * @param string $userId      The user ID.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public function deleteDashboardTree(int $dashboardId, string $userId): void {
+		$dashboard = $this->ownedDashboardToDelete(dashboardId: $dashboardId, userId: $userId);
+		$uuid = (string)$dashboard->getUuid();
+		if ($uuid !== '') {
 			$this->deleteSubtreeWithChildRows(dashboard: $dashboard, uuid: $uuid);
 			return;
 		}
@@ -1196,7 +1206,29 @@ class DashboardService {
 			uuid: $uuid,
 			fallbackOwnerId: $userId
 		);
-	}//end deleteDashboard()
+	}//end deleteDashboardTree()
+
+	/**
+	 * The dashboard to delete, after the public-share and ownership checks.
+	 *
+	 * @param int    $dashboardId The dashboard ID.
+	 * @param string $userId      The user ID.
+	 *
+	 * @return Dashboard The caller's own dashboard.
+	 *
+	 * @throws ForbiddenException When the caller does not own it.
+	 */
+	private function ownedDashboardToDelete(int $dashboardId, string $userId): Dashboard {
+		// Task-7 of dashboard-public-share — public-share bearer cannot mutate.
+		$this->limits->publicShareContext?->requireMutable();
+		$dashboard = $this->stores->dashboardMapper->find(id: $dashboardId);
+
+		if ($dashboard->getUserId() !== $userId) {
+			throw new ForbiddenException(message: 'Access denied');
+		}
+
+		return $dashboard;
+	}//end ownedDashboardToDelete()
 
 	/**
 	 * Refuse a non-cascading delete of a dashboard that still has
@@ -3359,6 +3391,8 @@ class DashboardService {
 	 * @param string $baseName The candidate fork name.
 	 *
 	 * @return string The disambiguated name (possibly suffixed).
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator is a stateless helper of pure functions.
 	 */
 	private function makeUniquePersonalName(
 		string $userId,
@@ -3568,6 +3602,8 @@ class DashboardService {
 	 * @return string A slug free at root, or the plain one when nothing holds it.
 	 *
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator is a stateless helper of pure functions.
 	 */
 	private function uniqueRootSlugFor(string $userId): string {
 		$base = SlugGenerator::slugify(name: 'My Dashboard');
@@ -3943,6 +3979,8 @@ class DashboardService {
 	 * @return WidgetPlacement[] The persisted placements.
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md#req-shell-005
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StartPageWidgetSeeds, StarterWidgetSeeds are stateless helpers of pure functions.
 	 */
 	private function seedDefaultWidgets(int $dashboardId, string $seedSet=self::SEED_SET_DEFAULT, array $menuAppIds=[]): array {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
@@ -3953,11 +3991,8 @@ class DashboardService {
 		}
 
 		if ($seedSet === self::SEED_SET_START) {
-			$seeds = StartPageWidgetSeeds::seeds(
-				l10n: $this->platform->l10nFactory->get(app: Application::APP_ID),
-				brandTiles: $seeds,
-				isEnabled: $this->appEnabledCheck()
-			);
+			$startPage = new StartPageWidgetSeeds(l10n: $this->platform->l10nFactory->get(app: Application::APP_ID));
+			$seeds     = $startPage->seeds(brandTiles: $seeds, isEnabled: $this->appEnabledCheck());
 		}
 
 		$placements = [];
@@ -4126,6 +4161,8 @@ class DashboardService {
 	 * @throws InvalidArgumentException When a colour or image is malformed, or the accent is too pale.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook is a stateless helper of pure functions.
 	 */
 	private function applyLookUpdates(Dashboard $dashboard, array $data): void {
 		$colours    = $this->patchedColours(
@@ -4160,6 +4197,8 @@ class DashboardService {
 	 * @throws InvalidArgumentException When a colour is malformed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook is a stateless helper of pure functions.
 	 */
 	private function patchedColours(array $data, array $current): array {
 		$labels = ['themeAccent' => 'The accent', 'themeBackgroundColor' => 'The background color'];
@@ -4189,6 +4228,8 @@ class DashboardService {
 	 * @throws InvalidArgumentException When the name is no LaunchPad resource.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-a-look-must-stay-readable-req-thm-002
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook is a stateless helper of pure functions.
 	 */
 	private function applyBackgroundResourceUpdate(Dashboard $dashboard, array $data): void {
 		if (array_key_exists('themeBackgroundResource', $data) === false) {
@@ -4196,7 +4237,7 @@ class DashboardService {
 		}
 
 		$resource = trim((string)$data['themeBackgroundResource']);
-		if ($resource !== '' && DashboardLook::isResourceName(name: $resource) === false) {
+		if ($resource !== '' && (new DashboardLook())->isResourceName(name: $resource) === false) {
 			throw new InvalidArgumentException('The background image must be an image uploaded to Launchpad.');
 		}
 
@@ -4222,15 +4263,18 @@ class DashboardService {
 	 * @throws InvalidArgumentException When the CSS is larger than 20 KB.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CustomCssSanitiser is a stateless helper of pure functions.
 	 */
 	private function applyCustomCssUpdate(Dashboard $dashboard, array $data): void {
 		if (array_key_exists('customCss', $data) === false) {
 			return;
 		}
 
-		$result = (new CustomCssSanitiser())->sanitise(
+		$sanitiser = new CustomCssSanitiser();
+		$result    = $sanitiser->sanitise(
 			css: (string)$data['customCss'],
-			scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+			scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
 		);
 
 		$stored = null;
@@ -4254,6 +4298,8 @@ class DashboardService {
 	 * @throws \InvalidArgumentException When the value is not a link target.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-open-behaviour/specs/tiles/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) TileLinkTarget is a stateless helper of pure functions.
 	 */
 	private function applyLinkTargetUpdate(Dashboard $dashboard, array $data): void {
 		if (array_key_exists(key: 'defaultLinkTarget', array: $data) === false) {
@@ -4279,13 +4325,15 @@ class DashboardService {
 	 * @throws InvalidArgumentException When a descriptor is malformed.
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless helper of pure functions.
 	 */
 	private function applyHierarchiesUpdate(Dashboard $dashboard, array $data): void {
 		if (array_key_exists(key: 'hierarchies', array: $data) === false) {
 			return;
 		}
 
-		$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $data['hierarchies']));
+		$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $data['hierarchies']));
 	}//end applyHierarchiesUpdate()
 
 	/**
@@ -4640,6 +4688,8 @@ class DashboardService {
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When the slug is malformed or taken.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator is a stateless helper of pure functions.
 	 */
 	private function assertSlugAllowed(Dashboard $dashboard, string $slug): void {
 		if (SlugGenerator::isValid(slug: $slug) === false) {

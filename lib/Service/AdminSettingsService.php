@@ -291,28 +291,13 @@ class AdminSettingsService {
 	public function normalisePinnedCommunities(array $tokens): array {
 		$clean = [];
 		foreach ($tokens as $token) {
-			if (is_string($token) === true) {
-				$token = trim($token);
-			}
-
+			$token = $this->checkedCommunityToken(token: $token);
 			if ($token === '') {
 				continue;
 			}
 
-			if ($this->stored->isCommunityToken(token: $token) === false) {
-				$shown = '(not text)';
-				if (is_scalar($token) === true) {
-					$shown = (string) $token;
-				}
-
-				throw new InvalidArgumentException(
-					message: "Invalid value for pinnedCommunities: '" . $shown . "' is not a Talk conversation token "
-						. '(4 to 30 lowercase letters and digits).'
-				);
-			}
-
 			$clean[$token] = $token;
-		}//end foreach
+		}
 
 		if (count($clean) > self::PINNED_COMMUNITIES_MAX) {
 			throw new InvalidArgumentException(
@@ -322,6 +307,37 @@ class AdminSettingsService {
 
 		return array_values($clean);
 	}//end normalisePinnedCommunities()
+
+	/**
+	 * One submitted community token, trimmed: empty when it is blank, the
+	 * token when it is a Talk conversation token.
+	 *
+	 * @param mixed $token The entry as submitted.
+	 *
+	 * @return string The token, or '' for a blank entry.
+	 *
+	 * @throws InvalidArgumentException When the entry is not a token.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdminSettingInput is a stateless helper of pure functions.
+	 */
+	private function checkedCommunityToken(mixed $token): string {
+		if (is_string($token) === true) {
+			$token = trim($token);
+		}
+
+		if ($token === '') {
+			return '';
+		}
+
+		if ($this->stored->isCommunityToken(token: $token) === false) {
+			throw new InvalidArgumentException(
+				message: "Invalid value for pinnedCommunities: '" . AdminSettingInput::shownValue(value: $token) . "' is not a Talk conversation token "
+					. '(4 to 30 lowercase letters and digits).'
+			);
+		}
+
+		return $token;
+	}//end checkedCommunityToken()
 
 	/**
 	 * Lower bound for the numeric quota settings (dashboard-quota-limits
@@ -431,9 +447,11 @@ class AdminSettingsService {
 	 *
 	 * @return bool true when `$value` is a valid `https` URL template
 	 *              containing `{query}`.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a stateless helper of pure functions.
 	 */
 	private function isValidQuicksearchFallbackUrlTemplate(string $value): bool {
-		return QueryUrlTemplate::isValid(value: $value);
+		return (new QueryUrlTemplate())->isValid(value: $value);
 	}//end isValidQuicksearchFallbackUrlTemplate()
 
 	/**
@@ -501,9 +519,9 @@ class AdminSettingsService {
 		$this->persistLeaverHandover(handover: $settings['leaverHandover'] ?? null);
 
 		$this->persistSharingAndBridgeSettings(
-			defaultSharePermissionLevel: $settings['defaultSharePermissionLevel'] ?? null,
+			sharePermission: $settings['defaultSharePermissionLevel'] ?? null,
 			forcedShareGroups: $settings['forcedShareGroups'] ?? null,
-			legacyWidgetBridgeEnabled: $settings['legacyWidgetBridgeEnabled'] ?? null
+			bridgeEnabled: $settings['legacyWidgetBridgeEnabled'] ?? null
 		);
 
 		$this->persistIfGiven(key: AdminSettingKey::FILTER_TELEMETRY_ENABLED->value, value: $settings['filterTelemetryEnabled'] ?? null);
@@ -667,34 +685,53 @@ class AdminSettingsService {
 	 * @throws \InvalidArgumentException When the fallback target is invalid.
 	 */
 	private function persistQuotaAndQuicksearchSettings(array $settings): void {
-		$maxDashboardsPerUser      = $settings['maxDashboardsPerUser'] ?? null;
-		$maxWidgetsPerDashboard    = $settings['maxWidgetsPerDashboard'] ?? null;
-		$quicksearchFallbackTarget = $settings['quicksearchFallbackTarget'] ?? null;
-		// Dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014: persist the
-		// numeric quotas clamped into `[0, 10000]` so a negative or
-		// out-of-range value is never stored.
-		if ($maxDashboardsPerUser !== null) {
-			$this->settingMapper->setSetting(
-				key: AdminSetting::KEY_MAX_DASHBOARDS_PER_USER,
-				value: $this->clampQuota(value: $maxDashboardsPerUser)
-			);
-		}
+		$this->persistQuotas(settings: $settings);
 
-		if ($maxWidgetsPerDashboard !== null) {
-			$this->settingMapper->setSetting(
-				key: AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD,
-				value: $this->clampQuota(value: $maxWidgetsPerDashboard)
-			);
+		$fallback = $settings['quicksearchFallbackTarget'] ?? null;
+		if ($fallback !== null) {
+			$this->persistQuicksearchFallbackTarget(target: $fallback);
 		}
+	}//end persistQuotaAndQuicksearchSettings()
 
-		// Tile-quick-search REQ-QSEARCH-004 "Fallback template validation"
-		// scenario: reject an invalid target at save time rather than
-		// silently storing something the frontend can't act on.
-		if ($quicksearchFallbackTarget === null) {
-			return;
+	/**
+	 * Persist the per-user dashboard quota and the per-dashboard widget quota
+	 * that are given.
+	 *
+	 * Dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014: the numeric quotas
+	 * are clamped into `[0, 10000]` so a negative or out-of-range value is
+	 * never stored.
+	 *
+	 * @param array<string, mixed> $settings The settings, with `maxDashboardsPerUser` and `maxWidgetsPerDashboard`.
+	 *
+	 * @return void
+	 */
+	private function persistQuotas(array $settings): void {
+		$quotas = [
+			AdminSetting::KEY_MAX_DASHBOARDS_PER_USER    => ($settings['maxDashboardsPerUser'] ?? null),
+			AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD => ($settings['maxWidgetsPerDashboard'] ?? null),
+		];
+		foreach ($quotas as $key => $value) {
+			if ($value !== null) {
+				$this->settingMapper->setSetting(key: $key, value: $this->clampQuota(value: $value));
+			}
 		}
+	}//end persistQuotas()
 
-		if ($this->isValidQuicksearchFallbackTarget(value: $quicksearchFallbackTarget) === false) {
+	/**
+	 * Persist the quick-search fallback target.
+	 *
+	 * Tile-quick-search REQ-QSEARCH-004 "Fallback template validation"
+	 * scenario: reject an invalid target at save time rather than silently
+	 * storing something the frontend can't act on.
+	 *
+	 * @param mixed $target The target as submitted, not null.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the target is invalid.
+	 */
+	private function persistQuicksearchFallbackTarget(mixed $target): void {
+		if ($this->isValidQuicksearchFallbackTarget(value: $target) === false) {
 			throw new InvalidArgumentException(
 				message: "Invalid value for quicksearchFallbackTarget. Must be 'none', "
 					. "'unified-search', or an https URL template containing '{query}'."
@@ -703,9 +740,9 @@ class AdminSettingsService {
 
 		$this->settingMapper->setSetting(
 			key: AdminSetting::KEY_QUICKSEARCH_FALLBACK_TARGET,
-			value: $quicksearchFallbackTarget
+			value: $target
 		);
-	}//end persistQuotaAndQuicksearchSettings()
+	}//end persistQuicksearchFallbackTarget()
 
 	/**
 	 * Persist who may share and whether public and screen links may be made
@@ -793,22 +830,22 @@ class AdminSettingsService {
 	 * stays under the cyclomatic-complexity threshold. Each value is only
 	 * written when non-null (partial-patch contract).
 	 *
-	 * @param string|null $defaultSharePermissionLevel Org-wide default share
-	 *                                                 permission level.
+	 * @param string|null $sharePermission Org-wide default share
+	 *                                     permission level.
 	 * @param array|null $forcedShareGroups Forced-share group ids.
-	 * @param bool|null $legacyWidgetBridgeEnabled Bridge enable flag.
+	 * @param bool|null $bridgeEnabled Bridge enable flag.
 	 *
 	 * @return void
 	 *
 	 * @throws \InvalidArgumentException When the share permission level is invalid.
 	 */
 	private function persistSharingAndBridgeSettings(
-		?string $defaultSharePermissionLevel,
+		?string $sharePermission,
 		?array $forcedShareGroups,
-		?bool $legacyWidgetBridgeEnabled,
+		?bool $bridgeEnabled,
 	): void {
-		if ($defaultSharePermissionLevel !== null) {
-			if (in_array(needle: $defaultSharePermissionLevel, haystack: self::VALID_SHARE_PERMISSION_LEVELS, strict: true) === false) {
+		if ($sharePermission !== null) {
+			if (in_array(needle: $sharePermission, haystack: self::VALID_SHARE_PERMISSION_LEVELS, strict: true) === false) {
 				throw new InvalidArgumentException(
 					message: "Invalid value for defaultSharePermissionLevel. Must be 'view_only', 'add_only' or 'full'."
 				);
@@ -816,7 +853,7 @@ class AdminSettingsService {
 
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_DEFAULT_SHARE_PERMISSION_LEVEL,
-				value: $defaultSharePermissionLevel
+				value: $sharePermission
 			);
 		}
 
@@ -827,10 +864,10 @@ class AdminSettingsService {
 			);
 		}
 
-		if ($legacyWidgetBridgeEnabled !== null) {
+		if ($bridgeEnabled !== null) {
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_LEGACY_WIDGET_BRIDGE_ENABLED,
-				value: $legacyWidgetBridgeEnabled
+				value: $bridgeEnabled
 			);
 		}
 	}//end persistSharingAndBridgeSettings()
@@ -970,24 +1007,16 @@ class AdminSettingsService {
 	 * @param array $input Raw admin input.
 	 *
 	 * @return array<int, string> The normalised allow-list.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AdminSettingInput is a stateless helper of pure functions.
 	 */
 	private function normaliseExtensions(array $input): array {
 		$normalised = [];
 		foreach ($input as $value) {
-			if (is_string($value) === false) {
-				continue;
+			$token = AdminSettingInput::extensionToken(value: $value);
+			if ($token !== null) {
+				$normalised[$token] = $token;
 			}
-
-			$token = strtolower(string: ltrim(string: trim(string: $value), characters: '.'));
-			if ($token === '') {
-				continue;
-			}
-
-			if (preg_match(pattern: '/^[a-z0-9]+$/', subject: $token) !== 1) {
-				continue;
-			}
-
-			$normalised[$token] = $token;
 		}
 
 		if (count($normalised) === 0) {

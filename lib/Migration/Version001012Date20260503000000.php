@@ -50,6 +50,8 @@ class Version001012Date20260503000000 extends SimpleMigrationStep {
 	 * @param array $options The migration options.
 	 *
 	 * @return ISchemaWrapper|null The modified schema or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) A migration takes its table definition from a stateless static builder.
 	 */
 	#[\Override]
 	public function changeSchema(

@@ -25,6 +25,7 @@ use OCA\LaunchPad\Command\DemoShowcasesInstallCommand;
 use OCA\LaunchPad\Command\DemoShowcasesListCommand;
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -35,7 +36,9 @@ class DemoShowcasesCommandsGoldenTest extends TestCase {
 
 	public function testInstallOutput(): void {
 		$service = $this->createMock(DemoShowcasesService::class);
-		$service->method('installShowcase')->willReturnCallback(static function (string $showcaseId, string $lang, bool $force): array {
+		$service->method('installShowcase')->willReturnCallback(static function (string $showcaseId, ShowcaseInstallOptions $options): array {
+			$lang = $options->lang;
+			$force = $options->force;
 			if ($showcaseId === 'nope') {
 				throw new ShowcaseNotFoundException(message: 'gone');
 			}

@@ -56,6 +56,6 @@ class QueryUrlTemplateTest extends TestCase {
 	 */
 	#[DataProvider('templates')]
 	public function testIsValid(string $template, bool $expected): void {
-		$this->assertSame(expected: $expected, actual: QueryUrlTemplate::isValid(value: $template));
+		$this->assertSame(expected: $expected, actual: (new QueryUrlTemplate())->isValid(value: $template));
 	}//end testIsValid()
 }//end class

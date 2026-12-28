@@ -208,8 +208,8 @@ class MetNoPlaceForecast {
 				uri: $url,
 				options: [
 					'headers'         => ['User-Agent' => self::USER_AGENT],
-					'connect_timeout' => WeatherService::CONNECT_TIMEOUT,
-					'timeout'         => WeatherService::REQUEST_TIMEOUT,
+					'connect_timeout' => ProviderUrlReading::CONNECT_TIMEOUT,
+					'timeout'         => ProviderUrlReading::REQUEST_TIMEOUT,
 					'http_errors'     => false,
 					'allow_redirects' => false,
 				]

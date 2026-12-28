@@ -31,6 +31,8 @@ use Throwable;
 /**
  * Loads, creates and rotates the stored signing keys.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) The entity classes are stateless value helpers: named constructors and pure converters.
+ *
  * @spec openspec/changes/embedded-analytics/tasks.md#task-4
  */
 class SigningKeyService {

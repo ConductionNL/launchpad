@@ -194,11 +194,25 @@ class MetadataAdminControllerTest extends TestCase {
 		$this->makeAdmin();
 		$this->metadataService
 			->expects($this->once())
-			->method('deleteFieldDefinition')
-			->with(5, true)
+			->method('deleteFieldDefinitionWithValues')
+			->with(5)
 			->willReturn(true);
+		$this->metadataService->expects($this->never())->method('deleteFieldDefinition');
 
 		$response = $this->controller->deleteField(id: 5, cascade: true);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+	}
+
+	public function testDeleteFieldWithoutCascadeKeepsTheValuesCheck(): void {
+		$this->makeAdmin();
+		$this->metadataService
+			->expects($this->once())
+			->method('deleteFieldDefinition')
+			->with(5)
+			->willReturn(true);
+		$this->metadataService->expects($this->never())->method('deleteFieldDefinitionWithValues');
+
+		$response = $this->controller->deleteField(id: 5);
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 

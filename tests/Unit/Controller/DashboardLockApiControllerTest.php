@@ -176,7 +176,7 @@ class DashboardLockApiControllerTest extends TestCase {
 		$this->lockService
 			->expects($this->once())
 			->method('releaseLock')
-			->with('d1', 'bob', true)
+			->with('d1', 'bob')
 			->willThrowException(new LockForbiddenException(message: 'Only the lock owner or an admin can release this lock'));
 
 		$response = $this->makeController(userId: 'bob')->release(uuid: 'd1');

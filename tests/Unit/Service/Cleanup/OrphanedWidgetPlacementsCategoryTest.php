@@ -113,17 +113,4 @@ class OrphanedWidgetPlacementsCategoryTest extends TestCase {
 
 		$this->assertSame(expected: 4, actual: $this->category->purge());
 	}
-
-	/**
-	 * A dry-run purge takes the same delete path: the orchestrator's
-	 * transaction rollback, not the category, keeps a dry run harmless.
-	 *
-	 * @return void
-	 */
-	public function testDryRunPurgeUsesTheSameDeletePath(): void {
-		$this->mapper->expects($this->once())->method('deleteOrphaned')->willReturn(2);
-		$this->mapper->expects($this->never())->method('countOrphaned');
-
-		$this->assertSame(expected: 2, actual: $this->category->purge(dryRun: true));
-	}
 }

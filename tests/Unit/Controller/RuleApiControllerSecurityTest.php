@@ -341,4 +341,27 @@ class RuleApiControllerSecurityTest extends TestCase {
 			$this->assertSame(['error' => 'Access denied'], $response->getData());
 		}
 	}//end testANonOwnerIsForbiddenOnEveryWrite()
+	/**
+	 * A rule body without a type, with an empty type, without a configuration or with an unknown type is a 400, and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAnIncompleteRuleBodyIsABadRequest(): void {
+		$this->conditionalService->expects($this->never())->method('addRule');
+		$this->permissionService->expects($this->never())->method('verifyPlacementOwnership');
+		$controller = $this->makeController('alice');
+
+		$responses = [
+			'no type' => $controller->addRule(placementId: 7, ruleConfig: ['groups' => ['hr']]),
+			'empty type' => $controller->addRule(placementId: 7, ruleType: '', ruleConfig: ['groups' => ['hr']]),
+			'no config' => $controller->addRule(placementId: 7, ruleType: 'group'),
+			'unknown type' => $controller->addRule(placementId: 7, ruleType: 'weather', ruleConfig: []),
+		];
+
+		foreach ($responses as $case => $response) {
+			$this->assertSame(expected: Http::STATUS_BAD_REQUEST, actual: $response->getStatus(), message: $case);
+		}
+
+		$this->assertSame(expected: $responses['no type']->getData(), actual: $responses['empty type']->getData());
+	}//end testAnIncompleteRuleBodyIsABadRequest()
 }//end class

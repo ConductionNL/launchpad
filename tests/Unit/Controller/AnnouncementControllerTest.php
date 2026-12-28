@@ -19,6 +19,7 @@ namespace Unit\Controller;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Controller\AnnouncementController;
+use OCA\LaunchPad\Controller\AnnouncementReaderView;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Service\AnnouncementAudience;
@@ -40,6 +41,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for AnnouncementController.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\AnnouncementController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\AnnouncementReaderView::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
@@ -98,7 +100,7 @@ class AnnouncementControllerTest extends TestCase {
 		});
 		$guard->method('sessionUser')->willReturn($user);
 
-		return new AnnouncementController($request, $this->service, $guard, $this->follows, $reactions, null, $users, $audience);
+		return new AnnouncementController($request, $this->service, $guard, $this->follows, $reactions, new AnnouncementReaderView(users: $users), $audience);
 	}//end controller()
 
 	/**

@@ -52,12 +52,7 @@ class TileLinkValidator {
 	/**
 	 * A DNS host name: labels of letters, digits and inner hyphens.
 	 */
-	private const HOST_PATTERN = '/^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/';
-
-	/**
-	 * A published program (RemoteApp) name such as `||Belastingen`.
-	 */
-	private const REMOTE_APP_PATTERN = '/^(?:\|\|)?[A-Za-z0-9][A-Za-z0-9 ._()-]{0,127}$/';
+	public const HOST_PATTERN = '/^(?=.{1,253}$)[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?(?:\.[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?)*$/';
 
 	/**
 	 * An identity provider's identifier of an app.
@@ -70,6 +65,13 @@ class TileLinkValidator {
 	private const MAX_ADDRESS = 2048;
 
 	/**
+	 * Checks the host, port and published program of an RDP connection.
+	 *
+	 * @var RdpConnectionFields
+	 */
+	private readonly RdpConnectionFields $rdpFields;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AdminSettingsService $settings Holds the allowed schemes and the launch templates.
@@ -77,6 +79,7 @@ class TileLinkValidator {
 	public function __construct(
 		private readonly AdminSettingsService $settings,
 	) {
+		$this->rdpFields = new RdpConnectionFields();
 	}//end __construct()
 
 	/**
@@ -204,10 +207,10 @@ class TileLinkValidator {
 		}
 
 		$checked['mode'] = 'rdp';
-		$checked['host'] = $this->host(host: ($remote['host'] ?? ''), what: 'host');
-		$checked['port'] = $this->port(port: ($remote['port'] ?? null));
-		$checked['remoteApp'] = $this->remoteApp(name: ($remote['remoteApp'] ?? ''));
-		$checked['gateway'] = $this->optionalHost(host: ($remote['gateway'] ?? ''));
+		$checked['host'] = $this->rdpFields->host(host: ($remote['host'] ?? ''), what: 'host');
+		$checked['port'] = $this->rdpFields->port(port: ($remote['port'] ?? null));
+		$checked['remoteApp'] = $this->rdpFields->remoteApp(name: ($remote['remoteApp'] ?? ''));
+		$checked['gateway'] = $this->rdpFields->optionalHost(host: ($remote['gateway'] ?? ''));
 		return $checked;
 	}//end remote()
 
@@ -233,88 +236,6 @@ class TileLinkValidator {
 
 		return $url;
 	}//end httpsAddress()
-
-	/**
-	 * A host name.
-	 *
-	 * @param mixed  $host The value.
-	 * @param string $what The field, for the message.
-	 *
-	 * @return string
-	 *
-	 * @throws InvalidArgumentException When it is not a host name.
-	 */
-	private function host(mixed $host, string $what): string {
-		if (is_string($host) === false || preg_match(self::HOST_PATTERN, $host) !== 1) {
-			throw new InvalidArgumentException(message: 'The RDP ' . $what . ' must be a host name.');
-		}
-
-		return $host;
-	}//end host()
-
-	/**
-	 * An optional host name; empty when not given.
-	 *
-	 * @param mixed $host The value.
-	 *
-	 * @return string
-	 *
-	 * @throws InvalidArgumentException When it is given and not a host name.
-	 */
-	private function optionalHost(mixed $host): string {
-		if ($host === null || $host === '') {
-			return '';
-		}
-
-		return $this->host(host: $host, what: 'gateway');
-	}//end optionalHost()
-
-	/**
-	 * A TCP port; the RDP default when not given.
-	 *
-	 * @param mixed $port The value.
-	 *
-	 * @return int
-	 *
-	 * @throws InvalidArgumentException When it is not a port.
-	 */
-	private function port(mixed $port): int {
-		if ($port === null || $port === '') {
-			return self::DEFAULT_RDP_PORT;
-		}
-
-		if (is_int($port) === false && (is_string($port) === false || preg_match('/^\d{1,5}$/', $port) !== 1)) {
-			throw new InvalidArgumentException(message: 'The RDP port must be a number from 1 to 65535.');
-		}
-
-		$port = (int)$port;
-		if ($port < 1 || $port > 65535) {
-			throw new InvalidArgumentException(message: 'The RDP port must be a number from 1 to 65535.');
-		}
-
-		return $port;
-	}//end port()
-
-	/**
-	 * An optional published program name.
-	 *
-	 * @param mixed $name The value.
-	 *
-	 * @return string
-	 *
-	 * @throws InvalidArgumentException When it is given and not a program name.
-	 */
-	private function remoteApp(mixed $name): string {
-		if ($name === null || $name === '') {
-			return '';
-		}
-
-		if (is_string($name) === false || preg_match(self::REMOTE_APP_PATTERN, $name) !== 1) {
-			throw new InvalidArgumentException(message: 'The published program must be a program name such as ||Belastingen.');
-		}
-
-		return $name;
-	}//end remoteApp()
 
 	/**
 	 * The address of a single sign-on tile: its template with the encoded app id.

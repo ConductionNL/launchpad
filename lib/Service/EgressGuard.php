@@ -73,18 +73,13 @@ final class EgressGuard {
 	 * Why the server may not request the URL, or null when it may.
 	 * A host that does not resolve is left to the transport, which fails.
 	 *
-	 * @param string $url           The URL.
-	 * @param bool   $reachPrivate  Whether a private address is allowed (the escape hatch).
+	 * @param string $url The URL.
 	 *
 	 * @return string|null `blocked-private`, or null.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
-	public function refusal(string $url, bool $reachPrivate=false): ?string {
-		if ($reachPrivate === true) {
-			return null;
-		}
-
+	public function refusal(string $url): ?string {
 		$host = parse_url(url: $url, component: PHP_URL_HOST);
 		if (is_string(value: $host) === false || $host === '') {
 			return self::REASON_PRIVATE;
@@ -97,13 +92,68 @@ final class EgressGuard {
 		}
 
 		foreach ($addresses as $address) {
-			if (self::isPublicAddress(address: $address) === false) {
+			if ($this->isPublicAddress(address: $address) === false) {
 				return self::REASON_PRIVATE;
 			}
 		}
 
 		return null;
 	}//end refusal()
+
+	/**
+	 * Why the server may not request the URL under the deployment's escape hatch, or null when it may.
+	 *
+	 * Null when the deployment lets the server reach private addresses (see mayReachPrivate), else refusal().
+	 *
+	 * @param string     $url       The URL.
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return string|null `blocked-private`, or null.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public function refusalFor(string $url, IAppConfig $appConfig): ?string {
+		if (self::mayReachPrivate(appConfig: $appConfig) === true) {
+			return null;
+		}
+
+		return $this->refusal(url: $url);
+	}//end refusalFor()
+
+	/**
+	 * The reach a request gets under the deployment's escape hatch.
+	 *
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return AddressReach Private addresses allowed when the escape hatch is on, else public only.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public static function reachFor(IAppConfig $appConfig): AddressReach {
+		if (self::mayReachPrivate(appConfig: $appConfig) === true) {
+			return AddressReach::PrivateAllowed;
+		}
+
+		return AddressReach::PublicOnly;
+	}//end reachFor()
+
+	/**
+	 * The reach a request gets when its URL is, or is not, on a list of trusted URLs.
+	 *
+	 * @param string $url    The URL about to be requested.
+	 * @param array  $listed The URLs the administrator listed.
+	 *
+	 * @return AddressReach Private addresses allowed for a listed URL, else public only.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public function reachForListed(string $url, array $listed): AddressReach {
+		if (in_array(needle: $url, haystack: $listed, strict: true) === true) {
+			return AddressReach::PrivateAllowed;
+		}
+
+		return AddressReach::PublicOnly;
+	}//end reachForListed()
 
 	/**
 	 * Whether this deployment lets the server reach a listed intranet host:
@@ -123,6 +173,21 @@ final class EgressGuard {
 	}//end mayReachPrivate()
 
 	/**
+	 * Whether the deployment lets the server reach private addresses.
+	 *
+	 * Instance form of mayReachPrivate, for callers that hold a guard.
+	 *
+	 * @param IAppConfig $appConfig The app configuration.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 */
+	public function allowsPrivateReach(IAppConfig $appConfig): bool {
+		return self::mayReachPrivate(appConfig: $appConfig);
+	}//end allowsPrivateReach()
+
+	/**
 	 * Whether one address is a public unicast address.
 	 *
 	 * @param string $address An IPv4 or IPv6 address.
@@ -131,7 +196,7 @@ final class EgressGuard {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
-	public static function isPublicAddress(string $address): bool {
+	public function isPublicAddress(string $address): bool {
 		$public = filter_var(
 			value: $address,
 			filter: FILTER_VALIDATE_IP,
@@ -149,7 +214,7 @@ final class EgressGuard {
 			}
 
 			if (substr(string: $bytes, offset: 0, length: 12) === str_repeat(string: "\0", times: 10)."\xff\xff") {
-				return self::isPublicAddress(address: (string) inet_ntop(ip: substr(string: $bytes, offset: 12)));
+				return $this->isPublicAddress(address: (string) inet_ntop(ip: substr(string: $bytes, offset: 12)));
 			}
 
 			return true;
@@ -178,11 +243,40 @@ final class EgressGuard {
 			return array_values(array_map('strval', ($this->resolver)($host)));
 		}
 
-		$records = @dns_get_record(hostname: $host, type: (DNS_A | DNS_AAAA));
+		return $this->addressesOf(records: $this->dnsRecords(host: $host));
+	}//end resolve()
+
+	/**
+	 * The A and AAAA records of a host.
+	 *
+	 * @param string $host The host.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function dnsRecords(string $host): array {
+		// A failed lookup warns; it is left to the connection here, not an error.
+		set_error_handler(callback: static fn (): bool => true);
+		try {
+			$records = dns_get_record(hostname: $host, type: (DNS_A | DNS_AAAA));
+		} finally {
+			restore_error_handler();
+		}
+
 		if (is_array(value: $records) === false) {
 			return [];
 		}
 
+		return $records;
+	}//end dnsRecords()
+
+	/**
+	 * The addresses named by a list of DNS records.
+	 *
+	 * @param array<int, array<string, mixed>> $records The records.
+	 *
+	 * @return string[]
+	 */
+	private function addressesOf(array $records): array {
 		$addresses = [];
 		foreach ($records as $record) {
 			$address = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
@@ -192,5 +286,5 @@ final class EgressGuard {
 		}
 
 		return $addresses;
-	}//end resolve()
+	}//end addressesOf()
 }//end class

@@ -123,6 +123,7 @@ class CatalogueService {
 	 * @param AdminSettingMapper   $settingMapper       The catalogue manager group setting.
 	 * @param INotificationManager $notificationManager Sends the notifications.
 	 * @param LoggerInterface      $logger              Logs a notification that could not be sent.
+	 * @param UuidV4               $uuids               Mints the uuid of a new entry or request.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
 	 */
@@ -135,6 +136,7 @@ class CatalogueService {
 		private readonly AdminSettingMapper $settingMapper,
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 	}//end __construct()
 
@@ -189,7 +191,7 @@ class CatalogueService {
 		$app = new CatalogueApp();
 		// Entity setters take their argument positionally.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$app->setUuid(UuidV4::generate());
+		$app->setUuid($this->uuids->mint());
 		$app->setCreatedAt($now);
 		$app->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -262,7 +264,7 @@ class CatalogueService {
 
 		$request = new AppRequest();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$request->setUuid(UuidV4::generate());
+		$request->setUuid($this->uuids->mint());
 		$request->setRequestedBy($userId);
 		$request->setAppName($appName);
 		$request->setPurpose(trim(string: $purpose));

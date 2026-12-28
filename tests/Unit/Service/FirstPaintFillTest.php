@@ -38,6 +38,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintContentRules::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
 class FirstPaintFillTest extends TestCase {
 
 	/**

@@ -29,8 +29,8 @@ use OCA\LaunchPad\Exception\StalePlacementException;
 use OCA\LaunchPad\Exception\TitleWidgetException;
 use OCA\LaunchPad\ResponseDefinitions;
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldCycleError;
+use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldSources;
 use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldValidationError;
-use OCA\LaunchPad\Service\CalculatedFieldService;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCP\AppFramework\Controller;
@@ -634,7 +634,7 @@ class WidgetApiController extends Controller {
 	 * @return object The created placement.
 	 */
 	private function addTileFromRequest(int $dashboardId): object {
-		$tileData = RequestDataExtractor::extractTileData(
+		$tileData = (new RequestDataExtractor())->extractTileData(
 			request: $this->request
 		);
 		// A program, remote-desktop or sso tile carries its settings in
@@ -798,17 +798,9 @@ class WidgetApiController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	private function updatedPlacement(int $placementId): JSONResponse {
-		$data     = RequestDataExtractor::extractPlacementData(request: $this->request);
+		$data     = (new RequestDataExtractor())->extractPlacementData(request: $this->request);
 		$warnings = [];
-		$before   = null;
-		if (isset($data['calculatedFields']) === false && is_array($data['content'] ?? null) === true) {
-			// A source change moves the widget's materialised fields with it, so
-			// its stored fields are checked again against the new source.
-			$before = $this->sources->widgetService->getPlacement(placementId: $placementId);
-			if ($this->sources->calculatedFields->hasServerFields(fields: $before->getCalculatedFieldsArray()) === true) {
-				$data['calculatedFields'] = $before->getCalculatedFieldsArray();
-			}
-		}
+		$data     = $this->keepingServerFields(placementId: $placementId, data: $data);
 
 		$compiled = null;
 		if (isset($data['calculatedFields']) === true && is_array($data['calculatedFields']) === true) {
@@ -823,24 +815,9 @@ class WidgetApiController extends Controller {
 		);
 
 		if ($compiled !== null) {
-			// Server-mode fields are written to the source schema once the widget
-			// is persisted (widget-calculated-fields, task 27); when that fails
-			// the widget is saved again with those fields downgraded to client.
-			$written = $this->sources->calculatedFields->materializeForOpenRegister(
-				widget: [
-					'id'               => (string) $placementId,
-					'calculatedFields' => $compiled['fields'],
-					'source'           => CalculatedFieldService::sourceKey(content: $placement->getContentArray()),
-				],
-				previous: $compiled['previous']
-			);
-			$warnings = array_merge($warnings, $written['warnings']);
-			if ($written['changed'] === true) {
-				$placement = $this->sources->widgetService->updatePlacement(
-					placementId: $placementId,
-					data: ['calculatedFields' => $written['fields']]
-				);
-			}
+			$written   = $this->materialisedPlacement(placementId: $placementId, placement: $placement, compiled: $compiled);
+			$placement = $written['placement'];
+			$warnings  = array_merge($warnings, $written['warnings']);
 		}
 
 		$body = $placement->jsonSerialize();
@@ -851,6 +828,61 @@ class WidgetApiController extends Controller {
 
 		return $this->context->responseHelper->success(data: $body);
 	}//end updatedPlacement()
+
+	/**
+	 * Keep a placement's stored server-mode fields when only its source changes.
+	 *
+	 * A source change moves the widget's materialised fields with it, so its
+	 * stored fields are checked again against the new source.
+	 *
+	 * @param int                 $placementId The placement ID.
+	 * @param array<string,mixed> $data        The update request data.
+	 *
+	 * @return array<string,mixed> The update data, with the stored fields added when they must be re-checked.
+	 */
+	private function keepingServerFields(int $placementId, array $data): array {
+		if (isset($data['calculatedFields']) === true || is_array($data['content'] ?? null) === false) {
+			return $data;
+		}
+
+		$before = $this->sources->widgetService->getPlacement(placementId: $placementId);
+		if ($this->sources->calculatedFields->hasServerFields(fields: $before->getCalculatedFieldsArray()) === true) {
+			$data['calculatedFields'] = $before->getCalculatedFieldsArray();
+		}
+
+		return $data;
+	}//end keepingServerFields()
+
+	/**
+	 * Write a placement's server-mode fields to its source schema.
+	 *
+	 * Written once the widget is persisted (widget-calculated-fields, task 27);
+	 * when that downgrades fields the widget is saved again with them as client.
+	 *
+	 * @param int                 $placementId The placement ID.
+	 * @param object              $placement The persisted placement.
+	 * @param array<string,mixed> $compiled  The compiled fields, with the `previous` state.
+	 *
+	 * @return array{placement: object, warnings: list<array<string,string>>} The placement to answer with and the warnings.
+	 */
+	private function materialisedPlacement(int $placementId, object $placement, array $compiled): array {
+		$written =  $this->sources->calculatedFields->materializeForOpenRegister(
+			widget: [
+				'id'               => (string) $placementId,
+				'calculatedFields' => $compiled['fields'],
+				'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
+			],
+			previous: $compiled['previous']
+		);
+		if ($written['changed'] === true) {
+			$placement = $this->sources->widgetService->updatePlacement(
+				placementId: $placementId,
+				data: ['calculatedFields' => $written['fields']]
+			);
+		}
+
+		return ['placement' => $placement, 'warnings' => $written['warnings']];
+	}//end materialisedPlacement()
 
 	/**
 	 * Validate a placement's new calculated fields against its dashboard and
@@ -879,11 +911,11 @@ class WidgetApiController extends Controller {
 		$keys        = [];
 		foreach ($this->sources->widgetService->getDashboardPlacements(dashboardId: $dashboardId) as $placement) {
 			$others[] = ['id' => (string) $placement->getId(), 'calculatedFields' => $placement->getCalculatedFieldsArray()];
-			$keys[(string) $placement->getId()] = CalculatedFieldService::sourceKey(content: $placement->getContentArray());
+			$keys[(string) $placement->getId()] = (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray());
 		}
 
 		if (is_array($data['content'] ?? null) === true) {
-			$keys[(string) $placementId] = CalculatedFieldService::sourceKey(content: $data['content']);
+			$keys[(string) $placementId] = (new CalculatedFieldSources())->sourceKey(content: $data['content']);
 		}
 
 		$result = $this->sources->calculatedFields->validateAndCompile(
@@ -898,7 +930,7 @@ class WidgetApiController extends Controller {
 			'fields'   => $planned['fields'],
 			'warnings' => array_merge($result['warnings'], $planned['warnings']),
 			'previous' => [
-				'source'           => CalculatedFieldService::sourceKey(content: $current->getContentArray()),
+				'source'           => (new CalculatedFieldSources())->sourceKey(content: $current->getContentArray()),
 				'calculatedFields' => $current->getCalculatedFieldsArray(),
 			],
 		];
@@ -950,7 +982,7 @@ class WidgetApiController extends Controller {
 				$warnings = $this->sources->calculatedFields->cleanupServerFields(
 					widget: [
 						'id'     => (string) $placementId,
-						'source' => CalculatedFieldService::sourceKey(content: $placement->getContentArray()),
+						'source' => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
 					]
 				);
 			}

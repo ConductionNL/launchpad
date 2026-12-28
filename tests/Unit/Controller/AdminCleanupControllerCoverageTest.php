@@ -139,8 +139,8 @@ class AdminCleanupControllerCoverageTest extends TestCase {
 		$this->userSession->method('getUser')->willReturn($this->user(isAdmin: true));
 		$this->registry->method('getCategoryNames')->willReturn(['expired_locks', 'orphan_placements']);
 		$this->cleanupService->expects($this->once())
-			->method('purge')
-			->with(['orphan_placements'], true, 'root', 'api')
+			->method('previewPurge')
+			->with(['orphan_placements'])
 			->willReturn(new CleanupResult(
 				byCategory: ['orphan_placements' => 0],
 				totalRows: 0,
@@ -171,7 +171,7 @@ class AdminCleanupControllerCoverageTest extends TestCase {
 		$this->registry->method('getCategoryNames')->willReturn([]);
 		$this->cleanupService->expects($this->once())
 			->method('purge')
-			->with([], false, '', 'api')
+			->with([], '', 'api')
 			->willReturn(new CleanupResult(
 				byCategory: [],
 				totalRows: 0,

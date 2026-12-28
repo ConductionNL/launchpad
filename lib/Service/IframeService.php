@@ -156,7 +156,7 @@ class IframeService {
 					'timeout' => 8,
 					'connect_timeout' => 5,
 					'allow_redirects' => false,
-					'nextcloud' => ['allow_local_address' => EgressGuard::mayReachPrivate(appConfig: $this->appConfig)],
+					'nextcloud' => ['allow_local_address' => (new EgressGuard())->allowsPrivateReach(appConfig: $this->appConfig)],
 					// Never surface upstream bodies; we only need the headers.
 					'headers' => ['Accept' => 'text/html'],
 				]

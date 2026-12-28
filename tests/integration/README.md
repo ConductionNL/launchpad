@@ -199,9 +199,19 @@ hiddenWidgetsApi#showAll.
 
 Found on a clean Nextcloud 34 + PostgreSQL 16 (7 Dec 2026): one 500, fixed with
 this suite (`DELETE /api/widgets/{placementId}` for an unknown placement passed a
-null dashboard id to the mapper). `launchpad.postman_collection.json` passes
-functionally but misses the 300 ms budget on many requests (it signs in with the
-login password on every request; app passwords would fix that).
+null dashboard id to the mapper).
+
+## App passwords and the request budget
+
+Newman's cookie jar keeps no Nextcloud session over plain http, so a request
+that signs in with the login password verifies its slow hash every time. The
+collections send `{{adminAppPassword}}` and `{{regularAppPassword}}` instead.
+In CI, `seed.sh` creates those app passwords with `occ user:auth-tokens:add`,
+writes them into `local.env.json` and warms the server; the committed file
+holds the login passwords under the same keys, so a local run works without
+the seed, only slower (`NEWMAN_APP_PASSWORDS=1` makes a local seed write them
+too). Requests Nextcloud only accepts with the login password (user and group
+provisioning, the app-password calls, the admin delegation save) keep it.
 
 ## launchpad-api-flows
 

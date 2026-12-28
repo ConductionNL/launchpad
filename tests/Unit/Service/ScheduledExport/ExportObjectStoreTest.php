@@ -58,16 +58,16 @@ class ExportObjectStoreTest extends TestCase {
 
 			public function findAll(array $config, bool $_rbac = true): array {
 				$this->calls[] = ['findAll', $config, $_rbac];
-				return [['name' => 'A', '@self' => ['id' => 'u1', 'owner' => 'alice']], 'junk'];
-			}
-
-			public function find(string $id, object $options, bool $_rbac = true): mixed {
-				$this->calls[] = ['find', $id, $options, $_rbac];
 				if ($this->found instanceof \Throwable) {
 					throw $this->found;
 				}
 
-				return $this->found;
+				return $this->found ?? [['name' => 'A', '@self' => ['id' => 'u1', 'owner' => 'alice']], 'junk'];
+			}
+
+			public function find(string $id, object $options, bool $_rbac = true): mixed {
+				$this->calls[] = ['find', $id, $options, $_rbac];
+				return null;
 			}
 
 			public function saveObject(array $object, object $options, bool $_rbac = true): object {
@@ -83,7 +83,7 @@ class ExportObjectStoreTest extends TestCase {
 			}
 
 			public function deleteObject(object $deletion, bool $_rbac = true): bool {
-				$this->calls[] = ['delete', $deletion->uuid, $_rbac];
+				$this->calls[] = ['delete', $deletion->uuid, $_rbac, $deletion->target];
 				return true;
 			}
 		};
@@ -140,18 +140,39 @@ class ExportObjectStoreTest extends TestCase {
 	 */
 	public function testFindReturnsObjectOrNull(): void {
 		$service        = $this->objectService();
-		$service->found = ['name' => 'B', '@self' => ['uuid' => 'u2']];
+		$service->found = [['name' => 'B', '@self' => ['uuid' => 'u2']]];
 		$store          = $this->store($service);
 
 		$this->assertSame(['name' => 'B', 'id' => 'u2', 'owner' => null], $store->find(schema: 'scheduled_export', uuid: 'u2'));
-		$this->assertSame('launchpad', $service->calls[0][2]->register);
-		$this->assertSame('scheduled_export', $service->calls[0][2]->schema);
-		$this->assertFalse($service->calls[0][3]);
+		$this->assertSame(
+			['filters' => ['@self' => ['uuid' => 'u2'], 'register' => 'launchpad', 'schema' => 'scheduled_export'], 'limit' => 1],
+			$service->calls[0][1]
+		);
+		$this->assertFalse($service->calls[0][2]);
+
+		$service->found = [];
+		$this->assertNull($store->find(schema: 'scheduled_export', uuid: 'gone'));
 
 		$this->assertNull($store->find(schema: 'scheduled_export', uuid: ''));
+		$this->assertCount(2, $service->calls, 'an empty uuid asks OpenRegister nothing');
+
 		$service->found = new RuntimeException('Object not found');
 		$this->assertNull($store->find(schema: 'scheduled_export', uuid: 'gone'));
 	}//end testFindReturnsObjectOrNull()
+
+	/**
+	 * find searches the schema's own table and never calls OpenRegister's
+	 * find(), which retries a miss across every table of the instance.
+	 *
+	 * @return void
+	 */
+	public function testFindNeverUsesTheUnscopedFind(): void {
+		$service        = $this->objectService();
+		$service->found = [];
+		$this->store($service)->find(schema: 'dashboard', uuid: 'missing');
+
+		$this->assertSame(['findAll'], array_column($service->calls, 0));
+	}//end testFindNeverUsesTheUnscopedFind()
 
 	/**
 	 * save passes the id as the uuid to update and strips the metadata from the data.
@@ -210,14 +231,16 @@ class ExportObjectStoreTest extends TestCase {
 	}//end testSaveAsSystemWithoutTheScopeIsAPlainSave()
 
 	/**
-	 * delete soft-deletes the uuid through OpenRegister.
+	 * delete soft-deletes the uuid in its register and schema through OpenRegister.
 	 *
 	 * @return void
 	 */
 	public function testDelete(): void {
 		$service = $this->objectService();
-		$this->assertTrue($this->store($service)->delete(uuid: 'u4'));
-		$this->assertSame(['delete', 'u4', false], $service->calls[0]);
+		$this->assertTrue($this->store($service)->delete(schema: 'scheduled_export_run', uuid: 'u4'));
+		$this->assertSame(['delete', 'u4', false], array_slice($service->calls[0], 0, 3));
+		$this->assertSame('launchpad', $service->calls[0][3]->register);
+		$this->assertSame('scheduled_export_run', $service->calls[0][3]->schema);
 	}//end testDelete()
 
 	/**
@@ -229,7 +252,7 @@ class ExportObjectStoreTest extends TestCase {
 		$store = $this->store(null);
 		$this->assertSame([], $store->findAll(schema: 'scheduled_export'));
 		$this->assertNull($store->find(schema: 'scheduled_export', uuid: 'u1'));
-		$this->assertFalse($store->delete(uuid: 'u1'));
+		$this->assertFalse($store->delete(schema: 'scheduled_export', uuid: 'u1'));
 
 		$this->expectException(RuntimeException::class);
 		$this->expectExceptionMessage('OpenRegister is not available');
@@ -259,9 +282,9 @@ class ExportObjectStoreTest extends TestCase {
 	 */
 	public function testUnusableAnswersReadAsNothing(): void {
 		$service        = $this->objectService();
-		$service->found = null;
+		$service->found = ['junk'];
 		$this->assertNull($this->store($service)->find(schema: 'scheduled_export', uuid: 'u9'));
-		$this->assertSame('u9', $service->calls[0][1]);
+		$this->assertSame(['uuid' => 'u9'], $service->calls[0][1]['filters']['@self']);
 
 		$odd = new class {
 			public function findAll(array $config, bool $_rbac = true): string {

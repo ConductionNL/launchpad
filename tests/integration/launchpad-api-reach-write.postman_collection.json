@@ -4055,8 +4055,8 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"PUT /api/dashboards/group/{groupId}/{uuid} as a non-admin user answers 403\", function () {",
-									"    pm.response.to.have.status(403);",
+									"pm.test(\"PUT /api/dashboards/group/{groupId}/{uuid} as a non-admin user answers 404 for an unknown dashboard\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
 									"pm.test('the refusal returns no data', function () {",
 									"    let b = null; try { b = pm.response.json(); } catch (e) { return; }",

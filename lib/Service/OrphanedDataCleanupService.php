@@ -38,6 +38,7 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
+use DateTime;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\CleanupResult;
 use OCA\LaunchPad\Kernel\Contracts\OrphanedDataCleanupServiceInterface;
@@ -150,10 +151,9 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 		}
 
 		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
-		$result = CleanupResult::fromCounts(
+		$result = $this->countedResult(
 			byCategory: $byCategory,
 			durationMs: $duration,
-			dryRun: false,
 			skipped: $skipped,
 		);
 
@@ -180,7 +180,6 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	 * (REQ-CLN-009).
 	 *
 	 * @param array<int, string> $categoryNames Names to purge, or [].
-	 * @param bool|null $dryRun True for simulation; omitted means a real purge.
 	 * @param string|null $userId The actor for audit
 	 *                            (null = system).
 	 * @param string $source Origin label for the
@@ -194,27 +193,41 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 	#[\Override]
 	public function purge(
 		array $categoryNames = [],
-		?bool $dryRun = null,
 		?string $userId = null,
 		string $source = 'api',
 	): CleanupResult {
-		$simulate = $dryRun ?? false;
-		$result   = $this->timedPurge(
+		$result = $this->timedPurge(
 			names: $this->resolveCategoryNames(requested: $categoryNames),
-			dryRun: $simulate
+			dryRun: false
 		);
 
-		if ($simulate === false) {
-			$this->recordPurgeOutcome(
-				result: $result,
-				byCategory: $result->getByCategory(),
-				userId: $userId,
-				source: $source,
-			);
-		}
+		$this->recordPurgeOutcome(
+			result: $result,
+			byCategory: $result->getByCategory(),
+			userId: $userId,
+			source: $source,
+		);
 
 		return $result;
 	}//end purge()
+
+	/**
+	 * Simulate a purge inside a rolled-back transaction (REQ-CLN-003).
+	 * Records nothing: no cache invalidation, no Activity event.
+	 *
+	 * @param array<int, string> $categoryNames Names to simulate, or [].
+	 *
+	 * @return CleanupResult The result, marked as a dry run.
+	 *
+	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
+	 */
+	#[\Override]
+	public function previewPurge(array $categoryNames = []): CleanupResult {
+		return $this->timedPurge(
+			names: $this->resolveCategoryNames(requested: $categoryNames),
+			dryRun: true
+		);
+	}//end previewPurge()
 
 	/**
 	 * Purge the named categories and time the run.
@@ -240,13 +253,60 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 		);
 
 		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
-		return CleanupResult::fromCounts(
+		if ($dryRun === true) {
+			return $this->previewedResult(
+				byCategory: $byCategory,
+				durationMs: $duration,
+				skipped: $skipped,
+			);
+		}
+
+		return $this->countedResult(
 			byCategory: $byCategory,
 			durationMs: $duration,
-			dryRun: $dryRun,
 			skipped: $skipped,
 		);
 	}//end timedPurge()
+
+	/**
+	 * The result of a scan or a real purge, with its total derived from the counts.
+	 *
+	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param array<int, string> $skipped Skipped category names.
+	 *
+	 * @return CleanupResult The result.
+	 */
+	private function countedResult(array $byCategory, int $durationMs, array $skipped): CleanupResult {
+		return new CleanupResult(
+			byCategory: $byCategory,
+			totalRows: (int)array_sum(array: array_map(callback: 'intval', array: $byCategory)),
+			durationMs: $durationMs,
+			dryRun: false,
+			scannedAt: (new DateTime())->format(format: 'Y-m-d\TH:i:s\Z'),
+			skipped: $skipped,
+		);
+	}//end countedResult()
+
+	/**
+	 * The result of a dry-run purge, flagged as one.
+	 *
+	 * @param array<string, int> $byCategory Per-category counts.
+	 * @param int $durationMs Wall-clock duration in ms.
+	 * @param array<int, string> $skipped Skipped category names.
+	 *
+	 * @return CleanupResult The result, marked as a dry run.
+	 */
+	private function previewedResult(array $byCategory, int $durationMs, array $skipped): CleanupResult {
+		return new CleanupResult(
+			byCategory: $byCategory,
+			totalRows: (int)array_sum(array: array_map(callback: 'intval', array: $byCategory)),
+			durationMs: $durationMs,
+			dryRun: true,
+			scannedAt: (new DateTime())->format(format: 'Y-m-d\TH:i:s\Z'),
+			skipped: $skipped,
+		);
+	}//end previewedResult()
 
 	/**
 	 * Run every named category's purge and collect the counts and skips.

@@ -55,7 +55,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -103,7 +103,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -157,7 +157,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -206,7 +206,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -260,7 +260,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -313,7 +313,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -362,7 +362,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -415,7 +415,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -468,7 +468,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -516,7 +516,7 @@
             },
             {
               "key": "password",
-              "value": "{{regularPassword}}"
+              "value": "{{regularAppPassword}}"
             }
           ]
         }
@@ -569,7 +569,7 @@
             },
             {
               "key": "password",
-              "value": "{{regularPassword}}"
+              "value": "{{regularAppPassword}}"
             }
           ]
         }
@@ -618,7 +618,7 @@
             },
             {
               "key": "password",
-              "value": "{{regularPassword}}"
+              "value": "{{regularAppPassword}}"
             }
           ]
         }
@@ -701,7 +701,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -750,7 +750,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -798,7 +798,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -847,7 +847,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }
@@ -895,7 +895,7 @@
             },
             {
               "key": "password",
-              "value": "{{adminPassword}}"
+              "value": "{{adminAppPassword}}"
             }
           ]
         }

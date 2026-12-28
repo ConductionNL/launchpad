@@ -262,9 +262,10 @@ export function heroActions(raw) {
  *
  * @spec openspec/changes/conduction-dashboard-seed/specs/today-first-widget/spec.md
  */
-// A stamp at midnight UTC is a date without a time: a CalDAV due date served
-// as `2026-12-27T00:00:00+00:00`, which would otherwise show as 01:00.
-const DATE_ONLY_STAMP = /T00:00(:00(\.0+)?)?(Z|[+-]00:?00)?$/
+// A stamp at midnight, in UTC or with any offset, is a date without a time: a
+// CalDAV due date served as `2026-12-27T00:00:00+00:00` would show as 01:00, and
+// one served as `2026-12-27T00:00:00+01:00` as 12:00 AM.
+const DATE_ONLY_STAMP = /T00:00(:00(\.0+)?)?(Z|[+-]\d{2}:?\d{2})?$/
 
 export default {
 	name: 'TodayFirstWidget',

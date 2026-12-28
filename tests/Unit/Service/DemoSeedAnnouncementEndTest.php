@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedDates::class)]
 class DemoSeedAnnouncementEndTest extends TestCase {
 
 	/**

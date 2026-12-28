@@ -107,6 +107,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
 		<job>OCA\LaunchPad\BackgroundJob\StorageSnapshotJob</job>
 		<!-- personal-settings REQ-PSET-002: the summary emails at 07:30 local, hourly. -->
 		<job>OCA\LaunchPad\BackgroundJob\SummaryMailJob</job>
+		<!-- acknowledgements-report-template: re-resolve each announcement's audience into the register, hourly. -->
+		<job>OCA\LaunchPad\BackgroundJob\RefreshAcknowledgementRequestsJob</job>
 	</background-jobs>
 
 	<repair-steps>

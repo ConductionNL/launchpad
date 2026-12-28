@@ -4258,9 +4258,10 @@ class DashboardService {
 			return;
 		}
 
-		$result = (new CustomCssSanitiser())->sanitise(
+		$sanitiser = new CustomCssSanitiser();
+		$result    = $sanitiser->sanitise(
 			css: (string)$data['customCss'],
-			scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+			scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
 		);
 
 		$stored = null;

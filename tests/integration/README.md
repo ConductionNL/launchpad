@@ -224,10 +224,11 @@ paint follows since 24 Dec, REQ-FPS-007). The budgets stay as they are and keep
 failing the job.
 
 The second reading resends the request as it was sent, so it is only taken
-where resending changes no data: a GET, HEAD or OPTIONS, or a write the server
-refused with a 4xx other than 401 and 429. A write that changed data (a 2xx
-POST, PUT, PATCH or DELETE) is not sent twice; it keeps its single reading,
-and its assertion says `one reading`. The rule lives in
+where resending changes no data: a GET, HEAD or OPTIONS, a PUT that succeeded
+(HTTP PUT is idempotent, so the same PUT again stores the same state), or a
+write the server refused with a 4xx other than 401 and 429. A POST, PATCH or
+DELETE that changed data is not sent twice; it keeps its single reading, and
+its assertion says `one reading`. The rule lives in
 `hydra-gates/scripts/lib/check_perf_budget.py` in ConductionNL/.github.
 
 ## launchpad-api-flows

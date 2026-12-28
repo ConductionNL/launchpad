@@ -57,16 +57,18 @@ class NewsWidgetService {
 	private const HARD_ITEM_CEILING = 200;
 
 	/**
-	 * IAppConfig key for the JSON-encoded allow-list of feed hostnames.
-	 */
-	private const CONFIG_KEY_ALLOWED_HOSTS = 'news_widget_allowed_feed_hosts';
-
-	/**
 	 * Gets one feed's raw body, cached and size-capped.
 	 *
 	 * @var NewsFeedPayloadFetcher|null Built on first use.
 	 */
 	private ?NewsFeedPayloadFetcher $payloadFetcher = null;
+
+	/**
+	 * Decides which feed hosts may be fetched.
+	 *
+	 * @var NewsFeedAllowList|null Built on first use.
+	 */
+	private ?NewsFeedAllowList $allowList = null;
 
 	/**
 	 * Reads a placement's news configuration (REQ-NEWS-002).
@@ -241,27 +243,27 @@ class NewsWidgetService {
 	}//end fetchAndMergeFeeds()
 
 	/**
-	 * The failed feeds that the mode, the list or the egress guard refused,
-	 * each with its host and reason (REQ-ASET-023).
+	 * The feeds that failed because the allow-list refused them, with why.
 	 *
 	 * @param array<int, string> $failedUrls The feeds that failed.
 	 *
 	 * @return array<int, array{host: string, reason: string}>
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	private function blockedFeeds(array $failedUrls): array {
-		$reasons = new BlockedSiteReason(appConfig: $this->appConfig);
-		$blocked = [];
-		foreach ($failedUrls as $url) {
-			$entry = $reasons->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
-			if ($entry !== null) {
-				$blocked[] = $entry;
-			}
-		}
-
-		return $blocked;
+		return $this->allowList()->blockedFeeds(failedUrls: $failedUrls);
 	}//end blockedFeeds()
+
+	/**
+	 * The feed allow-list, built on first use.
+	 *
+	 * @return NewsFeedAllowList
+	 */
+	private function allowList(): NewsFeedAllowList {
+		$this->allowList ??= new NewsFeedAllowList(fetch: $this->fetch, appConfig: $this->appConfig);
+
+		return $this->allowList;
+	}//end allowList()
+
 
 	/**
 	 * Fetch and parse every feed URL in order, tolerating failures.
@@ -464,42 +466,18 @@ class NewsWidgetService {
 	}//end sanitiseSummaryHtml()
 
 	/**
-	 * Whether the supplied URL's hostname passes the allowed websites
-	 * (REQ-ASET-021): under Allow all every feed passes the list check, under
-	 * Allow none none does. Under Only this list a host on the allowed
-	 * websites with purpose fetch passes, else the feed list decides; an
-	 * empty feed list still means all hosts (REQ-NEWS-006). The egress guard
-	 * runs on every fetch whatever the mode.
+	 * Whether a feed URL's host may be fetched (see {@see NewsFeedAllowList}).
 	 *
 	 * @param string $url Candidate feed URL.
 	 *
 	 * @return boolean True when the host is allowed.
 	 *
 	 * @spec openspec/specs/news-widget/spec.md
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
 	public function checkAllowList(string $url): bool {
-		$sites = new AllowedSitesService(appConfig: $this->appConfig);
-		$mode  = $sites->mode();
-		if ($mode === AllowedSitesService::MODE_ALL) {
-			return true;
-		}
-
-		if ($mode === AllowedSitesService::MODE_NONE) {
-			return false;
-		}
-
-		$host = strtolower(string: (string) parse_url(url: $url, component: PHP_URL_HOST));
-		if ($host !== '' && in_array(needle: $host, haystack: $sites->hostsFor(purpose: AllowedSitesService::PURPOSE_FETCH), strict: true) === true) {
-			return true;
-		}
-
-		return $this->fetch->urlValidator->checkAllowList(
-			url: $url,
-			appId: Application::APP_ID,
-			configKey: self::CONFIG_KEY_ALLOWED_HOSTS
-		);
+		return $this->allowList()->checkAllowList(url: $url);
 	}//end checkAllowList()
+
 
 	/**
 	 * Whether the dashboard's metadata value for the filter's field equals

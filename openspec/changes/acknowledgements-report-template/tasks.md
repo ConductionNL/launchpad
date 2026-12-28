@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1. Register schemas `AcknowledgementReceipt` and `AcknowledgementRequest` in launchpad's register
+- [x] 1. Register schemas `AcknowledgementReceipt` and `AcknowledgementRequest` in launchpad's register
 - [ ] 2. Repair step that copies existing receipts once, without secrets or tokens
 - [ ] 3. Report template `acknowledgements` in launchpad's register configuration
 - [ ] 4. Parity test: the template's figures equal `AcknowledgementService::report()` on a fixture

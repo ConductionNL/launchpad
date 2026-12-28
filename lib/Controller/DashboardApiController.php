@@ -26,7 +26,6 @@ namespace OCA\LaunchPad\Controller;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardVersion;
 use OCA\LaunchPad\Exception\ContrastTooLowException;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
 use OCA\LaunchPad\Exception\DraftConflictException;
@@ -963,9 +962,8 @@ class DashboardApiController extends Controller {
 			return null;
 		}
 
-		return static fn (Dashboard $dashboard, DashboardVersion $version): Dashboard => $publication->afterSave(
+		return static fn (Dashboard $dashboard): Dashboard => $publication->afterSave(
 			dashboard: $dashboard,
-			version: $version,
 			userId: $userId,
 			publish: $publish
 		);
@@ -1311,11 +1309,13 @@ class DashboardApiController extends Controller {
 		$cascade = $this->resolveCascadeFlag();
 
 		try {
-			$this->services->dashboardService->deleteDashboard(
-				dashboardId: $id,
-				userId: $this->context->userId,
-				cascade: $cascade
-			);
+			if ($cascade === true) {
+				$this->services->dashboardService->deleteDashboardTree(dashboardId: $id, userId: $this->context->userId);
+			}
+
+			if ($cascade === false) {
+				$this->services->dashboardService->deleteDashboard(dashboardId: $id, userId: $this->context->userId);
+			}
 
 			return $this->context->responseHelper->success(data: ['status' => 'ok']);
 		} catch (DashboardHasChildrenException $e) {

@@ -16,7 +16,7 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
- * @spec      openspec/changes/demo-seed-hook/specs/demo-data-showcases/spec.md#requirement-an-example-set-loads-a-demo-seed-through-the-seed-hook
+ * @spec      openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-043-an-example-set-loads-a-demo-seed-through-the-seed-hook
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -31,7 +31,7 @@ use OCP\IUserManager;
 /**
  * Sets the password of a seed's existing users when it differs.
  *
- * @spec openspec/changes/demo-seed-hook/specs/demo-data-showcases/spec.md#requirement-an-example-set-loads-a-demo-seed-through-the-seed-hook
+ * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-043-an-example-set-loads-a-demo-seed-through-the-seed-hook
  */
 class DemoSeedPasswords {
 	/**
@@ -54,7 +54,7 @@ class DemoSeedPasswords {
 	 *
 	 * @return list<string> The ids of the users whose password changed.
 	 *
-	 * @spec openspec/changes/demo-seed-hook/specs/demo-data-showcases/spec.md#requirement-an-example-set-loads-a-demo-seed-through-the-seed-hook
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-043-an-example-set-loads-a-demo-seed-through-the-seed-hook
 	 */
 	public function follow(array $seed, string $password): array {
 		if ($password === '') {

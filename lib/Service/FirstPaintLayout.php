@@ -156,9 +156,9 @@ class FirstPaintLayout {
 		}
 
 		$ratio = ((float)$column / (float)$oldColumn);
-		foreach ($nodes as $i => $node) {
-			$nodes[$i]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
-			$nodes[$i]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
+		foreach ($nodes as $index => $node) {
+			$nodes[$index]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
+			$nodes[$index]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
 		}
 
 		return $nodes;
@@ -196,9 +196,9 @@ class FirstPaintLayout {
 			'column'  => $column,
 			'ratio'   => ((float) $column / (float) $fromColumns),
 		];
-		foreach (array_keys($from) as $i) {
-			self::placeOne(state: $state, index: $i);
-			$state['placed'][] = $i;
+		foreach (array_keys($from) as $index) {
+			self::placeOne(state: $state, index: $index);
+			$state['placed'][] = $index;
 		}
 
 		return $state['nodes'];
@@ -216,9 +216,9 @@ class FirstPaintLayout {
 	 */
 	private static function headingNodes(array $from, int $fromColumns): array {
 		$headings = [];
-		foreach ($from as $i => $node) {
+		foreach ($from as $index => $node) {
 			if ((int) $node['h'] === 1 && self::isCell(node: $node, fromColumns: $fromColumns) === false) {
-				$headings[$i] = $node;
+				$headings[$index] = $node;
 			}
 		}
 
@@ -239,10 +239,10 @@ class FirstPaintLayout {
 	private static function cellOwners(array $from, int $fromColumns): array {
 		$headings = self::headingNodes(from: $from, fromColumns: $fromColumns);
 		$owners   = [];
-		foreach ($from as $i => $was) {
-			$owners[$i] = null;
+		foreach ($from as $index => $was) {
+			$owners[$index] = null;
 			if (self::isCell(node: $was, fromColumns: $fromColumns) === true) {
-				$owners[$i] = self::ownerIndex(node: $was, headings: $headings);
+				$owners[$index] = self::ownerIndex(node: $was, headings: $headings);
 			}
 		}
 
@@ -310,13 +310,13 @@ class FirstPaintLayout {
 		$was         = $state['from'][$index];
 		$flow        = self::flowBefore(state: $state, index: $index);
 		$flow['row'] = (int) $was['y'];
-		$cellX           = min($flow['x'], ($state['column'] - 1));
-		$cellY           = max($flow['y'], $state['skyline'][$cellX]);
-		$state['nodes'][$index] = ['x' => $cellX, 'y' => $cellY, 'w' => 1] + $was;
+		$spotX           = min($flow['x'], ($state['column'] - 1));
+		$spotY           = max($flow['y'], $state['skyline'][$spotX]);
+		$state['nodes'][$index] = ['x' => $spotX, 'y' => $spotY, 'w' => 1] + $was;
 		$flow['x']  += 1;
-		$flow['rowHeight'] = max($flow['rowHeight'], ($cellY + (int) $was['h'] - $flow['y']));
+		$flow['rowHeight'] = max($flow['rowHeight'], ($spotY + (int) $was['h'] - $flow['y']));
 		$state['flows'][$state['owners'][$index]] = $flow;
-		$state['skyline'][$cellX] = max($state['skyline'][$cellX], ($cellY + (int) $was['h']));
+		$state['skyline'][$spotX] = max($state['skyline'][$spotX], ($spotY + (int) $was['h']));
 	}//end placeCell()
 
 	/**
@@ -356,11 +356,11 @@ class FirstPaintLayout {
 	private static function bestSpot(array $state, array $want): array {
 		// Width never exceeds the column count, so column 0 is always tried.
 		$best = ['x' => 0, 'y' => PHP_INT_MAX, 'distance' => PHP_INT_MAX];
-		for ($x = 0; ($x + $want['width']) <= $state['column']; $x++) {
-			$top        = max($want['floor'], max(array_slice($state['skyline'], $x, $want['width'])));
-			$distance = abs($x - $want['x']);
-			if ([$top, $distance] < [$best['y'], $best['distance']]) {
-				$best = ['x' => $x, 'y' => $top, 'distance' => $distance];
+		for ($spotX = 0; ($spotX + $want['width']) <= $state['column']; $spotX++) {
+			$spotY        = max($want['floor'], max(array_slice($state['skyline'], $spotX, $want['width'])));
+			$distance = abs($spotX - $want['x']);
+			if ([$spotY, $distance] < [$best['y'], $best['distance']]) {
+				$best = ['x' => $spotX, 'y' => $spotY, 'distance' => $distance];
 			}
 		}
 
@@ -486,9 +486,9 @@ class FirstPaintLayout {
 		usort(
 			$keyed,
 			static function (array $left, array $right): int {
-				foreach ($left['key'] as $i => $value) {
-					if ($value !== $right['key'][$i]) {
-						return ($value <=> $right['key'][$i]);
+				foreach ($left['key'] as $index => $value) {
+					if ($value !== $right['key'][$index]) {
+						return ($value <=> $right['key'][$index]);
 					}
 				}
 
@@ -516,7 +516,7 @@ class FirstPaintLayout {
 		$col       = 0;
 		$row       = 0;
 		$rowHeight = 0;
-		foreach ($nodes as $i => $node) {
+		foreach ($nodes as $index => $node) {
 			$cell = self::isCell(node: $node, fromColumns: $fromColumns);
 			if ($cell === false || ($col + 1) > $column) {
 				// A new row: below the tiles placed so far.
@@ -529,13 +529,13 @@ class FirstPaintLayout {
 			}
 
 			if ($cell === true) {
-				$nodes[$i] = ['x' => $col, 'y' => $row, 'w' => 1] + $node;
+				$nodes[$index] = ['x' => $col, 'y' => $row, 'w' => 1] + $node;
 				$col      += 1;
 				$rowHeight = max($rowHeight, (int) $node['h']);
 				continue;
 			}
 
-			$nodes[$i] = ['x' => 0, 'y' => $row, 'w' => $column] + $node;
+			$nodes[$index] = ['x' => 0, 'y' => $row, 'w' => $column] + $node;
 			$row      += (int) $node['h'];
 		}
 

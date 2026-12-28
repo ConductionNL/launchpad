@@ -32,6 +32,7 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
 use OCA\LaunchPad\Service\BulkOperationService;
+use OCA\LaunchPad\Service\BulkRunMode;
 use OCA\LaunchPad\Service\BulkStatusRequest;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\PermissionDeniedException;
@@ -269,8 +270,7 @@ class BulkOperationServiceTest extends TestCase {
 		$result = $this->service->bulkDelete(
 			dashboardUuids: ['parent'],
 			userId: 'admin',
-			dryRun: false,
-			cascade: false
+			mode: new BulkRunMode(dryRun: false, cascade: false)
 		);
 
 		self::assertSame(0, $result['deletedCount']);
@@ -284,19 +284,19 @@ class BulkOperationServiceTest extends TestCase {
 		$dash = $this->makeDashboard(uuid: 'parent', id: 1);
 		$this->dashboardMapper->method('findByUuid')->willReturn($dash);
 		$this->dashboardMapper->method('countChildrenByParent')->willReturn(5);
-		$this->treeService->method('deleteSubtree')->willReturn(6);
+		$this->treeService->expects(self::once())->method('deleteSubtree')->willReturn(6);
 
 		$this->dashboardMapper->expects(self::never())->method('delete');
 
 		$result = $this->service->bulkDelete(
 			dashboardUuids: ['parent'],
 			userId: 'admin',
-			dryRun: false,
-			cascade: true
+			mode: new BulkRunMode(dryRun: false, cascade: true)
 		);
 
 		self::assertSame(6, $result['deletedCount']);
 		self::assertSame(0, $result['skippedCount']);
+		self::assertSame([], $result['errors']);
 	}//end testBulkDeleteCascadeTrueDelegatesToTreeService()
 
 	public function testBulkDeleteRejectsRequestExceedingCap(): void {
@@ -410,7 +410,7 @@ class BulkOperationServiceTest extends TestCase {
 		$result = $this->service->bulkDelete(
 			dashboardUuids: ['uuid-1'],
 			userId: 'admin',
-			dryRun: true
+			mode: new BulkRunMode(dryRun: true, cascade: false)
 		);
 
 		self::assertSame(1, $result['wouldDeleteCount']);
@@ -505,7 +505,7 @@ class BulkOperationServiceTest extends TestCase {
 			dashboardUuids: ['child'],
 			parentUuid: 'p',
 			userId: 'admin',
-			dryRun: true
+			mode: new BulkRunMode(dryRun: true, cascade: false)
 		);
 
 		self::assertSame(1, $result['wouldMoveCount']);
@@ -544,10 +544,10 @@ class BulkOperationServiceTest extends TestCase {
 		);
 		$this->dashboardMapper->method('findByUuid')->willReturn($this->makeDashboard(uuid: 'd1', publicationStatus: Dashboard::STATUS_DRAFT));
 
-		$this->service->bulkDelete(dashboardUuids: ['d1', 'd2'], userId: 'admin', dryRun: true);
-		$this->service->bulkMove(dashboardUuids: ['d1'], parentUuid: null, userId: 'admin', dryRun: true);
+		$this->service->bulkDelete(dashboardUuids: ['d1', 'd2'], userId: 'admin', mode: new BulkRunMode(dryRun: true, cascade: false));
+		$this->service->bulkMove(dashboardUuids: ['d1'], parentUuid: null, userId: 'admin', mode: new BulkRunMode(dryRun: true, cascade: false));
 		$this->service->bulkStatus(dashboardUuids: ['d1'], request: new BulkStatusRequest(publicationStatus: Dashboard::STATUS_PUBLISHED, publishAt: null, dryRun: true), userId: 'admin');
-		$this->service->bulkReindex(dashboardUuids: ['d1', 'd2', 'd3'], userId: 'admin', dryRun: true);
+		$this->service->bulkReindex(dashboardUuids: ['d1', 'd2', 'd3'], userId: 'admin', mode: new BulkRunMode(dryRun: true, cascade: false));
 
 		$params = static fn (string $op, int $count, array $extra=[]): array => ['bulkOperation' => $op, 'dashboardCount' => $count, 'dryRun' => true] + $extra;
 		self::assertSame(
@@ -580,7 +580,7 @@ class BulkOperationServiceTest extends TestCase {
 			['operation' => 'reindex', 'exception' => $failure]
 		);
 
-		$result = $this->service->bulkReindex(dashboardUuids: ['d1'], userId: 'admin', dryRun: true);
+		$result = $this->service->bulkReindex(dashboardUuids: ['d1'], userId: 'admin', mode: new BulkRunMode(dryRun: true, cascade: false));
 
 		self::assertSame([[\OCA\LaunchPad\Activity\Extension::EVENT_UPDATED, true, true]], $seen);
 		self::assertIsArray($result);
@@ -682,7 +682,7 @@ class BulkOperationServiceTest extends TestCase {
 		$result = $this->service->bulkReindex(
 			dashboardUuids: ['d1'],
 			userId: 'admin',
-			dryRun: true
+			mode: new BulkRunMode(dryRun: true, cascade: false)
 		);
 
 		self::assertSame(1, $result['wouldReindexCount']);

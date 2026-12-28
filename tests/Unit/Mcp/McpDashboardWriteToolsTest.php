@@ -235,13 +235,8 @@ class McpDashboardWriteToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testDeleteDashboard(): void {
-		$this->dashboards->method('deleteDashboard')->willReturnCallback(
-			callback: static function (int $dashboardId, string $userId, bool $cascade): void {
-				if ($cascade === false) {
-					throw new DashboardHasChildrenException(childCount: 2);
-				}
-			}
-		);
+		$this->dashboards->method('deleteDashboard')->willThrowException(new DashboardHasChildrenException(childCount: 2));
+		$this->dashboards->expects($this->once())->method('deleteDashboardTree')->with(9, 'alice');
 
 		$refused = $this->tools()->deleteDashboard(args: ['dashboardId' => 9]);
 		$this->assertSame(expected: ['dashboard_has_children', 2], actual: [$refused['error'], $refused['childCount']]);

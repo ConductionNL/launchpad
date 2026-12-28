@@ -479,7 +479,7 @@ export const DEFAULT_SHOW_DAYS = 30
  *
  * @param {Date} now The current moment.
  * @return {string} The `datetime-local` value.
- * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
  */
 export function defaultExpiresAt(now) {
 	const end = new Date(now.getTime() + DEFAULT_SHOW_DAYS * 24 * 60 * 60 * 1000)
@@ -493,7 +493,7 @@ export function defaultExpiresAt(now) {
  * @param {boolean} titleMissing Whether the primary title is empty.
  * @param {string} endTimeError The end-time problem, or ''.
  * @return {string}
- * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+ * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
  */
 export function publishBlockerText(titleMissing, endTimeError) {
 	if (titleMissing) {
@@ -1017,7 +1017,7 @@ export default {
 		 * Why Publish (or Schedule) is disabled, '' when it is not.
 		 *
 		 * @return {string}
-		 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+		 * @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 		 */
 		publishBlocker() {
 			return publishBlockerText(this.titleMissing, this.endTimeError)

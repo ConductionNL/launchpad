@@ -365,15 +365,15 @@ class DashboardPublicationServiceTest extends TestCase {
 		$version = $this->version(number: 4);
 
 		$this->readers = false;
-		$this->service()->afterSave(dashboard: $d, version: $version, userId: 'femke', publish: false);
+		$this->service()->afterSave(dashboard: $d, userId: 'femke', publish: false);
 		$this->assertSame(expected: 4, actual: $d->getPublishedVersionId());
 
 		$this->readers = true;
 		$next = $this->version(number: 5);
-		$this->service()->afterSave(dashboard: $d, version: $next, userId: 'femke', publish: false);
+		$this->service()->afterSave(dashboard: $d, userId: 'femke', publish: false);
 		$this->assertSame(expected: 4, actual: $d->getPublishedVersionId());
 
-		$this->service()->afterSave(dashboard: $d, version: $next, userId: 'femke', publish: true);
+		$this->service()->afterSave(dashboard: $d, userId: 'femke', publish: true);
 		$this->assertSame(expected: 5, actual: $d->getPublishedVersionId());
 	}//end testASaveWithoutReadersPublishes()
 

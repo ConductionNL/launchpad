@@ -64,7 +64,7 @@ class DashboardDiscussionListenerTest extends TestCase {
 	public function testADeletedDashboardWithoutUuidQueuesNothing(): void {
 		$jobs = $this->createMock(IJobList::class);
 		$jobs->expects($this->never())->method('add');
-		$listener = new DashboardDiscussionListener(mirror: $this->createMock(DashboardDiscussionMirror::class), jobList: $jobs);
+		$listener = new DashboardDiscussionListener(mirror: $this->createStub(DashboardDiscussionMirror::class), jobList: $jobs);
 
 		$listener->handle(event: $this->deleted(uuid: ''));
 	}//end testADeletedDashboardWithoutUuidQueuesNothing()

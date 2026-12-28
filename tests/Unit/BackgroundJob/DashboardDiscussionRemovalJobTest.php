@@ -68,7 +68,7 @@ class DashboardDiscussionRemovalJobTest extends TestCase {
 	 * @return void
 	 */
 	private function runJob(DashboardDiscussionMirror $mirror, mixed $argument): void {
-		$job = new DashboardDiscussionRemovalJob(time: $this->createMock(ITimeFactory::class), mirror: $mirror);
+		$job = new DashboardDiscussionRemovalJob(time: $this->createStub(ITimeFactory::class), mirror: $mirror);
 		(new ReflectionMethod($job, 'run'))->invoke($job, $argument);
 	}//end runJob()
 }//end class

@@ -103,6 +103,7 @@ Users MUST be able to add conditional visibility rules to widget placements on d
 - THEN the system MUST create a rule that shows the widget only for users with language set to "nl"
 
 #### Scenario: Create rule with invalid ruleType
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerAddRuleTest.php::testUnknownRuleTypeIsABadRequestNamingTheRuleType (phpunit: an unknown ruleType answers 400 and names ruleType); the rule API is a controller contract with no screen of its own
 - GIVEN widget placement id 10 on alice's dashboard
 - WHEN she sends POST /api/widgets/10/rules with body `{"ruleType": "weather", "ruleConfig": {}, "isInclude": true}`
 - THEN the system SHOULD return HTTP 400 with an error indicating the ruleType is invalid
@@ -128,11 +129,13 @@ Users MUST be able to retrieve all conditional rules for a widget placement they
 - AND each rule MUST include: id, widgetPlacementId, ruleType, ruleConfig, isInclude, createdAt
 
 #### Scenario: List rules for a placement with no rules
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesReturnsAnEmptyListForAnUnruledPlacement (phpunit: an unruled placement answers an empty list); the rule API is a controller contract with no screen of its own
 - GIVEN widget placement id 11 has no conditional rules
 - WHEN the user sends GET /api/widgets/11/rules
 - THEN the system MUST return HTTP 200 with an empty array
 
 #### Scenario: List rules for another user's placement
+@e2e exclude covered by tests/Unit/Controller/RuleApiControllerGetRulesTest.php::testGetRulesAnswersANonOwnerWith403 and ::testGetRulesRefusesANonOwnerWithoutReadingTheRules (phpunit: a non-owner gets 403 and the rules are never read); the rule API is a controller contract with no screen of its own
 - GIVEN widget placement id 10 belongs to alice's dashboard
 - WHEN user "bob" sends GET /api/widgets/10/rules
 - THEN the system MUST return HTTP 403 (via `verifyPlacementOwnership()`)

@@ -280,11 +280,11 @@ class DemoSeedService {
 	}//end prepare()
 
 	/**
-	 * Write the seed's app config, catalogue tiles, birthdays, start dates and files.
+	 * Write the seed's app config, catalogue tiles, birthdays, start dates, files and today's calendar.
 	 *
 	 * @param array<string, mixed> $seed The seed with its texts applied.
 	 *
-	 * @return array<string, mixed> What was written: catalogue, birthdays, startDates and files.
+	 * @return array<string, mixed> What was written: catalogue, birthdays, startDates, files and calendar.
 	 */
 	private function seedContent(array $seed): array {
 		$this->content->mergeAppConfig(values: (array)($seed['appConfig'] ?? []));
@@ -295,6 +295,7 @@ class DemoSeedService {
 			'birthdays'  => $this->parts->accounts->seedBirthdays(entry: (array)($seed['birthdays'] ?? []), today: $today),
 			'startDates' => $this->content->seedStartDates(entry: (array)($seed['startDates'] ?? []), today: $today),
 			'files'      => $this->parts->files->ensureSafely(definition: $seed['files'] ?? null),
+			'calendar'   => ($this->parts->calendar?->seedToday(entry: (array)($seed['calendar'] ?? []), today: $today) ?? []),
 		];
 	}//end seedContent()
 

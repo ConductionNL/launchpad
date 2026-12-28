@@ -3762,5 +3762,16 @@
 			"lotte": -7,
 			"ruud": -10
 		}
+	},
+	"calendar": {
+		"_note": "Calendar today on boards LpToday and LpStart: appointments in each account's personal calendar, always on the day the seed loads (DemoSeedCalendar). Times are local to timeZone.",
+		"timeZone": "Europe/Amsterdam",
+		"events": [
+			{"users": ["pieter", "marieke", "hanneke"], "title": "Permits team stand-up", "start": "09:00", "minutes": 15, "location": "Room 3.12"},
+			{"users": ["pieter", "marieke"], "title": "Havenpark building permit: site visit", "start": "10:30", "minutes": 60, "location": "Havenpark 14"},
+			{"users": ["pieter"], "title": "Call with the applicant about missing drawings", "start": "13:30", "minutes": 30},
+			{"users": ["hanneke"], "title": "Management team meeting", "start": "11:00", "minutes": 90, "location": "Council room"},
+			{"users": ["pieter", "hanneke"], "title": "Turnaround times review", "start": "15:00", "minutes": 45, "location": "Room 2.04"}
+		]
 	}
 }

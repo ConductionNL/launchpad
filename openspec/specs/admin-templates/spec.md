@@ -1095,6 +1095,8 @@ dashboards"). Only Keep personal changes is preselected.
 - **THEN** the window says the template gained Leesbevestiging and Verjaardagen and lost Oud nieuws
 - **AND** it offers the three choices with Keep personal changes selected, says 38 people changed their dashboard, and the button reads "Push to 212 dashboards"
 
+### Requirement: REQ-TMPL-031 A chart, meter or object table of a missing app hides
+
 A `chart`, `gauge` or `object-table` placement with `hideWhenUnavailable: true` SHALL hide when its register is not on
 the instance, as an `object-list` or `stat` does (REQ-TMPL-022). A chart's source is its `dataSource`; a meter's is its
 `source`, or the source of its first segment; an object table's is its `source`. The page's server answer

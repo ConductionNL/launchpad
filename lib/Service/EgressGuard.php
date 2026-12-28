@@ -243,6 +243,17 @@ final class EgressGuard {
 			return array_values(array_map('strval', ($this->resolver)($host)));
 		}
 
+		return $this->addressesOf(records: $this->dnsRecords(host: $host));
+	}//end resolve()
+
+	/**
+	 * The A and AAAA records of a host.
+	 *
+	 * @param string $host The host.
+	 *
+	 * @return array<int, array<string, mixed>>
+	 */
+	private function dnsRecords(string $host): array {
 		// A failed lookup warns; it is left to the connection here, not an error.
 		set_error_handler(callback: static fn (): bool => true);
 		try {
@@ -251,10 +262,17 @@ final class EgressGuard {
 			restore_error_handler();
 		}
 
-		if (is_array(value: $records) === false) {
-			return [];
-		}
+		return is_array(value: $records) === true ? $records : [];
+	}//end dnsRecords()
 
+	/**
+	 * The addresses named by a list of DNS records.
+	 *
+	 * @param array<int, array<string, mixed>> $records The records.
+	 *
+	 * @return string[]
+	 */
+	private function addressesOf(array $records): array {
 		$addresses = [];
 		foreach ($records as $record) {
 			$address = (string) ($record['ip'] ?? $record['ipv6'] ?? '');
@@ -264,5 +282,5 @@ final class EgressGuard {
 		}
 
 		return $addresses;
-	}//end resolve()
+	}//end addressesOf()
 }//end class

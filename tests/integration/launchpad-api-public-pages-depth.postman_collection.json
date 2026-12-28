@@ -130,7 +130,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "{{adminPassword}}"
+                  "value": "{{adminAppPassword}}"
                 }
               ]
             }
@@ -207,7 +207,7 @@
                 },
                 {
                   "key": "password",
-                  "value": "{{adminPassword}}"
+                  "value": "{{adminAppPassword}}"
                 }
               ]
             }

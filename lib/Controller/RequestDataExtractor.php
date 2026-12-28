@@ -85,7 +85,7 @@ class RequestDataExtractor {
 	 * @spec openspec/changes/archive/2026-05-24-retrofit-infrastructure-helpers/tasks.md#task-3
 	 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 	 */
-	public static function extractTileData(IRequest $request): array {
+	public function extractTileData(IRequest $request): array {
 		$data = [];
 		foreach (self::TILE_PARAMS as $field => $param) {
 			$data[$field] = $request->getParam(
@@ -122,7 +122,7 @@ class RequestDataExtractor {
 	 *
 	 * @spec openspec/changes/archive/2026-05-24-retrofit-infrastructure-helpers/tasks.md#task-3
 	 */
-	public static function extractPlacementData(IRequest $request): array {
+	public function extractPlacementData(IRequest $request): array {
 		$data = [];
 		foreach (self::PLACEMENT_FIELDS as $field) {
 			$value = $request->getParam(key: $field);

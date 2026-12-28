@@ -110,7 +110,6 @@ class OrphanedDataCleanupJob extends TimedJob {
 
 		$result = $this->cleanupService->purge(
 			categoryNames: $categories,
-			dryRun: false,
 			userId: null,
 			source: 'job',
 		);

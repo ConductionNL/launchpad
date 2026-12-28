@@ -131,12 +131,10 @@ class CleanupPurgeCommand extends Command {
 			return 0;
 		}
 
-		$result = $this->cleanupService->purge(
-			categoryNames: $categoryNames,
-			dryRun: $dryRun,
-			userId: null,
-			source: 'cli',
-		);
+		$result = match ($dryRun) {
+			true => $this->cleanupService->previewPurge(categoryNames: $categoryNames),
+			false => $this->cleanupService->purge(categoryNames: $categoryNames, userId: null, source: 'cli'),
+		};
 
 		$output->writeln(
 			messages: $this->formatSummary(

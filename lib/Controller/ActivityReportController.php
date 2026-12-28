@@ -142,7 +142,7 @@ class ActivityReportController extends Controller {
 	/**
 	 * PUT the switch: `enabled`, and the `purpose` it serves (required to turn it on).
 	 *
-	 * @param bool        $enabled Whether to turn it on.
+	 * @param bool|null   $enabled Whether to turn it on.
 	 * @param string|null $purpose The purpose; omitted keeps the recorded one.
 	 *
 	 * @return JSONResponse {enabled, purpose}, or 400 naming what is missing.
@@ -150,9 +150,9 @@ class ActivityReportController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.1
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function updatePolicy(bool $enabled=false, ?string $purpose=null): JSONResponse {
+	public function updatePolicy(?bool $enabled=null, ?string $purpose=null): JSONResponse {
 		try {
-			return new JSONResponse($this->policy->configure(enabled: $enabled, purpose: $purpose));
+			return new JSONResponse($this->policy->configure(enabled: $enabled ?? false, purpose: $purpose));
 		} catch (InvalidArgumentException $invalid) {
 			return $this->failure(message: $invalid->getMessage(), statusCode: Http::STATUS_BAD_REQUEST);
 		}

@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(TileLinkValidator::class)]
 #[UsesClass(TileLaunchSettings::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RdpConnectionFields::class)]
 class TileLinkValidatorTest extends TestCase {
 
 	/**

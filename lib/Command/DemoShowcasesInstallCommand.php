@@ -27,6 +27,7 @@ namespace OCA\LaunchPad\Command;
 
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputInterface;
@@ -99,8 +100,7 @@ class DemoShowcasesInstallCommand extends Command {
 		try {
 			$result = $this->showcases->installShowcase(
 				showcaseId: $id,
-				lang: $lang,
-				force: $force
+				options: new ShowcaseInstallOptions(lang: $lang, force: $force)
 			);
 		} catch (Throwable $e) {
 			$output->writeln(messages: self::failureLine(exception: $e, showcaseId: $id));

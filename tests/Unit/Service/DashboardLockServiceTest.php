@@ -442,7 +442,7 @@ class DashboardLockServiceTest extends TestCase {
 
 	/**
 	 * REQ-LOCK-003: admin can release any user's lock through the
-	 * normal DELETE verb (allowAdminOverride defaults to true).
+	 * normal DELETE verb.
 	 */
 	public function testReleaseByAdminSucceedsViaOverride(): void {
 		$existing = $this->makeLock(userId: 'alice');

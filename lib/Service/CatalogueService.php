@@ -49,21 +49,11 @@ use Throwable;
  */
 class CatalogueService {
 	/**
-	 * What a link value must look like, per link type.
+	 * Mints the uuid of a new entry or request.
+	 *
+	 * @var UuidV4
 	 */
-	private const LINK_PATTERNS = [
-		'url' => '#^https?://[^\s/$.?\#].[^\s]*$#i',
-		'app' => '/^[a-z0-9_-]+$/i',
-	];
-
-	/**
-	 * Why a link value is refused, per link type.
-	 */
-	private const LINK_REFUSALS = [
-		'url' => 'Give a web address that starts with http:// or https://.',
-		'app' => 'Give the id of a Nextcloud app.',
-	];
-
+	private readonly UuidV4 $uuids;
 
 	/**
 	 * Most open requests one user may have (REQ-ACAT-003).
@@ -153,6 +143,7 @@ class CatalogueService {
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->uuids = new UuidV4();
 	}//end __construct()
 
 	/**
@@ -200,13 +191,15 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function create(array $input): CatalogueApp {
 		$now = self::now();
 		$app = new CatalogueApp();
 		// Entity setters take their argument positionally.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$app->setUuid(UuidV4::generate());
+		$app->setUuid($this->uuids->mint());
 		$app->setCreatedAt($now);
 		$app->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -266,6 +259,8 @@ class CatalogueService {
 	 * @throws DomainException          When the user already has the most open requests allowed (code `request_limit`).
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-can-ask-for-a-missing-app-req-acat-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function request(string $userId, string $appName, string $purpose): AppRequest {
 		$appName = trim(string: $appName);
@@ -279,7 +274,7 @@ class CatalogueService {
 
 		$request = new AppRequest();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$request->setUuid(UuidV4::generate());
+		$request->setUuid($this->uuids->mint());
 		$request->setRequestedBy($userId);
 		$request->setAppName($appName);
 		$request->setPurpose(trim(string: $purpose));
@@ -468,7 +463,7 @@ class CatalogueService {
 	 */
 	private function apply(CatalogueApp $app, array $input): void {
 		$name = $this->validName(input: $input);
-		[$linkType, $linkValue] = $this->validLink(input: $input);
+		[$linkType, $linkValue] = (new CatalogueLinkRules())->valid(input: $input);
 		$iconType = (string)($input['iconType'] ?? 'class');
 		if (in_array(needle: $iconType, haystack: ['class', 'url'], strict: true) === false) {
 			$iconType = 'class';
@@ -503,46 +498,6 @@ class CatalogueService {
 
 		return $name;
 	}//end validName()
-
-	/**
-	 * The entry's link type and value.
-	 *
-	 * @param array<string, mixed> $input The fields.
-	 *
-	 * @return array{0: string, 1: string} The type (`app` or `url`) and the value.
-	 *
-	 * @throws InvalidArgumentException When the type or the value is invalid.
-	 */
-	private function validLink(array $input): array {
-		$linkType  = (string)($input['linkType'] ?? 'url');
-		$linkValue = trim(string: (string)($input['linkValue'] ?? ''));
-		$refusal   = $this->linkRefusal(linkType: $linkType, linkValue: $linkValue);
-		if ($refusal !== null) {
-			throw new InvalidArgumentException(message: $refusal);
-		}
-
-		return [$linkType, $linkValue];
-	}//end validLink()
-
-	/**
-	 * Why a link is refused, or null when it is valid.
-	 *
-	 * @param string $linkType  `app` or `url`.
-	 * @param string $linkValue The app id or the web address.
-	 *
-	 * @return string|null
-	 */
-	private function linkRefusal(string $linkType, string $linkValue): ?string {
-		if (isset(self::LINK_PATTERNS[$linkType]) === false) {
-			return 'The address is a Nextcloud app or a web address.';
-		}
-
-		if (preg_match(pattern: self::LINK_PATTERNS[$linkType], subject: $linkValue) !== 1) {
-			return self::LINK_REFUSALS[$linkType];
-		}
-
-		return null;
-	}//end linkRefusal()
 
 	/**
 	 * A list of distinct, non-empty group ids.

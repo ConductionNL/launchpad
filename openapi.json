@@ -176,6 +176,10 @@
             "description": "`GET` and `PUT /api/admin/discoverable-services`, for LaunchPad administrators only."
         },
         {
+            "name": "embed-telemetry-api",
+            "description": "Admin endpoints for the embed usage telemetry switch."
+        },
+        {
             "name": "embed-token-api",
             "description": "Admin endpoints for embed tokens."
         },
@@ -844,7 +848,10 @@
                                 "type": "object",
                                 "properties": {
                                     "enabled": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "Whether to turn it on."
                                     },
                                     "purpose": {
@@ -2444,7 +2451,10 @@
                                         "description": "Optional locale (always resolves to `nl` in v1; REQ-DEMO-007)."
                                     },
                                     "force": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "Force reinstallation, removing the existing dashboard if any."
                                     }
                                 }
@@ -3001,7 +3011,10 @@
                                 "type": "object",
                                 "properties": {
                                     "preserveUuids": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "When true, fail on UUID collision."
                                     }
                                 }
@@ -3610,7 +3623,10 @@
                                 "type": "object",
                                 "properties": {
                                     "enabled": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "Whether the start page is on."
                                     },
                                     "token": {
@@ -4391,7 +4407,10 @@
                                         "description": "The permission level."
                                     },
                                     "isDefault": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "Whether default."
                                     }
                                 },
@@ -4817,11 +4836,17 @@
                                         "description": "`'overwrite'`, `'merge'` or `'add_only'`."
                                     },
                                     "dryRun": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "When true (default), report without mutating."
                                     },
                                     "publishCopies": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "Whether every changed copy publishes its new version (\"Publish all copies\")."
                                     }
                                 }
@@ -5071,7 +5096,10 @@
                                 "type": "object",
                                 "properties": {
                                     "optedOut": {
-                                        "type": "boolean",
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
                                         "description": "`true` to stop counting the caller's visits."
                                     },
                                     "userId": {
@@ -10525,12 +10553,12 @@
         },
         "/embed-settings/telemetry": {
             "get": {
-                "operationId": "embed-token-api-telemetry",
+                "operationId": "embed-telemetry-api-show",
                 "x-launchpad-stability": "internal",
                 "summary": "Whether embed usage telemetry is collected",
                 "description": "GET /api/embed-settings/telemetry — whether embed usage telemetry is collected. Needs an administrator, or a user the matching admin setting is delegated to.",
                 "tags": [
-                    "embed-token-api"
+                    "embed-telemetry-api"
                 ],
                 "responses": {
                     "200": {
@@ -10561,12 +10589,12 @@
                 }
             },
             "put": {
-                "operationId": "embed-token-api-set-telemetry",
+                "operationId": "embed-telemetry-api-update",
                 "x-launchpad-stability": "internal",
                 "summary": "Turn embed usage telemetry on or off",
                 "description": "PUT /api/embed-settings/telemetry — turn embed usage telemetry on or off; the change is audited. Needs an administrator, or a user the matching admin setting is delegated to.",
                 "tags": [
-                    "embed-token-api"
+                    "embed-telemetry-api"
                 ],
                 "requestBody": {
                     "required": true,

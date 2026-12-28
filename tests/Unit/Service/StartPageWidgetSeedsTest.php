@@ -20,6 +20,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\StartPageWidgetSeeds;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
  */
 #[CoversClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WorkingDayLayout::class)]
 class StartPageWidgetSeedsTest extends TestCase {
 
 	/**
@@ -146,7 +148,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutBrandTilesTheRestStays(): void {
-		$seeds = StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: [['widgetId' => 'files', 'tile' => null]]);
+		$seeds = (new StartPageWidgetSeeds(l10n: $this->l10n()))->seeds(brandTiles: [['widgetId' => 'files', 'tile' => null]]);
 
 		$this->assertCount(expectedCount: 10, haystack: $seeds);
 		$this->assertSame(expected: [], actual: array_filter(array_column($seeds, 'tile')));
@@ -159,8 +161,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutTheMailAppNoUnreadMailIsSeeded(): void {
-		$seeds = StartPageWidgetSeeds::seeds(
-			l10n: $this->l10n(),
+		$seeds = (new StartPageWidgetSeeds(l10n: $this->l10n()))->seeds(
 			brandTiles: [],
 			isEnabled: static fn (string $appId): bool => $appId !== 'mail'
 		);
@@ -180,7 +181,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithTheMailAppUnreadMailIsSeeded(): void {
-		$seeds = StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: [], isEnabled: static fn (string $appId): bool => true);
+		$seeds = (new StartPageWidgetSeeds(l10n: $this->l10n()))->seeds(brandTiles: [], isEnabled: static fn (string $appId): bool => true);
 
 		$this->assertContains(needle: 'nc-widget', haystack: array_column($seeds, 'widgetId'));
 	}//end testWithTheMailAppUnreadMailIsSeeded()
@@ -222,7 +223,7 @@ class StartPageWidgetSeedsTest extends TestCase {
 
 		$brands[] = ['widgetId' => 'files', 'tile' => null];
 
-		return StartPageWidgetSeeds::seeds(l10n: $this->l10n(), brandTiles: $brands);
+		return (new StartPageWidgetSeeds(l10n: $this->l10n()))->seeds(brandTiles: $brands);
 	}//end seeds()
 
 	/**

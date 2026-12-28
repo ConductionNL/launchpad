@@ -297,38 +297,47 @@ class MetadataService {
 	}//end patchOptions()
 
 	/**
-	 * Delete a field definition (REQ-MDFL-003).
+	 * Delete a field definition that holds no values (REQ-MDFL-003).
 	 *
-	 * Soft-by-default: when the field has dependent value rows the
-	 * caller MUST opt in via `$cascade = true`, otherwise a 409 is
-	 * raised.
+	 * Soft-by-default: when the field has dependent value rows a 409 is
+	 * raised, and the caller deletes it with deleteFieldDefinitionWithValues().
 	 *
 	 * @param int $id The field id.
-	 * @param bool $cascade Whether to cascade-delete dependent values.
 	 *
 	 * @return bool True on success.
 	 *
 	 * @throws DoesNotExistException When the field is missing.
-	 * @throws MetadataFieldHasValuesException When values exist and
-	 *                                         cascade is false.
+	 * @throws MetadataFieldHasValuesException When values exist.
 	 *
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
-	public function deleteFieldDefinition(int $id, bool $cascade = false): bool {
+	public function deleteFieldDefinition(int $id): bool {
 		$field = $this->fieldMapper->findById(id: $id);
 		$valueCount = $this->fieldMapper->countValuesForField(fieldId: $id);
 
-		if ($valueCount > 0 && $cascade === false) {
+		if ($valueCount > 0) {
 			throw new MetadataFieldHasValuesException(valueCount: $valueCount);
-		}
-
-		if ($cascade === true) {
-			return $this->fieldMapper->deleteWithCascade(fieldId: $id);
 		}
 
 		$this->fieldMapper->delete(entity: $field);
 		return true;
 	}//end deleteFieldDefinition()
+
+	/**
+	 * Delete a field definition together with its dependent values (REQ-MDFL-003, cascade).
+	 *
+	 * @param int $id The field id.
+	 *
+	 * @return bool True on success.
+	 *
+	 * @throws DoesNotExistException When the field is missing.
+	 *
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	public function deleteFieldDefinitionWithValues(int $id): bool {
+		$this->fieldMapper->findById(id: $id);
+		return $this->fieldMapper->deleteWithCascade(fieldId: $id);
+	}//end deleteFieldDefinitionWithValues()
 
 	/**
 	 * Read every metadata value for the dashboard, as a flat key→value
@@ -532,8 +541,7 @@ class MetadataService {
 
 			$matching = [];
 			foreach ($this->valueMapper->findByField(fieldId: (int)$field->getId()) as $row) {
-				if (self::matchesCriterion(
-					field: $field,
+				if ($field->matches(
 					storedValue: $row->getValue(),
 					criterion: $criterion
 				) === true
@@ -649,199 +657,6 @@ class MetadataService {
 
 		return null;
 	}//end rowUuid()
-
-	/**
-	 * Per-criterion match logic.
-	 *
-	 * @param MetadataField $field The field definition.
-	 * @param string $storedValue The persisted value string.
-	 * @param mixed $criterion The raw filter value.
-	 *
-	 * @return bool True when the value satisfies the criterion.
-	 */
-	private static function matchesCriterion(
-		MetadataField $field,
-		string $storedValue,
-		mixed $criterion,
-	): bool {
-		return match ($field->getType()) {
-			MetadataField::TYPE_NUMBER => self::matchesNumberRange(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			MetadataField::TYPE_DATE => self::matchesDateRange(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			MetadataField::TYPE_MULTI_SELECT => self::matchesMultiSelect(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			default => self::matchesExact(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-		};
-	}//end matchesCriterion()
-
-	/**
-	 * Exact-string match for text / select / boolean.
-	 *
-	 * @param string $stored The persisted value.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on equality.
-	 */
-	private static function matchesExact(string $stored, mixed $criterion): bool {
-		if (is_array($criterion) === true) {
-			return false;
-		}
-
-		return ($stored === (string)$criterion);
-	}//end matchesExact()
-
-	/**
-	 * Numeric range filter — supports `min` / `max` (inclusive) or
-	 * scalar exact-match.
-	 *
-	 * @param string $stored The persisted decimal string.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on match.
-	 */
-	private static function matchesNumberRange(string $stored, mixed $criterion): bool {
-		if (is_numeric(value: $stored) === false) {
-			return false;
-		}
-
-		$value = (float)$stored;
-
-		if (is_array($criterion) === true) {
-			return self::withinNumberRange(value: $value, range: $criterion);
-		}
-
-		if (is_numeric(value: $criterion) === false) {
-			return false;
-		}
-
-		return ($value === (float)$criterion);
-	}//end matchesNumberRange()
-
-	/**
-	 * Whether a number lies inside an inclusive `min` / `max` range;
-	 * a missing bound does not limit.
-	 *
-	 * @param float                $value The stored number.
-	 * @param array<string, mixed> $range The `min` / `max` criterion.
-	 *
-	 * @return bool True when inside the range.
-	 */
-	private static function withinNumberRange(float $value, array $range): bool {
-		if (array_key_exists(key: 'min', array: $range) === true
-			&& $value < (float)$range['min']
-		) {
-			return false;
-		}
-
-		if (array_key_exists(key: 'max', array: $range) === true
-			&& $value > (float)$range['max']
-		) {
-			return false;
-		}
-
-		return true;
-	}//end withinNumberRange()
-
-	/**
-	 * Date range filter — supports `after` / `before` (inclusive) or
-	 * exact-match.
-	 *
-	 * @param string $stored The persisted ISO-8601 date.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on match.
-	 */
-	private static function matchesDateRange(string $stored, mixed $criterion): bool {
-		if (is_array($criterion) === true) {
-			return self::withinDateRange(stored: $stored, range: $criterion);
-		}
-
-		return ($stored === (string)$criterion);
-	}//end matchesDateRange()
-
-	/**
-	 * Whether an ISO-8601 date lies inside an inclusive `after` / `before`
-	 * range; a missing bound does not limit.
-	 *
-	 * @param string               $stored The persisted ISO-8601 date.
-	 * @param array<string, mixed> $range  The `after` / `before` criterion.
-	 *
-	 * @return bool True when inside the range.
-	 */
-	private static function withinDateRange(string $stored, array $range): bool {
-		return self::isOnOrAfter(stored: $stored, range: $range) === true
-			&& self::isOnOrBefore(stored: $stored, range: $range) === true;
-	}//end withinDateRange()
-
-	/**
-	 * Whether an ISO-8601 date is not before the range's `after` bound.
-	 *
-	 * @param string               $stored The persisted ISO-8601 date.
-	 * @param array<string, mixed> $range  The `after` / `before` criterion.
-	 *
-	 * @return bool True when there is no bound or the date is on or after it.
-	 */
-	private static function isOnOrAfter(string $stored, array $range): bool {
-		if (array_key_exists(key: 'after', array: $range) === false) {
-			return true;
-		}
-
-		return strcmp(string1: $stored, string2: (string)$range['after']) >= 0;
-	}//end isOnOrAfter()
-
-	/**
-	 * Whether an ISO-8601 date is not after the range's `before` bound.
-	 *
-	 * @param string               $stored The persisted ISO-8601 date.
-	 * @param array<string, mixed> $range  The `after` / `before` criterion.
-	 *
-	 * @return bool True when there is no bound or the date is on or before it.
-	 */
-	private static function isOnOrBefore(string $stored, array $range): bool {
-		if (array_key_exists(key: 'before', array: $range) === false) {
-			return true;
-		}
-
-		return strcmp(string1: $stored, string2: (string)$range['before']) <= 0;
-	}//end isOnOrBefore()
-
-	/**
-	 * Multi-select containment: the stored value is a JSON array;
-	 * the criterion is matched as substring of the JSON encoding so
-	 * `?metadata.tags=news` matches an array containing `"news"`.
-	 *
-	 * Documented limitation in design.md (D6 risks): the substring
-	 * match is sufficient for the MVP; v2 will switch to JSON_CONTAINS
-	 * or PHP-side array containment.
-	 *
-	 * @param string $stored The persisted JSON-array string.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on match.
-	 */
-	private static function matchesMultiSelect(string $stored, mixed $criterion): bool {
-		if (is_array($criterion) === true) {
-			return false;
-		}
-
-		$needle = (string)$criterion;
-		$decoded = json_decode(json: $stored, associative: true);
-		if (is_array($decoded) === true) {
-			return in_array(needle: $needle, haystack: $decoded, strict: true);
-		}
-
-		return str_contains(haystack: $stored, needle: $needle);
-	}//end matchesMultiSelect()
 
 	/**
 	 * Validate the slug shape: lowercase alphanumeric + underscore,

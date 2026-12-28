@@ -60,7 +60,7 @@ class RequestDataExtractorTest extends TestCase {
 				'gridX' => 0,
 				'gridY' => 0,
 			],
-			actual: RequestDataExtractor::extractTileData($this->request(params: []))
+			actual: (new RequestDataExtractor())->extractTileData($this->request(params: []))
 		);
 		$this->assertSame(
 			expected: [
@@ -85,7 +85,7 @@ class RequestDataExtractorTest extends TestCase {
 				'gridX' => 3,
 				'gridY' => 4,
 			],
-			actual: RequestDataExtractor::extractTileData($this->request(params: [
+			actual: (new RequestDataExtractor())->extractTileData($this->request(params: [
 				'title' => 'Mail', 'icon' => 'mail.svg', 'iconType' => 'url', 'bgColor' => '#000000',
 				'textColor' => '#111111', 'txtColor' => 'ignored', 'linkType' => 'url', 'linkValue' => 'https://x',
 				'linkTarget' => 'side-panel', 'gridX' => '3', 'gridY' => 4.7,
@@ -101,7 +101,7 @@ class RequestDataExtractorTest extends TestCase {
 	 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 	 */
 	public function testTileDataKeepsAGivenSize(): void {
-		$data = RequestDataExtractor::extractTileData($this->request(params: ['gridWidth' => 1, 'gridHeight' => '1']));
+		$data = (new RequestDataExtractor())->extractTileData($this->request(params: ['gridWidth' => 1, 'gridHeight' => '1']));
 		$this->assertSame(expected: 1, actual: $data['gridWidth']);
 		$this->assertSame(expected: 1, actual: $data['gridHeight']);
 	}
@@ -114,17 +114,17 @@ class RequestDataExtractorTest extends TestCase {
 	 * @spec openspec/specs/app-tile-widget/spec.md#requirement-the-tile-form-starts-with-app-or-link-req-apptile-004
 	 */
 	public function testTileDataLeavesOutAnUnusableSize(): void {
-		$data = RequestDataExtractor::extractTileData($this->request(params: ['gridWidth' => 0, 'gridHeight' => 'big']));
+		$data = (new RequestDataExtractor())->extractTileData($this->request(params: ['gridWidth' => 0, 'gridHeight' => 'big']));
 		$this->assertArrayNotHasKey(key: 'gridWidth', array: $data);
 		$this->assertArrayNotHasKey(key: 'gridHeight', array: $data);
-		$data = RequestDataExtractor::extractTileData($this->request(params: ['gridWidth' => -2]));
+		$data = (new RequestDataExtractor())->extractTileData($this->request(params: ['gridWidth' => -2]));
 		$this->assertArrayNotHasKey(key: 'gridWidth', array: $data);
 	}
 
 	public function testPlacementDataKeepsOnlyGivenFields(): void {
 		$this->assertSame(
 			expected: ['gridX' => 1, 'isVisible' => false, 'content' => '', 'acknowledgementContentVersion' => 2],
-			actual: RequestDataExtractor::extractPlacementData($this->request(params: [
+			actual: (new RequestDataExtractor())->extractPlacementData($this->request(params: [
 				'acknowledgementContentVersion' => 2, 'content' => '', 'isVisible' => false, 'gridX' => 1,
 				'gridY' => null, 'announcementKey' => 'k',
 			]))

@@ -36,10 +36,12 @@ namespace OCA\LaunchPad\Command;
 use OCA\LaunchPad\Kernel\Contracts\CommandServiceInterface;
 use OCP\IUserSession;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Helper\QuestionHelper;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\ConsoleOutputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\Console\Question\ConfirmationQuestion;
 use Throwable;
 
 /**
@@ -205,6 +207,24 @@ abstract class CommandBase extends Command {
 	final protected function isNoInteraction(InputInterface $input): bool {
 		return (bool)$input->getOption(name: 'no-interaction');
 	}//end isNoInteraction()
+
+	/**
+	 * Ask a yes/no question on the console; anything but yes is no.
+	 *
+	 * @param array{input: InputInterface, output: OutputInterface} $console  The CLI input and output the question is asked on.
+	 * @param string                                                $question The question, ending in its `[y/N]` hint.
+	 *
+	 * @return boolean True when the operator answered yes.
+	 */
+	final protected function confirm(array $console, string $question): bool {
+		$helper = new QuestionHelper();
+
+		return (bool)$helper->ask(
+			input: $console['input'],
+			output: $console['output'],
+			question: new ConfirmationQuestion(question: $question, default: false)
+		);
+	}//end confirm()
 
 	/**
 	 * Emit a successful payload as either JSON envelope (when `--json`)

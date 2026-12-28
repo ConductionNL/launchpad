@@ -55,13 +55,11 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Calendar + HTTP + cache +
  *                                                 config + logging are all
  *                                                 unavoidable here.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Aggregation of multiple
- *                                                   sources + recurring-
- *                                                   event expansion + SSRF
- *                                                   guard naturally pushes
- *                                                   total complexity past
- *                                                   the project default.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Aggregating several sources, recurring-event
+ *                                                   expansion and the SSRF guard pushes total
+ *                                                   complexity past the project default.
  * @SuppressWarnings(PHPMD.TooManyMethods) One small method per calendar source and recurrence step.
+ * @SuppressWarnings(PHPMD.StaticAccess) CalendarFetchResult is a stateless helper of pure functions; Sabre's Reader is a static API.
  */
 class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	/**
@@ -178,7 +176,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		];
 
 		if ($internalCalendars !== []) {
-			$result = $this->appendResult(
+			$result = CalendarFetchResult::merged(
 				result: $result,
 				source: $this->fetchInternalEvents(principals: $internalCalendars, from: $from, to: $to)
 			);
@@ -188,7 +186,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		if ($externalIcsUrls !== []) {
 			$external = $this->fetchExternalIcsEvents(urls: $externalIcsUrls, from: $from, to: $to);
 			$blocked  = ($external['blocked'] ?? []);
-			$result   = $this->appendResult(result: $result, source: $external);
+			$result   = CalendarFetchResult::merged(result: $result, source: $external);
 		}
 
 		$events = [
@@ -201,21 +199,6 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 
 		return $events;
 	}//end getEvents()
-
-	/**
-	 * One source's events and failures appended to those gathered so far.
-	 *
-	 * @param array{events: array<int, array<string, mixed>>, failures: array<int, string>} $result The result so far.
-	 * @param array{events: array<int, array<string, mixed>>, failures: array<int, string>} $source One source's result.
-	 *
-	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
-	 */
-	private function appendResult(array $result, array $source): array {
-		return [
-			'events' => array_merge($result['events'], $source['events']),
-			'failures' => array_merge($result['failures'], $source['failures']),
-		];
-	}//end appendResult()
 
 	/**
 	 * Events ordered by their ISO start.
@@ -300,54 +283,72 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 */
 	public function fetchInternalEvents(array $principals, string $from, string $to): array {
 		if ($this->calendarMgr === null) {
-			return [
-				'events' => [],
-				'failures' => [],
-			];
+			return CalendarFetchResult::build(events: []);
 		}
 
 		$timerange = $this->parseTimerange(from: $from, to: $to);
 		if ($timerange === null) {
-			return [
-				'events' => [],
-				'failures' => ['internal: invalid date range'],
-			];
+			return CalendarFetchResult::build(events: [], failure: 'internal: invalid date range');
 		}
 
 		try {
-			$matches = [
-				...$this->searchTimerange(calendars: $this->calendarMgr, timerange: $timerange),
-				...($this->subscriptions?->search(calendars: $this->calendarMgr, timerange: $timerange, principals: $principals) ?? []),
-			];
+			$matches = $this->internalMatches(calendars: $this->calendarMgr, search: ['timerange' => $timerange, 'principals' => $principals]);
 		} catch (Throwable $exception) {
-			$this->logger->warning(
-				message: 'Calendar widget internal search failed: ' . $exception->getMessage()
+			return CalendarFetchResult::internalFailure(
+				exception: $exception,
+				log: ['logger' => $this->logger, 'message' => 'Calendar widget internal search failed: ']
 			);
-			return [
-				'events' => [],
-				'failures' => ['internal: ' . $exception->getMessage()],
-			];
 		}
 
+		return $this->internalEvents(matches: $matches, principals: $principals);
+	}//end fetchInternalEvents()
+
+	/**
+	 * The search matches of the reader's calendars and their subscriptions in the time range.
+	 *
+	 * @param IManager             $calendars The calendar manager.
+	 * @param array<string, mixed> $search    The search time range (`timerange`) and the calendar principal/key URIs (`principals`).
+	 *
+	 * @psalm-param array{timerange: array{start: DateTimeImmutable, end: DateTimeImmutable}, principals: array<int, string>} $search
+	 *
+	 * @return array<int, mixed>
+	 *
+	 * @throws Throwable When the calendar manager or a subscription search fails.
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
+	 */
+	private function internalMatches(IManager $calendars, array $search): array {
+		return [
+			...$this->searchTimerange(calendars: $calendars, timerange: $search['timerange']),
+			...($this->subscriptions?->search(calendars: $calendars, timerange: $search['timerange'], principals: $search['principals']) ?? []),
+		];
+	}//end internalMatches()
+
+	/**
+	 * The events of the matches in the placement's scope; a reading failure is logged and reported, never thrown.
+	 *
+	 * @param array<int, mixed>  $matches    The search matches.
+	 * @param array<int, string> $principals Calendar principal/key URIs.
+	 *
+	 * @return array{events: array<int, array<string, mixed>>, failures: array<int, string>}
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md
+	 */
+	private function internalEvents(array $matches, array $principals): array {
 		try {
-			$events = $this->eventsInScope(matches: $matches, principals: $principals);
+			return CalendarFetchResult::build(events: $this->eventsInScope(matches: $matches, principals: $principals));
 		} catch (Throwable $exception) {
 			// Never fail the widget over reading the results; the real error goes to the log.
-			$this->logger->warning(
-				message: 'Calendar widget: reading internal events failed: ' . $exception->getMessage(),
-				context: ['exception' => $exception]
+			return CalendarFetchResult::internalFailure(
+				exception: $exception,
+				log: [
+					'logger' => $this->logger,
+					'message' => 'Calendar widget: reading internal events failed: ',
+					'context' => ['exception' => $exception],
+				]
 			);
-			return [
-				'events' => [],
-				'failures' => ['internal: ' . $exception->getMessage()],
-			];
 		}
-
-		return [
-			'events' => $events,
-			'failures' => [],
-		];
-	}//end fetchInternalEvents()
+	}//end internalEvents()
 
 	/**
 	 * The search time range; NULL (logged) when either bound is malformed.
@@ -993,7 +994,6 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		if ($title !== '') {
 			$resolvedTitle = $title;
 		}
-
 
 		return [
 			'uid' => (string)($uidVal ?? ''),

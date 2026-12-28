@@ -118,30 +118,42 @@ class TenantThemeApiController extends Controller {
 	/**
 	 * Delete a theme; one that tokens use only with `force`.
 	 *
-	 * @param string $id    The theme id.
-	 * @param bool   $force Delete even when tokens use it.
+	 * The `force` query parameter deletes a theme tokens still use.
+	 *
+	 * @param string $id The theme id.
 	 *
 	 * @return JSONResponse 200, 409 while tokens use it, 404 for an unknown theme.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function destroy(string $id, bool $force=false): JSONResponse {
-		return $this->asAdmin(
-			action: function () use ($id, $force): JSONResponse {
-				$result = $this->themes->deleteTheme(id: $id, force: $force);
-				if ($result === null) {
-					return self::notFound();
-				}
-
-				if (($result['status'] ?? null) === 'error') {
-					return new JSONResponse(data: $result, statusCode: Http::STATUS_CONFLICT);
-				}
-
-				return new JSONResponse(data: $result);
-			}
-		);
+	public function destroy(string $id): JSONResponse {
+		return $this->asAdmin(action: fn (): JSONResponse => $this->deleteResponse(id: $id));
 	}//end destroy()
+
+	/**
+	 * The response to deleting a theme: the result, 409 on an error result, 404 for an unknown theme.
+	 *
+	 * @param string $id The theme id.
+	 *
+	 * @return JSONResponse
+	 */
+	private function deleteResponse(string $id): JSONResponse {
+		$force  = filter_var(($this->request->getParams()['force'] ?? false), FILTER_VALIDATE_BOOLEAN);
+		$result = match ($force) {
+			true    => $this->themes->forceDeleteTheme(id: $id),
+			default => $this->themes->deleteTheme(id: $id),
+		};
+		if ($result === null) {
+			return self::notFound();
+		}
+
+		if (($result['status'] ?? null) === 'error') {
+			return new JSONResponse(data: $result, statusCode: Http::STATUS_CONFLICT);
+		}
+
+		return new JSONResponse(data: $result);
+	}//end deleteResponse()
 
 	/**
 	 * Run an action as the signed-in admin; 401/403 otherwise, 503 without OpenRegister.

@@ -287,7 +287,7 @@ class OrphanedDataCleanupServiceTest extends TestCase {
 		$this->cache->expects($this->never())->method('remove');
 		$this->activity->expects($this->never())->method('publish');
 
-		$result = $this->service->purge(categoryNames: [], dryRun: true);
+		$result = $this->service->previewPurge(categoryNames: []);
 
 		$this->assertTrue(condition: $result->isDryRun());
 		$this->assertSame(expected: 5, actual: $result->getTotalRows());
@@ -318,7 +318,6 @@ class OrphanedDataCleanupServiceTest extends TestCase {
 
 		$this->service->purge(
 			categoryNames: [],
-			dryRun: false,
 			userId: 'admin',
 			source: 'cli'
 		);

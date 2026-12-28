@@ -102,7 +102,7 @@ class CommandFallbacksTest extends TestCase {
 		$service = $this->createMock(OrphanedDataCleanupService::class);
 		$service->expects($this->once())
 			->method('purge')
-			->with([], false, null, 'cli')
+			->with([], null, 'cli')
 			->willReturn(
 				new CleanupResult(byCategory: ['placements' => 2, 'shares' => 0], totalRows: 2, durationMs: 1, dryRun: false, scannedAt: '2026-01-01T00:00:00Z')
 			);

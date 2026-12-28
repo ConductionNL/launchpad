@@ -30,10 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Exception\InvalidPeopleRequestException;
-use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
 use OCP\IGroupManager;
 use OCP\IURLGenerator;
@@ -77,18 +75,8 @@ class PeopleWidgetService {
 	 *
 	 * @var int
 	 */
-	public const AVATAR_SIZE_PX = 128;
+	public const AVATAR_SIZE_PX = PeopleProfileProjector::AVATAR_SIZE_PX;
 
-	/**
-	 * Standard `IAccountManager` properties projected into the response.
-	 *
-	 * Order is irrelevant — the response is a flat object — but the
-	 * constant doubles as the iteration list inside
-	 * {@see self::buildAccountFields()} so we keep it tightly scoped to
-	 * properties the widget actually surfaces.
-	 *
-	 * @var string[]
-	 */
 	/**
 	 * Most name and email matches one search reads (REQ-PEX-003).
 	 *
@@ -118,19 +106,12 @@ class PeopleWidgetService {
 	 */
 	private ?string $viewerId = null;
 
-	private const STANDARD_PROPERTIES = [
-		IAccountManager::PROPERTY_PHONE,
-		IAccountManager::PROPERTY_ADDRESS,
-		IAccountManager::PROPERTY_WEBSITE,
-		IAccountManager::PROPERTY_TWITTER,
-		IAccountManager::PROPERTY_FEDIVERSE,
-		IAccountManager::PROPERTY_ORGANISATION,
-		IAccountManager::PROPERTY_ROLE,
-		IAccountManager::PROPERTY_HEADLINE,
-		IAccountManager::PROPERTY_BIOGRAPHY,
-		IAccountManager::PROPERTY_PRONOUNS,
-		IAccountManager::PROPERTY_BIRTHDATE,
-	];
+	/**
+	 * Builds the profile card of one person (REQ-PPL-004, REQ-PEX-004).
+	 *
+	 * @var PeopleProfileProjector
+	 */
+	private readonly PeopleProfileProjector $profiles;
 
 	/**
 	 * Constructor.
@@ -147,11 +128,17 @@ class PeopleWidgetService {
 	public function __construct(
 		private readonly IUserManager $userManager,
 		private readonly IGroupManager $groupManager,
-		private readonly IAccountManager $accountManager,
-		private readonly IURLGenerator $urlGenerator,
+		IAccountManager $accountManager,
+		IURLGenerator $urlGenerator,
 		private readonly AdminTemplateService $adminTemplateService,
 		private readonly ProfileFieldService $profileFields,
 	) {
+		$this->profiles = new PeopleProfileProjector(
+			accountManager: $accountManager,
+			urlGenerator: $urlGenerator,
+			adminTemplateService: $adminTemplateService,
+			profileFields: $profileFields
+		);
 	}//end __construct()
 
 	/**
@@ -783,14 +770,7 @@ class PeopleWidgetService {
 	 * @return int|null Days until the next birthday, null when there is none to see.
 	 */
 	private function daysToVisibleBirthday(IUser $user): ?int {
-		try {
-			$account = $this->accountManager->getAccount(user: $user);
-		} catch (Exception) {
-			return null;
-		}
-
-		$value = $this->visibleValue(account: $account, property: IAccountManager::PROPERTY_BIRTHDATE, ownerId: $user->getUID(), viewerId: $this->viewerId);
-		return self::computeDaysToBirthday(birthdate: $value);
+		return $this->profiles->daysToVisibleBirthday(user: $user, viewerId: $this->viewerId);
 	}//end daysToVisibleBirthday()
 
 	/**
@@ -824,155 +804,9 @@ class PeopleWidgetService {
 	 * @spec   openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
 	 */
 	public function buildUserProfile(IUser $user, bool $showBirthdays, ?string $viewerId=null): array {
-		$uid = $user->getUID();
-
-		$profile = [
-			'uid' => $uid,
-			'displayName' => $user->getDisplayName(),
-			'avatarUrl' => $this->buildAvatarUrl(uid: $uid),
-			'groups' => array_values(
-				array: $this->adminTemplateService->getUserGroupIdsFor(userId: $uid)
-			),
-		];
-
-		$email = $user->getEMailAddress();
-		if (is_string(value: $email) === true && $email !== '') {
-			$profile['email'] = $email;
-		}
-
-		$accountFields = $this->buildAccountFields(user: $user, showBirthdays: $showBirthdays, viewerId: $viewerId);
-
-		return array_merge($profile, $accountFields);
+		return $this->profiles->buildUserProfile(
+			user: $user,
+			audience: new ProfileAudience(showBirthdays: $showBirthdays, viewerId: ($viewerId ?? $this->viewerId))
+		);
 	}//end buildUserProfile()
-
-	/**
-	 * Read the standard `IAccountManager` properties for a user, omitting
-	 * empty values. Birthdate is normalised to ISO-8601.
-	 *
-	 * @param IUser       $user          The user.
-	 * @param bool        $showBirthdays When false, the birthdate property is
-	 *                                   skipped even if set.
-	 * @param string|null $viewerId      Who the fields are for; null: the current listing's viewer.
-	 *
-	 * @return array<string, string>
-	 */
-	private function buildAccountFields(IUser $user, bool $showBirthdays, ?string $viewerId=null): array {
-		try {
-			$account = $this->accountManager->getAccount(user: $user);
-		} catch (Exception $e) {
-			return [];
-		}
-
-		$fields = [];
-		foreach (self::shownProperties(showBirthdays: $showBirthdays) as $property) {
-			$value = $this->visibleValue(account: $account, property: $property, ownerId: $user->getUID(), viewerId: $viewerId ?? $this->viewerId);
-			$fields += self::accountField(property: $property, value: $value);
-		}
-
-		return $fields;
-	}//end buildAccountFields()
-
-	/**
-	 * The standard properties to show, without the birthdate when
-	 * birthdays are switched off.
-	 *
-	 * @param bool $showBirthdays Whether birthdates show.
-	 *
-	 * @return string[] The properties, in display order.
-	 */
-	private static function shownProperties(bool $showBirthdays): array {
-		if ($showBirthdays === true) {
-			return self::STANDARD_PROPERTIES;
-		}
-
-		return array_values(
-			array: array_filter(
-				array: self::STANDARD_PROPERTIES,
-				callback: static fn (string $property): bool => $property !== IAccountManager::PROPERTY_BIRTHDATE
-			)
-		);
-	}//end shownProperties()
-
-	/**
-	 * One account field for the profile: none for an empty value or an
-	 * unparsable birthdate; the birthdate normalised to ISO.
-	 *
-	 * @param string      $property The account property.
-	 * @param string|null $value    Its visible value, if any.
-	 *
-	 * @return array<string, string> The field, or `[]`.
-	 */
-	private static function accountField(string $property, ?string $value): array {
-		if ($value === null || $value === '') {
-			return [];
-		}
-
-		if ($property === IAccountManager::PROPERTY_BIRTHDATE) {
-			return self::birthdateField(value: $value);
-		}
-
-		return [$property => $value];
-	}//end accountField()
-
-	/**
-	 * The birthdate field, normalised to ISO; none when it cannot be parsed.
-	 *
-	 * @param string $value The stored birthdate.
-	 *
-	 * @return array<string, string> The field, or `[]`.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Birthdate is a stateless helper of pure date functions.
-	 */
-	private static function birthdateField(string $value): array {
-		$iso = Birthdate::toIso(raw: $value);
-		if ($iso === null) {
-			return [];
-		}
-
-		return ['birthdate' => $iso];
-	}//end birthdateField()
-
-	/**
-	 * A standard property's value when the viewer may see it (REQ-PEX-004:
-	 * a private field shows to its owner only), else null.
-	 *
-	 * @param IAccount $account The owner's account.
-	 * @param string $property The property name.
-	 * @param string $ownerId The owner's user id.
-	 * @param string|null $viewerId Who the value is for.
-	 *
-	 * @return string|null The value, or null when unreadable or hidden.
-	 *
-	 * @spec openspec/specs/people-widget/spec.md
-	 */
-	private function visibleValue(IAccount $account, string $property, string $ownerId, ?string $viewerId): ?string {
-		try {
-			$prop = $account->getProperty(property: $property);
-		} catch (Exception) {
-			return null;
-		}
-
-		if ($this->profileFields->scopeAllows(scope: $prop->getScope(), viewerId: $viewerId, ownerId: $ownerId) === false) {
-			return null;
-		}
-
-		return $prop->getValue();
-	}//end visibleValue()
-
-	/**
-	 * Build an absolute avatar URL pointing at the standard NC route.
-	 *
-	 * @param string $uid The user id.
-	 *
-	 * @return string Absolute URL to the 128 px avatar endpoint.
-	 */
-	private function buildAvatarUrl(string $uid): string {
-		return $this->urlGenerator->linkToRouteAbsolute(
-			routeName: 'core.avatar.getAvatar',
-			arguments: [
-				'userId' => $uid,
-				'size' => self::AVATAR_SIZE_PX,
-			]
-		);
-	}//end buildAvatarUrl()
 }//end class

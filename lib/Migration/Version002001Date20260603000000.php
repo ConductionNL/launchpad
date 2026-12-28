@@ -47,6 +47,8 @@ class Version002001Date20260603000000 extends SimpleMigrationStep {
 	 * @return ISchemaWrapper|null The modified schema, or null when unchanged.
 	 *
 	 * @spec openspec/changes/groupfolder-storage-backend/tasks.md#task-6
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) A migration takes its table definition from a stateless static builder.
 	 */
 	#[\Override]
 	public function changeSchema(

@@ -77,20 +77,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	public const DEFAULT_RETENTION_DAYS = 365;
 
 	/**
-	 * Minimum retention window in days (REQ-ANLT-009).
-	 *
-	 * @var int
-	 */
-	public const MIN_RETENTION_DAYS = 30;
-
-	/**
-	 * Maximum retention window in days (REQ-ANLT-009).
-	 *
-	 * @var int
-	 */
-	public const MAX_RETENTION_DAYS = 3650;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param DashboardViewMapper $viewMapper Aggregate-row mapper.
@@ -248,6 +234,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @return bool `true` when an event was recorded, `false` when
 	 *              the call was short-circuited.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UniqueViewerDedup::utcDateFor is a pure clock-to-date function the dedup layer shares.
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */

@@ -3,7 +3,8 @@
 /**
  * ProfileFieldTools
  *
- * The admin template service and the logger of the profile field service.
+ * The admin template service, the logger and the definition rules of the
+ * profile field service.
  *
  * @category  Service
  * @package   OCA\LaunchPad\Service
@@ -26,7 +27,8 @@ namespace OCA\LaunchPad\Service;
 use Psr\Log\LoggerInterface;
 
 /**
- * The admin template service and the logger of the profile field service.
+ * The admin template service, the logger and the definition rules of the
+ * profile field service.
  *
  * @spec openspec/specs/people-widget/spec.md
  */
@@ -36,10 +38,12 @@ class ProfileFieldTools {
 	 *
 	 * @param AdminTemplateService $adminTemplateService Group ids of a user.
 	 * @param LoggerInterface      $logger Logger.
+	 * @param ProfileFieldDefinitions $definitions The rules a list of field definitions must meet.
 	 */
 	public function __construct(
 		public readonly AdminTemplateService $adminTemplateService,
 		public readonly LoggerInterface $logger,
+		public readonly ProfileFieldDefinitions $definitions=new ProfileFieldDefinitions(),
 	) {
 	}//end __construct()
 }//end class

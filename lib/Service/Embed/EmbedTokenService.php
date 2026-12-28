@@ -41,6 +41,8 @@ use Throwable;
 /**
  * Issues, shows, validates and revokes embed tokens.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) The entity classes are stateless value helpers: named constructors and pure converters.
+ *
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-001--token-issuance-returns-jwt-exactly-once
  */
 class EmbedTokenService {

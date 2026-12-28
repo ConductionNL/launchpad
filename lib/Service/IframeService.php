@@ -156,7 +156,7 @@ class IframeService {
 					'timeout' => 8,
 					'connect_timeout' => 5,
 					'allow_redirects' => false,
-					'nextcloud' => ['allow_local_address' => EgressGuard::mayReachPrivate(appConfig: $this->appConfig)],
+					'nextcloud' => ['allow_local_address' => (new EgressGuard())->allowsPrivateReach(appConfig: $this->appConfig)],
 					// Never surface upstream bodies; we only need the headers.
 					'headers' => ['Accept' => 'text/html'],
 				]
@@ -196,7 +196,7 @@ class IframeService {
 
 		// The probe is a server-side request: it passes the egress guard in
 		// every mode and follows no redirect (REQ-ASET-022).
-		$blocked = (new EgressGuard())->refusal(url: $url, reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->appConfig));
+		$blocked = (new EgressGuard())->refusalFor(url: $url, appConfig: $this->appConfig);
 		if ($blocked !== null) {
 			$this->logger->info(
 				message: 'IframeService: framable check refused: '.(string) parse_url(url: $url, component: PHP_URL_HOST).': '.$blocked,

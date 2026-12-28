@@ -90,7 +90,7 @@ final class CustomCssSanitiser {
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
 	 */
-	public static function dashboardScope(string $uuid): string {
+	public function dashboardScope(string $uuid): string {
 		if (preg_match('/^[A-Za-z0-9-]{1,64}$/', $uuid) !== 1) {
 			throw new InvalidArgumentException('The dashboard has no usable identifier.');
 		}
@@ -440,7 +440,7 @@ final class CustomCssSanitiser {
 
 		$isOwnPath = preg_match('~^(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*/apps/launchpad/resource/([^/?#]+)$~', $target, $match) === 1;
 
-		return $isOwnPath === true && DashboardLook::isResourceName(name: $match[1]) === true;
+		return $isOwnPath === true && (new DashboardLook())->isResourceName(name: $match[1]) === true;
 	}//end isOwnResource()
 
 	/**

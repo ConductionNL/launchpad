@@ -49,6 +49,13 @@ use Throwable;
  */
 class CatalogueService {
 	/**
+	 * Mints the uuid of a new entry or request.
+	 *
+	 * @var UuidV4
+	 */
+	private readonly UuidV4 $uuids;
+
+	/**
 	 * Most open requests one user may have (REQ-ACAT-003).
 	 *
 	 * @var int
@@ -123,7 +130,6 @@ class CatalogueService {
 	 * @param AdminSettingMapper   $settingMapper       The catalogue manager group setting.
 	 * @param INotificationManager $notificationManager Sends the notifications.
 	 * @param LoggerInterface      $logger              Logs a notification that could not be sent.
-	 * @param UuidV4               $uuids               Mints the uuid of a new entry or request.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
 	 */
@@ -136,8 +142,8 @@ class CatalogueService {
 		private readonly AdminSettingMapper $settingMapper,
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
-		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
+		$this->uuids = new UuidV4();
 	}//end __construct()
 
 	/**

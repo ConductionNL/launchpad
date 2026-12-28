@@ -67,4 +67,19 @@ class ShareApiTools {
 	public function audienceChanged(int $dashboardId): void {
 		$this->events?->dispatchTyped(new DashboardAudienceChangedEvent(dashboardId: $dashboardId));
 	}//end audienceChanged()
+
+	/**
+	 * Announce a changed audience for each of the given dashboards.
+	 *
+	 * @param list<int> $dashboardIds The dashboards.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-8
+	 */
+	public function audiencesChanged(array $dashboardIds): void {
+		foreach ($dashboardIds as $dashboardId) {
+			$this->audienceChanged(dashboardId: $dashboardId);
+		}
+	}//end audiencesChanged()
 }//end class

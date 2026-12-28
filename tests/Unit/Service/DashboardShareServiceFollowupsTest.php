@@ -26,6 +26,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
+use OCA\LaunchPad\Db\OwnerShareRecipient;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\ShareNotifier;
 use OCP\IDBConnection;
@@ -355,11 +356,11 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 	public function testRevokeAllForRecipientRemovesOnlyCallerOwnedShares(): void {
 		$this->shareMapper->expects($this->once())
 			->method('findDashboardIdsByOwnerAndRecipient')
-			->with('user', 'bob', 'alice')
+			->with(new OwnerShareRecipient(ownerId: 'alice', shareType: 'user', shareWith: 'bob'))
 			->willReturn([4, 9]);
 		$this->shareMapper->expects($this->once())
 			->method('deleteByOwnerAndRecipient')
-			->with('user', 'bob', 'alice')
+			->with(new OwnerShareRecipient(ownerId: 'alice', shareType: 'user', shareWith: 'bob'))
 			->willReturn(2);
 
 		$dashboardIds = $this->service->revokeAllForRecipient(
@@ -393,11 +394,11 @@ class DashboardShareServiceFollowupsTest extends TestCase {
 	 */
 	public function testRevokeAllForRecipientWorksForGroupType(): void {
 		$this->shareMapper->method('findDashboardIdsByOwnerAndRecipient')
-			->with('group', 'marketing', 'alice')
+			->with(new OwnerShareRecipient(ownerId: 'alice', shareType: 'group', shareWith: 'marketing'))
 			->willReturn([4, 5, 6]);
 		$this->shareMapper->expects($this->once())
 			->method('deleteByOwnerAndRecipient')
-			->with('group', 'marketing', 'alice')
+			->with(new OwnerShareRecipient(ownerId: 'alice', shareType: 'group', shareWith: 'marketing'))
 			->willReturn(3);
 
 		$dashboardIds = $this->service->revokeAllForRecipient(

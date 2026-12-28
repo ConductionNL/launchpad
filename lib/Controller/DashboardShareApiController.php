@@ -224,33 +224,23 @@ class DashboardShareApiController extends Controller {
 	 * @spec openspec/specs/dashboard-sharing/spec.md
 	 */
 	#[NoAdminRequired]
-	public function revokeForRecipient(
-		string $shareType,
-		string $shareWith,
-	): DataResponse {
+	public function revokeForRecipient(string $shareType, string $shareWith): DataResponse {
 		if ($this->userId === null) {
 			return $this->notLoggedIn();
 		}
 
-		try {
-			$dashboardIds = $this->shareService->revokeAllForRecipient(
-				shareType: $shareType,
-				shareWith: $shareWith,
-				callerId: $this->userId
-			);
-			foreach ($dashboardIds as $dashboardId) {
-				$this->tools->audienceChanged(dashboardId: $dashboardId);
-			}
-
-			return new DataResponse(data: ['deleted' => count($dashboardIds)]);
-		} catch (InvalidArgumentException $e) {
-			return new DataResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		} catch (Throwable $e) {
-			return $this->internalError(exception: $e);
-		}
+		return $this->respond(
+			operation: function () use ($shareType, $shareWith): DataResponse {
+				$dashboardIds = $this->shareService->revokeAllForRecipient(
+					shareType: $shareType,
+					shareWith: $shareWith,
+					callerId: $this->userId
+				);
+				$this->tools->audiencesChanged(dashboardIds: $dashboardIds);
+				return new DataResponse(data: ['deleted' => count($dashboardIds)]);
+			},
+			notFound: 'Share not found'
+		);
 	}//end revokeForRecipient()
 
 	/**

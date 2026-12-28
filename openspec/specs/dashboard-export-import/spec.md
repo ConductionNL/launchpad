@@ -322,7 +322,7 @@ When importing dashboards that reference metadata fields, the system MUST detect
 
 ### Requirement: REQ-EXIM-007 Asset Import and Collision Handling
 
-@e2e exclude Not implemented, so there is nothing to drive. The export reserves empty `assets/icons/` and `assets/widgets/<uuid>/` directories and writes no bytes (change task 1.5); asset import was deferred with task 2.6 and the collision-rename test with 9.8, pending a read/write-by-uuid surface on the dashboard-icons and resource-uploads capabilities.
+Import is built by `DashboardAssetImport`, which stores each archive asset through the resource store and rewrites the dashboard references to it. The export still writes no asset bytes (it reserves empty `assets/icons/` and `assets/widgets/<uuid>/` directories), so a round trip between instances does not carry assets yet; launchpad#4794 tracks that.
 
 When importing dashboards with asset references (icons, widget uploads), the system MUST extract and restore those assets to Nextcloud storage. On filename collision, assets MUST be renamed with a collision-suffix rather than overwriting existing files.
 
@@ -334,7 +334,7 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - AND write it to Nextcloud storage at the original path (e.g., `/admin/dashboard-icons/dashboard-logo.png` or equivalent)
 - AND update the dashboard JSON to reference the new Nextcloud path
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `assets/` entries (a dashboard's `icon` is imported as the plain string it was exported as), and ExportService only reserves empty `assets/icons/` and `assets/widgets/` directories. Built by launchpad#4794.
+@e2e exclude No admin control exports or imports a single dashboard's icon, so this is asserted at the archive level: tests/Unit/Service/ImportServiceAssetsTest.php::testTheIconIsRestoredAndTheDashboardPointsAtIt imports a ZIP whose dashboard icon is `assets/icons/logo.png` and asserts the file is written to the launchpad resources folder and the dashboard's icon names `/apps/launchpad/resource/<stored name>`.
 
 #### Scenario: Widget uploads imported to storage
 - GIVEN a ZIP with widget upload `assets/widgets/<placement-uuid>/chart-data.csv`
@@ -342,7 +342,7 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - THEN the system MUST extract the CSV and write it to Nextcloud storage
 - AND the dashboard's widget config MUST reference the new Nextcloud path
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `assets/` entries (a dashboard's `icon` is imported as the plain string it was exported as), and ExportService only reserves empty `assets/icons/` and `assets/widgets/` directories. Built by launchpad#4794.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/DashboardAssetImportTest.php::testStoresEveryAssetFileUnderItsArchivePath (an `assets/widgets/<uuid>/` file is stored) and ::testRewritePointsReferencesAtTheStoredCopies (a nested widget config reference is rewritten). Widget uploads go through the resource store, which takes images only (png, jpg, gif, webp, sanitised svg); a file of another type, such as the CSV above, is logged and left out (::testRefusedFileIsSkippedWithAWarning), so its reference stays as it was.
 
 #### Scenario: Asset filename collision triggers rename
 - GIVEN a ZIP with icon file `assets/icons/logo.png`
@@ -352,7 +352,7 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - AND instead write the imported asset to `/admin/dashboard-icons/logo-imported-20260501T143200Z.png` (or similar collision-suffix pattern)
 - AND update the dashboard JSON to reference the renamed path
 
-@e2e exclude never built, no test can exist: lib/Service/ImportService.php does not read the archive's `assets/` entries (a dashboard's `icon` is imported as the plain string it was exported as), and ExportService only reserves empty `assets/icons/` and `assets/widgets/` directories. Built by launchpad#4794.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceAssetsTest.php::testASecondImportNeverOverwritesTheFirstFile: every imported asset is stored under a fresh `resource_<unique id>.<ext>` name, so importing the same archive twice writes two files and the two dashboards point at different copies. The fresh name is the collision suffix.
 
 #### Scenario: Missing asset in ZIP does not block dashboard import
 - GIVEN a ZIP with a dashboard that references `assets/icons/missing-icon.png`
@@ -361,6 +361,8 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - THEN the system MUST log a warning: `"Asset not found in ZIP: assets/icons/missing-icon.png"`
 - AND the dashboard MUST still be imported with the asset path left as-is (importer cannot resolve the reference, but dashboard structure is preserved)
 - AND import MUST succeed (not treated as an error)
+
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceAssetsTest.php::testAMissingIconDoesNotBlockTheImport and tests/Unit/Service/DashboardAssetImportTest.php::testMissingAssetKeepsItsPathAndWarns, which checks the warning text.
 
 ### Requirement: REQ-EXIM-008 Manifest and ZIP Validation
 

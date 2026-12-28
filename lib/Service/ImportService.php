@@ -110,6 +110,7 @@ class ImportService {
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 * @param MetadataFieldImport|null $fields Matches, creates and assigns metadata fields (REQ-EXIM-006).
+	 * @param DashboardAssetImport|null $assets Stores the archive's icons and widget uploads (REQ-EXIM-007).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -118,6 +119,7 @@ class ImportService {
 		private readonly LoggerInterface $logger,
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly ?MetadataFieldImport $fields = null,
+		private readonly ?DashboardAssetImport $assets = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 	}//end __construct()
@@ -206,12 +208,34 @@ class ImportService {
 			preserveUuids: $run->preserveUuids
 		);
 		$run->fieldDefinitions = $this->readFieldDefinitions(zip: $zip);
+		$remapped = $this->restoreAssets(zip: $zip, dashboards: $remapped);
 
 		return [
 			'status' => 'ok',
 			'manifest' => $manifest,
 		] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
 	}//end importArchive()
+
+	/**
+	 * Store the archive's assets and point the dashboards at the stored copies.
+	 *
+	 * @param ZipArchive                       $zip        The open archive.
+	 * @param array<int, array<string, mixed>> $dashboards The decoded dashboards.
+	 *
+	 * @return array<int, array<string, mixed>> The dashboards with their asset references rewritten.
+	 */
+	private function restoreAssets(ZipArchive $zip, array $dashboards): array {
+		if ($this->assets === null) {
+			return $dashboards;
+		}
+
+		$stored = $this->assets->store(zip: $zip);
+
+		return array_map(
+			fn (array $payload): array => $this->assets->rewrite(payload: $payload, stored: $stored),
+			$dashboards
+		);
+	}//end restoreAssets()
 
 	/**
 	 * The result of an import refused because kept UUIDs collide.

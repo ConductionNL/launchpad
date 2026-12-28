@@ -1,0 +1,178 @@
+<?php
+
+/**
+ * Dashboard asset import
+ *
+ * Restores the icons and widget uploads an archive carries under
+ * `assets/icons/` and `assets/widgets/` as launchpad resources, and points
+ * every dashboard reference at the stored copy (REQ-EXIM-007). Each file is
+ * stored under a fresh name, so an existing file is never overwritten.
+ *
+ * @category Service
+ * @package  OCA\LaunchPad\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-007-asset-import-and-collision-handling
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Service;
+
+use Psr\Log\LoggerInterface;
+use Throwable;
+use ZipArchive;
+
+/**
+ * Stores an archive's assets and rewrites the dashboard references to them.
+ *
+ * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-007-asset-import-and-collision-handling
+ */
+final class DashboardAssetImport {
+
+	/**
+	 * Archive folders whose files are assets.
+	 *
+	 * @var array<int,string>
+	 */
+	private const ASSET_PREFIXES = [
+		ExportService::ASSET_ICONS_DIR . '/',
+		ExportService::ASSET_WIDGETS_DIR . '/',
+	];
+
+	/**
+	 * Build the importer.
+	 *
+	 * @param ResourceService $resources Validates and stores the bytes.
+	 * @param LoggerInterface $logger    Records assets that could not be restored.
+	 */
+	public function __construct(
+		private readonly ResourceService $resources,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
+
+	/**
+	 * Store every asset file of the archive.
+	 *
+	 * A file that fails validation (not an allowed image, too large, an
+	 * invalid SVG) is logged and left out; the import goes on.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<string,string> Archive path to the stored resource URL.
+	 *
+	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-007-asset-import-and-collision-handling
+	 */
+	public function store(ZipArchive $zip): array {
+		$stored = [];
+		for ($i = 0; $i < $zip->numFiles; $i++) {
+			$path = (string)$zip->getNameIndex(index: $i);
+			if ($this->isAssetFile(path: $path) === false) {
+				continue;
+			}
+
+			$url = $this->storeOne(path: $path, bytes: $zip->getFromIndex(index: $i));
+			if ($url !== null) {
+				$stored[$path] = $url;
+			}
+		}
+
+		return $stored;
+	}//end store()
+
+	/**
+	 * Point every asset reference in a dashboard payload at its stored copy.
+	 *
+	 * A reference to an asset the archive does not carry stays as it is,
+	 * with a warning, and does not stop the import.
+	 *
+	 * @param array<string,mixed>  $payload The decoded dashboard.
+	 * @param array<string,string> $stored  Archive path to resource URL, from store().
+	 *
+	 * @return array<string,mixed> The payload with its references rewritten.
+	 *
+	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-007-asset-import-and-collision-handling
+	 */
+	public function rewrite(array $payload, array $stored): array {
+		array_walk_recursive(
+			$payload,
+			function (mixed &$value) use ($stored): void {
+				if (is_string($value) === false || $this->isAssetPath(path: $value) === false) {
+					return;
+				}
+
+				if (isset($stored[$value]) === true) {
+					$value = $stored[$value];
+					return;
+				}
+
+				$this->logger->warning('Asset not found in ZIP: ' . $value);
+			}
+		);
+
+		return $payload;
+	}//end rewrite()
+
+	/**
+	 * Validate and store one asset file.
+	 *
+	 * @param string       $path  Its path inside the archive.
+	 * @param string|false $bytes Its contents, false when unreadable.
+	 *
+	 * @return string|null The stored resource URL, or null when it was refused.
+	 */
+	private function storeOne(string $path, string|false $bytes): ?string {
+		if ($bytes === false) {
+			$this->logger->warning('Asset could not be read from ZIP: ' . $path);
+			return null;
+		}
+
+		$type = strtolower(string: pathinfo($path, PATHINFO_EXTENSION));
+		try {
+			return $this->resources->uploadRaw(bytes: $bytes, declaredType: $type)['url'];
+		} catch (Throwable $e) {
+			$this->logger->warning(
+				'Asset not imported: ' . $path,
+				['exception' => $e]
+			);
+			return null;
+		}
+	}//end storeOne()
+
+	/**
+	 * Whether an archive entry is an asset file (not a directory).
+	 *
+	 * @param string $path The entry name.
+	 *
+	 * @return bool True for a file under an asset folder.
+	 */
+	private function isAssetFile(string $path): bool {
+		return str_ends_with(haystack: $path, needle: '/') === false && $this->isAssetPath(path: $path);
+	}//end isAssetFile()
+
+	/**
+	 * Whether a string names a path under one of the asset folders.
+	 *
+	 * @param string $path The candidate.
+	 *
+	 * @return bool True when it starts with an asset folder.
+	 */
+	private function isAssetPath(string $path): bool {
+		foreach (self::ASSET_PREFIXES as $prefix) {
+			if (str_starts_with(haystack: $path, needle: $prefix) === true && $path !== $prefix) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end isAssetPath()
+}//end class

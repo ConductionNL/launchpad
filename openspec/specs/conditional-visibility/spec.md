@@ -362,6 +362,7 @@ Attribute-based rules MUST show or hide widgets based on user profile attributes
 When a widget placement has multiple conditional rules, they MUST be combined using the VisibilityChecker logic: include rules use OR (at least one must match), exclude rules use AND (any match hides).
 
 #### Scenario: Multiple include rules -- at least one matches
+@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testIncludeRulesOrLogicOneMatches (phpunit: with two include rules where the first does not match and the second does, the widget is visible); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has two inclusion rules:
   - Rule 1: group rule, groups: ["marketing"] -- user is NOT in marketing
   - Rule 2: group rule, groups: ["sales"] -- user IS in sales
@@ -369,6 +370,7 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST be visible (at least one include rule matches -- OR logic)
 
 #### Scenario: Multiple include rules -- none match
+@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testIncludeRulesOrLogicNoneMatch (phpunit: no include rule matches, so the widget is hidden); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has two inclusion rules:
   - Rule 1: group rule, groups: ["marketing"] -- user is NOT in marketing
   - Rule 2: time rule, 09:00-17:00 -- current time is 20:00
@@ -376,6 +378,7 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST be hidden (no include rule matches)
 
 #### Scenario: Exclude rule overrides include
+@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testMixedRulesIncludePassesExcludeFails (phpunit: a matching include rule and a matching exclude rule hide the widget); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has:
   - Rule 1: group inclusion rule, groups: ["marketing"] -- user is in marketing (matches)
   - Rule 2: date exclusion rule, 2026-07-01 to 2026-07-31 -- today is 2026-07-15 (matches)
@@ -389,6 +392,7 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST default to visible (no rules means no restrictions)
 
 #### Scenario: No include rules but exclude rules exist
+@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testSingleExcludeRuleNotMatching (phpunit: an exclude rule that does not match leaves the widget visible when there is no include rule); the rule combination is server logic with no screen of its own
 - GIVEN widget placement id 10 has only exclusion rules (no inclusion rules)
 - AND no exclusion rule matches
 - WHEN the dashboard is rendered
@@ -481,6 +485,7 @@ The admin settings tab "Versioning and audit" MUST list every widget placement, 
 A widget placement SHALL store how its include rules combine in `ruleMatch`: `any` (one include rule that matches is enough, the behaviour of REQ-VIS-009) or `all` (every include rule must match). A placement without a stored mode SHALL read as `any`, so every existing dashboard stays as it is. Exclude rules SHALL keep hiding the widget when any of them matches, in both modes. The mode SHALL be evaluated in `VisibilityChecker`, the one place the rules are combined, at render time and in the preview. `PUT /api/widgets/{placementId}` SHALL accept only `any` or `all` (HTTP 400 otherwise), and only from the dashboard owner or an administrator (HTTP 403 otherwise). Copying a dashboard, a template and an export SHALL carry the mode.
 
 #### Scenario: All rules must match
+@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testAllModeNeedsEveryIncludeRule (phpunit: in all mode one failing include rule hides the widget, in any mode the same rules show it); the rule combination is server logic with no screen of its own
 
 - **GIVEN** widget placement 10 has `ruleMatch: all` and two include rules: group KCC and Monday to Friday 08:00 to 17:00
 - **AND** the user is in KCC and it is Saturday 10:00
@@ -488,6 +493,7 @@ A widget placement SHALL store how its include rules combine in `ruleMatch`: `an
 - **THEN** the widget MUST be hidden, because the time rule does not match
 
 #### Scenario: One rule is enough
+@e2e exclude covered by tests/Unit/Service/VisibilityCheckerTest.php::testAllModeNeedsEveryIncludeRule (phpunit: in any mode one matching include rule shows the widget that all mode hides); the rule combination is server logic with no screen of its own
 
 - **GIVEN** the same placement with `ruleMatch: any`
 - **AND** the user is in KCC and it is Saturday 10:00

@@ -294,7 +294,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 		}
 
 		try {
-			$matches = $this->internalMatches(calendars: $this->calendarMgr, timerange: $timerange, principals: $principals);
+			$matches = $this->internalMatches(calendars: $this->calendarMgr, search: ['timerange' => $timerange, 'principals' => $principals]);
 		} catch (Throwable $exception) {
 			return CalendarFetchResult::internalFailure(logger: $this->logger, logMessage: 'Calendar widget internal search failed: ', exception: $exception);
 		}
@@ -305,9 +305,10 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	/**
 	 * The search matches of the reader's calendars and their subscriptions in the time range.
 	 *
-	 * @param IManager                                                $calendars  The calendar manager.
-	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable} $timerange  The search time range.
-	 * @param array<int, string>                                      $principals Calendar principal/key URIs.
+	 * @param IManager             $calendars The calendar manager.
+	 * @param array<string, mixed> $search    The search time range (`timerange`) and the calendar principal/key URIs (`principals`).
+	 *
+	 * @psalm-param array{timerange: array{start: DateTimeImmutable, end: DateTimeImmutable}, principals: array<int, string>} $search
 	 *
 	 * @return array<int, mixed>
 	 *
@@ -315,10 +316,10 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	 *
 	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-024-only-the-calendars-a-placement-names-are-searched
 	 */
-	private function internalMatches(IManager $calendars, array $timerange, array $principals): array {
+	private function internalMatches(IManager $calendars, array $search): array {
 		return [
-			...$this->searchTimerange(calendars: $calendars, timerange: $timerange),
-			...($this->subscriptions?->search(calendars: $calendars, timerange: $timerange, principals: $principals) ?? []),
+			...$this->searchTimerange(calendars: $calendars, timerange: $search['timerange']),
+			...($this->subscriptions?->search(calendars: $calendars, timerange: $search['timerange'], principals: $search['principals']) ?? []),
 		];
 	}//end internalMatches()
 

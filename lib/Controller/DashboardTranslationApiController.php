@@ -489,6 +489,8 @@ class DashboardTranslationApiController extends Controller {
 	 * @return array{translation: mixed, isFallback: bool}|null The exact
 	 *                                                          match, or
 	 *                                                          null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardTranslationMapper::normaliseLanguageCode is a pure string function the mapper shares.
 	 */
 	private function resolveExactVariant(string $uuid, string $explicitLang): ?array {
 		$variant = $this->translations->translationService->resolveForLocale(

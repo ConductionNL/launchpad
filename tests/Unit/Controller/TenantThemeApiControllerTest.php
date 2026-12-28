@@ -53,6 +53,7 @@ class TenantThemeApiControllerTest extends TestCase {
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
 		return new TenantThemeApiController(
 			$request,
@@ -67,13 +68,13 @@ class TenantThemeApiControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testANonAdminIsRefused(): void {
-		$controller = $this->controller(admin: false);
+		$controller = $this->controller(admin: false, params: ['force' => 'true']);
 		$this->themes->expects($this->never())->method($this->anything());
 
 		$this->assertSame(403, $controller->index()->getStatus());
 		$this->assertSame(403, $controller->create()->getStatus());
 		$this->assertSame(403, $controller->update(id: 'th-1')->getStatus());
-		$this->assertSame(403, $controller->destroy(id: 'th-1', force: true)->getStatus());
+		$this->assertSame(403, $controller->destroy(id: 'th-1')->getStatus());
 	}//end testANonAdminIsRefused()
 
 	/**
@@ -126,15 +127,33 @@ class TenantThemeApiControllerTest extends TestCase {
 		$controller = $this->controller();
 		$this->themes->method('deleteTheme')->willReturnMap(
 			[
-				['th-1', false, ['status' => 'error', 'error' => 'theme_in_use', 'tokenCount' => 2]],
-				['th-1', true, ['deleted' => true, 'tokenCount' => 2]],
-				['gone', false, null],
+				['th-1', ['status' => 'error', 'error' => 'theme_in_use', 'tokenCount' => 2]],
+				['gone', null],
 			]
 		);
 
 		$inUse = $controller->destroy(id: 'th-1');
 		$this->assertSame([409, 2], [$inUse->getStatus(), $inUse->getData()['tokenCount']]);
-		$this->assertSame([200, ['deleted' => true, 'tokenCount' => 2]], [$controller->destroy(id: 'th-1', force: true)->getStatus(), $controller->destroy(id: 'th-1', force: true)->getData()]);
+		$this->assertSame(404, $controller->destroy(id: 'gone')->getStatus());
+	}//end testDestroy()
+
+	/**
+	 * The force parameter deletes a theme tokens use through forceDeleteTheme.
+	 *
+	 * @return void
+	 */
+	public function testDestroyWithForce(): void {
+		$controller = $this->controller(params: ['force' => 'true']);
+		$this->themes->expects($this->never())->method('deleteTheme');
+		$this->themes->method('forceDeleteTheme')->willReturnMap(
+			[
+				['th-1', ['deleted' => true, 'tokenCount' => 2]],
+				['gone', null],
+			]
+		);
+
+		$deleted = $controller->destroy(id: 'th-1');
+		$this->assertSame([200, ['deleted' => true, 'tokenCount' => 2]], [$deleted->getStatus(), $deleted->getData()]);
 		$this->assertSame(404, $controller->destroy(id: 'gone')->getStatus());
 	}//end testDestroy()
 

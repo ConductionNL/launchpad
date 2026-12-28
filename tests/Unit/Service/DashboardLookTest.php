@@ -58,10 +58,10 @@ class DashboardLookTest extends TestCase {
 	}
 
 	public function testOnlyResourceFileNamesAreImages(): void {
-		$this->assertTrue(DashboardLook::isResourceName(name: 'resource_6735a1b2c3d4e5.12345678.png'));
-		$this->assertTrue(DashboardLook::isResourceName(name: 'resource_x.svg'));
+		$this->assertTrue((new DashboardLook())->isResourceName(name: 'resource_6735a1b2c3d4e5.12345678.png'));
+		$this->assertTrue((new DashboardLook())->isResourceName(name: 'resource_x.svg'));
 		foreach (['', '../x.png', 'a/b.png', '.hidden.png', 'x.png.php', 'x..png', 'https://e.example/x.png'] as $bad) {
-			$this->assertFalse(DashboardLook::isResourceName(name: $bad), $bad);
+			$this->assertFalse((new DashboardLook())->isResourceName(name: $bad), $bad);
 		}
 	}
 }

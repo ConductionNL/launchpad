@@ -21,7 +21,7 @@
  *    missing tables gracefully"),
  *  - counting orphaned rows (`scan`),
  *  - deleting orphaned rows or simulating it under a transaction
- *    rollback (`purge` with `dryRun=true`) — REQ-CLN-003.
+ *    rollback (`purge` under the orchestrator's transaction) — REQ-CLN-003.
  *
  * Implementations MUST be side-effect-free during `scan()` — the scan
  * path is the input to admin previews and to the `--dry-run` flag.
@@ -112,20 +112,17 @@ interface CleanupCategoryInterface {
 	/**
 	 * Delete orphaned rows for this category.
 	 *
-	 * When `$dryRun` is `true`, the implementation MUST NOT change any
-	 * persisted state — the orchestrator wraps the call in a
-	 * transaction and rolls back, so a category that performs
-	 * non-DB side effects (file deletion, external calls) MUST gate
-	 * those side effects on `$dryRun === false`.
+	 * A dry run is the orchestrator's job: it wraps this call in a
+	 * transaction and rolls back, so an implementation deletes
+	 * database rows only and never performs a side effect a rollback
+	 * cannot undo (file deletion, external calls).
 	 *
 	 * Returns the number of rows that were deleted (or that would
-	 * have been deleted, in dry-run).
-	 *
-	 * @param bool $dryRun True for simulation, false for real delete.
+	 * have been deleted, in a dry run).
 	 *
 	 * @return int The number of rows affected (>= 0).
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
-	public function purge(bool $dryRun = false): int;
+	public function purge(): int;
 }//end interface

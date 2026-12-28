@@ -26,7 +26,9 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\PeopleQuery;
+use OCA\LaunchPad\Service\PeopleProfileProjector;
 use OCA\LaunchPad\Service\PeopleWidgetService;
+use OCA\LaunchPad\Service\ProfileAudience;
 use OCA\LaunchPad\Service\ProfileFieldService;
 use OCP\Accounts\IAccount;
 use OCP\Accounts\IAccountManager;
@@ -72,6 +74,21 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 
 	private function call(PeopleWidgetService $service, string $method, array $args): mixed {
 		return (new ReflectionMethod(PeopleWidgetService::class, $method))->invokeArgs($service, $args);
+	}
+
+	/**
+	 * The account fields of a user's card, read the way the projector does
+	 * for a listing without a signed-in viewer.
+	 */
+	private function projectedFields(IUser $user, bool $showBirthdays): array {
+		$projector = new PeopleProfileProjector(
+			$this->accountManager,
+			$this->createMock(IURLGenerator::class),
+			$this->createMock(AdminTemplateService::class),
+			$this->profileFields,
+		);
+
+		return (new ReflectionMethod(PeopleProfileProjector::class, 'buildAccountFields'))->invokeArgs($projector, [$user, new ProfileAudience(showBirthdays: $showBirthdays, viewerId: null)]);
 	}
 
 	private function user(string $uid, bool $enabled = true): IUser {
@@ -255,7 +272,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 		$this->accountManager->method('getAccount')->willReturn($this->account($values, $private));
 		$this->profileFields->method('scopeAllows')->willReturnCallback(static fn (?string $scope, ?string $viewerId, string $ownerId): bool => $scope !== 'private');
 
-		$fields = $this->call($this->service(), 'buildAccountFields', [$this->user('ann'), $showBirthdays]);
+		$fields = $this->projectedFields($this->user('ann'), $showBirthdays);
 
 		$this->assertSame($expected, $fields);
 	}
@@ -263,7 +280,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 	public function testAccountFailureGivesNoFields(): void {
 		$this->accountManager->method('getAccount')->willThrowException(new RuntimeException('x'));
 
-		$this->assertSame([], $this->call($this->service(), 'buildAccountFields', [$this->user('ann'), true]));
+		$this->assertSame([], $this->projectedFields($this->user('ann'), true));
 	}
 
 	public function testHiddenBirthdateIsNotEvenRead(): void {
@@ -274,7 +291,7 @@ class PeopleWidgetVisibilityGoldenTest extends TestCase {
 		});
 		$this->accountManager->method('getAccount')->willReturn($account);
 
-		$this->call($this->service(), 'buildAccountFields', [$this->user('ann'), false]);
+		$this->projectedFields($this->user('ann'), false);
 
 		$this->assertNotContains(IAccountManager::PROPERTY_BIRTHDATE, $this->calls);
 		$this->assertNotSame([], $this->calls);

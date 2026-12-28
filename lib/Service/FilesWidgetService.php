@@ -44,8 +44,6 @@ use OCP\Files\File;
 use OCP\Files\Folder;
 use OCP\Files\IRootFolder;
 use OCP\Files\Node;
-use OCP\Files\NotFoundException;
-use OCP\Files\NotPermittedException;
 use OCP\IPreview;
 use OCP\IURLGenerator;
 use RuntimeException;
@@ -90,6 +88,27 @@ class FilesWidgetService {
 	public const MAX_UPLOAD_BYTES = 52428800;
 
 	/**
+	 * Resolves the configured folder and the paths below it.
+	 *
+	 * @var FilesWidgetFolders
+	 */
+	private readonly FilesWidgetFolders $folders;
+
+	/**
+	 * Normalises and applies the placement's MIME type filter.
+	 *
+	 * @var FilesWidgetMimeFilter
+	 */
+	private readonly FilesWidgetMimeFilter $mimeFilter;
+
+	/**
+	 * Tells whether a node lies inside the configured folder.
+	 *
+	 * @var FilesWidgetNodeAncestry
+	 */
+	private readonly FilesWidgetNodeAncestry $ancestry;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRootFolder $rootFolder Filesystem root accessor.
@@ -105,9 +124,30 @@ class FilesWidgetService {
 		private readonly IRootFolder $rootFolder,
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IPreview $previewManager,
-		private readonly ?IFileAccess $fileAccess=null,
+		?IFileAccess $fileAccess=null,
 	) {
+		$this->folders    = new FilesWidgetFolders(rootFolder: $rootFolder, fileAccess: $fileAccess);
+		$this->mimeFilter = new FilesWidgetMimeFilter();
+		$this->ancestry   = new FilesWidgetNodeAncestry();
 	}//end __construct()
+
+	/**
+	 * Resolve the placement's configured folder for a user. See
+	 * {@see FilesWidgetFolders::resolveConfiguredFolder()}.
+	 *
+	 * @param string $userId The user whose files are shown.
+	 * @param array  $config The placement configuration.
+	 *
+	 * @return Folder The configured folder.
+	 *
+	 * @throws FolderNotFoundException When the folder is not configured or not found.
+	 * @throws NoAccessException       When the folder exists but the user cannot see it.
+	 *
+	 * @spec openspec/specs/files-widget/spec.md
+	 */
+	public function resolveConfiguredFolder(string $userId, array $config): Folder {
+		return $this->folders->resolveConfiguredFolder(userId: $userId, config: $config);
+	}//end resolveConfiguredFolder()
 
 	/**
 	 * List the visible contents of the placement's configured folder (or a
@@ -136,7 +176,7 @@ class FilesWidgetService {
 		$limit          = (int)$page['limit'];
 		$cursor         = (string)$page['cursor'];
 		$rootFolder = $this->resolveConfiguredFolder(userId: $userId, config: $config);
-		$target     = $this->descendInto(root: $rootFolder, subPath: ($page['currentSubPath'] ?? '/'));
+		$target     = $this->folders->descendInto(root: $rootFolder, subPath: ($page['currentSubPath'] ?? '/'));
 
 		if ($target->isReadable() === false) {
 			throw new NoAccessException();
@@ -160,7 +200,7 @@ class FilesWidgetService {
 	 */
 	private function listVisibleItems(Folder $folder, array $config, Folder $root): array {
 		$children = $folder->getDirectoryListing();
-		$mimeFilter = $this->normaliseMimeFilter(filter: ($config['mimeTypeFilter'] ?? []));
+		$mimeFilter = $this->mimeFilter->normaliseMimeFilter(filter: ($config['mimeTypeFilter'] ?? []));
 
 		$items = [];
 		foreach ($children as $child) {
@@ -187,7 +227,7 @@ class FilesWidgetService {
 	 */
 	private function isListed(Node $node, array $mimeFilter): bool {
 		return $node->isReadable() === true
-			&& (($node instanceof File) === false || $this->matchesMimeFilter(node: $node, filter: $mimeFilter) === true);
+			&& (($node instanceof File) === false || $this->mimeFilter->matchesMimeFilter(node: $node, filter: $mimeFilter) === true);
 	}//end isListed()
 
 	/**
@@ -240,7 +280,7 @@ class FilesWidgetService {
 	 * @throws NoAccessException When the folder is not writable.
 	 */
 	private function writableFolder(Folder $root, ?string $subPath): Folder {
-		$target = $this->descendInto(root: $root, subPath: ($subPath ?? '/'));
+		$target = $this->folders->descendInto(root: $root, subPath: ($subPath ?? '/'));
 		if ($target->isUpdateable() === false) {
 			throw new NoAccessException();
 		}
@@ -260,7 +300,7 @@ class FilesWidgetService {
 	private function uploadTarget(Folder $folder, array $config, Folder $root): FilesWidgetUploadTarget {
 		// M3: normalise the placement's MIME type filter so we can gate
 		// uploads against it (same filter already enforced on reads).
-		$mimeFilter = $this->normaliseMimeFilter(
+		$mimeFilter = $this->mimeFilter->normaliseMimeFilter(
 			filter: ($config['mimeTypeFilter'] ?? [])
 		);
 
@@ -406,8 +446,8 @@ class FilesWidgetService {
 			return null;
 		}
 
-		$detectedMime = $this->detectMimeType(path: $tmp);
-		if ($this->mimeMatchesFilter(mime: $detectedMime, filter: $mimeFilter) === false) {
+		$detectedMime = $this->mimeFilter->detectMimeType(path: $tmp);
+		if ($this->mimeFilter->mimeMatchesFilter(mime: $detectedMime, filter: $mimeFilter) === false) {
 			return 'file_type_not_allowed';
 		}
 
@@ -533,7 +573,7 @@ class FilesWidgetService {
 		// configured root folder. Otherwise a viewer with both
 		// placements could pass an arbitrary fileId from a different
 		// folder and have it deleted via this endpoint.
-		if ($this->isDescendantOf(parent: $root, candidate: $node) === false) {
+		if ($this->ancestry->isDescendantOf(parent: $root, candidate: $node) === false) {
 			throw new NoAccessException();
 		}
 
@@ -636,396 +676,21 @@ class FilesWidgetService {
 		return '/' . $node->getName();
 	}//end pathWithinRoot()
 
-	/**
-	 * Resolve the placement's configured folder for the given user.
-	 *
-	 * Prefers `fileId` (stable across renames) and falls back to
-	 * `folderPath` (REQ-FLS-002 / design D5).
-	 *
-	 * @param string $userId Viewing user's UID.
-	 * @param array $config Placement config.
-	 *
-	 * @return Folder
-	 *
-	 * @throws FolderNotFoundException When neither identifier resolves.
-	 * @throws NoAccessException When the resolved folder is
-	 *                           unreadable.
-	 *
-	 * @spec openspec/specs/files-widget/spec.md
-	 */
-	public function resolveConfiguredFolder(string $userId, array $config): Folder {
-		try {
-			$userFolder = $this->rootFolder->getUserFolder(userId: $userId);
-		} catch (Throwable $e) {
-			throw new FolderNotFoundException();
-		}
 
-		$node = $this->configuredNode(userFolder: $userFolder, config: $config);
-		if ($node === null) {
-			if ($this->existsOutsideViewer(fileId: $this->extractFileId(config: $config)) === true) {
-				throw new NoAccessException();
-			}
 
-			throw new FolderNotFoundException();
-		}
 
-		if ($node->isReadable() === false) {
-			throw new NoAccessException();
-		}
 
-		return $node;
-	}//end resolveConfiguredFolder()
 
-	/**
-	 * Whether a folder id the viewer cannot resolve still exists in
-	 * someone's files: then the viewer lacks access, rather than the
-	 * folder being gone. A trashed folder counts as gone.
-	 *
-	 * @param integer|null $fileId The configured folder id.
-	 *
-	 * @return bool True when the folder exists outside the viewer's view.
-	 *
-	 * @spec openspec/specs/files-widget/spec.md
-	 */
-	private function existsOutsideViewer(?int $fileId): bool {
-		if ($fileId === null || $this->fileAccess === null) {
-			return false;
-		}
 
-		try {
-			$entry = $this->fileAccess->getByFileId(fileId: $fileId);
-		} catch (Throwable $e) {
-			return false;
-		}
 
-		return $entry !== null && str_starts_with(haystack: $entry->getPath(), needle: 'files/') === true;
-	}//end existsOutsideViewer()
 
-	/**
-	 * The folder a placement config names: by `fileId` first, else by
-	 * `folderPath`, else — for an unconfigured placement — the home folder.
-	 *
-	 * @param Folder $userFolder The viewer's home folder.
-	 * @param array  $config     Placement config.
-	 *
-	 * @return Folder|null The folder, or null when the configured one is gone.
-	 */
-	private function configuredNode(Folder $userFolder, array $config): ?Folder {
-		$fileId = $this->extractFileId(config: $config);
-		$folderPath = (string)($config['folderPath'] ?? '');
 
-		$node = $this->resolveByFileId(userFolder: $userFolder, fileId: $fileId);
-		if ($node !== null) {
-			return $node;
-		}
 
-		if ($folderPath !== '') {
-			return $this->resolveByPath(userFolder: $userFolder, folderPath: $folderPath);
-		}
 
-		// Unconfigured placement (neither a fileId nor a folderPath set):
-		// default to the user's home folder rather than erroring, so a
-		// freshly-added or seeded files widget shows something usable until a
-		// folder is chosen. A configured-but-missing folder still yields null.
-		return $this->homeWhenUnconfigured(userFolder: $userFolder, fileId: $fileId);
-	}//end configuredNode()
 
-	/**
-	 * The home folder for a placement without a `fileId`; null for one
-	 * whose `fileId` no longer resolves.
-	 *
-	 * @param Folder       $userFolder The viewer's home folder.
-	 * @param integer|null $fileId     Configured file id, or null.
-	 *
-	 * @return Folder|null The home folder, or null.
-	 */
-	private function homeWhenUnconfigured(Folder $userFolder, ?int $fileId): ?Folder {
-		if ($fileId === null) {
-			return $userFolder;
-		}
 
-		return null;
-	}//end homeWhenUnconfigured()
 
-	/**
-	 * Resolve the placement folder by its stable `fileId`.
-	 *
-	 * An id that resolves to nothing, or to a node that is not a folder,
-	 * yields null so the caller can fall back to `folderPath`.
-	 *
-	 * @param Folder $userFolder The viewer's home folder.
-	 * @param integer|null $fileId Configured file id, or null.
-	 *
-	 * @return Folder|null The resolved folder, or null.
-	 *
-	 * @spec openspec/specs/files-widget/spec.md
-	 */
-	private function resolveByFileId(Folder $userFolder, ?int $fileId): ?Folder {
-		if ($fileId === null) {
-			return null;
-		}
 
-		return $this->firstFolder(matches: $userFolder->getById(id: $fileId));
-	}//end resolveByFileId()
-
-	/**
-	 * The first match when it is a folder.
-	 *
-	 * @param array<int, Node> $matches The id lookup's matches.
-	 *
-	 * @return Folder|null The folder, or null.
-	 */
-	private function firstFolder(array $matches): ?Folder {
-		if (count($matches) > 0 && $matches[0] instanceof Folder) {
-			return $matches[0];
-		}
-
-		return null;
-	}//end firstFolder()
-
-	/**
-	 * Resolve the placement folder by its configured path.
-	 *
-	 * A path of `/` denotes the viewer's home folder itself. A missing
-	 * path, or one naming a non-folder node, yields null so the caller
-	 * can raise `FolderNotFoundException`.
-	 *
-	 * @param Folder $userFolder The viewer's home folder.
-	 * @param string $folderPath Configured path, relative to the home folder.
-	 *
-	 * @return Folder|null The resolved folder, or null.
-	 *
-	 * @spec openspec/specs/files-widget/spec.md
-	 */
-	private function resolveByPath(Folder $userFolder, string $folderPath): ?Folder {
-		$normalised = ('/' . trim(string: $folderPath, characters: '/'));
-		try {
-			$candidate = $userFolder;
-			if ($normalised !== '/') {
-				$candidate = $userFolder->get(path: $normalised);
-			}
-
-			if ($candidate instanceof Folder) {
-				return $candidate;
-			}
-		} catch (NotFoundException $e) {
-			// Caller falls through to its own not-found handling.
-		}
-
-		return null;
-	}//end resolveByPath()
-
-	/**
-	 * Descend into a sub-path relative to a root folder. Each
-	 * intermediate node must be a readable folder; otherwise a
-	 * `FolderNotFoundException` is thrown (we do NOT distinguish
-	 * between "missing" and "unreadable subfolder" — the API
-	 * deliberately treats both the same so unauthorised paths are
-	 * indistinguishable from invented ones, REQ-FLS-004).
-	 *
-	 * @param Folder $root The configured root folder.
-	 * @param string $subPath The sub-path requested by the client.
-	 *
-	 * @return Folder
-	 *
-	 * @throws FolderNotFoundException When the sub-path does not
-	 *                                 resolve to a readable folder.
-	 */
-	private function descendInto(Folder $root, string $subPath): Folder {
-		$clean = ('/' . trim(string: $subPath, characters: '/'));
-		if ($clean === '/') {
-			return $root;
-		}
-
-		// Reject path traversal attempts.
-		if (str_contains(haystack: $clean, needle: '..') === true) {
-			throw new FolderNotFoundException();
-		}
-
-		$node = $this->nodeBelow(root: $root, path: ltrim(string: $clean, characters: '/'));
-		if (($node instanceof Folder) === false || $node->isReadable() === false) {
-			throw new FolderNotFoundException();
-		}
-
-		return $node;
-	}//end descendInto()
-
-	/**
-	 * The node at a relative path below a folder; missing and not
-	 * permitted paths are both answered as not found.
-	 *
-	 * @param Folder $root The folder to look below.
-	 * @param string $path The relative path.
-	 *
-	 * @return Node The node.
-	 *
-	 * @throws FolderNotFoundException When the path is missing or not permitted.
-	 */
-	private function nodeBelow(Folder $root, string $path): Node {
-		try {
-			return $root->get(path: $path);
-		} catch (NotFoundException $e) {
-			throw new FolderNotFoundException();
-		} catch (NotPermittedException $e) {
-			throw new FolderNotFoundException();
-		}
-	}//end nodeBelow()
-
-	/**
-	 * Coerce the placement's `fileId` config value into a positive
-	 * integer or `null`.
-	 *
-	 * @param array $config Placement config.
-	 *
-	 * @return integer|null
-	 */
-	private function extractFileId(array $config): ?int {
-		if (isset($config['fileId']) === false) {
-			return null;
-		}
-
-		$value = $config['fileId'];
-		if (is_int($value) === true && $value > 0) {
-			return $value;
-		}
-
-		return $this->positiveIntFromDigits(value: $value);
-	}//end extractFileId()
-
-	/**
-	 * A positive integer from a digit-only string; null for anything else.
-	 *
-	 * @param mixed $value The candidate value.
-	 *
-	 * @return integer|null The integer, or null.
-	 */
-	private function positiveIntFromDigits(mixed $value): ?int {
-		if (is_string($value) === false || ctype_digit($value) === false) {
-			return null;
-		}
-
-		$coerced = (int)$value;
-		if ($coerced > 0) {
-			return $coerced;
-		}
-
-		return null;
-	}//end positiveIntFromDigits()
-
-	/**
-	 * Normalise the MIME filter array — drops non-strings and empty
-	 * entries.
-	 *
-	 * @param mixed $filter Raw filter value from the placement config.
-	 *
-	 * @return list<string>
-	 */
-	private function normaliseMimeFilter(mixed $filter): array {
-		if (is_array($filter) === false) {
-			return [];
-		}
-
-		$normalised = [];
-		foreach ($filter as $entry) {
-			if (is_string($entry) === false) {
-				continue;
-			}
-
-			$token = strtolower(string: trim(string: $entry));
-			if ($token === '') {
-				continue;
-			}
-
-			$normalised[] = $token;
-		}
-
-		return $normalised;
-	}//end normaliseMimeFilter()
-
-	/**
-	 * Test a node's MIME type against the configured filter list.
-	 *
-	 * @param Node $node The candidate node.
-	 * @param list<string> $filter Normalised filter list.
-	 *
-	 * @return boolean
-	 */
-	private function matchesMimeFilter(Node $node, array $filter): bool {
-		if (count($filter) === 0) {
-			return true;
-		}
-
-		return $this->mimeMatchesFilter(mime: strtolower(string: (string)$node->getMimetype()), filter: $filter);
-	}//end matchesMimeFilter()
-
-	/**
-	 * Detect the MIME type of a local file path using PHP's finfo
-	 * extension (falling back to 'application/octet-stream').
-	 *
-	 * Used by uploadFiles to enforce the placement's mimeTypeFilter
-	 * on writes (M3).
-	 *
-	 * @param string $path Absolute path to the local file.
-	 *
-	 * @return string The detected MIME type (lowercase).
-	 */
-	private function detectMimeType(string $path): string {
-		if (function_exists('finfo_open') === true) {
-			$finfo = finfo_open(flags: FILEINFO_MIME_TYPE);
-			if ($finfo !== false) {
-				$mime = finfo_file(finfo: $finfo, filename: $path);
-				finfo_close(finfo: $finfo);
-				if (is_string(value: $mime) === true && $mime !== '') {
-					return strtolower(string: $mime);
-				}
-			}
-		}
-
-		return 'application/octet-stream';
-	}//end detectMimeType()
-
-	/**
-	 * Test a raw MIME type string against a normalised filter list.
-	 *
-	 * Accepts both exact matches (`image/png`) and wildcard prefixes
-	 * (`image/*`) — shared by the read-path `matchesMimeFilter` and the
-	 * upload screening.
-	 *
-	 * @param string $mime The detected MIME type.
-	 * @param list<string> $filter Normalised filter list.
-	 *
-	 * @return boolean True when the MIME passes the filter.
-	 */
-	private function mimeMatchesFilter(string $mime, array $filter): bool {
-		if (count($filter) === 0) {
-			return true;
-		}
-
-		foreach ($filter as $pattern) {
-			if (self::mimeMatchesPattern(mime: $mime, pattern: $pattern) === true) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end mimeMatchesFilter()
-
-	/**
-	 * Test a MIME type against one filter entry: an exact type, or a
-	 * `type/*` wildcard prefix.
-	 *
-	 * @param string $mime    The MIME type.
-	 * @param string $pattern One normalised filter entry.
-	 *
-	 * @return bool True on a match.
-	 */
-	private static function mimeMatchesPattern(string $mime, string $pattern): bool {
-		if (str_ends_with(haystack: $pattern, needle: '/*') === true) {
-			return str_starts_with(haystack: $mime, needle: substr(string: $pattern, offset: 0, length: -1));
-		}
-
-		return $pattern === $mime;
-	}//end mimeMatchesPattern()
 
 	/**
 	 * Sort an item list according to the placement config.
@@ -1126,64 +791,6 @@ class FilesWidgetService {
 		return gmdate(format: 'Y-m-d\\TH:i:s\\Z', timestamp: $timestamp);
 	}//end formatTimestamp()
 
-	/**
-	 * Walk parents of `$candidate` and return true when `$parent` is
-	 * one of them (or the same node).
-	 *
-	 * @param Folder $parent Putative ancestor.
-	 * @param Node $candidate Node to test.
-	 *
-	 * @return boolean
-	 */
-	private function isDescendantOf(Folder $parent, Node $candidate): bool {
-		$parentId = $parent->getId();
-		if ($candidate->getId() === $parentId) {
-			return true;
-		}
 
-		return $this->hasAncestorWithId(node: $candidate, ancestorId: $parentId);
-	}//end isDescendantOf()
 
-	/**
-	 * Walk at most 32 parents up from a node looking for an id; the walk
-	 * stops at the user-folder root or on a parent that cannot be read.
-	 *
-	 * @param Node  $node       The node to start from.
-	 * @param mixed $ancestorId The id to look for.
-	 *
-	 * @return bool True when a parent within reach has the id.
-	 */
-	private function hasAncestorWithId(Node $node, mixed $ancestorId): bool {
-		$cursor = $node;
-		for ($depth = 0; $depth < 32; $depth++) {
-			$next = $this->parentOf(node: $cursor);
-			if ($next === null || $next->getId() === $ancestorId) {
-				return $next !== null;
-			}
-
-			// Reached the user-folder root without hitting the ancestor.
-			if (in_array(needle: $next->getPath(), haystack: ['/', ''], strict: true) === true) {
-				return false;
-			}
-
-			$cursor = $next;
-		}
-
-		return false;
-	}//end hasAncestorWithId()
-
-	/**
-	 * A node's parent, null when it cannot be read.
-	 *
-	 * @param Node $node The node.
-	 *
-	 * @return Node|null The parent, or null.
-	 */
-	private function parentOf(Node $node): ?Node {
-		try {
-			return $node->getParent();
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end parentOf()
 }//end class

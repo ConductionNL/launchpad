@@ -37,6 +37,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintNotices::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintContentRules::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
 class UnavailableNcWidgetsTest extends TestCase {
 
 	/**

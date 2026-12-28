@@ -72,7 +72,7 @@ class ResyncFollowUpsTest extends TestCase {
 		$copy    = new Dashboard();
 		$version = new DashboardVersion();
 		$publication = $this->createMock(DashboardPublicationService::class);
-		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'Template Intranet', true);
+		$publication->expects($this->once())->method('afterSave')->with($copy, 'Template Intranet', true);
 
 		$this->followUps(publication: $publication, copy: $copy, version: $version)
 			->recordTemplateVersion(copy: $copy, templateName: ' Intranet ', publish: true);
@@ -87,7 +87,7 @@ class ResyncFollowUpsTest extends TestCase {
 		$copy    = new Dashboard();
 		$version = new DashboardVersion();
 		$publication = $this->createMock(DashboardPublicationService::class);
-		$publication->expects($this->once())->method('afterSave')->with($copy, $version, 'admin1', false);
+		$publication->expects($this->once())->method('afterSave')->with($copy, 'admin1', false);
 
 		$this->followUps(publication: $publication, copy: $copy, version: $version)
 			->recordTemplateVersion(copy: $copy, templateName: 'Intranet', publisherId: 'admin1');

@@ -60,11 +60,15 @@ class CleanupPurgeCommandTest extends TestCase {
 			$registry->method('getCategoryByName')->willReturnCallback(fn (string $name) => in_array($name, ['placements', 'shares', 'reactions'], true) ? $this->createMock(\OCA\LaunchPad\Service\Cleanup\CleanupCategoryInterface::class) : null);
 
 			$service = $this->createMock(OrphanedDataCleanupService::class);
+			$record  = static function (array $categoryNames, bool $dryRun, ?string $userId, string $source) use (&$purges, $skipped): CleanupResult {
+				$purges[] = [$categoryNames, $dryRun, $userId, $source];
+				return new CleanupResult(byCategory: ['placements' => 2, 'shares' => 1], totalRows: 3, durationMs: 5, dryRun: $dryRun, scannedAt: '2026-01-01T00:00:00Z', skipped: $skipped);
+			};
 			$service->method('purge')->willReturnCallback(
-				static function (array $categoryNames, bool $dryRun, ?string $userId, string $source) use (&$purges, $skipped): CleanupResult {
-					$purges[] = [$categoryNames, $dryRun, $userId, $source];
-					return new CleanupResult(byCategory: ['placements' => 2, 'shares' => 1], totalRows: 3, durationMs: 5, dryRun: $dryRun, scannedAt: '2026-01-01T00:00:00Z', skipped: $skipped);
-				}
+				static fn (array $categoryNames, ?string $userId, string $source): CleanupResult => $record($categoryNames, false, $userId, $source)
+			);
+			$service->method('previewPurge')->willReturnCallback(
+				static fn (array $categoryNames): CleanupResult => $record($categoryNames, true, null, 'cli')
 			);
 
 			$command = new CleanupPurgeCommand(cleanupService: $service, registry: $registry);

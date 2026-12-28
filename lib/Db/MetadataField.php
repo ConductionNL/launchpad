@@ -250,4 +250,19 @@ class MetadataField extends Entity implements JsonSerializable {
 			'updatedAt' => $this->updatedAt,
 		];
 	}//end jsonSerialize()
+	/**
+	 * Whether a stored value of this field satisfies one filter criterion:
+	 * a range for a number or a date, membership for a multi-select, else
+	 * equality ({@see MetadataCriterionMatch}).
+	 *
+	 * @param string $storedValue The persisted value string.
+	 * @param mixed  $criterion   The raw filter value.
+	 *
+	 * @return bool True when the value satisfies the criterion.
+	 *
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	public function matches(string $storedValue, mixed $criterion): bool {
+		return (new MetadataCriterionMatch())->matches(field: $this, candidate: ['stored' => $storedValue, 'criterion' => $criterion]);
+	}//end matches()
 }//end class

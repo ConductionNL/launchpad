@@ -222,7 +222,7 @@ final class ImportServiceMetadataFieldsTest extends TestCase {
 		$zip->close();
 		$this->fieldMapper->method('findByKey')->willReturn($this->local(id: 99, type: 'text'));
 		$this->fieldMapper->expects($this->never())->method('insert');
-		$this->valueMapper->expects($this->exactly(2))->method('upsert')
+		$this->valueMapper->expects($this->exactly(count: 2))->method('upsert')
 			->with($this->anything(), 99, 'Finance');
 
 		$result = $this->service->import(zipPath: $path, preserveUuids: false, currentUserId: 'admin');

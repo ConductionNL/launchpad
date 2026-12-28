@@ -46,6 +46,9 @@
 		"Gewonnen en verloren": "Won and lost",
 		"Uitkomst": "Outcome",
 		"Gesloten": "Closed",
-		"In deze periode is niets gewonnen of verloren.": "Nothing was won or lost in this period."
+		"In deze periode is niets gewonnen of verloren.": "Nothing was won or lost in this period.",
+		"Prognose per maand": "Forecast per month",
+		"Te ontvangen": "To receive",
+		"De komende zes maanden: openstaande facturen per vervaldatum plus de open pijplijn per verwachte sluitdatum. De pijplijn is niet gewogen.": "The next six months: open invoices by due date plus the open pipeline by expected close date. The pipeline is not weighted."
 	}
 }

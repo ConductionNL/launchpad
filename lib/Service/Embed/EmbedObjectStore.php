@@ -221,6 +221,22 @@ class EmbedObjectStore {
 			return false;
 		}
 
+		return $this->deleteFound(schema: $schema, id: $id);
+	}//end delete()
+
+	/**
+	 * Delete an object the caller has just found, as the system, without looking it up again.
+	 *
+	 * @param string $schema The schema slug.
+	 * @param string $id     The id of an object that exists.
+	 *
+	 * @return bool
+	 *
+	 * @throws RuntimeException When OpenRegister is unavailable or the delete fails.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
+	 */
+	public function deleteFound(string $schema, string $id): bool {
 		$service = $this->service(schema: $schema);
 		try {
 			$target = new ObjectFindTarget(register: self::REGISTER, schema: $schema);
@@ -230,7 +246,7 @@ class EmbedObjectStore {
 		} finally {
 			$this->forgetSubjects(schema: $schema);
 		}
-	}//end delete()
+	}//end deleteFound()
 
 	/**
 	 * Drop the kept embed subjects after a write to the tokens.

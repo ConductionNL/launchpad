@@ -92,7 +92,7 @@ final class EgressGuard {
 		}
 
 		foreach ($addresses as $address) {
-			if (self::isPublicAddress(address: $address) === false) {
+			if ($this->isPublicAddress(address: $address) === false) {
 				return self::REASON_PRIVATE;
 			}
 		}
@@ -196,7 +196,7 @@ final class EgressGuard {
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
 	 */
-	public static function isPublicAddress(string $address): bool {
+	public function isPublicAddress(string $address): bool {
 		$public = filter_var(
 			value: $address,
 			filter: FILTER_VALIDATE_IP,
@@ -214,7 +214,7 @@ final class EgressGuard {
 			}
 
 			if (substr(string: $bytes, offset: 0, length: 12) === str_repeat(string: "\0", times: 10)."\xff\xff") {
-				return self::isPublicAddress(address: (string) inet_ntop(ip: substr(string: $bytes, offset: 12)));
+				return $this->isPublicAddress(address: (string) inet_ntop(ip: substr(string: $bytes, offset: 12)));
 			}
 
 			return true;

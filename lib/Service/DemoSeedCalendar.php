@@ -150,8 +150,11 @@ class DemoSeedCalendar {
 			'SUMMARY:'.self::text(value: (string)($event['title'] ?? '')),
 		];
 		$place = trim((string)($event['location'] ?? ''));
+		if ($place !== '') {
+			$lines[] = 'LOCATION:'.self::text(value: $place);
+		}
 
-		return array_merge($lines, ($place === '' ? [] : ['LOCATION:'.self::text(value: $place)]), ['END:VEVENT']);
+		return array_merge($lines, ['END:VEVENT']);
 	}//end eventLines()
 
 	/**

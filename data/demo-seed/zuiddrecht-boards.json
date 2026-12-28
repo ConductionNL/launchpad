@@ -2651,7 +2651,7 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "Received",
+									"label": "Applications",
 									"caption": "cases",
 									"icon": "Inbox",
 									"format": {
@@ -2662,9 +2662,7 @@
 										"register": "dossiq",
 										"schema": "case",
 										"metric": "count",
-										"filter": {
-											"statusRole": "intake"
-										},
+										"filter": {},
 										"periodField": "startDate"
 									}
 								}
@@ -2676,57 +2674,7 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "In progress",
-									"caption": "cases",
-									"icon": "Briefcase",
-									"format": {
-										"style": "decimal",
-										"decimals": 0
-									},
-									"source": {
-										"register": "dossiq",
-										"schema": "case",
-										"metric": "count",
-										"filter": {
-											"statusRole": "in-progress"
-										},
-										"periodField": "startDate"
-									}
-								}
-							},
-							{
-								"type": "stat",
-								"gridX": 2,
-								"gridY": 0,
-								"gridWidth": 1,
-								"gridHeight": 2,
-								"content": {
-									"label": "Waiting for applicant",
-									"caption": "cases",
-									"icon": "History",
-									"format": {
-										"style": "decimal",
-										"decimals": 0
-									},
-									"source": {
-										"register": "dossiq",
-										"schema": "case",
-										"metric": "count",
-										"filter": {
-											"statusRole": "pending-info"
-										},
-										"periodField": "startDate"
-									}
-								}
-							},
-							{
-								"type": "stat",
-								"gridX": 3,
-								"gridY": 0,
-								"gridWidth": 1,
-								"gridHeight": 2,
-								"content": {
-									"label": "Completed",
+									"label": "Decided",
 									"caption": "cases",
 									"icon": "CheckCircleOutline",
 									"format": {
@@ -2740,7 +2688,56 @@
 										"filter": {
 											"statusRole": "closed"
 										},
-										"periodField": "startDate"
+										"periodField": "endDate"
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 2,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Within the term",
+									"caption": "cases",
+									"icon": "History",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "count",
+										"filter": {
+											"decidedWithinTerm": true
+										},
+										"periodField": "endDate"
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 3,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Average turnaround",
+									"caption": "days",
+									"icon": "Briefcase",
+									"format": {
+										"style": "decimal",
+										"decimals": 1
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "avg",
+										"field": "turnaroundDays",
+										"filter": {},
+										"periodField": "endDate"
 									}
 								}
 							}

@@ -26,10 +26,7 @@ namespace OCA\LaunchPad\Listener;
 
 use DateTimeImmutable;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShare;
-use OCA\LaunchPad\Db\DashboardShareMapper;
-use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\RoleService;
@@ -60,9 +57,7 @@ class UserDeletedListener implements IEventListener {
 	/**
 	 * Constructor
 	 *
-	 * @param DashboardShareMapper $shareMapper The share mapper.
-	 * @param DashboardMapper $dashboardMapper The dashboard mapper.
-	 * @param WidgetPlacementMapper $placementMapper The placement mapper.
+	 * @param UserDeletionMappers $mappers The share, dashboard and placement mappers.
 	 * @param DashboardShareService $shareService The share service.
 	 * @param IGroupManager $groupManager The group manager.
 	 * @param IUserManager $userManager The user manager.
@@ -79,9 +74,7 @@ class UserDeletedListener implements IEventListener {
 	 *                                               compat.
 	 */
 	public function __construct(
-		private readonly DashboardShareMapper $shareMapper,
-		private readonly DashboardMapper $dashboardMapper,
-		private readonly WidgetPlacementMapper $placementMapper,
+		private readonly UserDeletionMappers $mappers,
 		private readonly DashboardShareService $shareService,
 		private readonly IGroupManager $groupManager,
 		private readonly IUserManager $userManager,
@@ -129,10 +122,10 @@ class UserDeletedListener implements IEventListener {
 		}
 
 		// Step A: remove shares granted TO the deleted user.
-		$this->shareMapper->deleteByRecipientUser(userId: $userId);
+		$this->mappers->shares->deleteByRecipientUser(userId: $userId);
 
 		// Step B: handle owned dashboards.
-		$ownedDashboards = $this->dashboardMapper->findByUserId(
+		$ownedDashboards = $this->mappers->dashboards->findByUserId(
 			userId: $userId
 		);
 
@@ -224,13 +217,13 @@ class UserDeletedListener implements IEventListener {
 	private function deleteOwnedDashboard(Dashboard $dashboard, string $deletedUserId): void {
 		$dashboardId = (int)$dashboard->getId();
 
-		$this->placementMapper->deleteByDashboardId(
+		$this->mappers->placements->deleteByDashboardId(
 			dashboardId: $dashboardId
 		);
-		$this->shareMapper->deleteByDashboardId(
+		$this->mappers->shares->deleteByDashboardId(
 			dashboardId: $dashboardId
 		);
-		$this->dashboardMapper->delete(entity: $dashboard);
+		$this->mappers->dashboards->delete(entity: $dashboard);
 
 		$this->db->commit();
 
@@ -285,7 +278,7 @@ class UserDeletedListener implements IEventListener {
 		int $dashboardId,
 		string $deletedUserId,
 	): ?string {
-		$fullShares = $this->shareMapper->findByDashboardAndLevel(
+		$fullShares = $this->mappers->shares->findByDashboardAndLevel(
 			dashboardId: $dashboardId,
 			permissionLevel: Dashboard::PERMISSION_FULL
 		);

@@ -66,23 +66,36 @@ class MetNoReading {
 	 * nearest ("current") timeseries entry.
 	 *
 	 * @param array<int,mixed> $forecast The timeseries list.
-	 * @param array<string,mixed> $locationInfo weather_status's `getLocation()` result.
-	 * @param string $units `metric` or `imperial`.
+	 * @param array{locationInfo: array<string,mixed>, units: string} $context The `locationInfo` is weather_status's
+	 *        `getLocation()` result; `units` is `metric` or `imperial`.
 	 *
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
-	public function normalise(array $forecast, array $locationInfo, string $units): ?array {
-		$details = $this->metNoInstantDetails(current: ($forecast[0] ?? null));
-		if ($details === null) {
+	public function normalise(array $forecast, array $context): ?array {
+		if ($this->metNoInstantDetails(current: ($forecast[0] ?? null)) === null) {
 			return null;
 		}
 
+		return $this->readingOf(forecast: $forecast, context: $context);
+	}//end normalise()
+
+	/**
+	 * The reading of a timeseries whose first entry carries usable details.
+	 *
+	 * @param array<int,mixed> $forecast The timeseries list.
+	 * @param array{locationInfo: array<string,mixed>, units: string} $context The location and the units.
+	 *
+	 * @return array<string,mixed> The reading.
+	 */
+	private function readingOf(array $forecast, array $context): array {
+		$details   = $this->metNoInstantDetails(current: $forecast[0]);
+		$units     = $context['units'];
 		$condition = $this->mapMetNoSymbol(symbolCode: $this->metNoSymbolCode(current: $forecast[0]));
 
 		return [
-			'location' => $this->labelOr(label: (string)($locationInfo['address'] ?? ''), fallback: 'Current location'),
+			'location' => $this->labelOr(label: (string)($context['locationInfo']['address'] ?? ''), fallback: 'Current location'),
 			'tempValue' => $this->celsiusIn(celsius: (float)$details['air_temperature'], units: $units),
 			'units' => $units,
 			'condition' => $condition,
@@ -94,7 +107,7 @@ class MetNoReading {
 			// the frontend never re-guesses.
 			'language' => 'en',
 		];
-	}//end normalise()
+	}//end readingOf()
 
 	/**
 	 * The instant details of a met.no timeseries entry, when the entry is

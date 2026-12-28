@@ -61,7 +61,7 @@ class DashboardHierarchiesTest extends TestCase {
 					],
 				],
 			],
-			actual: DashboardHierarchies::validated(value: [self::nlAdministrative()])
+			actual: (new DashboardHierarchies())->validated(value: [self::nlAdministrative()])
 		);
 	}//end testAValidDescriptorIsNormalised()
 
@@ -71,8 +71,8 @@ class DashboardHierarchiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testNullAndTheEmptyListMeanNone(): void {
-		$this->assertSame(expected: [], actual: DashboardHierarchies::validated(value: null));
-		$this->assertSame(expected: [], actual: DashboardHierarchies::validated(value: []));
+		$this->assertSame(expected: [], actual: (new DashboardHierarchies())->validated(value: null));
+		$this->assertSame(expected: [], actual: (new DashboardHierarchies())->validated(value: []));
 	}//end testNullAndTheEmptyListMeanNone()
 
 	/**
@@ -121,6 +121,6 @@ class DashboardHierarchiesTest extends TestCase {
 	public function testAMalformedValueIsRefused(mixed $value, string $message): void {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: $message);
-		DashboardHierarchies::validated(value: $value);
+		(new DashboardHierarchies())->validated(value: $value);
 	}//end testAMalformedValueIsRefused()
 }//end class

@@ -123,6 +123,7 @@ class CatalogueService {
 	 * @param AdminSettingMapper   $settingMapper       The catalogue manager group setting.
 	 * @param INotificationManager $notificationManager Sends the notifications.
 	 * @param LoggerInterface      $logger              Logs a notification that could not be sent.
+	 * @param UuidV4               $uuids               Mints the uuid of a new entry or request.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
 	 */
@@ -135,6 +136,7 @@ class CatalogueService {
 		private readonly AdminSettingMapper $settingMapper,
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 	}//end __construct()
 
@@ -183,13 +185,15 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function create(array $input): CatalogueApp {
 		$now = self::now();
 		$app = new CatalogueApp();
 		// Entity setters take their argument positionally.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$app->setUuid(UuidV4::generate());
+		$app->setUuid($this->uuids->mint());
 		$app->setCreatedAt($now);
 		$app->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -249,6 +253,8 @@ class CatalogueService {
 	 * @throws DomainException          When the user already has the most open requests allowed (code `request_limit`).
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-can-ask-for-a-missing-app-req-acat-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function request(string $userId, string $appName, string $purpose): AppRequest {
 		$appName = trim(string: $appName);
@@ -262,7 +268,7 @@ class CatalogueService {
 
 		$request = new AppRequest();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$request->setUuid(UuidV4::generate());
+		$request->setUuid($this->uuids->mint());
 		$request->setRequestedBy($userId);
 		$request->setAppName($appName);
 		$request->setPurpose(trim(string: $purpose));

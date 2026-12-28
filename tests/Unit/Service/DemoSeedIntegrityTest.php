@@ -338,7 +338,7 @@ class DemoSeedIntegrityTest extends TestCase {
 		$isManagement = static fn (array $d): bool => $d['key'] === 'management';
 		$management   = array_values(array: array_filter(array: $seed['dashboards'], callback: $isManagement))[0];
 
-		$hierarchies = DashboardHierarchies::validated(value: $management['hierarchies']);
+		$hierarchies = (new DashboardHierarchies())->validated(value: $management['hierarchies']);
 		$this->assertSame(expected: 'caseType', actual: $hierarchies[0]['levels'][0]['dimension']);
 		$this->assertSame(expected: 'Case type', actual: $hierarchies[0]['levels'][0]['label']);
 

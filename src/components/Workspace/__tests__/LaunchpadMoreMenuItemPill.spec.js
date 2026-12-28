@@ -14,12 +14,12 @@ import LaunchpadMoreMenuItem from '../LaunchpadMoreMenuItem.vue'
 
 const PILL = '[data-testid="launchpad-more-menu-default-pill"]'
 
-function item (extra = {}) {
-  return {
-	id: 'dashboard-a',
-	label: 'Dashboard A',
-	...extra,
-}
+function item(extra = {}) {
+	return {
+		id: 'dashboard-a',
+		label: 'Dashboard A',
+		...extra,
+	}
 }
 
 describe('LaunchpadMoreMenuItem default pill', () => {

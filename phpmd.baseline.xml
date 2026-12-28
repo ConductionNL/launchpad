@@ -81,7 +81,6 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedWidgets.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Controller/DashboardPayloads.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/ManifestController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintLayout.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintShell.php"/>

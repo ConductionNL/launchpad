@@ -85,4 +85,20 @@ class AcknowledgementSchemasTest extends TestCase {
 			}
 		}
 	}//end testEveryPropertyHasATitleAndDescription()
+	/**
+	 * The template counts the receipts of one announcement version, which the render names as parameters.
+	 *
+	 * @return void
+	 */
+	public function testTheTemplateCountsTheReceiptsOfOneVersion(): void {
+		$template = self::fragment()['components']['objects'][0];
+
+		$this->assertSame('acknowledgements', $template['slug']);
+		$this->assertSame(['register' => 'report-templates', 'schema' => 'report-templates', 'slug' => 'acknowledgements'], $template['@self']);
+		$this->assertSame('acknowledgement_receipt', $template['dataSource']['schema']);
+		$this->assertSame(['announcementKey', 'contentVersion'], array_column($template['parameters'], 'name'));
+		$this->assertSame(['$param' => 'contentVersion'], $template['dataSource']['filters']['contentVersion']);
+		$this->assertSame(['acknowledged', 'perReader', 'perDay'], array_column($template['sections'], 'key'));
+		$this->assertContains('csv', $template['formats']);
+	}//end testTheTemplateCountsTheReceiptsOfOneVersion()
 }//end class

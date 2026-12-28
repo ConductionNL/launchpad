@@ -109,6 +109,70 @@
      }
     }
    }
-  }
+  },
+  "objects": [
+   {
+    "@self": {
+     "register": "report-templates",
+     "schema": "report-templates",
+     "slug": "acknowledgements"
+    },
+    "name": "Read confirmations",
+    "slug": "acknowledgements",
+    "app": "launchpad",
+    "description": "Who confirmed reading one version of a mandatory-read announcement, and how many did. Rendered per announcement key and content version.",
+    "parameters": [
+     {
+      "name": "announcementKey",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "contentVersion",
+      "type": "integer",
+      "required": true
+     }
+    ],
+    "dataSource": {
+     "register": "launchpad",
+     "schema": "acknowledgement_receipt",
+     "filters": {
+      "announcementKey": {
+       "$param": "announcementKey"
+      },
+      "contentVersion": {
+       "$param": "contentVersion"
+      }
+     }
+    },
+    "dateField": "acknowledgedAt",
+    "sections": [
+     {
+      "key": "acknowledged",
+      "title": "Confirmed",
+      "type": "total"
+     },
+     {
+      "key": "perReader",
+      "title": "Confirmed per reader",
+      "type": "grouped",
+      "groupBy": "userId"
+     },
+     {
+      "key": "perDay",
+      "title": "Confirmations per day",
+      "type": "series",
+      "interval": "day"
+     }
+    ],
+    "formats": [
+     "csv",
+     "xlsx",
+     "ods",
+     "html",
+     "pdf"
+    ]
+   }
+  ]
  }
 }

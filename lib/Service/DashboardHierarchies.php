@@ -76,7 +76,7 @@ class DashboardHierarchies {
 	 *
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
-	public static function validated(mixed $value): array {
+	public function validated(mixed $value): array {
 		if ($value === null) {
 			return [];
 		}

@@ -237,7 +237,7 @@ class ImportedDashboardBuilder {
 		}
 
 		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
+			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $payload['hierarchies']));
 		} catch (InvalidArgumentException $e) {
 			$this->logger->warning(
 				message: 'LaunchPad import: hierarchies left out of dashboard {name}: {reason}',

@@ -931,7 +931,7 @@ class DemoShowcasesService {
 		}
 
 		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
+			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $payload['hierarchies']));
 		} catch (InvalidArgumentException $e) {
 			$this->logger->warning(
 				message: 'Showcase {id}: hierarchies left out: {reason}',

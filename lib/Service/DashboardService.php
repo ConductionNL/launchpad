@@ -4333,7 +4333,7 @@ class DashboardService {
 			return;
 		}
 
-		$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $data['hierarchies']));
+		$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $data['hierarchies']));
 	}//end applyHierarchiesUpdate()
 
 	/**

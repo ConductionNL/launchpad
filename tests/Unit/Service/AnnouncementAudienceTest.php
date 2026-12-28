@@ -102,7 +102,7 @@ class AnnouncementAudienceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
 	public function testSearchFollowsTheTargeting(): void {
 		$people = [

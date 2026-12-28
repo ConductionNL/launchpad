@@ -25,7 +25,7 @@ import {
  * DiscussionWidgetForm: the `discussion` widget has no settings; its form
  * says what it shows and where its conversation is switched on.
  *
- * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+ * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
  */
 export default {
 	name: 'DiscussionWidgetForm',
@@ -49,7 +49,7 @@ export default {
 		 * The widget has no settings, so it can always be added.
 		 *
 		 * @return {Array<string>} No errors.
-		 * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+		 * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
 		 */
 		validate() {
 			return []

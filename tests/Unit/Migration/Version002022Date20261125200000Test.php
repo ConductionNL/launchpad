@@ -101,7 +101,7 @@ class Version002022Date20261125200000Test extends TestCase {
 	 */
 	public function testAReadConfirmationKeyFits(): void {
 		$key = AnnouncementReadConfirmations::key(uuid: '3ba37a05-4f3a-43f3-bf2e-0dab0f3509b9');
-		$this->assertGreaterThan(36, actual: strlen($key));
-		$this->assertLessThanOrEqual(Version002022Date20261125200000::KEY_LENGTH, actual: strlen($key));
+		$this->assertGreaterThan(minimum: 36, actual: strlen($key));
+		$this->assertLessThanOrEqual(maximum: Version002022Date20261125200000::KEY_LENGTH, actual: strlen($key));
 	}
 }

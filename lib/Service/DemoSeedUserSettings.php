@@ -99,26 +99,34 @@ class DemoSeedUserSettings {
 	 * @spec openspec/changes/seed-accounts-share-cast-settings/specs/demo-data-showcases/spec.md
 	 */
 	public function apply(array $users, array $settings): array {
-		foreach ($settings as $setting) {
-			if (self::isListed(app: (string)($setting['app'] ?? ''), key: (string)($setting['key'] ?? '')) === false) {
-				throw new InvalidArgumentException(
-					message: 'The seed may not write the setting '.(string)($setting['app'] ?? '').' '.(string)($setting['key'] ?? '')
-				);
-			}
-		}
-
+		$this->assertListed(settings: $settings);
 		$record = [];
 		foreach ($users as $user) {
 			foreach ($settings as $setting) {
-				$entry = $this->writeOne(user: $user, setting: $setting);
-				if ($entry !== null) {
-					$record[] = $entry;
-				}
+				$record[] = $this->writeOne(user: $user, setting: $setting);
 			}
 		}
 
-		return $record;
+		return array_values(array_filter(array: $record));
 	}//end apply()
+
+	/**
+	 * Refuse the whole list when one setting is not on it.
+	 *
+	 * @param array<int, array<string, mixed>> $settings Each `app`, `key`, `value`.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a setting is not on the list.
+	 */
+	private function assertListed(array $settings): void {
+		foreach ($settings as $setting) {
+			$name = (string)($setting['app'] ?? '').' '.(string)($setting['key'] ?? '');
+			if (self::isListed(app: (string)($setting['app'] ?? ''), key: (string)($setting['key'] ?? '')) === false) {
+				throw new InvalidArgumentException(message: 'The seed may not write the setting '.$name);
+			}
+		}
+	}//end assertListed()
 
 	/**
 	 * Put the old values back, leaving a value that changed after the seed wrote it.
@@ -171,21 +179,19 @@ class DemoSeedUserSettings {
 	 * @return array<string, mixed>|null The record entry, or null when the value was already right.
 	 */
 	private function writeOne(string $user, array $setting): ?array {
-		$app   = (string)$setting['app'];
-		$key   = (string)$setting['key'];
-		$value = (string)($setting['value'] ?? '');
-		$old   = $this->config->getUserValue(userId: $user, appName: $app, key: $key, default: self::UNSET);
-		if ($old === $value) {
+		$entry = [
+			'user' => $user,
+			'app'  => (string)$setting['app'],
+			'key'  => (string)$setting['key'],
+			'new'  => (string)($setting['value'] ?? ''),
+		];
+		$old   = $this->config->getUserValue(userId: $user, appName: $entry['app'], key: $entry['key'], default: self::UNSET);
+		if ($old === $entry['new']) {
 			return null;
 		}
 
-		$this->config->setUserValue(userId: $user, appName: $app, key: $key, value: $value);
-		return [
-			'user' => $user,
-			'app'  => $app,
-			'key'  => $key,
-			'new'  => $value,
-			'old'  => $this->previous(old: $old),
-		];
+		$this->config->setUserValue(userId: $user, appName: $entry['app'], key: $entry['key'], value: $entry['new']);
+		$entry['old'] = $this->previous(old: $old);
+		return $entry;
 	}//end writeOne()
 }//end class

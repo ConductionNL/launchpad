@@ -357,18 +357,63 @@ class DashboardShareMapper extends QBMapper {
 		// Every value is bound on this one builder: a second builder for the
 		// subquery would number its parameters from 1 as well and collide.
 		$qb = $this->db->getQueryBuilder();
-		$qb->delete(delete: $this->getTableName())
-			->where(
-				$qb->expr()->in(
-					x: 'dashboard_id',
-					y: $this->dashboardIdsOwnedBy(qb: $qb, ownerId: $ownerId)
-				)
-			)
-			->andWhere($this->columnEquals(qb: $qb, column: 'share_type', value: $shareType))
-			->andWhere($this->columnEquals(qb: $qb, column: 'share_with', value: $shareWith));
+		$qb->delete(delete: $this->getTableName());
+		$this->whereOwnerSharesWith(qb: $qb, shareType: $shareType, shareWith: $shareWith, ownerId: $ownerId);
 
 		return $qb->executeStatement();
 	}//end deleteByOwnerAndRecipient()
+
+	/**
+	 * The ids of the dashboards one owner shares with the named recipient.
+	 *
+	 * @param string $shareType The share type.
+	 * @param string $shareWith The recipient user/group ID.
+	 * @param string $ownerId   The dashboard owner.
+	 *
+	 * @return list<int> The dashboard ids.
+	 *
+	 * @spec openspec/specs/dashboard-sharing/spec.md
+	 */
+	public function findDashboardIdsByOwnerAndRecipient(
+		string $shareType,
+		string $shareWith,
+		string $ownerId,
+	): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->selectDistinct('dashboard_id')->from(from: $this->getTableName());
+		$this->whereOwnerSharesWith(qb: $qb, shareType: $shareType, shareWith: $shareWith, ownerId: $ownerId);
+
+		$result = $qb->executeQuery();
+		$ids    = [];
+		while (($row = $result->fetch()) !== false) {
+			$ids[] = (int)$row['dashboard_id'];
+		}
+
+		$result->closeCursor();
+
+		return $ids;
+	}//end findDashboardIdsByOwnerAndRecipient()
+
+	/**
+	 * Limit a builder to the shares of one owner's dashboards with one recipient.
+	 *
+	 * @param IQueryBuilder $qb        The builder, which binds every value.
+	 * @param string        $shareType The share type.
+	 * @param string        $shareWith The recipient user/group ID.
+	 * @param string        $ownerId   The dashboard owner.
+	 *
+	 * @return void
+	 */
+	private function whereOwnerSharesWith(IQueryBuilder $qb, string $shareType, string $shareWith, string $ownerId): void {
+		$qb->where(
+			$qb->expr()->in(
+				x: 'dashboard_id',
+				y: $this->dashboardIdsOwnedBy(qb: $qb, ownerId: $ownerId)
+			)
+		)
+			->andWhere($this->columnEquals(qb: $qb, column: 'share_type', value: $shareType))
+			->andWhere($this->columnEquals(qb: $qb, column: 'share_with', value: $shareWith));
+	}//end whereOwnerSharesWith()
 
 	/**
 	 * The subquery of the dashboards one user owns, bound on the caller's builder.

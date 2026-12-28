@@ -135,13 +135,13 @@ class DashboardShareService {
 	 * @param int $shareId The share ID.
 	 * @param string $callerId The calling user (must be dashboard owner).
 	 *
-	 * @return void
+	 * @return int The id of the dashboard the share was on.
 	 *
 	 * @throws ForbiddenException When the caller is not the owner, or the share does not exist.
 	 *
 	 * @spec openspec/specs/dashboard-sharing/spec.md
 	 */
-	public function removeShare(int $shareId, string $callerId): void {
+	public function removeShare(int $shareId, string $callerId): int {
 		try {
 			$share     = $this->shareMapper->find(id: $shareId);
 			$dashboard = $this->dashboardMapper->find(
@@ -157,6 +157,8 @@ class DashboardShareService {
 		}
 
 		$this->shareMapper->delete(entity: $share);
+
+		return (int)$dashboard->getId();
 	}//end removeShare()
 
 	/**
@@ -317,7 +319,7 @@ class DashboardShareService {
 	 * @param string $shareWith The recipient user/group ID.
 	 * @param string $callerId The calling user (owner restriction).
 	 *
-	 * @return int The number of share rows deleted.
+	 * @return list<int> The ids of the dashboards whose share was deleted, one share each.
 	 *
 	 * @throws InvalidArgumentException When shareType is invalid.
 	 *
@@ -327,7 +329,7 @@ class DashboardShareService {
 		string $shareType,
 		string $shareWith,
 		string $callerId,
-	): int {
+	): array {
 		$validType = in_array(
 			needle: $shareType,
 			haystack: DashboardShare::VALID_SHARE_TYPES,
@@ -339,11 +341,22 @@ class DashboardShareService {
 			);
 		}
 
-		return $this->shareMapper->deleteByOwnerAndRecipient(
+		$dashboardIds = $this->shareMapper->findDashboardIdsByOwnerAndRecipient(
 			shareType: $shareType,
 			shareWith: $shareWith,
 			ownerId: $callerId
 		);
+		if ($dashboardIds === []) {
+			return [];
+		}
+
+		$this->shareMapper->deleteByOwnerAndRecipient(
+			shareType: $shareType,
+			shareWith: $shareWith,
+			ownerId: $callerId
+		);
+
+		return $dashboardIds;
 	}//end revokeAllForRecipient()
 
 	/**

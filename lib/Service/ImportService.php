@@ -109,6 +109,7 @@ class ImportService {
 	 * @param IDBConnection $db Database connection.
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
+	 * @param MetadataFieldImport|null $fields Matches, creates and assigns metadata fields (REQ-EXIM-006).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
@@ -116,6 +117,7 @@ class ImportService {
 		private readonly IDBConnection $db,
 		private readonly LoggerInterface $logger,
 		private readonly ?TitlePlacementService $titles = null,
+		private readonly ?MetadataFieldImport $fields = null,
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 	}//end __construct()
@@ -203,6 +205,7 @@ class ImportService {
 			dashboards: $dashboards,
 			preserveUuids: $run->preserveUuids
 		);
+		$run->fieldDefinitions = $this->readFieldDefinitions(zip: $zip);
 
 		return [
 			'status' => 'ok',
@@ -421,6 +424,12 @@ class ImportService {
 			return;
 		}
 
+		$mismatch = $this->fields?->typeMismatch(assignments: $this->assignmentsOf(payload: $payload));
+		if ($mismatch !== null) {
+			$run->recordSkipped(error: $this->fieldTypeMismatchError(uuid: $uuid, fieldKey: $mismatch));
+			return;
+		}
+
 		$this->db->beginTransaction();
 		try {
 			$persisted = $this->persistDashboard(run: $run, payload: $payload);
@@ -450,9 +459,68 @@ class ImportService {
 		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
 		$this->insertPlacements(persisted: $persisted, widgets: ($payload['widgets'] ?? []));
 		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
+		$this->fields?->assign(
+			dashboardUuid: (string)$persisted->getUuid(),
+			assignments: $this->assignmentsOf(payload: $payload),
+			definitions: $run->fieldDefinitions
+		);
 
 		return $persisted;
 	}//end persistDashboard()
+
+	/**
+	 * The metadata field assignments a dashboard payload carries.
+	 *
+	 * @param array<string, mixed> $payload The decoded dashboard.
+	 *
+	 * @return array<int, mixed> The assignments, empty when absent or malformed.
+	 */
+	private function assignmentsOf(array $payload): array {
+		$assignments = ($payload['metadataFieldAssignments'] ?? []);
+		if (is_array($assignments) === false) {
+			return [];
+		}
+
+		return array_values($assignments);
+	}//end assignmentsOf()
+
+	/**
+	 * The field definitions of the archive's `metadata-fields.json`.
+	 *
+	 * @param ZipArchive $zip The open archive.
+	 *
+	 * @return array<int, array<string, mixed>> The definitions, empty when the file is missing or malformed.
+	 */
+	private function readFieldDefinitions(ZipArchive $zip): array {
+		$raw = $zip->getFromName(name: 'metadata-fields.json');
+		if ($raw === false) {
+			return [];
+		}
+
+		$decoded = json_decode(json: $raw, associative: true);
+		if (is_array($decoded) === false) {
+			return [];
+		}
+
+		return array_values(array_filter($decoded, 'is_array'));
+	}//end readFieldDefinitions()
+
+	/**
+	 * The error for a dashboard whose field has another type here.
+	 *
+	 * @param string $uuid     The archive's dashboard UUID.
+	 * @param string $fieldKey The conflicting field key.
+	 *
+	 * @return array<string, string> The entry for the `errors` array.
+	 */
+	private function fieldTypeMismatchError(string $uuid, string $fieldKey): array {
+		return [
+			'type' => self::ERR_FIELD_TYPE_MISMATCH,
+			'uuid' => $uuid,
+			'fieldKey' => $fieldKey,
+			'message' => 'Metadata field "' . $fieldKey . '" exists here with another type',
+		];
+	}//end fieldTypeMismatchError()
 
 	/**
 	 * Insert a placement for every widget entry that is an object; other

@@ -33,6 +33,7 @@ use Throwable;
  */
 #[CoversClass(\OCA\LaunchPad\Service\FooterService::class)]
 #[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FooterHtmlSanitiser::class)]
 class FooterSettingsUpdateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__ . '/fixtures/footer-settings-update.json';

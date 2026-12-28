@@ -196,9 +196,10 @@ class DemoSeedDashboards {
 		// region exactly as the look editor stores it; only an explicit value
 		// is written, so a seed without the key keeps the stored one.
 		if (array_key_exists(key: 'customCss', array: $definition) === true) {
-			$result = (new CustomCssSanitiser())->sanitise(
+			$sanitiser = new CustomCssSanitiser();
+			$result    = $sanitiser->sanitise(
 				css: (string)$definition['customCss'],
-				scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
+				scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
 			);
 			$stored = null;
 			if ($result['css'] !== '') {

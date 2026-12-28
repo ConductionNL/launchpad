@@ -90,10 +90,14 @@ class FirstPaintShell {
 	 *
 	 * @param FirstPaintLayout $layout Where the grid puts each frame per column count.
 	 * @param FirstPaintFill   $fill   The row tracks of a dashboard that fills the height.
+	 * @param FirstPaintHeader $pageHeader The page header: title widget, greeting row or the dashboard's name.
+	 * @param FirstPaintContentRules $contentRules The shape a placement's content asks for.
 	 */
 	public function __construct(
 		private readonly FirstPaintLayout $layout=new FirstPaintLayout(),
 		private readonly FirstPaintFill $fill=new FirstPaintFill(),
+		private readonly FirstPaintHeader $pageHeader=new FirstPaintHeader(),
+		private readonly FirstPaintContentRules $contentRules=new FirstPaintContentRules(),
 	) {
 	}//end __construct()
 
@@ -127,7 +131,7 @@ class FirstPaintShell {
 		// REQ-WDG-074: a Nextcloud widget whose app is missing is left out, and its row closes up.
 		$shown = UnavailableNcWidgets::without(placements: $shown, catalogue: $catalogue);
 
-		$header  = self::header(dashboard: $dashboard, placements: $shown);
+		$header  = $this->pageHeader->forPage(dashboard: $dashboard, placements: $shown);
 		$firstId = '';
 		if ($header['mode'] === 'title') {
 			$firstId = $header['groundId'];
@@ -228,7 +232,8 @@ class FirstPaintShell {
 	public function kindOf(string $widgetId, array $entry=[], array $placement=[]): string {
 		$widgetId = self::typeOf(widgetId: $widgetId);
 		$registry = $this->registry();
-		$byContent = self::contentShape(rules: (array) ($this->fallback()['byContent'][$widgetId] ?? []), content: (array) ($placement['content'] ?? []));
+		$rules     = (array) ($this->fallback()['byContent'][$widgetId] ?? []);
+		$byContent = $this->contentRules->shapeFor(rules: $rules, content: (array) ($placement['content'] ?? []));
 		foreach ([$placement['placeholder'] ?? null, $byContent, $registry[$widgetId] ?? null, $entry['placeholder'] ?? null] as $declared) {
 			$shape = self::shapeOf(declared: $declared);
 			if ($shape !== null) {
@@ -240,59 +245,6 @@ class FirstPaintShell {
 
 		return $fallback['kinds'][$widgetId] ?? $fallback['default'];
 	}//end kindOf()
-
-	/**
-	 * The shape the first matching content rule names: a rule matches when its
-	 * `field` equals `equals`, is one of `in`, or (`present`) is set and not
-	 * empty; a rule without `field` always matches. Null when none matches.
-	 *
-	 * @param array<int|string, mixed> $rules   The type's rules, in order.
-	 * @param array<string, mixed>     $content The placement's content.
-	 *
-	 * @return string|null The rule's shape, or null.
-	 *
-	 * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
-	 */
-	public static function contentShape(array $rules, array $content): ?string {
-		foreach ($rules as $rule) {
-			if (is_array($rule) === false || is_string($rule['shape'] ?? null) === false) {
-				continue;
-			}
-
-			if (self::contentRuleMatches(rule: $rule, content: $content) === false) {
-				continue;
-			}
-
-			return $rule['shape'];
-		}//end foreach
-
-		return null;
-	}//end contentShape()
-
-	/**
-	 * Whether one content rule matches: without `field` it always does; with
-	 * one, the field's value equals `equals`, is one of `in`, or (neither
-	 * given) is set and not empty.
-	 *
-	 * @param array<string, mixed> $rule    The rule.
-	 * @param array<string, mixed> $content The placement's content.
-	 *
-	 * @return bool True when the rule applies.
-	 *
-	 * @spec openspec/changes/archive/2026-12-04-skeletons-follow-the-loaded-layout/tasks.md#task-1
-	 */
-	private static function contentRuleMatches(array $rule, array $content): bool {
-		if (isset($rule['field']) === false) {
-			return true;
-		}
-
-		$value = $content[(string) $rule['field']] ?? null;
-		return match (true) {
-			array_key_exists('equals', $rule) => $value === $rule['equals'],
-			isset($rule['in']) === true       => in_array($value, (array) $rule['in'], true),
-			default                           => $value !== null && $value !== '' && $value !== [] && $value !== false,
-		};
-	}//end contentRuleMatches()
 
 	/**
 	 * The widget type a placement's widget id stands for: `tile` for a
@@ -501,77 +453,6 @@ class FirstPaintShell {
 			'banner'       => $banner,
 		];
 	}//end textCards()
-
-	/**
-	 * The page header: the title widget when the dashboard has one
-	 * (REQ-TTL-007; the header row then holds the actions only), else the
-	 * greeting row when a header placement sets `content.ground` (LpToday),
-	 * else the dashboard's name and line.
-	 *
-	 * @param array<string, mixed>       $dashboard  The dashboard.
-	 * @param list<array<string, mixed>> $placements The shown placements.
-	 *
-	 * @return array{mode: string, name: string, description: string, groundId: string, title: string, content: array<string, mixed>, height: int}
-	 */
-	private static function header(array $dashboard, array $placements): array {
-		$header = [
-			'mode'        => 'page',
-			'name'        => (string) ($dashboard['name'] ?? ''),
-			'description' => (string) ($dashboard['description'] ?? ''),
-			'groundId'    => '',
-			'title'       => '',
-			'content'     => [],
-			'height'      => TitlePlacementService::HEIGHT,
-		];
-		foreach ($placements as $placement) {
-			if (($placement['widgetId'] ?? '') === TitlePlacementService::WIDGET_ID) {
-				return self::titleHeader(header: $header, placement: $placement);
-			}
-		}
-
-		foreach ($placements as $placement) {
-			if (($placement['widgetId'] ?? '') === 'header' && ($placement['content']['ground'] ?? false) === true) {
-				$header['mode']     = 'greeting';
-				$header['groundId'] = (string) ($placement['id'] ?? '');
-				$header['content']  = (array) $placement['content'];
-				$header['title']    = trim((string) ($placement['content']['title'] ?? ''));
-				if ($header['title'] === '') {
-					$header['title'] = $header['name'];
-				}
-
-				break;
-			}
-		}
-
-		return $header;
-	}//end header()
-
-	/**
-	 * The page header of a dashboard with its title widget: mode `title`, the
-	 * widget's frame id, the dashboard's name, the subline's content and the
-	 * widget's height (one row shows the title only).
-	 *
-	 * @param array<string, mixed> $header    The page header so far.
-	 * @param array<string, mixed> $placement The title placement.
-	 *
-	 * @return array{mode: string, name: string, description: string, groundId: string, title: string, content: array<string, mixed>, height: int}
-	 */
-	private static function titleHeader(array $header, array $placement): array {
-		$content = (array) $placement['content'];
-
-		return [
-			'mode'     => 'title',
-			'groundId' => (string) ($placement['id'] ?? ''),
-			'title'    => $header['name'],
-			'content'  => [
-				'subline'  => (string) ($content['subline'] ?? TitlePlacementService::SUBLINE_GREETING),
-				'greeting' => ($content['greeting'] ?? true) !== false,
-				'showDate' => ($content['showDate'] ?? true) !== false,
-				'showWeek' => ($content['showWeek'] ?? true) !== false,
-			] + array_intersect_key($content, array_flip(self::GREETING_HEADING_KEYS)),
-			'height'   => (int) ($placement['gridHeight'] ?? TitlePlacementService::HEIGHT),
-		] + $header;
-	}//end titleHeader()
 
 	/**
 	 * The frame's title as the mounted card shows it: none when the title

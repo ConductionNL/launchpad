@@ -101,7 +101,7 @@ class AdminDemoShowcasesController extends Controller {
 	 * @param string $id The showcase ID (path segment).
 	 * @param string $lang Optional locale (always resolves to `nl`
 	 *                     in v1; REQ-DEMO-007).
-	 * @param bool $force Force reinstallation, removing the existing
+	 * @param bool|null $force Force reinstallation, removing the existing
 	 *                    dashboard if any.
 	 *
 	 * @return JSONResponse The install result, or an error.
@@ -112,7 +112,7 @@ class AdminDemoShowcasesController extends Controller {
 	public function install(
 		string $id,
 		string $lang = 'nl',
-		bool $force = false,
+		?bool $force = null,
 	): JSONResponse {
 		$guard = $this->guard->refusal();
 		if ($guard !== null) {
@@ -123,7 +123,7 @@ class AdminDemoShowcasesController extends Controller {
 			$result = $this->showcases->showcasesSvc->installShowcase(
 				showcaseId: $id,
 				lang: $lang,
-				force: $force
+				force: $force ?? false
 			);
 		} catch (Throwable $e) {
 			return $this->installFailure(exception: $e, showcaseId: $id);

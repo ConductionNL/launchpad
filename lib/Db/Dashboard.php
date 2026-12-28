@@ -133,6 +133,7 @@ use OCP\AppFramework\Db\Entity;
  *                                        dashboard-tree /
  *                                        footer-customization designs.
  * @spec                                  openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::textColorFor is a pure function of its argument.
  */
 class Dashboard extends Entity implements JsonSerializable {
 

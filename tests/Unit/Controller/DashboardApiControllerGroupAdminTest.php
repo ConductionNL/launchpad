@@ -245,6 +245,8 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 	 * The group's admin saves the layout and the columns.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-group-s-admin-saves-the-layout-and-columns-but-does-not-rename
 	 */
 	public function testGroupAdminSavesLayoutAndColumns(): void {
 		$this->dashboardService->expects($this->exactly(2))->method('updateGroupShared');
@@ -258,6 +260,8 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 	 * description, and nothing is written.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-group-s-admin-saves-the-layout-and-columns-but-does-not-rename
 	 */
 	public function testGroupAdminDoesNotRename(): void {
 		$this->dashboardService->expects($this->never())->method('updateGroupShared');
@@ -274,6 +278,8 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 	 * A group admin of another group and a plain member save nothing.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-a-group-admin-of-another-group-cannot-edit
 	 */
 	public function testOtherGroupAdminAndMemberAreRefused(): void {
 		$this->dashboardService->expects($this->never())->method('updateGroupShared');
@@ -303,6 +309,8 @@ class DashboardApiControllerGroupAdminTest extends TestCase {
 	 * admin of another group does not; members and admins still do.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/permissions/spec.md#scenario-the-group-s-admin-reads-the-group-s-dashboards
 	 */
 	public function testGroupAdminReadsTheGroupsDashboards(): void {
 		$this->dashboardService->method('listGroupDashboards')->willReturn([$this->dashboard]);

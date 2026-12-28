@@ -43,6 +43,7 @@ use OCP\IDBConnection;
  *  + tree + publication-state + template-discovery query paths converge here
  *  per the cross-cutting `dashboards` table design.
  * @spec                                             openspec/specs/dashboards/spec.md
+ * @SuppressWarnings(PHPMD.StaticAccess) Entity::fromRow is Nextcloud's static row hydrator.
  */
 class DashboardMapper extends QBMapper {
 	use ColumnMatchQueries;

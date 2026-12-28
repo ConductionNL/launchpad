@@ -318,24 +318,20 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	/**
 	 * Release the editing lock on a dashboard.
 	 *
-	 * Owner-only by default. Admins MAY release any user's lock when
-	 * `$allowAdminOverride` is `true` — this is wired by the
-	 * controller for the standard `DELETE` verb so admins can clear
-	 * stuck sessions without going through the dedicated
-	 * `force-release` endpoint.
+	 * The owner or an admin may release it: the standard `DELETE` verb
+	 * lets admins clear stuck sessions without going through the
+	 * dedicated `force-release` endpoint.
 	 *
 	 * Idempotent: releasing a non-existent lock is a no-op (returns
 	 * silently). REQ-LOCK-003 "Release non-existent lock".
 	 *
 	 * @param string $dashboardUuid The dashboard UUID.
 	 * @param string $userId The calling user's ID.
-	 * @param bool $allowAdminOverride When true, an admin caller may
-	 *                                 release any user's lock.
 	 *
 	 * @return void
 	 *
 	 * @throws LockForbiddenException When the caller is neither the
-	 *                                owner nor an admin (when allowed).
+	 *                                owner nor an admin.
 	 *
 	 * @spec openspec/specs/dashboard-locking/spec.md
 	 */
@@ -343,7 +339,6 @@ class DashboardLockService implements DashboardLockServiceInterface {
 	public function releaseLock(
 		string $dashboardUuid,
 		string $userId,
-		bool $allowAdminOverride = true,
 	): void {
 		$existing = $this->locks->lockMapper->findActive(
 			dashboardUuid: $dashboardUuid
@@ -355,9 +350,7 @@ class DashboardLockService implements DashboardLockServiceInterface {
 		}
 
 		if ($existing->getUserId() !== $userId) {
-			if ($allowAdminOverride === false
-				|| $this->directory->groupManager->isAdmin(userId: $userId) === false
-			) {
+			if ($this->directory->groupManager->isAdmin(userId: $userId) === false) {
 				throw new LockForbiddenException(
 					message: 'Only the lock owner or an admin can release this lock'
 				);

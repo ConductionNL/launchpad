@@ -60,6 +60,13 @@ final class DashboardImportRun {
 	public array $created = [];
 
 	/**
+	 * The archive's metadata field definitions, set once it is read.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	public array $fieldDefinitions = [];
+
+	/**
 	 * Constructor
 	 *
 	 * @param string  $currentUserId The importing user.

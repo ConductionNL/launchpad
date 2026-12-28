@@ -50,8 +50,12 @@ The start page SHALL declare the open dashboard's create action as one hidden li
 - **THEN** the page holds one hidden `[data-page-create]` link "Nieuwe lead" to pipelinq's leads with the create dialog open
 - **AND** the top bar's written create button reads Nieuwe lead
 
+@e2e exclude covered by DashboardCreateAction.spec.js "REQ-DCA-003: declares the action as one hidden link in the reader's language" (vitest: one hidden `[data-page-create]` link, the Dutch label, the path under the root) and by thematiq's tests/vitest/headerCreate.spec.js "writes and shows the create action a page declares without app navigation" (vitest: the written top-bar button reads Nieuwe lead)
+
 #### Scenario: The owner's page declares nothing
 - **GIVEN** Marloes Verbrugge's start page "Het bedrijf vandaag" without a create action
 - **THEN** the page holds no `[data-page-create]` link and the zuidwaard top bar draws no create button
+
+@e2e exclude covered by DashboardCreateAction.spec.js "REQ-DCA-003: declares nothing with no create action" (vitest: no `[data-page-create]` link) and by thematiq's tests/vitest/headerCreate.spec.js "hides the button on an app without its own create button when the set asks for it" (vitest: the written button stays hidden until a create action exists)
 
 @e2e exclude covered by ZuidwaardBoardsTest::testTheStartPagesNameTheBoardsCreateButton (phpunit)

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(ActivityReportService::class)]
 #[CoversClass(ActivityReportRefusedException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\ActivityReport\ActivityReportDisabledException::class)]
 class ActivityReportServiceTest extends TestCase {
 
 	/** @var list<object> */

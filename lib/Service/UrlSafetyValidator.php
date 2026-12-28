@@ -80,8 +80,9 @@ class UrlSafetyValidator {
 		}
 
 		// One rule for what is public, the egress guard's (REQ-ASET-022).
+		$guard = new EgressGuard();
 		foreach ($ips as $ip) {
-			if (EgressGuard::isPublicAddress(address: $ip) === false) {
+			if ($guard->isPublicAddress(address: $ip) === false) {
 				return false;
 			}
 		}

@@ -110,14 +110,12 @@ class OrphanedConditionalRulesCategory implements CleanupCategoryInterface {
 	/**
 	 * Delete orphan conditional-rule rows.
 	 *
-	 * @param bool $dryRun True for dry-run.
-	 *
 	 * @return int The number of rows deleted.
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
 	#[\Override]
-	public function purge(bool $dryRun = false): int {
+	public function purge(): int {
 		return $this->ruleMapper->deleteOrphaned();
 	}//end purge()
 }//end class

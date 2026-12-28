@@ -96,11 +96,12 @@ class ActivityReportControllerTest extends TestCase {
 	public function testTheExportIsTheReportAsCsv(): void {
 		$reports = $this->createMock(ActivityReportService::class);
 		$reports->method('report')->willReturn(self::REPORT);
+		$reports->expects($this->once())->method('csv')->with(self::REPORT)->willReturn("kind,key,count\n");
 
 		$response = $this->controller('admin', $reports)->export('anna', '2026-09-01', '2026-09-30');
 
 		$this->assertInstanceOf(DataDisplayResponse::class, $response);
-		$this->assertSame(ActivityReportService::csv(self::REPORT), $response->render());
+		$this->assertSame("kind,key,count\n", $response->render());
 		// getHeaders() asks the server for its security headers; the set headers are read directly.
 		$headers = (new \ReflectionProperty(\OCP\AppFramework\Http\Response::class, 'headers'))->getValue($response);
 		$this->assertSame('text/csv; charset=utf-8', $headers['Content-Type']);

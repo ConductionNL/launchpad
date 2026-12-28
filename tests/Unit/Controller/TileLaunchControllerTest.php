@@ -16,6 +16,7 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\RdpTileDownload;
 use OCA\LaunchPad\Controller\SessionLog;
 use OCA\LaunchPad\Controller\TileLaunchController;
 use OCA\LaunchPad\Db\WidgetPlacement;
@@ -43,11 +44,13 @@ use ReflectionProperty;
  */
 #[CoversClass(TileLaunchController::class)]
 #[UsesClass(RdpFileWriter::class)]
+#[UsesClass(RdpTileDownload::class)]
 #[UsesClass(TileLinkValidator::class)]
 #[UsesClass(SessionLog::class)]
 #[UsesClass(WidgetPlacement::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\RdpConnectionFields::class)]
 class TileLaunchControllerTest extends TestCase {
 
 	/**
@@ -96,9 +99,11 @@ class TileLaunchControllerTest extends TestCase {
 			request: $this->createMock(IRequest::class),
 			permissions: $this->permissions,
 			session: new SessionLog(userSession: $this->userSession, logger: $this->createMock(LoggerInterface::class)),
-			placements: $this->placements,
-			links: new TileLinkValidator(settings: $this->createMock(AdminSettingsService::class)),
-			rdpFiles: new RdpFileWriter()
+			downloads: new RdpTileDownload(
+				placements: $this->placements,
+				links: new TileLinkValidator(settings: $this->createMock(AdminSettingsService::class)),
+				rdpFiles: new RdpFileWriter()
+			)
 		);
 	}//end controller()
 

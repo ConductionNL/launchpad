@@ -7,4 +7,5 @@
 - [x] Vitest for the utils, the host and the wrapper link; PHPUnit ConductionBoardsTest and ShippedTemplateServiceTest (crmTask and pipeline field lists)
   - 13 Dec 2026: vitest 5549 pass, 1 inherited suite error (bootReads.firstLoad.spec.js, mock without readWorkspaceApiReads); PHPUnit 7886 pass, 13 skipped
 - [x] Lint: eslint clean on changed files, 1 inherited error in tests/e2e/edit-mode-save-and-publish.spec.ts; stylelint, manifest, initial-state, translation-domain, l10n parity OK
-- [ ] Live check on an instance with pipelinq's conduction example set (not run here: no Nextcloud instance in this lane)
+- [x] Live check on an instance with pipelinq's conduction example set
+  - 27 Dec 2026: Noor's Sales dashboard (seed conduction-boards, example set conduction), in Dutch: the four leads in order, € 24.000 with "Offerte Decidiq versturen · wo 30 dec", "Deze week" for the task without a deadline, "Open: € 58.700 · gewogen € 24.300", "Alle leads" to /index.php/apps/pipelinq/leads, and a row click opens the lead in pipelinq. The list now sits on the Sales dashboard and no board places "Pijplijn Uitbreidingen"; REQ-TMPL-026 says so.

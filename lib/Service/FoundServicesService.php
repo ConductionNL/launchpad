@@ -336,11 +336,12 @@ class FoundServicesService {
 
 		$state = 'not_responding';
 		try {
+			$guard = new EgressGuard();
 			$response = (new NoRedirectGet(
 				connectTimeout: self::CONNECT_TIMEOUT,
 				timeout: self::REQUEST_TIMEOUT,
-				guard: new EgressGuard(),
-				reachPrivate: $this->isListed(url: $url)
+				guard: $guard,
+				reach: $guard->reachForListed(url: $url, listed: array_column(array: $this->getServices(), column_key: 'url'))
 			))->send(client: $this->clientService->newClient(), url: $url);
 			if ((int)$response->getStatusCode() < 500) {
 				$state = 'running';
@@ -357,19 +358,6 @@ class FoundServicesService {
 		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
 		return $state;
 	}//end stateOf()
-
-	/**
-	 * Whether an address is on the administrator's list. The egress guard
-	 * exempts exactly those addresses (REQ-ASET-022): the administrator named
-	 * them, so services on the server itself stay reachable.
-	 *
-	 * @param string $url A normalised address.
-	 *
-	 * @return bool
-	 */
-	private function isListed(string $url): bool {
-		return in_array(needle: $url, haystack: array_column(array: $this->getServices(), column_key: 'url'), strict: true);
-	}//end isListed()
 
 	/**
 	 * Read a JSON app config value as an array.

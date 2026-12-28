@@ -77,6 +77,8 @@ class CleanupScanCommand extends Command {
 	 * @spec openspec/specs/cli-commands/spec.md
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) Symfony's Command::execute fixes the signature; the scan takes no options.
 	 */
 	#[\Override]
 	protected function execute(InputInterface $input, OutputInterface $output): int {

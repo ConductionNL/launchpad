@@ -84,6 +84,8 @@ class StorageReportController extends Controller {
 	 *
 	 * @return DataDisplayResponse|JSONResponse The CSV, or 403.
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StorageReportService::csv is a pure function from a report to its CSV text.
+	 *
 	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-8.4
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]

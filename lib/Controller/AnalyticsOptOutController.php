@@ -82,7 +82,7 @@ class AnalyticsOptOutController extends Controller {
 	/**
 	 * Store the caller's own opt-out.
 	 *
-	 * @param bool        $optedOut `true` to stop counting the caller's visits.
+	 * @param bool|null   $optedOut `true` to stop counting the caller's visits.
 	 * @param string|null $userId   A user id the request names; anything but the caller is refused.
 	 *
 	 * @return JSONResponse `{enabled, optedOut}`; 401 signed out, 403 for another user.
@@ -91,7 +91,7 @@ class AnalyticsOptOutController extends Controller {
 	 * @no-admin-idor-exempt writes only the session user's own opt-out; a userId naming anyone else is refused with 403 before the write.
 	 */
 	#[NoAdminRequired]
-	public function update(bool $optedOut = false, ?string $userId = null): JSONResponse {
+	public function update(?bool $optedOut = null, ?string $userId = null): JSONResponse {
 		$user = $this->userSession->getUser();
 		if ($user === null) {
 			return new JSONResponse(data: ['message' => 'Not logged in'], statusCode: Http::STATUS_UNAUTHORIZED);
@@ -107,7 +107,7 @@ class AnalyticsOptOutController extends Controller {
 		return new JSONResponse(
 			data: [
 				'enabled' => $this->analytics->isGloballyEnabled(),
-				'optedOut' => $this->analytics->setUserOptedOut(userId: $user->getUID(), optedOut: $optedOut),
+				'optedOut' => $this->analytics->setUserOptedOut(userId: $user->getUID(), optedOut: $optedOut ?? false),
 			]
 		);
 	}//end update()

@@ -53,16 +53,11 @@ final class BlockedSiteReason {
 	 * @return array{host: string, reason: string}|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::mayReachPrivate is a stateless read of the escape hatch.
 	 */
 	public function reasonFor(string $url, bool $listPasses): ?array {
 		$reason = AllowedSitesService::REASON_HOST_NOT_ALLOWED;
 		if ($listPasses === true) {
-			$reason = ($this->guard ?? new EgressGuard())->refusal(
-				url: $url,
-				reachPrivate: EgressGuard::mayReachPrivate(appConfig: $this->appConfig)
-			);
+			$reason = ($this->guard ?? new EgressGuard())->refusalFor(url: $url, appConfig: $this->appConfig);
 		} else if ((new AllowedSitesService(appConfig: $this->appConfig))->mode() === AllowedSitesService::MODE_NONE) {
 			$reason = AllowedSitesService::REASON_SITES_NONE;
 		}

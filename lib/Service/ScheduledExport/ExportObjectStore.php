@@ -91,6 +91,19 @@ class ExportObjectStore {
 	 * @spec openspec/changes/scheduled-exports/tasks.md#task-3
 	 */
 	public function findAll(string $schema, array $filters = []): array {
+		return $this->search(schema: $schema, filters: $filters, limit: 1000);
+	}//end findAll()
+
+	/**
+	 * The objects of one schema in the launchpad register matching the filters.
+	 *
+	 * @param string               $schema  The schema slug.
+	 * @param array<string, mixed> $filters Property filters; metadata filters nested under `@self`.
+	 * @param int                  $limit   The most objects to return.
+	 *
+	 * @return list<array<string, mixed>> The objects, each with its `id` and `owner`.
+	 */
+	private function search(string $schema, array $filters, int $limit): array {
 		$service = $this->objectService();
 		if ($service === null) {
 			return [];
@@ -98,16 +111,20 @@ class ExportObjectStore {
 
 		$filters['register'] = self::REGISTER;
 		$filters['schema']   = $schema;
-		$rows = $service->findAll(config: ['filters' => $filters, 'limit' => 1000], _rbac: false);
+		$rows = $service->findAll(config: ['filters' => $filters, 'limit' => $limit], _rbac: false);
 		if (is_array($rows) === false) {
 			return [];
 		}
 
 		return array_values(array_filter(array_map(fn ($row): array => $this->normalise(item: $row), $rows)));
-	}//end findAll()
+	}//end search()
 
 	/**
 	 * One object by uuid, or null when it does not exist or may not be read.
+	 *
+	 * A search on the schema's own table. OpenRegister's find() retries a miss
+	 * without the schema and probes every table of the instance, one query per
+	 * table, for an object that is not there.
 	 *
 	 * @param string $schema The schema slug.
 	 * @param string $uuid   The object uuid.
@@ -117,24 +134,17 @@ class ExportObjectStore {
 	 * @spec openspec/changes/scheduled-exports/tasks.md#task-3
 	 */
 	public function find(string $schema, string $uuid): ?array {
-		$service = $this->objectService();
-		if ($service === null || $uuid === '') {
+		if ($uuid === '') {
 			return null;
 		}
 
-		$options = $this->value(name: 'ObjectFindOptions', args: ['register' => self::REGISTER, 'schema' => $schema]);
 		try {
-			$row = $service->find(id: $uuid, options: $options, _rbac: false);
+			$rows = $this->search(schema: $schema, filters: ['@self' => ['uuid' => $uuid]], limit: 1);
 		} catch (Throwable) {
 			return null;
 		}
 
-		$data = $this->normalise(item: $row);
-		if ($data === []) {
-			return null;
-		}
-
-		return $data;
+		return $rows[0] ?? null;
 	}//end find()
 
 	/**
@@ -205,21 +215,23 @@ class ExportObjectStore {
 	}//end saveAsSystem()
 
 	/**
-	 * Soft-delete an object (OpenRegister's standard delete).
+	 * Soft-delete an object (OpenRegister's standard delete) in its schema's table.
 	 *
+	 * @param string $schema The schema slug.
 	 * @param string $uuid   The object uuid.
 	 *
 	 * @return bool Whether it was deleted.
 	 *
 	 * @spec openspec/changes/scheduled-exports/tasks.md#task-3
 	 */
-	public function delete(string $uuid): bool {
+	public function delete(string $schema, string $uuid): bool {
 		$service = $this->objectService();
 		if ($service === null) {
 			return false;
 		}
 
-		$deletion = $this->value(name: 'ObjectDeletion', args: ['uuid' => $uuid]);
+		$target   = $this->value(name: 'ObjectFindTarget', args: ['register' => self::REGISTER, 'schema' => $schema]);
+		$deletion = $this->value(name: 'ObjectDeletion', args: ['uuid' => $uuid, 'target' => $target]);
 		return $service->deleteObject(deletion: $deletion, _rbac: false) === true;
 	}//end delete()
 

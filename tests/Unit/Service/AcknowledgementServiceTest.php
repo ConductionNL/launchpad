@@ -119,7 +119,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 
 		$this->service = new AcknowledgementService(
-			acknowledgementMapper: $this->ackMapper,
+			ackMapper: $this->ackMapper,
 			placementMapper: $this->placementMapper,
 			dashboardMapper: $this->dashboardMapper,
 			groupManager: $this->groupManager,

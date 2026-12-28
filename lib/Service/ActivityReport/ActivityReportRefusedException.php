@@ -47,4 +47,15 @@ class ActivityReportRefusedException extends RuntimeException {
 	) {
 		parent::__construct(message: $message);
 	}//end __construct()
+
+	/**
+	 * Whether the refusal is that activity reporting is off.
+	 *
+	 * @return bool False here; the disabled refusal overrides it.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-4.4
+	 */
+	public function isDisabled(): bool {
+		return false;
+	}//end isDisabled()
 }//end class

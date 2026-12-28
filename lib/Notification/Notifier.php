@@ -252,7 +252,7 @@ class Notifier implements INotifier {
 
 		return match ($notification->getSubject()) {
 			'mentioned_in_comment' => $this->mentionCopy(params: $params, l: $l),
-			'embed_token_revoked', 'embed_token_restored' => $this->embedTokenCopy(subject: $notification->getSubject(), params: $params, l: $l),
+			'embed_token_revoked', 'embed_token_restored' => $this->embedRevokedCopy(params: $params, l: $l),
 			'dashboard_shared' => $this->sharedCopy(params: $params, l: $l),
 			'dashboard_ownership_transferred' => $this->transferredCopy(params: $params, l: $l),
 			'dashboard_template_resynced' => $this->resyncedCopy(params: $params, l: $l),
@@ -290,23 +290,6 @@ class Notifier implements INotifier {
 	}//end mentionCopy()
 
 	/**
-	 * Copy for an embed token notice: revoked or restored.
-	 *
-	 * @param string                   $subject The notification subject.
-	 * @param array<int|string, mixed> $params  The subject parameters.
-	 * @param IL10N                    $l       Translations.
-	 *
-	 * @return NotificationCopy
-	 */
-	private function embedTokenCopy(string $subject, array $params, IL10N $l): NotificationCopy {
-		if ($subject === 'embed_token_restored') {
-			return $this->embedRestoredCopy(params: $params, l: $l);
-		}
-
-		return $this->embedRevokedCopy(params: $params, l: $l);
-	}//end embedTokenCopy()
-
-	/**
 	 * Copy for an embed token that was revoked: who, why and when (REQ-EMB-009 9.2).
 	 *
 	 * @param array<int|string, mixed> $params [name, revokedBy, reason, notes, revokedAt].
@@ -317,6 +300,11 @@ class Notifier implements INotifier {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-009--token-revocation-takes-effect-within-60-seconds
 	 */
 	private function embedRevokedCopy(array $params, IL10N $l): NotificationCopy {
+		// A restore notice carries three parameters (name, admin, time); a revocation five.
+		if (count($params) === 3) {
+			return $this->embedRestoredCopy(params: $params, l: $l);
+		}
+
 		$names = [(string)($params[0] ?? ''), (string)($params[1] ?? '')];
 
 		$copy = new NotificationCopy();

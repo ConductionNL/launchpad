@@ -417,6 +417,40 @@ class DemoSeedServiceTest extends TestCase {
 	}//end testASeedOnExistingAccountsCreatesNone()
 
 	/**
+	 * The vng seed lays out board vng/LpToday on the accounts of workspace-demo's vng demo: the cluster's page with
+	 * its work queue, and the same page without the queue for Juridische Zaken. A second run adds nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheVngSeedLaysOutTheClusterAndTheLawyersPage(): void {
+		$this->accounts->method('usesExisting')->willReturn(true);
+		$this->accounts->expects($this->never())->method('ensureUsers');
+
+		$report = $this->service->load(seedId: 'vng-boards');
+
+		$this->assertSame(expected: [], actual: $report['createdUsers']);
+		$this->assertSame(expected: ['Vandaag', 'Vandaag'], actual: array_column(array: $report['dashboards'], column_key: 'name'));
+		$groups = array_map(callback: static fn ($d): ?string => $d->getGroupId(), array: array_values(array: $this->dashboards));
+		$this->assertSame(expected: ['fysiek-domein', 'juridische-zaken'], actual: $groups);
+		foreach (['sanne.willems', 'marijke.bosman', 'daan.kuipers', 'fleur.jansen'] as $userId) {
+			$this->assertArrayHasKey(key: $userId . '/' . DemoSeedPreferences::DEFAULT_DASHBOARD_PREF_KEY, array: $this->prefs, message: $userId);
+		}
+
+		$file   = DemoSeedFolder::directory() . '/vng-boards.json';
+		$seed   = json_decode(json: (string)file_get_contents(filename: $file), associative: true, flags: JSON_THROW_ON_ERROR);
+		$titles = static fn (array $page): array => array_column(array: $page['widgets'], column_key: 'customTitle');
+		$this->assertContains(needle: 'Werkvoorraad van het cluster', haystack: $titles($seed['dashboards'][0]));
+		$this->assertNotContains(needle: 'Werkvoorraad van het cluster', haystack: $titles($seed['dashboards'][1]));
+		$this->assertSame(expected: 'vng/LpToday', actual: $seed['dashboards'][0]['board']);
+
+		$count = count(value: $this->dashboards);
+		$this->service->load(seedId: 'vng-boards');
+		$this->assertCount(expectedCount: $count, haystack: $this->dashboards);
+	}//end testTheVngSeedLaysOutTheClusterAndTheLawyersPage()
+
+	/**
 	 * A seed on existing accounts writes nothing while one of them is missing.
 	 *
 	 * @return void
@@ -966,7 +1000,7 @@ class DemoSeedServiceTest extends TestCase {
 	 * @spec openspec/changes/demo-seed-from-data-folder/specs/demo-data-showcases/spec.md
 	 */
 	public function testSeedsAreTheFilesOfTheDataFolder(): void {
-		$this->assertSame(expected: ['conduction-boards', 'frankendesk-boards', 'kvk-boards', 'officeeu-boards', 'proxyservices-boards', 'voorbeeldzaken-boards', 'zuiddrecht-boards', 'zuiddrecht-college-boards', 'zuidwaard-boards'], actual: DemoSeedFolder::seedIds());
+		$this->assertSame(expected: ['conduction-boards', 'frankendesk-boards', 'kvk-boards', 'officeeu-boards', 'proxyservices-boards', 'vng-boards', 'voorbeeldzaken-boards', 'zuiddrecht-boards', 'zuiddrecht-college-boards', 'zuidwaard-boards'], actual: DemoSeedFolder::seedIds());
 	}//end testSeedsAreTheFilesOfTheDataFolder()
 
 	/**

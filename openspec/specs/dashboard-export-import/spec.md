@@ -75,15 +75,11 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - AND the manifest MUST declare `scope: "site"` and `dashboardCount: N` matching the actual count
 - AND a single `metadata-fields.json` MUST be present (what it should contain is REQ-EXIM-006, which is not implemented: the file is always an empty list)
 
-@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testExportSiteCollectsAllDashboards and ::testExportSiteCollectsGroupDashboardsOnce (phpunit: an admin template, personal dashboards with their descendants and group dashboards each get a `dashboards/<uuid>.json`, none twice, the manifest says `scope: site` with a `dashboardCount` equal to the file count, and `metadata-fields.json` is present). That the file is an empty list is the unbuilt REQ-EXIM-006.
-
 #### Scenario: Manifest schema version enforces forward compatibility
 - GIVEN the export ZIP is created with `manifest.json`
 - WHEN the manifest is written
 - THEN `schemaVersion` MUST be set to `1`
 - AND the importer MUST reject any ZIP with unsupported schemaVersion (e.g., 2, 0) with HTTP 400
-
-@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testManifestStructure (phpunit: the manifest carries schemaVersion 1) and tests/Unit/Service/ImportServiceManifestValidationTest.php::testAVersionBelowOneOrNotAnIntegerIsRefusedWithoutUpgradeAdvice and ::testAnUnsupportedSchemaVersionImportsNoDashboard (phpunit: versions 0, "2" and 2 are refused); the HTTP 400 status itself is not asserted
 
 #### Scenario: Asset paths are normalized in dashboard JSON
 - GIVEN a dashboard contains an icon and a widget with an uploaded image
@@ -199,7 +195,6 @@ An imported dashboard and each imported placement MUST be written with `created_
 - AND all 3 dashboards MUST be created in the instance with fresh UUIDs (by default)
 
 #### Scenario: Missing manifest.json fails import
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAnArchiveWithoutAManifestImportsNothing: the exact message and no dashboard inserted); seen failing when the message was changed. The HTTP 400 mapping is the controller's.
 - GIVEN a ZIP archive without manifest.json
 - WHEN an admin calls `POST /api/admin/import` with the ZIP
 - THEN the system MUST return HTTP 400 with error message `"manifest.json not found in archive"`
@@ -232,7 +227,6 @@ When importing dashboards with preserved UUIDs, the system MUST detect and repor
 - AND the instance now has both: the original `abc-123` dashboard and the newly imported dashboard with a different UUID
 
 #### Scenario: Preserve UUIDs with collision detection
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceUuidCollisionTest.php (testACollisionNamesTheDashboardAndTheWayOut: the `uuidCollision` error with the uuid and the advice, nothing imported) and ImportServiceTest::testImportDashboardPreservingUuidsCollision; seen failing when the collision check was bypassed. The HTTP 409 mapping is the controller's.
 - GIVEN a ZIP with dashboard uuid `abc-123`
 - AND that uuid already exists in the instance
 - WHEN admin calls `POST /api/admin/import?preserveUuids=true`
@@ -253,7 +247,6 @@ When importing dashboards with preserved UUIDs, the system MUST detect and repor
 - AND no dashboards MUST be imported
 
 #### Scenario: Multiple UUID collisions reported together
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceUuidCollisionTest.php (testEveryCollisionIsListedAndNothingIsImported: five dashboards, three existing, all three listed and no insert); seen failing when the collision check was bypassed and when only the last collision was kept.
 - GIVEN a ZIP with 5 dashboards, 3 of which have UUIDs that exist in the instance
 - WHEN admin calls `POST /api/admin/import?preserveUuids=true`
 - THEN the system MUST return HTTP 409 with all 3 collisions listed in `errors`
@@ -377,7 +370,6 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 The import process MUST validate the ZIP structure, manifest schema, and per-dashboard JSON before committing any changes. Invalid or unsupported archives MUST be rejected with clear error messages.
 
 #### Scenario: Reject unsupported schema version
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAnUnsupportedSchemaVersionImportsNoDashboard: the refusal and no dashboard inserted) and ImportServiceTest::testAnArchiveFromANewerVersionSaysToUpgrade (the exact message, with and without the upgrade advice); seen failing when the messages were changed.
 - GIVEN a ZIP with `manifest.json` containing `schemaVersion: 2`
 - WHEN admin calls `POST /api/admin/import`
 - THEN the system MUST return HTTP 400 with error message `"Unsupported manifest schema version: 2. Only version 1 is supported. Upgrade LaunchPad to import archives of version 2."`
@@ -385,19 +377,16 @@ The import process MUST validate the ZIP structure, manifest schema, and per-das
 - AND no dashboards MUST be imported
 
 #### Scenario: Reject manifest with invalid JSON
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAManifestThatIsNotJsonIsRefused); seen failing when the message was changed. The HTTP 400 mapping is the controller's.
 - GIVEN a ZIP with malformed `manifest.json`
 - WHEN admin imports
 - THEN the system MUST return HTTP 400 with error message `"manifest.json is not valid JSON"`
 
 #### Scenario: Reject ZIP missing required manifest fields
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testAManifestWithoutRequiredFieldsNamesThem: a missing schemaVersion, a missing scope and both are each named).
 - GIVEN a ZIP with `manifest.json` missing `schemaVersion` or `scope` field
 - WHEN admin imports
 - THEN the system MUST return HTTP 400 listing which required field(s) are missing
 
 #### Scenario: Dashboard JSON missing required fields
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testADashboardWithoutANameIsSkippedUnderTheArchivesUuid: skipped, nothing inserted, error `invalidDashboard` under the archive's uuid with `Missing required field: name`); seen failing when the message was changed.
 - GIVEN a ZIP with a `dashboards/<uuid>.json` missing the `name` or `uuid` field
 - WHEN admin imports
 - THEN the system MUST skip that dashboard
@@ -406,7 +395,6 @@ The import process MUST validate the ZIP structure, manifest schema, and per-das
 - AND other valid dashboards in the batch MUST still be imported
 
 #### Scenario: ZIP file is not a valid ZIP archive
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceManifestValidationTest.php (testATextFileIsNotAZipArchive); seen failing when the message was changed.
 - GIVEN an admin uploads a file that is NOT a valid ZIP (e.g., a text file)
 - WHEN `POST /api/admin/import` processes the file
 - THEN the system MUST return HTTP 400 with error message `"Uploaded file is not a valid ZIP archive"`
@@ -419,8 +407,6 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 - GIVEN an export created by the current LaunchPad version
 - WHEN the export ZIP is generated
 - THEN the manifest MUST contain `schemaVersion: 1`
-
-@e2e exclude covered by tests/Unit/Service/ExportServiceTest.php::testManifestStructure and ::testExportDashboardProducesValidArchive (phpunit: the generated archive's manifest.json has schemaVersion 1)
 
 #### Scenario: Version 2 migration path documented
 - GIVEN that a future version of LaunchPad might export `schemaVersion: 2`
@@ -437,8 +423,6 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 - THEN the import MUST fail cleanly (HTTP 400)
 - AND the instance database MUST remain unchanged
 - AND the user MUST be instructed to upgrade LaunchPad if they need to import v2 archives
-
-@e2e exclude covered by tests/Unit/Service/ImportServiceManifestValidationTest.php::testANewerSchemaVersionIsRefusedWithUpgradeAdvice and ::testAnUnsupportedSchemaVersionImportsNoDashboard (phpunit: a version 2 archive is refused with the upgrade advice and no dashboard is inserted or updated); the HTTP 400 mapping is the controller's catch of InvalidArgumentException, not asserted for this case
 
 ### Requirement: REQ-EXIM-010 CLI Commands for Export and Import
 
@@ -497,7 +481,6 @@ Each dashboard import MUST be wrapped in a database transaction to ensure consis
 @e2e exclude Needs a widget insert to fail in the middle of a dashboard, which no uploaded archive can force: whatever the file contains, the importer builds rows the database accepts. Pinned by ImportServiceTest::testPartialFailureRollsBackOneDashboard.
 
 #### Scenario: Partial import on multi-dashboard failure
-@e2e exclude covered by PHPUnit tests/Unit/Service/ImportServiceBatchIsolationTest.php (testOneFailingDashboardOfTenDoesNotStopTheOthers: ten dashboards, the fifth failing while its widgets are saved, ten transactions, nine commits, one rollback, `importedDashboardCount` 9, `skippedDashboardCount` 1, the error under `uuid-5`); seen failing without the rollback and with the failure rethrown. A corrupt dashboard file is a separate case, covered by ImportServiceTest::testACorruptDashboardFileIsNamedInTheError.
 - GIVEN a ZIP with 10 dashboards, where dashboard #5 has corrupt widget JSON
 - WHEN import processes the batch
 - THEN dashboards #1-4 and #6-10 MUST be successfully imported (within their own transactions)

@@ -86,6 +86,41 @@ class DemoSeedHookTest extends TestCase {
 		$this->assertSame([['hanneke', 'launchpad', 'pref_dismissed-notices', '["n-1"]']], $written);
 	}//end testApplyLoadsEveryLanguageWithTheRunPasswordAndRecordsOnlyCreatedBoards()
 
+	public function testUserSettingsAreWrittenForTheSeedsUsersAndRevertRestoresThem(): void {
+		$seeds = $this->createMock(DemoSeedService::class);
+		$seeds->method('definition')->willReturn(['users' => [['id' => 'hanneke'], ['id' => 'nieuw']]]);
+		$seeds->method('loadEveryLanguage')->willReturn(['dashboards' => []]);
+
+		$store  = [];
+		$config = $this->createMock(IConfig::class);
+		$config->method('getUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, $default='') use (&$store) {
+				return ($store[$userId.'|'.$appName.'|'.$key] ?? $default);
+			}
+		);
+		$config->method('setUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key, $value) use (&$store): void {
+				$store[$userId.'|'.$appName.'|'.$key] = (string)$value;
+			}
+		);
+		$config->method('deleteUserValue')->willReturnCallback(
+			static function (string $userId, string $appName, string $key) use (&$store): void {
+				unset($store[$userId.'|'.$appName.'|'.$key]);
+			}
+		);
+
+		$hook   = new DemoSeedHook(seeds: $seeds, config: $config);
+		$record = $hook->apply(seed: 'zuiddrecht-boards', options: ['userSettings' => [['app' => 'firstrunwizard', 'key' => 'show', 'value' => '0']]]);
+
+		$this->assertSame('0', $store['hanneke|firstrunwizard|show']);
+		$this->assertSame('0', $store['nieuw|firstrunwizard|show']);
+		$this->assertCount(2, $record['settings']);
+
+		$hook->revert(seed: 'zuiddrecht-boards', record: $record);
+
+		$this->assertSame([], $store);
+	}//end testUserSettingsAreWrittenForTheSeedsUsersAndRevertRestoresThem()
+
 	public function testARefreshThatCreatesNothingRecordsNothingAndALanguageOptionLoadsThatOne(): void {
 		$seeds = $this->createMock(DemoSeedService::class);
 		$seeds->expects($this->never())->method('retireShowcases');

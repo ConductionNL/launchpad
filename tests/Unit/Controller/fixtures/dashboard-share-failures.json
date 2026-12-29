@@ -1612,15 +1612,19 @@
         "logged": []
     },
     "revoke for recipient / alice (owner) / read fails": {
-        "status": 200,
+        "status": 500,
         "data": {
-            "deleted": 2
+            "error": "Internal error"
         },
         "ownerLookups": [],
-        "writes": [
-            "revoke user:carol owner alice"
-        ],
-        "logged": []
+        "writes": [],
+        "logged": [
+            [
+                "error",
+                "Dashboard share request failed: OCP\\DB\\Exception",
+                "OCP\\DB\\Exception"
+            ]
+        ]
     },
     "revoke for recipient / alice (owner) / write fails": {
         "status": 500,
@@ -1678,15 +1682,19 @@
         "logged": []
     },
     "revoke for recipient / bob (not owner) / read fails": {
-        "status": 200,
+        "status": 500,
         "data": {
-            "deleted": 2
+            "error": "Internal error"
         },
         "ownerLookups": [],
-        "writes": [
-            "revoke user:carol owner bob"
-        ],
-        "logged": []
+        "writes": [],
+        "logged": [
+            [
+                "error",
+                "Dashboard share request failed: OCP\\DB\\Exception",
+                "OCP\\DB\\Exception"
+            ]
+        ]
     },
     "revoke for recipient / bob (not owner) / write fails": {
         "status": 500,

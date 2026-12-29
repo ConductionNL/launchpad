@@ -58,20 +58,25 @@ final class ManifestWidgetEntries {
 			return [];
 		}
 
-		$entries = [];
-		foreach ($widgets as $widget) {
-			if (is_array(value: $widget) === false) {
-				continue;
-			}
+		$entries = array_map(fn (mixed $widget): ?array => $this->entryOf(widget: $widget), $widgets);
 
-			$entry = $this->widgetEntry(widget: $widget);
-			if ($entry !== null) {
-				$entries[] = $entry;
-			}
+		return array_values(array_filter($entries, static fn (?array $entry): bool => $entry !== null));
+	}//end forPage()
+
+	/**
+	 * One stored widget as an entry, or NULL when it is not an array or has no key or grid.
+	 *
+	 * @param mixed $widget The stored widget.
+	 *
+	 * @return array<string, mixed>|null The entry, or NULL.
+	 */
+	private function entryOf(mixed $widget): ?array {
+		if (is_array(value: $widget) === false) {
+			return null;
 		}
 
-		return $entries;
-	}//end forPage()
+		return $this->widgetEntry(widget: $widget);
+	}//end entryOf()
 
 	/**
 	 * One stored widget as a v2 `widgetEntry` in the body slot, or NULL.

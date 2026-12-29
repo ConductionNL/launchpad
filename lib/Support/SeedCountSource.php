@@ -41,19 +41,41 @@ final class SeedCountSource {
 			return null;
 		}
 
+		return ($this->widgetSource(source: $source) ?? $this->registerSource(source: $source));
+	}//end resolve()
+
+	/**
+	 * The count source of a Nextcloud dashboard widget, when the catalogue names one.
+	 *
+	 * @param array<string, mixed> $source The catalogue's count source.
+	 *
+	 * @return array<string, mixed>|null The tile's count source, null for none.
+	 */
+	private function widgetSource(array $source): ?array {
 		if (is_string($source['dashboardWidget'] ?? null) === true && $source['dashboardWidget'] !== '') {
 			return ['type' => 'nc-widget', 'widgetId' => $source['dashboardWidget']];
 		}
 
-		if (is_string($source['register'] ?? null) === true && is_string($source['schema'] ?? null) === true) {
-			$filter = [];
-			if (is_array($source['filter'] ?? null) === true) {
-				$filter = $source['filter'];
-			}
+		return null;
+	}//end widgetSource()
 
-			return ['type' => 'register', 'register' => $source['register'], 'schema' => $source['schema'], 'filter' => $filter];
+	/**
+	 * The count source of a register and schema, with its filter when it has one.
+	 *
+	 * @param array<string, mixed> $source The catalogue's count source.
+	 *
+	 * @return array<string, mixed>|null The tile's count source, null for none.
+	 */
+	private function registerSource(array $source): ?array {
+		if (is_string($source['register'] ?? null) === false || is_string($source['schema'] ?? null) === false) {
+			return null;
 		}
 
-		return null;
-	}//end resolve()
+		$filter = [];
+		if (is_array($source['filter'] ?? null) === true) {
+			$filter = $source['filter'];
+		}
+
+		return ['type' => 'register', 'register' => $source['register'], 'schema' => $source['schema'], 'filter' => $filter];
+	}//end registerSource()
 }//end class

@@ -113,8 +113,6 @@ class WidgetPlacementMapper extends QBMapper {
 	 *
 	 * @return bool True when a key was given.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a pure generator of random v4 UUIDs.
-	 *
 	 * @spec openspec/changes/archive/2026-11-24-read-receipts-dialog/specs/dashboard-acknowledgements/spec.md#requirement-a-placement-that-asks-for-confirmation-has-a-key-req-ack-009
 	 */
 	public static function ensureAnnouncementKey(Entity $placement): bool {
@@ -126,7 +124,7 @@ class WidgetPlacementMapper extends QBMapper {
 		}
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$placement->setAnnouncementKey(UuidV4::generate());
+		$placement->setAnnouncementKey((new UuidV4())->generate());
 		return true;
 	}//end ensureAnnouncementKey()
 

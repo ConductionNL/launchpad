@@ -163,11 +163,11 @@ class DashboardShareApiController extends Controller {
 
 		return $this->respond(
 			operation: function () use ($shareId): DataResponse {
-				$this->shareService->removeShare(
+				$dashboardId = $this->shareService->removeShare(
 					shareId: $shareId,
 					callerId: $this->userId
 				);
-				$this->tools->audienceChanged(ownerId: $this->userId);
+				$this->tools->audienceChanged(dashboardId: $dashboardId);
 				return new DataResponse(data: [], statusCode: Http::STATUS_NO_CONTENT);
 			},
 			notFound: 'Share not found'
@@ -224,30 +224,22 @@ class DashboardShareApiController extends Controller {
 	 * @spec openspec/specs/dashboard-sharing/spec.md
 	 */
 	#[NoAdminRequired]
-	public function revokeForRecipient(
-		string $shareType,
-		string $shareWith,
-	): DataResponse {
+	public function revokeForRecipient(string $shareType, string $shareWith): DataResponse {
 		if ($this->userId === null) {
 			return $this->notLoggedIn();
 		}
 
-		try {
-			$count = $this->shareService->revokeAllForRecipient(
-				shareType: $shareType,
-				shareWith: $shareWith,
-				callerId: $this->userId
-			);
-			$this->tools->audienceChanged(ownerId: $this->userId);
-			return new DataResponse(data: ['deleted' => $count]);
-		} catch (InvalidArgumentException $e) {
-			return new DataResponse(
-				data: ['error' => $e->getMessage()],
-				statusCode: Http::STATUS_BAD_REQUEST
-			);
-		} catch (Throwable $e) {
-			return $this->internalError(exception: $e);
-		}
+		return $this->respondOrFail(
+			operation: function () use ($shareType, $shareWith): DataResponse {
+				$dashboardIds = $this->shareService->revokeAllForRecipient(
+					shareType: $shareType,
+					shareWith: $shareWith,
+					callerId: $this->userId
+				);
+				$this->tools->audiencesChanged(dashboardIds: $dashboardIds);
+				return new DataResponse(data: ['deleted' => count($dashboardIds)]);
+			}
+		);
 	}//end revokeForRecipient()
 
 	/**
@@ -391,6 +383,20 @@ class DashboardShareApiController extends Controller {
 	 * @return DataResponse The response.
 	 */
 	private function respond(\Closure $operation, string $notFound): DataResponse {
+		return $this->respondOrFail(
+			operation: fn (): DataResponse => $this->refuseMissingOrForbidden(operation: $operation, notFound: $notFound)
+		);
+	}//end respond()
+
+	/**
+	 * Run a share operation and map its failures: invalid input → 400,
+	 * anything else → a logged 500.
+	 *
+	 * @param \Closure $operation Runs the service call and builds the success response.
+	 *
+	 * @return DataResponse The response.
+	 */
+	private function respondOrFail(\Closure $operation): DataResponse {
 		try {
 			return $operation();
 		} catch (InvalidArgumentException $e) {
@@ -398,6 +404,23 @@ class DashboardShareApiController extends Controller {
 				data: ['error' => $e->getMessage()],
 				statusCode: Http::STATUS_BAD_REQUEST
 			);
+		} catch (Throwable $e) {
+			return $this->internalError(exception: $e);
+		}
+	}//end respondOrFail()
+
+	/**
+	 * Run a share operation and answer an unknown dashboard or share with
+	 * 404 and a caller who is not the owner with 403. Other failures pass on.
+	 *
+	 * @param \Closure $operation Runs the service call and builds the success response.
+	 * @param string   $notFound  The 404 message.
+	 *
+	 * @return DataResponse The response.
+	 */
+	private function refuseMissingOrForbidden(\Closure $operation, string $notFound): DataResponse {
+		try {
+			return $operation();
 		} catch (DoesNotExistException) {
 			return new DataResponse(
 				data: ['error' => $notFound],
@@ -408,10 +431,8 @@ class DashboardShareApiController extends Controller {
 				data: ['error' => $e->getMessage()],
 				statusCode: Http::STATUS_FORBIDDEN
 			);
-		} catch (Throwable $e) {
-			return $this->internalError(exception: $e);
-		}//end try
-	}//end respond()
+		}
+	}//end refuseMissingOrForbidden()
 
 	/**
 	 * The shares as plain arrays.

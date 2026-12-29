@@ -110,6 +110,10 @@ class EmbedObjectStoreTest extends TestCase {
 		$this->assertNull($store->find(schema: 'tenant_theme', id: 'obj-9'));
 		$this->assertNull($store->find(schema: 'tenant_theme', id: ''));
 		$this->assertNull($store->find(schema: 'embed_token', id: 'obj-1'));
+		$this->assertSame(
+			['save launchpad/tenant_theme system', 'search launchpad/tenant_theme', 'search launchpad/tenant_theme', 'search launchpad/embed_token'],
+			$this->objects->calls
+		);
 	}//end testFindReturnsTheObjectOrNull()
 
 	/**
@@ -140,11 +144,28 @@ class EmbedObjectStoreTest extends TestCase {
 		$this->assertTrue($store->delete(schema: 'tenant_theme', id: 'obj-1'));
 		$this->assertSame([], $this->objects->objects['launchpad/tenant_theme']);
 		$this->assertSame(
-			['save launchpad/tenant_theme system', 'find launchpad/tenant_theme', 'find launchpad/tenant_theme', 'delete launchpad/tenant_theme system'],
+			['save launchpad/tenant_theme system', 'search launchpad/tenant_theme', 'search launchpad/tenant_theme', 'delete launchpad/tenant_theme system'],
 			$this->objects->calls
 		);
 		$this->assertNull($store->find(schema: 'tenant_theme', id: 'obj-1'));
 	}//end testDeleteRemovesTheObjectAsTheSystem()
+
+	/**
+	 * Deleting an object the caller already found removes it without searching for it again.
+	 *
+	 * @return void
+	 */
+	public function testDeleteFoundSkipsTheLookup(): void {
+		$store = $this->store();
+		$store->save(schema: 'tenant_theme', object: ['name' => 'Zeist']);
+
+		$this->assertTrue($store->deleteFound(schema: 'tenant_theme', id: 'obj-1'));
+		$this->assertSame([], $this->objects->objects['launchpad/tenant_theme']);
+		$this->assertSame(
+			['save launchpad/tenant_theme system', 'delete launchpad/tenant_theme system'],
+			$this->objects->calls
+		);
+	}//end testDeleteFoundSkipsTheLookup()
 
 	/**
 	 * A failing save is reported with the schema; without OpenRegister every
@@ -232,7 +253,7 @@ class EmbedObjectStoreTest extends TestCase {
 	/**
 	 * A store over an object service whose answers the test sets.
 	 *
-	 * @param mixed      $found    What find() answers, or a Throwable it throws.
+	 * @param mixed      $found    What a lookup by uuid finds, or a Throwable it throws.
 	 * @param mixed      $searched What the slug search answers.
 	 * @param \Throwable|null $deleteFailure What deleteObject() throws.
 	 *
@@ -255,16 +276,16 @@ class EmbedObjectStoreTest extends TestCase {
 				return $this;
 			}
 
-			public function find(string $id, mixed $options=null, bool $_rbac=true, bool $_multitenancy=true): mixed {
+			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): mixed {
+				if (isset($filters['@self']['uuid']) === false) {
+					return $this->searched;
+				}
+
 				if ($this->found instanceof \Throwable) {
 					throw $this->found;
 				}
 
-				return $this->found;
-			}
-
-			public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): mixed {
-				return $this->searched;
+				return ['results' => [$this->found]];
 			}
 
 			public function deleteObject(object $deletion, bool $_rbac=true, bool $_multitenancy=true): bool {

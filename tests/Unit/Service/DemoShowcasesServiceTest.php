@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use OCA\LaunchPad\Service\ShowcasePlatform;
 use OCA\LaunchPad\Service\ShowcaseStores;
 use OCA\LaunchPad\Db\Dashboard;
@@ -227,7 +228,7 @@ class DemoShowcasesServiceTest extends TestCase {
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('commit');
 
-		$result = $this->service->installShowcase(showcaseId: 'de-bron', lang: 'nl');
+		$result = $this->service->installShowcase(showcaseId: 'de-bron', options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 
 		$this->assertSame(expected: 'installed-uuid', actual: $result['installedDashboardUuid']);
 		$this->assertFalse(condition: $result['alreadyInstalled']);
@@ -269,7 +270,7 @@ class DemoShowcasesServiceTest extends TestCase {
 				manifest: ['schemaVersion' => 1, 'showcaseName' => $showcaseId, 'showcaseLanguage' => 'nl'],
 				dashboardPayload: $payload,
 			);
-			$this->service->installShowcase(showcaseId: $showcaseId, lang: 'nl');
+			$this->service->installShowcase(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 		}
 
 		$this->assertSame(expected: 'nl-administrative', actual: $stored[0][0]['id']);
@@ -301,7 +302,7 @@ class DemoShowcasesServiceTest extends TestCase {
 
 		$this->expectException(exception: \RuntimeException::class);
 		$this->expectExceptionMessage(message: 'Failed to persist showcase: boom');
-		$this->service->installShowcase(showcaseId: 'de-bron', lang: 'nl');
+		$this->service->installShowcase(showcaseId: 'de-bron', options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 	}
 
 	/**
@@ -335,7 +336,7 @@ class DemoShowcasesServiceTest extends TestCase {
 				manifest: ['schemaVersion' => 1, 'showcaseName' => $showcaseId, 'showcaseLanguage' => 'nl'],
 				dashboardPayload: $payload,
 			);
-			$this->service->installShowcase(showcaseId: $showcaseId, lang: 'nl');
+			$this->service->installShowcase(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 		}
 
 		$this->assertSame(expected: 1, actual: $stored[0]);
@@ -369,7 +370,7 @@ class DemoShowcasesServiceTest extends TestCase {
 				manifest: ['schemaVersion' => 1, 'showcaseName' => $showcaseId, 'showcaseLanguage' => 'nl'],
 				dashboardPayload: $payload,
 			);
-			$this->service->installShowcase(showcaseId: $showcaseId, lang: 'nl');
+			$this->service->installShowcase(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 		}
 
 		$this->assertSame(expected: [Dashboard::PERMISSION_ADD_ONLY, Dashboard::PERMISSION_VIEW_ONLY], actual: $stored);
@@ -425,7 +426,7 @@ class DemoShowcasesServiceTest extends TestCase {
 			);
 			$service->setDataDirForTesting(path: $this->fixtureDir);
 
-			$result = $service->installShowcase(showcaseId: 'de-bron', lang: 'nl');
+			$result = $service->installShowcase(showcaseId: 'de-bron', options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 
 			$this->assertSame(expected: 'seeded-uuid', actual: $result['installedDashboardUuid']);
 		}
@@ -617,7 +618,7 @@ class DemoShowcasesServiceTest extends TestCase {
 			}
 		);
 
-		$result = $this->service->installShowcase(showcaseId: 'case-handler', lang: 'en');
+		$result = $this->service->installShowcase(showcaseId: 'case-handler', options: new ShowcaseInstallOptions(lang: 'en', force: false));
 
 		$this->assertSame(
 			expected: [],
@@ -918,7 +919,7 @@ class DemoShowcasesServiceTest extends TestCase {
 		);
 		$service->setDataDirForTesting(path: dirname(path: __DIR__, levels: 3) . '/data/demo-showcases');
 
-		$service->installShowcase(showcaseId: 'case-handler', lang: 'nl');
+		$service->installShowcase(showcaseId: 'case-handler', options: new ShowcaseInstallOptions(lang: 'nl', force: false));
 
 		$this->assertSame(
 			expected: ['en' => ['Case handler', 1], 'nl' => ['Zaakbehandelaar', 0]],

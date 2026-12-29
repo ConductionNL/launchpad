@@ -83,10 +83,12 @@ class CalendarFetchResultTest extends TestCase {
 		$this->assertSame(
 			expected: ['events' => [], 'failures' => ['internal: calendar backend down']],
 			actual: CalendarFetchResult::internalFailure(
-				logger: $logger,
-				logMessage: 'Calendar widget internal search failed: ',
 				exception: $exception,
-				context: ['exception' => $exception]
+				log: [
+					'logger' => $logger,
+					'message' => 'Calendar widget internal search failed: ',
+					'context' => ['exception' => $exception],
+				]
 			)
 		);
 	}

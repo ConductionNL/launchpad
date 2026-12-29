@@ -213,6 +213,32 @@ the seed, only slower (`NEWMAN_APP_PASSWORDS=1` makes a local seed write them
 too). Requests Nextcloud only accepts with the login password (user and group
 provisioning, the app-password calls, the admin delegation save) keep it.
 
+## A request over its budget is measured again
+
+The shared quality workflow adds a `[budget]` assertion to every request: it
+answers within 300 ms on pull request, push and release runs (100 ms nightly),
+or within its dated exception in `tests/performance/budget.json`. A request
+over its limit is measured once more, and the assertion fails only when both
+readings are over; the failure names both (Ruben, 28 Dec 2026, the rule first
+paint follows since 24 Dec, REQ-FPS-007). The budgets stay as they are and keep
+failing the job.
+
+The second reading resends the request as it was sent, so it is only taken
+where resending changes no data: a GET, HEAD or OPTIONS, a PUT that succeeded
+(HTTP PUT is idempotent, so the same PUT again stores the same state), or a
+write the server refused with a 4xx other than 401 and 429. A POST, PATCH or
+DELETE that changed data is not sent twice; it keeps its single reading, and
+its assertion says `one reading`. The rule lives in
+`hydra-gates/scripts/lib/check_perf_budget.py` in ConductionNL/.github.
+
+A POST that changes no data (a validation, a preview, a draft that is not
+kept) is listed under `changesNoData` in `tests/performance/budget.json`, with
+the reason resending it changes nothing; it is measured again like a GET. The
+list holds the health-ping, live-tile and iframe validations, the iframe
+framing check, the visibility preview, the video URL parse, the export preview
+and the status-report draft. The Confluence dry run is left out: it uploads a
+file, which the resend would have to send again.
+
 ## launchpad-api-flows
 
 Seeded success paths: each folder creates its own records, reads them back after

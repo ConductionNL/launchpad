@@ -334,17 +334,22 @@ class FoundServicesService {
 			return $cached;
 		}
 
-		$state = 'not_responding';
+		$state = $this->probe(url: $url);
+		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
+		return $state;
+	}//end stateOf()
+
+	/**
+	 * Ask the address whether it answers, through the egress guard.
+	 *
+	 * @param string $url The address.
+	 *
+	 * @return string `running` when it answers below 500, else `not_responding`.
+	 */
+	private function probe(string $url): string {
 		try {
-			$guard = new EgressGuard();
-			$response = (new NoRedirectGet(
-				connectTimeout: self::CONNECT_TIMEOUT,
-				timeout: self::REQUEST_TIMEOUT,
-				guard: $guard,
-				reach: $guard->reachForListed(url: $url, listed: array_column(array: $this->getServices(), column_key: 'url'))
-			))->send(client: $this->clientService->newClient(), url: $url);
-			if ((int)$response->getStatusCode() < 500) {
-				$state = 'running';
+			if ($this->answerStatus(url: $url) < 500) {
+				return 'running';
 			}
 		} catch (Throwable $failure) {
 			// The host only: a refusal by the egress guard or a transport
@@ -355,9 +360,27 @@ class FoundServicesService {
 			);
 		}
 
-		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
-		return $state;
-	}//end stateOf()
+		return 'not_responding';
+	}//end probe()
+
+	/**
+	 * The HTTP status the address answers with, fetched through the egress guard.
+	 *
+	 * @param string $url The address.
+	 *
+	 * @return int The status code.
+	 */
+	private function answerStatus(string $url): int {
+		$guard = new EgressGuard();
+		$response = (new NoRedirectGet(
+			connectTimeout: self::CONNECT_TIMEOUT,
+			timeout: self::REQUEST_TIMEOUT,
+			guard: $guard,
+			reach: $guard->reachForListed(url: $url, listed: array_column(array: $this->getServices(), column_key: 'url'))
+		))->send(client: $this->clientService->newClient(), url: $url);
+
+		return (int)$response->getStatusCode();
+	}//end answerStatus()
 
 	/**
 	 * Read a JSON app config value as an array.

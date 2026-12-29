@@ -1522,6 +1522,12 @@ export default {
 	padding-inline-end: 44px;
 }
 
+/* REQ-PPL-008: the rows of a people grid keep their own height instead of
+   stretching to fill a tall card. */
+.launchpad-widget :deep(.cn-people-widget--grid .cn-people-widget__items) {
+	align-content: start;
+}
+
 /* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board
    conduction/LpToday "Team"): the initials sit in a pointy-top hexagon, the
    name and role read as plain text (no link underline) and the status is a

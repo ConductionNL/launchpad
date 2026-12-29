@@ -55,6 +55,9 @@ use OCP\AppFramework\Http\Response;
 #[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedRefusalPage::class)]
 #[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
 #[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
 class EmbedTokenMiddlewareTest extends TestCase {
 
 	private EmbedTokenService&MockObject $tokens;

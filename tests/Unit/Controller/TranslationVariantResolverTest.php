@@ -32,6 +32,11 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for TranslationVariantResolver.
+ * @uses \OCA\LaunchPad\Controller\ActionCaller
+ * @uses \OCA\LaunchPad\Controller\TranslationSources
+ * @uses \OCA\LaunchPad\Db\Dashboard
+ * @uses \OCA\LaunchPad\Db\DashboardTranslation
+ * @uses \OCA\LaunchPad\Db\DashboardTranslationMapper
  */
 #[CoversClass(\OCA\LaunchPad\Controller\TranslationVariantResolver::class)]
 class TranslationVariantResolverTest extends TestCase {

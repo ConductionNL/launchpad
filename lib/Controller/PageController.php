@@ -160,7 +160,7 @@ class PageController extends Controller {
 		$loaded = $this->loadDashboards(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id']);
 		['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active] = $loaded;
 
-		$descriptors = $this->splitDescriptors(visible: $visible);
+		$descriptors = PageInputs::splitDescriptors(visible: $visible);
 		$activeState = $this->describeActive(active: $active, userId: $userId);
 		$bootReads = $this->sources->bootReads?->firstLoad(userId: $userId);
 		$inputs = $this->firstPaintInputs(userId: $userId, visible: $visible, active: $active, state: $activeState) + [
@@ -358,7 +358,7 @@ class PageController extends Controller {
 		return [
 			'firstLoad'   => $firstLoad,
 			'apps'        => (new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->integrationApps(),
-			'timezone'    => $this->userTimezone(userId: $userId),
+			'timezone'    => PageInputs::userTimezone(config: $this->settings->config, userId: $userId),
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
 			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -500,23 +500,6 @@ class PageController extends Controller {
 		];
 	}//end resolveRoutingGroup()
 
-	/**
-	 * The viewer's Nextcloud timezone, which a clock without its own zone
-	 * shows (REQ-CLOCK-002), or '' when it is unknown.
-	 *
-	 * @param string $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return string The IANA timezone name, or ''.
-	 *
-	 * @spec openspec/specs/clock-weather-widgets/spec.md
-	 */
-	private function userTimezone(string $userId): string {
-		if ($userId === '' || $this->settings->config === null) {
-			return '';
-		}
-
-		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
-	}//end userTimezone()
 
 	/**
 	 * Resolve the active session's user id.
@@ -532,45 +515,6 @@ class PageController extends Controller {
 		return $user->getUID();
 	}//end resolveUserId()
 
-	/**
-	 * Split the visible dashboards into the group and user descriptor
-	 * lists the initial-state contract expects (REQ-INIT-002).
-	 *
-	 * User-sourced entries drop the `source` key — the frontend infers it
-	 * from the list the descriptor arrived in.
-	 *
-	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible entries.
-	 *
-	 * @return array{group: list<array<string, string>>, user: list<array<string, string>>}
-	 */
-	private function splitDescriptors(array $visible): array {
-		$groupDashboards = [];
-		$userDashboards = [];
-		foreach ($visible as $entry) {
-			$dashboard = $entry['dashboard'];
-			// Dashboard entity has no icon column today — surface an empty
-			// string so the frontend descriptor shape matches REQ-INIT-002.
-			$descriptor = [
-				'id' => (string)$dashboard->getUuid(),
-				'name' => (string)$dashboard->getName(),
-				'icon' => '',
-				'source' => $entry['source'],
-			];
-
-			if ($entry['source'] === Dashboard::SOURCE_USER) {
-				unset($descriptor['source']);
-				$userDashboards[] = $descriptor;
-				continue;
-			}
-
-			$groupDashboards[] = $descriptor;
-		}
-
-		return [
-			'group' => $groupDashboards,
-			'user' => $userDashboards,
-		];
-	}//end splitDescriptors()
 
 	/**
 	 * Resolve the dashboard that should open for this request.

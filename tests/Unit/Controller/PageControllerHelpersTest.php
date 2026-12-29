@@ -59,6 +59,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -232,24 +233,6 @@ class PageControllerHelpersTest extends TestCase {
 			->willReturnMap([[Dashboard::DEFAULT_GROUP_ID, 'Default'], ['sales', 'Sales team']]);
 
 		$this->assertSame(['id' => 'sales', 'name' => 'Sales team'], $this->call('resolveRoutingGroup', 'alice'));
-	}
-
-	public function testDescriptorsSplitUserFromGroupDashboards(): void {
-		$visible = [
-			['dashboard' => $this->dashboard(1, 'u-1', 'Mine'), 'source' => Dashboard::SOURCE_USER],
-			['dashboard' => $this->dashboard(2, 'g-2', 'Team'), 'source' => Dashboard::SOURCE_GROUP],
-			['dashboard' => $this->dashboard(3, 's-3', 'Shared'), 'source' => Dashboard::SOURCE_SHARED],
-		];
-
-		$this->assertSame([
-			'group' => [
-				['id' => 'g-2', 'name' => 'Team', 'icon' => '', 'source' => Dashboard::SOURCE_GROUP],
-				['id' => 's-3', 'name' => 'Shared', 'icon' => '', 'source' => Dashboard::SOURCE_SHARED],
-			],
-			'user' => [
-				['id' => 'u-1', 'name' => 'Mine', 'icon' => ''],
-			],
-		], $this->call('splitDescriptors', $visible));
 	}
 
 	public function testNoActiveDashboardDescribesAnEmptyGroupWorkspace(): void {

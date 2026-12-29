@@ -847,11 +847,24 @@ export default {
 				&& !this.isTileWidget
 				// REQ-TTL-003: the title widget is the dashboard's heading, not a card.
 				&& !this.isCompulsoryType
-				// The today-first hero holds the page's More at its top right
-				// (headerActionsDock HERO_DOCK_CLASS); a card menu there sat under it.
-				&& this.placement?.widgetId !== 'today-first'
-				&& this.placement?.content?.showActions !== false
+				&& this.placementAllowsReaderMenu
 				&& !isExportRender()
+			)
+		},
+
+		/**
+		 * Whether the placement itself leaves room for the reader's menu: the
+		 * today-first hero holds the page's More at its top right
+		 * (headerActionsDock HERO_DOCK_CLASS), where a card menu sat under it,
+		 * and a placement whose content sets `showActions: false` opts out.
+		 *
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 * @return {boolean}
+		 */
+		placementAllowsReaderMenu() {
+			return (
+				this.placement?.widgetId !== 'today-first'
+				&& this.placement?.content?.showActions !== false
 			)
 		},
 

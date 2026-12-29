@@ -1042,16 +1042,17 @@ test.describe('weather widget', () => {
 				failed.push(`${r.status()} ${r.url()}`)
 			}
 		})
-		const location = `Leusden-${STAMP}`
-		const id = await weatherTile(location)
-		const before = hitsFor(location).length
+		// A placement location is a weather source of its own (Nominatim and
+		// met.no), so the tile without a source has no location.
+		const id = await weatherTile('')
+		const before = hits.length
 		const providerUrl = await readConfig(PROVIDER_URL_KEY)
 		await writeConfig(PROVIDER_URL_KEY, null)
 		try {
 			const res = await admin.get(`${API}/weather/${id}`)
 			expect(res.status(), await res.text()).toBe(200)
 			expect(await res.json()).toEqual({ configured: false })
-			expect(hitsFor(location).length, 'nothing was fetched').toBe(before)
+			expect(hits.length, 'nothing was fetched').toBe(before)
 
 			await gotoLaunchPad(page)
 			const tile = page.locator(`[data-placement-id="${id}"]`)

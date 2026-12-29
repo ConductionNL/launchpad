@@ -162,7 +162,9 @@ function templateRow(page: Page, name: string) {
 
 test.describe('the Templates page (REQ-TMPL-011)', () => {
 	// @e2e admin-templates::template-list-in-admin-settings
-	test('every template is listed with its name, its groups and its default status', async ({
+	// A template is a starting point, never a default: the list has no default badge
+	// (organisation-default-is-a-normal-dashboard task 6b).
+	test('every template is listed with its name and its groups, and none with a default badge', async ({
 		page,
 	}) => {
 		const a = await createTemplate(admin, {
@@ -190,7 +192,7 @@ test.describe('the Templates page (REQ-TMPL-011)', () => {
 			const rowB = templateRow(page, b.name)
 			await expect(rowB).toHaveCount(1)
 			await expect(rowB).toContainText('All users')
-			await expect(rowB.getByText('Default', { exact: true })).toBeVisible()
+			await expect(rowB.getByText('Default', { exact: true })).toHaveCount(0)
 
 			// Every template the server lists has a row.
 			const all = await listTemplates(admin)
@@ -224,7 +226,7 @@ test.describe('the Templates page (REQ-TMPL-011)', () => {
 			editor.getByText('Target groups', { exact: true }),
 		).toBeVisible()
 		await expect(editor.getByText('Permission level')).toBeVisible()
-		await expect(editor.getByText('Set as default template')).toBeVisible()
+		await expect(editor.getByText('Set as default template')).toHaveCount(0)
 
 		await editor.getByLabel('Template name').fill(name)
 		await editor.getByLabel('Description').fill('Made by the e2e suite')

@@ -20,6 +20,8 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Tests\Unit\Service\Embed;
 
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -63,19 +65,14 @@ class EmbedRequestContextTest extends TestCase {
 	 */
 	private function token(): EmbedToken {
 		return new EmbedToken(
-			id: 't-1',
 			name: 'Test',
 			description: '',
 			tokenHash: 'hash',
 			subject: [],
 			scope: [],
 			hostOrigins: ['https://host.example'],
-			tenantThemeId: null,
-			tokenExpiresAt: null,
-			rateLimitPolicy: null,
-			keyId: 'k-1',
-			createdBy: 'admin',
-			createdAt: '2026-12-29T00:00:00Z'
+			limits: new EmbedTokenLimits(),
+			stamps: new EmbedTokenStamps(id: 't-1', keyId: 'k-1', createdBy: 'admin', createdAt: '2026-12-29T00:00:00Z'),
 		);
 	}
 

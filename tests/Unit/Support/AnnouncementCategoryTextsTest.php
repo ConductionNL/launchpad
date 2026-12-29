@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * Pins how the category reads per language and what happens without stored names.
  */
 #[CoversClass(\OCA\LaunchPad\Support\AnnouncementCategoryTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class AnnouncementCategoryTextsTest extends TestCase {
 

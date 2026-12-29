@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
+use OCA\LaunchPad\Db\OwnerShareRecipient;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
@@ -325,36 +326,16 @@ class DashboardShareService {
 	 *
 	 * @spec openspec/specs/dashboard-sharing/spec.md
 	 */
-	public function revokeAllForRecipient(
-		string $shareType,
-		string $shareWith,
-		string $callerId,
-	): array {
-		$validType = in_array(
-			needle: $shareType,
-			haystack: DashboardShare::VALID_SHARE_TYPES,
-			strict: true
-		);
-		if ($validType === false) {
-			throw new InvalidArgumentException(
-				message: 'Invalid shareType: ' . $shareType
-			);
-		}
+	public function revokeAllForRecipient(string $shareType, string $shareWith, string $callerId): array {
+		$this->assertValidShareType(shareType: $shareType);
 
-		$dashboardIds = $this->shareMapper->findDashboardIdsByOwnerAndRecipient(
-			shareType: $shareType,
-			shareWith: $shareWith,
-			ownerId: $callerId
-		);
+		$scope        = new OwnerShareRecipient(ownerId: $callerId, shareType: $shareType, shareWith: $shareWith);
+		$dashboardIds = $this->shareMapper->findDashboardIdsByOwnerAndRecipient(scope: $scope);
 		if ($dashboardIds === []) {
 			return [];
 		}
 
-		$this->shareMapper->deleteByOwnerAndRecipient(
-			shareType: $shareType,
-			shareWith: $shareWith,
-			ownerId: $callerId
-		);
+		$this->shareMapper->deleteByOwnerAndRecipient(scope: $scope);
 
 		return $dashboardIds;
 	}//end revokeAllForRecipient()
@@ -592,24 +573,14 @@ class DashboardShareService {
 	 * @throws InvalidArgumentException On invalid input.
 	 */
 	private function validateInput(ShareGrant $grant): void {
-		$shareType = $grant->shareType;
-		$permissionLevel = $grant->permissionLevel;
-		$validType = in_array(
-			needle: $shareType,
-			haystack: DashboardShare::VALID_SHARE_TYPES,
-			strict: true
-		);
-		if ($validType === false) {
-			throw new InvalidArgumentException(
-				message: 'Invalid shareType: ' . $shareType
-			);
-		}
+		$this->assertValidShareType(shareType: $grant->shareType);
 
 		if ($grant->shareWith === '') {
 			throw new InvalidArgumentException(message: 'shareWith is required');
 		}
 
-		$validLevel = in_array(
+		$permissionLevel = $grant->permissionLevel;
+		$validLevel      = in_array(
 			needle: $permissionLevel,
 			haystack: DashboardShare::VALID_PERMISSION_LEVELS,
 			strict: true
@@ -620,6 +591,28 @@ class DashboardShareService {
 			);
 		}
 	}//end validateInput()
+
+	/**
+	 * Reject a share type that is not one of the valid ones.
+	 *
+	 * @param string $shareType The share type.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the share type is invalid.
+	 */
+	private function assertValidShareType(string $shareType): void {
+		$validType = in_array(
+			needle: $shareType,
+			haystack: DashboardShare::VALID_SHARE_TYPES,
+			strict: true
+		);
+		if ($validType === false) {
+			throw new InvalidArgumentException(
+				message: 'Invalid shareType: ' . $shareType
+			);
+		}
+	}//end assertValidShareType()
 
 	/**
 	 * Assert the caller is the dashboard owner and return the dashboard.

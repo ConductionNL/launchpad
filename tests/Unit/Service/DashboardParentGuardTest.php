@@ -21,6 +21,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Service\DashboardParentGuard;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for DashboardParentGuard.
  */
 #[CoversClass(\OCA\LaunchPad\Service\DashboardParentGuard::class)]
+#[UsesClass(Dashboard::class)]
 class DashboardParentGuardTest extends TestCase {
 
 	/**
@@ -74,7 +76,7 @@ class DashboardParentGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAParentWhoseAncestorIsTheMovingDashboardIsACycle(): void {
-		$this->mapper->method('findAncestors')->with('parent')->willReturn([$this->dashboard(uuid: 'moving')]);
+		$this->mapper->expects($this->once())->method('findAncestors')->with('parent')->willReturn([$this->dashboard(uuid: 'moving')]);
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: DashboardTreeService::ERR_CYCLE_DETECTED);
@@ -89,7 +91,7 @@ class DashboardParentGuardTest extends TestCase {
 	 */
 	public function testAParentThatIsADescendantOfTheMovingDashboardIsACycle(): void {
 		$this->mapper->method('findAncestors')->willReturn([]);
-		$this->mapper->method('findDescendants')->with('moving')->willReturn([$this->dashboard(uuid: 'parent')]);
+		$this->mapper->expects($this->once())->method('findDescendants')->with('moving')->willReturn([$this->dashboard(uuid: 'parent')]);
 
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->expectExceptionMessage(message: DashboardTreeService::ERR_CYCLE_DETECTED);

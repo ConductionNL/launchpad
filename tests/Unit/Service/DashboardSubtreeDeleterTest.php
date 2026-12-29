@@ -32,6 +32,8 @@ use RuntimeException;
  */
 #[CoversClass(\OCA\LaunchPad\Service\DashboardSubtreeDeleter::class)]
 #[UsesClass(\OCA\LaunchPad\Service\SubtreeDeletion::class)]
+#[UsesClass(Dashboard::class)]
+#[UsesClass(DashboardDeletedEvent::class)]
 class DashboardSubtreeDeleterTest extends TestCase {
 
 	/**
@@ -64,7 +66,7 @@ class DashboardSubtreeDeleterTest extends TestCase {
 		$leaf  = $this->dashboard(id: 3, uuid: 'leaf');
 
 		$dashboards = $this->createMock(DashboardMapper::class);
-		$dashboards->method('findDescendants')->with('root')->willReturn([$child, $leaf]);
+		$dashboards->expects($this->once())->method('findDescendants')->with('root')->willReturn([$child, $leaf]);
 		$deleted = [];
 		$dashboards->method('delete')->willReturnCallback(
 			function (Dashboard $entity) use (&$deleted): Dashboard {

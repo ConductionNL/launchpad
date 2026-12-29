@@ -407,9 +407,9 @@ class PageController extends Controller {
 			appName: Application::APP_ID,
 			templateName: 'index',
 			params: $params,
-			renderAs: $this->kioskRenderAs(default: TemplateResponse::RENDER_AS_USER)
+			renderAs: (new WorkspaceLayout(request: $this->request))->renderAs(default: TemplateResponse::RENDER_AS_USER)
 		);
-		$response->setContentSecurityPolicy(csp: $this->buildWorkspaceCsp());
+		$response->setContentSecurityPolicy(csp: (new WorkspaceLayout(request: $this->request))->policy());
 
 		return $response;
 	}//end workspaceResponse()
@@ -769,32 +769,6 @@ class PageController extends Controller {
 	}//end computeDeepLinkPath()
 
 	/**
-	 * Build the workspace content-security policy.
-	 *
-	 * REQ-VID: the video widget embeds YouTube/Vimeo players in an
-	 * `<iframe>`; Nextcloud's default `frame-src 'self'` blocks them, so
-	 * the page must explicitly allow the player origins (and their
-	 * poster/thumbnail CDNs) or the widget renders an empty/broken frame.
-	 * REQ-MMW: the map widget (CnMapWidget) falls back to OpenStreetMap
-	 * tiles when no basemap is configured; Nextcloud's default `img-src`
-	 * blocks external images, so allow the OSM tile hosts or the map
-	 * paints white.
-	 *
-	 * @return ContentSecurityPolicy The workspace policy.
-	 */
-	private function buildWorkspaceCsp(): ContentSecurityPolicy {
-		$csp = new ContentSecurityPolicy();
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube.com');
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube-nocookie.com');
-		$csp->addAllowedFrameDomain(domain: 'https://player.vimeo.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.ytimg.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.vimeocdn.com');
-		$csp->addAllowedImageDomain(domain: 'https://*.tile.openstreetmap.org');
-
-		return $csp;
-	}//end buildWorkspaceCsp()
-
-	/**
 	 * Render the anonymous read-only public-share page.
 	 *
 	 * Boots the standalone `launchpad-public` SPA (renderAs public — no
@@ -896,7 +870,7 @@ class PageController extends Controller {
 			appName: Application::APP_ID,
 			templateName: 'public',
 			params: [],
-			renderAs: $this->kioskRenderAs(default: $default)
+			renderAs: (new WorkspaceLayout(request: $this->request))->renderAs(default: $default)
 		);
 
 		$csp = new ContentSecurityPolicy();
@@ -908,23 +882,6 @@ class PageController extends Controller {
 
 		return $response;
 	}//end publicPage()
-
-	/**
-	 * The page layout: without any Nextcloud chrome (header, navigation)
-	 * when the request carries `kiosk=1` (REQ-KIOSK-001), else the default.
-	 * The flag only changes the layout; every access check runs unchanged.
-	 *
-	 * @param string $default The layout without the flag.
-	 *
-	 * @return string The layout to render as.
-	 */
-	private function kioskRenderAs(string $default): string {
-		if ($this->request->getParam(key: 'kiosk') === '1') {
-			return TemplateResponse::RENDER_AS_BASE;
-		}
-
-		return $default;
-	}//end kioskRenderAs()
 
 	/**
 	 * Add an app script and the app stylesheet to the page.
@@ -939,7 +896,7 @@ class PageController extends Controller {
 	 */
 	protected function addAssets(string $script): void {
 		Util::addScript(application: Application::APP_ID, file: $script);
-		foreach (self::stylesFor(script: $script) as $style) {
+		foreach (WorkspaceStylesheets::stylesFor(script: $script) as $style) {
 			Util::addStyle(application: Application::APP_ID, file: $style);
 		}
 
@@ -948,34 +905,5 @@ class PageController extends Controller {
 			Util::addHeader(tag: 'link', attributes: $link);
 		}
 	}//end addAssets()
-
-	/**
-	 * The app stylesheets a page with this script links, in order.
-	 *
-	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
-	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
-	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
-	 * as text from JavaScript: the browser keeps a linked sheet parsed between
-	 * page loads, which took ~30-100 ms off every warm Workspace load. The
-	 * script's own components' styles come last, from `css/<script>.css`, which
-	 * the build extracts from the bundle for the same reason.
-	 *
-	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
-	 *
-	 * @return array<int, string> The stylesheet names under css/.
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	public static function stylesFor(string $script): array {
-		if ($script === 'launchpad-main') {
-			return ['launchpad'];
-		}
-
-		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
-			return ['nextcloud-vue', 'launchpad', $script];
-		}
-
-		return ['launchpad'];
-	}//end stylesFor()
 
 }//end class

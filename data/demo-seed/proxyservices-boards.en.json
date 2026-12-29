@@ -1,0 +1,34 @@
+{
+	"_comment": [
+		"English strings for the proxyservices-boards demo seed, loaded by occ launchpad:demo:load --seed proxyservices-boards --lang=en, and written beside the Dutch texts when demo:load runs without --lang.",
+		"Each key is a Dutch string of proxyservices-boards.json and its value replaces that string wherever it is a whole text value."
+	],
+	"language": "en",
+	"strings": {
+		"Proxy medewerkers": "Proxy staff",
+		"Servicedesk": "Service desk",
+		"Platformteam": "Platform team",
+		"Nextcloud 32 vanavond voor Zorggroep Linde": "Nextcloud 32 tonight for Zorggroep Linde",
+		"Het onderhoudsvenster loopt van 22.00 tot 23.30. Sander voert uit, Mirthe is reserve. Het runbook NC-32 en de statuspagina staan klaar.": "The maintenance window runs from 22:00 to 23:30. Sander carries it out, Mirthe is the reserve. The NC-32 runbook and the status page are ready.",
+		"Wijzigingen": "Changes",
+		"Mijn dienst": "My shift",
+		"Startpagina van een engineer op de servicedesk: werkvoorraad, de wijziging van vanavond en het team": "Start page of an engineer on the service desk: work queue, tonight's change and the team",
+		"Er {open} en {changes}.": "There {open} and {changes}.",
+		"staat {n} melding open": "is {n} incident open",
+		"staan {n} meldingen open": "are {n} incidents open",
+		"is {n} wijziging gepland": "is {n} change planned",
+		"zijn {n} wijzigingen gepland": "are {n} changes planned",
+		"Mijn werkvoorraad": "My work queue",
+		"Zaak": "Case",
+		"{identifier} · {status}": "{identifier} · {status}",
+		"Alles in Dossiq": "All in Dossiq",
+		"Vanavond": "Tonight",
+		"Team": "Team",
+		"{total} collega's, {present} aanwezig": "{total} colleagues, {present} present",
+		"Apps": "Apps",
+		"Dossiq": "Dossiq",
+		"Pipelinq": "Pipelinq",
+		"Monitoring": "Monitoring",
+		"Talk": "Talk"
+	}
+}

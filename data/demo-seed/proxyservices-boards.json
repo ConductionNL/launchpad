@@ -1,0 +1,156 @@
+{
+	"_comment": [
+		"Start pages of the Proxy demo (a fictitious managed Nextcloud and Kubernetes hosting company with a servicedesk) as launchpad data, drawn on board proxyservices/LpEngineer of identity.conduction.nl/screens.",
+		"Uses the accounts of workspace-demo demos/proxy (\"accounts\": \"existing\"): the demo's own start creates them, then occ launchpad:demo:load --seed proxyservices-boards. The seed checks they exist and never creates or changes them.",
+		"First page: the engineer's start (Sander Vos, servicedesk): greeting and shift line, his work queue and tonight's change, the team and the apps. The widgets read the case type proxy-change of dossiq (example set proxyservices, ConductionNL/dossiq#10987); every figure and name is made up.",
+		"Not yet drawn from the board: the five KPI tiles, the environment health list and the audit and certification block. They need the environments register of the proxy demo; see the story's progress comment."
+	],
+	"seedId": "proxyservices-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{"id": "proxy-medewerkers", "name": "Proxy medewerkers"},
+		{"id": "proxy-servicedesk", "name": "Servicedesk"},
+		{"id": "proxy-platform", "name": "Platformteam"}
+	],
+	"users": [
+		{"id": "sander.vos", "displayName": "Sander Vos", "email": "sander.vos@proxy.example", "groups": ["proxy-medewerkers", "proxy-servicedesk"]},
+		{"id": "mirthe.deboer", "displayName": "Mirthe de Boer", "email": "mirthe.deboer@proxy.example", "groups": ["proxy-medewerkers", "proxy-servicedesk"]},
+		{"id": "daan.vermeer", "displayName": "Daan Vermeer", "email": "daan.vermeer@proxy.example", "groups": ["proxy-medewerkers", "proxy-platform"]}
+	],
+	"announcements": [
+		{
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000201",
+			"kind": "news",
+			"title": "Nextcloud 32 vanavond voor Zorggroep Linde",
+			"body": "Het onderhoudsvenster loopt van 22.00 tot 23.30. Sander voert uit, Mirthe is reserve. Het runbook NC-32 en de statuspagina staan klaar.",
+			"category": "Wijzigingen",
+			"level": "info",
+			"dismissible": 1,
+			"author": "mirthe.deboer",
+			"targetGroups": ["proxy-servicedesk", "proxy-platform"],
+			"publishedDaysAgo": 1
+		}
+	],
+	"dashboards": [
+		{
+			"key": "engineer",
+			"board": "proxyservices/LpEngineer",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000011",
+			"name": "Mijn dienst",
+			"description": "Startpagina van een engineer op de servicedesk: werkvoorraad, de wijziging van vanavond en het team",
+			"icon": "Headset",
+			"type": "user",
+			"owner": "sander.vos",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"conversationEnabled": false,
+			"defaultFor": ["sander.vos", "mirthe.deboer"],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Er {open} en {changes}.",
+							"counts": [
+								{"name": "open", "register": "dossiq", "schema": "case", "filter": {"status": "open"}, "one": "staat {n} melding open", "other": "staan {n} meldingen open"},
+								{"name": "changes", "register": "dossiq", "schema": "case", "filter": {"caseType": "proxy-change", "status": "planned"}, "one": "is {n} wijziging gepland", "other": "zijn {n} wijzigingen gepland"}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 7,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Mijn werkvoorraad",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {"assignee": "sander.vos", "status": "open"},
+						"sort": {"field": "deadline", "dir": "asc"},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{"key": "title", "label": "Zaak", "secondary": "{identifier} · {status}"}
+						],
+						"rowTitle": "plain",
+						"headerLink": {"label": "Alles in Dossiq", "href": "/index.php/apps/dossiq/", "placement": "header"},
+						"hideWhenUnavailable": true,
+						"titleIcon": "FormatListChecks",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 7,
+					"gridY": 2,
+					"gridWidth": 5,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Vanavond",
+					"content": {"category": "", "limit": 2, "display": "compact", "showActions": false}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 7,
+					"gridY": 6,
+					"gridWidth": 5,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Team",
+					"content": {
+						"showActions": false,
+						"layout": "avatars",
+						"filters": [{"fieldName": "group", "operator": "in", "values": ["proxy-medewerkers"]}],
+						"showFields": {"role": true, "status": true},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"showSearch": false,
+						"singleRow": true,
+						"highlightUsers": ["sander.vos"]
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Apps",
+					"content": {
+						"sections": [
+							{
+								"title": "Apps",
+								"links": [
+									{"label": "Dossiq", "url": "/index.php/apps/dossiq/", "icon": "FileDocumentOutline"},
+									{"label": "Pipelinq", "url": "/index.php/apps/pipelinq/", "icon": "FilterVariant"},
+									{"label": "Monitoring", "url": "/index.php/apps/launchpad/", "icon": "ChartLine"},
+									{"label": "Talk", "url": "/index.php/apps/spreed/", "icon": "MessageText"}
+								]
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}

@@ -1226,6 +1226,22 @@ for (const type of offerableTypes()) {
 	}
 }
 
+// widget-menu-actions: a placement's own reader-menu actions
+// (`content.menuActions`) carry reader texts, so every type with chrome lists
+// their labels as translatable (REQ-WTL-008); lib/widget-text-paths.json lists
+// the same. Assigned directly, as the displayName above.
+export const MENU_ACTION_TEXT_PATH = 'menuActions[].label'
+for (const type of Object.keys(dashboardWidgetRegistry)) {
+	const entry = dashboardWidgetRegistry[type]
+	if (!entry || entry.noChrome === true) {
+		continue
+	}
+	const declared = Array.isArray(entry.translatable) ? entry.translatable : []
+	if (!declared.includes(MENU_ACTION_TEXT_PATH)) {
+		dashboardWidgetRegistry[type] = { ...entry, translatable: [...declared, MENU_ACTION_TEXT_PATH] }
+	}
+}
+
 /**
  * LaunchPad's effective widget registry — the offerable types with LaunchPad's
  * overlay applied. Built once at module load (all widgets self-register when

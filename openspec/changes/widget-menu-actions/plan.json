@@ -25,7 +25,7 @@
     {
       "id": 4,
       "title": "Declare menuActions[].label in lib/widget-text-paths.json and src/constants/widgetRegistry.js",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 5,

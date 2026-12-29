@@ -174,4 +174,18 @@ class RuleApiControllerAddRuleTest extends TestCase {
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
 		$this->assertSame($rule->jsonSerialize(), $response->getData());
 	}
+
+	public function testAnOmittedIsIncludeCreatesAnIncludeRule(): void {
+		$rule = new ConditionalRule();
+		$rule->setId(10);
+		$rule->setRuleType('group');
+		$this->rules->expects($this->once())
+			->method('addRule')
+			->with(4, 'group', ['groups' => ['a']], true)
+			->willReturn($rule);
+
+		$response = $this->controller()->addRule(placementId: 4, ruleType: 'group', ruleConfig: ['groups' => ['a']]);
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+	}
 }

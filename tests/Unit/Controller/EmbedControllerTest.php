@@ -20,6 +20,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\EmbedController;
+use OCA\LaunchPad\Controller\EmbedMeter;
 use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Entity\EmbedVisit;
@@ -49,6 +50,7 @@ use ReflectionProperty;
 
 #[CoversClass(EmbedController::class)]
 #[UsesClass(EmbedGate::class)]
+#[UsesClass(EmbedMeter::class)]
 #[UsesClass(EmbedRefusalException::class)]
 #[UsesClass(EmbedRequestContext::class)]
 #[UsesClass(EmbedToken::class)]
@@ -288,9 +290,12 @@ class EmbedControllerTest extends TestCase {
 			$this->context,
 			new EmbedGate($this->createMock(EmbedTokenService::class), new ScopeEnforcementService(), new JoseEncoding()),
 			$this->renderer,
-			new RateLimitService($caches),
-			$this->telemetry,
-			$time
+			new EmbedMeter(
+				context: $this->context,
+				limits: new RateLimitService($caches),
+				telemetry: $this->telemetry,
+				time: $time
+			)
 		);
 	}//end controller()
 

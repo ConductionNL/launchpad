@@ -5,9 +5,7 @@
 	],
 	"language": "en",
 	"strings": {
-		"Proxy medewerkers": "Proxy staff",
 		"Servicedesk": "Service desk",
-		"Platformteam": "Platform team",
 		"Nextcloud 32 vanavond voor Zorggroep Linde": "Nextcloud 32 tonight for Zorggroep Linde",
 		"Het onderhoudsvenster loopt van 22.00 tot 23.30. Sander voert uit, Mirthe is reserve. Het runbook NC-32 en de statuspagina staan klaar.": "The maintenance window runs from 22:00 to 23:30. Sander carries it out, Mirthe is the reserve. The NC-32 runbook and the status page are ready.",
 		"Wijzigingen": "Changes",

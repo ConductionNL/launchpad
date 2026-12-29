@@ -10,14 +10,13 @@
 	"language": "nl",
 	"accounts": "existing",
 	"groups": [
-		{"id": "proxy-medewerkers", "name": "Proxy medewerkers"},
-		{"id": "proxy-servicedesk", "name": "Servicedesk"},
-		{"id": "proxy-platform", "name": "Platformteam"}
+		{"id": "servicedesk", "name": "Servicedesk"},
+		{"id": "engineers", "name": "Linux-engineers"}
 	],
 	"users": [
-		{"id": "sander.vos", "displayName": "Sander Vos", "email": "sander.vos@proxy.example", "groups": ["proxy-medewerkers", "proxy-servicedesk"]},
-		{"id": "mirthe.deboer", "displayName": "Mirthe de Boer", "email": "mirthe.deboer@proxy.example", "groups": ["proxy-medewerkers", "proxy-servicedesk"]},
-		{"id": "daan.vermeer", "displayName": "Daan Vermeer", "email": "daan.vermeer@proxy.example", "groups": ["proxy-medewerkers", "proxy-platform"]}
+		{"id": "sander.vos", "displayName": "Sander Vos", "email": "sander.vos@proxy.demo.example", "groups": ["servicedesk", "engineers"]},
+		{"id": "mirthe.deboer", "displayName": "Mirthe de Boer", "email": "mirthe.deboer@proxy.demo.example", "groups": ["servicedesk", "engineers"]},
+		{"id": "daan.vermeer", "displayName": "Daan Vermeer", "email": "daan.vermeer@proxy.demo.example", "groups": ["servicedesk", "engineers"]}
 	],
 	"announcements": [
 		{
@@ -29,7 +28,7 @@
 			"level": "info",
 			"dismissible": 1,
 			"author": "mirthe.deboer",
-			"targetGroups": ["proxy-servicedesk", "proxy-platform"],
+			"targetGroups": ["servicedesk", "engineers"],
 			"publishedDaysAgo": 1
 		}
 	],
@@ -118,7 +117,7 @@
 					"content": {
 						"showActions": false,
 						"layout": "avatars",
-						"filters": [{"fieldName": "group", "operator": "in", "values": ["proxy-medewerkers"]}],
+						"filters": [{"fieldName": "group", "operator": "in", "values": ["servicedesk"]}],
 						"showFields": {"role": true, "status": true},
 						"presenceSummary": true,
 						"presenceSummaryPlacement": "header",

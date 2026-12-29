@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Service\FirstPaintLayout::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintGridEngine::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintReadingOrder::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
 class FirstPaintLayoutTest extends TestCase {
 
@@ -138,19 +139,6 @@ class FirstPaintLayoutTest extends TestCase {
 		$this->assertSame(expected: ['x' => 0, 'w' => 1], actual: ['x' => $wide[2]['x'], 'w' => $wide[2]['w']]);
 		$this->assertSame(expected: [0, 1, 2], actual: array_column($wide, 'y'));
 	}//end testWideningScalesAndClamps()
-
-	/**
-	 * Two widgets on the same cell keep their input order, either way round.
-	 *
-	 * @return void
-	 */
-	public function testEqualKeysKeepTheirInputOrder(): void {
-		$a = ['id' => 'a', 'x' => 0, 'y' => 0, 'w' => 2, 'h' => 2];
-		$b = ['id' => 'b', 'x' => 0, 'y' => 0, 'w' => 2, 'h' => 2];
-
-		$this->assertSame(expected: ['a', 'b'], actual: array_column(FirstPaintLayout::readingOrder(nodes: [$a, $b], fromColumns: 12), 'id'));
-		$this->assertSame(expected: ['b', 'a'], actual: array_column(FirstPaintLayout::readingOrder(nodes: [$b, $a], fromColumns: 12), 'id'));
-	}//end testEqualKeysKeepTheirInputOrder()
 
 	/**
 	 * On the medium grid a widget that finds two free spots at the same

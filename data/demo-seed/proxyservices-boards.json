@@ -105,7 +105,7 @@
 					"gridHeight": 4,
 					"showTitle": 1,
 					"customTitle": "Vanavond",
-					"content": {"category": "", "limit": 2, "display": "compact", "showActions": false}
+					"content": {"display": "single", "announcement": "5a7e1d00-2b4c-4e8f-9a10-000000000201", "frame": "announcement", "showActions": false}
 				},
 				{
 					"widgetId": "people",
@@ -137,6 +137,13 @@
 					"showTitle": 1,
 					"customTitle": "Apps",
 					"content": {
+						"columns": 4,
+						"linkLayout": "tile",
+						"iconSize": "small",
+						"showSectionTitles": false,
+						"openInNewTab": false,
+						"sizeToContent": true,
+						"showActions": false,
 						"sections": [
 							{
 								"title": "Apps",
@@ -144,7 +151,7 @@
 									{"label": "Dossiq", "url": "/index.php/apps/dossiq/", "icon": "FileDocumentOutline"},
 									{"label": "Pipelinq", "url": "/index.php/apps/pipelinq/", "icon": "FilterVariant"},
 									{"label": "Monitoring", "url": "/index.php/apps/launchpad/", "icon": "ChartLine"},
-									{"label": "Talk", "url": "/index.php/apps/spreed/", "icon": "MessageText"}
+									{"label": "Talk", "url": "/index.php/apps/spreed/", "icon": "ForumOutline"}
 								]
 							}
 						]

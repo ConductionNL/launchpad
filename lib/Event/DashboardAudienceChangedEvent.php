@@ -4,10 +4,10 @@
  * DashboardAudienceChangedEvent
  *
  * Dispatched after something changed who may view a dashboard: a share was
- * added, changed or revoked, or a group dashboard was created. Names either
- * one dashboard or every dashboard of one owner (a revocation by recipient
- * can reach several). Listeners keep derived access in step, such as the
- * dashboard's discussion object in OpenRegister.
+ * added, changed or revoked, or a group dashboard was created. Names one
+ * dashboard; a revocation by recipient dispatches one per dashboard it
+ * changed. Listeners keep derived access in step, such as the dashboard's
+ * discussion object in OpenRegister.
  *
  * @category  Event
  * @package   OCA\LaunchPad\Event
@@ -30,19 +30,17 @@ namespace OCA\LaunchPad\Event;
 use OCP\EventDispatcher\Event;
 
 /**
- * Who may view one dashboard, or the dashboards of one owner, changed.
+ * Who may view one dashboard changed.
  */
 final class DashboardAudienceChangedEvent extends Event {
 
 	/**
 	 * Constructor.
 	 *
-	 * @param int|null    $dashboardId The dashboard whose audience changed, or null.
-	 * @param string|null $ownerId     The owner whose dashboards' audience changed, or null.
+	 * @param int $dashboardId The dashboard whose audience changed.
 	 */
 	public function __construct(
-		public readonly ?int $dashboardId = null,
-		public readonly ?string $ownerId = null,
+		public readonly int $dashboardId,
 	) {
 		parent::__construct();
 	}//end __construct()

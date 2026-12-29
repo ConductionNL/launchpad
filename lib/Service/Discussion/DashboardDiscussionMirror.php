@@ -86,26 +86,6 @@ class DashboardDiscussionMirror {
 	}//end syncDashboard()
 
 	/**
-	 * Bring the mirrors of every dashboard an owner holds in step: a
-	 * revocation by recipient can reach several of them.
-	 *
-	 * @param string $ownerId The owner.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-8
-	 */
-	public function syncOwnedBy(string $ownerId): void {
-		try {
-			foreach ($this->dashboards->findByUserId(userId: $ownerId) as $dashboard) {
-				$this->sync(dashboard: $dashboard);
-			}
-		} catch (Throwable $e) {
-			$this->logFailure(subject: 'the dashboards of '.$ownerId, error: $e);
-		}
-	}//end syncOwnedBy()
-
-	/**
 	 * Bring every shared and group dashboard's mirror in step, for an
 	 * instance whose dashboards were shared before the mirror existed.
 	 *

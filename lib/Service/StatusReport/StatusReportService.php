@@ -515,7 +515,7 @@ class StatusReportService {
 			return null;
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
+		$day = date_create_immutable_from_format('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
 		if ($day === false || $day->format('Y-m-d') !== substr($value, 0, 10)) {
 			return null;
 		}

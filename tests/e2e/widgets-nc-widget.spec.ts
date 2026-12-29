@@ -625,7 +625,8 @@ test.describe('nc-widget placement type (REQ-WDG-018..021)', () => {
 			const textBox = (await card
 				.locator('.cn-nc-widget-widget__item-text')
 				.boundingBox())!
-			expect(iconBox.y + iconBox.height).toBeLessThanOrEqual(textBox.y)
+			// Half a pixel absorbs sub-pixel layout rounding; the text still starts under the icon.
+			expect(iconBox.y + iconBox.height).toBeLessThanOrEqual(textBox.y + 0.5)
 			await expect(card).toHaveCSS('text-align', 'center')
 		}
 	})

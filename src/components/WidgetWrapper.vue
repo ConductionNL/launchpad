@@ -332,6 +332,7 @@ import { inFirstViewport } from '../utils/firstViewport.js'
 import { syncScrollRegions } from '../utils/focusableScrollRegion.js'
 import { withQuery } from '../utils/objectListExtras.js'
 import { readerText } from '../utils/readerLanguage.js'
+import { isTilePlacement } from '../utils/tilePlacement.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
@@ -844,7 +845,7 @@ export default {
 		showReaderMenu() {
 			return (
 				!this.editMode
-				&& !this.isTileWidget
+				&& !isTilePlacement(this.placement)
 				// REQ-TTL-003: the title widget is the dashboard's heading, not a card.
 				&& !this.isCompulsoryType
 				&& this.placementAllowsReaderMenu

@@ -223,6 +223,17 @@ describe('WidgetWrapper — chrome and frame', () => {
 		).toBe(false)
 	})
 
+	it('gives no tile a reader menu, whatever shape its placement has', () => {
+		for (const placement of [
+			{ id: 1, widgetId: 'tile' },
+			{ id: 2, widgetId: 'tile-42' },
+			{ id: 3, widgetId: 'app-tile' },
+			{ id: 4, widgetId: 'mydash-tile', tileType: 'custom' },
+		]) {
+			expect(mountWrapper(placement).vm.showReaderMenu).toBe(false)
+		}
+	})
+
 	it('gives the today-first hero no card menu, because the page More sits in its corner', () => {
 		expect(
 			mountWrapper({ id: 1, widgetId: 'today-first' }).vm.showReaderMenu,

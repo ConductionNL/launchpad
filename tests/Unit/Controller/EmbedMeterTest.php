@@ -40,6 +40,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(EmbedRefusalException::class)]
 #[UsesClass(EmbedRequestContext::class)]
 #[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
 class EmbedMeterTest extends TestCase {
 
 	/**

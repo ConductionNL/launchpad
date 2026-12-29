@@ -19,12 +19,16 @@ namespace Unit\Service;
 use InvalidArgumentException;
 use OCA\LaunchPad\Service\DemoSeedShipped;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The shipped seed and translation files.
  */
 #[CoversClass(DemoSeedShipped::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedFolder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DemoSeedTranslation::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DemoSeedShippedTest extends TestCase {
 
 	/**

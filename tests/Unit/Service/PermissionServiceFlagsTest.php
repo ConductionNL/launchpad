@@ -29,10 +29,12 @@ use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Service\PermissionService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\GroupDashboardAccess::class)]
 class PermissionServiceFlagsTest extends TestCase {
 
 	private AdminSettingMapper&MockObject $settings;

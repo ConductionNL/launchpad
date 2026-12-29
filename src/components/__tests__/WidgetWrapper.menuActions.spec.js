@@ -67,14 +67,18 @@ describe('WidgetWrapper placement menu actions', () => {
 		expect(wrapper.find('[data-testid="widget-reader-placement-action-menu-0"]').text()).toBe('Uren boeken')
 	})
 
-	it('emits an event action as menuAction and as a window event naming the placement', async () => {
+	it('emits an event action as menuAction and as window events naming the placement', async () => {
 		const heard = vi.fn()
+		const own = vi.fn()
 		window.addEventListener('launchpad:widget-menu-action', heard)
-		const wrapper = mountWidget({ placement: placement([{ label: 'Vandaag', event: 'calendar:today' }]) })
+		window.addEventListener('cn-calendar-widget:today', own)
+		const wrapper = mountWidget({ placement: placement([{ label: 'Vandaag', event: 'cn-calendar-widget:today' }]) })
 		await wrapper.find('[data-testid="widget-reader-placement-action-menu-0"]').trigger('click')
 		window.removeEventListener('launchpad:widget-menu-action', heard)
-		expect(wrapper.emitted('menuAction')[0][0]).toEqual({ placementId: 5, event: 'calendar:today', payload: null })
-		expect(heard.mock.calls[0][0].detail.event).toBe('calendar:today')
+		window.removeEventListener('cn-calendar-widget:today', own)
+		expect(wrapper.emitted('menuAction')[0][0]).toEqual({ placementId: 5, event: 'cn-calendar-widget:today', payload: null })
+		expect(heard.mock.calls[0][0].detail.event).toBe('cn-calendar-widget:today')
+		expect(own.mock.calls[0][0].detail.placementId).toBe(5)
 	})
 
 	it('draws no placement action for a placement without menu actions', () => {

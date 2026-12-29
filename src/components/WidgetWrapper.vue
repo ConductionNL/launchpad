@@ -936,8 +936,9 @@ export default {
 		/**
 		 * The placement's own reader-menu actions (`content.menuActions`): a
 		 * link opens in this tab, an event goes to the dashboard as
-		 * `menuAction` and as a `launchpad:widget-menu-action` window event,
-		 * so the widget that handles it can listen for its placement.
+		 * `menuAction`, and as a `launchpad:widget-menu-action` window event
+		 * and a window event of its own name, both naming the placement, so the
+		 * widget that handles it can listen for its placement.
 		 *
 		 * @return {Array<{key: string, label: string, icon: string, run: () => unknown}>}
 		 * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
@@ -951,6 +952,10 @@ export default {
 					const detail = { placementId: placement?.id ?? null, event: action.event, payload: action.payload }
 					this.$emit('menuAction', detail)
 					window.dispatchEvent(new CustomEvent('launchpad:widget-menu-action', { detail }))
+					// The event's own name too, naming the placement, as the
+					// files widget's `cn-files-widget:upload`: a widget listens
+					// for its own events without knowing LaunchPad.
+					window.dispatchEvent(new CustomEvent(action.event, { detail }))
 				},
 			})
 		},

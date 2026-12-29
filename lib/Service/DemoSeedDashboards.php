@@ -37,6 +37,8 @@ use Throwable;
  * Write seeded dashboards, their placements, shares and user preferences.
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook and CustomCssSanitiser are pure helpers of their arguments.
  */
 class DemoSeedDashboards {
 	/**
@@ -187,6 +189,27 @@ class DemoSeedDashboards {
 		$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 		$dashboard->setReactionsEnabled((int)($definition['reactionsEnabled'] ?? 0));
 		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->applyLook(dashboard: $dashboard, definition: $definition);
+		$this->applyHierarchies(dashboard: $dashboard, definition: $definition);
+		$this->applyCreateAction(dashboard: $dashboard, definition: $definition);
+	}//end applyFields()
+
+	/**
+	 * Write the seeded look onto a dashboard: its background colour, its own
+	 * CSS and its conversation switch. Each is written only when the seed
+	 * names it, so a seed without the key keeps the stored value.
+	 *
+	 * @param Dashboard            $dashboard  The dashboard.
+	 * @param array<string, mixed> $definition The seed dashboard.
+	 *
+	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::normaliseHex is a pure helper.
+	 */
+	private function applyLook(Dashboard $dashboard, array $definition): void {
+		// Entity setters resolve through __call, which reads $args[0].
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		if (isset($definition['themeBackgroundColor']) === true) {
 			$background = DashboardLook::normaliseHex(colour: (string)$definition['themeBackgroundColor'], field: 'themeBackgroundColor');
 			$dashboard->setThemeBackgroundColor($background);
@@ -216,9 +239,7 @@ class DemoSeedDashboards {
 		}
 
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$this->applyHierarchies(dashboard: $dashboard, definition: $definition);
-		$this->applyCreateAction(dashboard: $dashboard, definition: $definition);
-	}//end applyFields()
+	}//end applyLook()
 
 	/**
 	 * Write the seed's drill-down hierarchies onto a dashboard, as the importer

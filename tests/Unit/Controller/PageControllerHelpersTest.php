@@ -202,20 +202,6 @@ class PageControllerHelpersTest extends TestCase {
 		return new ViewerApps(userSession: $this->session, appManager: $appManager);
 	}
 
-	public function testUserIdIsEmptyWithoutASession(): void {
-		$this->session->method('getUser')->willReturn(null);
-
-		$this->assertSame('', $this->call('resolveUserId'));
-	}
-
-	public function testUserIdComesFromTheSession(): void {
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('alice');
-		$this->session->method('getUser')->willReturn($user);
-
-		$this->assertSame('alice', $this->call('resolveUserId'));
-	}
-
 	public function testAnonymousRoutingUsesTheDefaultGroup(): void {
 		$this->templates->expects($this->never())->method('resolvePrimaryGroup');
 		$this->templates->expects($this->once())

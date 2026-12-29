@@ -134,7 +134,7 @@ class PageController extends Controller {
 	public function index(string $deepLink = ''): TemplateResponse {
 		// REQ-DASH-041: a portal-only user who opens the app by its address gets
 		// one plain line, not the empty workspace with its create button and tour.
-		$userId = $this->resolveUserId();
+		$userId = $this->userSession->getUser()?->getUID() ?? '';
 		if ($userId !== '' && $this->portalUsers?->isPortalOnly(userId: $userId) === true) {
 			return new TemplateResponse(
 				appName: Application::APP_ID,
@@ -353,12 +353,18 @@ class PageController extends Controller {
 			$opening = $active;
 		}
 
+		// The reader's IANA timezone, which a clock without its own zone shows (REQ-CLOCK-002), '' when unknown.
+		$timezone = '';
+		if ($userId !== '' && $this->settings->config !== null) {
+			$timezone = $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
+		}
+
 		$firstLoad = $this->sources->dashboards->payloads?->firstLoad(userId: $userId, visible: $visible, opening: $opening);
 
 		return [
 			'firstLoad'   => $firstLoad,
 			'apps'        => (new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->integrationApps(),
-			'timezone'    => $this->userTimezone(userId: $userId),
+			'timezone'    => $timezone,
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
 			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -499,38 +505,6 @@ class PageController extends Controller {
 			'name' => $primaryGroupName,
 		];
 	}//end resolveRoutingGroup()
-
-	/**
-	 * The viewer's Nextcloud timezone, which a clock without its own zone
-	 * shows (REQ-CLOCK-002), or '' when it is unknown.
-	 *
-	 * @param string $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return string The IANA timezone name, or ''.
-	 *
-	 * @spec openspec/specs/clock-weather-widgets/spec.md
-	 */
-	private function userTimezone(string $userId): string {
-		if ($userId === '' || $this->settings->config === null) {
-			return '';
-		}
-
-		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
-	}//end userTimezone()
-
-	/**
-	 * Resolve the active session's user id.
-	 *
-	 * @return string The uid, or an empty string for an anonymous caller.
-	 */
-	private function resolveUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return '';
-		}
-
-		return $user->getUID();
-	}//end resolveUserId()
 
 	/**
 	 * Split the visible dashboards into the group and user descriptor

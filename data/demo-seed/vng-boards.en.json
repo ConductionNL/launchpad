@@ -1,0 +1,43 @@
+{
+	"_comment": [
+		"English strings for the vng-boards demo seed, loaded by occ launchpad:demo:load --seed vng-boards --lang=en, and written beside the Dutch texts when demo:load runs without --lang.",
+		"Each key is a Dutch string of vng-boards.json and its value replaces that string wherever it is a whole text value."
+	],
+	"language": "en",
+	"strings": {
+		"Vandaag": "Today",
+		"Startpagina van het cluster fysiek domein": "Start page of the cluster fysiek domein",
+		"Startpagina van Juridische Zaken": "Start page of Juridische Zaken",
+		"vragen op mijn naam": "questions in my name",
+		"termijnen deze week": "deadlines this week",
+		"Je hebt {cases} op je naam en {deadlines} deze week.": "You have {cases} in your name and {deadlines} this week.",
+		"{n} vraag": "{n} question",
+		"{n} vragen": "{n} questions",
+		"{n} termijn": "{n} deadline",
+		"{n} termijnen": "{n} deadlines",
+		"Wat eerst moet": "First things today",
+		"Termijn deze week": "Deadline this week",
+		"{value} vragen met een termijn deze week": "{value} questions with a deadline this week",
+		"Zaak {identifier}, de termijn loopt deze week af": "Case {identifier}, the deadline ends this week",
+		"Open de zaak": "Open the case",
+		"Afspraak vandaag": "Meeting today",
+		"{value} afspraken vandaag": "{value} meetings today",
+		"Open de agenda": "Open the calendar",
+		"Agenda": "Calendar",
+		"Agenda van vandaag": "Today's calendar",
+		"Werkvoorraad van het cluster": "The cluster's work queue",
+		"Vraag": "Question",
+		"Alle vragen": "All questions",
+		"Ledenbrieven deze week de deur uit": "Member letters going out this week",
+		"**Lbr. 26/072**\n\nLegesverordening 2027 en de Omgevingswet: naar de directie op 15 december. Jouw hoofdstuk 2 is klaar; Juridische Zaken leest mee.\n\n[Open het concept](/index.php/apps/files/?dir=/Ledenbrieven)": "**Lbr. 26/072**\n\nLegesverordening 2027 and the Omgevingswet: to the board on 15 December. Your chapter 2 is done; Juridische Zaken reads along.\n\n[Open the draft](/index.php/apps/files/?dir=/Ledenbrieven)",
+		"Van de vereniging": "From the association",
+		"Verder waar je was": "Pick up where you left off",
+		"Bestanden": "Files",
+		"Floor Vermeulen nieuwe vicevoorzitter VNG": "Floor Vermeulen new vice-chair of VNG",
+		"Nieuws van de vereniging": "News from the association",
+		"Gemeenten kiezen gezamenlijke koers collectief digitaliseren": "Municipalities choose a joint course for collective digitalisation",
+		"Uitkomst Najaars-ALV": "Outcome of the autumn general meeting",
+		"Kerstsluiting: het Informatiecentrum is bereikbaar tot 24 december": "Christmas closure: the Informatiecentrum can be reached until 24 December",
+		"Intern bericht": "Internal message"
+	}
+}

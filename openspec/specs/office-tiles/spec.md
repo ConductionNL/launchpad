@@ -13,6 +13,7 @@ MUST NOT list an app the user cannot open. The Add widget dialog MUST NOT have a
 its own: an office tile is an App or link tile.
 
 #### Scenario: Office tiles on a server with Nextcloud Office
+@e2e exclude the CI fixture runs no office server, and an office app registers its file creators only against one
 
 - **GIVEN** Nextcloud Office, Mail and Calendar are enabled and Contacts is not
 - **WHEN** Pieter opens Add widget while editing "Mijn werkplek"

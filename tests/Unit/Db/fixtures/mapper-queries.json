@@ -3173,6 +3173,50 @@
             ],
             "outcome": "returned 1"
         },
+        "findDashboardIdsByOwnerAndRecipient all": {
+            "calls": [
+                "qb1 new",
+                "qb1.selectDistinct(\"dashboard_id\")",
+                "qb1.from(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-ownerId\", 2, null)",
+                "qb1.createFunction(\"(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1)\")",
+                "qb1.expr.in(\"dashboard_id\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)",
+                "qb1.where(\"in(\\\"dashboard_id\\\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareType\", 2, null)",
+                "qb1.expr.eq(\"share_type\", \":p2\", null)",
+                "qb1.andWhere(\"eq(\\\"share_type\\\", \\\":p2\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareWith\", 2, null)",
+                "qb1.expr.eq(\"share_with\", \":p3\", null)",
+                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p3\\\", null)\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findDashboardIdsByOwnerAndRecipient rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.selectDistinct(\"dashboard_id\")",
+                "qb1.from(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-ownerId\", 2, null)",
+                "qb1.createFunction(\"(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1)\")",
+                "qb1.expr.in(\"dashboard_id\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)",
+                "qb1.where(\"in(\\\"dashboard_id\\\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareType\", 2, null)",
+                "qb1.expr.eq(\"share_type\", \":p2\", null)",
+                "qb1.andWhere(\"eq(\\\"share_type\\\", \\\":p2\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareWith\", 2, null)",
+                "qb1.expr.eq(\"share_with\", \":p3\", null)",
+                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p3\\\", null)\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "threw ErrorException: Undefined array key \"dashboard_id\""
+        },
         "deleteByDashboardUuid all": {
             "calls": [
                 "qb1 new",

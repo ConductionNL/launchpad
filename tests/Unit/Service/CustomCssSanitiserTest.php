@@ -29,6 +29,8 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CustomCssSanitiser::class)]
 #[UsesClass(DashboardLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssDeclarationJudge::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssNestingScanner::class)]
 class CustomCssSanitiserTest extends TestCase {
 
 	private const SCOPE = CustomCssSanitiser::GLOBAL_SCOPE;

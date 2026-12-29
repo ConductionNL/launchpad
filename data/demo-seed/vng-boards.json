@@ -63,7 +63,7 @@
 			"category": "Nieuws van de vereniging",
 			"level": "info",
 			"dismissible": 0,
-			"author": "admin",
+			"author": "daan.kuipers",
 			"targetGroups": [
 				"fysiek-domein",
 				"juridische-zaken"
@@ -77,7 +77,7 @@
 			"category": "Uitkomst Najaars-ALV",
 			"level": "info",
 			"dismissible": 0,
-			"author": "admin",
+			"author": "daan.kuipers",
 			"targetGroups": [
 				"fysiek-domein",
 				"juridische-zaken"
@@ -91,7 +91,7 @@
 			"category": "Intern bericht",
 			"level": "info",
 			"dismissible": 0,
-			"author": "admin",
+			"author": "daan.kuipers",
 			"targetGroups": [
 				"fysiek-domein",
 				"juridische-zaken"

@@ -37,7 +37,7 @@ class FilesWidgetUploadsTest extends TestCase {
 	 * @return void
 	 */
 	public function testRejectedEntriesAreReportedAndNothingIsStored(): void {
-		$folder = $this->createMock(originalClassName: Folder::class);
+		$folder = $this->createMock(Folder::class);
 		$folder->expects($this->never())->method('newFile');
 		$described = 0;
 		$uploads = new FilesWidgetUploads(

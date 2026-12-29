@@ -475,6 +475,26 @@ class DashboardPayloadsTest extends TestCase {
 	}//end testActiveEnvelopeTagsOwnershipAndPlacements()
 
 	/**
+	 * A dashboard the caller owns is tagged as theirs, shared by nobody.
+	 *
+	 * @return void
+	 */
+	public function testActiveEnvelopeOfAnOwnDashboardIsSharedByNobody(): void {
+		$this->dashboardService->method('getEffectiveDashboard')->with('alice')->willReturn([
+			'dashboard' => $this->dashboard(uuid: 'own', userId: 'alice'),
+			'placements' => [],
+			'permissionLevel' => Dashboard::PERMISSION_FULL,
+		]);
+
+		$envelope = $this->payloads()->active(userId: 'alice');
+
+		self::assertSame(expected: 'own', actual: $envelope['dashboard']['uuid']);
+		self::assertTrue(condition: $envelope['isOwner']);
+		self::assertNull(actual: $envelope['sharedBy']);
+		self::assertSame(expected: [], actual: $envelope['placements']);
+	}//end testActiveEnvelopeOfAnOwnDashboardIsSharedByNobody()
+
+	/**
 	 * The languages and the has-variants flag come from one read of the
 	 * dashboard's language versions, the primary first.
 	 *

@@ -202,38 +202,34 @@ class DashboardPayloads {
 		}
 
 		$result['permissionLevel'] = $this->startPageLevel(result: $result, userId: $userId);
-		$level     = (string)$result['permissionLevel'];
-		$dashboard = $result['dashboard'];
 		// REQ-PUB-003: a reader gets the published version, an editor the working copy.
-		$mayChange = $this->mayChange(dashboard: $dashboard, permissionLevel: $level, userId: $userId);
-		$view      = $this->activeView(dashboard: $dashboard, placements: $result['placements'], mayChange: $mayChange, userId: $userId);
+		$result['mayChange'] = $this->mayChange(dashboard: $result['dashboard'], permissionLevel: (string)$result['permissionLevel'], userId: $userId);
+		$result['userId']    = $userId;
 
-		return $this->activeEnvelope(result: $result, view: $view, mayChange: $mayChange, userId: $userId);
+		return $this->activeEnvelope(active: $result, view: $this->activeView(active: $result));
 	}//end active()
 
 	/**
 	 * What the caller sees of the active dashboard: its placements, the fields
 	 * and languages a reader gets, and whether it has variants.
 	 *
-	 * @param Dashboard $dashboard  The active dashboard.
-	 * @param array     $placements The dashboard's placement entities.
-	 * @param bool      $mayChange  Whether the caller may change the dashboard.
-	 * @param string    $userId     The caller's uid.
+	 * @param array $active The resolved dashboard with its placements, `mayChange` and the caller's `userId`.
 	 *
 	 * @return array{placements: array, fields: array, languages: mixed, variants: bool}
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) VariantLanguages is a stateless helper of pure functions.
 	 */
-	private function activeView(Dashboard $dashboard, array $placements, bool $mayChange, string $userId): array {
-		$rows = $this->variantsOf(uuid: (string)$dashboard->getUuid());
-		$view = [
-			'placements' => $placements,
+	private function activeView(array $active): array {
+		$dashboard = $active['dashboard'];
+		$rows      = $this->variantsOf(uuid: (string)$dashboard->getUuid());
+		$view      = [
+			'placements' => $active['placements'],
 			'fields'     => [],
 			'languages'  => VariantLanguages::fromRows(variants: $rows),
 			'variants'   => count($rows) > 1,
 		];
-		if ($this->services->reader !== null && $mayChange === false) {
-			$view = $this->readerView(dashboard: $dashboard, userId: $userId) + $view;
+		if ($this->services->reader !== null && $active['mayChange'] === false) {
+			$view = $this->readerView(dashboard: $dashboard, userId: $active['userId']) + $view;
 		}
 
 		return $view;
@@ -241,39 +237,46 @@ class DashboardPayloads {
 
 	/**
 	 * The active-dashboard envelope from the resolved dashboard and its view.
+	 * A reader gets the start page's own texts in their language; an editor
+	 * keeps the stored ones.
 	 *
-	 * The effective dashboard can be a group or default dashboard the user
-	 * does not own, so ownership is tagged rather than assumed. A reader gets
-	 * the start page's own texts in their language; an editor keeps the stored ones.
-	 *
-	 * @param array  $result    The resolved dashboard, placements and permission level.
-	 * @param array  $view      The caller's view, see activeView().
-	 * @param bool   $mayChange Whether the caller may change the dashboard.
-	 * @param string $userId    The caller's uid.
+	 * @param array $active The resolved dashboard with its permission level, `mayChange` and the caller's `userId`.
+	 * @param array $view   The caller's view, see activeView().
 	 *
 	 * @return array The envelope.
 	 */
-	private function activeEnvelope(array $result, array $view, bool $mayChange, string $userId): array {
-		$dashboard = $result['dashboard'];
-		$owner     = $dashboard->getUserId();
-		$level     = (string)$result['permissionLevel'];
-		$rendered  = $this->renderedPlacements(placements: $view['placements'], permissionLevel: $level, userId: $userId);
-		$texts     = $this->startPage()->forReader(dashboard: $dashboard, mayChange: $mayChange);
-		$sharedBy  = null;
-		if ($owner !== $userId) {
-			$sharedBy = $owner;
-		}
+	private function activeEnvelope(array $active, array $view): array {
+		$dashboard = $active['dashboard'];
+		$texts     = $this->startPage()->forReader(dashboard: $dashboard, mayChange: $active['mayChange']);
+		$level     = (string)$active['permissionLevel'];
+		$rendered  = $this->renderedPlacements(placements: $view['placements'], permissionLevel: $level, userId: $active['userId']);
 
 		return [
-			'dashboard'       => $texts + $view['fields'] + $this->dashboardJson(dashboard: $dashboard, userId: $userId),
-			'placements'      => $this->startPage()->placementsForReader(dashboard: $dashboard, placements: $rendered, mayChange: $mayChange),
-			'permissionLevel' => $result['permissionLevel'],
-			'isOwner'         => $owner === $userId,
-			'sharedBy'        => $sharedBy,
+			'dashboard'       => $texts + $view['fields'] + $this->dashboardJson(dashboard: $dashboard, userId: $active['userId']),
+			'placements'      => $this->startPage()->placementsForReader(dashboard: $dashboard, placements: $rendered, mayChange: $active['mayChange']),
+			'permissionLevel' => $active['permissionLevel'],
 			'hasVariants'     => $view['variants'],
 			'languages'       => $view['languages'],
-		];
+		] + self::ownership(owner: $dashboard->getUserId(), userId: $active['userId']);
 	}//end activeEnvelope()
+
+	/**
+	 * Whether the caller owns the dashboard, and who shared it when not. The
+	 * effective dashboard can be a group or default dashboard the caller does
+	 * not own, so ownership is tagged rather than assumed.
+	 *
+	 * @param string|null $owner  The dashboard owner's uid.
+	 * @param string      $userId The caller's uid.
+	 *
+	 * @return array{isOwner: bool, sharedBy: string|null}
+	 */
+	private static function ownership(?string $owner, string $userId): array {
+		if ($owner === $userId) {
+			return ['isOwner' => true, 'sharedBy' => null];
+		}
+
+		return ['isOwner' => false, 'sharedBy' => $owner];
+	}//end ownership()
 
 	/**
 	 * The dashboard the address names when it is complete (a Dashboard and

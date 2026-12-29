@@ -21,6 +21,8 @@ dashboard region, beside the region's `background-color`. A dashboard without a 
 - THEN the region carries `--launchpad-look-background: #efefef`
 - AND the page is #efefef from the window's left edge to its right edge, as board kvk/Dashboard
 
+@e2e tests/e2e/demo-seed-kvk-boards.spec.ts (the KCC page region is #efefef: the KCC page's grid paints rgb(239, 239, 239) with the seed loaded); also DemoSeedScenarioFactsTest::testTheKvkTeamLeadPageIsGrey (phpunit; the seed gives the kcc page #efefef) and src/utils/__tests__/dashboardLook.spec.js 'draws a look as scoped variables, and nothing for a dashboard that follows the theme' (vitest; the background becomes --launchpad-look-background on the region). The edge-to-edge width at 1440px is not asserted by these tests.
+
 #### Scenario: a dashboard that follows the theme
 - GIVEN a dashboard without a look background
 - WHEN it opens

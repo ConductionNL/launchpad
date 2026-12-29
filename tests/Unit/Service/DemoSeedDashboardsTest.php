@@ -44,6 +44,8 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CustomCssSanitiser::class)]
 class DemoSeedDashboardsTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboardMapper;
@@ -111,4 +113,35 @@ class DemoSeedDashboardsTest extends TestCase {
 			$this->assertInstanceOf(expected: InvalidArgumentException::class, actual: $e->getPrevious()->getPrevious());
 		}
 	}//end testInvalidHierarchiesAreRefusedBeforeAnythingIsWritten()
+
+	/**
+	 * A seed's look (background colour, own CSS, conversation switch) is
+	 * written onto the dashboard; a seed without those keys writes none of them.
+	 *
+	 * @return void
+	 */
+	public function testTheSeededLookIsWrittenOnlyWhenTheSeedNamesIt(): void {
+		$inserted = [];
+		$this->dashboardMapper->method('insert')->willReturnCallback(
+			static function ($entity) use (&$inserted) {
+				$inserted[] = $entity;
+				return $entity;
+			}
+		);
+
+		$this->writer->write(definition: self::definition(more: [
+			'themeBackgroundColor' => '#efefef',
+			'customCss'            => 'h2 { color: red; }',
+			'conversationEnabled'  => true,
+		]), payloads: []);
+		$this->writer->write(definition: self::definition(more: ['uuid' => 'plain-uuid', 'key' => 'plain']), payloads: []);
+
+		$this->assertCount(expectedCount: 2, haystack: $inserted);
+		$this->assertSame(expected: '#efefef', actual: $inserted[0]->getThemeBackgroundColor());
+		$this->assertStringContainsString(needle: 'color', haystack: (string)$inserted[0]->getCustomCss());
+		$this->assertStringContainsString(needle: 'seed-uuid', haystack: (string)$inserted[0]->getCustomCss());
+		$this->assertSame(expected: 1, actual: (int)$inserted[0]->getConversationEnabled());
+		$this->assertNull(actual: $inserted[1]->getThemeBackgroundColor());
+		$this->assertNull(actual: $inserted[1]->getCustomCss());
+	}//end testTheSeededLookIsWrittenOnlyWhenTheSeedNamesIt()
 }//end class

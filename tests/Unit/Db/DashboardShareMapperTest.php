@@ -24,6 +24,7 @@ namespace Unit\Db;
 
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
+use OCA\LaunchPad\Db\OwnerShareRecipient;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesTrait(\OCA\LaunchPad\Db\OrphanRowQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Db\OwnerShareRecipient::class)]
 class DashboardShareMapperTest extends TestCase {
 
 	/**
@@ -207,7 +209,7 @@ class DashboardShareMapperTest extends TestCase {
 	public function testDeleteByOwnerAndRecipientScopesToTheOwnersDashboards(): void {
 		$recorder = new QueryRecorder(test: $this);
 
-		$this->assertSame(1, (new DashboardShareMapper($recorder->connection()))->deleteByOwnerAndRecipient('group', 'staff', 'owner'));
+		$this->assertSame(1, (new DashboardShareMapper($recorder->connection()))->deleteByOwnerAndRecipient(new OwnerShareRecipient(ownerId: 'owner', shareType: 'group', shareWith: 'staff')));
 
 		$this->assertContains(needle: 'qb1.delete("launchpad_dashboard_shares", null)', haystack: $recorder->calls);
 		$this->assertContains(needle: 'qb1.createNamedParameter("owner", 2, null)', haystack: $recorder->calls);
@@ -222,6 +224,28 @@ class DashboardShareMapperTest extends TestCase {
 		$this->assertContains(needle: 'qb1.executeStatement(null)', haystack: $recorder->calls);
 		$this->assertSame(expected: [], actual: preg_grep('/^qb2\./', $recorder->calls), message: 'one query builder binds every value');
 	}//end testDeleteByOwnerAndRecipientScopesToTheOwnersDashboards()
+
+	/**
+	 * The dashboards an owner shares with a recipient are read through the same owner subquery, as ids.
+	 *
+	 * @return void
+	 */
+	public function testFindDashboardIdsByOwnerAndRecipientScopesToTheOwnersDashboards(): void {
+		$recorder = new QueryRecorder(test: $this);
+		$recorder->rows = [['dashboard_id' => '4'], ['dashboard_id' => '9']];
+
+		$ids = (new DashboardShareMapper($recorder->connection()))->findDashboardIdsByOwnerAndRecipient(new OwnerShareRecipient(ownerId: 'owner', shareType: 'user', shareWith: 'bob'));
+
+		$this->assertSame(expected: [4, 9], actual: $ids);
+		$this->assertContains(needle: 'qb1.selectDistinct("dashboard_id")', haystack: $recorder->calls);
+		$this->assertContains(
+			needle: 'qb1.createFunction("(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1)")',
+			haystack: $recorder->calls
+		);
+		$this->assertContains(needle: 'qb1.expr.eq("share_type", ":p2", null)', haystack: $recorder->calls);
+		$this->assertContains(needle: 'qb1.expr.eq("share_with", ":p3", null)', haystack: $recorder->calls);
+		$this->assertSame(expected: [], actual: preg_grep('/^qb2\./', $recorder->calls), message: 'one query builder binds every value');
+	}//end testFindDashboardIdsByOwnerAndRecipientScopesToTheOwnersDashboards()
 
 	/**
 	 * Deleting by dashboard uuid selects the dashboard id by its bound uuid.

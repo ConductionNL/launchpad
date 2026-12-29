@@ -48,6 +48,8 @@ use ZipArchive;
  * @SuppressWarnings(PHPMD.NPathComplexity)
  *      Same guards seen multiplicatively: independent optional fields
  *      combine into many acyclic paths without adding nesting depth.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class ImportService {
 	/**

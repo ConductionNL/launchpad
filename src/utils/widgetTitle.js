@@ -156,19 +156,31 @@ export function readerCardName(placement, availableWidgets) {
 	if (!placement) {
 		return resolveWidgetTitle(placement, availableWidgets)
 	}
-	// A section heading heads the cards below it, which often carry its words
-	// ("Snel naar"): it says it is the heading, so the two names differ.
 	if (placement.widgetId === 'section-heading') {
-		const heading = ownTitle(placement) || visibleCardName(placement)
-		return heading
-			? t('launchpad', 'Section heading {title}', { title: heading })
-			: resolveWidgetTitle(placement, availableWidgets)
+		return sectionHeadingName(placement, availableWidgets)
 	}
 	return (
 		ownTitle(placement)
 		|| visibleCardName(placement)
 		|| resolveWidgetTitle(placement, availableWidgets)
 	)
+}
+
+/**
+ * The reader name of a section heading. It heads the cards below it, which
+ * often carry its words ("Snel naar"): it says it is the heading, so the two
+ * names differ.
+ *
+ * @param {object} placement The section-heading placement.
+ * @param {Array<object>} availableWidgets The Nextcloud Dashboard widget catalog.
+ * @return {string} "Section heading {title}", or the widget type name when it has no title.
+ * @spec openspec/specs/widgets/spec.md#req-wdg-031
+ */
+function sectionHeadingName(placement, availableWidgets) {
+	const heading = ownTitle(placement) || visibleCardName(placement)
+	return heading
+		? t('launchpad', 'Section heading {title}', { title: heading })
+		: resolveWidgetTitle(placement, availableWidgets)
 }
 
 /**

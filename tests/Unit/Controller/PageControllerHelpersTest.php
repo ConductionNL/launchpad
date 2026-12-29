@@ -234,24 +234,6 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertSame(['id' => 'sales', 'name' => 'Sales team'], $this->call('resolveRoutingGroup', 'alice'));
 	}
 
-	public function testDescriptorsSplitUserFromGroupDashboards(): void {
-		$visible = [
-			['dashboard' => $this->dashboard(1, 'u-1', 'Mine'), 'source' => Dashboard::SOURCE_USER],
-			['dashboard' => $this->dashboard(2, 'g-2', 'Team'), 'source' => Dashboard::SOURCE_GROUP],
-			['dashboard' => $this->dashboard(3, 's-3', 'Shared'), 'source' => Dashboard::SOURCE_SHARED],
-		];
-
-		$this->assertSame([
-			'group' => [
-				['id' => 'g-2', 'name' => 'Team', 'icon' => '', 'source' => Dashboard::SOURCE_GROUP],
-				['id' => 's-3', 'name' => 'Shared', 'icon' => '', 'source' => Dashboard::SOURCE_SHARED],
-			],
-			'user' => [
-				['id' => 'u-1', 'name' => 'Mine', 'icon' => ''],
-			],
-		], $this->call('splitDescriptors', $visible));
-	}
-
 	public function testNoActiveDashboardDescribesAnEmptyGroupWorkspace(): void {
 		$this->widgets->expects($this->never())->method('getDashboardPlacements');
 

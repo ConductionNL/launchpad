@@ -116,4 +116,55 @@ final class VisibleDashboardsTest extends TestCase {
 		$this->assertSame(expected: 8, actual: VisibleDashboards::addressed(deepLink: 'dashboards/uuid-8', visible: null, read: $read));
 		$this->assertSame(expected: 1, actual: $reads);
 	}//end testAnAddressReadsTheListWhenNoneIsGiven()
+
+	/**
+	 * A visible dashboard with the given name.
+	 *
+	 * @param string $uuid   The uuid.
+	 * @param string $name   The name.
+	 * @param string $source The source of the entry.
+	 *
+	 * @return array{dashboard: Dashboard, source: string}
+	 */
+	private static function named(string $uuid, string $name, string $source): array {
+		$entry = self::entry(uuid: $uuid);
+		$entry['dashboard']->setName($name);
+		$entry['source'] = $source;
+		return $entry;
+	}//end named()
+
+	/**
+	 * The descriptors split the user's own dashboards from the group and shared ones, and a user entry drops its source.
+	 *
+	 * @return void
+	 */
+	public function testDescriptorsSplitUserFromGroupDashboards(): void {
+		$visible = [
+			self::named(uuid: 'u-1', name: 'Mine', source: Dashboard::SOURCE_USER),
+			self::named(uuid: 'g-2', name: 'Team', source: Dashboard::SOURCE_GROUP),
+			self::named(uuid: 's-3', name: 'Shared', source: Dashboard::SOURCE_SHARED),
+		];
+
+		$this->assertSame(
+			expected: [
+				'group' => [
+					['id' => 'g-2', 'name' => 'Team', 'icon' => '', 'source' => Dashboard::SOURCE_GROUP],
+					['id' => 's-3', 'name' => 'Shared', 'icon' => '', 'source' => Dashboard::SOURCE_SHARED],
+				],
+				'user' => [
+					['id' => 'u-1', 'name' => 'Mine', 'icon' => ''],
+				],
+			],
+			actual: VisibleDashboards::descriptors(visible: $visible)
+		);
+	}//end testDescriptorsSplitUserFromGroupDashboards()
+
+	/**
+	 * Nothing visible gives two empty lists.
+	 *
+	 * @return void
+	 */
+	public function testNoVisibleDashboardsGiveEmptyDescriptorLists(): void {
+		$this->assertSame(expected: ['group' => [], 'user' => []], actual: VisibleDashboards::descriptors(visible: []));
+	}//end testNoVisibleDashboardsGiveEmptyDescriptorLists()
 }//end class

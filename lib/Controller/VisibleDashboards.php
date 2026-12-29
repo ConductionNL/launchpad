@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
+use OCA\LaunchPad\Db\Dashboard;
+
 /**
  * Keeps the visible list when it holds the opened dashboard, else reads it again.
  *
@@ -58,6 +60,48 @@ final class VisibleDashboards {
 
 		return $read();
 	}//end holding()
+
+	/**
+	 * Split the visible dashboards into the group and user descriptor
+	 * lists the initial-state contract expects (REQ-INIT-002).
+	 *
+	 * User-sourced entries drop the `source` key: the frontend infers it
+	 * from the list the descriptor arrived in.
+	 *
+	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible entries.
+	 *
+	 * @return array{group: list<array<string, string>>, user: list<array<string, string>>}
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	public static function descriptors(array $visible): array {
+		$groupDashboards = [];
+		$userDashboards = [];
+		foreach ($visible as $entry) {
+			$dashboard = $entry['dashboard'];
+			// Dashboard entity has no icon column today: surface an empty
+			// string so the frontend descriptor shape matches REQ-INIT-002.
+			$descriptor = [
+				'id' => (string)$dashboard->getUuid(),
+				'name' => (string)$dashboard->getName(),
+				'icon' => '',
+				'source' => $entry['source'],
+			];
+
+			if ($entry['source'] === Dashboard::SOURCE_USER) {
+				unset($descriptor['source']);
+				$userDashboards[] = $descriptor;
+				continue;
+			}
+
+			$groupDashboards[] = $descriptor;
+		}
+
+		return [
+			'group' => $groupDashboards,
+			'user' => $userDashboards,
+		];
+	}//end descriptors()
 
 	/**
 	 * The id of the visible dashboard a `dashboards/<id or uuid>` address names

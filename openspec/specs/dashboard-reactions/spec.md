@@ -94,6 +94,8 @@ Users who have reacted to a dashboard MUST be able to remove their own reactions
 - THEN if "bob" has NOT reacted with `❤️`, the delete is idempotent and returns 204 (per REQ-RXN-002 idempotency)
 - NOTE: The DELETE endpoint is not authenticated per-reactor; it removes the calling user's reaction with that emoji. Removing other users' reactions is prevented by the unique constraint: only the calling user's row can be deleted.
 
+@e2e exclude Reactions cannot be seeded for a dashboard from a browser run (see the other reaction scenarios); covered by DashboardReactionApiControllerTest::testRemovingAnEmojiOnlyAnotherUserReactedWithIsAnIdempotent204 (phpunit: bob's DELETE asks the service to remove bob's own reaction and answers 204 when none exists) and DashboardReactionMapperTest::testRemoveReactionDeletesTheExactReaction (phpunit: the delete filters on the dashboard, the calling user and the emoji, so another user's row is never touched)
+
 ### Requirement: REQ-RXN-003 Get Reactions Summary
 
 Users viewing a dashboard MUST be able to see the aggregate reaction counts and their own reactions.

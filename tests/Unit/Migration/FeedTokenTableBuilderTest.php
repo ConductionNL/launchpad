@@ -23,13 +23,11 @@ use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
 use OCA\LaunchPad\Migration\FeedTokenTableBuilder;
 use OCP\DB\ISchemaWrapper;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The feed-tokens table gets its six columns and its three indexes.
  */
-#[CoversClass(FeedTokenTableBuilder::class)]
 class FeedTokenTableBuilderTest extends TestCase {
 	/**
 	 * A missing table is created with every column and index.

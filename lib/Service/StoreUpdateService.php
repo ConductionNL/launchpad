@@ -156,49 +156,86 @@ class StoreUpdateService {
 	 * @spec openspec/changes/archive/2026-11-27-store-update-and-publish/specs/dashboard-store/spec.md#requirement-req-store-012-update-brings-an-installed-dashboard-to-the-newer-version-in-place
 	 */
 	private function apply(Dashboard $dashboard, array $job): array {
-		$install = $job['install'];
-		$resolved = $job['resolved'];
-		$userId = (string)$job['userId'];
 		$split = $this->split(
 			placements: $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId()),
-			tracked: $install['placementIds']
+			tracked: $job['install']['placementIds']
 		);
+		$plan  = $this->planFor(dashboard: $dashboard, job: $job, installed: $split['fromInstall']);
 
+		$report = $this->pairing->describe(plan: $plan);
+		$this->pairing->apply(template: $dashboard, plan: $plan);
+		$this->recordUpdate(dashboard: $dashboard, job: $job, plan: $plan);
+
+		$copies = $this->resyncCopies(dashboard: $dashboard, userId: (string)$job['userId']);
+		return self::updatedReport(version: $job['resolved']['version'], kept: count($split['own']), copies: $copies) + $report;
+	}//end apply()
+
+	/**
+	 * Pair the install's widgets with the newer version's; without recorded ids nothing is removed.
+	 *
+	 * @param Dashboard            $dashboard The installed dashboard.
+	 * @param array<string, mixed> $job       The update job, as apply() takes it.
+	 * @param array<int, mixed>    $installed The dashboard's widgets that came from the install.
+	 *
+	 * @return array<string, mixed> The pairing plan.
+	 */
+	private function planFor(Dashboard $dashboard, array $job, array $installed): array {
 		$plan = $this->pairing->pair(
-			installed: $split['fromInstall'],
-			wanted: $this->wanted(dashboard: $dashboard, payload: $resolved['dashboards'][0])
+			installed: $installed,
+			wanted: $this->wanted(dashboard: $dashboard, payload: $job['resolved']['dashboards'][0])
 		);
-		if ($install['placementIds'] === []) {
+		if ($job['install']['placementIds'] === []) {
 			// A record without ids cannot tell an installed widget from a person's own: remove nothing.
 			$plan['removed'] = [];
 		}
 
-		$report = $this->pairing->describe(plan: $plan);
-		$this->pairing->apply(template: $dashboard, plan: $plan);
+		return $plan;
+	}//end planFor()
 
+	/**
+	 * Record the new version with the widgets it placed, and keep a version snapshot.
+	 *
+	 * @param Dashboard            $dashboard The installed dashboard.
+	 * @param array<string, mixed> $job       The update job, as apply() takes it.
+	 * @param array<string, mixed> $plan      The applied pairing plan.
+	 *
+	 * @return void
+	 */
+	private function recordUpdate(Dashboard $dashboard, array $job, array $plan): void {
 		$this->installs->record(
 			slug: $job['slug'],
-			version: $resolved['version'],
+			version: $job['resolved']['version'],
 			dashboard: ['id' => (int)$dashboard->getId(), 'uuid' => (string)$dashboard->getUuid(), 'placementIds' => $this->idsAfter(plan: $plan)]
 		);
 
 		$this->followUps->versions->captureSnapshot(
 			dashboard: $dashboard,
-			createdBy: $userId,
+			createdBy: (string)$job['userId'],
 			options: ['note' => self::VERSION_NOTE, 'explicit' => true]
 		);
+	}//end recordUpdate()
 
+	/**
+	 * The report of an update, before the pairing's own fields.
+	 *
+	 * @param mixed $version The version the dashboard now has.
+	 * @param int   $kept    The person's own widgets that were kept.
+	 * @param mixed $copies  What re-syncing the copies did.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private static function updatedReport(mixed $version, int $kept, mixed $copies): array {
 		return [
 			'success'    => true,
 			// The store page names every component that is not `installed`; an update has none to name.
 			'components' => [],
 			'upToDate'   => false,
-			'message'    => 'Updated to version ' . $resolved['version'] . '.',
-			'version'    => $resolved['version'],
-			'kept'       => count($split['own']),
-			'copies'     => $this->resyncCopies(dashboard: $dashboard, userId: $userId),
-		] + $report;
-	}//end apply()
+			'message'    => 'Updated to version ' . $version . '.',
+			'version'    => $version,
+			'kept'       => $kept,
+			'copies'     => $copies,
+		];
+	}//end updatedReport()
 
 	/**
 	 * Split the dashboard's widgets into those from the install and a person's own.

@@ -40,6 +40,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\ShippedTemplateStores::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class PlacementPairingPlanTest extends TestCase {
 	private DashboardMapper&MockObject $dashboards;
 

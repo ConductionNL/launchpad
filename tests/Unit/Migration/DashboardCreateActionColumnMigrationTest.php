@@ -22,13 +22,11 @@ use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 use OCP\Migration\IOutput;
-use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for Version002029Date20261211020000.
  */
-#[CoversClass(Version002029Date20261211020000::class)]
 class DashboardCreateActionColumnMigrationTest extends TestCase {
 
 	/**

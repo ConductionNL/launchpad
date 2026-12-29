@@ -28,6 +28,7 @@ use OCA\LaunchPad\Service\CalendarWidgetService;
 use OCA\LaunchPad\Service\ExternalIcsRead;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use Psr\Log\LoggerInterface;
@@ -36,6 +37,9 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/admin-settings/spec.md#scenario-a-redirect-to-a-private-address
  */
 #[CoversClass(ExternalIcsRead::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\BlockedSiteException::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AllowedSitesService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
 class ExternalIcsReadTest extends TestCase {
 	/**
 	 * Builds the reader around a calendar service double.

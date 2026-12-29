@@ -26,6 +26,7 @@ use OCA\LaunchPad\Service\PublicShareContext;
 use OCA\LaunchPad\Service\PublicShareService;
 use OCA\LaunchPad\Service\PublicWidgetTokens;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -36,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/archive/2026-11-24-public-live-widgets/specs/dashboard-public-share/spec.md#requirement-live-widgets-on-a-public-link-and-a-kiosk-screen-req-pshr-011
  */
 #[CoversClass(PublicWidgetTokens::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\PlaylistNotFoundException::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ShareNotFoundException::class)]
 class PublicWidgetTokensTest extends TestCase {
 
 	/**

@@ -25,6 +25,7 @@ use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -33,6 +34,11 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
  */
 #[CoversClass(EmbedRequestContext::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedToken::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedRequestContextTest extends TestCase {
 
 	/**

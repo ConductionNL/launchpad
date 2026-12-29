@@ -26,6 +26,7 @@ use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\DraftRules;
 use OCA\LaunchPad\Service\PermissionService;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -35,6 +36,8 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/conditional-visibility/spec.md
  */
 #[CoversClass(DraftRules::class)]
+#[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 class DraftRulesTest extends TestCase {
 
 	private ConditionalServiceInterface&MockObject $rules;

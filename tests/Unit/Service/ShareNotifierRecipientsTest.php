@@ -32,6 +32,7 @@ use OCP\IUser;
 use OCP\Notification\IManager as INotificationManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/specs/dashboard-sharing/spec.md
  */
 #[CoversClass(ShareNotifier::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 class ShareNotifierRecipientsTest extends TestCase {
 	/**
 	 * The recipient and subject of every notification that was sent.

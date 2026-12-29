@@ -1,19 +1,19 @@
 <?php
 
 /**
- * PermissionService
+ * GroupDashboardAccess
  *
- * Service for managing dashboard permissions.
+ * Who may reach and edit a group-shared dashboard.
  *
  * @category  Service
  * @package   OCA\LaunchPad\Service
  * @author    Conduction b.v. <info@conduction.nl>
- * @copyright 2024 Conduction b.v.
+ * @copyright 2026 Conduction b.v.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
  *
- * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  */
 

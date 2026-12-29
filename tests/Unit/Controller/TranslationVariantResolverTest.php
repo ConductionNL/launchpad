@@ -34,6 +34,11 @@ use PHPUnit\Framework\TestCase;
  * Tests for TranslationVariantResolver.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\TranslationVariantResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\TranslationSources::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
 class TranslationVariantResolverTest extends TestCase {
 
 	/**

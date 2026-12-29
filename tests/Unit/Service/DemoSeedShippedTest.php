@@ -25,6 +25,9 @@ use PHPUnit\Framework\TestCase;
  * The shipped seed and translation files.
  */
 #[CoversClass(DemoSeedShipped::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DemoSeedFolder::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DemoSeedTranslation::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class DemoSeedShippedTest extends TestCase {
 
 	/**

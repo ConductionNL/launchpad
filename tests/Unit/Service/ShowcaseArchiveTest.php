@@ -29,7 +29,7 @@ use ZipArchive;
 /**
  * Reading the manifest and the dashboard payload out of a showcase ZIP.
  *
- * @spec openspec/specs/demo-showcases/spec.md
+ * @spec openspec/specs/demo-data-showcases/spec.md
  */
 #[CoversClass(ShowcaseArchive::class)]
 class ShowcaseArchiveTest extends TestCase {

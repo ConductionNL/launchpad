@@ -26,7 +26,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The badge a live tile shows for a value, from its thresholds.
  *
- * @spec openspec/specs/live-tiles/spec.md
+ * @spec openspec/specs/live-data-tile-widget/spec.md
  */
 #[CoversClass(LiveTileBadge::class)]
 class LiveTileBadgeTest extends TestCase {

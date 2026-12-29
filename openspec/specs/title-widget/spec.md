@@ -17,6 +17,8 @@ default size, so the greeting text stays inside the cell. With `figuresWrap` the
 text at its left.
 
 #### Scenario: The team lead's band
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/TitleWidgetFiguresSize.spec.js (vitest): the figures keep `width/height: auto !important` against the header widget's inline 100%, its empty text column is hidden, and figuresWrap lets the tiles wrap under the text at its left; the measured layout at 1440px on the kvk dashboard is outside a unit test, and tests/e2e/title-figures-layout.spec.ts measures the wrapped row on a real dashboard
+
 - **GIVEN** the kvk teamleider title widget (greeting heading, summary, four figures, figuresWrap, 4 rows high)
 - **WHEN** ruud.hofstede opens his start page at 1440px
 - **THEN** the date, greeting and summary are inside the band and the figure tiles sit under them at the left

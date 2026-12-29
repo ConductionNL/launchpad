@@ -33,6 +33,7 @@ import {
 	restoreSettings,
 	writeSettings,
 } from './support/adminSettings.ts'
+import { legacyCopy } from './support/adminTemplates.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -150,8 +151,8 @@ async function createTemplate(
 }
 
 /**
- * Have a user who owns nothing open LaunchPad's API once, which is where a
- * targeted template is copied for them (admin-templates REQ-TMPL-019).
+ * Have a user who owns nothing open LaunchPad's API once; a targeted template
+ * is not copied for them (admin-templates REQ-TMPL-025).
  *
  * @param user the member.
  * @return the dashboard GET /api/dashboard answers with.
@@ -162,6 +163,27 @@ async function firstVisit(
 	const res = await user.api.get(`${API}/dashboard`)
 	expect(res.status(), await res.text()).toBe(200)
 	return await res.json()
+}
+
+/**
+ * A copy of a template for a member, made the way the copies that exist were
+ * made (support/adminTemplates.ts legacyCopy): opening LaunchPad makes none
+ * any more (REQ-TMPL-025).
+ *
+ * @param user the member.
+ * @param template the template as the server serialised it.
+ * @return the copy as its owner reads it.
+ */
+async function templateCopy(
+	user: Principal,
+	template: Record<string, unknown>,
+): Promise<{ dashboard: Record<string, unknown>; permissionLevel: string }> {
+	const copy = await legacyCopy(user.api, user.username, Number(template.id))
+	expect(copy.status).toBe(200)
+	return copy as unknown as {
+		dashboard: Record<string, unknown>
+		permissionLevel: string
+	}
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -536,7 +558,7 @@ test.describe('REQ-ASET-005 the default permission level', () => {
 			permissionLevel: 'full',
 		})
 
-		const visit = await firstVisit(member)
+		const visit = await templateCopy(member, template)
 		expect(
 			visit.dashboard.basedOnTemplate,
 			'precondition: no copy of the template was made',
@@ -576,7 +598,7 @@ test.describe('REQ-ASET-005 the default permission level', () => {
 			targetGroups: [group],
 			permissionLevel: 'full',
 		})
-		const copy = (await firstVisit(member)).dashboard
+		const copy = (await templateCopy(member, template)).dashboard
 		expect(
 			copy.basedOnTemplate,
 			'precondition: no copy of the template was made',
@@ -656,7 +678,7 @@ test.describe('REQ-ASET-006 the default grid columns', () => {
 		})
 		expect(set.status(), await set.text()).toBe(200)
 
-		const copy = (await firstVisit(member)).dashboard
+		const copy = (await templateCopy(member, template)).dashboard
 		expect(
 			copy.basedOnTemplate,
 			'precondition: no copy of the template was made',

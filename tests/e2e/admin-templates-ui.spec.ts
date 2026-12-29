@@ -45,11 +45,11 @@ import type { Principal } from './support/principals.ts'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import {
-	activeDashboard,
 	createTemplate,
 	deleteTemplates,
 	importTemplate,
 	listTemplates,
+	openedLegacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	rememberDefaultTemplate,
@@ -353,7 +353,12 @@ test.describe('primary group routing (REQ-TMPL-012)', () => {
 	})
 })
 
-/** A template for one member, opened by them in the browser. */
+/**
+ * A template's copy for one member, opened by them in the browser. Opening
+ * LaunchPad makes no copy (REQ-TMPL-025), so the copy is made the way the
+ * copies that exist were made (support/adminTemplates.ts legacyCopy) and
+ * chosen as the member's start dashboard.
+ */
 async function memberOpens(
 	browser: Browser,
 	tag: string,
@@ -367,13 +372,13 @@ async function memberOpens(
 	ids: number[]
 }> {
 	const g = await group(tag)
-	await seedTemplate(tag, {
+	const template = await seedTemplate(tag, {
 		widgets,
 		targetGroups: [g],
 		permissionLevel: 'add_only',
 	})
 	const who = await member(tag, [g])
-	const copy = await activeDashboard(who.api)
+	const copy = await openedLegacyCopy(who, template.id)
 	const ids = copy.placements.map((p) => p.id)
 	const { context, page } = await loginAs(browser, who.username, who.password)
 	await setup(context)

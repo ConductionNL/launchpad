@@ -134,23 +134,7 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 		$names = $this->resolveCategoryNames(requested: $categoryNames);
 
 		$start = (int)round(num: (microtime(as_float: true) * 1000.0));
-		$byCategory = [];
-		$skipped = [];
-
-		foreach ($names as $name) {
-			$category = $this->registry->getCategoryByName(name: $name);
-			if ($category === null) {
-				$skipped[] = $name;
-				continue;
-			}
-
-			if ($category->isAvailable() === false) {
-				$skipped[] = $name;
-				continue;
-			}
-
-			$byCategory[$name] = (int)$category->scan();
-		}
+		[$byCategory, $skipped] = $this->countCategories(names: $names);
 
 		$duration = ((int)round(num: (microtime(as_float: true) * 1000.0)) - $start);
 		$result = $this->countedResult(
@@ -165,6 +149,30 @@ class OrphanedDataCleanupService implements OrphanedDataCleanupServiceInterface 
 
 		return $result;
 	}//end scan()
+
+	/**
+	 * Count the orphaned rows of each named category. A name that is not
+	 * registered, or whose category is not available, is skipped.
+	 *
+	 * @param array<int, string> $names The category names to count.
+	 *
+	 * @return array{0: array<string, int>, 1: array<int, string>} The counts by name, and the skipped names.
+	 */
+	private function countCategories(array $names): array {
+		$byCategory = [];
+		$skipped    = [];
+		foreach ($names as $name) {
+			$category = $this->registry->getCategoryByName(name: $name);
+			if ($category === null || $category->isAvailable() === false) {
+				$skipped[] = $name;
+				continue;
+			}
+
+			$byCategory[$name] = (int)$category->scan();
+		}
+
+		return [$byCategory, $skipped];
+	}//end countCategories()
 
 	/**
 	 * Purge orphaned rows in one or more categories.

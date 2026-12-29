@@ -25,6 +25,8 @@ use OCA\LaunchPad\Db\Dashboard;
 
 /**
  * Factory service for creating dashboard entities.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator is a pure function of its arguments.
  */
 class DashboardFactory {
 	/**

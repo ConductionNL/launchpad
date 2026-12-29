@@ -33,6 +33,8 @@ use OCA\LaunchPad\Kernel\Contracts\SearchShortcutServiceInterface;
  * Read and validate the search shortcut list.
  *
  * @spec openspec/specs/tile-quick-search/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a pure validator of its argument.
  */
 class SearchShortcutService implements SearchShortcutServiceInterface {
 	/**

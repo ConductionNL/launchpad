@@ -125,7 +125,7 @@ class SetupCommand extends Command {
 	 *
 	 * @return array<string, mixed>|null The parsed config, or null.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony's Yaml::parseFile is the library's only entry point.
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony's YAML component parses only through the static Yaml::parseFile.
 	 */
 	private function readConfig(string $configPath, OutputInterface $output): array|null {
 		$pathError = (new FileOptionCheck())->error(option: 'config', path: $configPath);

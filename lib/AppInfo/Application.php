@@ -63,7 +63,7 @@ class Application extends App implements IBootstrap {
 	 *      entity loader, which needs nothing from the context, but the
 	 *      parameter cannot be dropped without breaking the interface.
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) OCP\Util is Nextcloud's static asset API, which has no injectable form.
+	 * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud registers a page stylesheet only through the static OCP\Util::addStyle.
 	 */
 	#[\Override]
 	public function boot(IBootContext $context): void {

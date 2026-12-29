@@ -27,6 +27,9 @@
 		"Dossiq": "Dossiq",
 		"Pipelinq": "Pipelinq",
 		"Monitoring": "Monitoring",
-		"Talk": "Talk"
+		"Talk": "Talk",
+		"Meldingen": "Reports",
+		"open meldingen": "open reports",
+		"geplande wijzigingen": "planned changes"
 	}
 }

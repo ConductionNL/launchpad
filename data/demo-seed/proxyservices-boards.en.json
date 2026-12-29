@@ -20,7 +20,7 @@
 		"zijn {n} wijzigingen gepland": "are {n} changes planned",
 		"Mijn werkvoorraad": "My work queue",
 		"Zaak": "Case",
-		"{identifier} · {status}": "{identifier} · {status}",
+		"{identifier} · {caseTypeIdentifier}": "{identifier} · {caseTypeIdentifier}",
 		"Alles in Dossiq": "All in Dossiq",
 		"Vanavond": "Tonight",
 		"Team": "Team",

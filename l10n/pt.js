@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "O texto do título é obrigatório",
     "Section" : "Secção",
     "Section heading" : "Título da secção",
+    "Section heading {title}" : "Título da secção {title}",
     "{heading} divider" : "Separador {heading}",
     "Folder breadcrumb" : "Trilho de pastas",
     "Root" : "Raiz",

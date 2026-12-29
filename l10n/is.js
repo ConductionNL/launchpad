@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Texti fyrirsagnar er nauðsynlegur",
     "Section" : "Hluti",
     "Section heading" : "Fyrirsögn hluta",
+    "Section heading {title}" : "Fyrirsögn hluta {title}",
     "{heading} divider" : "{heading} skil",
     "Folder breadcrumb" : "Slóðarvísir möppu",
     "Root" : "Rót",

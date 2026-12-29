@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Besedilo naslova je obvezno",
     "Section" : "Razdelek",
     "Section heading" : "Naslov razdelka",
+    "Section heading {title}" : "Naslov razdelka {title}",
     "{heading} divider" : "Ločilo {heading}",
     "Folder breadcrumb" : "Drobtinica mape",
     "Root" : "Koren",

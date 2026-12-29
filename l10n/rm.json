@@ -830,6 +830,7 @@
         "Heading text is required": "Il text da l'intestaziun è necessari",
         "Section": "Secziun",
         "Section heading": "Intestaziun da la secziun",
+        "Section heading {title}": "Intestaziun da la secziun {title}",
         "{heading} divider": "Separatur {heading}",
         "Folder breadcrumb": "Fil d'Ariadne da l'ordinatur",
         "Root": "Basa",

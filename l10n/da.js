@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Overskriftstekst er påkrævet",
     "Section" : "Sektion",
     "Section heading" : "Sektionsoverskrift",
+    "Section heading {title}" : "Sektionsoverskrift {title}",
     "{heading} divider" : "{heading}-skillelinje",
     "Folder breadcrumb" : "Mappesti",
     "Root" : "Rod",

@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Pealkirja tekst on nõutav",
     "Section" : "Sektsioon",
     "Section heading" : "Sektsiooni pealkiri",
+    "Section heading {title}" : "Sektsiooni pealkiri {title}",
     "{heading} divider" : "{heading} eraldaja",
     "Folder breadcrumb" : "Kausta jälgrida",
     "Root" : "Juur",

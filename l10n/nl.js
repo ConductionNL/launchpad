@@ -991,6 +991,7 @@ OC.L10N.register(
     "Heading text is required" : "Koptekst is verplicht",
     "Section" : "Sectie",
     "Section heading" : "Tussenkop",
+    "Section heading {title}" : "Tussenkop {title}",
     "{heading} divider" : "{heading} scheidingslijn",
     "Folder breadcrumb" : "Map kruimelpad",
     "Root" : "Hoofdmap",

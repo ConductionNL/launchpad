@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Il text dal titel è obligatoric",
     "Section" : "Secziun",
     "Section heading" : "Titel da la secziun",
+    "Section heading {title}" : "Titel da la secziun {title}",
     "{heading} divider" : "Separatur {heading}",
     "Folder breadcrumb" : "Fanestrin da navigaziun da l'ordinatur",
     "Root" : "Radschal",

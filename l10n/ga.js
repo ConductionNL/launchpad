@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Tá téacs an cheannteidil riachtanach",
     "Section" : "Rannóg",
     "Section heading" : "Ceannteideal na rannóige",
+    "Section heading {title}" : "Ceannteideal na rannóige {title}",
     "{heading} divider" : "Deighilteoir {heading}",
     "Folder breadcrumb" : "Grabhróg fillteáin",
     "Root" : "Fréamh",

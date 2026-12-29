@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Текст заголовка є обов'язковим",
     "Section" : "Розділ",
     "Section heading" : "Заголовок розділу",
+    "Section heading {title}" : "Заголовок розділу {title}",
     "{heading} divider" : "Роздільник {heading}",
     "Folder breadcrumb" : "Навігаційний ланцюжок теки",
     "Root" : "Корінь",

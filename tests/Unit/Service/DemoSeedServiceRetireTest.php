@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Service\DemoSeedService::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ShowcaseInstallOptions::class)]
 class DemoSeedServiceRetireTest extends TestCase {
 
 	public function testOnlyInstalledBundledShowcasesAreRetired(): void {

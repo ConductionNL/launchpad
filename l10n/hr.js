@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Tekst naslova je obavezan",
     "Section" : "Odjeljak",
     "Section heading" : "Naslov odjeljka",
+    "Section heading {title}" : "Naslov odjeljka {title}",
     "{heading} divider" : "Razdjelnik {heading}",
     "Folder breadcrumb" : "Navigacijska putanja mape",
     "Root" : "Korijen",

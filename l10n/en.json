@@ -873,6 +873,7 @@
         "Heading text is required": "Heading text is required",
         "Section": "Section",
         "Section heading": "Section heading",
+        "Section heading {title}": "Section heading {title}",
         "{heading} divider": "{heading} divider",
         "Folder breadcrumb": "Folder breadcrumb",
         "Root": "Root",

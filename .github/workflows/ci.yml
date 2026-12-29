@@ -81,7 +81,7 @@ jobs:
       playwright-test-path: tests/e2e
       e2e-shards: 8
       e2e-timeout-minutes: 60
-      playwright-seed-command: php occ app:enable dossiq || echo "::warning::dossiq did not enable"; bash apps/launchpad/tests/e2e/seed.sh
+      playwright-seed-command: php occ app:enable dossiq || echo "::warning::dossiq did not enable"; php occ app:install spreed || echo "::warning::Talk did not install"; bash apps/launchpad/tests/e2e/seed.sh
       frontend-checks: '["check:manifest", "format", "check:schema-l10n"]'
       enable-coverage-guard: true
       enable-hydra-gates: true

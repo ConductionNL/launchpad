@@ -100,7 +100,9 @@ class RestyleSeededTilesTest extends TestCase {
 
 	/**
 	 * Every seeded brand logo is a shipped SVG without script or outside
-	 * reference (the bundled brand files, REQ-DWB-007).
+	 * reference (the bundled brand files, REQ-DWB-007). A `url(#id)` names
+	 * an element of the same file, such as the filter that paints the
+	 * Sendent mark white, so it is allowed.
 	 *
 	 * @return void
 	 */
@@ -111,7 +113,7 @@ class RestyleSeededTilesTest extends TestCase {
 			$svg = (string) file_get_contents(filename: $path);
 			$this->assertStringStartsWith(prefix: '<', string: ltrim($svg));
 			$this->assertStringContainsString(needle: '<svg', haystack: $svg);
-			$this->assertDoesNotMatchRegularExpression(pattern: '/<script|\son[a-z]+=|href="(?!data:)|url\((?!data:)/i', string: $svg);
+			$this->assertDoesNotMatchRegularExpression(pattern: '/<script|\son[a-z]+=|href="(?!data:)|url\((?!data:|#)/i', string: $svg);
 		}
 	}//end testEverySeededLogoIsAShippedSelfContainedSvg()
 

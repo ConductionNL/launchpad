@@ -74,17 +74,28 @@ class MetNoReading {
 	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
 	public function normalise(array $forecast, array $context): ?array {
-		$locationInfo = $context['locationInfo'];
-		$units        = $context['units'];
-		$details = $this->metNoInstantDetails(current: ($forecast[0] ?? null));
-		if ($details === null) {
+		if ($this->metNoInstantDetails(current: ($forecast[0] ?? null)) === null) {
 			return null;
 		}
 
+		return $this->readingOf(forecast: $forecast, context: $context);
+	}//end normalise()
+
+	/**
+	 * The reading of a timeseries whose first entry carries usable details.
+	 *
+	 * @param array<int,mixed> $forecast The timeseries list.
+	 * @param array{locationInfo: array<string,mixed>, units: string} $context The location and the units.
+	 *
+	 * @return array<string,mixed> The reading.
+	 */
+	private function readingOf(array $forecast, array $context): array {
+		$details   = $this->metNoInstantDetails(current: $forecast[0]);
+		$units     = $context['units'];
 		$condition = $this->mapMetNoSymbol(symbolCode: $this->metNoSymbolCode(current: $forecast[0]));
 
 		return [
-			'location' => $this->labelOr(label: (string)($locationInfo['address'] ?? ''), fallback: 'Current location'),
+			'location' => $this->labelOr(label: (string)($context['locationInfo']['address'] ?? ''), fallback: 'Current location'),
 			'tempValue' => $this->celsiusIn(celsius: (float)$details['air_temperature'], units: $units),
 			'units' => $units,
 			'condition' => $condition,
@@ -96,7 +107,7 @@ class MetNoReading {
 			// the frontend never re-guesses.
 			'language' => 'en',
 		];
-	}//end normalise()
+	}//end readingOf()
 
 	/**
 	 * The instant details of a met.no timeseries entry, when the entry is

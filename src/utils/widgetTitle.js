@@ -156,6 +156,14 @@ export function readerCardName(placement, availableWidgets) {
 	if (!placement) {
 		return resolveWidgetTitle(placement, availableWidgets)
 	}
+	// A section heading heads the cards below it, which often carry its words
+	// ("Snel naar"): it says it is the heading, so the two names differ.
+	if (placement.widgetId === 'section-heading') {
+		const heading = ownTitle(placement) || visibleCardName(placement)
+		return heading
+			? t('launchpad', 'Section heading {title}', { title: heading })
+			: resolveWidgetTitle(placement, availableWidgets)
+	}
 	return (
 		ownTitle(placement)
 		|| visibleCardName(placement)

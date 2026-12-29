@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Tekst nagłówka jest wymagany",
     "Section" : "Sekcja",
     "Section heading" : "Nagłówek sekcji",
+    "Section heading {title}" : "Nagłówek sekcji {title}",
     "{heading} divider" : "Separator {heading}",
     "Folder breadcrumb" : "Ścieżka folderu",
     "Root" : "Katalog główny",

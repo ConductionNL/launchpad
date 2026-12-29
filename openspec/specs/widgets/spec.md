@@ -899,7 +899,7 @@ When a person places a widget that another Nextcloud app registers, such as the 
 
 ### Requirement: REQ-WDG-031 A section heading widget
 
-The `section-heading` widget ("Tussenkop", boards `launchpad/LpIntranet` and `launchpad/LpWorkspace`) MUST head the widgets or app tiles that follow it on the grid. It MUST draw a 20px bold title, one 14px muted line of explanation when it has one, and a 1px rule below, on the page ground without a card. A new one MUST span the grid's full width and be one row tall. Its content is `{title, description}`, and its form requires a title.
+The `section-heading` widget ("Tussenkop", boards `launchpad/LpIntranet` and `launchpad/LpWorkspace`) MUST head the widgets or app tiles that follow it on the grid. It MUST draw a 20px bold title, one 14px muted line of explanation when it has one, and a 1px rule below, on the page ground without a card. A new one MUST span the grid's full width and be one row tall. Its content is `{title, description}`, and its form requires a title. Its grid item and region MUST be named "Section heading {title}" (nl "Tussenkop {title}"), so a card below it that carries the same words keeps a name of its own.
 
 The picker MUST offer it as "Section heading" (nl "Tussenkop") among the widgets from Launchpad, with the icon `format-header-1`, to everyone. The Zuiddrecht demo seed heads its groups with it as the boards draw them (Mijn werkplek, Intranet Zuiddrecht, Team Vergunningen), and the start page Vandaag keeps its six app tiles straight on the grid with no heading. The label widget's group heading stays for existing placements; it has no line of explanation, so it is not the Tussenkop.
 

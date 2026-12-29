@@ -401,38 +401,15 @@ class CatalogueService {
 	}//end recordDecision()
 
 	/**
-	 * The group whose members also hear about requests, or ''.
+	 * The catalogue manager group: the group whose members also hear about requests.
 	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-5
-	 */
-	public function getManagerGroup(): string {
-		return (string)($this->settingMapper->getValue(key: self::MANAGER_GROUP_SETTING, default: '') ?? '');
-	}//end getManagerGroup()
-
-	/**
-	 * Set the group whose members also hear about requests; '' for none.
-	 *
-	 * @param string $groupId The group id.
-	 *
-	 * @return string The stored group id.
-	 *
-	 * @throws InvalidArgumentException When the group does not exist.
+	 * @return CatalogueManagerGroup
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-5
 	 */
-	public function setManagerGroup(string $groupId): string {
-		$groupId = trim(string: $groupId);
-		if ($groupId !== '' && $this->groupManager->groupExists(gid: $groupId) === false) {
-			throw new InvalidArgumentException(message: 'There is no such group.');
-		}
-
-		$this->settingMapper->setSetting(key: self::MANAGER_GROUP_SETTING, value: $groupId);
-
-		return $groupId;
-	}//end setManagerGroup()
-
+	public function managerGroup(): CatalogueManagerGroup {
+		return new CatalogueManagerGroup(settingMapper: $this->settingMapper, groupManager: $this->groupManager);
+	}//end managerGroup()
 	/**
 	 * Give an empty catalogue the four demo entries (design, "Seed data").
 	 * A catalogue that already holds entries is left alone.
@@ -555,7 +532,7 @@ class CatalogueService {
 	 */
 	private function requestRecipients(): array {
 		$recipients = [];
-		foreach (['admin', $this->getManagerGroup()] as $groupId) {
+		foreach (['admin', $this->managerGroup()->get()] as $groupId) {
 			if ($groupId === '') {
 				continue;
 			}

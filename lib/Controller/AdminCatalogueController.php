@@ -84,7 +84,7 @@ class AdminCatalogueController extends Controller {
 			data: [
 				'apps' => $this->catalogue->listAll(),
 				'requests' => $this->catalogue->openRequests(),
-				'managerGroup' => $this->catalogue->getManagerGroup(),
+				'managerGroup' => $this->catalogue->managerGroup()->get(),
 			]
 		);
 	}//end index()
@@ -244,7 +244,7 @@ class AdminCatalogueController extends Controller {
 		}
 
 		try {
-			$stored = $this->catalogue->setManagerGroup(groupId: (string)$managerGroup);
+			$stored = $this->catalogue->managerGroup()->set(groupId: (string)$managerGroup);
 		} catch (InvalidArgumentException $e) {
 			return new JSONResponse(data: ['error' => $e->getMessage()], statusCode: Http::STATUS_BAD_REQUEST);
 		}

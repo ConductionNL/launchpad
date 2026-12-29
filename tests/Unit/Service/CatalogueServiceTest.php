@@ -343,7 +343,7 @@ class CatalogueServiceTest extends TestCase {
 	 */
 	public function testARequestNotifiesTheAdministratorsAndTheManagerGroup(): void {
 		$service = $this->service();
-		$service->setManagerGroup(groupId: 'appbeheer');
+		$service->managerGroup()->set(groupId: 'appbeheer');
 
 		$request = $service->request(userId: 'pieter', appName: ' Kaartviewer ', purpose: 'Ik moet percelen bekijken bij vergunningen');
 
@@ -468,13 +468,13 @@ class CatalogueServiceTest extends TestCase {
 	 */
 	public function testTheManagerGroupMustExist(): void {
 		$service = $this->service();
-		$this->assertSame('', $service->getManagerGroup());
-		$this->assertSame('appbeheer', $service->setManagerGroup(groupId: 'appbeheer'));
-		$this->assertSame('appbeheer', $service->getManagerGroup());
-		$this->assertSame('', $service->setManagerGroup(groupId: ''));
+		$this->assertSame('', $service->managerGroup()->get());
+		$this->assertSame('appbeheer', $service->managerGroup()->set(groupId: 'appbeheer'));
+		$this->assertSame('appbeheer', $service->managerGroup()->get());
+		$this->assertSame('', $service->managerGroup()->set(groupId: ''));
 
 		$this->expectException(InvalidArgumentException::class);
-		$service->setManagerGroup(groupId: 'nobody');
+		$service->managerGroup()->set(groupId: 'nobody');
 	}//end testTheManagerGroupMustExist()
 
 	/**

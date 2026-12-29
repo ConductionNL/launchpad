@@ -30,6 +30,7 @@ use OCA\LaunchPad\Controller\CatalogueController;
 use OCA\LaunchPad\Db\AppRequest;
 use OCA\LaunchPad\Db\CatalogueApp;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\CatalogueManagerGroup;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCA\LaunchPad\Settings\LaunchPadAdmin;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -117,11 +118,25 @@ class CatalogueControllerTest extends TestCase {
 	}//end userController()
 
 	/**
-	 * The admin controller.
+	 * A manager group that reads as the given group.
 	 *
-	 * @param string               $uid    The caller.
-	 * @param bool                 $admin  Whether the caller is an administrator.
-	 * @param array<string, mixed> $params The request parameters.
+	 * @param string $stored The stored group id.
+	 *
+	 * @return CatalogueManagerGroup
+	 */
+	private function managerGroup(string $stored): CatalogueManagerGroup {
+		$group = $this->createMock(CatalogueManagerGroup::class);
+		$group->method('get')->willReturn($stored);
+
+		return $group;
+	}//end managerGroup()
+
+	/**
+	 * The admin controller over the mocked service.
+	 *
+	 * @param string $uid The caller.
+	 * @param bool $admin Whether the caller is an administrator.
+	 * @param array $params The request parameters.
 	 *
 	 * @return AdminCatalogueController
 	 */
@@ -262,7 +277,7 @@ class CatalogueControllerTest extends TestCase {
 	public function testEachAdminMethodChecksItsAction(): void {
 		$this->service->method('listAll')->willReturn([]);
 		$this->service->method('openRequests')->willReturn([]);
-		$this->service->method('getManagerGroup')->willReturn('appbeheer');
+		$this->service->method('managerGroup')->willReturn($this->managerGroup(stored: 'appbeheer'));
 		$this->service->method('create')->willReturn(new CatalogueApp());
 		$this->service->method('decline')->willReturn(new AppRequest());
 
@@ -399,12 +414,14 @@ class CatalogueControllerTest extends TestCase {
 	 * @return void
 	 */
 	public function testSetManagerGroup(): void {
-		$this->service->method('setManagerGroup')->willReturnCallback(
+		$group = $this->createMock(CatalogueManagerGroup::class);
+		$group->method('set')->willReturnCallback(
 			static fn (string $groupId): string => match ($groupId) {
 				'appbeheer', '' => $groupId,
 				default => throw new InvalidArgumentException('There is no such group.'),
 			}
 		);
+		$this->service->method('managerGroup')->willReturn($group);
 
 		$controller = $this->adminController();
 		$this->assertSame(['managerGroup' => 'appbeheer'], $controller->setManagerGroup(managerGroup: 'appbeheer')->getData());

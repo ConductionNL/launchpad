@@ -25,6 +25,7 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
+use OCA\LaunchPad\Db\OwnerShareRecipient;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\ShareNotifier;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -57,6 +58,7 @@ use PHPUnit\Framework\Attributes\UsesClass;
 #[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
+#[UsesClass(\OCA\LaunchPad\Db\OwnerShareRecipient::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ShareGrant::class)]
 class DashboardShareFailureGoldenTest extends TestCase {
 
@@ -211,8 +213,12 @@ class DashboardShareFailureGoldenTest extends TestCase {
 			return 0;
 		});
 
-		$shares->method('deleteByOwnerAndRecipient')->willReturnCallback(static function (string $shareType, string $shareWith, string $ownerId) use ($writeFails): int {
-			$writeFails('revoke ' . $shareType . ':' . $shareWith . ' owner ' . $ownerId);
+		$shares->method('findDashboardIdsByOwnerAndRecipient')->willReturnCallback(static function () use ($readFails): array {
+			$readFails();
+			return [1, 2];
+		});
+		$shares->method('deleteByOwnerAndRecipient')->willReturnCallback(static function (OwnerShareRecipient $scope) use ($writeFails): int {
+			$writeFails('revoke ' . $scope->shareType . ':' . $scope->shareWith . ' owner ' . $scope->ownerId);
 			return 2;
 		});
 

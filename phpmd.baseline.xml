@@ -18,13 +18,10 @@
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/LiveTileService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/OrphanedDataCleanupService.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/PublicStartPage.php"/>
-  <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StatusReport/StatusReportService.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/UrlSafetyValidator.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/TemplateService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Controller/DashboardTranslationApiController.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/AdminSettingsService.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/AnnouncementService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Embed/EmbedRenderService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/Embed/EmbedTokenService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/HealthPingService.php"/>
@@ -36,7 +33,6 @@
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/AdminController.php" method="updateSettings"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Entity/EmbedToken.php" method="__construct"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/DashboardMapper.php"/>
@@ -54,7 +50,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/PageController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/AcknowledgementService.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/AnnouncementService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DashboardTreeService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DashboardVersionService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Embed/EmbedTokenService.php"/>
@@ -65,7 +60,6 @@
   <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/WidgetPlacement.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/DemoSeedDashboards.php"/>
-  <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/DemoSeedService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintLayout.php"/>
   <violation rule="PHPMD\Rule\CleanCode\StaticAccess" file="lib/Service/StartPageReaderTexts.php"/>
 </phpmd-baseline>

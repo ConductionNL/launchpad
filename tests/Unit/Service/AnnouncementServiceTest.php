@@ -25,6 +25,8 @@ use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\AnnouncementFollowNotifier;
 use OCA\LaunchPad\Service\AnnouncementInput;
 use OCA\LaunchPad\Service\AnnouncementManagers;
+use OCA\LaunchPad\Service\AnnouncementPeople;
+use OCA\LaunchPad\Service\AnnouncementSchedule;
 use OCA\LaunchPad\Service\AnnouncementService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -43,6 +45,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Service\AnnouncementService::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Announcement::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AnnouncementInput::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AnnouncementPeople::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AnnouncementSchedule::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 #[UsesClass(\OCA\LaunchPad\Support\AnnouncementTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
@@ -169,7 +173,9 @@ class AnnouncementServiceTest extends TestCase {
 			);
 		}
 
-		return new AnnouncementService($mapper, new AnnouncementInput(), $managers, $userGroups, $groupManager, $time, $userManager, $notifier, $l10n);
+		$people = new AnnouncementPeople($groupManager, $userManager, $userGroups, $l10n);
+
+		return new AnnouncementService($mapper, new AnnouncementInput(), $managers, $userGroups, $groupManager, new AnnouncementSchedule($time), $people, $notifier);
 	}//end service()
 
 	/**

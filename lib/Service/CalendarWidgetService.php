@@ -55,13 +55,11 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects)   Calendar + HTTP + cache +
  *                                                 config + logging are all
  *                                                 unavoidable here.
- * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Aggregation of multiple
- *                                                   sources + recurring-
- *                                                   event expansion + SSRF
- *                                                   guard naturally pushes
- *                                                   total complexity past
- *                                                   the project default.
+ * @SuppressWarnings(PHPMD.ExcessiveClassComplexity) Aggregating several sources, recurring-event
+ *                                                   expansion and the SSRF guard pushes total
+ *                                                   complexity past the project default.
  * @SuppressWarnings(PHPMD.TooManyMethods) One small method per calendar source and recurrence step.
+ * @SuppressWarnings(PHPMD.StaticAccess) CalendarFetchResult is a stateless helper of pure functions; Sabre's Reader is a static API.
  */
 class CalendarWidgetService implements CalendarWidgetServiceInterface {
 	/**

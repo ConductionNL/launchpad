@@ -44,6 +44,13 @@ class LiveTileListMapper {
 	private Closure $extract;
 
 	/**
+	 * Judges the mapping and the limit.
+	 *
+	 * @var LiveTileMappingRules
+	 */
+	private readonly LiveTileMappingRules $rules;
+
+	/**
 	 * The displays a tile can have; `value` is the single value of old tiles.
 	 *
 	 * @var array<int,string>
@@ -77,6 +84,13 @@ class LiveTileListMapper {
 	 * @var integer
 	 */
 	public const MAX_LIMIT = 50;
+
+	/**
+	 * @param LiveTileMappingRules|null $rules The mapping rules; the standard ones when none is given.
+	 */
+	public function __construct(?LiveTileMappingRules $rules=null) {
+		$this->rules = ($rules ?? new LiveTileMappingRules());
+	}//end __construct()
 
 	/**
 	 * The display a config asks for; a config without one shows a single value.
@@ -116,7 +130,7 @@ class LiveTileListMapper {
 			return $errors;
 		}
 
-		return [...$errors, ...array_filter([$this->mappingError(mapping: ($config['mapping'] ?? []))])];
+		return [...$errors, ...array_filter([$this->rules->mappingError(mapping: ($config['mapping'] ?? []))])];
 
 	}//end configErrors()
 
@@ -139,43 +153,12 @@ class LiveTileListMapper {
 	 * @return string|null
 	 */
 	private function limitError(array $config): ?string {
-		if (array_key_exists('limit', $config) === true && $this->isValidLimit(limit: $config['limit']) === false) {
+		if (array_key_exists('limit', $config) === true && $this->rules->isValidLimit(limit: $config['limit']) === false) {
 			return 'invalid_limit';
 		}
 
 		return null;
 	}//end limitError()
-
-	/**
-	 * The mapping's error code for a list, table or key-value display, or null
-	 * when it is valid.
-	 *
-	 * @param mixed $mapping The configured mapping.
-	 *
-	 * @return string|null
-	 */
-	private function mappingError(mixed $mapping): ?string {
-		if (is_array($mapping) === false || $mapping === []) {
-			return 'mapping_required';
-		}
-
-		if ($this->fitsMapping(mapping: $mapping) === false) {
-			return 'invalid_mapping';
-		}
-
-		return null;
-	}//end mappingError()
-
-	/**
-	 * Whether a filled mapping stays within the field cap and every field is valid.
-	 *
-	 * @param array<mixed> $mapping The configured mapping, not empty.
-	 *
-	 * @return bool
-	 */
-	private function fitsMapping(array $mapping): bool {
-		return count($mapping) <= self::MAX_FIELDS && $this->allFieldsValid(mapping: $mapping);
-	}//end fitsMapping()
 
 	/**
 	 * Map a source node onto the tile's display.
@@ -255,76 +238,13 @@ class LiveTileListMapper {
 	 * @return integer
 	 */
 	private function limitOf(array $config): int {
-		if ($this->isValidLimit(limit: ($config['limit'] ?? null)) === false) {
+		if ($this->rules->isValidLimit(limit: ($config['limit'] ?? null)) === false) {
 			return self::DEFAULT_LIMIT;
 		}
 
 		return (int)$config['limit'];
 
 	}//end limitOf()
-
-	/**
-	 * Whether a limit is a whole number from 1 to MAX_LIMIT.
-	 *
-	 * @param mixed $limit The limit.
-	 *
-	 * @return boolean
-	 */
-	private function isValidLimit(mixed $limit): bool {
-		if (is_int($limit) === false && (is_string($limit) === false || ctype_digit($limit) === false)) {
-			return false;
-		}
-
-		return (int)$limit >= 1 && (int)$limit <= self::MAX_LIMIT;
-
-	}//end isValidLimit()
-
-	/**
-	 * Whether every mapped field has a string label, a path and a known role.
-	 *
-	 * @param array<mixed> $mapping The mapping.
-	 *
-	 * @return boolean
-	 */
-	private function allFieldsValid(array $mapping): bool {
-		foreach ($mapping as $field) {
-			if (is_array($field) === false
-				|| is_string($field['label'] ?? null) === false
-				|| $this->expressionOf(path: ($field['path'] ?? null)) === null
-				|| in_array(($field['role'] ?? null), self::ROLES, true) === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-
-	}//end allFieldsValid()
-
-	/**
-	 * A mapping path as a `$.` expression: `name`, `.name`, `$.name` and `$name` all read `name`.
-	 *
-	 * @param mixed $path The mapped path.
-	 *
-	 * @return string|null The expression, or null when the path is not a usable string.
-	 */
-	private function expressionOf(mixed $path): ?string {
-		if (is_string($path) === false) {
-			return null;
-		}
-
-		$path = ltrim(trim($path), '$');
-		if ($path === '' || preg_match('/^(?:\.?[A-Za-z0-9_]+|\[\d+\])(?:\.[A-Za-z0-9_]+|\[\d+\])*$/', $path) !== 1) {
-			return null;
-		}
-
-		if ($path[0] !== '.' && $path[0] !== '[') {
-			$path = '.'.$path;
-		}
-
-		return '$'.$path;
-
-	}//end expressionOf()
 
 	/**
 	 * One item's mapped fields, in mapping order.
@@ -337,7 +257,7 @@ class LiveTileListMapper {
 	private function mapItem(mixed $item, array $mapping): array {
 		$fields = [];
 		foreach ($mapping as $field) {
-			$expression = $this->expressionOf(path: ($field['path'] ?? null));
+			$expression = $this->rules->expressionOf(path: ($field['path'] ?? null));
 			$value = null;
 			if ($expression !== null) {
 				$value = $this->scalar(value: ($this->extract)($item, $expression));

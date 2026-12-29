@@ -489,7 +489,10 @@ class FilesWidgetServiceTest extends TestCase {
 	 */
 	public function testBuildFileMetadataOmitsThumbnailWhenNoPreview(): void {
 		$file = $this->buildFile(id: 8, name: 'archive.zip', mime: 'application/zip');
-		// isAvailable left unconfigured → null → no thumbnail.
+		// Stated, not left to the mock's default: IPreview::isAvailable() has no
+		// native bool return type before Nextcloud 33, so an unconfigured mock
+		// answers null there instead of false.
+		$this->previewManager->method('isAvailable')->willReturn(false);
 
 		$metadata = $this->service->buildFileMetadata(node: $file);
 		$this->assertNull($metadata['thumbnailUrl']);

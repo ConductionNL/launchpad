@@ -1,0 +1,16 @@
+{
+  "change": "app-tiles-white-glyphs",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 5015,
+  "feature_branch": "feature/5015/app-tiles-white-glyphs",
+  "created": "2026-12-28",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "Tile rendering with monochrome app icons",
+      "status": "done"
+    }
+  ]
+}

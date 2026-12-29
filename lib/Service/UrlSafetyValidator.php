@@ -60,16 +60,7 @@ class UrlSafetyValidator {
 	 * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard is a stateless helper of pure functions.
 	 */
 	public function isSafe(string $url): bool {
-		$parts = parse_url(url: $url);
-		if (is_array(value: $parts) === false) {
-			return false;
-		}
-
-		if (($parts['scheme'] ?? '') !== 'https') {
-			return false;
-		}
-
-		$host = (string)($parts['host'] ?? '');
+		$host = $this->httpsHost(url: $url);
 		if ($host === '') {
 			return false;
 		}
@@ -79,7 +70,33 @@ class UrlSafetyValidator {
 			return false;
 		}
 
-		// One rule for what is public, the egress guard's (REQ-ASET-022).
+		return $this->allPublic(ips: $ips);
+	}//end isSafe()
+
+	/**
+	 * The host of an HTTPS URL, or an empty string for any other URL.
+	 *
+	 * @param string $url The URL to read.
+	 *
+	 * @return string The host, empty when the URL is unparsable, not HTTPS or has no host.
+	 */
+	private function httpsHost(string $url): string {
+		$parts = parse_url(url: $url);
+		if (is_array(value: $parts) === false || ($parts['scheme'] ?? '') !== 'https') {
+			return '';
+		}
+
+		return (string)($parts['host'] ?? '');
+	}//end httpsHost()
+
+	/**
+	 * Whether every address is public by the egress guard's rule (REQ-ASET-022).
+	 *
+	 * @param array<int, string> $ips The resolved addresses.
+	 *
+	 * @return bool True when none is private, reserved or loopback.
+	 */
+	private function allPublic(array $ips): bool {
 		$guard = new EgressGuard();
 		foreach ($ips as $ip) {
 			if ($guard->isPublicAddress(address: $ip) === false) {
@@ -88,7 +105,7 @@ class UrlSafetyValidator {
 		}
 
 		return true;
-	}//end isSafe()
+	}//end allPublic()
 
 	/**
 	 * Check whether the URL host is permitted by an admin allow-list

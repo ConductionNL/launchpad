@@ -168,8 +168,7 @@ class WeatherService implements WeatherServiceInterface {
 			sources: $sources,
 			settings: $settings,
 			store: $store,
-			connectionReporter: $connectionReporter,
-			metNo: $this->metNo
+			connectionReporter: $connectionReporter
 		);
 	}//end __construct()
 

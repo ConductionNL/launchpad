@@ -37,12 +37,12 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use ReflectionMethod;
 
 /**
  * The kiosk flag picks the page layout.
  */
 #[CoversClass(PageController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[UsesClass(PageSources::class)]
 #[UsesClass(PageSettingsSources::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
@@ -143,15 +143,12 @@ class PageControllerKioskTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheWorkspaceLayoutFollowsTheFlag(): void {
-		$method = new ReflectionMethod(objectOrMethod: PageController::class, method: 'kioskRenderAs');
+		foreach ([['1', TemplateResponse::RENDER_AS_BASE], ['0', TemplateResponse::RENDER_AS_USER], [null, TemplateResponse::RENDER_AS_USER]] as [$flag, $expected]) {
+			$request = $this->createMock(\OCP\IRequest::class);
+			$request->method('getParam')->willReturn($flag);
+			$layout = new \OCA\LaunchPad\Controller\WorkspaceLayout(request: $request);
 
-		$this->assertSame(
-			expected: TemplateResponse::RENDER_AS_BASE,
-			actual: $method->invoke($this->controller(kiosk: '1'), TemplateResponse::RENDER_AS_USER)
-		);
-		$this->assertSame(
-			expected: TemplateResponse::RENDER_AS_USER,
-			actual: $method->invoke($this->controller(kiosk: null), TemplateResponse::RENDER_AS_USER)
-		);
+			$this->assertSame(expected: $expected, actual: $layout->renderAs(default: TemplateResponse::RENDER_AS_USER));
+		}
 	}//end testTheWorkspaceLayoutFollowsTheFlag()
 }//end class

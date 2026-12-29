@@ -56,6 +56,7 @@ use ReflectionMethod;
  * The start page route.
  */
 #[CoversClass(PageController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[UsesClass(PageSources::class)]
 #[UsesClass(PageSettingsSources::class)]
 #[UsesClass(InitialStateBuilder::class)]

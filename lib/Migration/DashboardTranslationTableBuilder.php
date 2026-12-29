@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Migration;
 
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 
 /**
@@ -43,10 +44,21 @@ class DashboardTranslationTableBuilder {
 			return;
 		}
 
-		$table = $schema->createTable(
-			'launchpad_dash_translations'
-		);
+		$table = $schema->createTable('launchpad_dash_translations');
+		self::addKeyColumns(table: $table);
+		self::addContentColumns(table: $table);
+		self::addIndexes(table: $table);
+	}//end create()
 
+	/**
+	 * Add the id, dashboard and language columns that identify a translation row.
+	 *
+	 * @param ITable $table The table being created.
+	 *
+	 * @return void
+	 * @spec openspec/changes/archive/2026-05-02-dashboard-rss-feeds/specs/dashboard-rss-feeds/spec.md
+	 */
+	private static function addKeyColumns(ITable $table): void {
 		$table->addColumn(
 			'id',
 			Types::BIGINT,
@@ -56,14 +68,7 @@ class DashboardTranslationTableBuilder {
 				'unsigned' => true,
 			]
 		);
-		$table->addColumn(
-			'dashboard_uuid',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 36,
-			]
-		);
+		$table->addColumn('dashboard_uuid', Types::STRING, ['notnull' => true, 'length' => 36]);
 		$table->addColumn(
 			'language_code',
 			Types::STRING,
@@ -73,19 +78,19 @@ class DashboardTranslationTableBuilder {
 				'comment' => 'ISO 639-1 base code (nl, en, de, fr); normalised by mapper.',
 			]
 		);
-		$table->addColumn(
-			'name',
-			Types::STRING,
-			[
-				'notnull' => false,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			'description',
-			Types::TEXT,
-			['notnull' => false]
-		);
+	}//end addKeyColumns()
+
+	/**
+	 * Add the translated content, primary flag and timestamp columns.
+	 *
+	 * @param ITable $table The table being created.
+	 *
+	 * @return void
+	 * @spec openspec/changes/archive/2026-05-02-dashboard-rss-feeds/specs/dashboard-rss-feeds/spec.md
+	 */
+	private static function addContentColumns(ITable $table): void {
+		$table->addColumn('name', Types::STRING, ['notnull' => false, 'length' => 255]);
+		$table->addColumn('description', Types::TEXT, ['notnull' => false]);
 		$table->addColumn(
 			'widget_tree_json',
 			Types::TEXT,
@@ -104,29 +109,22 @@ class DashboardTranslationTableBuilder {
 				'comment' => 'Exactly one row per dashboard MUST have is_primary=1 (service-enforced).',
 			]
 		);
-		$table->addColumn(
-			'created_at',
-			Types::DATETIME,
-			['notnull' => true]
-		);
-		$table->addColumn(
-			'updated_at',
-			Types::DATETIME,
-			['notnull' => false]
-		);
+		$table->addColumn('created_at', Types::DATETIME, ['notnull' => true]);
+		$table->addColumn('updated_at', Types::DATETIME, ['notnull' => false]);
+	}//end addContentColumns()
 
+	/**
+	 * Add the primary key and the three lookup indexes.
+	 *
+	 * @param ITable $table The table being created.
+	 *
+	 * @return void
+	 * @spec openspec/changes/archive/2026-05-02-dashboard-rss-feeds/specs/dashboard-rss-feeds/spec.md
+	 */
+	private static function addIndexes(ITable $table): void {
 		$table->setPrimaryKey(['id'], 'launchpad_trans_pk');
-		$table->addIndex(
-			['dashboard_uuid'],
-			'launchpad_trans_dash_idx'
-		);
-		$table->addUniqueIndex(
-			['dashboard_uuid', 'language_code'],
-			'launchpad_trans_unique_idx'
-		);
-		$table->addIndex(
-			['dashboard_uuid', 'is_primary'],
-			'launchpad_trans_primary_idx'
-		);
-	}//end create()
+		$table->addIndex(['dashboard_uuid'], 'launchpad_trans_dash_idx');
+		$table->addUniqueIndex(['dashboard_uuid', 'language_code'], 'launchpad_trans_unique_idx');
+		$table->addIndex(['dashboard_uuid', 'is_primary'], 'launchpad_trans_primary_idx');
+	}//end addIndexes()
 }//end class

@@ -16,18 +16,21 @@ This capability adds a shared filter bus to launchpad dashboards, allowing widge
 The dashboard SHALL detect clicks on chartable elements of bus-aware widgets and SHALL publish the corresponding filter clause to the bus, identifying the publishing widget so the click can be visually echoed back.
 
 #### Scenario: Bar chart click publishes a clause
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** a bar chart widget A on a dashboard, with a `publishes` declaration of `{dimension: "gemeenteCode", operator: "eq", fromField: "category"}`
 - **WHEN** the user clicks the bar labelled "Zeist" (gemeenteCode `GM0355`)
 - **THEN** a filter clause `{dimension: "gemeenteCode", operator: "eq", value: "GM0355", source: "widgetClick", sourceWidgetId: A}` SHALL be added to the bus
 
 #### Scenario: Widget without publishes declaration does nothing
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** a widget WITHOUT a `publishes` declaration
 - **WHEN** the user clicks an element
 - **THEN** no clause SHALL be added to the bus and the click MAY perform a widget-local action (e.g. open detail modal)
 
 #### Scenario: Clicking the same clause again removes it (toggle)
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** the same bar is clicked a second time
 - **WHEN** the bus already contains that exact clause sourced from the same widget
@@ -40,12 +43,14 @@ The dashboard SHALL detect clicks on chartable elements of bus-aware widgets and
 The system SHALL recompute and re-render every widget whose `consumes` declaration matches one or more active filter dimensions, passing the merged filter context as a prop, within 300 ms of the click.
 
 #### Scenario: Selective widget re-render
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** three widgets on a dashboard: A (publishes gemeenteCode), B (consumes gemeenteCode), C (does not consume gemeenteCode)
 - **WHEN** the user clicks "Zeist" on A
 - **THEN** A SHALL echo the selection visually, B SHALL re-render with `gemeenteCode=GM0355` applied, and C SHALL NOT re-render
 
 #### Scenario: New widget receives current filter state on mount
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** a widget whose `consumes` declaration includes a dimension currently in the bus
 - **WHEN** the widget mounts (or is dragged onto the dashboard)
@@ -92,12 +97,14 @@ When a click publishes a clause for a dimension that is part of a `hierarchy_des
 @e2e exclude covered by src/composables/__tests__/useFilterBus.spec.js 'drilling up to a provincie clears the gemeente and wijk below it' (vitest)
 
 #### Scenario: Drilling down infers ancestor filters
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** the same dashboard with no active filters
 - **WHEN** the user clicks a wijk on a wijk-level widget (publishing `wijkCode=WK0355001`)
 - **THEN** the bus SHALL contain `{wijkCode=WK0355001}` AND the hierarchy resolver SHALL infer and add ancestor clauses (`gemeenteCode=GM0355`, `provincieCode=PV09`) marked with `source=parentScope` so the breadcrumb shows the full path
 
 #### Scenario: Going back up the breadcrumb clears the levels below
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** the breadcrumb shows "Provincie PV26 > Gemeente GM0355 > Wijk WK035501" after a wijk click
 - **WHEN** the user chooses the "Provincie PV26" step
@@ -118,18 +125,21 @@ When a click publishes a clause for a dimension that is part of a `hierarchy_des
 When a new clause is published for a dimension that already has an active clause from a different source or operator, the system SHALL replace (not append) the existing clause and SHALL show a one-line audit tooltip indicating which previous clause was replaced.
 
 #### Scenario: Widget-click replaces widget-click
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** an active clause `{gemeenteCode=GM0355, source=widgetClick}` from widget A
 - **WHEN** widget B publishes `{gemeenteCode=GM0344, source=widgetClick}`
 - **THEN** the bus SHALL contain only the new clause from B, widget A SHALL update its visual echo to deselect GM0355, and a brief toast SHALL indicate "Gemeente filter changed from Zeist to Houten"
 
 #### Scenario: Widget-click silently replaces URL-bootstrap
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** an active clause sourced from `urlBootstrap`
 - **WHEN** a widget-click clause for the same dimension arrives
 - **THEN** the widget-click clause SHALL replace the URL-bootstrap one with no toast (URL bootstrap is treated as a transient initial state, not a deliberate user choice)
 
 #### Scenario: Pinned clause cannot be replaced
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** an active `pinned: true` clause
 - **WHEN** a clause for the same dimension arrives from any source
@@ -166,6 +176,7 @@ The dashboard SHALL render a compact "Active filters" panel listing every active
 - **THEN** it SHALL show three chips with distinct visual treatment per source (e.g. widget-click chips show the source widget's name, pinned chips show a lock icon and have no remove-action)
 
 #### Scenario: Remove single clause from panel
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** the user clicks the remove-action on a single chip
 - **WHEN** the click is processed
@@ -214,6 +225,7 @@ When org-level telemetry is enabled, the system SHALL persist `filter_event` row
 - **THEN** no `filter_event` row SHALL be written
 
 #### Scenario: Filter apply event is recorded
+@e2e exclude needs the 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts), which the CI fixture does not seed; tests/e2e/cross-widget-filter-clicks.spec.ts runs it with npm run test:e2e:excluded against a seeded instance
 
 - **GIVEN** telemetry is enabled and a user clicks a wijk on widget A
 - **WHEN** the click is processed

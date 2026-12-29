@@ -126,6 +126,8 @@ A lock owner or administrator MUST be able to release a lock, returning the dash
 - AND the lock MUST remain intact
 - AND the response MUST indicate "Only the lock owner or an admin can release this lock"
 
+@e2e exclude Backend refusal with no page to drive; covered by DashboardLockServiceTest::testReleaseByNonOwnerNonAdminThrowsForbidden (phpunit: a non-owner who is not an admin gets LockForbiddenException with that message and the mapper never deletes the lock) and DashboardLockApiControllerTest::testReleaseByNonOwnerAnswers403WithTheRefusal (phpunit: the DELETE answers 403 with the message and the lock error code)
+
 #### Scenario: Admin can release any lock
 - GIVEN alice holds a lock on dashboard "d1"
 - AND charlie is a Nextcloud admin

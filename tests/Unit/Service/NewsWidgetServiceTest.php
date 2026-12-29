@@ -28,6 +28,7 @@ use OCA\LaunchPad\Service\FeedFetchTools;
 use OCA\LaunchPad\Service\MetadataService;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\NewsMetadataFilter;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\UrlSafetyValidator;
 use OCP\Http\Client\IClientService;
@@ -435,8 +436,7 @@ class NewsWidgetServiceTest extends TestCase {
 			),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
-			metadata: $metadata,
-			dashboards: $dashboards
+			metadataFilter: new NewsMetadataFilter(metadata: $metadata, dashboards: $dashboards, logger: $this->logger)
 		);
 	}//end serviceWithMetadata()
 

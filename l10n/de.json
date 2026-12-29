@@ -937,6 +937,7 @@
         "Heading text is required": "Überschriftentext ist erforderlich",
         "Section": "Abschnitt",
         "Section heading": "Abschnittsüberschrift",
+        "Section heading {title}": "Abschnittsüberschrift {title}",
         "{heading} divider": "Trennlinie {heading}",
         "Folder breadcrumb": "Ordner-Brotkrümelpfad",
         "Root": "Stamm",

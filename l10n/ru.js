@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Требуется текст заголовка",
     "Section" : "Раздел",
     "Section heading" : "Заголовок раздела",
+    "Section heading {title}" : "Заголовок раздела {title}",
     "{heading} divider" : "Разделитель {heading}",
     "Folder breadcrumb" : "Хлебные крошки папки",
     "Root" : "Корень",

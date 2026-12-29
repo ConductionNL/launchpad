@@ -44,6 +44,7 @@ use ZipArchive;
 #[UsesClass(\OCA\LaunchPad\Service\UuidV4::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ExportService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportOwnership::class)]
 class DashboardHierarchiesCopyTest extends TestCase {
 
 	/**

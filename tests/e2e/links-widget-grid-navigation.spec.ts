@@ -36,6 +36,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
+import { entranceSettled } from './support/gridMotion.ts'
 import {
 	adminApi,
 	formOption,
@@ -104,6 +105,7 @@ async function renderLinks(
 	await gotoDashboard(page)
 	const widget = linksWidget(page, id)
 	await expect(widget).toBeVisible({ timeout: 20_000 })
+	await entranceSettled(page)
 	return widget
 }
 

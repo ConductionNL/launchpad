@@ -206,7 +206,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 		expect(bare.widgetButtons).toEqual([])
 	})
 
-	it('shows the reader menu on every card in view mode, also when the content opts out, and gives way to the three-dot menu in edit mode', () => {
+	it('shows the reader menu on every card in view mode unless the content opts out, and gives way to the three-dot menu in edit mode', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showReaderMenu).toBe(
 			true,
 		)
@@ -216,7 +216,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 				widgetId: 'data',
 				content: { showActions: false },
 			}).vm.showReaderMenu,
-		).toBe(true)
+		).toBe(false)
 		expect(
 			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm
 				.showReaderMenu,

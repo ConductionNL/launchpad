@@ -1,6 +1,6 @@
 # Tasks
 
-- [ ] 1. OpenSpec deltas on widgets (REQ-WDG-061), lpvandaag-start-page and widget-texts-per-language
+- [x] 1. OpenSpec deltas on widgets (REQ-WDG-061), lpvandaag-start-page and widget-texts-per-language
 - [x] 2. Resolve `content.menuActions` through nc-vue's resolver in WidgetWrapper and merge after `widgetMenuActions`
 - [x] 3. Hide actions for apps that are not installed
 - [x] 4. Declare `menuActions[].label` in `lib/widget-text-paths.json` and `src/constants/widgetRegistry.js`

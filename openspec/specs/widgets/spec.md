@@ -1184,7 +1184,8 @@ the empty state and the More menu SHALL NOT offer a separate "Add tiles" button 
 ### Requirement: The widget action menu follows the mode (REQ-WDG-050)
 
 In view mode every card MUST show an action menu ("⋯") for every reader, on any dashboard, listing the items of
-REQ-WDG-061. A placement's `showActions: false` MUST NOT hide it. A tile, the title widget (REQ-TTL-003), the
+REQ-WDG-061, unless its placement sets `showActions: false`: such a card MUST show no action menu in view mode (the
+seeded kvk boards use this, demo-data-showcases). A tile, the title widget (REQ-TTL-003), the
 today-first hero (it holds the page's More at its top right) and the export render MUST show no action menu.
 "Create embed token" MUST NOT be offered in view mode.
 

@@ -101,7 +101,7 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 3,
+					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
@@ -111,13 +111,14 @@
 						"showControls": false,
 						"subline": "none",
 						"dateLineContext": "Utrecht",
-						"figures": []
+						"figures": [],
+						"blockOffset": -7
 					}
 				},
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 2,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -130,7 +131,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 4,
+					"gridY": 3,
 					"gridWidth": 6,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -161,13 +162,16 @@
 								]
 							}
 						],
-						"showActions": false
+						"showActions": false,
+						"linkLayout": "card-row",
+						"columns": 1,
+						"showSectionTitles": false
 					}
 				},
 				{
 					"widgetId": "links",
 					"gridX": 6,
-					"gridY": 4,
+					"gridY": 3,
 					"gridWidth": 6,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -198,13 +202,16 @@
 								]
 							}
 						],
-						"showActions": false
+						"showActions": false,
+						"linkLayout": "card-row",
+						"columns": 1,
+						"showSectionTitles": false
 					}
 				},
 				{
 					"widgetId": "recent-work",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -216,7 +223,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 6,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -268,7 +275,7 @@
 					"gridX": 0,
 					"gridY": 0,
 					"gridWidth": 12,
-					"gridHeight": 3,
+					"gridHeight": 2,
 					"showTitle": 0,
 					"content": {
 						"heading": "greeting",
@@ -278,13 +285,14 @@
 						"showControls": false,
 						"subline": "none",
 						"dateLineContext": "Architectenbureau Lindt",
-						"figures": []
+						"figures": [],
+						"blockOffset": -7
 					}
 				},
 				{
 					"widgetId": "section-heading",
 					"gridX": 0,
-					"gridY": 3,
+					"gridY": 2,
 					"gridWidth": 12,
 					"gridHeight": 1,
 					"showTitle": 0,
@@ -297,7 +305,7 @@
 				{
 					"widgetId": "links",
 					"gridX": 0,
-					"gridY": 4,
+					"gridY": 3,
 					"gridWidth": 6,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -328,13 +336,16 @@
 								]
 							}
 						],
-						"showActions": false
+						"showActions": false,
+						"linkLayout": "card-row",
+						"columns": 1,
+						"showSectionTitles": false
 					}
 				},
 				{
 					"widgetId": "links",
 					"gridX": 6,
-					"gridY": 4,
+					"gridY": 3,
 					"gridWidth": 6,
 					"gridHeight": 4,
 					"showTitle": 1,
@@ -365,13 +376,16 @@
 								]
 							}
 						],
-						"showActions": false
+						"showActions": false,
+						"linkLayout": "card-row",
+						"columns": 1,
+						"showSectionTitles": false
 					}
 				},
 				{
 					"widgetId": "recent-work",
 					"gridX": 0,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,
@@ -383,7 +397,7 @@
 				{
 					"widgetId": "calendar",
 					"gridX": 6,
-					"gridY": 8,
+					"gridY": 7,
 					"gridWidth": 6,
 					"gridHeight": 6,
 					"showTitle": 1,

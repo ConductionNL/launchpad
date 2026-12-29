@@ -168,11 +168,7 @@ class RoleFeaturePermissionApiController extends Controller {
 	 */
 	private function created(Closure $save): JSONResponse {
 		try {
-			$entity = $save($this->readJsonBody());
-			return $this->responseHelper->success(
-				data: $entity->jsonSerialize(),
-				statusCode: Http::STATUS_CREATED
-			);
+			return $this->createdResponse(entity: $save($this->readJsonBody()));
 		} catch (\InvalidArgumentException $e) {
 			return $this->responseHelper->error(
 				exception: $e,
@@ -182,6 +178,22 @@ class RoleFeaturePermissionApiController extends Controller {
 			return $this->responseHelper->error(exception: $e);
 		}//end try
 	}//end created()
+
+	/**
+	 * The 201 answer with the saved row.
+	 *
+	 * @param Entity $entity The saved row.
+	 *
+	 * @return JSONResponse The saved row.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 */
+	private function createdResponse(Entity $entity): JSONResponse {
+		return $this->responseHelper->success(
+			data: $entity->jsonSerialize(),
+			statusCode: Http::STATUS_CREATED
+		);
+	}//end createdResponse()
 
 	/**
 	 * Delete a row and answer 204; 404 when it does not exist.

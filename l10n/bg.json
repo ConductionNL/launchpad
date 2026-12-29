@@ -830,6 +830,7 @@
         "Heading text is required": "Текстът на заглавието е задължителен",
         "Section": "Секция",
         "Section heading": "Заглавие на секцията",
+        "Section heading {title}": "Заглавие на секцията {title}",
         "{heading} divider": "Разделител {heading}",
         "Folder breadcrumb": "Навигационна пътека на папката",
         "Root": "Корен",

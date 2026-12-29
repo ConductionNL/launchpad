@@ -830,6 +830,7 @@
         "Heading text is required": "Rubriktext krävs",
         "Section": "Avsnitt",
         "Section heading": "Avsnittsrubrik",
+        "Section heading {title}": "Avsnittsrubrik {title}",
         "{heading} divider": "{heading}-avgränsare",
         "Folder breadcrumb": "Mappsökväg",
         "Root": "Rot",

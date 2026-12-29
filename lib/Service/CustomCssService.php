@@ -37,6 +37,8 @@ use OCA\LaunchPad\Db\DashboardMapper;
  * that the user is an administrator.
  *
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) CustomCssSanitiser::dashboardScope is a pure function of its argument.
  */
 class CustomCssService {
 

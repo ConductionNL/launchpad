@@ -46,3 +46,5 @@ When Talk is not enabled for the viewer, the widget MUST show "Communities need 
 - **GIVEN** Talk is disabled on the server
 - **WHEN** Pieter opens a dashboard with a Communities widget
 - **THEN** the widget shows the Talk message and no request to `/ocs/v2.php/apps/spreed` is made
+
+@e2e exclude the CI instance runs Talk for the conversation tests, so Talk cannot be absent there; covered by src/components/Widgets/Renderers/__tests__/CommunitiesWidget.spec.js 'without Talk explains itself and calls nothing' (vitest)

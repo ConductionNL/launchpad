@@ -20,6 +20,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DashboardHierarchies;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -27,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for DashboardHierarchies.
  */
 #[CoversClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class DashboardHierarchiesTest extends TestCase {
 
 	/**

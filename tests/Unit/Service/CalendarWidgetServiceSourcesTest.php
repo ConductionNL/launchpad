@@ -39,6 +39,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\CalendarScope::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ExternalIcsRead::class)]
 #[UsesClass(\OCA\LaunchPad\Service\CalendarFetchResult::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CalendarEventNormalizer::class)]
 class CalendarWidgetServiceSourcesTest extends TestCase {
 
 	/**

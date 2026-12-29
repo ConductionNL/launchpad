@@ -89,8 +89,11 @@ test('view mode: no widget offers Create embed token and a tile shows no menu', 
 	await tile.hover()
 	await expect(page.locator(EMBED)).toHaveCount(0)
 	await expect(page.getByTestId('cn-widget-edit-cog')).toHaveCount(0)
-	// An administrator's own dashboard: nothing to hide for themselves either.
-	await expect(page.locator('.launchpad-widget__cog')).toHaveCount(0)
+	// REQ-WDG-050: a tile has no menu; the other cards carry only the reader's menu.
+	await expect(tile.locator('.launchpad-widget__cog')).toHaveCount(0)
+	await expect(
+		page.locator('.launchpad-widget__cog:not(.launchpad-widget__cog--reader)'),
+	).toHaveCount(0)
 })
 
 // @e2e widgets::edit-mode-offers-the-embed-action

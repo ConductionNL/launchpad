@@ -58,6 +58,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 #[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(\OCA\LaunchPad\Listener\UserDeletionMappers::class)]
 class UserDeletedListenerCascadeTest extends TestCase {
 
 	/** @var DashboardShareMapper&MockObject */

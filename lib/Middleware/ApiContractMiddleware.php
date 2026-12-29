@@ -142,8 +142,6 @@ class ApiContractMiddleware extends Middleware {
 	 * @SuppressWarnings(PHPMD.StaticAccess) ApiPathAliases is a pure lookup that routes.php shares, outside any container.
 	 *
 	 * @spec openspec/specs/api-contract/spec.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) ApiPathAliases is a stateless helper of pure functions.
 	 */
 	private function decorate(Response $response): Response {
 		if ($this->isApiRequest() === false) {

@@ -91,7 +91,7 @@ class InMemoryObjectService {
 	}
 
 	public function deleteObject(object $deletion, bool $_rbac=true, bool $_multitenancy=true, bool $_retentionSweep=false): bool {
-		$this->calls[] = 'delete ' . $this->bucket() . ($_rbac === false && $_multitenancy === false ? ' system' : ' user');
+		$this->calls[] = 'delete ' . $this->bucket() . ($_rbac === false && $_multitenancy === false ? ' system' : ' user') . ($this->targets(deletion: $deletion) === true ? '' : ' unscoped');
 		if (isset($this->objects[$this->bucket()][$deletion->uuid]) === false) {
 			return false;
 		}
@@ -108,8 +108,15 @@ class InMemoryObjectService {
 	 */
 	public function searchObjectsBySlug(string $registerSlug, string $schemaSlug, array $filters=[], bool $_rbac=true, bool $_multitenancy=true): array {
 		$this->calls[] = 'search ' . $registerSlug . '/' . $schemaSlug;
+		$uuid  = $filters['@self']['uuid'] ?? null;
+		$limit = $filters['_limit'] ?? null;
+		unset($filters['@self'], $filters['_limit']);
 		$rows = [];
 		foreach ($this->objects[$registerSlug . '/' . $schemaSlug] ?? [] as $id => $object) {
+			if ($uuid !== null && (string)$id !== $uuid) {
+				continue;
+			}
+
 			foreach ($filters as $field => $value) {
 				if (($object[$field] ?? null) !== $value) {
 					continue 2;
@@ -119,7 +126,24 @@ class InMemoryObjectService {
 			$rows[] = ['@self' => ['id' => $id]] + $object;
 		}
 
+		if ($limit !== null) {
+			$rows = array_slice($rows, 0, (int)$limit);
+		}
+
 		return ['results' => $rows];
+	}
+
+	/**
+	 * Whether a deletion names the register and schema the service is set to.
+	 *
+	 * @param object $deletion The deletion.
+	 *
+	 * @return bool
+	 */
+	private function targets(object $deletion): bool {
+		$target = $deletion->target ?? null;
+
+		return $target !== null && $target->register . '/' . $target->schema === $this->bucket();
 	}
 
 	private function bucket(): string {

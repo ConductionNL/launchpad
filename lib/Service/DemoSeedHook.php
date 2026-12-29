@@ -49,6 +49,7 @@ class DemoSeedHook {
 	 * @param DashboardMapper|null             $dashboards  Finds a created dashboard on revert.
 	 * @param DashboardTreeService|null        $tree        Deletes it with its children and placements.
 	 * @param DemoSeedPasswords|null           $passwords   Brings the seed's existing users to the run password.
+	 * @param DemoSeedUserSettings|null        $userSettings Writes Nextcloud's own settings for the seed's users.
 	 *
 	 * @return void
 	 */
@@ -60,6 +61,7 @@ class DemoSeedHook {
 		private readonly ?DashboardMapper $dashboards=null,
 		private readonly ?DashboardTreeService $tree=null,
 		private readonly ?DemoSeedPasswords $passwords=null,
+		private readonly ?DemoSeedUserSettings $userSettings=null,
 	) {
 	}//end __construct()
 
@@ -71,7 +73,10 @@ class DemoSeedHook {
 	 *                                      `retireShowcases`, `password` for the users the seed creates,
 	 *                                      `preferences`: LaunchPad preferences (`user`, `key`, `value`) written
 	 *                                      once the seed's users exist, `followPassword`: also give the seed's
-	 *                                      existing users the run password, and `accounts` (the set's people, unused).
+	 *                                      existing users the run password, `userSettings`: Nextcloud's own settings
+	 *                                      (`app`, `key`, `value`; the first-run wizard, the weather location and the
+	 *                                      support-dialog flags) written for every user the seed lists, and `accounts`
+	 *                                      (the set's people, unused).
 	 *
 	 * @return array<string, mixed> `dashboards`: the UUIDs this call created, or [] when it created none.
 	 *
@@ -89,8 +94,57 @@ class DemoSeedHook {
 
 		$this->markSetUp();
 		$this->writePreferences(preferences: (array)($options['preferences'] ?? []));
-		return self::createdBoards(report: $report);
+		return self::record(report: $report, wrote: $this->writeUserSettings(seed: $seed, settings: (array)($options['userSettings'] ?? [])));
 	}//end apply()
+
+	/**
+	 * What apply() returns: the created boards and, when any were written, the user settings.
+	 *
+	 * @param array<string, mixed>             $report What the load did.
+	 * @param list<array<string, mixed>>       $wrote  The user settings written.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function record(array $report, array $wrote): array {
+		$record = self::createdBoards(report: $report);
+		if ($wrote !== []) {
+			$record['settings'] = $wrote;
+		}
+
+		return $record;
+	}//end record()
+
+	/**
+	 * Write Nextcloud's own settings for the users the seed lists.
+	 *
+	 * @param string                           $seed     The seed id.
+	 * @param array<int, array<string, mixed>> $settings Each `app`, `key`, `value`.
+	 *
+	 * @return list<array<string, mixed>> What was written, for revert().
+	 */
+	private function writeUserSettings(string $seed, array $settings): array {
+		if ($settings === []) {
+			return [];
+		}
+
+		$users = [];
+		foreach ((array)($this->seeds->definition(seedId: $seed)['users'] ?? []) as $user) {
+			if ((string)($user['id'] ?? '') !== '') {
+				$users[] = (string)$user['id'];
+			}
+		}
+
+		return $this->settings()->apply(users: $users, settings: $settings);
+	}//end writeUserSettings()
+
+	/**
+	 * The writer of the seed's user settings.
+	 *
+	 * @return DemoSeedUserSettings
+	 */
+	private function settings(): DemoSeedUserSettings {
+		return ($this->userSettings ?? new DemoSeedUserSettings(config: $this->config));
+	}//end settings()
 
 	/**
 	 * Write LaunchPad preferences for users the seed made.
@@ -145,6 +199,7 @@ class DemoSeedHook {
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The hook's shape is fixed by the example-set runner.
 	 */
 	public function revert(string $seed, array $record): void {
+		$this->settings()->restore(record: (array)($record['settings'] ?? []));
 		if ($this->dashboards === null || $this->tree === null) {
 			return;
 		}

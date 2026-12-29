@@ -23,7 +23,6 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
-use OCA\LaunchPad\Service\MetNoReading;
 use OCA\LaunchPad\Service\ProviderUrlReading;
 use OCA\LaunchPad\Service\ReadingSources;
 use OCA\LaunchPad\Service\WeatherQuery;
@@ -65,8 +64,7 @@ class ProviderUrlReadingTest extends TestCase {
 			sources: new ReadingSources($this->createMock(IAppManager::class), $this->createMock(ContainerInterface::class), $clients, $this->createMock(ICacheFactory::class)),
 			settings: new WeatherSettings($appConfig, $this->createMock(IConfig::class)),
 			store: new WeatherStore($this->createMock(WidgetPlacementMapper::class), $this->createMock(LoggerInterface::class)),
-			connectionReporter: $reporter,
-			metNo: new MetNoReading()
+			connectionReporter: $reporter
 		);
 	}
 

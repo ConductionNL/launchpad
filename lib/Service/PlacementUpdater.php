@@ -289,7 +289,7 @@ class PlacementUpdater {
 			&& ($placement->getAnnouncementKey() === null
 			|| $placement->getAnnouncementKey() === '')
 		) {
-			$placement->setAnnouncementKey(UuidV4::generate());
+			$placement->setAnnouncementKey((new UuidV4())->generate());
 		}
 	}//end mintAnnouncementKey()
 

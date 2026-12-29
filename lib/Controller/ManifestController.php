@@ -221,45 +221,9 @@ class ManifestController extends Controller {
 	 * @return array<int, mixed> The raw rows owned by the user.
 	 */
 	private function fetchOwnedDashboards(object $objectService, string $userId): array {
+		$context = ['app' => Application::APP_ID, 'userId' => $userId];
 		try {
-			// C5 fix: use the real ObjectService::findAll() API.
-			// `findObjects()` does not exist; the old call threw
-			// BadMethodCallException that was silently swallowed, causing the
-			// manifest to always return empty pages/menu arrays.
-			//
-			// The owner filter MUST be NESTED under `@self`. OpenRegister splits
-			// filters into metadata filters (the magic table's `_`-prefixed
-			// columns, addressed as a nested `@self` array) and property filters
-			// (matched against the schema's own properties). A bare `owner` is
-			// therefore read as a property filter on an `owner` property, which
-			// the dashboard schema does not have — so it matched nothing and
-			// this endpoint returned an EMPTY MANIFEST to every user, including
-			// the owner of the dashboards.
-			//
-			// Measured on a live instance with admin owning two dashboards: no
-			// owner filter returned 2; a bare `owner => admin` returned 0; a
-			// DOTTED `@self.owner => admin` also returned 0; the nested
-			// `@self => [owner => admin]` returned 2. The control was a nested
-			// filter with a nonexistent user, which returned 0 — without it,
-			// "nested returns 2" could not be distinguished from "the filter was
-			// ignored, here is everything", which is the failure mode that
-			// produced the always-empty manifest in the first place.
-			$ownedResults = $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => self::REGISTER,
-						'schema' => self::SCHEMA,
-						'@self' => ['owner' => $userId],
-					],
-					'limit' => 500,
-				]
-			);
-
-			if (is_array($ownedResults) === false) {
-				return [];
-			}
-
-			return $ownedResults;
+			return $this->ownedRows(objectService: $objectService, userId: $userId);
 		} catch (DoesNotExistException $e) {
 			// The 'mydash' register or 'dashboard' schema has not been
 			// provisioned in OpenRegister on this instance yet. That simply
@@ -267,21 +231,55 @@ class ManifestController extends Controller {
 			// so the frontend renders its "no dashboards yet" CTA instead of a
 			// 500 (OpenRegister surfaces this as DoesNotExistException, which
 			// extends \Exception and so is not a RuntimeException).
-			$this->tools->logger->info(
-				'MyDash: OpenRegister register/schema not provisioned — returning empty manifest. ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'userId' => $userId]
-			);
+			$this->tools->logger->info('MyDash: OpenRegister register/schema not provisioned — returning empty manifest. ' . $e->getMessage(), $context);
 		} catch (\RuntimeException|\InvalidArgumentException $e) {
 			// Narrow catch: only handle recoverable OR API errors. Let
 			// unexpected errors propagate so they are visible in the logs.
-			$this->tools->logger->error(
-				'LaunchPad: failed to fetch dashboards from OpenRegister: ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'userId' => $userId]
-			);
+			$this->tools->logger->error('LaunchPad: failed to fetch dashboards from OpenRegister: ' . $e->getMessage(), $context);
 		}//end try
 
 		return [];
 	}//end fetchOwnedDashboards()
+
+	/**
+	 * The dashboards the user owns, read through OpenRegister's findAll.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService instance.
+	 * @param string $userId        The authenticated Nextcloud user ID.
+	 *
+	 * @return array<int, mixed> The raw rows owned by the user, or none when the answer is not a list.
+	 */
+	private function ownedRows(object $objectService, string $userId): array {
+		// C5 fix: use the real ObjectService::findAll() API.
+		// `findObjects()` does not exist; the old call threw
+		// BadMethodCallException that was silently swallowed, causing the
+		// manifest to always return empty pages/menu arrays.
+		//
+		// The owner filter MUST be NESTED under `@self`. OpenRegister splits
+		// filters into metadata filters (the magic table's `_`-prefixed
+		// columns, addressed as a nested `@self` array) and property filters
+		// (matched against the schema's own properties). A bare `owner` is
+		// therefore read as a property filter on an `owner` property, which
+		// the dashboard schema does not have — so it matched nothing and
+		// this endpoint returned an EMPTY MANIFEST to every user, including
+		// the owner of the dashboards.
+		//
+		// Measured on a live instance with admin owning two dashboards: no
+		// owner filter returned 2; a bare `owner => admin` returned 0; a
+		// DOTTED `@self.owner => admin` also returned 0; the nested
+		// `@self => [owner => admin]` returned 2. The control was a nested
+		// filter with a nonexistent user, which returned 0 — without it,
+		// "nested returns 2" could not be distinguished from "the filter was
+		// ignored, here is everything", which is the failure mode that
+		// produced the always-empty manifest in the first place.
+		$filters      = ['register' => self::REGISTER, 'schema' => self::SCHEMA, '@self' => ['owner' => $userId]];
+		$ownedResults = $objectService->findAll(config: ['filters' => $filters, 'limit' => 500]);
+		if (is_array($ownedResults) === false) {
+			return [];
+		}
+
+		return $ownedResults;
+	}//end ownedRows()
 
 	/**
 	 * Fold one source's rows into the accumulator, skipping ones already seen.

@@ -237,6 +237,7 @@ class StartPageReaderTexts {
 	 * @return bool True for the `default` group's start page.
 	 */
 	private function isStartPage(Dashboard $dashboard): bool {
-		return StartPageWidgetSeeds::isStartPage(dashboard: $dashboard);
+		return $dashboard->getSlug() === StartPageWidgetSeeds::SLUG
+			&& $dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID;
 	}//end isStartPage()
 }//end class

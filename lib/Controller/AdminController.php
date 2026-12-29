@@ -40,6 +40,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\StreamResponse;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCA\LaunchPad\Service\AdminSettingsPatch;
 use OCA\LaunchPad\Service\AdminSettingsValidator;
 use OCP\IRequest;
 
@@ -411,58 +412,7 @@ class AdminController extends Controller {
 	 * round-tripping GET into PUT wrote nothing and was told `{"status":
 	 * "ok"}`. Both spellings are accepted; the short one wins, since
 	 * AdminSettings.vue sends it. Covered by AdminControllerSettingsAliasTest.
-	 *
-	 * @param string|null $defaultPermLevel Default permission level.
-	 * @param bool|null $allowUserDash Allow user dashboards.
-	 * @param bool|null $allowMultiDash Allow multiple dashboards.
-	 * @param int|null $defaultGridCols Default grid columns.
-	 * @param array|null $linkCreateFileExts link-button-widget createFile
-	 *                                       extension allow-list
-	 *                                       (REQ-LBN-004).
-	 * @param string|null $defaultSharePermissionLevel Org-wide default share
-	 *                                                 permission level
-	 *                                                 (dashboard-sharing spec).
-	 * @param array|null $forcedShareGroups Groups every new dashboard
-	 *                                      is force-shared with
-	 *                                      (dashboard-sharing spec).
-	 * @param bool|null $legacyWidgetBridgeEnabled Enable / disable the
-	 *                                             legacy widget bridge
-	 *                                             (legacy-widget-bridge
-	 *                                             spec).
-	 * @param int|null $maxDashboardsPerUser Maximum personal
-	 *                                       dashboards per user
-	 *                                       (`0` = unlimited).
-	 *                                       dashboard-quota-limits
-	 *                                       REQ-QUOTA-001.
-	 * @param int|null $maxWidgetsPerDashboard Maximum placements per
-	 *                                         dashboard (`0` =
-	 *                                         unlimited).
-	 *                                         dashboard-quota-limits
-	 *                                         REQ-QUOTA-001.
-	 * @param string|null $quicksearchFallbackTarget On-dashboard quick-search
-	 *                                               no-match fallback:
-	 *                                               `'none'`,
-	 *                                               `'unified-search'`, or
-	 *                                               an `https` URL
-	 *                                               template containing
-	 *                                               `{query}`.
-	 *                                               tile-quick-search
-	 *                                               REQ-QSEARCH-004.
-	 * @param string|null $defaultPermissionLevel Alias of `$defaultPermLevel`.
-	 * @param bool|null $allowUserDashboards Alias of `$allowUserDash`.
-	 * @param bool|null $allowMultipleDashboards Alias of `$allowMultiDash`.
-	 * @param int|null $defaultGridColumns Alias of `$defaultGridCols`.
-	 * @param array|null $linkCreateFileExtensions Alias of `$linkCreateFileExts`.
-	 * @param array|null $sharingAllowedGroups The groups whose members may share; empty means everyone (REQ-SHARE-014).
-	 * @param string|null $sharingRecipientScope `everyone` or `shared-groups` (REQ-SHARE-014).
-	 * @param array|null $tileAllowedSchemes URL schemes a program tile may use (launcher-tile-launch-types).
-	 * @param array|null $ssoLaunchTemplates Identity-provider launch templates `{key, name, urlTemplate}` (launcher-tile-launch-types).
-	 * @param array|null $announcementEditorGroups Groups whose members may write announcements (engagement-announcements D6).
-	 * @param bool|null  $filterTelemetryEnabled   Org-level filter telemetry opt-in (drill-down-cross-widget-filter REQ-CWF-010).
-	 * @param array|null $officeNetworks The office networks as CIDR ranges; a malformed one answers 400 (REQ-TIA-001).
-	 * @param array|null $pinnedCommunities Talk conversation tokens pinned as the organisation's
-	 *                                      communities, at most 20 (REQ-COMM-003).
-	 * @param bool|null  $defaultAppEnabled LaunchPad is the default app after sign-in (REQ-PSP-003).
+	 * The settings are read from the request by AdminSettingsPatch.
 	 *
 	 * @return JSONResponse The update confirmation.
 	 *
@@ -471,35 +421,9 @@ class AdminController extends Controller {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-api-error-handling-req-aset-011
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
-	public function updateSettings(
-		string|null $defaultPermLevel = null,
-		bool|null $allowUserDash = null,
-		bool|null $allowMultiDash = null,
-		int|null $defaultGridCols = null,
-		array|null $linkCreateFileExts = null,
-		string|null $defaultSharePermissionLevel = null,
-		array|null $forcedShareGroups = null,
-		bool|null $legacyWidgetBridgeEnabled = null,
-		int|null $maxDashboardsPerUser = null,
-		int|null $maxWidgetsPerDashboard = null,
-		string|null $quicksearchFallbackTarget = null,
-		string|null $defaultPermissionLevel = null,
-		bool|null $allowUserDashboards = null,
-		bool|null $allowMultipleDashboards = null,
-		int|null $defaultGridColumns = null,
-		array|null $linkCreateFileExtensions = null,
-		array|null $sharingAllowedGroups = null,
-		string|null $sharingRecipientScope = null,
-		array|null $tileAllowedSchemes = null,
-		array|null $ssoLaunchTemplates = null,
-		array|null $announcementEditorGroups = null,
-		bool|null $filterTelemetryEnabled = null,
-		array|null $officeNetworks = null,
-		array|null $pinnedCommunities = null,
-		bool|null $defaultAppEnabled = null,
-	): JSONResponse {
-		// REQ-ASET-002: Nextcloud casts a bool parameter before it gets here
-		// ("maybe" arrives as true), so the raw value is checked first.
+	public function updateSettings(): JSONResponse {
+		// REQ-ASET-002: AdminSettingsPatch casts a bool setting ("maybe" would
+		// become true), so the raw value is checked first.
 		$notBoolean = (new AdminSettingsValidator())->firstNonBooleanParam(request: $this->request);
 		if ($notBoolean !== null) {
 			return $this->failure(message: $notBoolean.' must be true or false', statusCode: Http::STATUS_BAD_REQUEST);
@@ -507,29 +431,7 @@ class AdminController extends Controller {
 
 		try {
 			$this->settings->settingsService->updateSettings(
-				settings: [
-					// Read-side aliases, see the docblock. Short form wins.
-					'defaultPermLevel'            => $defaultPermLevel ?? $defaultPermissionLevel,
-					'allowUserDash'               => $allowUserDash ?? $allowUserDashboards,
-					'allowMultiDash'              => $allowMultiDash ?? $allowMultipleDashboards,
-					'defaultGridCols'             => $defaultGridCols ?? $defaultGridColumns,
-					'linkCreateFileExts'          => $linkCreateFileExts ?? $linkCreateFileExtensions,
-					'defaultSharePermissionLevel' => $defaultSharePermissionLevel,
-					'forcedShareGroups'           => $forcedShareGroups,
-					'legacyWidgetBridgeEnabled'   => $legacyWidgetBridgeEnabled,
-					'maxDashboardsPerUser'        => $maxDashboardsPerUser,
-					'maxWidgetsPerDashboard'      => $maxWidgetsPerDashboard,
-					'quicksearchFallbackTarget'   => $quicksearchFallbackTarget,
-					'sharingAllowedGroups'        => $sharingAllowedGroups,
-					'sharingRecipientScope'       => $sharingRecipientScope,
-					'tileAllowedSchemes'          => $tileAllowedSchemes,
-					'ssoLaunchTemplates'          => $ssoLaunchTemplates,
-					'announcementEditorGroups'    => $announcementEditorGroups,
-					'filterTelemetryEnabled'      => $filterTelemetryEnabled,
-					'officeNetworks'              => $officeNetworks,
-					'pinnedCommunities'           => $pinnedCommunities,
-					'defaultAppEnabled'           => $defaultAppEnabled,
-				]
+				settings: (new AdminSettingsPatch())->settings(request: $this->request)
 			);
 
 			return $this->context->responseHelper->success(data: ['status' => 'ok']);

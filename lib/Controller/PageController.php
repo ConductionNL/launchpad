@@ -358,7 +358,8 @@ class PageController extends Controller {
 		return [
 			'firstLoad'   => $firstLoad,
 			'apps'        => (new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->integrationApps(),
-			'timezone'    => $this->userTimezone(userId: $userId),
+			// The viewer's Nextcloud timezone, which a clock without its own zone shows (REQ-CLOCK-002).
+			'timezone'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '') ?? ''),
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
 			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -409,7 +410,7 @@ class PageController extends Controller {
 			params: $params,
 			renderAs: $this->kioskRenderAs(default: TemplateResponse::RENDER_AS_USER)
 		);
-		$response->setContentSecurityPolicy(csp: $this->buildWorkspaceCsp());
+		$response->setContentSecurityPolicy(csp: (new WorkspaceContentSecurityPolicy())->build());
 
 		return $response;
 	}//end workspaceResponse()
@@ -499,24 +500,6 @@ class PageController extends Controller {
 			'name' => $primaryGroupName,
 		];
 	}//end resolveRoutingGroup()
-
-	/**
-	 * The viewer's Nextcloud timezone, which a clock without its own zone
-	 * shows (REQ-CLOCK-002), or '' when it is unknown.
-	 *
-	 * @param string $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return string The IANA timezone name, or ''.
-	 *
-	 * @spec openspec/specs/clock-weather-widgets/spec.md
-	 */
-	private function userTimezone(string $userId): string {
-		if ($userId === '' || $this->settings->config === null) {
-			return '';
-		}
-
-		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
-	}//end userTimezone()
 
 	/**
 	 * Resolve the active session's user id.
@@ -769,32 +752,6 @@ class PageController extends Controller {
 	}//end computeDeepLinkPath()
 
 	/**
-	 * Build the workspace content-security policy.
-	 *
-	 * REQ-VID: the video widget embeds YouTube/Vimeo players in an
-	 * `<iframe>`; Nextcloud's default `frame-src 'self'` blocks them, so
-	 * the page must explicitly allow the player origins (and their
-	 * poster/thumbnail CDNs) or the widget renders an empty/broken frame.
-	 * REQ-MMW: the map widget (CnMapWidget) falls back to OpenStreetMap
-	 * tiles when no basemap is configured; Nextcloud's default `img-src`
-	 * blocks external images, so allow the OSM tile hosts or the map
-	 * paints white.
-	 *
-	 * @return ContentSecurityPolicy The workspace policy.
-	 */
-	private function buildWorkspaceCsp(): ContentSecurityPolicy {
-		$csp = new ContentSecurityPolicy();
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube.com');
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube-nocookie.com');
-		$csp->addAllowedFrameDomain(domain: 'https://player.vimeo.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.ytimg.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.vimeocdn.com');
-		$csp->addAllowedImageDomain(domain: 'https://*.tile.openstreetmap.org');
-
-		return $csp;
-	}//end buildWorkspaceCsp()
-
-	/**
 	 * Render the anonymous read-only public-share page.
 	 *
 	 * Boots the standalone `launchpad-public` SPA (renderAs public — no
@@ -939,7 +896,7 @@ class PageController extends Controller {
 	 */
 	protected function addAssets(string $script): void {
 		Util::addScript(application: Application::APP_ID, file: $script);
-		foreach (self::stylesFor(script: $script) as $style) {
+		foreach (WorkspaceStylesheets::stylesFor(script: $script) as $style) {
 			Util::addStyle(application: Application::APP_ID, file: $style);
 		}
 
@@ -948,34 +905,5 @@ class PageController extends Controller {
 			Util::addHeader(tag: 'link', attributes: $link);
 		}
 	}//end addAssets()
-
-	/**
-	 * The app stylesheets a page with this script links, in order.
-	 *
-	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
-	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
-	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
-	 * as text from JavaScript: the browser keeps a linked sheet parsed between
-	 * page loads, which took ~30-100 ms off every warm Workspace load. The
-	 * script's own components' styles come last, from `css/<script>.css`, which
-	 * the build extracts from the bundle for the same reason.
-	 *
-	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
-	 *
-	 * @return array<int, string> The stylesheet names under css/.
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	public static function stylesFor(string $script): array {
-		if ($script === 'launchpad-main') {
-			return ['launchpad'];
-		}
-
-		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
-			return ['nextcloud-vue', 'launchpad', $script];
-		}
-
-		return ['launchpad'];
-	}//end stylesFor()
 
 }//end class

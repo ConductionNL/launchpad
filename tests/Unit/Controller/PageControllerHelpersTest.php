@@ -409,7 +409,7 @@ class PageControllerHelpersTest extends TestCase {
 	}
 
 	public function testWorkspacePolicyAllowsTheEmbedAndTileHosts(): void {
-		$csp = $this->call('buildWorkspaceCsp');
+		$csp = (new \OCA\LaunchPad\Controller\WorkspaceContentSecurityPolicy())->build();
 
 		$this->assertInstanceOf(ContentSecurityPolicy::class, $csp);
 		$policy = $csp->buildPolicy();
@@ -433,13 +433,13 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst(): void {
-		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['launchpad'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-main'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-main'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: PageController::stylesFor(script: 'launchpad-public'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-public'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-public'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-kiosk'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-kiosk'));
-		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-embed'));
+		$this->assertSame(expected: ['launchpad'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-embed'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
 

@@ -34,7 +34,6 @@ use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetService;
 use OCP\App\IAppManager;
-use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use OCP\IUser;
@@ -408,18 +407,6 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertNull($this->call('resolveDeepLink', 'alice', '../x'));
 	}
 
-	public function testWorkspacePolicyAllowsTheEmbedAndTileHosts(): void {
-		$csp = $this->call('buildWorkspaceCsp');
-
-		$this->assertInstanceOf(ContentSecurityPolicy::class, $csp);
-		$policy = $csp->buildPolicy();
-		foreach (['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'] as $frame) {
-			$this->assertMatchesRegularExpression('/frame-src[^;]*' . preg_quote($frame, '/') . '/', $policy);
-		}
-		foreach (['https://i.ytimg.com', 'https://i.vimeocdn.com', 'https://*.tile.openstreetmap.org'] as $image) {
-			$this->assertMatchesRegularExpression('/img-src[^;]*' . preg_quote($image, '/') . '/', $policy);
-		}
-	}
 	/**
 	 * The public page and the kiosk screen link nextcloud-vue's stylesheet
 	 * ahead of the app's own, then the script's extracted component styles; the

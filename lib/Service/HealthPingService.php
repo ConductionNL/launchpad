@@ -63,6 +63,8 @@ use Throwable;
  *     status codes onto badge states. Splitting it would separate the table from
  *     the code that is the reason it exists.
  * @spec                                             openspec/specs/service-health-ping/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList and EgressGuard::mayReachPrivate are stateless checks of their arguments.
  */
 class HealthPingService {
 	use ReadsJsonCache;

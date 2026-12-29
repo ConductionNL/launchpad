@@ -72,6 +72,8 @@ use Throwable;
  *  widget content, metadata) plus result-entry building and URL
  *  construction. Splitting would scatter the per-dimension match
  *  invariants across helpers without reducing total complexity.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud builds a search result only through the static SearchResult named constructors.
  */
 class LaunchPadSearchProvider implements IProvider {
 	/**

@@ -36,6 +36,7 @@ import type { SeededDashboard } from './support/dashboardFixture.ts'
 import { expect, test } from '@playwright/test'
 import { BASE_URL } from './support/baseUrl.ts'
 import { enterEditMode } from './support/dashboardSwitcher.ts'
+import { entranceSettled } from './support/gridMotion.ts'
 import {
 	adminApi,
 	formOption,
@@ -104,6 +105,7 @@ async function renderLinks(
 	await gotoDashboard(page)
 	const widget = linksWidget(page, id)
 	await expect(widget).toBeVisible({ timeout: 20_000 })
+	await entranceSettled(page)
 	return widget
 }
 
@@ -237,9 +239,11 @@ test('columns: 1 renders the links as a single vertical list', async ({ page }) 
 	const boxes = await linkBoxes(widget)
 	expect(boxes).toHaveLength(3)
 	for (let i = 1; i < boxes.length; i++) {
-		expect(Math.round(boxes[i].x), `link ${i + 1} is not under link 1`).toBe(
-			Math.round(boxes[0].x),
-		)
+		// Layout positions are fractional; a pixel is the tolerance.
+		expect(
+			Math.abs(boxes[i].x - boxes[0].x),
+			`link ${i + 1} is not under link 1`,
+		).toBeLessThanOrEqual(1)
 		expect(boxes[i].y).toBeGreaterThan(boxes[i - 1].y)
 	}
 })
@@ -255,13 +259,14 @@ test('columns: 6 puts six links on a row and wraps the seventh', async ({
 	const boxes = await linkBoxes(widget)
 	expect(boxes).toHaveLength(7)
 	for (let i = 1; i < 6; i++) {
-		expect(Math.round(boxes[i].y), `link ${i + 1} is not on the first row`).toBe(
-			Math.round(boxes[0].y),
-		)
+		expect(
+			Math.abs(boxes[i].y - boxes[0].y),
+			`link ${i + 1} is not on the first row`,
+		).toBeLessThanOrEqual(1)
 		expect(boxes[i].x).toBeGreaterThan(boxes[i - 1].x)
 	}
 	expect(boxes[6].y, 'the seventh link did not wrap').toBeGreaterThan(boxes[0].y)
-	expect(Math.round(boxes[6].x)).toBe(Math.round(boxes[0].x))
+	expect(Math.abs(boxes[6].x - boxes[0].x)).toBeLessThanOrEqual(1)
 })
 
 // @e2e links-widget::responsive-behavior-on-mobile

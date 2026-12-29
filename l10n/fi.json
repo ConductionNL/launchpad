@@ -830,6 +830,7 @@
         "Heading text is required": "Otsikkoteksti vaaditaan",
         "Section": "Osio",
         "Section heading": "Osion otsikko",
+        "Section heading {title}": "Osion otsikko {title}",
         "{heading} divider": "{heading}-erotin",
         "Folder breadcrumb": "Kansion polkumurut",
         "Root": "Juuri",

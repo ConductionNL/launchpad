@@ -43,6 +43,8 @@ use Throwable;
  * Allow-list validation + CSP-source-of-truth for the `iframe` widget.
  *
  * @spec openspec/specs/iframe-embed-widget/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::mayReachPrivate is a stateless read of the escape hatch.
  */
 class IframeService {
 

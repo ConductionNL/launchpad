@@ -27,6 +27,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Service\UuidV4;
 use OCP\AppFramework\Db\Entity;
 use OCP\AppFramework\Db\QBMapper;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\IDBConnection;
 
@@ -442,10 +443,11 @@ class WidgetPlacementMapper extends QBMapper {
 	 * @param IQueryBuilder $qb    The builder the value is bound on.
 	 * @param mixed         $value The value.
 	 *
-	 * @return string The named parameter.
+	 * @return IParameter The named parameter, kept as a parameter so the
+	 *                    builder does not quote it as a column name.
 	 */
-	private function intParameter(IQueryBuilder $qb, mixed $value): string {
-		return (string)$qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT);
+	private function intParameter(IQueryBuilder $qb, mixed $value): IParameter {
+		return $qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT);
 	}//end intParameter()
 
 	/**

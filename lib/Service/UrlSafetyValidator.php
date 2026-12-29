@@ -32,6 +32,8 @@ use OCP\IAppConfig;
  *
  * @spec openspec/specs/news-widget/spec.md
  * @spec openspec/specs/calendar-widget/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::isPublicAddress is a pure check of its argument.
  */
 class UrlSafetyValidator {
 	/**

@@ -160,7 +160,7 @@ class PageController extends Controller {
 		$loaded = $this->loadDashboards(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id']);
 		['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active] = $loaded;
 
-		$descriptors = $this->splitDescriptors(visible: $visible);
+		$descriptors = PageInputs::splitDescriptors(visible: $visible);
 		$activeState = $this->describeActive(active: $active, userId: $userId);
 		$bootReads = $this->sources->bootReads?->firstLoad(userId: $userId);
 		$inputs = $this->firstPaintInputs(userId: $userId, visible: $visible, active: $active, state: $activeState) + [
@@ -358,7 +358,7 @@ class PageController extends Controller {
 		return [
 			'firstLoad'   => $firstLoad,
 			'apps'        => (new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->integrationApps(),
-			'timezone'    => $this->userTimezone(userId: $userId),
+			'timezone'    => PageInputs::userTimezone(config: $this->settings->config, userId: $userId),
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
 			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -407,9 +407,9 @@ class PageController extends Controller {
 			appName: Application::APP_ID,
 			templateName: 'index',
 			params: $params,
-			renderAs: $this->kioskRenderAs(default: TemplateResponse::RENDER_AS_USER)
+			renderAs: (new WorkspaceLayout(request: $this->request))->renderAs(default: TemplateResponse::RENDER_AS_USER)
 		);
-		$response->setContentSecurityPolicy(csp: $this->buildWorkspaceCsp());
+		$response->setContentSecurityPolicy(csp: (new WorkspaceLayout(request: $this->request))->policy());
 
 		return $response;
 	}//end workspaceResponse()
@@ -500,23 +500,6 @@ class PageController extends Controller {
 		];
 	}//end resolveRoutingGroup()
 
-	/**
-	 * The viewer's Nextcloud timezone, which a clock without its own zone
-	 * shows (REQ-CLOCK-002), or '' when it is unknown.
-	 *
-	 * @param string $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return string The IANA timezone name, or ''.
-	 *
-	 * @spec openspec/specs/clock-weather-widgets/spec.md
-	 */
-	private function userTimezone(string $userId): string {
-		if ($userId === '' || $this->settings->config === null) {
-			return '';
-		}
-
-		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
-	}//end userTimezone()
 
 	/**
 	 * Resolve the active session's user id.
@@ -532,45 +515,6 @@ class PageController extends Controller {
 		return $user->getUID();
 	}//end resolveUserId()
 
-	/**
-	 * Split the visible dashboards into the group and user descriptor
-	 * lists the initial-state contract expects (REQ-INIT-002).
-	 *
-	 * User-sourced entries drop the `source` key — the frontend infers it
-	 * from the list the descriptor arrived in.
-	 *
-	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible entries.
-	 *
-	 * @return array{group: list<array<string, string>>, user: list<array<string, string>>}
-	 */
-	private function splitDescriptors(array $visible): array {
-		$groupDashboards = [];
-		$userDashboards = [];
-		foreach ($visible as $entry) {
-			$dashboard = $entry['dashboard'];
-			// Dashboard entity has no icon column today — surface an empty
-			// string so the frontend descriptor shape matches REQ-INIT-002.
-			$descriptor = [
-				'id' => (string)$dashboard->getUuid(),
-				'name' => (string)$dashboard->getName(),
-				'icon' => '',
-				'source' => $entry['source'],
-			];
-
-			if ($entry['source'] === Dashboard::SOURCE_USER) {
-				unset($descriptor['source']);
-				$userDashboards[] = $descriptor;
-				continue;
-			}
-
-			$groupDashboards[] = $descriptor;
-		}
-
-		return [
-			'group' => $groupDashboards,
-			'user' => $userDashboards,
-		];
-	}//end splitDescriptors()
 
 	/**
 	 * Resolve the dashboard that should open for this request.
@@ -769,32 +713,6 @@ class PageController extends Controller {
 	}//end computeDeepLinkPath()
 
 	/**
-	 * Build the workspace content-security policy.
-	 *
-	 * REQ-VID: the video widget embeds YouTube/Vimeo players in an
-	 * `<iframe>`; Nextcloud's default `frame-src 'self'` blocks them, so
-	 * the page must explicitly allow the player origins (and their
-	 * poster/thumbnail CDNs) or the widget renders an empty/broken frame.
-	 * REQ-MMW: the map widget (CnMapWidget) falls back to OpenStreetMap
-	 * tiles when no basemap is configured; Nextcloud's default `img-src`
-	 * blocks external images, so allow the OSM tile hosts or the map
-	 * paints white.
-	 *
-	 * @return ContentSecurityPolicy The workspace policy.
-	 */
-	private function buildWorkspaceCsp(): ContentSecurityPolicy {
-		$csp = new ContentSecurityPolicy();
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube.com');
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube-nocookie.com');
-		$csp->addAllowedFrameDomain(domain: 'https://player.vimeo.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.ytimg.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.vimeocdn.com');
-		$csp->addAllowedImageDomain(domain: 'https://*.tile.openstreetmap.org');
-
-		return $csp;
-	}//end buildWorkspaceCsp()
-
-	/**
 	 * Render the anonymous read-only public-share page.
 	 *
 	 * Boots the standalone `launchpad-public` SPA (renderAs public — no
@@ -896,7 +814,7 @@ class PageController extends Controller {
 			appName: Application::APP_ID,
 			templateName: 'public',
 			params: [],
-			renderAs: $this->kioskRenderAs(default: $default)
+			renderAs: (new WorkspaceLayout(request: $this->request))->renderAs(default: $default)
 		);
 
 		$csp = new ContentSecurityPolicy();
@@ -908,23 +826,6 @@ class PageController extends Controller {
 
 		return $response;
 	}//end publicPage()
-
-	/**
-	 * The page layout: without any Nextcloud chrome (header, navigation)
-	 * when the request carries `kiosk=1` (REQ-KIOSK-001), else the default.
-	 * The flag only changes the layout; every access check runs unchanged.
-	 *
-	 * @param string $default The layout without the flag.
-	 *
-	 * @return string The layout to render as.
-	 */
-	private function kioskRenderAs(string $default): string {
-		if ($this->request->getParam(key: 'kiosk') === '1') {
-			return TemplateResponse::RENDER_AS_BASE;
-		}
-
-		return $default;
-	}//end kioskRenderAs()
 
 	/**
 	 * Add an app script and the app stylesheet to the page.
@@ -939,7 +840,7 @@ class PageController extends Controller {
 	 */
 	protected function addAssets(string $script): void {
 		Util::addScript(application: Application::APP_ID, file: $script);
-		foreach (self::stylesFor(script: $script) as $style) {
+		foreach (WorkspaceStylesheets::stylesFor(script: $script) as $style) {
 			Util::addStyle(application: Application::APP_ID, file: $style);
 		}
 
@@ -948,34 +849,5 @@ class PageController extends Controller {
 			Util::addHeader(tag: 'link', attributes: $link);
 		}
 	}//end addAssets()
-
-	/**
-	 * The app stylesheets a page with this script links, in order.
-	 *
-	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
-	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
-	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
-	 * as text from JavaScript: the browser keeps a linked sheet parsed between
-	 * page loads, which took ~30-100 ms off every warm Workspace load. The
-	 * script's own components' styles come last, from `css/<script>.css`, which
-	 * the build extracts from the bundle for the same reason.
-	 *
-	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
-	 *
-	 * @return array<int, string> The stylesheet names under css/.
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	public static function stylesFor(string $script): array {
-		if ($script === 'launchpad-main') {
-			return ['launchpad'];
-		}
-
-		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
-			return ['nextcloud-vue', 'launchpad', $script];
-		}
-
-		return ['launchpad'];
-	}//end stylesFor()
 
 }//end class

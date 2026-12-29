@@ -122,6 +122,13 @@ class NotifierTest extends TestCase {
 				'setParsedMessage ["[Reason: no_longer_needed]\\n[Notes: In-house now]\\n[Revocation timestamp: 2026-05-22T14:35:00Z]"]',
 				'setLink ["https:\\/\\/host\\/settings\\/admin\\/launchpad#embeds"]',
 			]],
+			['embed_token_restored', 't-1', ['Zeist WOO', 'beheer', '2026-05-22T15:00:00Z'], [
+				'setRichSubject ["[Token **Zeist WOO** has been restored by beheer]",[]]',
+				'setParsedSubject ["[Token Zeist WOO has been restored by beheer]"]',
+				'setRichMessage ["[Restored on: 2026-05-22T15:00:00Z]",[]]',
+				'setParsedMessage ["[Restored on: 2026-05-22T15:00:00Z]"]',
+				'setLink ["https:\\/\\/host\\/settings\\/admin\\/launchpad#embeds"]',
+			]],
 			['mentioned_in_comment', 'abc/1', ['alice'], [
 				'setRichSubject ["[alice mentioned you in a dashboard comment]",[]]',
 				'setParsedSubject ["[alice mentioned you in a dashboard comment]"]',

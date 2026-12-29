@@ -129,6 +129,8 @@ class PageController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AllowedWidgetFilter, FirstPaintPage are stateless helpers of pure functions.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -268,6 +270,8 @@ class PageController extends Controller {
 	 * @param string      $primaryGroupId The reader's routing group id
 	 *
 	 * @return array{isAdmin: bool, visible: array, active: ?array}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VisibleDashboards is a stateless helper of pure functions.
 	 */
 	private function loadDashboards(string $userId, string $deepLink, string $primaryGroupId): array {
 		if ($userId === '') {
@@ -307,6 +311,8 @@ class PageController extends Controller {
 	 * @return array<string, mixed> `firstLoad`, `apps`, `timezone`, `customCss`, `kiosk`, `resourceUrl`, `apiReads`, `active` and the state's keys.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FirstPaintPage is a stateless helper of pure functions.
 	 */
 	private function firstPaintInputs(string $userId, array $visible, ?array $active, array $state): array {
 		$resource = $this->settings->urlGenerator->linkToRoute(routeName: 'launchpad.resourceServe.getResource', arguments: ['filename' => 'x']);
@@ -593,6 +599,8 @@ class PageController extends Controller {
 	 *                                                          null.
 	 *
 	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VisibleDashboards is a stateless helper of pure functions.
 	 */
 	private function resolveDeepLink(string $userId, string $deepLink, ?array $visible=null): ?array {
 		$active = null;
@@ -895,6 +903,8 @@ class PageController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Util is the library's static API, which has no injectable form.
 	 */
 	protected function addAssets(string $script): void {
 		Util::addScript(application: Application::APP_ID, file: $script);

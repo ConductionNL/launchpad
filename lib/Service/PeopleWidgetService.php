@@ -804,6 +804,9 @@ class PeopleWidgetService {
 	 * @spec   openspec/changes/archive/2026-11-25-people-new-colleagues/specs/people-widget/spec.md#requirement-the-people-widget-can-list-new-colleagues-req-ppl-014
 	 */
 	public function buildUserProfile(IUser $user, bool $showBirthdays, ?string $viewerId=null): array {
-		return $this->profiles->buildUserProfile(user: $user, showBirthdays: $showBirthdays, viewerId: $viewerId ?? $this->viewerId);
+		return $this->profiles->buildUserProfile(
+			user: $user,
+			audience: new ProfileAudience(showBirthdays: $showBirthdays, viewerId: ($viewerId ?? $this->viewerId))
+		);
 	}//end buildUserProfile()
 }//end class

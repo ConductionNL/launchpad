@@ -211,18 +211,17 @@ abstract class CommandBase extends Command {
 	/**
 	 * Ask a yes/no question on the console; anything but yes is no.
 	 *
-	 * @param InputInterface  $input    The CLI input.
-	 * @param OutputInterface $output   The CLI output.
-	 * @param string          $question The question, ending in its `[y/N]` hint.
+	 * @param array{input: InputInterface, output: OutputInterface} $console  The CLI input and output the question is asked on.
+	 * @param string                                                $question The question, ending in its `[y/N]` hint.
 	 *
 	 * @return boolean True when the operator answered yes.
 	 */
-	final protected function confirm(InputInterface $input, OutputInterface $output, string $question): bool {
+	final protected function confirm(array $console, string $question): bool {
 		$helper = new QuestionHelper();
 
 		return (bool)$helper->ask(
-			input: $input,
-			output: $output,
+			input: $console['input'],
+			output: $console['output'],
 			question: new ConfirmationQuestion(question: $question, default: false)
 		);
 	}//end confirm()

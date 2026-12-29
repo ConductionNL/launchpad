@@ -632,6 +632,8 @@ class WidgetApiController extends Controller {
 	 * @param int $dashboardId The dashboard ID.
 	 *
 	 * @return object The created placement.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
 	 */
 	private function addTileFromRequest(int $dashboardId): object {
 		$tileData = (new RequestDataExtractor())->extractTileData(
@@ -796,6 +798,8 @@ class WidgetApiController extends Controller {
 	 * @return JSONResponse The updated placement.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
 	 */
 	private function updatedPlacement(int $placementId): JSONResponse {
 		$data     = (new RequestDataExtractor())->extractPlacementData(request: $this->request);
@@ -815,7 +819,7 @@ class WidgetApiController extends Controller {
 		);
 
 		if ($compiled !== null) {
-			$written   = $this->materialisedPlacement(placementId: $placementId, placement: $placement, compiled: $compiled);
+			$written   = $this->materialisedPlacement(placement: $placement, compiled: $compiled);
 			$placement = $written['placement'];
 			$warnings  = array_merge($warnings, $written['warnings']);
 		}
@@ -859,30 +863,43 @@ class WidgetApiController extends Controller {
 	 * Written once the widget is persisted (widget-calculated-fields, task 27);
 	 * when that downgrades fields the widget is saved again with them as client.
 	 *
-	 * @param int                 $placementId The placement ID.
-	 * @param object              $placement The persisted placement.
+	 * @param WidgetPlacement     $placement The persisted placement.
 	 * @param array<string,mixed> $compiled  The compiled fields, with the `previous` state.
 	 *
 	 * @return array{placement: object, warnings: list<array<string,string>>} The placement to answer with and the warnings.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
-	private function materialisedPlacement(int $placementId, object $placement, array $compiled): array {
-		$written =  $this->sources->calculatedFields->materializeForOpenRegister(
-			widget: [
-				'id'               => (string) $placementId,
-				'calculatedFields' => $compiled['fields'],
-				'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
-			],
+	private function materialisedPlacement(WidgetPlacement $placement, array $compiled): array {
+		$written = $this->sources->calculatedFields->materializeForOpenRegister(
+			widget: self::calculatedWidget(placement: $placement, fields: $compiled['fields']),
 			previous: $compiled['previous']
 		);
 		if ($written['changed'] === true) {
 			$placement = $this->sources->widgetService->updatePlacement(
-				placementId: $placementId,
+				placementId: (int) $placement->getId(),
 				data: ['calculatedFields' => $written['fields']]
 			);
 		}
 
 		return ['placement' => $placement, 'warnings' => $written['warnings']];
 	}//end materialisedPlacement()
+
+	/**
+	 * The widget as the calculated-field materializer reads it: its id, its fields and its source.
+	 *
+	 * @param WidgetPlacement $placement The persisted placement.
+	 * @param mixed           $fields    The compiled calculated fields.
+	 *
+	 * @return array<string,mixed> The widget.
+	 */
+	private static function calculatedWidget(WidgetPlacement $placement, mixed $fields): array {
+		return [
+			'id'               => (string) $placement->getId(),
+			'calculatedFields' => $fields,
+			'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
+		];
+	}//end calculatedWidget()
 
 	/**
 	 * Validate a placement's new calculated fields against its dashboard and
@@ -903,6 +920,8 @@ class WidgetApiController extends Controller {
 	 * @throws CalculatedFieldCycleError      When the dashboard's fields form a cycle.
 	 *
 	 * @spec openspec/changes/widget-calculated-fields/tasks.md#task-24
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
 	private function compiledCalculatedFields(int $placementId, array $data): array {
 		$current     = $this->sources->widgetService->getPlacement(placementId: $placementId);
@@ -949,6 +968,8 @@ class WidgetApiController extends Controller {
 	 * @spec openspec/specs/rest-api-reference/spec.md
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-36
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
 	#[NoAdminRequired]
 	public function removePlacement(int $placementId): JSONResponse {

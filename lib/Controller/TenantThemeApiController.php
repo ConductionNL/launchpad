@@ -128,25 +128,32 @@ class TenantThemeApiController extends Controller {
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function destroy(string $id): JSONResponse {
-		return $this->asAdmin(
-			action: function () use ($id): JSONResponse {
-				$force  = filter_var(($this->request->getParams()['force'] ?? false), FILTER_VALIDATE_BOOLEAN);
-				$result = match ($force) {
-					true    => $this->themes->forceDeleteTheme(id: $id),
-					default => $this->themes->deleteTheme(id: $id),
-				};
-				if ($result === null) {
-					return self::notFound();
-				}
-
-				if (($result['status'] ?? null) === 'error') {
-					return new JSONResponse(data: $result, statusCode: Http::STATUS_CONFLICT);
-				}
-
-				return new JSONResponse(data: $result);
-			}
-		);
+		return $this->asAdmin(action: fn (): JSONResponse => $this->deleteResponse(id: $id));
 	}//end destroy()
+
+	/**
+	 * The response to deleting a theme: the result, 409 on an error result, 404 for an unknown theme.
+	 *
+	 * @param string $id The theme id.
+	 *
+	 * @return JSONResponse
+	 */
+	private function deleteResponse(string $id): JSONResponse {
+		$force  = filter_var(($this->request->getParams()['force'] ?? false), FILTER_VALIDATE_BOOLEAN);
+		$result = match ($force) {
+			true    => $this->themes->forceDeleteTheme(id: $id),
+			default => $this->themes->deleteTheme(id: $id),
+		};
+		if ($result === null) {
+			return self::notFound();
+		}
+
+		if (($result['status'] ?? null) === 'error') {
+			return new JSONResponse(data: $result, statusCode: Http::STATUS_CONFLICT);
+		}
+
+		return new JSONResponse(data: $result);
+	}//end deleteResponse()
 
 	/**
 	 * Run an action as the signed-in admin; 401/403 otherwise, 503 without OpenRegister.

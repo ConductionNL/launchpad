@@ -98,10 +98,51 @@ class DashboardServiceWidgetSeedsTest extends TestCase {
 			$this->assertFileExists(filename: $file, message: $tile['title'].' tile icon is not shipped');
 			$this->assertMatchesRegularExpression(pattern: '/-white\.svg$/', string: $file, message: $tile['title']);
 			$this->assertStringContainsString(needle: '<svg', haystack: (string) file_get_contents($file), message: $tile['title']);
+			$this->assertDrawsWhite(svg: (string) file_get_contents($file), title: $tile['title']);
 			$this->assertSame(expected: SeedTileBrands::BRANDS[$tile['title']]['backgroundColor'], actual: $tile['backgroundColor']);
 			$this->assertSame(expected: '#ffffff', actual: $tile['textColor']);
 		}
 	}//end testEverySeededTileIconIsAShippedWhiteSvg()
+
+	/**
+	 * A brand tile icon paints only white: every fill and stop colour is
+	 * white, and an embedded picture (the Sendent press kit PNG) is drawn
+	 * through a filter that keeps its opacity and sets its colour to white,
+	 * so the tile shows a white glyph on the brand colour (board LpToday).
+	 *
+	 * @param string $svg   The icon file's content.
+	 * @param string $title The tile, for the failure message.
+	 *
+	 * @return void
+	 */
+	private function assertDrawsWhite(string $svg, string $title): void {
+		preg_match_all('/(?:fill|stop-color)\s*[=:]\s*"?\s*([^";\s]+)/i', $svg, $colours);
+		foreach ($colours[1] as $colour) {
+			$this->assertContains(
+				needle: strtolower($colour),
+				haystack: ['#fff', '#ffffff', 'white', 'none', 'currentcolor'],
+				message: $title.' tile icon paints '.$colour
+			);
+		}
+
+		if (preg_match_all('/<image\b[^>]*>/i', $svg, $images) === 0) {
+			return;
+		}
+
+		foreach ($images[0] as $image) {
+			$this->assertMatchesRegularExpression(
+				pattern: '/filter="url\(#([\w-]+)\)"/',
+				string: $image,
+				message: $title.' tile icon embeds a picture without a filter that paints it white'
+			);
+			preg_match('/filter="url\(#([\w-]+)\)"/', $image, $ref);
+			$this->assertMatchesRegularExpression(
+				pattern: '/<filter\b[^>]*id="'.preg_quote($ref[1], '/').'"[^>]*>\s*<feColorMatrix\b[^>]*values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0"/',
+				string: $svg,
+				message: $title.' tile icon\'s filter does not paint the picture white'
+			);
+		}
+	}//end assertDrawsWhite()
 
 	/**
 	 * Run the private seed table.

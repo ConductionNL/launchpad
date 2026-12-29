@@ -15,6 +15,7 @@ use OCA\LaunchPad\Controller\ActionCaller;
 use OCA\LaunchPad\Controller\DashboardTranslationApiController;
 use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Controller\TranslationSources;
+use OCA\LaunchPad\Controller\TranslationVariantResolver;
 use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
@@ -37,6 +38,7 @@ use Psr\Log\NullLogger;
  * Which language variant a dashboard is shown in, and what the response tells the client.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\DashboardTranslationApiController::class)]
+#[UsesClass(TranslationVariantResolver::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\TranslationSources::class)]

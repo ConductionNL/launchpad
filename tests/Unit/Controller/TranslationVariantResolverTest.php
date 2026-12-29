@@ -27,6 +27,7 @@ use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -34,6 +35,11 @@ use PHPUnit\Framework\TestCase;
  * Tests for TranslationVariantResolver.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\TranslationVariantResolver::class)]
+#[UsesClass(ActionCaller::class)]
+#[UsesClass(TranslationSources::class)]
+#[UsesClass(Dashboard::class)]
+#[UsesClass(DashboardTranslation::class)]
+#[UsesClass(DashboardTranslationMapper::class)]
 class TranslationVariantResolverTest extends TestCase {
 
 	/**

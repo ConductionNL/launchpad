@@ -19,17 +19,20 @@ declare(strict_types=1);
 
 namespace Unit\Service\Embed;
 
-use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Entity\TenantTheme;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
 use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
 use OCA\LaunchPad\Service\Embed\TenantThemeService;
+use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http\Response;
@@ -41,6 +44,9 @@ use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
 #[CoversClass(EmbedRenderService::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(ScopeEnforcementService::class)]

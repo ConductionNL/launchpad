@@ -19,6 +19,9 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\EmbedMeter;
 use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
 use OCA\LaunchPad\Service\Embed\RateLimitService;
@@ -35,6 +38,9 @@ use PHPUnit\Framework\TestCase;
  * The rate limit and usage events of an embed answer.
  */
 #[CoversClass(EmbedMeter::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedAnswer::class)]
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(EmbedRefusalException::class)]

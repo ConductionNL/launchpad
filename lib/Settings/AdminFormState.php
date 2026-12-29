@@ -75,34 +75,8 @@ class AdminFormState {
 	 * @spec openspec/changes/archive/2026-12-12-admin-page-carries-its-first-reads/specs/admin-settings/spec.md
 	 */
 	public function provide(array $tabs=AdminTabs::TABS, string $version='', array $tabCounts=[]): void {
-		$allGroups = [];
-		foreach ($this->groupManager->search(search: '') as $group) {
-			$allGroups[] = [
-				'id' => $group->getGID(),
-				'displayName' => $group->getDisplayName(),
-			];
-		}
-
-		// REQ-ASET-012: prefer the new `group_order` setting (defensive
-		// read returns []). Falls back to the legacy `configured_groups`
-		// key for installs that wrote it before the cutover so the
-		// initial render still shows the admin's previous selection.
-		$configuredGroups = $this->settingsService->getGroupOrder();
-		if ($configuredGroups === []) {
-			$legacy = $this->sources->settingMapper->getValue(
-				key: 'configured_groups',
-				default: []
-			);
-			if (is_array($legacy) === true) {
-				$filtered = array_filter(
-					array: $legacy,
-					callback: static function ($entry) {
-						return is_string($entry) === true && $entry !== '';
-					}
-				);
-				$configuredGroups = array_values(array: $filtered);
-			}
-		}
+		$allGroups        = $this->allGroups();
+		$configuredGroups = $this->configuredGroups();
 
 		$allowUserDashboards = $this->sources->dashboardService->getAllowUserDashboards();
 
@@ -125,6 +99,53 @@ class AdminFormState {
 			)
 			->apply();
 	}//end provide()
+
+	/**
+	 * Every Nextcloud group, as the id and display name the group picker shows.
+	 *
+	 * @return list<array{id: string, displayName: string}> The groups.
+	 */
+	private function allGroups(): array {
+		$allGroups = [];
+		foreach ($this->groupManager->search(search: '') as $group) {
+			$allGroups[] = [
+				'id' => $group->getGID(),
+				'displayName' => $group->getDisplayName(),
+			];
+		}
+
+		return $allGroups;
+	}//end allGroups()
+
+	/**
+	 * The groups the admin configured, in their order.
+	 *
+	 * @return list<string> The group ids.
+	 */
+	private function configuredGroups(): array {
+		// REQ-ASET-012: prefer the new `group_order` setting (defensive
+		// read returns []). Falls back to the legacy `configured_groups`
+		// key for installs that wrote it before the cutover so the
+		// initial render still shows the admin's previous selection.
+		$configuredGroups = $this->settingsService->getGroupOrder();
+		if ($configuredGroups === []) {
+			$legacy = $this->sources->settingMapper->getValue(
+				key: 'configured_groups',
+				default: []
+			);
+			if (is_array($legacy) === true) {
+				$filtered = array_filter(
+					array: $legacy,
+					callback: static function ($entry) {
+						return is_string($entry) === true && $entry !== '';
+					}
+				);
+				$configuredGroups = array_values(array: $filtered);
+			}
+		}
+
+		return $configuredGroups;
+	}//end configuredGroups()
 
 	/**
 	 * The Nextcloud widgets for the admin page, read without running any

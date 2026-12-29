@@ -36,6 +36,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(CustomCssSanitiser::class)]
 #[UsesClass(DashboardLook::class)]
 #[UsesClass(Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssDeclarationJudge::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssNestingScanner::class)]
 class CustomCssServiceTest extends TestCase {
 
 	/** @var AdminSettingMapper&MockObject */

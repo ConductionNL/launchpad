@@ -174,24 +174,39 @@ class MapPublicationOntoVersions implements IRepairStep {
 			return;
 		}
 
+		$this->pointAtVersion(dashboard: $dashboard, version: $newest, status: (string)$status);
+	}//end mapDashboard()
+
+	/**
+	 * Point a live dashboard at its version: a published dashboard at its
+	 * published version, a scheduled one at its scheduled version, with the
+	 * old columns' times carried onto the version. Both are stored.
+	 *
+	 * @param Dashboard        $dashboard The published or scheduled dashboard.
+	 * @param DashboardVersion $version   The version that holds what readers see.
+	 * @param string           $status    The dashboard's publication status.
+	 *
+	 * @return void
+	 */
+	private function pointAtVersion(Dashboard $dashboard, DashboardVersion $version, string $status): void {
 		// Entity setters resolve via __call which uses $args[0]; named args
 		// would break the magic forwarding.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$newest->setUnpublishAt($dashboard->getUnpublishAt());
-		$newest->setPublishAt($dashboard->getPublishAt());
-		$dashboard->setScheduledVersionId($newest->getId());
+		$version->setUnpublishAt($dashboard->getUnpublishAt());
+		$version->setPublishAt($dashboard->getPublishAt());
+		$dashboard->setScheduledVersionId($version->getId());
 		if ($status === Dashboard::STATUS_PUBLISHED) {
-			$newest->setPublishAt(null);
-			$newest->setPublishedAt($dashboard->getPublishedAt() ?? $dashboard->getUpdatedAt());
-			$newest->setPublishedBy($dashboard->getUserId());
+			$version->setPublishAt(null);
+			$version->setPublishedAt($dashboard->getPublishedAt() ?? $dashboard->getUpdatedAt());
+			$version->setPublishedBy($dashboard->getUserId());
 			$dashboard->setScheduledVersionId(null);
-			$dashboard->setPublishedVersionId($newest->getId());
+			$dashboard->setPublishedVersionId($version->getId());
 		}
 
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$this->stores->versionMapper->update(entity: $newest);
+		$this->stores->versionMapper->update(entity: $version);
 		$this->stores->dashboardMapper->update(entity: $dashboard);
-	}//end mapDashboard()
+	}//end pointAtVersion()
 
 	/**
 	 * The newest stored version of a dashboard.

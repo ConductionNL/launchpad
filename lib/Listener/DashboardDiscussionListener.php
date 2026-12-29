@@ -5,7 +5,7 @@
  *
  * Keeps the discussion object of a dashboard in OpenRegister in step with
  * who may view the dashboard: a changed audience syncs it, a deleted
- * dashboard removes it.
+ * dashboard queues its removal.
  *
  * @category  Listener
  * @package   OCA\LaunchPad\Listener
@@ -25,14 +25,16 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Listener;
 
+use OCA\LaunchPad\BackgroundJob\DashboardDiscussionRemovalJob;
 use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Service\Discussion\DashboardDiscussionMirror;
+use OCP\BackgroundJob\IJobList;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 
 /**
- * Syncs or removes a dashboard's discussion object.
+ * Syncs a dashboard's discussion object, or queues its removal.
  *
  * @implements IEventListener<Event>
  */
@@ -41,10 +43,12 @@ class DashboardDiscussionListener implements IEventListener {
 	/**
 	 * Constructor.
 	 *
-	 * @param DashboardDiscussionMirror $mirror Writes the discussion objects.
+	 * @param DashboardDiscussionMirror $mirror  Writes the discussion objects.
+	 * @param IJobList                  $jobList Queues the removal of a deleted dashboard's object.
 	 */
 	public function __construct(
 		private readonly DashboardDiscussionMirror $mirror,
+		private readonly IJobList $jobList,
 	) {
 	}//end __construct()
 
@@ -60,7 +64,10 @@ class DashboardDiscussionListener implements IEventListener {
 	#[\Override]
 	public function handle(Event $event): void {
 		if ($event instanceof DashboardDeletedEvent) {
-			$this->mirror->remove(dashboardUuid: $event->getDashboardUuid());
+			if ($event->getDashboardUuid() !== '') {
+				$this->jobList->add(DashboardDiscussionRemovalJob::class, ['dashboardUuid' => $event->getDashboardUuid()]);
+			}
+
 			return;
 		}
 
@@ -68,12 +75,6 @@ class DashboardDiscussionListener implements IEventListener {
 			return;
 		}
 
-		if ($event->dashboardId !== null) {
-			$this->mirror->syncDashboard(dashboardId: $event->dashboardId);
-		}
-
-		if ($event->ownerId !== null && $event->ownerId !== '') {
-			$this->mirror->syncOwnedBy(ownerId: $event->ownerId);
-		}
+		$this->mirror->syncDashboard(dashboardId: $event->dashboardId);
 	}//end handle()
 }//end class

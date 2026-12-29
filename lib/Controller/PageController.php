@@ -206,19 +206,33 @@ class PageController extends Controller {
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	private function applyInitialState(string $userId, array $inputs, array $read): void {
+		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
+
+		$this->addDashboardState(builder: $builder, read: $read);
+		$this->addReaderState(builder: $builder, userId: $userId, inputs: $inputs, read: $read);
+		$builder->apply();
+	}//end applyInitialState()
+
+	/**
+	 * Add the widgets, routing group and dashboard descriptors to the initial state.
+	 *
+	 * @param InitialStateBuilder  $builder The builder being filled
+	 * @param array<string, mixed> $read    The reads index() resolved
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md
+	 */
+	private function addDashboardState(InitialStateBuilder $builder, array $read): void {
 		[
 			'settings'       => $settings,
 			'widgets'        => $widgets,
 			'allowedWidgets' => $allowedWidgets,
 			'routingGroup'   => $routingGroup,
 			'isAdmin'        => $isAdmin,
-			'visible'        => $visible,
-			'active'         => $active,
 			'activeState'    => $activeState,
 			'descriptors'    => $descriptors,
-			'bootReads'      => $bootReads,
 		] = $read;
-		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
 
 		$builder
 			->setWidgets($widgets)
@@ -229,14 +243,36 @@ class PageController extends Controller {
 			->setDashboardSource($activeState['dashboardSource'])
 			->setGroupDashboards($descriptors['group'])
 			->setUserDashboards($descriptors['user'])
-			->setAllowUserDashboards($this->sources->dashboards->dashboardService->getAllowUserDashboards());
+			->setAllowUserDashboards($this->sources->dashboards->dashboardService->getAllowUserDashboards())
+			->setAllowedWidgets($allowedWidgets)
+			->setDeepLinkPath($activeState['deepLinkPath'])
+			->setPinnedCommunities($settings['pinnedCommunities'] ?? []);
+	}//end addDashboardState()
+
+	/**
+	 * Add the reader's settings, search, launch and boot reads to the initial state.
+	 *
+	 * @param InitialStateBuilder  $builder The builder being filled
+	 * @param string               $userId  The reader's id, '' when anonymous
+	 * @param array<string, mixed> $inputs  The first-paint inputs
+	 * @param array<string, mixed> $read    The reads index() resolved
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md
+	 */
+	private function addReaderState(InitialStateBuilder $builder, string $userId, array $inputs, array $read): void {
+		[
+			'settings'  => $settings,
+			'visible'   => $visible,
+			'active'    => $active,
+			'bootReads' => $bootReads,
+		] = $read;
 
 		// Tile-quick-search REQ-QSEARCH-004: the admin-configured no-match
 		// fallback target; `getSettings()` already resolves the safe 'none'
 		// default when unset/invalid, so this never throws.
 		$builder
-			->setAllowedWidgets($allowedWidgets)
-			->setDeepLinkPath($activeState['deepLinkPath'])
 			->setQuicksearchFallbackTarget((string)($settings['quicksearchFallbackTarget'] ?? AdminSettingsService::DEFAULT_QUICKSEARCH_FALLBACK_TARGET))
 			->setSearchShortcuts($this->settings->searchShortcuts->getShortcuts())
 			->setCustomCss($inputs['customCss'])
@@ -250,13 +286,11 @@ class PageController extends Controller {
 			->setIntegrationApps($inputs['apps'])
 			->setUserTimezone($inputs['timezone'])
 			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $userId))
-			->setPinnedCommunities($settings['pinnedCommunities'] ?? [])
 			->setDashboardFirstLoad($inputs['firstLoad'])
 			->setWorkspaceBootReads($bootReads)
 			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
-			->setWorkspaceApiReads($inputs['apiReads'])
-			->apply();
-	}//end applyInitialState()
+			->setWorkspaceApiReads($inputs['apiReads']);
+	}//end addReaderState()
 
 	/**
 	 * The signed-in reader's admin flag, visible dashboards and active

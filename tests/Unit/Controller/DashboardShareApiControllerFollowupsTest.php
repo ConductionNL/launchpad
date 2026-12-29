@@ -253,7 +253,7 @@ class DashboardShareApiControllerFollowupsTest extends TestCase {
 
 		$this->shareService->method('revokeAllForRecipient')
 			->with('user', 'bob', 'alice')
-			->willReturn(2);
+			->willReturn([4, 9]);
 
 		$response = $controller->revokeForRecipient(
 			shareType: 'user',
@@ -310,7 +310,7 @@ class DashboardShareApiControllerFollowupsTest extends TestCase {
 		$controller = $this->makeController();
 
 		$this->shareService->method('revokeAllForRecipient')
-			->willReturn(0);
+			->willReturn([]);
 
 		$response = $controller->revokeForRecipient(
 			shareType: 'user',
@@ -332,7 +332,7 @@ class DashboardShareApiControllerFollowupsTest extends TestCase {
 		$this->shareService->expects($this->once())
 			->method('revokeAllForRecipient')
 			->with('group', 'marketing', 'alice')
-			->willReturn(1);
+			->willReturn([4]);
 
 		$response = $controller->revokeForRecipient(
 			shareType: 'group',

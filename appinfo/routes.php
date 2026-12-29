@@ -350,8 +350,8 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'announcementRead#seen', 'url' => '/api/announcements/seen', 'verb' => 'POST'],
 		// REQ-ANN-008: seen and confirmed per announcement on the tab's list; managers only.
 		['name' => 'announcementRead#counts', 'url' => '/api/announcements/receipt-counts', 'verb' => 'GET'],
-		['name' => 'announcement#follow', 'url' => '/api/announcements/follows', 'verb' => 'POST'],
-		['name' => 'announcement#unfollow', 'url' => '/api/announcements/follows/{category}', 'verb' => 'DELETE'],
+		['name' => 'announcementReaction#follow', 'url' => '/api/announcements/follows', 'verb' => 'POST'],
+		['name' => 'announcementReaction#unfollow', 'url' => '/api/announcements/follows/{category}', 'verb' => 'DELETE'],
 		['name' => 'announcement#show',
 		 'url' => '/api/announcements/{uuid}', 'verb' => 'GET',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
@@ -365,13 +365,13 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		 'url' => '/api/announcements/{uuid}/publish', 'verb' => 'POST',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
 		// REQ-ANN-002: likes and comments, stored by Nextcloud's comments service.
-		['name' => 'announcement#comments',
+		['name' => 'announcementReaction#comments',
 		 'url' => '/api/announcements/{uuid}/comments', 'verb' => 'GET',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
-		['name' => 'announcement#comment',
+		['name' => 'announcementReaction#comment',
 		 'url' => '/api/announcements/{uuid}/comments', 'verb' => 'POST',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
-		['name' => 'announcement#like',
+		['name' => 'announcementReaction#like',
 		 'url' => '/api/announcements/{uuid}/like', 'verb' => 'POST',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
 		// REQ-ANN-007: "I have read this" and the author's read confirmations.
@@ -388,7 +388,7 @@ return \OCA\LaunchPad\Middleware\Support\ApiPathAliases::withVersionedAliases([
 		['name' => 'announcementManager#remind',
 		 'url' => '/api/announcements/{uuid}/remind', 'verb' => 'POST',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
-		['name' => 'announcement#unlike',
+		['name' => 'announcementReaction#unlike',
 		 'url' => '/api/announcements/{uuid}/like', 'verb' => 'DELETE',
 		 'requirements' => ['uuid' => '[0-9a-f\-]{36}']],
 

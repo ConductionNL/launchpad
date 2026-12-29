@@ -35,7 +35,6 @@ namespace OCA\LaunchPad\Service;
 
 use DateTime;
 use DateTimeImmutable;
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
@@ -158,6 +157,7 @@ class DemoShowcasesService {
 	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 * @param ShowcaseTranslations|null $translations Writes the dashboard's translation rows from the manifest (REQ-DEMO-013).
+	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
 	 */
 	public function __construct(
 		private readonly ShowcaseStores $stores,
@@ -166,6 +166,7 @@ class DemoShowcasesService {
 		private readonly ?CatalogueService $catalogue = null,
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly ?ShowcaseTranslations $translations = null,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 		$this->placementHydrator = new PlacementPayloadHydrator();
 		$this->listing = new ShowcaseListing();
@@ -353,12 +354,12 @@ class DemoShowcasesService {
 	 * so the caller always receives a fresh dashboard UUID
 	 * (REQ-DEMO-004, REQ-DEMO-009 `--force` flag).
 	 *
-	 * @param string $showcaseId The showcase ID.
-	 * @param string $lang Optional locale (accepted for forward
-	 *                     compatibility, always resolves to `nl`
-	 *                     in v1 — REQ-DEMO-007).
-	 * @param bool|null $force When true, reinstall even if the
-	 *                    showcase is already installed.
+	 * @param string                 $showcaseId The showcase ID.
+	 * @param ShowcaseInstallOptions $options    The locale (accepted for forward
+	 *                                           compatibility, always resolves to
+	 *                                           `nl` in v1 — REQ-DEMO-007) and
+	 *                                           whether to reinstall an installed
+	 *                                           showcase.
 	 *
 	 * @return array{installedDashboardUuid:string, skippedWidgets:array<int, string>, alreadyInstalled:bool}
 	 *
@@ -369,8 +370,7 @@ class DemoShowcasesService {
 	 */
 	public function installShowcase(
 		string $showcaseId,
-		string $lang = 'nl',
-		?bool $force = null,
+		ShowcaseInstallOptions $options=new ShowcaseInstallOptions(lang: 'nl', force: false),
 	): array {
 		$this->assertInstallable(showcaseId: $showcaseId);
 
@@ -382,7 +382,7 @@ class DemoShowcasesService {
 		$this->acquireInstallLock(lockKey: $lockKey, showcaseId: $showcaseId);
 
 		try {
-			return $this->installLocked(showcaseId: $showcaseId, options: new ShowcaseInstallOptions(lang: $lang, force: $force ?? false));
+			return $this->installLocked(showcaseId: $showcaseId, options: $options);
 		} finally {
 			$this->releaseInstallLock(lockKey: $lockKey);
 		}
@@ -846,7 +846,7 @@ class DemoShowcasesService {
 		$now       = (new DateTime())->format(format: 'Y-m-d H:i:s');
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$dashboard->setUuid(UuidV4::generate());
+		$dashboard->setUuid($this->uuids->mint());
 		$dashboard->setType(Dashboard::TYPE_GROUP_SHARED);
 		$dashboard->setUserId(null);
 		$dashboard->setGroupId(Dashboard::DEFAULT_GROUP_ID);
@@ -925,16 +925,11 @@ class DemoShowcasesService {
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
 	 */
 	private function applyHierarchies(Dashboard $dashboard, array $payload, string $showcaseId): void {
-		if (array_key_exists(key: 'hierarchies', array: $payload) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $payload['hierarchies']));
-		} catch (InvalidArgumentException $e) {
+		$refusal = (new DashboardHierarchies())->applyTo(dashboard: $dashboard, payload: $payload);
+		if ($refusal !== null) {
 			$this->logger->warning(
 				message: 'Showcase {id}: hierarchies left out: {reason}',
-				context: ['id' => $showcaseId, 'reason' => $e->getMessage()]
+				context: ['id' => $showcaseId, 'reason' => $refusal]
 			);
 		}
 	}//end applyHierarchies()

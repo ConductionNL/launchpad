@@ -53,6 +53,7 @@ class TenantThemeApiControllerTest extends TestCase {
 
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParams')->willReturn($params);
+		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default=null): mixed => ($params[$key] ?? $default));
 
 		return new TenantThemeApiController(
 			$request,

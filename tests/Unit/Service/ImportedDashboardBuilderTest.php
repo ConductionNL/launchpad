@@ -22,6 +22,7 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\ImportedDashboardBuilder;
+use OCA\LaunchPad\Service\ImportOwnership;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -42,7 +43,7 @@ class ImportedDashboardBuilderTest extends TestCase {
 	 */
 	private function build(array $payload, bool $preserveUuids): Dashboard {
 		$builder = new ImportedDashboardBuilder(logger: $this->createMock(type: LoggerInterface::class));
-		return $builder->build(payload: $payload, currentUserId: 'importer', preserveUuids: $preserveUuids);
+		return $builder->build(payload: $payload, ownership: new ImportOwnership(currentUserId: 'importer', preserveUuids: $preserveUuids));
 	}//end build()
 
 	/**

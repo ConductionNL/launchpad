@@ -90,9 +90,18 @@ final class StartPageWidgetSeeds {
 	}//end isStartPage()
 
 	/**
+	 * Constructor.
+	 *
+	 * @param IL10N $l10n Translates the titles into the instance language.
+	 */
+	public function __construct(
+		private readonly IL10N $l10n,
+	) {
+	}//end __construct()
+
+	/**
 	 * The start page seeds on a 12-column grid, in sort order.
 	 *
-	 * @param IL10N                            $l10n       Translates the titles into the instance language.
 	 * @param array<int, array<string, mixed>> $brandTiles The default bundle's tile seeds (their `tile` set).
 	 * @param (callable(string): bool)|null    $isEnabled  Whether an app is enabled for anyone; null seeds every widget.
 	 *
@@ -100,22 +109,11 @@ final class StartPageWidgetSeeds {
 	 *
 	 * @spec openspec/specs/default-widget-bundle/spec.md#requirement-req-dwb-008-the-start-page-is-the-vandaag-layout
 	 */
-	public static function seeds(IL10N $l10n, array $brandTiles, ?callable $isEnabled=null): array {
-		$mailEnabled = true;
-		if ($isEnabled !== null) {
-			$mailAnswer  = $isEnabled('mail');
-			$mailEnabled = ($mailAnswer === true);
-		}
-
-		$workingDay = self::workingDayWithoutMail(l10n: $l10n);
-		if ($mailEnabled === true) {
-			$workingDay = self::workingDayWithMail(l10n: $l10n);
-		}
-
+	public function seeds(array $brandTiles, ?callable $isEnabled=null): array {
 		$seeds = array_merge(
-			self::today(l10n: $l10n, brandTiles: $brandTiles),
-			$workingDay,
-			self::newsAndColleagues(l10n: $l10n)
+			self::today(l10n: $this->l10n, brandTiles: $brandTiles),
+			self::workingDay(l10n: $this->l10n, isEnabled: $isEnabled),
+			self::newsAndColleagues(l10n: $this->l10n)
 		);
 		foreach (array_keys($seeds) as $order) {
 			$seeds[$order]['sortOrder'] = $order;
@@ -205,6 +203,27 @@ final class StartPageWidgetSeeds {
 	}//end brandTiles()
 
 	/**
+	 * The working day: with Unread mail when the Mail app is enabled, or when nothing is checked.
+	 *
+	 * @param IL10N                         $l10n      Translates the titles.
+	 * @param (callable(string): bool)|null $isEnabled Whether an app is enabled for anyone; null seeds every widget.
+	 *
+	 * @return array<int, array<string, mixed>> The seeds.
+	 */
+	private static function workingDay(IL10N $l10n, ?callable $isEnabled): array {
+		$mailAnswer = true;
+		if ($isEnabled !== null) {
+			$mailAnswer = $isEnabled('mail');
+		}
+
+		if ($mailAnswer === true) {
+			return self::workingDayWithMail(l10n: $l10n);
+		}
+
+		return self::workingDayWithoutMail(l10n: $l10n);
+	}//end workingDay()
+
+	/**
 	 * The working day with the Mail app: unread mail, today's calendar and recent work.
 	 *
 	 * @param IL10N $l10n Translates the titles.
@@ -221,10 +240,7 @@ final class StartPageWidgetSeeds {
 
 		return self::workingDayRow(
 			l10n: $l10n,
-			heading: $l10n->t('Mail, calendar and where you left off'),
-			lead: [$mail],
-			width: 4,
-			column: 4
+			layout: new WorkingDayLayout(heading: $l10n->t('Mail, calendar and where you left off'), lead: [$mail], width: 4, column: 4)
 		);
 	}//end workingDayWithMail()
 
@@ -238,31 +254,37 @@ final class StartPageWidgetSeeds {
 	private static function workingDayWithoutMail(IL10N $l10n): array {
 		return self::workingDayRow(
 			l10n: $l10n,
-			heading: $l10n->t('Calendar and where you left off'),
-			lead: [],
-			width: 6,
-			column: 0
+			layout: new WorkingDayLayout(heading: $l10n->t('Calendar and where you left off'), lead: [], width: 6, column: 0)
 		);
 	}//end workingDayWithoutMail()
 
 	/**
 	 * The working day's heading, the leading seeds, today's calendar and recent work.
 	 *
-	 * @param IL10N                            $l10n    Translates the titles.
-	 * @param string                           $heading The heading's description.
-	 * @param array<int, array<string, mixed>> $lead    Seeds placed before the calendar.
-	 * @param int                              $width   The width of the calendar and of recent work.
-	 * @param int                              $column  The calendar's first column.
+	 * @param IL10N            $l10n   Translates the titles.
+	 * @param WorkingDayLayout $layout The heading, the leading seeds and where the calendar and recent work stand.
 	 *
 	 * @return array<int, array<string, mixed>> The seeds.
 	 */
-	private static function workingDayRow(IL10N $l10n, string $heading, array $lead, int $width, int $column): array {
-		$seeds = [self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $heading)];
-		foreach ($lead as $seed) {
-			$seeds[] = $seed;
-		}
+	private static function workingDayRow(IL10N $l10n, WorkingDayLayout $layout): array {
+		return [
+			self::heading(grid: [0, 6, 12, 1], title: $l10n->t('At work today'), description: $layout->heading),
+			...$layout->lead,
+			self::calendarToday(l10n: $l10n, layout: $layout),
+			self::recentWork(l10n: $l10n, layout: $layout),
+		];
+	}//end workingDayRow()
 
-		$seeds[] = self::widget(type: 'calendar', grid: [$column, 7, $width, 7], title: $l10n->t('Calendar today'), content: [
+	/**
+	 * Today's calendar, as an agenda list of the personal calendar.
+	 *
+	 * @param IL10N            $l10n   Translates the title.
+	 * @param WorkingDayLayout $layout Where the calendar stands.
+	 *
+	 * @return array<string, mixed> The seed.
+	 */
+	private static function calendarToday(IL10N $l10n, WorkingDayLayout $layout): array {
+		return self::widget(type: 'calendar', grid: [$layout->column, 7, $layout->width, 7], title: $l10n->t('Calendar today'), content: [
 			'viewMode' => 'agenda',
 			'daysAhead' => 0,
 			'internalCalendars' => ['personal'],
@@ -270,14 +292,25 @@ final class StartPageWidgetSeeds {
 			'showActions' => false,
 			'agendaLayout' => 'list',
 		]);
-		$seeds[] = self::widget(type: 'recent-work', grid: [$column + $width, 7, $width, 7], title: $l10n->t('Pick up where you left off'), content: [
+	}//end calendarToday()
+
+	/**
+	 * Recent work, right of the calendar.
+	 *
+	 * @param IL10N            $l10n   Translates the title.
+	 * @param WorkingDayLayout $layout Where the calendar stands; recent work follows it.
+	 *
+	 * @return array<string, mixed> The seed.
+	 */
+	private static function recentWork(IL10N $l10n, WorkingDayLayout $layout): array {
+		$grid = [($layout->column + $layout->width), 7, $layout->width, 7];
+
+		return self::widget(type: 'recent-work', grid: $grid, title: $l10n->t('Pick up where you left off'), content: [
 			'limit' => 6,
 			'showActions' => false,
 			'apps' => ['files', 'deck', 'dav'],
 		]);
-
-		return $seeds;
-	}//end workingDayRow()
+	}//end recentWork()
 
 	/**
 	 * The organisation's news and its people.

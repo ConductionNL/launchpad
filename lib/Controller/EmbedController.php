@@ -29,14 +29,11 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
-use OCA\LaunchPad\Service\Embed\RateLimitService;
-use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -44,7 +41,6 @@ use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
-use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 
 /**
@@ -61,18 +57,14 @@ class EmbedController extends Controller {
 	 * @param EmbedRequestContext   $context   The admitted token.
 	 * @param EmbedGate             $gate      The subject and origin checks.
 	 * @param EmbedRenderService    $renderer  The subject and page.
-	 * @param RateLimitService      $limits    The token buckets.
-	 * @param UsageTelemetryService $telemetry The usage events.
-	 * @param ITimeFactory          $time      The clock.
+	 * @param EmbedMeter            $meter     The rate limit and the usage events.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly EmbedRequestContext $context,
 		private readonly EmbedGate $gate,
 		private readonly EmbedRenderService $renderer,
-		private readonly RateLimitService $limits,
-		private readonly UsageTelemetryService $telemetry,
-		private readonly ITimeFactory $time,
+		private readonly EmbedMeter $meter,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -95,10 +87,10 @@ class EmbedController extends Controller {
 	#[AnonRateLimit(limit: 300, period: 60)]
 	public function render(string $subjectType, string $subjectId): Response {
 		$token    = $this->admitted(subjectType: $subjectType, subjectId: $subjectId);
-		$verdict  = $this->spend(token: $token, eventType: 'pageView');
+		$verdict  = $this->meter->spend(token: $token, eventType: 'pageView', request: $this->request);
 		$response = $this->renderer->page(subjectType: $subjectType, subjectId: $subjectId, token: $token);
-		$this->limitHeaders(response: $response, verdict: $verdict);
-		$this->record(token: $token, eventType: 'pageView', status: Http::STATUS_OK);
+		$this->meter->limitHeaders(response: $response, verdict: $verdict);
+		$this->meter->record(token: $token, eventType: 'pageView', status: Http::STATUS_OK, request: $this->request);
 
 		return $response;
 	}//end render()
@@ -122,7 +114,7 @@ class EmbedController extends Controller {
 	#[AnonRateLimit(limit: 600, period: 60)]
 	public function data(string $subjectType, string $subjectId): Response {
 		$token   = $this->admitted(subjectType: $subjectType, subjectId: $subjectId);
-		$verdict = $this->spend(token: $token, eventType: 'widgetRendered');
+		$verdict = $this->meter->spend(token: $token, eventType: 'widgetRendered', request: $this->request);
 		$filters = $this->request->getParam('filters', []);
 		if (is_array($filters) === false) {
 			$filters = [];
@@ -130,13 +122,13 @@ class EmbedController extends Controller {
 
 		$payload = $this->renderer->render(subjectType: $subjectType, subjectId: $subjectId, token: $token, requestFilters: $filters);
 		if ($payload === null) {
-			$this->record(token: $token, eventType: 'widgetRendered', status: Http::STATUS_NOT_FOUND);
+			$this->meter->record(token: $token, eventType: 'widgetRendered', status: Http::STATUS_NOT_FOUND, request: $this->request);
 			return new JSONResponse(data: ['error' => 'not_found', 'message' => 'The embedded resource no longer exists'], statusCode: Http::STATUS_NOT_FOUND);
 		}
 
 		$response = new JSONResponse(data: $this->renderer->inReaderLanguage(payload: $payload, language: (string)$this->request->getParam('lang', '')));
-		$this->limitHeaders(response: $response, verdict: $verdict);
-		$this->record(token: $token, eventType: 'widgetRendered', status: Http::STATUS_OK);
+		$this->meter->limitHeaders(response: $response, verdict: $verdict);
+		$this->meter->record(token: $token, eventType: 'widgetRendered', status: Http::STATUS_OK, request: $this->request);
 
 		return $response;
 	}//end data()
@@ -167,76 +159,4 @@ class EmbedController extends Controller {
 
 		return $token;
 	}//end admitted()
-
-	/**
-	 * Take one request from the token's bucket, or refuse with 429. A refused
-	 * request is still written as a usage event with status 429.
-	 *
-	 * @param EmbedToken $token     The token.
-	 * @param string     $eventType The event the request would have been.
-	 *
-	 * @return array{allowed: bool, limit: int, remaining: int, retryAfter: int, resetAt: int}
-	 *
-	 * @throws EmbedRefusalException When the bucket is empty.
-	 *
-	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-007--rate-limiting-and-request-budgeting-per-token
-	 */
-	private function spend(EmbedToken $token, string $eventType): array {
-		$verdict = $this->limits->checkRateLimit(tokenId: $token->id, policy: $token->rateLimitPolicy, now: (float)$this->time->getTime());
-		if ($verdict['allowed'] === true) {
-			return $verdict;
-		}
-
-		$this->record(token: $token, eventType: $eventType, status: Http::STATUS_TOO_MANY_REQUESTS);
-		throw new EmbedRefusalException(
-			status: Http::STATUS_TOO_MANY_REQUESTS,
-			body: $this->limits->refusalBody(verdict: $verdict),
-			headers: [
-				'Retry-After'         => (string)$verdict['retryAfter'],
-				'RateLimit-Limit'     => (string)$verdict['limit'],
-				'RateLimit-Remaining' => '0',
-				'RateLimit-Reset'     => (string)$verdict['retryAfter'],
-			]
-		);
-	}//end spend()
-
-	/**
-	 * The RateLimit headers of an answered request; the reset is the seconds
-	 * until the bucket is full again.
-	 *
-	 * @param Response                                                                  $response The response.
-	 * @param array{allowed: bool, limit: int, remaining: int, retryAfter: int, resetAt: int} $verdict  The bucket verdict.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-007--rate-limiting-and-request-budgeting-per-token
-	 */
-	private function limitHeaders(Response $response, array $verdict): void {
-		$response->addHeader('RateLimit-Limit', (string)$verdict['limit']);
-		$response->addHeader('RateLimit-Remaining', (string)$verdict['remaining']);
-		$response->addHeader('RateLimit-Reset', (string)max(0, ($verdict['resetAt'] - $this->time->getTime())));
-	}//end limitHeaders()
-
-	/**
-	 * Write the answer as a usage event.
-	 *
-	 * @param EmbedToken $token     The token.
-	 * @param string     $eventType The event type.
-	 * @param int        $status    The status answered.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
-	 */
-	private function record(EmbedToken $token, string $eventType, int $status): void {
-		$this->telemetry->record(
-			tokenId: $token->id,
-			answer: new EmbedAnswer(
-				eventType: $eventType,
-				status: $status,
-				latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
-			),
-			visit: $this->context->visit(request: $this->request)
-		);
-	}//end record()
 }//end class

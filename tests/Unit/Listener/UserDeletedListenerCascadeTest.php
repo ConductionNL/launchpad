@@ -31,6 +31,7 @@ use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\UserDeletedListener;
+use OCA\LaunchPad\Listener\UserDeletionMappers;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\EventDispatcher\IEventDispatcher;
@@ -57,6 +58,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 #[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(\OCA\LaunchPad\Listener\UserDeletionMappers::class)]
 class UserDeletedListenerCascadeTest extends TestCase {
 
 	/** @var DashboardShareMapper&MockObject */
@@ -122,9 +124,7 @@ class UserDeletedListenerCascadeTest extends TestCase {
 	 */
 	private function listener(bool $withDispatcher = true): UserDeletedListener {
 		return new UserDeletedListener(
-			shareMapper: $this->shareMapper,
-			dashboardMapper: $this->dashboardMapper,
-			placementMapper: $this->placementMapper,
+			mappers: new UserDeletionMappers(shares: $this->shareMapper, dashboards: $this->dashboardMapper, placements: $this->placementMapper),
 			shareService: $this->shareService,
 			groupManager: $this->groupManager,
 			userManager: $this->userManager,

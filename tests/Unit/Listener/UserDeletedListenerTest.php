@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Listener\UserDeletedListener;
+use OCA\LaunchPad\Listener\UserDeletionMappers;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IDBConnection;
@@ -92,9 +93,7 @@ class UserDeletedListenerTest extends TestCase {
 		$this->db->method('commit');
 
 		$this->listener = new UserDeletedListener(
-			shareMapper: $this->shareMapper,
-			dashboardMapper: $this->dashboardMapper,
-			placementMapper: $this->placementMapper,
+			mappers: new UserDeletionMappers(shares: $this->shareMapper, dashboards: $this->dashboardMapper, placements: $this->placementMapper),
 			shareService: $this->shareService,
 			groupManager: $this->groupManager,
 			userManager: $this->userManager,
@@ -563,9 +562,7 @@ class UserDeletedListenerTest extends TestCase {
 			);
 
 			$listener = new UserDeletedListener(
-				shareMapper: $shares,
-				dashboardMapper: $dashboards,
-				placementMapper: $placements,
+				mappers: new UserDeletionMappers(shares: $shares, dashboards: $dashboards, placements: $placements),
 				shareService: $service,
 				groupManager: $this->groupManager,
 				userManager: $users,

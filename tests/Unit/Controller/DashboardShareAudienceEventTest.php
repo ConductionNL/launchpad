@@ -104,19 +104,40 @@ class DashboardShareAudienceEventTest extends TestCase {
 	}//end testAddingAndReplacingNameTheDashboard()
 
 	/**
-	 * Revoking names the owner, whose dashboards it can reach.
+	 * Revoking names each dashboard whose share it removed, and no other.
 	 *
 	 * @return void
 	 */
-	public function testRevokingNamesTheOwner(): void {
-		$this->service->method('revokeAllForRecipient')->willReturn(2);
+	public function testRevokingNamesEachChangedDashboard(): void {
+		$this->service->method('removeShare')->willReturn(7);
+		$this->service->method('revokeAllForRecipient')->willReturn([4, 9]);
 
 		$this->controller->destroy(shareId: 3);
 		$this->controller->revokeForRecipient(shareType: 'user', shareWith: 'bob');
 
-		$expected = new DashboardAudienceChangedEvent(ownerId: 'alice');
-		$this->assertEquals(expected: [$expected, $expected], actual: $this->events);
-	}//end testRevokingNamesTheOwner()
+		$this->assertEquals(
+			expected: [
+				new DashboardAudienceChangedEvent(dashboardId: 7),
+				new DashboardAudienceChangedEvent(dashboardId: 4),
+				new DashboardAudienceChangedEvent(dashboardId: 9),
+			],
+			actual: $this->events
+		);
+	}//end testRevokingNamesEachChangedDashboard()
+
+	/**
+	 * A revocation that removed no share announces nothing.
+	 *
+	 * @return void
+	 */
+	public function testARevocationThatRemovedNothingAnnouncesNothing(): void {
+		$this->service->method('revokeAllForRecipient')->willReturn([]);
+
+		$response = $this->controller->revokeForRecipient(shareType: 'user', shareWith: 'bob');
+
+		$this->assertSame(expected: ['deleted' => 0], actual: $response->getData());
+		$this->assertSame(expected: [], actual: $this->events);
+	}//end testARevocationThatRemovedNothingAnnouncesNothing()
 
 	/**
 	 * A refused change announces nothing.

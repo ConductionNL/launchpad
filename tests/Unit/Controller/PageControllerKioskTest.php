@@ -45,6 +45,7 @@ use ReflectionMethod;
 #[CoversClass(PageController::class)]
 #[UsesClass(PageSources::class)]
 #[UsesClass(PageSettingsSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]

@@ -250,10 +250,7 @@ class ResourceService {
 		}
 
 		// Cross-check raster MIME (SVG short-circuits inside validate).
-		$this->mimeValidator->validate(
-			declaredType: $declaredType,
-			bytes: $bytes
-		);
+		$this->mimeValidator->validate(declaredType: $declaredType, bytes: $bytes);
 
 		return $bytes;
 	}//end checkedImageBytes()

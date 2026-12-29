@@ -21,7 +21,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RoleFeaturePermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/WidgetApiController.php"/>
-  <violation rule="PHPMD\Rule\Design\LongParameterList" file="lib/Controller/AdminController.php" method="updateSettings"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Db/DashboardMapper.php"/>

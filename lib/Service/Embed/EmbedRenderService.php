@@ -25,17 +25,14 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service\Embed;
 
-use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\ContainerChildKeys;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
-use OCA\LaunchPad\Service\ImageHostService;
 use OCA\LaunchPad\Service\PlacementReader;
 use OCA\LaunchPad\Service\ReaderTexts;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Http\TemplateResponse;
 
 /**
@@ -52,20 +49,20 @@ class EmbedRenderService {
 	 * @param WidgetPlacementMapper   $widgets    The widget placements.
 	 * @param TenantThemeService      $themes     The tenant themes.
 	 * @param ScopeEnforcementService $scopes     The scope decisions.
+	 * @param EmbedPage               $pages      The page that frames an embed.
 	 * @param ConditionalServiceInterface|null $visibility Applies the widget visibility rules.
 	 * @param ReaderTexts|null                 $readerTexts Resolves the widget texts to the embed's language (REQ-WTL-003).
 	 * @param PlacementReader|null    $reader     The published version (publication-is-a-version REQ-PUB-003).
-	 * @param ImageHostService|null   $imageHosts What image widgets may load from (REQ-ASET-023).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboards,
 		private readonly WidgetPlacementMapper $widgets,
 		private readonly TenantThemeService $themes,
 		private readonly ScopeEnforcementService $scopes,
+		private readonly EmbedPage $pages,
 		private readonly ?ConditionalServiceInterface $visibility = null,
 		private readonly ?ReaderTexts $readerTexts = null,
 		private readonly ?PlacementReader $reader = null,
-		private readonly ?ImageHostService $imageHosts = null,
 	) {
 	}//end __construct()
 
@@ -259,12 +256,7 @@ class EmbedRenderService {
 	}//end render()
 
 	/**
-	 * The page that frames an embed: the bare base layout (no navigation),
-	 * the tenant theme's :root block, and the token's host origins as the only
-	 * frame ancestors. X-Frame-Options stays as the legacy fallback (3.5).
-	 * The page URL can carry the token (`?token=`), so the Referer it sends is
-	 * only ever its origin, never that URL (`strict-origin`): the token does
-	 * not reach access logs through the requests the page makes.
+	 * The page that frames an embed (see EmbedPage::build()).
 	 *
 	 * @param string     $subjectType `widget` or `dashboard`.
 	 * @param string     $subjectId   Its id.
@@ -275,75 +267,8 @@ class EmbedRenderService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
 	 */
 	public function page(string $subjectType, string $subjectId, EmbedToken $token): TemplateResponse {
-		$logo     = $this->themeLogo(themeId: $token->tenantThemeId);
-		$response = new TemplateResponse(
-			appName: Application::APP_ID,
-			templateName: 'embed',
-			params: [
-				'subjectType' => $subjectType,
-				'subjectId'   => $subjectId,
-				'themeCss'    => $this->themes->rootCss(themeId: $token->tenantThemeId),
-				'themeLogo'   => $logo,
-			],
-			renderAs: TemplateResponse::RENDER_AS_BASE
-		);
-
-		$csp = new ContentSecurityPolicy();
-		$csp->addAllowedImageDomain(domain: 'data:');
-		if ($logo !== null) {
-			$csp->addAllowedImageDomain(domain: $logo['origin']);
-		}
-		foreach ($token->hostOrigins as $origin) {
-			$csp->addAllowedFrameAncestorDomain(domain: (string)$origin);
-		}
-
-		$response->setContentSecurityPolicy(csp: $csp);
-		$response->addHeader('X-Frame-Options', 'SAMEORIGIN');
-
-		// A refused external image says why in the embed too (REQ-ASET-023).
-		$this->imageHosts?->provideImageSites();
-
-		$response->addHeader('X-Content-Type-Options', 'nosniff');
-		$response->addHeader('Referrer-Policy', 'strict-origin');
-
-		return $response;
+		return $this->pages->build(subject: ['subjectType' => $subjectType, 'subjectId' => $subjectId], token: $token);
 	}//end page()
-
-	/**
-	 * The theme's logo for the embed header (5.5): its https URL, the theme's
-	 * name as its text alternative and the URL's origin for the image CSP, or
-	 * null when the token has no theme or the theme no usable logo.
-	 *
-	 * @param string|null $themeId The token's theme.
-	 *
-	 * @return array{url: string, name: string, origin: string}|null
-	 *
-	 * @spec openspec/specs/embedded-analytics/spec.md#requirement-req-emb-005--per-tenant-theming-via-css-variables
-	 */
-	private function themeLogo(?string $themeId): ?array {
-		if ($themeId === null || $themeId === '') {
-			return null;
-		}
-
-		$theme = $this->themes->getTheme(id: $themeId);
-		$url   = ($theme->logoUrl ?? '');
-		$host  = parse_url($url, PHP_URL_HOST);
-		if (str_starts_with($url, 'https://') === false || is_string($host) === false || $host === '') {
-			return null;
-		}
-
-		$origin = 'https://'.$host;
-		$port   = parse_url($url, PHP_URL_PORT);
-		if (is_int($port) === true) {
-			$origin .= ':'.$port;
-		}
-
-		return [
-			'url'    => $url,
-			'name'   => $theme->name,
-			'origin' => $origin,
-		];
-	}//end themeLogo()
 
 	/**
 	 * What every embed payload carries: the scope the frontend honours, the

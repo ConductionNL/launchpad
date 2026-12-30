@@ -102,6 +102,8 @@ class CustomCssService {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such dashboard.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CustomCssSanitiser is a stateless helper of pure functions.
 	 */
 	public function setDashboardCss(string $uuid, string $css): array {
 		$dashboard = $this->dashboards->findByUuid(uuid: $uuid);

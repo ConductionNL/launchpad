@@ -27,6 +27,7 @@ use OCA\LaunchPad\Db\MetadataField;
 use OCA\LaunchPad\Db\MetadataFieldMapper;
 use OCA\LaunchPad\Db\MetadataValueMapper;
 use OCA\LaunchPad\Service\ActionAuthService;
+use OCA\LaunchPad\Service\MetadataFieldShape;
 use OCA\LaunchPad\Service\MetadataService;
 use OCA\LaunchPad\Service\MetadataValidationService;
 use OCA\LaunchPad\Service\RequestGuard;
@@ -44,9 +45,11 @@ use Psr\Log\NullLogger;
 
 /**
  * The metadata field rows of the admin endpoints, case by case.
+ * @uses \OCA\LaunchPad\Service\MetadataFieldShape
  */
 #[CoversClass(\OCA\LaunchPad\Controller\MetadataAdminController::class)]
 #[CoversClass(\OCA\LaunchPad\Service\MetadataService::class)]
+#[UsesClass(MetadataFieldShape::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Db\MetadataField::class)]

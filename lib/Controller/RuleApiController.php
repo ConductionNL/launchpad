@@ -21,6 +21,7 @@ namespace OCA\LaunchPad\Controller;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\PermissionService;
@@ -111,6 +112,7 @@ class RuleApiController extends Controller {
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-8
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 * @SuppressWarnings(PHPMD.StaticAccess) RuleEffect::fromIncludeFlag is the enum's named constructor for the request flag.
 	 */
 	#[NoAdminRequired]
 	public function addRule(
@@ -138,7 +140,7 @@ class RuleApiController extends Controller {
 				placementId: $placementId,
 				ruleType: (string) $ruleType,
 				ruleConfig: (array) $ruleConfig,
-				isInclude: $isInclude ?? true
+				effect: RuleEffect::fromIncludeFlag(isInclude: $isInclude)
 			);
 
 			return $this->context->responseHelper->success(

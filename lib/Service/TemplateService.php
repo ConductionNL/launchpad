@@ -93,6 +93,8 @@ class TemplateService {
 	 *
 	 * @return Dashboard The built dashboard entity.
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	private function buildDashboardFromTemplate(
 		string $userId,

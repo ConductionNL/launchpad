@@ -24,6 +24,7 @@ namespace Unit\Service\Confluence;
 use OCA\LaunchPad\Service\Confluence\ParsedArchive;
 use OCA\LaunchPad\Service\Confluence\ParsedPage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * @spec openspec/specs/confluence-html-import/spec.md
  */
 #[CoversClass(ParsedArchive::class)]
+#[UsesClass(ParsedPage::class)]
 final class ParsedArchiveTest extends TestCase {
 
 	/**

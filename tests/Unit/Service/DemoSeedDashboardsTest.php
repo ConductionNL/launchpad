@@ -50,6 +50,8 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
 #[UsesClass(\OCA\LaunchPad\Service\CustomCssSanitiser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SeedPlacementBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\SeededDashboardSettings::class)]
 class DemoSeedDashboardsTest extends TestCase {
 
 	private DashboardMapper&MockObject $dashboardMapper;

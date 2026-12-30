@@ -1,0 +1,38 @@
+## MODIFIED Requirements
+
+### Requirement: REQ-DWMS-003 Reports the product ships
+
+The system MUST ship its reports as templates of OpenRegister's report engine,
+each in the app that owns the register the report reads: an id, a title, a
+description, the sections to compute and their rendering. Launchpad MUST NOT
+compute report figures itself. The templates MUST be listed in a gallery, MUST
+be runnable without composing a dashboard, and MUST NOT be editable in place. A
+report whose registers or schemas are absent MUST be listed as unavailable with
+the missing names, and MUST NOT error when opened. A result MUST be saveable as
+an ordinary dashboard owned by the user who saved it.
+
+Candidate C-reporting-2, `could`, one driven passer (glpi).
+
+#### Scenario: Each definition has an owner
+
+- **GIVEN** the definitions launchpad shipped in `lib/Settings/reports.json`
+- **WHEN** the reports move to the report engine
+- **THEN** each one exists as a template in the app that owns the register it reads, or is dropped with a reason in this change
+
+#### Scenario: Same figures
+
+- **GIVEN** a fixture and launchpad's output per definition before the move
+- **WHEN** the new templates render on the same fixture
+- **THEN** the figures are equal
+
+#### Scenario: A report runs on a fresh instance
+
+- **GIVEN** a new instance with no dashboards
+- **WHEN** an administrator opens the report gallery and runs "Open cases by handler"
+- **THEN** the report renders without anything being composed first
+
+#### Scenario: A report whose schema is missing says so
+
+- **GIVEN** a report declaring a schema the instance has not installed
+- **WHEN** the gallery is opened
+- **THEN** the report is listed as unavailable and names the missing schema

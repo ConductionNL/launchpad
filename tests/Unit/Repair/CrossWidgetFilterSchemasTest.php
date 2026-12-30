@@ -92,7 +92,7 @@ class CrossWidgetFilterSchemasTest extends TestCase {
 	public function testTheFilterEventSchemaJoinsTheRegisterAndNoSavedViewSchemaShips(): void {
 		[$data, $version] = $this->imported;
 
-		$this->assertSame(expected: '1.0.8', actual: $version, message: 'existing installs only take new schemas on a version change');
+		$this->assertSame(expected: '1.0.9', actual: $version, message: 'existing installs only take new schemas on a version change');
 		$this->assertSame(
 			expected: [
 				'dashboard', 'scheduled_export', 'render_target', 'recipient', 'scheduled_export_run', 'status_report',

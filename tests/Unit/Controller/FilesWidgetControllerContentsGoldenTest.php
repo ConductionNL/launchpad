@@ -60,7 +60,6 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FilesWidgetFolders::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FilesWidgetMimeFilter::class)]
-#[UsesClass(\OCA\LaunchPad\Service\FilesWidgetUploads::class)]
 class FilesWidgetControllerContentsGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/files-widget-contents.json';

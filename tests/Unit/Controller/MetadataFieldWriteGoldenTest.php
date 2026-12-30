@@ -54,7 +54,6 @@ use Psr\Log\NullLogger;
 #[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Db\MetadataField::class)]
 #[UsesClass(\OCA\LaunchPad\Service\RequestGuard::class)]
-#[UsesClass(\OCA\LaunchPad\Service\MetadataFieldShape::class)]
 class MetadataFieldWriteGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/metadata-field-write.json';

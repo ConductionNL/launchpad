@@ -64,9 +64,6 @@ use ReflectionProperty;
 #[UsesClass(ScopeEnforcementService::class)]
 #[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
 #[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
-#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
-#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
-#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
 class EmbedControllerTest extends TestCase {
 
 	private EmbedRenderService&MockObject $renderer;

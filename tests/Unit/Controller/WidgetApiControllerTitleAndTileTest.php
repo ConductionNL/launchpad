@@ -270,8 +270,8 @@ class WidgetApiControllerTitleAndTileTest extends TestCase {
 				return ['widgetContent' => $this->content];
 			}//end jsonSerialize()
 		};
-		$extract    = new \ReflectionMethod(\OCA\LaunchPad\Controller\CalendarWidgetEndpoint::class, 'extractCalendarConfig');
-		$controller = (new \ReflectionClass(\OCA\LaunchPad\Controller\CalendarWidgetEndpoint::class))->newInstanceWithoutConstructor();
+		$extract    = new \ReflectionMethod(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class, 'extractCalendarConfig');
+		$controller = (new \ReflectionClass(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class))->newInstanceWithoutConstructor();
 
 		$this->assertSame(
 			expected: ['internalCalendars' => ['team'], 'externalIcsUrls' => [], 'viewMode' => 'week', 'daysAhead' => 7, 'colorByCalendar' => true],

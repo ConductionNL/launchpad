@@ -1,9 +1,9 @@
 <?php
 
 /**
- * CalendarWidgetEndpoint
+ * WidgetDataEndpoints
  *
- * The calendar widget's two read endpoints, behind WidgetApiController.
+ * The news and calendar widgets' read endpoints, behind WidgetApiController.
  *
  * @category  Controller
  * @package   OCA\LaunchPad\Controller
@@ -27,12 +27,12 @@ use OCP\AppFramework\Http\JSONResponse;
 use Throwable;
 
 /**
- * Answers the calendar events and the calendar picker of the calendar widget
- * (REQ-CAL-002, REQ-CAL-003). The routes stay on WidgetApiController.
+ * Answers the news items and the calendar events and picker of the widgets
+ * (REQ-NEWS-003, REQ-CAL-002, REQ-CAL-003). The routes stay on WidgetApiController.
  *
  * @spec openspec/specs/calendar-widget/spec.md
  */
-class CalendarWidgetEndpoint {
+class WidgetDataEndpoints {
 	use RespondsWithErrors;
 	use WidgetRequestRefusals;
 
@@ -299,4 +299,70 @@ class CalendarWidgetEndpoint {
 			)
 		);
 	}//end nonEmptyStrings()
+
+	/**
+	 * The news items of a placement: refuses an unpermitted caller or a limit
+	 * outside [1, 50], else answers with the items.
+	 *
+	 * @param int      $placementId Placement entity id.
+	 * @param int|null $limit       Optional caller cap (default 10).
+	 *
+	 * @return JSONResponse The items, or the refusal.
+	 *
+	 * @spec openspec/specs/widgets/spec.md
+	 */
+	public function newsItems(int $placementId, ?int $limit): JSONResponse {
+		$refusal = $this->actionRefusal(action: 'widget.news-items');
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		return $this->newsFor(placementId: $placementId, limit: self::effectiveNewsLimit(limit: $limit));
+	}//end newsItems()
+
+	/**
+	 * The news limit to use: 10 when none was given.
+	 *
+	 * @param int|null $limit The requested limit.
+	 *
+	 * @return int The limit.
+	 */
+	private static function effectiveNewsLimit(?int $limit): int {
+		if ($limit === null) {
+			return 10;
+		}
+
+		return $limit;
+	}//end effectiveNewsLimit()
+
+	/**
+	 * Check the limit and the view permission, then answer with the news
+	 * items.
+	 *
+	 * @param int $placementId The placement ID.
+	 * @param int $limit       The effective limit.
+	 *
+	 * @return JSONResponse The items, or the refusal.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 */
+	private function newsFor(int $placementId, int $limit): JSONResponse {
+		if ($limit < 1 || $limit > 50) {
+			return $this->failure(message: 'limit out of range (1..50)', statusCode: Http::STATUS_BAD_REQUEST);
+		}
+
+		// M1: data-fetch endpoints only need view permission; canStyleWidget
+		// blocks VIEW_ONLY users who are legitimate consumers of this data.
+		$refusal = $this->placementViewRefusal(placementId: $placementId);
+		if ($refusal !== null) {
+			return $refusal;
+		}
+
+		$payload = $this->sources->newsWidgetService->getItemsForPlacement(
+			placementId: $placementId,
+			limit: $limit
+		);
+
+		return $this->context->responseHelper->success(data: $payload);
+	}//end newsFor()
 }//end class

@@ -709,8 +709,8 @@ class WidgetApiControllerDataEndpointsTest extends TestCase {
 	 * @return void
 	 */
 	public function testCalendarConfigAndRangeParsing(): void {
-		$controller = (new \ReflectionClass(\OCA\LaunchPad\Controller\CalendarWidgetEndpoint::class))->newInstanceWithoutConstructor();
-		$extract    = new \ReflectionMethod(\OCA\LaunchPad\Controller\CalendarWidgetEndpoint::class, 'extractCalendarConfig');
+		$controller = (new \ReflectionClass(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class))->newInstanceWithoutConstructor();
+		$extract    = new \ReflectionMethod(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class, 'extractCalendarConfig');
 		$withJson   = $this->makePlacement(content: ['internalCalendars' => ['a', '', 7], 'externalIcsUrls' => ['', 'https://x.test/a.ics'], 'viewMode' => 'week', 'daysAhead' => '9', 'colorByCalendar' => 0]);
 		$badJson    = new WidgetPlacement();
 		$badJson->setContent('{oops');
@@ -727,7 +727,7 @@ class WidgetApiControllerDataEndpointsTest extends TestCase {
 			[$extract->invoke($controller, $withJson), $extract->invoke($controller, $badJson), $extract->invoke($controller, $plain)]
 		);
 
-		$range  = new \ReflectionMethod(\OCA\LaunchPad\Controller\CalendarWidgetEndpoint::class, 'resolveCalendarRange');
+		$range  = new \ReflectionMethod(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class, 'resolveCalendarRange');
 		$answer = static function (array $result): array {
 			if ($result['error'] !== null) {
 				return [$result['error']->getStatus(), $result['error']->getData(), $result['start'], $result['end']];

@@ -59,6 +59,7 @@ use Throwable;
  */
 class WidgetApiController extends Controller {
 	use RespondsWithErrors;
+	use WidgetContentRefusals;
 	use WidgetRequestRefusals;
 
 	/**
@@ -318,40 +319,6 @@ class WidgetApiController extends Controller {
 	}//end createPlacement()
 
 	/**
-	 * Answer a refused change to the title widget with 409 (REQ-TTL-002,
-	 * REQ-TTL-003).
-	 *
-	 * @param TitleWidgetException $exception The refusal.
-	 *
-	 * @return JSONResponse The 409 response.
-	 *
-	 * @spec openspec/changes/dashboard-title-widget/specs/dashboard-title-widget/spec.md#requirement-the-title-widget-cannot-be-removed-duplicated-or-hidden-req-ttl-003
-	 */
-	private static function titleConflictResponse(TitleWidgetException $exception): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => $exception->getMessage()],
-			statusCode: Http::STATUS_CONFLICT
-		);
-	}//end titleConflictResponse()
-
-	/**
-	 * Answer content that breaks its widget type's rules with 400 and the
-	 * rule it broke (REQ-MENU-002), so the editor can say what to change.
-	 *
-	 * @param InvalidWidgetContentException $exception The validation failure.
-	 *
-	 * @return JSONResponse The 400 response.
-	 *
-	 * @spec openspec/specs/menu-widget/spec.md
-	 */
-	private static function invalidContentResponse(InvalidWidgetContentException $exception): JSONResponse {
-		return new JSONResponse(
-			data: ['error' => $exception->getMessage()],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end invalidContentResponse()
-
-	/**
 	 * Resolve the guard chain for {@see self::addWidget()}.
 	 *
 	 * Returns the JSONResponse that must be sent when the request is
@@ -461,121 +428,6 @@ class WidgetApiController extends Controller {
 	}//end mayAddWidget()
 
 	/**
-	 * Guard the mandatory-read acknowledgement fields on a placement
-	 * update.
-	 *
-	 * REQ-ACK-001: setting/changing/clearing the acknowledgement
-	 * requirement is restricted to an admin or the template owner — a
-	 * non-author who can otherwise style the widget MUST be rejected
-	 * (ADR-005, no privilege bleed through the styling gate). The guard
-	 * only engages when the payload actually touches an
-	 * acknowledgement-requirement field, so ordinary styling updates are
-	 * unaffected.
-	 *
-	 * @param int $placementId The placement being updated.
-	 *
-	 * @return JSONResponse|NULL The refusal, or NULL to proceed.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-34
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function denyAcknowledgementChange(int $placementId): ?JSONResponse {
-		if ($this->touchesAcknowledgement() === false) {
-			return null;
-		}
-
-		if ($this->access->permissionService->canManageAcknowledgement(
-			userId: (string)$this->context->userId,
-			placementId: $placementId
-		) === false
-		) {
-			return $this->context->responseHelper->forbidden(
-				message: 'Only an admin or the template owner may set an acknowledgement requirement'
-			);
-		}
-
-		return null;
-	}//end denyAcknowledgementChange()
-
-	/**
-	 * Whether the request sets any acknowledgement field.
-	 *
-	 * @return bool True when at least one acknowledgement field is present.
-	 */
-	private function touchesAcknowledgement(): bool {
-		$ackFields = [
-			'requiresAcknowledgement',
-			'acknowledgementPrompt',
-			'acknowledgementDeadline',
-			'reacknowledgeOnChange',
-			'acknowledgementContentVersion',
-		];
-
-		foreach ($ackFields as $ackField) {
-			if ($this->request->getParam(key: $ackField) !== null) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end touchesAcknowledgement()
-
-	/**
-	 * Validate the container-nesting depth of an inbound content payload.
-	 *
-	 * REQ-CONT-006. Returns the refusal response when the payload nests
-	 * containers deeper than {@see WidgetPlacementService::MAX_CONTAINER_DEPTH},
-	 * or NULL when the payload is acceptable (including when it is not a
-	 * container payload at all).
-	 *
-	 * @param mixed $content The raw `content` request parameter.
-	 *
-	 * @return JSONResponse|NULL The refusal, or NULL to proceed.
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-15
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function denyContainerDepth(mixed $content): ?JSONResponse {
-		if (is_array($content) === false) {
-			return null;
-		}
-
-		try {
-			$this->sources->placementService->validateContainerDepth(
-				content: $content
-			);
-		} catch (\InvalidArgumentException $depthError) {
-			if ($depthError->getMessage() === 'container_depth_exceeded') {
-				return $this->containerDepthExceededResponse();
-			}
-
-			return $this->context->responseHelper->error(exception: $depthError);
-		}
-
-		return null;
-	}//end denyContainerDepth()
-
-	/**
-	 * Build the canonical "container_depth_exceeded" error response
-	 * (REQ-CONT-006). HTTP 400 with the documented envelope shape:
-	 * `{status: 'error', error: 'container_depth_exceeded', maxDepth: 3}`.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-15
-	 */
-	private function containerDepthExceededResponse(): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'status' => 'error',
-				'error' => 'container_depth_exceeded',
-				'maxDepth' => WidgetPlacementService::MAX_CONTAINER_DEPTH,
-			],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end containerDepthExceededResponse()
-
-	/**
 	 * Add a tile to a dashboard.
 	 *
 	 * @param int $dashboardId Dashboard ID.
@@ -669,292 +521,9 @@ class WidgetApiController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function updatePlacement(int $placementId): JSONResponse {
-		$user = $this->context->actor->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], \OCP\AppFramework\Http::STATUS_UNAUTHORIZED);
-		}
-
-		$this->context->actor->actionAuth->requireAction($user, 'widget.update-placement');
-
-		if ($this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
-		$denial = $this->denyPlacementUpdate(placementId: $placementId);
-		if ($denial !== null) {
-			return $denial;
-		}
-
-		try {
-			return $this->updatedPlacement(placementId: $placementId);
-		} catch (CalculatedFieldValidationError | CalculatedFieldCycleError $e) {
-			// A calculated field that does not check is refused before anything is
-			// saved, with the editor's error envelope (widget-calculated-fields, task 25).
-			return new JSONResponse($e->getDetail(), \OCP\AppFramework\Http::STATUS_BAD_REQUEST);
-		} catch (StalePlacementException $e) {
-			// A colleague saved this widget first: refuse, and hand back their
-			// version so the editor can make the change again on top of it.
-			return new JSONResponse(
-				[
-					'error'     => 'stale',
-					'message'   => $e->getMessage(),
-					'placement' => $e->getCurrent()->jsonSerialize(),
-				],
-				\OCP\AppFramework\Http::STATUS_CONFLICT
-			);
-		} catch (InvalidWidgetContentException $e) {
-			return self::invalidContentResponse(exception: $e);
-		} catch (\Exception $e) {
-			return $this->context->responseHelper->error(exception: $e);
-		}
+		return (new PlacementUpdateEndpoint(request: $this->request, sources: $this->sources, access: $this->access, context: $this->context))
+			->update(placementId: $placementId);
 	}//end updatePlacement()
-
-	/**
-	 * Refuse a placement update the user may not style, one that sets an
-	 * acknowledgement requirement the user may not manage, or one whose
-	 * container content nests too deep.
-	 *
-	 * @param int $placementId The placement ID.
-	 *
-	 * @return JSONResponse|null The refusal, or NULL to proceed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 */
-	private function denyPlacementUpdate(int $placementId): ?JSONResponse {
-		if ($this->mayStyle(placementId: $placementId) === false) {
-			return $this->context->responseHelper->forbidden();
-		}
-
-		$ackDenial = $this->denyAcknowledgementChange(placementId: $placementId)
-			?? $this->denyRuleMatchChange(placementId: $placementId);
-		if ($ackDenial !== null) {
-			return $ackDenial;
-		}
-
-		// REQ-CONT-006: validate the container depth invariant on
-		// update too — a placement can grow nested children via PUT
-		// without ever going through addWidget.
-		return $this->denyContainerDepth(
-			content: $this->request->getParam(key: 'content')
-		);
-	}//end denyPlacementUpdate()
-
-	/**
-	 * Refuse a `ruleMatch` that is not `any` or `all` (400), or one set by
-	 * someone who may not edit the placement's rules (403): the dashboard
-	 * owner or an administrator, as for the rules themselves.
-	 *
-	 * @param int $placementId The placement ID.
-	 *
-	 * @return JSONResponse|null The refusal, or NULL to proceed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 */
-	private function denyRuleMatchChange(int $placementId): ?JSONResponse {
-		$ruleMatch = $this->request->getParam(key: 'ruleMatch');
-		if ($ruleMatch === null) {
-			return null;
-		}
-
-		if (in_array($ruleMatch, WidgetPlacement::RULE_MATCHES, true) === false) {
-			return $this->context->responseHelper->invalidArgument(message: 'ruleMatch must be any or all');
-		}
-
-		try {
-			$this->access->permissionService->verifyPlacementOwnership(
-				userId: (string)$this->context->userId,
-				placementId: $placementId
-			);
-		} catch (\Exception $e) {
-			return $this->context->responseHelper->forbidden(
-				message: 'Only the dashboard owner or an admin may change how the rules combine'
-			);
-		}
-
-		return null;
-	}//end denyRuleMatchChange()
-
-	/**
-	 * Whether the user may restyle a placement.
-	 *
-	 * @param int $placementId The placement ID.
-	 *
-	 * @return bool True when allowed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function mayStyle(int $placementId): bool {
-		return $this->access->permissionService->canStyleWidget(
-			userId: $this->context->userId,
-			placementId: $placementId
-		) !== false;
-	}//end mayStyle()
-
-	/**
-	 * Apply the request's placement fields and answer with the placement.
-	 *
-	 * @param int $placementId The placement ID.
-	 *
-	 * @return JSONResponse The updated placement.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor is a stateless helper of pure functions.
-	 */
-	private function updatedPlacement(int $placementId): JSONResponse {
-		$data     = (new RequestDataExtractor())->extractPlacementData(request: $this->request);
-		$warnings = [];
-		$data     = $this->keepingServerFields(placementId: $placementId, data: $data);
-
-		$compiled = null;
-		if (isset($data['calculatedFields']) === true && is_array($data['calculatedFields']) === true) {
-			$compiled = $this->compiledCalculatedFields(placementId: $placementId, data: $data);
-			$data['calculatedFields'] = $compiled['fields'];
-			$warnings = $compiled['warnings'];
-		}
-
-		$placement = $this->sources->widgetService->updatePlacement(
-			placementId: $placementId,
-			data: $data
-		);
-
-		if ($compiled !== null) {
-			$written   = $this->materialisedPlacement(placement: $placement, compiled: $compiled);
-			$placement = $written['placement'];
-			$warnings  = array_merge($warnings, $written['warnings']);
-		}
-
-		$body = $placement->jsonSerialize();
-		if ($warnings !== []) {
-			// A server-mode field that had to be downgraded (REQ-CALC-007).
-			$body['warnings'] = $warnings;
-		}
-
-		return $this->context->responseHelper->success(data: $body);
-	}//end updatedPlacement()
-
-	/**
-	 * Keep a placement's stored server-mode fields when only its source changes.
-	 *
-	 * A source change moves the widget's materialised fields with it, so its
-	 * stored fields are checked again against the new source.
-	 *
-	 * @param int                 $placementId The placement ID.
-	 * @param array<string,mixed> $data        The update request data.
-	 *
-	 * @return array<string,mixed> The update data, with the stored fields added when they must be re-checked.
-	 */
-	private function keepingServerFields(int $placementId, array $data): array {
-		if (isset($data['calculatedFields']) === true || is_array($data['content'] ?? null) === false) {
-			return $data;
-		}
-
-		$before = $this->sources->widgetService->getPlacement(placementId: $placementId);
-		if ($this->sources->calculatedFields->hasServerFields(fields: $before->getCalculatedFieldsArray()) === true) {
-			$data['calculatedFields'] = $before->getCalculatedFieldsArray();
-		}
-
-		return $data;
-	}//end keepingServerFields()
-
-	/**
-	 * Write a placement's server-mode fields to its source schema.
-	 *
-	 * Written once the widget is persisted (widget-calculated-fields, task 27);
-	 * when that downgrades fields the widget is saved again with them as client.
-	 *
-	 * @param WidgetPlacement     $placement The persisted placement.
-	 * @param array<string,mixed> $compiled  The compiled fields, with the `previous` state.
-	 *
-	 * @return array{placement: object, warnings: list<array<string,string>>} The placement to answer with and the warnings.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
-	 */
-	private function materialisedPlacement(WidgetPlacement $placement, array $compiled): array {
-		$written = $this->sources->calculatedFields->materializeForOpenRegister(
-			widget: self::calculatedWidget(placement: $placement, fields: $compiled['fields']),
-			previous: $compiled['previous']
-		);
-		if ($written['changed'] === true) {
-			$placement = $this->sources->widgetService->updatePlacement(
-				placementId: (int) $placement->getId(),
-				data: ['calculatedFields' => $written['fields']]
-			);
-		}
-
-		return ['placement' => $placement, 'warnings' => $written['warnings']];
-	}//end materialisedPlacement()
-
-	/**
-	 * The widget as the calculated-field materializer reads it: its id, its fields and its source.
-	 *
-	 * @param WidgetPlacement $placement The persisted placement.
-	 * @param mixed           $fields    The compiled calculated fields.
-	 *
-	 * @return array<string,mixed> The widget.
-	 */
-	private static function calculatedWidget(WidgetPlacement $placement, mixed $fields): array {
-		return [
-			'id'               => (string) $placement->getId(),
-			'calculatedFields' => $fields,
-			'source'           => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
-		];
-	}//end calculatedWidget()
-
-	/**
-	 * Validate a placement's new calculated fields against its dashboard and
-	 * answer them with their `returnType` set, server-mode fields that read
-	 * another source downgraded to client mode with a warning.
-	 *
-	 * A placement is created without calculated fields; they arrive through
-	 * this update, so this is where they are checked before persisting.
-	 *
-	 * @param int                $placementId The placement ID.
-	 * @param array<string,mixed> $data       The update: its `calculatedFields`, and its `content` when it
-	 *                                        changes the placement's source.
-	 *
-	 * @return array{fields: list<array<string,mixed>>, warnings: list<array<string,string>>, previous: array<string,mixed>}
-	 *         The fields to store, the warnings, and the placement's `source` and `calculatedFields` before this save.
-	 *
-	 * @throws CalculatedFieldValidationError When a field is malformed or does not type-check.
-	 * @throws CalculatedFieldCycleError      When the dashboard's fields form a cycle.
-	 *
-	 * @spec openspec/changes/widget-calculated-fields/tasks.md#task-24
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
-	 */
-	private function compiledCalculatedFields(int $placementId, array $data): array {
-		$current     = $this->sources->widgetService->getPlacement(placementId: $placementId);
-		$dashboardId = $current->getDashboardId();
-		$others      = [];
-		$keys        = [];
-		foreach ($this->sources->widgetService->getDashboardPlacements(dashboardId: $dashboardId) as $placement) {
-			$others[] = ['id' => (string) $placement->getId(), 'calculatedFields' => $placement->getCalculatedFieldsArray()];
-			$keys[(string) $placement->getId()] = (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray());
-		}
-
-		if (is_array($data['content'] ?? null) === true) {
-			$keys[(string) $placementId] = (new CalculatedFieldSources())->sourceKey(content: $data['content']);
-		}
-
-		$result = $this->sources->calculatedFields->validateAndCompile(
-			widget: ['id' => (string) $placementId, 'calculatedFields' => $data['calculatedFields']],
-			others: $others,
-			options: ['sources' => $keys, 'allowedFunctions' => $this->sources->allowedFunctions()]
-		);
-
-		$planned = $this->sources->calculatedFields->planServerFields(id: (string) $placementId, fields: $result['fields']);
-
-		return [
-			'fields'   => $planned['fields'],
-			'warnings' => array_merge($result['warnings'], $planned['warnings']),
-			'previous' => [
-				'source'           => (new CalculatedFieldSources())->sourceKey(content: $current->getContentArray()),
-				'calculatedFields' => $current->getCalculatedFieldsArray(),
-			],
-		];
-	}//end compiledCalculatedFields()
 
 	/**
 	 * Remove a widget placement.
@@ -969,87 +538,12 @@ class WidgetApiController extends Controller {
 	 * @spec openspec/specs/rest-api-reference/spec.md
 	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-36
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) CalculatedFieldService is a stateless helper of pure functions.
 	 */
 	#[NoAdminRequired]
 	public function removePlacement(int $placementId): JSONResponse {
-		$user = $this->context->actor->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], \OCP\AppFramework\Http::STATUS_UNAUTHORIZED);
-		}
-
-		$this->context->actor->actionAuth->requireAction($user, 'widget.remove-placement');
-
-		if ($this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
-		if ($this->access->permissionService->canRemoveWidget(
-			userId: $this->context->userId,
-			placementId: $placementId
-		) === false
-		) {
-			return $this->context->responseHelper->forbidden(
-				message: $this->access->permissionService->widgetRefusal(userId: $this->context->userId, placementId: $placementId)
-			);
-		}
-
-		try {
-			$warnings = $this->removeServerFields(
-				placementId: $placementId,
-				placement: $this->sources->widgetService->getPlacement(placementId: $placementId)
-			);
-
-			$this->sources->widgetService->removePlacement(
-				placementId: $placementId
-			);
-
-			return $this->context->responseHelper->success(data: self::removalBody(warnings: $warnings));
-		} catch (TitleWidgetException $e) {
-			return self::titleConflictResponse(exception: $e);
-		} catch (\Exception $e) {
-			return $this->context->responseHelper->error(exception: $e);
-		}
+		return (new PlacementRemovalEndpoint(sources: $this->sources, access: $this->access, context: $this->context))
+			->remove(placementId: $placementId);
 	}//end removePlacement()
-
-	/**
-	 * The body of a successful removal: the status, plus the cleanup warnings when there are any.
-	 *
-	 * @param list<array<string, string>> $warnings The cleanup warnings.
-	 *
-	 * @return array<string, mixed> The response body.
-	 */
-	private static function removalBody(array $warnings): array {
-		if ($warnings === []) {
-			return ['status' => 'ok'];
-		}
-
-		return ['status' => 'ok', 'warnings' => $warnings];
-	}//end removalBody()
-
-	/**
-	 * Remove the materialised calculated fields a placement leaves in its source schema.
-	 *
-	 * @param int             $placementId The placement ID.
-	 * @param WidgetPlacement $placement   The placement being removed.
-	 *
-	 * @return list<array<string, string>> The cleanup warnings, empty when there was nothing to remove.
-	 */
-	private function removeServerFields(int $placementId, WidgetPlacement $placement): array {
-		if ($this->sources->calculatedFields->hasServerFields(fields: $placement->getCalculatedFieldsArray()) === false) {
-			return [];
-		}
-
-		// The widget's materialised fields leave its source schema with it
-		// (widget-calculated-fields, task 28).
-		return $this->sources->calculatedFields->cleanupServerFields(
-			widget: [
-				'id'     => (string) $placementId,
-				'source' => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
-			]
-		);
-	}//end removeServerFields()
 
 	/**
 	 * Fetch merged news widget items for a placement (REQ-NEWS-003).
@@ -1077,59 +571,8 @@ class WidgetApiController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function newsItems(int $placementId, ?int $limit = 10): JSONResponse {
-		$refusal = $this->actionRefusal(action: 'widget.news-items');
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->newsFor(placementId: $placementId, limit: self::effectiveNewsLimit(limit: $limit));
+		return $this->dataEndpoints()->newsItems(placementId: $placementId, limit: $limit);
 	}//end newsItems()
-
-	/**
-	 * The news limit to use: 10 when none was given.
-	 *
-	 * @param int|null $limit The requested limit.
-	 *
-	 * @return int The limit.
-	 */
-	private static function effectiveNewsLimit(?int $limit): int {
-		if ($limit === null) {
-			return 10;
-		}
-
-		return $limit;
-	}//end effectiveNewsLimit()
-
-	/**
-	 * Check the limit and the view permission, then answer with the news
-	 * items.
-	 *
-	 * @param int $placementId The placement ID.
-	 * @param int $limit       The effective limit.
-	 *
-	 * @return JSONResponse The items, or the refusal.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function newsFor(int $placementId, int $limit): JSONResponse {
-		if ($limit < 1 || $limit > 50) {
-			return $this->failure(message: 'limit out of range (1..50)', statusCode: Http::STATUS_BAD_REQUEST);
-		}
-
-		// M1: data-fetch endpoints only need view permission; canStyleWidget
-		// blocks VIEW_ONLY users who are legitimate consumers of this data.
-		$refusal = $this->placementViewRefusal(placementId: $placementId);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		$payload = $this->sources->newsWidgetService->getItemsForPlacement(
-			placementId: $placementId,
-			limit: $limit
-		);
-
-		return $this->context->responseHelper->success(data: $payload);
-	}//end newsFor()
 
 	/**
 	 * The requested widgets the user's role does not permit, each logged as an audit entry.
@@ -1185,7 +628,7 @@ class WidgetApiController extends Controller {
 		string $from = '',
 		string $to = '',
 	): JSONResponse {
-		return $this->calendar()->events(placementId: $placementId, from: $from, to: $to);
+		return $this->dataEndpoints()->events(placementId: $placementId, from: $from, to: $to);
 	}//end calendarEvents()
 
 	/**
@@ -1198,15 +641,15 @@ class WidgetApiController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function calendars(): JSONResponse {
-		return $this->calendar()->calendars();
+		return $this->dataEndpoints()->calendars();
 	}//end calendars()
 
 	/**
-	 * The calendar widget's endpoints over this controller's collaborators.
+	 * The news and calendar widgets' endpoints over this controller's collaborators.
 	 *
-	 * @return CalendarWidgetEndpoint The calendar endpoint.
+	 * @return WidgetDataEndpoints The data endpoints.
 	 */
-	private function calendar(): CalendarWidgetEndpoint {
-		return new CalendarWidgetEndpoint(sources: $this->sources, access: $this->access, context: $this->context);
-	}//end calendar()
+	private function dataEndpoints(): WidgetDataEndpoints {
+		return new WidgetDataEndpoints(sources: $this->sources, access: $this->access, context: $this->context);
+	}//end dataEndpoints()
 }//end class

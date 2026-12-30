@@ -1143,7 +1143,7 @@ class DemoSeedServiceTest extends TestCase {
 		$joined   = implode(separator: "\n", array: $contents);
 		$this->assertStringContainsString(needle: '"title":"Today"', haystack: $joined);
 		$this->assertStringContainsString(needle: '"register":"dossiq"', haystack: $joined);
-		$this->assertStringContainsString(needle: '"statusRole":"in-progress"', haystack: $joined);
+		$this->assertStringContainsString(needle: '"decidedWithinTerm":true', haystack: $joined);
 	}//end testEnglishRunTranslatesInPlace()
 
 	/**

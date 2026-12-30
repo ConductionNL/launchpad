@@ -37,6 +37,7 @@ class DemoSeedParts {
 	 * @param DemoSeedFirstRun    $firstRun    The first visit of the first-run user; tour progress of the others.
 	 * @param DemoSeedFiles       $files       The shared team folder.
 	 * @param DemoSeedVariants|null $variants  Each dashboard's name and description per language (REQ-DASH-038).
+	 * @param DemoSeedCalendar|null $calendar  Today's appointments in the demo accounts' calendars.
 	 */
 	public function __construct(
 		public readonly DemoSeedAccounts $accounts,
@@ -44,6 +45,7 @@ class DemoSeedParts {
 		public readonly DemoSeedFirstRun $firstRun,
 		public readonly DemoSeedFiles $files,
 		public readonly ?DemoSeedVariants $variants = null,
+		public readonly ?DemoSeedCalendar $calendar = null,
 	) {
 	}//end __construct()
 }//end class

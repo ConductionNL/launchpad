@@ -59,6 +59,7 @@ use Throwable;
  */
 class WidgetApiController extends Controller {
 	use RespondsWithErrors;
+	use WidgetRequestRefusals;
 
 	/**
 	 * Constructor
@@ -1131,310 +1132,6 @@ class WidgetApiController extends Controller {
 	}//end newsFor()
 
 	/**
-	 * Get aggregated events for a calendar-widget placement.
-	 *
-	 * Returns merged + sorted events from internal NC calendars and
-	 * external ICS feeds configured on the placement. The date range
-	 * is mandatory and is capped at one year in the controller as a
-	 * defensive measure against runaway RRULE expansion.
-	 *
-	 * REQ-CAL-003.
-	 *
-	 * @param int $placementId The placement ID.
-	 * @param string $from ISO 8601 start.
-	 * @param string $to ISO 8601 end.
-	 *
-	 * @return JSONResponse The aggregated events payload.
-	 *
-	 * @spec openspec/specs/widgets/spec.md
-	 */
-	#[NoAdminRequired]
-	#[NoCSRFRequired]
-	public function calendarEvents(
-		int $placementId,
-		string $from = '',
-		string $to = '',
-	): JSONResponse {
-		$denial = $this->denyCalendarEvents();
-		if ($denial !== null) {
-			return $denial;
-		}
-
-		$range = $this->resolveCalendarRange(from: $from, to: $to);
-		if ($range['error'] !== null) {
-			return $range['error'];
-		}
-
-		return $this->calendarEventsIn(placementId: $placementId, range: $range);
-	}//end calendarEvents()
-
-	/**
-	 * Look the placement up, check the view permission, then answer with
-	 * its events inside the range.
-	 *
-	 * @param int                                                     $placementId The placement ID.
-	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable} $range       The resolved range.
-	 *
-	 * @return JSONResponse The events, or the refusal or error.
-	 */
-	private function calendarEventsIn(int $placementId, array $range): JSONResponse {
-		try {
-			$placement = $this->sources->widgetService->getPlacement(placementId: $placementId);
-		} catch (Throwable $exception) {
-			unset($exception);
-			return $this->failure(message: 'Placement not found', statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		// M1: data-fetch endpoint — view permission is sufficient;
-		// canStyleWidget would block VIEW_ONLY users.
-		$refusal = $this->placementViewRefusal(placementId: $placementId);
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return $this->calendarEventsOf(placement: $placement, range: $range);
-	}//end calendarEventsIn()
-
-	/**
-	 * Answer with a calendar placement's events inside the range.
-	 *
-	 * @param object                                                  $placement The calendar placement.
-	 * @param array{start: DateTimeImmutable, end: DateTimeImmutable} $range     The resolved range.
-	 *
-	 * @return JSONResponse The events, or the error.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function calendarEventsOf(object $placement, array $range): JSONResponse {
-		$config = $this->extractCalendarConfig(placement: $placement);
-
-		try {
-			$result = $this->sources->calendarService->getEvents(
-				config: $config,
-				from: $range['start']->format(format: \DATE_ATOM),
-				to: $range['end']->format(format: \DATE_ATOM)
-			);
-		} catch (\Exception $exception) {
-			return $this->context->responseHelper->error(exception: $exception);
-		}
-
-		return $this->context->responseHelper->success(data: $result);
-	}//end calendarEventsOf()
-
-	/**
-	 * Resolve the authentication / authorisation guard chain for
-	 * {@see self::calendarEvents()}.
-	 *
-	 * @return JSONResponse|NULL The refusal, or NULL to proceed.
-	 *
-	 * @spec openspec/specs/widgets/spec.md
-	 */
-	private function denyCalendarEvents(): ?JSONResponse {
-		$refusal = $this->actionRefusal(action: 'widget.calendar-events');
-		if ($refusal !== null) {
-			return $refusal;
-		}
-
-		return null;
-	}//end denyCalendarEvents()
-
-	/**
-	 * Parse, validate and cap the mandatory `from`/`to` date range of a
-	 * calendar-events request.
-	 *
-	 * The window is capped at one year (design D1) as a defensive bound
-	 * on RRULE expansion. On any validation failure the `error` member
-	 * carries the response the caller must return and `start`/`end` are
-	 * NULL.
-	 *
-	 * @param string $from ISO 8601 start.
-	 * @param string $to ISO 8601 end.
-	 *
-	 * @return array{error: JSONResponse|null, start: DateTimeImmutable|null, end: DateTimeImmutable|null}
-	 *
-	 * @spec openspec/specs/widgets/spec.md
-	 */
-	private function resolveCalendarRange(string $from, string $to): array {
-		$range = (new CalendarRangeParser())->parse(from: $from, to: $to);
-		if ($range['refusal'] !== null) {
-			return $this->rangeRefusal(message: $range['refusal']);
-		}
-
-		return [
-			'error' => null,
-			'start' => $range['start'],
-			'end' => $range['end'],
-		];
-	}//end resolveCalendarRange()
-
-	/**
-	 * List the current user's internal Nextcloud calendars so the calendar
-	 * widget's config form can offer a picker instead of free-text principal
-	 * URIs (REQ-CAL-002). Each entry carries the calendar key (the identifier
-	 * `fetchInternalEvents` filters on), display name, and colour.
-	 *
-	 * @return JSONResponse The user's calendars, or 401 when unauthenticated.
-	 *
-	 * @spec openspec/specs/calendar-widget/spec.md
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	#[NoAdminRequired]
-	#[NoCSRFRequired]
-	public function calendars(): JSONResponse {
-		$user = $this->context->actor->userSession->getUser();
-		if ($user === null || $this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
-		try {
-			$this->context->actor->actionAuth->requireAction($user, 'widget.calendar-events');
-		} catch (\OCP\AppFramework\OCS\OCSForbiddenException) {
-			return new JSONResponse(data: ['error' => 'Forbidden'], statusCode: Http::STATUS_FORBIDDEN);
-		}
-
-		try {
-			$calendars = $this->sources->calendarService->listCalendars(userId: $this->context->userId);
-		} catch (\Exception $exception) {
-			return $this->context->responseHelper->error(exception: $exception);
-		}
-
-		return $this->context->responseHelper->success(data: ['calendars' => $calendars]);
-	}//end calendars()
-
-	/**
-	 * Pull `internalCalendars`/`externalIcsUrls` arrays out of the
-	 * placement's widgetContent JSON, applying defaults.
-	 *
-	 * @param object $placement The placement entity (WidgetPlacement).
-	 *
-	 * @return array{
-	 *     internalCalendars: array<int, string>,
-	 *     externalIcsUrls: array<int, string>,
-	 *     viewMode: string,
-	 *     daysAhead: int,
-	 *     colorByCalendar: bool
-	 * }
-	 */
-	private function extractCalendarConfig(object $placement): array {
-		$widgetContent = $this->calendarWidgetContent(placement: $placement);
-
-		return [
-			'internalCalendars' => $this->nonEmptyStrings(values: (array)($widgetContent['internalCalendars'] ?? [])),
-			'externalIcsUrls' => $this->nonEmptyStrings(values: (array)($widgetContent['externalIcsUrls'] ?? [])),
-			'viewMode' => (string)($widgetContent['viewMode'] ?? 'agenda'),
-			'daysAhead' => (int)($widgetContent['daysAhead'] ?? 14),
-			'colorByCalendar' => (bool)($widgetContent['colorByCalendar'] ?? true),
-		];
-	}//end extractCalendarConfig()
-
-	/**
-	 * A range refusal: HTTP 400 with the message, no bounds.
-	 *
-	 * @param string $message The client message.
-	 *
-	 * @return array{error: JSONResponse, start: null, end: null}
-	 */
-	private function rangeRefusal(string $message): array {
-		return [
-			'error' => $this->failure(message: $message, statusCode: Http::STATUS_BAD_REQUEST),
-			'start' => null,
-			'end' => null,
-		];
-	}//end rangeRefusal()
-
-	/**
-	 * The placement's widget content as an array (decoded when stored as JSON; empty when unreadable).
-	 *
-	 * @param object $placement The widget placement.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function calendarWidgetContent(object $placement): array {
-		$serialized = [];
-		if (method_exists(object_or_class: $placement, method: 'jsonSerialize') === true) {
-			$serialized = (array)$placement->jsonSerialize();
-		}
-
-		$widgetContent = $serialized['widgetContent'] ?? $serialized['content'] ?? [];
-
-		if (is_string(value: $widgetContent) === true) {
-			$decoded = json_decode(json: $widgetContent, associative: true);
-			$widgetContent = [];
-			if (is_array(value: $decoded) === true) {
-				$widgetContent = $decoded;
-			}
-		}
-
-		return (array)$widgetContent;
-	}//end calendarWidgetContent()
-
-	/**
-	 * Every entry cast to string, empty strings dropped, re-indexed.
-	 *
-	 * @param array<int|string, mixed> $values The configured entries.
-	 *
-	 * @return string[]
-	 */
-	private function nonEmptyStrings(array $values): array {
-		return array_values(
-			array: array_filter(
-				array: array_map(callback: 'strval', array: $values),
-				callback: static fn (string $value): bool => $value !== ''
-			)
-		);
-	}//end nonEmptyStrings()
-
-	/**
-	 * The caller guard: no session user → 401, no user ID → 401, a denied
-	 * ADR-023 action → 403; NULL to proceed.
-	 *
-	 * @param string $action The action identifier to require.
-	 *
-	 * @return JSONResponse|null The refusal, or NULL.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function actionRefusal(string $action): ?JSONResponse {
-		$user = $this->context->actor->userSession->getUser();
-		if ($user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], \OCP\AppFramework\Http::STATUS_UNAUTHORIZED);
-		}
-
-		if ($this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
-		try {
-			$this->context->actor->actionAuth->requireAction($user, $action);
-		} catch (\OCP\AppFramework\OCS\OCSForbiddenException) {
-			return new JSONResponse(['error' => 'Forbidden'], \OCP\AppFramework\Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end actionRefusal()
-
-	/**
-	 * 403 when the caller may not view the placement; NULL to proceed.
-	 *
-	 * @param int $placementId The placement ID.
-	 *
-	 * @return JSONResponse|null The refusal, or NULL.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function placementViewRefusal(int $placementId): ?JSONResponse {
-		if ($this->access->permissionService->canViewPlacement(
-			userId: (string)$this->context->userId,
-			placementId: $placementId
-		) === false
-		) {
-			return $this->context->responseHelper->forbidden();
-		}
-
-		return null;
-	}//end placementViewRefusal()
-
-	/**
 	 * The requested widgets the user's role does not permit, each logged as an audit entry.
 	 *
 	 * REQ-RFP-001 s.3 / REQ-RFP-006 s.2 (Task 4).
@@ -1469,4 +1166,47 @@ class WidgetApiController extends Controller {
 
 		return $deniedWidgets;
 	}//end deniedWidgetIds()
+
+	/**
+	 * Calendar events of a placement inside the range (REQ-CAL-003).
+	 *
+	 * @param int    $placementId The placement ID.
+	 * @param string $from        ISO 8601 start.
+	 * @param string $to          ISO 8601 end.
+	 *
+	 * @return JSONResponse The aggregated events payload.
+	 *
+	 * @spec openspec/specs/widgets/spec.md
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function calendarEvents(
+		int $placementId,
+		string $from = '',
+		string $to = '',
+	): JSONResponse {
+		return $this->calendar()->events(placementId: $placementId, from: $from, to: $to);
+	}//end calendarEvents()
+
+	/**
+	 * The user's internal calendars for the calendar widget's config form (REQ-CAL-002).
+	 *
+	 * @return JSONResponse The user's calendars, or 401 when unauthenticated.
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md
+	 */
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function calendars(): JSONResponse {
+		return $this->calendar()->calendars();
+	}//end calendars()
+
+	/**
+	 * The calendar widget's endpoints over this controller's collaborators.
+	 *
+	 * @return CalendarWidgetEndpoint The calendar endpoint.
+	 */
+	private function calendar(): CalendarWidgetEndpoint {
+		return new CalendarWidgetEndpoint(sources: $this->sources, access: $this->access, context: $this->context);
+	}//end calendar()
 }//end class

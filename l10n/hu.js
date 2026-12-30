@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "A címsor szövege kötelező",
     "Section" : "Szakasz",
     "Section heading" : "Szakaszcímsor",
+    "Section heading {title}" : "Szakaszcímsor {title}",
     "{heading} divider" : "{heading} elválasztó",
     "Folder breadcrumb" : "Mappa-morzsamenü",
     "Root" : "Gyökér",

@@ -23,7 +23,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
@@ -395,7 +394,7 @@ class DashboardShareService {
 		// Update ownership.
 		$dashboard->setUserId($newUserId);
 		$dashboard->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
+			date('Y-m-d H:i:s')
 		);
 		$this->dashboardMapper->update(entity: $dashboard);
 
@@ -483,7 +482,7 @@ class DashboardShareService {
 	 * @return DashboardShare The inserted share.
 	 */
 	private function insertShare(int $dashboardId, ShareGrant $grant): DashboardShare {
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$now = date('Y-m-d H:i:s');
 
 		$share = new DashboardShare();
 		$share->setDashboardId($dashboardId);
@@ -520,7 +519,7 @@ class DashboardShareService {
 		$isUpgrade = ((self::LEVEL_ORDER[$permissionLevel] ?? 0) > (self::LEVEL_ORDER[$oldLevel] ?? 0));
 
 		$existing->setPermissionLevel($permissionLevel);
-		$existing->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+		$existing->setUpdatedAt(date('Y-m-d H:i:s'));
 
 		return [
 			'share' => $this->shareMapper->update(entity: $existing),

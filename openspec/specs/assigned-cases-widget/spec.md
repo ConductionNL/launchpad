@@ -46,6 +46,7 @@ when dossiq is enabled for the viewer. Outside edit mode a placed widget, and ev
 enabled for the viewer, SHALL be left out of the grid. Links SHALL use the id dossiq is installed under.
 
 #### Scenario: No dossiq
+@e2e exclude the CI fixture installs dossiq for the browser jobs (e2e-additional-apps), so it cannot stage an instance without it
 
 - **GIVEN** an instance without dossiq
 - **WHEN** a person opens a dashboard holding "My cases"

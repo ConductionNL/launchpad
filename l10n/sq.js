@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Teksti i kokës është i detyrueshëm",
     "Section" : "Seksion",
     "Section heading" : "Koka e seksionit",
+    "Section heading {title}" : "Koka e seksionit {title}",
     "{heading} divider" : "Ndarësi {heading}",
     "Folder breadcrumb" : "Shtegu i dosjes",
     "Root" : "Rrënja",

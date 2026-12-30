@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
 use OCA\LaunchPad\Db\MetadataField;
 use OCA\LaunchPad\Db\MetadataFieldMapper;
 use OCA\LaunchPad\Db\MetadataValueMapper;
@@ -47,13 +46,6 @@ use Psr\Log\LoggerInterface;
  */
 class MetadataService {
 	/**
-	 * Maximum field-key length (matches schema column).
-	 *
-	 * @var int
-	 */
-	private const MAX_KEY_LENGTH = 64;
-
-	/**
 	 * How `created_at` / `updated_at` are written. Both columns are
 	 * DATETIME; MySQL and MariaDB strict mode refuse ISO-8601 with a `T`
 	 * and an offset ('c'), so a field could not be defined there at all.
@@ -61,13 +53,6 @@ class MetadataService {
 	 * @var string
 	 */
 	private const DB_DATETIME = 'Y-m-d H:i:s';
-
-	/**
-	 * Maximum label length (matches schema column).
-	 *
-	 * @var int
-	 */
-	private const MAX_LABEL_LENGTH = 255;
 
 	/**
 	 * Constructor.
@@ -130,10 +115,11 @@ class MetadataService {
 	public function createFieldDefinition(string $key, string $label, string $type, array $settings=[]): MetadataField {
 		$settings += ['options' => null, 'required' => 0, 'sortOrder' => 0];
 		$options   = $settings['options'];
-		self::assertKeyShape(key: $key);
-		self::assertLabelShape(label: $label);
-		self::assertTypeShape(type: $type);
-		self::assertOptionsShape(type: $type, options: $options);
+		$shape = new MetadataFieldShape();
+		$shape->assertKey(key: $key);
+		$shape->assertLabel(label: $label);
+		$shape->assertType(type: $type);
+		$shape->assertOptions(type: $type, options: $options);
 
 		try {
 			$this->fieldMapper->findByKey(key: $key);
@@ -144,7 +130,7 @@ class MetadataService {
 			// Expected — key is free.
 		}
 
-		$now   = (new DateTime())->format(format: self::DB_DATETIME);
+		$now   = date(format: self::DB_DATETIME);
 		$field = new MetadataField();
 		$requiredFlag = 0;
 		if ($settings['required'] === 1) {
@@ -200,7 +186,7 @@ class MetadataService {
 		self::patchOptions(field: $field, patch: $patch);
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$field->setUpdatedAt((new DateTime())->format(format: self::DB_DATETIME));
+		$field->setUpdatedAt(date(format: self::DB_DATETIME));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
 		return $this->fieldMapper->update(entity: $field);
@@ -222,7 +208,7 @@ class MetadataService {
 		}
 
 		$label = (string)$patch['label'];
-		self::assertLabelShape(label: $label);
+		(new MetadataFieldShape())->assertLabel(label: $label);
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$field->setLabel($label);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -292,7 +278,7 @@ class MetadataService {
 			);
 		}
 
-		self::assertOptionsShape(type: $field->getType(), options: $options);
+		(new MetadataFieldShape())->assertOptions(type: $field->getType(), options: $options);
 		$field->setOptionsArray(options: $options);
 	}//end patchOptions()
 
@@ -657,142 +643,4 @@ class MetadataService {
 
 		return null;
 	}//end rowUuid()
-
-	/**
-	 * Validate the slug shape: lowercase alphanumeric + underscore,
-	 * 1..MAX_KEY_LENGTH characters.
-	 *
-	 * @param string $key The candidate slug.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When malformed.
-	 */
-	private static function assertKeyShape(string $key): void {
-		if ($key === '' || strlen(string: $key) > self::MAX_KEY_LENGTH) {
-			throw new InvalidMetadataFieldException(
-				message: 'Field key must be 1..' . self::MAX_KEY_LENGTH . ' characters'
-			);
-		}
-
-		if (preg_match(pattern: '/^[a-z0-9_]+$/', subject: $key) !== 1) {
-			throw new InvalidMetadataFieldException(
-				message: 'Field key must be lowercase alphanumeric with underscores only'
-			);
-		}
-	}//end assertKeyShape()
-
-	/**
-	 * Validate label length.
-	 *
-	 * @param string $label The candidate label.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When malformed.
-	 */
-	private static function assertLabelShape(string $label): void {
-		if ($label === '' || strlen(string: $label) > self::MAX_LABEL_LENGTH) {
-			throw new InvalidMetadataFieldException(
-				message: 'Field label must be 1..' . self::MAX_LABEL_LENGTH . ' characters'
-			);
-		}
-	}//end assertLabelShape()
-
-	/**
-	 * Validate that the type is in the supported enum.
-	 *
-	 * @param string $type The candidate type.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When unsupported.
-	 */
-	private static function assertTypeShape(string $type): void {
-		if (in_array(needle: $type, haystack: MetadataField::VALID_TYPES, strict: true) === false) {
-			throw new InvalidMetadataFieldException(
-				message: "Unsupported field type '" . $type . "'"
-			);
-		}
-	}//end assertTypeShape()
-
-	/**
-	 * Validate that `options` matches the type: select types REQUIRE
-	 * a non-empty string array; non-select types REQUIRE NULL.
-	 *
-	 * @param string $type The field type.
-	 * @param array<int, mixed>|null $options The candidate options (validated entry-by-entry).
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When mismatched.
-	 */
-	private static function assertOptionsShape(string $type, ?array $options): void {
-		if (self::isSelectType(type: $type) === true) {
-			self::assertSelectOptions(options: $options);
-			return;
-		}
-
-		if ($options !== null && count($options) > 0) {
-			throw new InvalidMetadataFieldException(
-				message: "Type '" . $type . "' does not support options"
-			);
-		}
-	}//end assertOptionsShape()
-
-	/**
-	 * Whether a field type takes a list of options (select / multi-select).
-	 *
-	 * @param string $type The field type.
-	 *
-	 * @return bool True for the select types.
-	 */
-	private static function isSelectType(string $type): bool {
-		return ($type === MetadataField::TYPE_SELECT
-			|| $type === MetadataField::TYPE_MULTI_SELECT);
-	}//end isSelectType()
-
-	/**
-	 * Validate the `options` array of a select / multi-select field.
-	 *
-	 * The list MUST be present, non-empty, and hold only non-empty
-	 * strings — an entry-by-entry runtime check because callers can hand
-	 * in an arbitrarily shaped decoded JSON array.
-	 *
-	 * @param array<int, mixed>|null $options The candidate options.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When missing, empty, or holding
-	 *                                       a non-string / empty entry.
-	 */
-	private static function assertSelectOptions(?array $options): void {
-		if ($options === null || count($options) === 0) {
-			throw new InvalidMetadataFieldException(
-				message: 'Select type requires non-empty options array'
-			);
-		}
-
-		self::assertOptionEntries(options: $options);
-	}//end assertSelectOptions()
-
-	/**
-	 * Validate that every option is a non-empty string.
-	 *
-	 * @param array<int, mixed> $options The candidate options.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException On a non-string or empty entry.
-	 */
-	private static function assertOptionEntries(array $options): void {
-		// Defensive runtime check: callers may pass non-string entries.
-		foreach ($options as $option) {
-			if (is_string($option) === false || $option === '') {
-				throw new InvalidMetadataFieldException(
-					message: 'Select options must be non-empty strings'
-				);
-			}
-		}
-	}//end assertOptionEntries()
 }//end class

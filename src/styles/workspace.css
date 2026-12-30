@@ -261,7 +261,8 @@
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard
 	.cn-widget-wrapper__header {
-	padding: 16px 18px 8px;
+	padding: var(--cn-board-card-head-padding, 16px 18px 8px);
+	border-bottom: var(--cn-board-card-head-rule, none);
 }
 
 /* A list card draws a hairline under its title, then its rows (LpDepartment
@@ -325,16 +326,17 @@
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard
 	.cn-widget-wrapper__title {
-	font-size: 16px;
-	font-weight: 700;
+	font-size: var(--cn-board-card-title-size, 16px);
+	font-weight: var(--cn-board-card-title-weight, 700);
 	line-height: 1.2;
+	color: var(--cn-board-card-title-color, inherit);
 }
 
 .cn-look-board
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard
 	.cn-widget-wrapper__content {
-	padding: 0 18px 12px;
+	padding: var(--cn-board-card-content-padding, 0 18px 12px);
 }
 
 /* A widget on the page ground (`styleConfig.surface: 'ground'`) draws no body
@@ -717,14 +719,18 @@
 }
 
 /* Recent work's first row rule sits 4px under the title (LpToday "Continue
-   where you were"), not the header's usual 8px. */
+   where you were"), not the header's usual 8px, unless a token set
+   moves it (`--cn-board-recent-work-head-gap`). Its rows draw that rule
+   themselves, so the header draws none, whatever `--cn-board-card-head-rule`
+   says. */
 .cn-look-board
 	.launchpad-container
 	.cn-widget-wrapper--nc-dashboard:has(
 		> .cn-widget-wrapper__content .recent-work__list
 	)
 	> .cn-widget-wrapper__header {
-	padding-bottom: 4px;
+	padding-bottom: var(--cn-board-recent-work-head-gap, 4px);
+	border-bottom: none;
 }
 
 /* A list in a card starts with a rule under the title, as the boards draw
@@ -1343,15 +1349,28 @@
 }
 
 /* Link cards in the board look (LpDemoKcc "Kennisbank"): 8px corners, a
-   hairline and a near-white ground. */
+   hairline and a near-white ground. A token set can draw them as rows under
+   a rule instead (`--cn-board-link-row-border-width: 0 0 1px`, no radius, no
+   ground), with their own padding and the gap between them. */
 .cn-look-board .launchpad-container .cn-links-widget__link--card-row {
+	padding: var(--cn-board-link-row-padding, 10px 12px);
+	border-width: var(--cn-board-link-row-border-width, 1px);
 	border-color: var(--cn-board-hairline, var(--color-border));
-	border-radius: 8px;
-	background-color: color-mix(
-		in srgb,
-		var(--color-background-hover) 30%,
-		var(--color-main-background)
+	border-radius: var(--cn-board-link-row-radius, 8px);
+	background-color: var(
+		--cn-board-link-row-background,
+		color-mix(in srgb, var(--color-background-hover) 30%, var(--color-main-background))
 	);
+}
+
+/* The links widget's own inset inside a card, which a token set can drop so
+   the rows start on the card's inset. A ground widget keeps none. */
+.cn-look-board
+	.launchpad-container
+	.launchpad-widget:not(.launchpad-widget--ground)
+	.cn-widget-wrapper--nc-dashboard
+	.cn-links-widget--card-row {
+	padding: var(--cn-board-links-padding, 12px);
 }
 
 .cn-look-board
@@ -1391,7 +1410,7 @@
 	.cn-widget-wrapper--nc-dashboard
 	.cn-links-widget--card-row
 	.cn-links-widget__items {
-	gap: 10px;
+	gap: var(--cn-board-link-row-gap, 10px);
 }
 
 /* The counter and the other KPI cards pad themselves; their card adds no inset. */

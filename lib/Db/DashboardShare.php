@@ -148,4 +148,33 @@ class DashboardShare extends Entity implements JsonSerializable {
 			'updatedAt' => $this->updatedAt,
 		];
 	}//end jsonSerialize()
+
+	/**
+	 * The user and group recipients of shares, in share order; a share
+	 * without a recipient is skipped.
+	 *
+	 * @param iterable<DashboardShare> $shares The shares.
+	 *
+	 * @return array{users: list<string>, groups: list<string>} The recipients by kind.
+	 *
+	 * @spec openspec/specs/dashboard-sharing/spec.md
+	 */
+	public static function recipientsOf(iterable $shares): array {
+		$recipients = ['users' => [], 'groups' => []];
+		foreach ($shares as $share) {
+			$with = (string)$share->getShareWith();
+			if ($with === '') {
+				continue;
+			}
+
+			$kind = 'users';
+			if ($share->getShareType() === self::SHARE_TYPE_GROUP) {
+				$kind = 'groups';
+			}
+
+			$recipients[$kind][] = $with;
+		}
+
+		return $recipients;
+	}//end recipientsOf()
 }//end class

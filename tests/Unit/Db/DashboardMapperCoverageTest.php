@@ -26,6 +26,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\Attributes\UsesTrait;
 use PHPUnit\Framework\TestCase;
@@ -38,6 +39,7 @@ use ReflectionMethod;
  * @SuppressWarnings(PHPMD.TooManyPublicMethods)
  */
 #[CoversClass(\OCA\LaunchPad\Db\DashboardMapper::class)]
+#[CoversTrait(\OCA\LaunchPad\Db\DashboardTreeQueries::class)]
 #[UsesTrait(\OCA\LaunchPad\Db\ColumnMatchQueries::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 class DashboardMapperCoverageTest extends TestCase {

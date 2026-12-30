@@ -80,21 +80,23 @@ final class MetadataFieldImport {
 	}//end forArchive()
 
 	/**
-	 * The first field key of a dashboard whose type differs from the local field's.
+	 * The first field of a dashboard whose type differs from the local field's.
 	 *
 	 * Fields that do not exist locally are not a conflict: they are created.
 	 *
 	 * @param array<int,mixed> $assignments The dashboard's `metadataFieldAssignments`.
 	 *
-	 * @return string|null The conflicting key, or null when there is none.
+	 * @return array{fieldKey: string, local: string, imported: string}|null The conflicting key with the local and the
+	 *         archive's type, or null when there is none.
 	 *
 	 * @spec openspec/specs/dashboard-export-import/spec.md#requirement-req-exim-006-metadata-field-collision-handling
 	 */
-	public function typeMismatch(array $assignments): ?string {
+	public function typeMismatch(array $assignments): ?array {
 		foreach (self::wellFormed(assignments: $assignments) as $assignment) {
 			$local = $this->localField(key: $assignment['fieldKey']);
-			if ($local !== null && (string)$local->getType() !== (string)($assignment['type'] ?? '')) {
-				return $assignment['fieldKey'];
+			$imported = (string)($assignment['type'] ?? '');
+			if ($local !== null && (string)$local->getType() !== $imported) {
+				return ['fieldKey' => $assignment['fieldKey'], 'local' => (string)$local->getType(), 'imported' => $imported];
 			}
 		}
 

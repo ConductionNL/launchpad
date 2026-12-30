@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Textul titlului este obligatoriu",
     "Section" : "Secțiune",
     "Section heading" : "Titlul secțiunii",
+    "Section heading {title}" : "Titlul secțiunii {title}",
     "{heading} divider" : "Separator {heading}",
     "Folder breadcrumb" : "Cale de navigare a dosarului",
     "Root" : "Rădăcină",

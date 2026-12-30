@@ -27,7 +27,7 @@ Rows: `build-edit-lock` (launchpad matrix).
 - **WHEN** Marieke resizes the calendar widget and Sanne moves the news widget
 - **THEN** the saved dashboard has both changes
 
-@e2e exclude covered by DashboardCoEditingTest::testChangesToDifferentWidgetsBothSurvive (phpunit)
+@e2e tests/e2e/api-direct/dashboard-co-editing.api.spec.ts (changes to different widgets both survive); also DashboardCoEditingTest::testChangesToDifferentWidgetsBothSurvive (phpunit)
 
 ### Requirement: Two changes to the same widget SHALL NOT silently replace each other
 

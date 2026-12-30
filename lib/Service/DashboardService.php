@@ -67,6 +67,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Single source of truth for CRUD + tree + publication + footer.
  * @SuppressWarnings(PHPMD.TooManyMethods)           Mode methods live next to one another for grep-ability.
  * @spec                                             openspec/specs/dashboards/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator, DashboardLook, StartPageWidgetSeeds, StarterWidgetSeeds,
+ * TileLinkTarget, DashboardHierarchies and CustomCssSanitiser are pure helpers of their arguments.
  */
 class DashboardService {
 	/**
@@ -2666,6 +2669,21 @@ class DashboardService {
 			return $dashboard;
 		}
 
+		return $this->markPublished(dashboard: $dashboard, userId: $userId, now: $now);
+	}//end publishInPlace()
+
+	/**
+	 * Move an unpublished dashboard to published, store it and announce it.
+	 *
+	 * @param Dashboard $dashboard The dashboard, not yet published.
+	 * @param string    $userId    The acting user ID.
+	 * @param string    $now       The current time, as stored.
+	 *
+	 * @return Dashboard The updated dashboard entity.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function markPublished(Dashboard $dashboard, string $userId, string $now): Dashboard {
 		$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 
 		// First-publication timestamp survives unpublish (REQ-DASH-032
@@ -2686,7 +2704,7 @@ class DashboardService {
 		$this->outlets->activity?->published(dashboard: $saved, actor: $userId);
 
 		return $saved;
-	}//end publishInPlace()
+	}//end markPublished()
 
 	/**
 	 * Transition a dashboard back to `draft` while preserving

@@ -149,11 +149,14 @@ during the initial `loadDashboards()` call.
 A seeded brand tile MUST show the organisation's logo mark as a white SVG
 (`tileIconType: 'url'`, a file under `img/` that exists), without the
 payoff and without a wordmark, on the brand's primary colour, with white text.
-The Conduction and Sendent logos are the brands' own files, unchanged in shape,
-colour and proportion: Conduction's white hex avatar from
+The Conduction and Sendent logos are the brands' own files, unchanged in shape
+and proportion: Conduction's white hex avatar from
 identity.conduction.nl/downloads and the S of Sendent's "Primary logo, white"
-from sendent.com/press-kit (published only as a PNG, so the SVG carries that
-PNG as is and crops it to the S with its viewBox):
+from sendent.com/press-kit. Sendent publishes that logo only as a PNG whose S
+is in colour, so the SVG carries that PNG as is, crops it to the S with its
+viewBox and draws it through a filter that keeps each pixel's opacity and
+paints it white. Every brand tile therefore shows a white glyph on its colour,
+as on board LpToday:
 
 | Tile | Icon | Background |
 |---|---|---|
@@ -187,6 +190,13 @@ class) MUST be restyled on upgrade; a tile its owner changed is kept.
 - **THEN** the tile MUST carry `sendent-mark-white.svg`, so the Conduction, Sendent and Nextcloud tiles all show a mark only
 
 @e2e exclude covered by RestyleSeededTilesTest::testEachBrandIsRestyledOnlyWhereAnOldSeedIsLeft and ::testTheLegacyPatternsMatchWhatOlderVersionsSeeded (phpunit)
+
+#### Scenario: The Sendent mark draws white
+- **GIVEN** the shipped `img/sendent-mark-white.svg`, which embeds Sendent's press kit PNG
+- **WHEN** a brand tile draws it on the Sendent colour
+- **THEN** every pixel of the S MUST be white, with the PNG's own opacity, and no fill or stop colour in any brand tile icon MAY be another colour than white
+
+@e2e exclude covered by DashboardServiceWidgetSeedsTest::testEverySeededTileIconIsAShippedWhiteSvg (phpunit): it fails when a brand tile icon names a colour other than white or embeds a picture without the filter that paints it white; the rendered tile is shown in the change's PR screenshot at 1440 wide
 
 ### Requirement: REQ-DWB-008 The start page is the Vandaag layout
 

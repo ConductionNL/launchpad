@@ -29,6 +29,7 @@ use OCP\L10N\IFactory;
 use OCP\Mail\IEMailTemplate;
 use OCP\Mail\IMailer;
 use OCP\Mail\IMessage;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -37,10 +38,9 @@ use RuntimeException;
  * The summary mail: its subject follows the frequency, it lists only what there is, and a mail
  * the mailer refuses is logged and answered with false.
  *
- * @covers \OCA\LaunchPad\Service\SummaryMailSender
- *
  * @spec openspec/changes/archive/2026-11-25-personal-settings-dialog/specs/personal-settings/spec.md
  */
+#[CoversClass(SummaryMailSender::class)]
 class SummaryMailSenderTest extends TestCase {
 
 	/**

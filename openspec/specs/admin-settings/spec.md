@@ -276,14 +276,14 @@ When `allow_multiple_dashboards` is false, users MUST be limited to one dashboar
 - AND alice MUST NOT be able to create additional dashboards
 - AND alice MUST be able to delete dashboards to get down to 1
 
-#### Scenario: A new template reaches only users on their first access
+#### Scenario: A new template makes no copy when a member opens LaunchPad
 - GIVEN `allowMultipleDashboards` is set to `false`
 - AND user "alice" has 1 dashboard
 - AND a new admin template targets the group of alice and of "bob", who has never opened LaunchPad
 - WHEN alice and bob open LaunchPad
-- THEN the system MUST NOT create a template copy for alice, who keeps her 1 dashboard: templates are distributed on first access only (REQ-TMPL-005), whatever this setting says
-- AND bob MUST receive the template copy as his first dashboard
-- AND an admin who wants the template on existing users' dashboards uses re-sync (REQ-TMPL-005 is unaffected by it)
+- THEN the system MUST NOT create a dashboard from the template for either of them: opening LaunchPad never copies a template (admin-templates REQ-TMPL-025), whatever this setting says
+- AND alice MUST keep exactly her 1 dashboard
+- AND a member who wants the template starts from it through New from a template (REQ-TMPL-025); an admin who wants it on the copies members already carry uses re-sync (REQ-RESYNC-001)
 
 ### Requirement: Default Permission Level Setting (REQ-ASET-005)
 

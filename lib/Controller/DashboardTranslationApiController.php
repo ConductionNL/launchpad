@@ -149,12 +149,10 @@ class DashboardTranslationApiController extends Controller {
 
 		return $this->responses->created(
 			uuid: $uuid,
-			languageCode: (string)$languageCode,
-			content: [
-				'name'             => $name,
-				'description'      => $description,
-				'copyFromLanguage' => $copyFrom,
-			]
+			draft: new TranslationVariantDraft(
+				languageCode: (string)$languageCode,
+				content: ['name' => $name, 'description' => $description, 'copyFromLanguage' => $copyFrom]
+			)
 		);
 	}//end create()
 
@@ -352,11 +350,7 @@ class DashboardTranslationApiController extends Controller {
 			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->responses->resolved(
-			uuid: $uuid,
-			dashboard: $dashboard,
-			lang: $this->request->getParam(key: 'lang')
-		);
+		return $this->responses->resolved(dashboard: $dashboard, lang: $this->request->getParam(key: 'lang'));
 	}//end resolved()
 
 	/**

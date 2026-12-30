@@ -59,6 +59,9 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(CspService::class)]
 #[UsesClass(HostOriginRefusal::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedTokenAudit::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedTokenInputValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedTokenNotifier::class)]
 class EmbedTokenServiceTest extends TestCase {
 
 	private const INPUT = [

@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Rubriktext krävs",
     "Section" : "Sektion",
     "Section heading" : "Sektionsrubrik",
+    "Section heading {title}" : "Sektionsrubrik {title}",
     "{heading} divider" : "{heading}-avgränsare",
     "Folder breadcrumb" : "Mappsökväg",
     "Root" : "Rot",

@@ -27,6 +27,7 @@ namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 
@@ -110,11 +111,16 @@ class DraftRules {
 		}
 
 		foreach ($rules as $rule) {
+			$effect = RuleEffect::Include;
+			if ($rule['isInclude'] !== true) {
+				$effect = RuleEffect::Exclude;
+			}
+
 			$this->rules->addRule(
 				placementId: $placementId,
 				ruleType: $rule['ruleType'],
 				ruleConfig: $rule['ruleConfig'],
-				isInclude: $rule['isInclude']
+				effect: $effect
 			);
 		}
 	}//end replace()

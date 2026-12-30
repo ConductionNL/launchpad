@@ -939,6 +939,7 @@
         "Heading text is required": "Il testo dell'intestazione è obbligatorio",
         "Section": "Sezione",
         "Section heading": "Intestazione della sezione",
+        "Section heading {title}": "Intestazione della sezione {title}",
         "{heading} divider": "Divisore {heading}",
         "Folder breadcrumb": "Percorso di navigazione della cartella",
         "Root": "Radice",

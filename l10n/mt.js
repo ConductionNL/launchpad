@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "It-test tal-intestatura huwa meħtieġ",
     "Section" : "Sezzjoni",
     "Section heading" : "Intestatura tas-sezzjoni",
+    "Section heading {title}" : "Intestatura tas-sezzjoni {title}",
     "{heading} divider" : "Diviżur {heading}",
     "Folder breadcrumb" : "Breadcrumb tal-folder",
     "Root" : "Għeruq",

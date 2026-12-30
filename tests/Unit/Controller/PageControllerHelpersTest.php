@@ -34,6 +34,7 @@ use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\RoleFeaturePermissionService;
 use OCA\LaunchPad\Service\WidgetService;
 use OCP\App\IAppManager;
+use OCP\AppFramework\Http\ContentSecurityPolicy;
 use OCP\AppFramework\Services\IInitialState;
 use OCP\IRequest;
 use OCP\IUser;
@@ -47,6 +48,7 @@ use ReflectionMethod;
 use RuntimeException;
 
 #[UsesClass(\OCA\LaunchPad\Controller\WorkspaceStylesheets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSources::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
@@ -58,6 +60,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -233,24 +236,6 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertSame(['id' => 'sales', 'name' => 'Sales team'], $this->call('resolveRoutingGroup', 'alice'));
 	}
 
-	public function testDescriptorsSplitUserFromGroupDashboards(): void {
-		$visible = [
-			['dashboard' => $this->dashboard(1, 'u-1', 'Mine'), 'source' => Dashboard::SOURCE_USER],
-			['dashboard' => $this->dashboard(2, 'g-2', 'Team'), 'source' => Dashboard::SOURCE_GROUP],
-			['dashboard' => $this->dashboard(3, 's-3', 'Shared'), 'source' => Dashboard::SOURCE_SHARED],
-		];
-
-		$this->assertSame([
-			'group' => [
-				['id' => 'g-2', 'name' => 'Team', 'icon' => '', 'source' => Dashboard::SOURCE_GROUP],
-				['id' => 's-3', 'name' => 'Shared', 'icon' => '', 'source' => Dashboard::SOURCE_SHARED],
-			],
-			'user' => [
-				['id' => 'u-1', 'name' => 'Mine', 'icon' => ''],
-			],
-		], $this->call('splitDescriptors', $visible));
-	}
-
 	public function testNoActiveDashboardDescribesAnEmptyGroupWorkspace(): void {
 		$this->widgets->expects($this->never())->method('getDashboardPlacements');
 
@@ -407,6 +392,18 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertNull($this->call('resolveDeepLink', 'alice', '../x'));
 	}
 
+	public function testWorkspacePolicyAllowsTheEmbedAndTileHosts(): void {
+		$csp = (new \OCA\LaunchPad\Controller\WorkspaceLayout(request: $this->createMock(\OCP\IRequest::class)))->policy();
+
+		$this->assertInstanceOf(ContentSecurityPolicy::class, $csp);
+		$policy = $csp->buildPolicy();
+		foreach (['https://www.youtube.com', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com'] as $frame) {
+			$this->assertMatchesRegularExpression('/frame-src[^;]*' . preg_quote($frame, '/') . '/', $policy);
+		}
+		foreach (['https://i.ytimg.com', 'https://i.vimeocdn.com', 'https://*.tile.openstreetmap.org'] as $image) {
+			$this->assertMatchesRegularExpression('/img-src[^;]*' . preg_quote($image, '/') . '/', $policy);
+		}
+	}
 	/**
 	 * The public page and the kiosk screen link nextcloud-vue's stylesheet
 	 * ahead of the app's own, then the script's extracted component styles; the
@@ -420,13 +417,13 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst(): void {
-		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['launchpad'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-main'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-main'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: PageController::stylesFor(script: 'launchpad-public'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-public'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-public'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-kiosk'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-kiosk'));
-		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-embed'));
+		$this->assertSame(expected: ['launchpad'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-embed'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
 

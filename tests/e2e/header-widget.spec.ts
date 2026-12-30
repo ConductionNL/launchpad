@@ -47,6 +47,7 @@ import {
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
+import { entranceSettled } from './support/gridMotion.ts'
 import {
 	API,
 	bg,
@@ -231,6 +232,7 @@ test.describe('REQ-HDR-004 overlay rendering modes', () => {
 		expect(gradient).toMatch(
 			/^linear-gradient\((to bottom, )?(transparent|rgba\(0, 0, 0, 0\)) 50%, rgb\(0, 0, 0\) 100%\)$/,
 		)
+		await entranceSettled(page)
 		expect(
 			await overlay.boundingBox(),
 			'it spans the full widget height',

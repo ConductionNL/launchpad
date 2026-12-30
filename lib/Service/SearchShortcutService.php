@@ -138,6 +138,8 @@ class SearchShortcutService implements SearchShortcutServiceInterface {
 	 * @return array{prefix: string, name: string, urlTemplate: string}
 	 *
 	 * @throws InvalidArgumentException When the entry is invalid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a stateless helper of pure functions.
 	 */
 	private function validateEntry(mixed $entry, array $seen): array {
 		if (is_array(value: $entry) === false) {

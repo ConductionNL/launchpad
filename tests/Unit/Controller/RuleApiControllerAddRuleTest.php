@@ -166,7 +166,7 @@ class RuleApiControllerAddRuleTest extends TestCase {
 		$this->permissions->expects($this->once())->method('verifyPlacementOwnership')->with('alice', 4);
 		$this->rules->expects($this->once())
 			->method('addRule')
-			->with(4, 'group', ['groups' => ['a']], false)
+			->with(4, 'group', ['groups' => ['a']], \OCA\LaunchPad\Db\RuleEffect::Exclude)
 			->willReturn($rule);
 
 		$response = $this->controller()->addRule(placementId: 4, ruleType: 'group', ruleConfig: ['groups' => ['a']], isInclude: false);
@@ -181,7 +181,7 @@ class RuleApiControllerAddRuleTest extends TestCase {
 		$rule->setRuleType('group');
 		$this->rules->expects($this->once())
 			->method('addRule')
-			->with(4, 'group', ['groups' => ['a']], true)
+			->with(4, 'group', ['groups' => ['a']], \OCA\LaunchPad\Db\RuleEffect::Include)
 			->willReturn($rule);
 
 		$response = $this->controller()->addRule(placementId: 4, ruleType: 'group', ruleConfig: ['groups' => ['a']]);

@@ -41,6 +41,8 @@ An administrator MUST be able to pin up to 20 Talk conversations. The widget MUS
 - **WHEN** Pieter opens the Workspace page
 - **THEN** "Vraag het de ICT" is first and carries the mark "Pinned by your organisation"
 
+@e2e tests/e2e/communities-widget.spec.ts (the pinned conversation is the first row and shows the pinned mark for a real reader); CommunitiesWidget.spec.js 'shows the pinned community first with its mark, and Open for one already joined' asserts the order and the text "Pinned by your organisation" (vitest)
+
 ### Requirement: Without Talk the widget explains itself (REQ-COMM-004)
 
 When Talk is not enabled for the viewer, the widget MUST show "Communities need Nextcloud Talk. Ask your administrator to enable it." and MUST NOT call Talk.

@@ -45,11 +45,11 @@ class DashboardLimitsTest extends TestCase {
 	public function testEveryLimitIsAbsentByDefault(): void {
 		$limits = new DashboardLimits();
 
-		$this->assertNull($limits->roleFeaturePerm);
-		$this->assertNull($limits->publicShareContext);
-		$this->assertNull($limits->quotaService);
-		$this->assertNull($limits->lockingProvider);
-		$this->assertNull($limits->portalUsers);
+		$this->assertNull(actual: $limits->roleFeaturePerm);
+		$this->assertNull(actual: $limits->publicShareContext);
+		$this->assertNull(actual: $limits->quotaService);
+		$this->assertNull(actual: $limits->lockingProvider);
+		$this->assertNull(actual: $limits->portalUsers);
 	}//end testEveryLimitIsAbsentByDefault()
 
 	/**
@@ -58,16 +58,16 @@ class DashboardLimitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachWiredLimitKeepsItsOwnSlot(): void {
-		$quota = $this->createMock(QuotaService::class);
-		$lock  = $this->createMock(ILockingProvider::class);
+		$quota = $this->createMock(originalClassName: QuotaService::class);
+		$lock  = $this->createMock(originalClassName: ILockingProvider::class);
 
 		$limits = new DashboardLimits(quotaService: $quota, lockingProvider: $lock);
 
-		$this->assertSame($quota, $limits->quotaService);
-		$this->assertSame($lock, $limits->lockingProvider);
-		$this->assertNull($limits->roleFeaturePerm);
-		$this->assertNull($limits->publicShareContext);
-		$this->assertNull($limits->portalUsers);
+		$this->assertSame(expected: $quota, actual: $limits->quotaService);
+		$this->assertSame(expected: $lock, actual: $limits->lockingProvider);
+		$this->assertNull(actual: $limits->roleFeaturePerm);
+		$this->assertNull(actual: $limits->publicShareContext);
+		$this->assertNull(actual: $limits->portalUsers);
 	}//end testEachWiredLimitKeepsItsOwnSlot()
 
 	/**
@@ -76,9 +76,9 @@ class DashboardLimitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllLimitsCanBeWired(): void {
-		$role   = $this->createMock(RoleFeaturePermissionService::class);
-		$share  = $this->createMock(PublicShareContext::class);
-		$portal = $this->createMock(PortalUserPolicy::class);
+		$role   = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
+		$share  = $this->createMock(originalClassName: PublicShareContext::class);
+		$portal = $this->createMock(originalClassName: PortalUserPolicy::class);
 
 		$limits = new DashboardLimits(
 			roleFeaturePerm: $role,
@@ -86,8 +86,8 @@ class DashboardLimitsTest extends TestCase {
 			portalUsers: $portal,
 		);
 
-		$this->assertSame($role, $limits->roleFeaturePerm);
-		$this->assertSame($share, $limits->publicShareContext);
-		$this->assertSame($portal, $limits->portalUsers);
+		$this->assertSame(expected: $role, actual: $limits->roleFeaturePerm);
+		$this->assertSame(expected: $share, actual: $limits->publicShareContext);
+		$this->assertSame(expected: $portal, actual: $limits->portalUsers);
 	}//end testAllLimitsCanBeWired()
 }//end class

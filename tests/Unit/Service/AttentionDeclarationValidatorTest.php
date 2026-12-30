@@ -96,6 +96,13 @@ class AttentionDeclarationValidatorTest extends TestCase {
 		$this->assertSame(['open', 'new'], $result[0]['source']['filter']['status']);
 	}//end testListFilterValueOfScalarsIsAccepted()
 
+	public function testOperatorWrittenInTheFilterKeyIsAccepted(): void {
+		$item = $this->item(['source' => ['register' => 'r', 'schema' => 's', 'filter' => ['deadline[lt]' => 'now']]]);
+		$result = (new AttentionDeclarationValidator())->check(appId: 'a', raw: $this->raw([$item]));
+
+		$this->assertSame(['deadline[lt]' => 'now'], $result[0]['source']['filter']);
+	}//end testOperatorWrittenInTheFilterKeyIsAccepted()
+
 	public function testRootPathIsAccepted(): void {
 		$item = $this->item(['action' => ['label' => 'Home', 'path' => '/']]);
 		$result = (new AttentionDeclarationValidator())->check(appId: 'a', raw: $this->raw([$item]));
@@ -175,6 +182,7 @@ class AttentionDeclarationValidatorTest extends TestCase {
 			'path traversal'    => [['action' => ['label' => 'x', 'path' => '/a/../b']], '"action.path" must be a path inside the app'],
 			'path no slash'     => [['action' => ['label' => 'x', 'path' => 'cases']], '"action.path" must be a path inside the app'],
 			'path missing'      => [['action' => ['label' => 'x']], '"action.path" must be a path inside the app'],
+			'path is a url'     => [['action' => ['label' => 'x', 'path' => 'https://evil.example']], '"action.path" must be a path inside the app'],
 		];
 	}//end itemProvider()
 

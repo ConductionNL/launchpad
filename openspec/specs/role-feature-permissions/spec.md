@@ -296,6 +296,8 @@ effect within one session refresh.
 
 #### Scenario: Active role changes; dashboard reflects new role's permissions after refresh
 
+@e2e exclude covered by tests/Unit/Service/RoleFeaturePermissionMembershipTest.php::testAMembershipChangeShowsOnTheNextRequest (phpunit; the allow-list is resolved per request from the live group membership, and the endpoint only passes it on)
+
 - GIVEN user "noor.yilmaz" is mid-session with primary group `"medewerkers"` resolved
 - WHEN noor.yilmaz's Nextcloud group membership is updated to add `"managers"`
   (which has higher priority in `group_order`)
@@ -396,6 +398,8 @@ have not configured role-feature-permissions.
 - AND no filtering MUST be applied
 
 #### Scenario: Permissions exist for some groups but not the user's group
+
+@e2e exclude covered by tests/Unit/Service/RoleFeaturePermissionMembershipTest.php::testPermissionsForOtherGroupsLeaveTheUserUnfiltered (phpunit; no row for the user's groups and no default row gives no restriction)
 
 - GIVEN a RoleFeaturePermission exists for group `"managers"` but NOT for group `"medewerkers"`
 - AND user "jan.de.vries" belongs only to group `"medewerkers"`

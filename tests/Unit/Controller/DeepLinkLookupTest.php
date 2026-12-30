@@ -25,19 +25,44 @@ use RuntimeException;
  */
 final class DeepLinkLookupTest extends TestCase {
 
+	/**
+	 * The dashboard service.
+	 *
+	 * @var DashboardService&MockObject
+	 */
 	private DashboardService&MockObject $dashboards;
 
+	/**
+	 * The slug-chain resolver.
+	 *
+	 * @var DashboardTreeService&MockObject
+	 */
 	private DashboardTreeService&MockObject $tree;
 
+	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
 	private LoggerInterface&MockObject $logger;
 
+	/**
+	 * The lookup under test.
+	 *
+	 * @var DeepLinkLookup
+	 */
 	private DeepLinkLookup $lookup;
 
+	/**
+	 * Build the lookup over mocked services.
+	 *
+	 * @return void
+	 */
 	protected function setUp(): void {
 		$this->dashboards = $this->createMock(DashboardService::class);
 		$this->tree = $this->createMock(DashboardTreeService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
-		$this->lookup = new DeepLinkLookup($this->dashboards, $this->tree, $this->logger);
+		$this->lookup = new DeepLinkLookup(dashboards: $this->dashboards, tree: $this->tree, logger: $this->logger);
 	}//end setUp()
 
 	/**
@@ -61,12 +86,12 @@ final class DeepLinkLookupTest extends TestCase {
 	 * @return void
 	 */
 	public function testSlugChainOpensTheDashboardTheTreeResolves(): void {
-		$entry = ['dashboard' => $this->dashboard(7, 'uuid-7'), 'source' => Dashboard::SOURCE_USER];
-		$this->tree->method('resolvePath')->with('ops/team')->willReturn($this->dashboard(7, 'uuid-7'));
+		$entry = ['dashboard' => $this->dashboard(id: 7, uuid: 'uuid-7'), 'source' => Dashboard::SOURCE_USER];
+		$this->tree->method('resolvePath')->with('ops/team')->willReturn($this->dashboard(id: 7, uuid: 'uuid-7'));
 		$this->dashboards->expects($this->once())->method('getDashboardForUser')
 			->with(7, 'alice')->willReturn($entry);
 
-		$this->assertSame($entry, $this->lookup->dashboardAt('alice', 'ops/team'));
+		$this->assertSame(expected: $entry, actual: $this->lookup->dashboardAt(userId: 'alice', deepLink: 'ops/team'));
 	}//end testSlugChainOpensTheDashboardTheTreeResolves()
 
 	/**
@@ -79,7 +104,7 @@ final class DeepLinkLookupTest extends TestCase {
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 		$this->logger->expects($this->once())->method('info');
 
-		$this->assertNull($this->lookup->dashboardAt('alice', 'nowhere'));
+		$this->assertNull(actual: $this->lookup->dashboardAt(userId: 'alice', deepLink: 'nowhere'));
 	}//end testUnknownPathGivesNullAndIsLogged()
 
 	/**
@@ -91,7 +116,7 @@ final class DeepLinkLookupTest extends TestCase {
 		$this->tree->method('resolvePath')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertNull($this->lookup->dashboardAt('alice', '../x'));
+		$this->assertNull(actual: $this->lookup->dashboardAt(userId: 'alice', deepLink: '../x'));
 	}//end testResolverFailureIsLoggedAndGivesNull()
 
 	/**
@@ -102,7 +127,7 @@ final class DeepLinkLookupTest extends TestCase {
 	public function testPathIsTheTreesSlugChainForTheUuid(): void {
 		$this->tree->method('computePath')->with('uuid-5')->willReturn('ops/team');
 
-		$this->assertSame('ops/team', $this->lookup->pathOf($this->dashboard(5, 'uuid-5')));
+		$this->assertSame(expected: 'ops/team', actual: $this->lookup->pathOf(dashboard: $this->dashboard(id: 5, uuid: 'uuid-5')));
 	}//end testPathIsTheTreesSlugChainForTheUuid()
 
 	/**
@@ -114,6 +139,6 @@ final class DeepLinkLookupTest extends TestCase {
 		$this->tree->method('computePath')->willThrowException(new RuntimeException('boom'));
 		$this->logger->expects($this->once())->method('warning');
 
-		$this->assertSame('', $this->lookup->pathOf($this->dashboard(5, 'uuid-5')));
+		$this->assertSame(expected: '', actual: $this->lookup->pathOf(dashboard: $this->dashboard(id: 5, uuid: 'uuid-5')));
 	}//end testPathFailureIsLoggedAndGivesAnEmptyPath()
 }//end class

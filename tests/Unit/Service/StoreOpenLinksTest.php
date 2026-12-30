@@ -24,6 +24,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\DashboardTreeService;
 use OCA\LaunchPad\Service\StoreOpenLinks;
 use OCP\IURLGenerator;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -31,10 +32,9 @@ use RuntimeException;
  * The address an installed store item opens: the dashboard's deep link when it has a slug path,
  * the workspace itself when it has none, and no address when the dashboard is gone.
  *
- * @covers \OCA\LaunchPad\Service\StoreOpenLinks
- *
  * @spec openspec/changes/store-page-board-sync/specs/dashboard-store/spec.md#requirement-req-store-011-an-installed-template-opens-instead-of-installing-again
  */
+#[CoversClass(StoreOpenLinks::class)]
 class StoreOpenLinksTest extends TestCase {
 
 	/**

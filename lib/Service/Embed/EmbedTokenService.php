@@ -30,8 +30,6 @@ use OCA\LaunchPad\Exception\InvalidTokenException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
 use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Log\Audit\CriticalActionPerformedEvent;
 
 /**
  * Issues, shows, validates and revokes embed tokens.
@@ -75,7 +73,7 @@ class EmbedTokenService {
 	 * @param RevocationCache          $revocations The 60-second revocation cache.
 	 * @param ITimeFactory             $time        The clock.
 	 * @param EmbedTokenNotifier       $notifier    Tells a creator their token was revoked or restored.
-	 * @param IEventDispatcher         $dispatcher  Carries the audit events of the token lifecycle.
+	 * @param EmbedTokenAudit          $audit       Writes the lifecycle steps to the audit log.
 	 */
 	public function __construct(
 		private readonly EmbedObjectStore $store,
@@ -85,7 +83,7 @@ class EmbedTokenService {
 		private readonly RevocationCache $revocations,
 		private readonly ITimeFactory $time,
 		private readonly EmbedTokenNotifier $notifier,
-		private readonly IEventDispatcher $dispatcher,
+		private readonly EmbedTokenAudit $audit,
 	) {
 	}//end __construct()
 
@@ -123,7 +121,7 @@ class EmbedTokenService {
 		);
 
 		$issued = $this->issue(token: $token);
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) issued by %s', params: [$issued['name'], $issued['id'], $userId]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) issued by %s', params: [$issued['name'], $issued['id'], $userId]);
 
 		return $issued;
 	}//end createToken()
@@ -277,7 +275,7 @@ class EmbedTokenService {
 		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $revoked->toObject());
 		$this->revocations->markRevoked(tokenId: $token->id);
 		$this->notifier->revoked(token: $revoked);
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) revoked by %s, reason %s', params: [$revoked->name, $revoked->id, $userId, $reason]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) revoked by %s, reason %s', params: [$revoked->name, $revoked->id, $userId, $reason]);
 
 		return $revoked->metadata() + ['actions' => self::actionsOf(token: $revoked)];
 	}//end revokeToken()
@@ -302,7 +300,7 @@ class EmbedTokenService {
 		$history = ['unrevokedAt' => $restored->updatedAt, 'unrevokedBy' => $userId];
 		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $restored->toObject() + $history);
 		$this->revocations->purge(tokenId: $token->id);
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) restored by %s', params: [$restored->name, $restored->id, (string)$userId]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) restored by %s', params: [$restored->name, $restored->id, (string)$userId]);
 		$this->notifier->restored(token: $restored, history: $history);
 
 		return $restored->metadata() + $history + ['actions' => self::actionsOf(token: $restored)];
@@ -337,7 +335,7 @@ class EmbedTokenService {
 		}
 
 		$issued = $this->issue(token: EmbedToken::fromObject(object: ['createdBy' => $userId, 'createdAt' => $now] + $fresh));
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) re-issued as %s by %s', params: [$token->name, $token->id, $issued['id'], $userId]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) re-issued as %s by %s', params: [$token->name, $token->id, $issued['id'], $userId]);
 
 		return $issued;
 	}//end reissueToken()
@@ -487,20 +485,6 @@ class EmbedTokenService {
 
 		return EmbedToken::fromObject(object: $object);
 	}//end load()
-
-	/**
-	 * Write a token lifecycle step to the audit log.
-	 *
-	 * @param string       $message The audit message, sprintf-style.
-	 * @param list<string> $params  Its parameters.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/embedded-analytics/tasks.md#task-40
-	 */
-	private function audit(string $message, array $params): void {
-		$this->dispatcher->dispatchTyped(new CriticalActionPerformedEvent($message, $params));
-	}//end audit()
 
 	/**
 	 * Now, as ISO 8601 in UTC.

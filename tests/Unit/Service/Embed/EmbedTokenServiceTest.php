@@ -23,6 +23,7 @@ use OCA\LaunchPad\Exception\TokenExpiredException;
 use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
+use OCA\LaunchPad\Service\Embed\EmbedTokenAudit;
 use OCA\LaunchPad\Service\Embed\EmbedTokenInputValidator;
 use OCA\LaunchPad\Service\Embed\EmbedTokenNotifier;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
@@ -192,7 +193,7 @@ class EmbedTokenServiceTest extends TestCase {
 			new RevocationCache($factory),
 			$time,
 			new EmbedTokenNotifier($notifications, $this->logger),
-			$dispatcher
+			new EmbedTokenAudit($dispatcher)
 		);
 	}//end service()
 

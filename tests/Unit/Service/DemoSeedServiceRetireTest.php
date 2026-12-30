@@ -25,12 +25,14 @@ use OCA\LaunchPad\Service\DemoSeedParts;
 use OCA\LaunchPad\Service\DemoSeedPublishing;
 use OCA\LaunchPad\Service\DemoSeedService;
 use OCA\LaunchPad\Service\DemoShowcasesService;
+use OCA\LaunchPad\Service\ShowcaseInstallOptions;
 use OCP\App\IAppManager;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Service\DemoSeedService::class)]
+#[UsesClass(ShowcaseInstallOptions::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ShowcaseInstallOptions::class)]
 class DemoSeedServiceRetireTest extends TestCase {

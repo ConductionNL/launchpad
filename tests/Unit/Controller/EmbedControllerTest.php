@@ -23,6 +23,9 @@ use OCA\LaunchPad\Controller\EmbedController;
 use OCA\LaunchPad\Controller\EmbedMeter;
 use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
@@ -49,6 +52,9 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(EmbedController::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedGate::class)]
 #[UsesClass(EmbedMeter::class)]
 #[UsesClass(EmbedRefusalException::class)]

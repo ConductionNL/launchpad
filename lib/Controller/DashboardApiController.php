@@ -334,10 +334,20 @@ class DashboardApiController extends Controller {
 			'sharedBy' => $sharedBy,
 			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
 			'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
-			'breadcrumbs' => (new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService))
-				->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
+			'breadcrumbs' => $this->breadcrumbs()->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
 		];
 	}//end showEnvelope()
+
+	/**
+	 * The breadcrumbs of a dashboard as the caller may see them.
+	 *
+	 * @return DashboardBreadcrumbs The breadcrumb builder.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function breadcrumbs(): DashboardBreadcrumbs {
+		return new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService);
+	}//end breadcrumbs()
 
 	/**
 	 * The placements a dashboard renders for the caller, with the widget

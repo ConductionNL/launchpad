@@ -157,6 +157,8 @@ Administrators MUST be able to modify template configuration including name, des
 - AND existing user copies MUST inherit the new permission level at runtime because `PermissionService::getEffectivePermissionLevel()` dynamically resolves from the source template via `basedOnTemplate`
 - NOTE: This means permission level changes DO propagate to existing copies. The resolution chain is: template's level -> dashboard's own level -> admin default.
 
+@e2e exclude covered by PermissionServiceTemplateLevelPropagationTest::testAnExistingCopyInheritsTheTemplatesNewLevel (phpunit; an existing copy resolves the template's new level, not its own, and falls back to its own level once the template is gone)
+
 #### Scenario: Update template widget layout
 - GIVEN template id 1 has 4 widget placements
 - WHEN the admin adds a new widget to the template and repositions existing ones

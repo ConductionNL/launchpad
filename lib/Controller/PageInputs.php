@@ -42,6 +42,8 @@ final class PageInputs {
 	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible entries.
 	 *
 	 * @return array{group: list<array<string, string>>, user: list<array<string, string>>}
+	 *
+	 * @spec openspec/specs/initial-state-contract/spec.md
 	 */
 	public static function splitDescriptors(array $visible): array {
 		$groupDashboards = [];
@@ -77,6 +79,8 @@ final class PageInputs {
 	 * @param string       $userId The user, or '' when nobody is logged in.
 	 *
 	 * @return string The IANA timezone name, or '' when it is unknown.
+	 *
+	 * @spec openspec/specs/clock-weather-widgets/spec.md
 	 */
 	public static function userTimezone(?IConfig $config, string $userId): string {
 		if ($userId === '' || $config === null) {

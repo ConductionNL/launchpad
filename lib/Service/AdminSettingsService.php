@@ -111,13 +111,6 @@ class AdminSettingsService {
 		return $this->reader->settings(settings: $this->settingMapper->getAllAsArray());
 	}//end getSettings()
 
-
-
-
-
-
-
-
 	/**
 	 * Validate the pinned communities an administrator saves.
 	 *
@@ -173,8 +166,6 @@ class AdminSettingsService {
 	 */
 	public const COMMUNITY_TOKEN_PATTERN = AdminSettingValueChecks::COMMUNITY_TOKEN_PATTERN;
 
-
-
 	/**
 	 * Lower bound for the numeric quota settings (dashboard-quota-limits
 	 * REQ-QUOTA-001). `0` means unlimited.
@@ -190,7 +181,6 @@ class AdminSettingsService {
 	 * @var int
 	 */
 	public const QUOTA_MAX = 10000;
-
 
 	/**
 	 * Tile-quick-search REQ-QSEARCH-004: no-match fallback disabled — Enter
@@ -216,8 +206,6 @@ class AdminSettingsService {
 	 * @var string
 	 */
 	public const DEFAULT_QUICKSEARCH_FALLBACK_TARGET = self::QUICKSEARCH_FALLBACK_NONE;
-
-
 
 	/**
 	 * The settings updateSettings() writes as given, by input name.

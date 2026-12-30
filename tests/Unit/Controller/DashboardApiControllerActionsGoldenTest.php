@@ -28,6 +28,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Controller\ActorResponses;
 use OCA\LaunchPad\Controller\DashboardApiAccess;
 use OCA\LaunchPad\Controller\DashboardApiController;
+use OCA\LaunchPad\Controller\DashboardBreadcrumbs;
 use OCA\LaunchPad\Controller\DashboardApiHistory;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Controller\RequestActor;
@@ -508,7 +509,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 	}
 
 	public function testBreadcrumbsHideWhatTheViewerCannotSee(): void {
-		$method = new ReflectionMethod(DashboardApiController::class, 'visibleBreadcrumbs');
+		$method = new ReflectionMethod(DashboardBreadcrumbs::class, 'visibleTo');
 		$this->dashboardService->method('getVisibleToUser')->willReturn([
 			['dashboard' => $this->dashboard('root'), 'source' => 'user'],
 			['dashboard' => $this->dashboard('mid'), 'source' => 'user'],
@@ -520,8 +521,8 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 			['uuid' => 'mid', 'name' => 'Mid', 'slug' => 'm', 'hidden' => 'kept'],
 		]);
 
-		$this->assertSame([], $method->invoke($this->controller(), $this->dashboard('leaf', null), 'alice'));
-		$this->assertSame([], $method->invoke($this->controller(), $this->dashboard('leaf', ''), 'alice'));
+		$this->assertSame([], $method->invoke(new DashboardBreadcrumbs($this->treeService, $this->dashboardService), $this->dashboard('leaf', null), 'alice'));
+		$this->assertSame([], $method->invoke(new DashboardBreadcrumbs($this->treeService, $this->dashboardService), $this->dashboard('leaf', ''), 'alice'));
 		$this->assertSame(
 			[
 				['uuid' => 'root', 'name' => 'Root', 'slug' => 'r', 'hidden' => false],
@@ -529,7 +530,7 @@ class DashboardApiControllerActionsGoldenTest extends TestCase {
 				['uuid' => null, 'name' => null, 'slug' => null, 'hidden' => true],
 				['uuid' => 'mid', 'name' => 'Mid', 'slug' => 'm', 'hidden' => 'kept'],
 			],
-			$method->invoke($this->controller(), $this->dashboard('leaf', 'mid'), 'alice')
+			$method->invoke(new DashboardBreadcrumbs($this->treeService, $this->dashboardService), $this->dashboard('leaf', 'mid'), 'alice')
 		);
 	}
 

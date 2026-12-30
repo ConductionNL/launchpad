@@ -32,6 +32,13 @@ use RuntimeException;
  * A seed writes its look, hierarchies and create action only when it names them.
  */
 #[CoversClass(SeededDashboardSettings::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\CssDeclarationJudge::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\CssNestingScanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\CustomCssSanitiser::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DashboardCreateAction::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
 class SeededDashboardSettingsTest extends TestCase {
 
 	/**

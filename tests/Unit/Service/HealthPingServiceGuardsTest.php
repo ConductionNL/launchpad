@@ -56,6 +56,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
 #[UsesClass(\OCA\LaunchPad\Service\NoRedirectGet::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\BlockedSiteException::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\HealthPingSender::class)]
 #[Small]
 class HealthPingServiceGuardsTest extends TestCase {
 

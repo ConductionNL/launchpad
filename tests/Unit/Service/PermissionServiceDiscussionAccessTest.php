@@ -42,6 +42,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(\OCA\LaunchPad\Service\PermissionService::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\GroupDashboardAccess::class)]
 class PermissionServiceDiscussionAccessTest extends TestCase {
 
 	/**

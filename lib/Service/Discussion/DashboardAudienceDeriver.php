@@ -65,30 +65,17 @@ class DashboardAudienceDeriver {
 	 * @param list<DashboardShare> $shares Its user and group shares.
 	 *
 	 * @return DashboardAudience
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardShare::recipientsOf is a pure function over the shares.
 	 */
 	private function ofShares(string $owner, array $shares): DashboardAudience {
-		$users  = [];
-		$groups = [];
+		$recipients = DashboardShare::recipientsOf(shares: $shares);
+		$users      = $recipients['users'];
 		if ($owner !== '') {
-			$users[] = $owner;
-		}
-
-		foreach ($shares as $share) {
-			$with = (string)$share->getShareWith();
-			if ($with === '') {
-				continue;
-			}
-
-			if ($share->getShareType() === DashboardShare::SHARE_TYPE_GROUP) {
-				$groups[] = $with;
-				continue;
-			}
-
-			$users[] = $with;
+			array_unshift($users, $owner);
 		}
 
 		$users  = array_values(array_unique($users));
-		$groups = array_values(array_unique($groups));
+		$groups = array_values(array_unique($recipients['groups']));
 
 		return new DashboardAudience(
 			users: $users,

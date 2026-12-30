@@ -16,7 +16,7 @@ The Communities widget MUST list the open Talk conversations that Talk lets the 
 - **WHEN** he opens the Workspace page
 - **THEN** the widget lists "Duurzaamheid" with its description and member count and a "Join" button
 
-@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CommunitiesWidget.spec.js 'lists each community with its description and member count, and a Join button' (vitest: the row shows the name, description, "14 members" and a "Join" button); tests/e2e/communities-widget.spec.ts also lists an open conversation with its Join button on a real Talk
+@e2e tests/e2e/communities-widget.spec.ts (the reader sees the open conversation with its Join button on the Workspace page); the vitest CommunitiesWidget.spec.js 'lists each community with its description and member count, and a Join button' asserts the description and member count
 
 ### Requirement: One click joins a community (REQ-COMM-002)
 
@@ -29,7 +29,7 @@ The Communities widget MUST list the open Talk conversations that Talk lets the 
 - **THEN** he is a member of the conversation in Talk and the button reads "Open"
 - **AND WHEN** he clicks "Open", Talk opens the conversation
 
-@e2e tests/e2e/communities-widget.spec.ts (joins an open conversation on a real Talk, the button becomes "Open" and Talk lists the reader as a participant); CommunitiesWidget.spec.js 'joins in one click, and the button becomes Open' asserts the Join call and the Open link `/index.php/call/duurzaam42` (vitest)
+@e2e tests/e2e/communities-widget.spec.ts (clicking Join makes the reader a participant in Talk and the button becomes Open); src/components/Widgets/Renderers/__tests__/CommunitiesWidget.spec.js 'joins in one click, and the button becomes Open' asserts that Open links to the conversation at /index.php/call/<token>
 
 ### Requirement: Administrators pin official communities (REQ-COMM-003)
 

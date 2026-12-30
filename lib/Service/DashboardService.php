@@ -69,7 +69,7 @@ use Throwable;
  * @spec                                             openspec/specs/dashboards/spec.md
  *
  * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator, DashboardLook, StartPageWidgetSeeds, StarterWidgetSeeds,
- *                                       TileLinkTarget, DashboardHierarchies and CustomCssSanitiser are pure helpers of their arguments.
+ * TileLinkTarget, DashboardHierarchies and CustomCssSanitiser are pure helpers of their arguments.
  */
 class DashboardService {
 	/**

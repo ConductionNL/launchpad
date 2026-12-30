@@ -16,7 +16,7 @@ The talk leaf MUST be declared declaratively, not in code. A new overlay file `l
 - **THEN** the imported `Dashboard` schema MUST carry `configuration.linkedTypes` containing exactly `"talk"`
 - **AND** no other leaf type MUST be declared by launchpad
 
-@e2e exclude covered by tests/Unit/Repair/ImportLaunchpadRegisterTest.php::testTheShippedDashboardSchemaDeclaresTheTalkLeaf (phpunit: the imported Dashboard schema's `configuration.linkedTypes` is exactly `['talk']`)
+@e2e exclude covered by tests/Unit/Settings/DashboardTalkLeafDeclarationTest.php::testTheOverlayDeclaresExactlyTheTalkLeaf (phpunit: the overlay's Dashboard schema declares exactly ["talk"] and no other register.d file declares linkedTypes) and tests/Unit/Repair/ImportLaunchpadRegisterTest.php::testTheShippedDashboardSchemaDeclaresTheTalkLeaf (phpunit; the imported Dashboard schema carries linkedTypes equal to exactly ["talk"])
 
 #### Scenario: Base register file untouched
 
@@ -88,6 +88,8 @@ Access to a dashboard's discussion MUST be gated by the same authorization the d
 - **GIVEN** a dashboard user `bob` has no view access to
 - **WHEN** `bob` attempts to access that dashboard's Talk discussion
 - **THEN** access MUST be denied with the same outcome as accessing the dashboard itself
+
+@e2e exclude covered in part by tests/Unit/Service/PermissionServiceDiscussionAccessTest.php::testAUserWithoutAShareCannotViewTheDashboard and ::testARevokedShareEndsViewAccess (phpunit: `PermissionService::canViewDashboard()` refuses a user with no share, and a revoked share ends view access). Not covered: that the discussion itself is refused; no code under lib/ calls this guard for the discussion, whose reads follow the audience mirrored onto its OpenRegister object (DashboardDiscussionMirrorTest), so reaching the Talk room as bob needs Talk and OpenRegister on the instance
 
 #### Scenario: The discussion object carries the dashboard's audience
 

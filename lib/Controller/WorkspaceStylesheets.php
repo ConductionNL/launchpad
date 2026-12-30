@@ -135,33 +135,4 @@ final class WorkspaceStylesheets
 
 		return $path.'?v='.substr(string: md5(string: $version), offset: 0, length: 8);
 	}//end href()
-
-	/**
-	 * The app stylesheets a page with this script links, in order.
-	 *
-	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
-	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
-	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
-	 * as text from JavaScript: the browser keeps a linked sheet parsed between
-	 * page loads, which took ~30-100 ms off every warm Workspace load. The
-	 * script's own components' styles come last, from `css/<script>.css`, which
-	 * the build extracts from the bundle for the same reason.
-	 *
-	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
-	 *
-	 * @return array<int, string> The stylesheet names under css/.
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	public static function stylesFor(string $script): array {
-		if ($script === 'launchpad-main') {
-			return ['launchpad'];
-		}
-
-		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
-			return ['nextcloud-vue', 'launchpad', $script];
-		}
-
-		return ['launchpad'];
-	}//end stylesFor()
 }//end class

@@ -22,7 +22,6 @@
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/AcknowledgementService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/Embed/EmbedTokenService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/RoleFeaturePermissionService.php"/>
-  <violation rule="PHPMD\Rule\Naming\LongVariable" file="lib/Db/Dashboard.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/DemoSeedDashboards.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Service/FirstPaintLayout.php"/>
 </phpmd-baseline>

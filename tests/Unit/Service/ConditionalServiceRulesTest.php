@@ -174,7 +174,7 @@ class ConditionalServiceRulesTest extends TestCase {
 	public function testANewRuleIsStoredWithItsFields(): void {
 		$this->rules->expects(self::once())->method('insert')->willReturnArgument(0);
 
-		$rule = $this->service->addRule(7, 'group', ['group' => 'staff'], false);
+		$rule = $this->service->addRule(7, 'group', ['group' => 'staff'], \OCA\LaunchPad\Db\RuleEffect::Exclude);
 
 		self::assertSame(expected: 7, actual: $rule->getWidgetPlacementId());
 		self::assertSame(expected: 'group', actual: $rule->getRuleType());

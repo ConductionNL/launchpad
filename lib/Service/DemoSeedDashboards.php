@@ -40,9 +40,9 @@ class DemoSeedDashboards {
 	/**
 	 * Builds placements from payloads, the same way showcases and imports do.
 	 *
-	 * @var SeededPlacements
+	 * @var SeedPlacementBuilder
 	 */
-	private readonly SeededPlacements $placements;
+	private readonly SeedPlacementBuilder $placements;
 
 	/**
 	 * Writes the look, hierarchies and create action of a seeded dashboard.
@@ -65,7 +65,7 @@ class DemoSeedDashboards {
 		private readonly DemoSeedPreferences $preferences,
 		private readonly ?TitlePlacementService $titles = null,
 	) {
-		$this->placements = new SeededPlacements();
+		$this->placements = new SeedPlacementBuilder();
 		$this->settings = new SeededDashboardSettings();
 	}//end __construct()
 

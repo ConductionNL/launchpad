@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\FeedFetchTools;
 use OCA\LaunchPad\Service\MetadataService;
+use OCA\LaunchPad\Service\NewsMetadataFilter;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\UrlSafetyValidator;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -55,6 +56,10 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\BlockedSiteReason::class)]
 #[UsesClass(\OCA\LaunchPad\Service\EgressGuard::class)]
 #[Small]
+#[UsesClass(\OCA\LaunchPad\Service\NewsFeedParser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsItemDateOrder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsSummarySanitiser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsWidgetConfigReader::class)]
 class NewsWidgetServicePlacementTest extends TestCase {
 
 	private const RSS = '<?xml version="1.0"?>
@@ -104,8 +109,9 @@ class NewsWidgetServicePlacementTest extends TestCase {
 			),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
-			metadata: $withMetadata === true ? $this->metadata : null,
-			dashboards: $withMetadata === true ? $this->dashboards : null
+			metadataFilter: $withMetadata === true
+				? new NewsMetadataFilter(metadata: $this->metadata, dashboards: $this->dashboards, logger: $this->logger)
+				: null
 		);
 	}//end service()
 

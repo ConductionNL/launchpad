@@ -46,6 +46,13 @@ export default defineConfig({
 		// Nextcloud's first-run wizard in global-setup really was their cause.
 		// They are deliberately absent from this list so the two configs cannot
 		// disagree about what is excluded.
+		// The cross-widget filter click and performance specs need the
+		// 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts),
+		// which the CI fixture does not seed; in the main job every test in
+		// them skipped, a spec file executing zero tests. Run them here
+		// against a seeded instance. Their scenarios carry an @e2e exclude.
+		'**/cross-widget-filter-clicks.spec.ts',
+		'**/cross-widget-filter-performance.spec.ts',
 	],
 	fullyParallel: false,
 	workers: 1,

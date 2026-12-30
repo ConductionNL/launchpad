@@ -66,6 +66,20 @@ final class CssDeclarationJudge {
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
 	 */
 	public function problem(string $property, string $value): ?string {
+		return $this->propertyProblem(property: $property, value: $value)
+			?? $this->valueProblem(value: $value)
+			?? $this->urlProblem(value: $value);
+	}//end problem()
+
+	/**
+	 * Why the property itself is refused: an unreadable name, an empty value or a script property.
+	 *
+	 * @param string $property The property, lower case.
+	 * @param string $value    The value.
+	 *
+	 * @return string|null What the administrator is told.
+	 */
+	private function propertyProblem(string $property, string $value): ?string {
 		if (preg_match('/^-{0,2}[a-z][a-z0-9-]*$/', $property) !== 1 || $value === '') {
 			return 'unreadable CSS';
 		}
@@ -74,6 +88,17 @@ final class CssDeclarationJudge {
 			return $property;
 		}
 
+		return null;
+	}//end propertyProblem()
+
+	/**
+	 * Why the value is refused: an escape, markup, or a fragment that runs code or reaches an address.
+	 *
+	 * @param string $value The value.
+	 *
+	 * @return string|null What the administrator is told.
+	 */
+	private function valueProblem(string $value): ?string {
 		if (str_contains($value, '\\') === true) {
 			return 'escapes';
 		}
@@ -89,8 +114,8 @@ final class CssDeclarationJudge {
 			}
 		}
 
-		return $this->urlProblem(value: $value);
-	}//end problem()
+		return null;
+	}//end valueProblem()
 
 	/**
 	 * Why the `url()` references of a value are refused, or null when every one is a LaunchPad resource.

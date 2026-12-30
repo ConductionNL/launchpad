@@ -272,7 +272,7 @@ const MoreMenuFooter = defineAsyncComponent(
 let menuCounter = 0
 
 /** The Dashboards column's items that stand below the list. */
-const FOOT_ITEMS = new Set(['new-dashboard', 'all-dashboards'])
+const FOOT_ITEMS = new Set(['new-dashboard', 'new-from-template', 'all-dashboards'])
 
 export default {
 	name: 'LaunchpadMoreMenu',

@@ -51,6 +51,9 @@ use Throwable;
  *
  * @spec openspec/changes/role-based-content/tasks.md#task-3
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) RequestDataExtractor and CalculatedFieldService::sourceKey are
+ *                                       pure functions of the request or the placement content.
+ *
  * @psalm-import-type LaunchPadPlacement from ResponseDefinitions
  * @psalm-import-type LaunchPadStatusOk from ResponseDefinitions
  */
@@ -992,35 +995,60 @@ class WidgetApiController extends Controller {
 		}
 
 		try {
-			$placement = $this->sources->widgetService->getPlacement(placementId: $placementId);
-			$warnings  = [];
-			if ($this->sources->calculatedFields->hasServerFields(fields: $placement->getCalculatedFieldsArray()) === true) {
-				// The widget's materialised fields leave its source schema with it
-				// (widget-calculated-fields, task 28).
-				$warnings = $this->sources->calculatedFields->cleanupServerFields(
-					widget: [
-						'id'     => (string) $placementId,
-						'source' => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
-					]
-				);
-			}
+			$warnings = $this->removeServerFields(
+				placementId: $placementId,
+				placement: $this->sources->widgetService->getPlacement(placementId: $placementId)
+			);
 
 			$this->sources->widgetService->removePlacement(
 				placementId: $placementId
 			);
 
-			$body = ['status' => 'ok'];
-			if ($warnings !== []) {
-				$body['warnings'] = $warnings;
-			}
-
-			return $this->context->responseHelper->success(data: $body);
+			return $this->context->responseHelper->success(data: self::removalBody(warnings: $warnings));
 		} catch (TitleWidgetException $e) {
 			return self::titleConflictResponse(exception: $e);
 		} catch (\Exception $e) {
 			return $this->context->responseHelper->error(exception: $e);
 		}
 	}//end removePlacement()
+
+	/**
+	 * The body of a successful removal: the status, plus the cleanup warnings when there are any.
+	 *
+	 * @param list<array<string, string>> $warnings The cleanup warnings.
+	 *
+	 * @return array<string, mixed> The response body.
+	 */
+	private static function removalBody(array $warnings): array {
+		if ($warnings === []) {
+			return ['status' => 'ok'];
+		}
+
+		return ['status' => 'ok', 'warnings' => $warnings];
+	}//end removalBody()
+
+	/**
+	 * Remove the materialised calculated fields a placement leaves in its source schema.
+	 *
+	 * @param int             $placementId The placement ID.
+	 * @param WidgetPlacement $placement   The placement being removed.
+	 *
+	 * @return list<array<string, string>> The cleanup warnings, empty when there was nothing to remove.
+	 */
+	private function removeServerFields(int $placementId, WidgetPlacement $placement): array {
+		if ($this->sources->calculatedFields->hasServerFields(fields: $placement->getCalculatedFieldsArray()) === false) {
+			return [];
+		}
+
+		// The widget's materialised fields leave its source schema with it
+		// (widget-calculated-fields, task 28).
+		return $this->sources->calculatedFields->cleanupServerFields(
+			widget: [
+				'id'     => (string) $placementId,
+				'source' => (new CalculatedFieldSources())->sourceKey(content: $placement->getContentArray()),
+			]
+		);
+	}//end removeServerFields()
 
 	/**
 	 * Fetch merged news widget items for a placement (REQ-NEWS-003).

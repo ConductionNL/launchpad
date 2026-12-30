@@ -156,41 +156,15 @@ class StoreUpdateService {
 	 * @spec openspec/changes/archive/2026-11-27-store-update-and-publish/specs/dashboard-store/spec.md#requirement-req-store-012-update-brings-an-installed-dashboard-to-the-newer-version-in-place
 	 */
 	private function apply(Dashboard $dashboard, array $job): array {
-		$split = $this->split(
-			placements: $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId()),
-			tracked: $job['install']['placementIds']
-		);
-		$plan  = $this->planFor(dashboard: $dashboard, job: $job, installed: $split['fromInstall']);
+		[$plan, $own] = $this->updatePlan(dashboard: $dashboard, install: $job['install'], payload: $job['resolved']['dashboards'][0]);
 
 		$report = $this->pairing->describe(plan: $plan);
 		$this->pairing->apply(template: $dashboard, plan: $plan);
 		$this->recordUpdate(dashboard: $dashboard, job: $job, plan: $plan);
 
 		$copies = $this->resyncCopies(dashboard: $dashboard, userId: (string)$job['userId']);
-		return self::updatedReport(version: $job['resolved']['version'], kept: count($split['own']), copies: $copies) + $report;
+		return self::updatedReport(version: $job['resolved']['version'], kept: count($own), copies: $copies) + $report;
 	}//end apply()
-
-	/**
-	 * Pair the install's widgets with the newer version's; without recorded ids nothing is removed.
-	 *
-	 * @param Dashboard            $dashboard The installed dashboard.
-	 * @param array<string, mixed> $job       The update job, as apply() takes it.
-	 * @param array<int, mixed>    $installed The dashboard's widgets that came from the install.
-	 *
-	 * @return array<string, mixed> The pairing plan.
-	 */
-	private function planFor(Dashboard $dashboard, array $job, array $installed): array {
-		$plan = $this->pairing->pair(
-			installed: $installed,
-			wanted: $this->wanted(dashboard: $dashboard, payload: $job['resolved']['dashboards'][0])
-		);
-		if ($job['install']['placementIds'] === []) {
-			// A record without ids cannot tell an installed widget from a person's own: remove nothing.
-			$plan['removed'] = [];
-		}
-
-		return $plan;
-	}//end planFor()
 
 	/**
 	 * Record the new version with the widgets it placed, and keep a version snapshot.
@@ -236,6 +210,34 @@ class StoreUpdateService {
 			'copies'     => $copies,
 		];
 	}//end updatedReport()
+
+	/**
+	 * Pair the widgets the install placed with the ones the new version wants.
+	 * A person's own widgets are left out of the pairing and only counted.
+	 *
+	 * @param Dashboard            $dashboard The installed dashboard.
+	 * @param array<string, mixed> $install   The install record, with its `placementIds`.
+	 * @param array<string, mixed> $payload   The new version's dashboard.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array} The pairing plan, and the person's own placements.
+	 */
+	private function updatePlan(Dashboard $dashboard, array $install, array $payload): array {
+		$split = $this->split(
+			placements: $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId()),
+			tracked: $install['placementIds']
+		);
+
+		$plan = $this->pairing->pair(
+			installed: $split['fromInstall'],
+			wanted: $this->wanted(dashboard: $dashboard, payload: $payload)
+		);
+		if ($install['placementIds'] === []) {
+			// A record without ids cannot tell an installed widget from a person's own: remove nothing.
+			$plan['removed'] = [];
+		}
+
+		return [$plan, $split['own']];
+	}//end updatePlan()
 
 	/**
 	 * Split the dashboard's widgets into those from the install and a person's own.

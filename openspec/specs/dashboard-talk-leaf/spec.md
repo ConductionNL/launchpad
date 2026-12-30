@@ -16,6 +16,8 @@ The talk leaf MUST be declared declaratively, not in code. A new overlay file `l
 - **THEN** the imported `Dashboard` schema MUST carry `configuration.linkedTypes` containing exactly `"talk"`
 - **AND** no other leaf type MUST be declared by launchpad
 
+@e2e exclude covered by tests/Unit/Repair/ImportLaunchpadRegisterTest.php::testTheShippedDashboardSchemaDeclaresTheTalkLeaf (phpunit; the imported Dashboard schema carries linkedTypes equal to exactly ["talk"])
+
 #### Scenario: Base register file untouched
 
 - **GIVEN** the change is implemented
@@ -86,6 +88,8 @@ Access to a dashboard's discussion MUST be gated by the same authorization the d
 - **GIVEN** a dashboard user `bob` has no view access to
 - **WHEN** `bob` attempts to access that dashboard's Talk discussion
 - **THEN** access MUST be denied with the same outcome as accessing the dashboard itself
+
+@e2e exclude covered by tests/Unit/Service/PermissionServiceDiscussionAccessTest.php::testAUserWithoutAShareCannotViewTheDashboard and ::testARevokedShareEndsViewAccess (phpunit; the discussion uses `PermissionService::canViewDashboard()`, which refuses a user with no share exactly as the dashboard is refused)
 
 #### Scenario: The discussion object carries the dashboard's audience
 

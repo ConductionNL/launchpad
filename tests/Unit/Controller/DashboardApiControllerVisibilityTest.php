@@ -61,6 +61,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Service\VariantLanguages::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DashboardBreadcrumbs::class)]
 class DashboardApiControllerVisibilityTest extends TestCase {
 
 	/**

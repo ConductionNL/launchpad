@@ -24,12 +24,17 @@ namespace Unit\Service;
 
 use OCA\LaunchPad\Service\SeedPlacementBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * A seed payload becomes a placement, with its read receipt when it asks for one.
  */
 #[CoversClass(SeedPlacementBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TileModeNode::class)]
+#[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 class SeedPlacementBuilderTest extends TestCase {
 
 	/**

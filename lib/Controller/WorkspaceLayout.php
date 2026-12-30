@@ -53,6 +53,8 @@ final class WorkspaceLayout
 	 * @param string $default The layout without the flag.
 	 *
 	 * @return string The layout to render as.
+	 *
+	 * @spec openspec/specs/dashboard-kiosk-mode/spec.md
 	 */
 	public function renderAs(string $default): string {
 		if ($this->request->getParam(key: 'kiosk') === '1') {
@@ -75,6 +77,8 @@ final class WorkspaceLayout
 	 * paints white.
 	 *
 	 * @return ContentSecurityPolicy The workspace policy.
+	 *
+	 * @spec openspec/specs/video-widget/spec.md
 	 */
 	public function policy(): ContentSecurityPolicy {
 		$csp = new ContentSecurityPolicy();

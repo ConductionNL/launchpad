@@ -63,26 +63,19 @@ class TranslationVariantResponses {
 	 * status (HTTP 409); everything else falls through to the generic error
 	 * envelope. REQ-DASH-040.
 	 *
-	 * @param string               $uuid         The dashboard UUID.
-	 * @param string               $languageCode The language to create.
-	 * @param array<string, mixed> $content      The name, description and copy source.
+	 * @param string                  $uuid  The dashboard UUID.
+	 * @param TranslationVariantDraft $draft The language to create and its name, description and copy source.
 	 *
 	 * @return JSONResponse The created variant or the error envelope.
 	 *
 	 * @spec openspec/specs/dashboard-language-content/spec.md
 	 */
-	public function created(string $uuid, string $languageCode, array $content): JSONResponse {
+	public function created(string $uuid, TranslationVariantDraft $draft): JSONResponse {
+		$service = $this->translations->translationService;
 		try {
-			$variant = $this->translations->translationService->createVariant(
-				dashboardUuid: $uuid,
-				languageCode: $languageCode,
-				content: $content
-			);
+			$variant = $service->createVariant(dashboardUuid: $uuid, languageCode: $draft->languageCode, content: $draft->content);
 
-			return new JSONResponse(
-				data: ['translation' => $variant->jsonSerialize()],
-				statusCode: Http::STATUS_CREATED
-			);
+			return new JSONResponse(data: ['translation' => $variant->jsonSerialize()], statusCode: Http::STATUS_CREATED);
 		} catch (InvalidArgumentException $e) {
 			return $this->context->responseHelper->invalidArgument(message: $e->getMessage());
 		} catch (Exception $e) {
@@ -117,7 +110,6 @@ class TranslationVariantResponses {
 	/**
 	 * The resolved payload for the requested language, 404 when a strict `?lang=` has no variant.
 	 *
-	 * @param string      $uuid      The dashboard UUID.
 	 * @param Dashboard   $dashboard The dashboard entity.
 	 * @param string|null $lang      The explicit `?lang=` value, null for the reader's locale.
 	 *
@@ -125,9 +117,10 @@ class TranslationVariantResponses {
 	 *
 	 * @spec openspec/specs/dashboard-language-content/spec.md
 	 */
-	public function resolved(string $uuid, Dashboard $dashboard, ?string $lang): JSONResponse {
+	public function resolved(Dashboard $dashboard, ?string $lang): JSONResponse {
+		$uuid     = (string)$dashboard->getUuid();
 		$resolver = new TranslationVariantResolver(translations: $this->translations, caller: $this->caller);
-		$variant = $resolver->resolveVariant(uuid: $uuid, dashboard: $dashboard, explicitLang: $lang);
+		$variant  = $resolver->resolveVariant(uuid: $uuid, dashboard: $dashboard, explicitLang: $lang);
 
 		// Only the strict explicit-lang path yields null; the locale path
 		// always materialises a variant. REQ-DASH-039 strict scenario.
@@ -135,14 +128,26 @@ class TranslationVariantResponses {
 			return $this->errorCode(code: 'language_not_available', statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->context->responseHelper->success(
-			data: [
-				'dashboard' => $dashboard->jsonSerialize(),
-				'translation' => $variant['translation']->jsonSerialize(),
-				'availableLanguages' => $resolver->resolveAvailableLanguages(uuid: $uuid, variant: $variant),
-				'currentLanguage' => $variant['translation']->getLanguageCode(),
-				'isFallback' => $variant['isFallback'],
-			]
-		);
+		$variant['availableLanguages'] = $resolver->resolveAvailableLanguages(uuid: $uuid, variant: $variant);
+
+		return $this->context->responseHelper->success(data: $this->resolvedPayload(dashboard: $dashboard, variant: $variant));
 	}//end resolved()
+
+	/**
+	 * The resolved payload: the dashboard, the matched variant and the languages it is available in.
+	 *
+	 * @param Dashboard            $dashboard The dashboard entity.
+	 * @param array<string, mixed> $variant   The matched translation, the fallback flag and the available languages.
+	 *
+	 * @return array<string, mixed> The response data.
+	 */
+	private function resolvedPayload(Dashboard $dashboard, array $variant): array {
+		return [
+			'dashboard' => $dashboard->jsonSerialize(),
+			'translation' => $variant['translation']->jsonSerialize(),
+			'availableLanguages' => $variant['availableLanguages'],
+			'currentLanguage' => $variant['translation']->getLanguageCode(),
+			'isFallback' => $variant['isFallback'],
+		];
+	}//end resolvedPayload()
 }//end class

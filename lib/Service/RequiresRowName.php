@@ -22,6 +22,8 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Db\RoleFeaturePermission;
+use OCA\LaunchPad\Db\RoleLayoutDefault;
 
 /**
  * Shared name guard of the role row savers.
@@ -51,4 +53,32 @@ trait RequiresRowName {
 			throw new InvalidArgumentException(message: 'name is required');
 		}
 	}//end requireNameForNewRow()
+
+	/**
+	 * Apply the human-facing name/description fields when submitted.
+	 *
+	 * Both use `array_key_exists` so an omitted key leaves the stored
+	 * value alone while an explicit null clears the description.
+	 *
+	 * @param RoleFeaturePermission|RoleLayoutDefault $entity The row being upserted.
+	 * @param array<string, mixed>                    $data   The request payload.
+	 *
+	 * @return void
+	 */
+	private function applyRowCopy(RoleFeaturePermission|RoleLayoutDefault $entity, array $data): void {
+		if (array_key_exists(key: 'name', array: $data) === true) {
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$entity->setName((string)$data['name']);
+		}
+
+		if (array_key_exists(key: 'description', array: $data) === true) {
+			$description = null;
+			if ($data['description'] !== null) {
+				$description = (string)$data['description'];
+			}
+
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+			$entity->setDescription($description);
+		}
+	}//end applyRowCopy()
 }//end trait

@@ -871,6 +871,7 @@ OC.L10N.register(
     "Heading text is required" : "Den Iwwerschrëftstext ass erfuerderlech",
     "Section" : "Sektioun",
     "Section heading" : "Sektiounsiwwerschrëft",
+    "Section heading {title}" : "Sektiounsiwwerschrëft {title}",
     "{heading} divider" : "Trennlinn {heading}",
     "Folder breadcrumb" : "Dossier-Navigatiounspaad",
     "Root" : "Wuerzel",

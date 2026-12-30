@@ -832,6 +832,7 @@
         "Heading text is required": "Текст заголовка обязателен",
         "Section": "Раздел",
         "Section heading": "Заголовок раздела",
+        "Section heading {title}": "Заголовок раздела {title}",
         "{heading} divider": "Разделитель «{heading}»",
         "Folder breadcrumb": "Навигационная цепочка папок",
         "Root": "Корень",

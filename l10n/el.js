@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Το κείμενο επικεφαλίδας είναι υποχρεωτικό",
     "Section" : "Ενότητα",
     "Section heading" : "Επικεφαλίδα ενότητας",
+    "Section heading {title}" : "Επικεφαλίδα ενότητας {title}",
     "{heading} divider" : "Διαχωριστικό {heading}",
     "Folder breadcrumb" : "Διαδρομή φακέλου",
     "Root" : "Ρίζα",

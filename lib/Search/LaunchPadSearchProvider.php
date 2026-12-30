@@ -72,6 +72,8 @@ use Throwable;
  *  widget content, metadata) plus result-entry building and URL
  *  construction. Splitting would scatter the per-dimension match
  *  invariants across helpers without reducing total complexity.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) Nextcloud builds a search result only through the static SearchResult named constructors.
  */
 class LaunchPadSearchProvider implements IProvider {
 	/**
@@ -168,6 +170,8 @@ class LaunchPadSearchProvider implements IProvider {
 	 *      hit/miss, result cap), not of nested logic. Each branch is a flat
 	 *      early return, so the paths multiply without the method getting
 	 *      harder to follow.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SearchResult is built through its static factories, which is how Nextcloud's search API is used.
 	 */
 	#[\Override]
 	public function search(IUser $user, ISearchQuery $query): SearchResult {

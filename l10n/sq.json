@@ -830,6 +830,7 @@
         "Heading text is required": "Teksti i titullit është i detyrueshëm",
         "Section": "Seksion",
         "Section heading": "Titulli i seksionit",
+        "Section heading {title}": "Titulli i seksionit {title}",
         "{heading} divider": "Ndarës {heading}",
         "Folder breadcrumb": "Shtegu i dosjes",
         "Root": "Rrënjë",

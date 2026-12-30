@@ -132,6 +132,26 @@ class UsageTelemetryServiceTest extends TestCase {
 	}//end testAPageViewFromAWideChromeIsStoredWithItsBuckets()
 
 	/**
+	 * The interactions of scenario 8.7 (a filter applied, a drill-down, an export) are each written as an event of
+	 * their own type, with the host origin and the status the embed answered; an unknown type is a page view.
+	 *
+	 * @return void
+	 */
+	public function testEveryInteractionIsWrittenAsAnEventOfItsOwnType(): void {
+		$visit = new EmbedVisit(origin: 'https://www.zeist.nl', userAgent: 'Mozilla/5.0 AppleWebKit/537.36 Chrome/124.0 Safari/537.36', viewport: '1920x1080');
+		$types = [];
+		foreach (['filterApplied', 'drillDown', 'export', 'surprise'] as $type) {
+			$event   = $this->service()->record(tokenId: 'token-id', answer: new EmbedAnswer(eventType: $type, status: 200, latencyMs: 12), visit: $visit);
+			$types[] = $event['eventType'];
+			$this->assertSame('https://www.zeist.nl', $event['hostOrigin']);
+			$this->assertSame(200, $event['responseStatusCode']);
+		}
+
+		$this->assertSame(['filterApplied', 'drillDown', 'export', 'pageView'], $types);
+		$this->assertCount(4, $this->objects->objects['launchpad/embed_usage_event']);
+	}//end testEveryInteractionIsWrittenAsAnEventOfItsOwnType()
+
+	/**
 	 * Browser families, origins and viewport buckets are read conservatively.
 	 *
 	 * @return void

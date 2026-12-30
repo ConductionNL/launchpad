@@ -7,7 +7,6 @@
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/HealthPingService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/ImportService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/PermissionService.php"/>
-  <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/PlacementService.php"/>
   <violation rule="PHPMD\Rule\Design\CouplingBetweenObjects" file="lib/Service/RoleFeaturePermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/DashboardApiController.php"/>
   <violation rule="PHPMD\Rule\Design\LongClass" file="lib/Controller/WidgetApiController.php"/>

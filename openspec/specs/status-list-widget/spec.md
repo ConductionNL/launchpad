@@ -28,10 +28,14 @@ them.
 - **WHEN** the management dashboard is opened
 - **THEN** the row shows its label, the note under it, and "89%" in a red pill
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/StatusListWidget.spec.js 'draws each row with its note and its value in a pill of its tone, and the link under the rows' (vitest: the row holds the label and the note, and "89%" sits in a pill with tone `bad`; the red colour itself follows the tone attribute and is not asserted)
+
 #### Scenario: A link under the rows
 
 - **GIVEN** a status list with `link` {label "View accounts without MFA", href "/index.php/settings/users"}
 - **THEN** the link shows under the last row
+
+@e2e exclude covered by StatusListWidget.spec.js 'draws each row with its note and its value in a pill of its tone, and the link under the rows' (vitest: the link element carries the configured href) and 'says how to fill it when it has no rows, and shows no link without an address'
 
 ### Requirement: REQ-STL-002 The rows are written in the widget settings
 

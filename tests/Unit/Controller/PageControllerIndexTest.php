@@ -67,6 +67,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintReadingOrder::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]

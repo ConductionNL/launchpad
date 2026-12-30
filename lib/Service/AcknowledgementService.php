@@ -63,6 +63,20 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	private readonly PlacementAudience $audience;
 
 	/**
+	 * The shared and group dashboards a user reaches.
+	 *
+	 * @var UserDashboards
+	 */
+	private readonly UserDashboards $userDashboards;
+
+	/**
+	 * Which placement of an announcement counts for whom.
+	 *
+	 * @var PlacementChoice
+	 */
+	private readonly PlacementChoice $placementChoice;
+
+	/**
 	 * Constructor
 	 *
 	 * @param AcknowledgementMapper $ackMapper The receipt mapper.
@@ -91,6 +105,12 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly AdminTemplateService $adminTemplateService,
 	) {
 		$this->audience = new PlacementAudience(groupManager: $this->groupManager, shareMapper: $this->shareMapper);
+		$this->userDashboards = new UserDashboards(
+			dashboardMapper: $this->dashboardMapper,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService
+		);
+		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $this->userDashboards);
 	}//end __construct()
 
 	/**
@@ -261,8 +281,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	public function getPending(string $userId): array {
 		$dashboards = array_merge(
 			$this->dashboardMapper->findByUserId(userId: $userId),
-			$this->dashboardsSharedWith(userId: $userId),
-			$this->groupDashboardsOf(userId: $userId)
+			$this->userDashboards->sharedWith(userId: $userId),
+			$this->userDashboards->groupDashboardsOf(userId: $userId)
 		);
 		$items = [];
 
@@ -412,9 +432,9 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	#[\Override]
 	public function currentContentVersion(string $announcementKey, string $userId): ?int {
 		$placements = $this->placementMapper->findByAnnouncementKey(announcementKey: $announcementKey);
-		$placement = $this->templatePlacement(placements: $placements)
-			?? $this->ownCopy(placements: $placements, userId: $userId)
-			?? $this->sharedCopy(placements: $placements, userId: $userId)
+		$placement = $this->placementChoice->templatePlacement(placements: $placements)
+			?? $this->placementChoice->ownCopy(placements: $placements, userId: $userId)
+			?? $this->placementChoice->sharedCopy(placements: $placements, userId: $userId)
 			?? ($placements[0] ?? null);
 		if ($placement === null) {
 			return null;
@@ -478,7 +498,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			);
 		}
 
-		$blueprint = $this->resolveBlueprintPlacement(placements: $placements);
+		$blueprint = $this->placementChoice->blueprint(placements: $placements);
 		$contentVersion = $blueprint->getAcknowledgementContentVersion();
 		$deadline = $blueprint->getAcknowledgementDeadline();
 
@@ -521,7 +541,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 				continue;
 			}
 
-			$blueprint = $this->resolveBlueprintPlacement(placements: $placements);
+			$blueprint = $this->placementChoice->blueprint(placements: $placements);
 			$rows[]    = [
 				'announcementKey'   => (string)$key,
 				'title'             => self::widgetTitle(placement: $blueprint),
@@ -628,7 +648,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return null;
 		}
 
-		return $this->resolveBlueprintPlacement(placements: $placements);
+		return $this->placementChoice->blueprint(placements: $placements);
 	}//end blueprintOf()
 
 	/**
@@ -645,166 +665,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return ($holders['dashboards'][(int)$placement->getDashboardId()] ?? null);
 		}
 
-		return $this->findDashboard(id: (int)$placement->getDashboardId());
+		return $this->placementChoice->findDashboard(id: (int)$placement->getDashboardId());
 	}//end resolveDashboard()
-
-	/**
-	 * A dashboard by id, or null when the row has gone missing.
-	 *
-	 * @param int $id The dashboard id.
-	 *
-	 * @return Dashboard|null The dashboard or null.
-	 */
-	private function findDashboard(int $id): ?Dashboard {
-		try {
-			return $this->dashboardMapper->find(id: $id);
-		} catch (DoesNotExistException) {
-			return null;
-		}
-	}//end findDashboard()
-
-	/**
-	 * Pick the blueprint placement — the one on the admin template — from
-	 * the set sharing an announcement key. Falls back to the first
-	 * placement when none sits on a template (e.g. a single-user
-	 * dashboard that never came from a template).
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 *
-	 * @return WidgetPlacement The blueprint placement.
-	 */
-	private function resolveBlueprintPlacement(array $placements): WidgetPlacement {
-		return $this->templatePlacement(placements: $placements) ?? $placements[0];
-	}//end resolveBlueprintPlacement()
-
-	/**
-	 * The placement that sits on an admin template, or null.
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 *
-	 * @return WidgetPlacement|null The template placement.
-	 */
-	private function templatePlacement(array $placements): ?WidgetPlacement {
-		foreach ($placements as $placement) {
-			$dashboard = $this->resolveDashboard(placement: $placement);
-			if ($dashboard !== null
-				&& $dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
-			) {
-				return $placement;
-			}
-		}
-
-		return null;
-	}//end templatePlacement()
-
-	/**
-	 * The placement on a dashboard the user owns, or null.
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 * @param string            $userId     The user.
-	 *
-	 * @return WidgetPlacement|null The user's copy.
-	 */
-	private function ownCopy(array $placements, string $userId): ?WidgetPlacement {
-		foreach ($placements as $placement) {
-			if ($this->resolveDashboard(placement: $placement)?->getUserId() === $userId) {
-				return $placement;
-			}
-		}
-
-		return null;
-	}//end ownCopy()
-
-	/**
-	 * The placement on a personal dashboard shared with the user, or null.
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 * @param string            $userId     The share recipient.
-	 *
-	 * @return WidgetPlacement|null The shared placement.
-	 */
-	private function sharedCopy(array $placements, string $userId): ?WidgetPlacement {
-		$sharedIds = array_map(
-			callback: static fn (Dashboard $dashboard): int => (int)$dashboard->getId(),
-			array: $this->dashboardsSharedWith(userId: $userId)
-		);
-		foreach ($placements as $placement) {
-			if (in_array(needle: (int)$placement->getDashboardId(), haystack: $sharedIds, strict: true) === true) {
-				return $placement;
-			}
-		}
-
-		return null;
-	}//end sharedCopy()
-
-	/**
-	 * The personal dashboards of other users shared with the user, directly
-	 * or through one of the user's groups.
-	 *
-	 * @param string $userId The share recipient.
-	 *
-	 * @return Dashboard[] The shared dashboards.
-	 */
-	private function dashboardsSharedWith(string $userId): array {
-		$groupIds = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
-
-		$ids = array_map(
-			static fn (DashboardShare $share): int => (int)$share->getDashboardId(),
-			$this->shareMapper->findForRecipient(userId: $userId, groupIds: $groupIds)
-		);
-		if ($ids === []) {
-			return [];
-		}
-
-		$byId = [];
-		foreach ($this->dashboardMapper->findByIds(ids: $ids) as $dashboard) {
-			$byId[(int)$dashboard->getId()] = $dashboard;
-		}
-
-		$dashboards = [];
-		foreach (array_unique($ids) as $dashboardId) {
-			$dashboard = ($byId[$dashboardId] ?? null);
-			if ($dashboard !== null
-				&& $dashboard->getType() === Dashboard::TYPE_USER
-				&& $dashboard->getUserId() !== $userId
-			) {
-				$dashboards[] = $dashboard;
-			}
-		}
-
-		return $dashboards;
-	}//end dashboardsSharedWith()
-
-	/**
-	 * The group dashboards of the user's groups: the group_shared dashboards
-	 * the user opens as a member. The dashboard for every user (the
-	 * {@see Dashboard::DEFAULT_GROUP_ID} sentinel) is left out, as in
-	 * {@see self::audienceFromGroupDashboards()}.
-	 *
-	 * @param string $userId The member.
-	 *
-	 * @return Dashboard[] The group dashboards.
-	 *
-	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-003-record-an-idempotent-acknowledgement-receipt
-	 */
-	private function groupDashboardsOf(string $userId): array {
-		$groupIds = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
-		if ($groupIds === []) {
-			return [];
-		}
-
-		$dashboards = [];
-		foreach ($this->dashboardMapper->findVisibleToUser(userId: $userId, userGroupIds: $groupIds) as $row) {
-			$dashboard = $row['dashboard'];
-			if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED
-				&& in_array(needle: (string)$dashboard->getGroupId(), haystack: $groupIds, strict: true) === true
-			) {
-				$dashboards[] = $dashboard;
-			}
-		}
-
-		return $dashboards;
-	}//end groupDashboardsOf()
 
 	/**
 	 * Resolve the current audience for an announcement, live ({@see PlacementAudience}).
@@ -844,7 +706,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			announcementKey: $announcementKey
 		);
 		if (empty($placements) === false) {
-			$blueprint = $this->resolveBlueprintPlacement(placements: $placements);
+			$blueprint = $this->placementChoice->blueprint(placements: $placements);
 			$dashboard = $this->resolveDashboard(placement: $blueprint);
 			if ($dashboard !== null) {
 				$dashboardUuid = (string)$dashboard->getUuid();

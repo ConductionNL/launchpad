@@ -231,6 +231,14 @@ DELETE that changed data is not sent twice; it keeps its single reading, and
 its assertion says `one reading`. The rule lives in
 `hydra-gates/scripts/lib/check_perf_budget.py` in ConductionNL/.github.
 
+A POST that changes no data (a validation, a preview, a draft that is not
+kept) is listed under `changesNoData` in `tests/performance/budget.json`, with
+the reason resending it changes nothing; it is measured again like a GET. The
+list holds the health-ping, live-tile and iframe validations, the iframe
+framing check, the visibility preview, the video URL parse, the export preview
+and the status-report draft. The Confluence dry run is left out: it uploads a
+file, which the resend would have to send again.
+
 ## launchpad-api-flows
 
 Seeded success paths: each folder creates its own records, reads them back after

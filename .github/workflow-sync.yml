@@ -144,7 +144,10 @@ quality:
   # `occ app:enable` them (ConductionNL/.github#1076 fixes that), so dossiq
   # is enabled here; the kvk team-lead spec checks it is enabled. Only a
   # warning when it cannot: that spec then says why it skips.
-  playwright-seed-command: 'php occ app:enable dossiq || echo "::warning::dossiq did not enable"; bash apps/launchpad/tests/e2e/seed.sh'
+  # Talk (spreed) comes from the app store: tests/e2e/communities-widget.spec.ts
+  # lists and joins Talk conversations, and without Talk the whole file skipped,
+  # which skip discipline (V1, V2) refuses.
+  playwright-seed-command: 'php occ app:enable dossiq || echo "::warning::dossiq did not enable"; php occ app:install spreed || echo "::warning::Talk did not install"; bash apps/launchpad/tests/e2e/seed.sh'
 
   # ── Frontend Check legs ──────────────────────────────────────────────
   # `frontend-checks` defaults to `[]`, and an empty list means the shared

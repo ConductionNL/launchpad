@@ -225,41 +225,24 @@ async function createAdministrator(
 }
 
 /**
- * Open a page and wait until a first-visit preference (a tour's completion
- * key, or the support note's flag) has been read from the server, which is
- * the moment the library decides whether to open it, plus a beat for that
- * decision to render.
+ * Open the Workspace and let a first-visit overlay decide. The Workspace
+ * carries the tour's completion (`walkthrough_preferences`, REQ-INIT-010)
+ * and the reader's other preferences, the support note's flag among them
+ * (`user_preferences`, REQ-INIT-015), in its initial state, so the shell
+ * reads no preference from the server: wait for the shell, check the key
+ * came with the page and no read went out, then give the decision a beat
+ * to render.
  *
  * @param page the page.
- * @param url where to go.
  * @param key the preference key.
+ * @param state the initial state that carries the key.
  * @return nothing.
  */
-async function gotoAndSettle(page: Page, url: string, key: string): Promise<void> {
-	const read = page.waitForResponse(
-		(res) =>
-			res.request().method() === 'GET'
-			&& res.url().includes(`/api/preferences/${key}`),
-		{ timeout: 30_000 },
-	)
-	await page.goto(url)
-	expect((await read).status()).toBe(200)
-	// The overlay mounts on the next render after the read resolves.
-	await page.waitForTimeout(1_500)
-}
-
-/**
- * Open the Workspace and let the tour decide. The Workspace carries the
- * tour's completion in its initial state (`walkthrough_preferences`,
- * REQ-INIT-010), so the shell reads no preference from the server: wait for
- * the shell, check the key came with the page and no read went out, then
- * give the decision a beat to render.
- *
- * @param page the page.
- * @param key the tour's completion key.
- * @return nothing.
- */
-async function gotoWorkspaceAndSettle(page: Page, key: string): Promise<void> {
+async function gotoWorkspaceAndSettle(
+	page: Page,
+	key: string,
+	state = 'walkthrough_preferences',
+): Promise<void> {
 	const reads: string[] = []
 	page.on('request', (req) => {
 		if (
@@ -271,13 +254,11 @@ async function gotoWorkspaceAndSettle(page: Page, key: string): Promise<void> {
 	})
 	await page.goto(APP_URL)
 	await expect(page.locator(MORE_MENU)).toBeVisible({ timeout: 30_000 })
-	await expect(
-		page.locator('#initial-state-launchpad-walkthrough_preferences'),
-	).toHaveCount(1)
+	await expect(page.locator(`#initial-state-launchpad-${state}`)).toHaveCount(1)
 	await page.waitForTimeout(1_500)
 	expect(
 		reads,
-		'the Workspace read the tour preference instead of taking it from the page',
+		'the Workspace read the preference instead of taking it from the page',
 	).toEqual([])
 }
 
@@ -598,11 +579,14 @@ test.describe('REQ-SHELL-008: the support note is for administrators', () => {
 		}
 
 		// Once: a new browser (no local mirror) on the same account does not
-		// get it again. The library reads the server flag before deciding,
-		// so wait for that read rather than for the page alone.
+		// get it again. The page carries the server flag (REQ-INIT-015).
 		const again = await sessionOf(browser, ruben)
 		try {
-			await gotoAndSettle(again.page, APP_URL, SUPPORT_NOTE_KEY)
+			await gotoWorkspaceAndSettle(
+				again.page,
+				SUPPORT_NOTE_KEY,
+				'user_preferences',
+			)
 			await expect(again.page.locator(MORE_MENU)).toBeVisible()
 			await expect(supportNote(again.page)).toHaveCount(0)
 		} finally {

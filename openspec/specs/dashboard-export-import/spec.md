@@ -290,10 +290,10 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - WHEN admin imports the ZIP
 - THEN the system MUST NOT create a duplicate field
 - AND the dashboard MUST be skipped (field type mismatch cannot be auto-resolved)
-- AND the `errors` array MUST include: `{type: "metadataFieldTypeMismatch", field: "priority", message: "Field 'priority' exists as type 'string' but import requires type 'number'"}`
+- AND the `errors` array MUST include: `{type: "metadataFieldTypeMismatch", fieldKey: "priority", message: "Metadata field \"priority\" exists here as type \"string\" but the archive requires type \"number\""}`
 - AND the dashboard count MUST be in `skippedDashboardCount`
 
-@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAFieldOfAnotherTypeSkipsTheDashboard: nothing is written, the dashboard counts as skipped and the error has type `metadataFieldTypeMismatch`. The error names the field under `fieldKey`, not `field`, and its message does not name the two types.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAFieldOfAnotherTypeSkipsTheDashboard: nothing is written, the dashboard counts as skipped and the error has type `metadataFieldTypeMismatch`. The error names the field under `fieldKey` and its message names both types (tests/Unit/Service/ImportServiceMetadataFieldsTest.php asserts the text). A skipped dashboard's icon and widget files are never written: ::testASkippedDashboardStoresNoAssets.
 
 #### Scenario: New fields created if not present
 - GIVEN the imported ZIP contains a dashboard that references `{fieldKey: "custom_field", type: "string"}`
@@ -346,6 +346,14 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - AND update the dashboard JSON to reference the renamed path
 
 @e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceAssetsTest.php::testASecondImportNeverOverwritesTheFirstFile: every imported asset is stored under a fresh `resource_<unique id>.<ext>` name, so importing the same archive twice writes two files and the two dashboards point at different copies. The fresh name is the collision suffix.
+
+#### Scenario: A large asset entry is refused before it is read
+- GIVEN a ZIP with an asset entry whose listed size is above 5 MB
+- WHEN admin imports
+- THEN the system MUST skip that entry with a warning naming it, without reading it into memory
+- AND the other assets and the dashboards MUST still be imported
+
+@e2e exclude Asserted at the archive level by tests/Unit/Service/DashboardAssetImportTest.php::testAnEntryAboveFiveMegabytesIsRefusedWithoutBeingRead: the entry's bytes never reach the resource store.
 
 #### Scenario: Missing asset in ZIP does not block dashboard import
 - GIVEN a ZIP with a dashboard that references `assets/icons/missing-icon.png`

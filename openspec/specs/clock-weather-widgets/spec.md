@@ -35,17 +35,20 @@ The system MUST register a `launchpad_clock` widget with the Nextcloud Dashboard
 The system MUST store clock configuration in the placement `widgetContent` JSON so a dashboard author can choose analog or digital style, 12- or 24-hour format, a timezone, and a locale-aware date.
 
 #### Scenario: Digital style configuration
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidgetForm.spec.js (vitest) 'assembles {style, hourFormat, timezone, showDate} for a digital clock': a digital form with `24h`, `Europe/Amsterdam` and the date on assembles exactly the persisted content named here; there is no browser surface beyond the form.
 - GIVEN a clock widget is placed on a dashboard
 - WHEN the author selects style = `digital`, hourFormat = `24h`, timezone = `Europe/Amsterdam`, showDate = true
 - THEN the config MUST persist as `{ "style": "digital", "hourFormat": "24h", "timezone": "Europe/Amsterdam", "showDate": true }`
 
 #### Scenario: Analog style configuration
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidgetForm.spec.js (vitest): 'assembles only {style, timezone} for an analog clock' asserts the persisted shape with no `hourFormat` or `showDate`, 'switching style to analog via updateField drops hourFormat/showDate from the emitted content' asserts the switch, and 'offers a non-empty list of IANA timezone identifiers' asserts the picker lists `Europe/Amsterdam`.
 - GIVEN a clock widget is placed on a dashboard
 - WHEN the author selects style = `analog` and timezone = `America/New_York`
 - THEN the config MUST persist as `{ "style": "analog", "timezone": "America/New_York" }`
 - AND the config UI MUST offer a timezone picker listing IANA timezone identifiers
 
 #### Scenario: Defaults when unset
+@e2e exclude covered in parts by vitest: src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js 'defaults to style=digital, timezone follows device, showDate=true when content is empty' asserts the digital style and the date, and ClockWidget.timezone.spec.js 'shows the injected user timezone when the clock names none' asserts the Nextcloud timezone default. The `auto` hour format that follows the user locale is not pinned by a test yet.
 - GIVEN a newly placed clock widget with no explicit config
 - WHEN it first renders
 - THEN it MUST default to style = `digital`, hourFormat following the user locale, timezone = the user's Nextcloud timezone, showDate = true
@@ -55,17 +58,20 @@ The system MUST store clock configuration in the placement `widgetContent` JSON 
 The system MUST render the clock in the browser using the configured timezone and format, with a locale-aware date, accessible to screen readers.
 
 #### Scenario: Digital time honours timezone and format
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (vitest): 'renders digital time in the configured timezone and 24h format' (15:05:09 for Europe/Amsterdam), 'renders an AM/PM suffix for a 12h configuration', 'renders a different timezone correctly (America/New_York)' and 'updates the rendered time after one second elapses' (the per-second tick).
 - GIVEN a clock with style = `digital`, hourFormat = `24h`, timezone = `Europe/Amsterdam`
 - WHEN the widget renders
 - THEN it MUST display the current time in that timezone in 24-hour form, updating at least once per second (or per minute if seconds are hidden)
 - AND a `12h` configuration MUST render an AM/PM suffix instead
 
 #### Scenario: Locale-aware date
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (vitest) 'formats the date per the Dutch locale via Intl, not hardcoded English': on a Dutch locale the date contains `zaterdag` and `juni`.
 - GIVEN a clock with showDate = true and the user's Nextcloud locale is Dutch
 - WHEN the widget renders the date
 - THEN the date MUST be formatted per the Dutch locale via `Intl` (e.g. weekday and month names in Dutch), not hardcoded English
 
 #### Scenario: Analog clock is accessible
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (vitest) 'analog clock exposes the current time as text via aria-label (WCAG AA)': the analog face has `role=img` and an `aria-label` that contains the time.
 - GIVEN a clock with style = `analog`
 - WHEN a screen reader accesses the widget
 - THEN the widget MUST expose the current time as text (e.g. via `aria-label` or a visually-hidden element), so the time is not conveyed by the analog face alone
@@ -78,11 +84,13 @@ the time MUST show hours and minutes only. The clock form MUST offer both and MU
 from the default (no caption, seconds shown), so a plain digital clock keeps the REQ-CLOCK-002 shape.
 
 #### Scenario: LpDemoKcc clock
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.caption.spec.js (vitest) 'draws the caption with the timezone and the time without seconds': the caption reads `Nu · Europe/Amsterdam` and the time `15:05`.
 - GIVEN a digital clock with `{ hourFormat: "24h", timezone: "Europe/Amsterdam", caption: "Nu", showSeconds: false }`
 - WHEN the widget renders
 - THEN the card shows "Nu · Europe/Amsterdam" above the time as HH:MM and the date under it
 
 #### Scenario: Plain digital clock
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.caption.spec.js (vitest): 'keeps a plain digital clock in its REQ-CLOCK-002 shape' asserts the persisted `{ style, hourFormat, timezone, showDate }` and 'keeps the seconds and draws no caption by default' asserts the seconds stay.
 - GIVEN a digital clock without `caption` and `showSeconds`
 - WHEN the author saves the form unchanged
 - THEN the content MUST persist as `{ style, hourFormat, timezone, showDate }`

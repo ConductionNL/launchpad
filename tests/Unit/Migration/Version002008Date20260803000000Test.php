@@ -1,10 +1,9 @@
 <?php
 
 /**
- * Unit tests for the step that shortens the kiosk playlists index name and
- * renames the placements' acknowledgement content version column: the index
- * is swapped only when needed, and a failed rename warns instead of breaking
- * the upgrade.
+ * Unit tests for Version002008Date20260803000000: the over-long kiosk playlist
+ * index is replaced by the short one, and the over-long placement column is
+ * renamed in place (or its leftover dropped), each only when it is still there.
  *
  * @category Test
  * @package  Unit\Migration
@@ -23,6 +22,7 @@ declare(strict_types=1);
 
 namespace Unit\Migration;
 
+use Doctrine\DBAL\Schema\Schema;
 use OCA\LaunchPad\Migration\Version002008Date20260803000000;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\ITable;
@@ -31,124 +31,185 @@ use OCP\IDBConnection;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
- * The kiosk index swap and the guarded column rename.
+ * The index swap and the guarded column rename (the rename statements themselves need Doctrine's table class, which the standalone stubs do not carry).
  */
 #[CoversClass(Version002008Date20260803000000::class)]
 class Version002008Date20260803000000Test extends TestCase {
 
 	/**
-	 * The step over doubles.
-	 *
-	 * @param IDBConnection|null $connection The connection, a plain double when null.
-	 *
-	 * @return Version002008Date20260803000000
-	 */
-	private function step(?IDBConnection $connection=null): Version002008Date20260803000000 {
-		return new Version002008Date20260803000000(
-			connection: ($connection ?? $this->createMock(type: IDBConnection::class)),
-			config: $this->createMock(type: IConfig::class)
-		);
-	}//end step()
-
-	/**
-	 * Run changeSchema over a schema with (or without) the playlists table.
+	 * Run changeSchema over a schema with (or without) the kiosk playlists table.
 	 *
 	 * @param bool               $hasTable Whether the playlists table exists.
-	 * @param array<int, string> $indexes  The indexes the table already has.
-	 * @param array<string, mixed> $calls  Receives the dropped and added indexes.
+	 * @param array<int, string> $indexes  The indexes the table has.
+	 * @param array<int, string> $calls    Receives what was dropped and added.
 	 *
 	 * @return array{0: ISchemaWrapper, 1: ISchemaWrapper|null} The schema and the answer.
 	 */
-	private function migrate(bool $hasTable, array $indexes, array &$calls): array {
-		$table = $this->createMock(type: ITable::class);
+	private function swapIndex(bool $hasTable, array $indexes, array &$calls): array {
+		$table = $this->createMock(ITable::class);
 		$table->method('hasIndex')->willReturnCallback(
-			static fn (string $name): bool => in_array(needle: $name, haystack: $indexes, strict: true)
+			static fn (string $name): bool => in_array($name, $indexes, true)
 		);
 		$table->method('dropIndex')->willReturnCallback(
 			function (string $name) use (&$calls, $table): ITable {
-				$calls['dropped'][] = $name;
+				$calls[] = 'drop '.$name;
 				return $table;
 			}
 		);
 		$table->method('addIndex')->willReturnCallback(
-			function (array $cols, string $name) use (&$calls, $table): ITable {
-				$calls['added'][] = [$cols, $name];
+			function (array $columns, string $name) use (&$calls, $table): ITable {
+				$calls[] = 'add '.$name.' on '.implode(',', $columns);
 				return $table;
 			}
 		);
 
-		$schema = $this->createMock(type: ISchemaWrapper::class);
+		$schema = $this->createMock(ISchemaWrapper::class);
 		$schema->method('hasTable')->willReturnCallback(
 			static fn (string $name): bool => $hasTable && $name === 'launchpad_kiosk_playlists'
 		);
 		$schema->method('getTable')->willReturn($table);
 
-		$answer = $this->step()->changeSchema($this->createMock(type: IOutput::class), static fn (): ISchemaWrapper => $schema, []);
+		$step   = new Version002008Date20260803000000(connection: $this->createMock(IDBConnection::class), config: $this->createMock(IConfig::class));
+		$answer = $step->changeSchema($this->createMock(IOutput::class), static fn (): ISchemaWrapper => $schema, []);
 
 		return [$schema, $answer];
-	}//end migrate()
+	}//end swapIndex()
 
 	/**
-	 * The over-long index is dropped and the short one added on creator and revocation.
+	 * Run postSchemaChange over a database that has (or lacks) the placements table.
+	 *
+	 * @param bool                $hasTable   Whether the placements table exists.
+	 * @param array<int, string>  $statements Receives the statements executed.
+	 * @param array<int, string>  $messages   Receives the output lines, each prefixed with its level.
+	 * @param \Throwable|null     $failure    What the schema read throws, if anything.
 	 *
 	 * @return void
 	 */
-	public function testTheLongIndexIsSwappedForTheShortOne(): void {
-		$calls = [];
-		[$schema, $answer] = $this->migrate(hasTable: true, indexes: ['launchpad_kiosk_creator_revoked'], calls: $calls);
+	private function rename(bool $hasTable, array &$statements, array &$messages, ?\Throwable $failure=null): void {
+		$doctrine = new class($hasTable) extends Schema {
 
-		$this->assertSame(expected: $schema, actual: $answer);
-		$this->assertSame(expected: ['launchpad_kiosk_creator_revoked'], actual: $calls['dropped']);
-		$this->assertSame(expected: [[['created_by', 'revoked_at'], 'lp_kiosk_creator_revoked']], actual: $calls['added']);
-	}//end testTheLongIndexIsSwappedForTheShortOne()
+			/**
+			 * @param bool $hasTable Whether the placements table exists.
+			 */
+			public function __construct(private readonly bool $hasTable) {
+			}
 
-	/**
-	 * A table without either index only gets the short one.
-	 *
-	 * @return void
-	 */
-	public function testAMissingShortIndexIsAdded(): void {
-		$calls = [];
-		[$schema, $answer] = $this->migrate(hasTable: true, indexes: [], calls: $calls);
+			/**
+			 * Whether the table exists.
+			 *
+			 * @param mixed $name The table name.
+			 *
+			 * @return bool
+			 */
+			public function hasTable($name): bool {
+				return $this->hasTable;
+			}
+		};
 
-		$this->assertSame(expected: $schema, actual: $answer);
-		$this->assertArrayNotHasKey(key: 'dropped', array: $calls);
-		$this->assertSame(expected: [[['created_by', 'revoked_at'], 'lp_kiosk_creator_revoked']], actual: $calls['added']);
-	}//end testAMissingShortIndexIsAdded()
+		$connection = $this->createMock(IDBConnection::class);
+		if ($failure !== null) {
+			$connection->method('createSchema')->willThrowException($failure);
+		} else {
+			$connection->method('createSchema')->willReturn($doctrine);
+		}
 
-	/**
-	 * Run again, or without the table, the step changes nothing and answers null.
-	 *
-	 * @return void
-	 */
-	public function testNothingToChangeAnswersNull(): void {
-		$calls = [];
-		[, $again]  = $this->migrate(hasTable: true, indexes: ['lp_kiosk_creator_revoked'], calls: $calls);
-		[, $absent] = $this->migrate(hasTable: false, indexes: [], calls: $calls);
-
-		$this->assertNull(actual: $again);
-		$this->assertNull(actual: $absent);
-		$this->assertSame(expected: [], actual: $calls);
-	}//end testNothingToChangeAnswersNull()
-
-	/**
-	 * A rename that cannot read the schema warns and lets the upgrade go on.
-	 *
-	 * @return void
-	 */
-	public function testAFailedRenameOnlyWarns(): void {
-		$connection = $this->createMock(type: IDBConnection::class);
-		$connection->method('createSchema')->willThrowException(new RuntimeException('no schema'));
-		$connection->expects($this->never())->method('executeStatement');
-
-		$output = $this->createMock(type: IOutput::class);
-		$output->expects($this->once())->method('warning')->with(
-			$this->stringContains(string: 'could not rename acknowledgement_content_version (no schema)')
+		$connection->method('executeStatement')->willReturnCallback(
+			function (string $sql) use (&$statements): int {
+				$statements[] = $sql;
+				return 0;
+			}
 		);
 
-		$this->step(connection: $connection)->postSchemaChange($output, static fn (): null => null, []);
-	}//end testAFailedRenameOnlyWarns()
+		$config = $this->createMock(IConfig::class);
+		$config->method('getSystemValueString')->willReturn('oc_');
+
+		$output = $this->createMock(IOutput::class);
+		$output->method('info')->willReturnCallback(
+			function (string $line) use (&$messages): void {
+				$messages[] = 'info: '.$line;
+			}
+		);
+		$output->method('warning')->willReturnCallback(
+			function (string $line) use (&$messages): void {
+				$messages[] = 'warning: '.$line;
+			}
+		);
+
+		(new Version002008Date20260803000000(connection: $connection, config: $config))->postSchemaChange($output, static fn (): null => null, []);
+	}//end rename()
+
+	/**
+	 * The long index is dropped and the short one added on the creator and revoked columns.
+	 *
+	 * @return void
+	 */
+	public function testTheLongIndexIsReplacedByTheShortOne(): void {
+		$calls = [];
+		[$schema, $answer] = $this->swapIndex(hasTable: true, indexes: ['launchpad_kiosk_creator_revoked'], calls: $calls);
+
+		$this->assertSame(expected: $schema, actual: $answer);
+		$this->assertSame(
+			expected: ['drop launchpad_kiosk_creator_revoked', 'add lp_kiosk_creator_revoked on created_by,revoked_at'],
+			actual: $calls
+		);
+	}//end testTheLongIndexIsReplacedByTheShortOne()
+
+	/**
+	 * A table that has neither index gets the short one only.
+	 *
+	 * @return void
+	 */
+	public function testAMissingShortIndexIsAddedWithoutADrop(): void {
+		$calls = [];
+		[, $answer] = $this->swapIndex(hasTable: true, indexes: [], calls: $calls);
+
+		$this->assertNotNull($answer);
+		$this->assertSame(expected: ['add lp_kiosk_creator_revoked on created_by,revoked_at'], actual: $calls);
+	}//end testAMissingShortIndexIsAddedWithoutADrop()
+
+	/**
+	 * Run again, or without the table, the index step answers null and touches nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheIndexStepChangesNothingTwiceOrWithoutTheTable(): void {
+		$calls = [];
+		[, $again] = $this->swapIndex(hasTable: true, indexes: ['lp_kiosk_creator_revoked'], calls: $calls);
+		[, $absent] = $this->swapIndex(hasTable: false, indexes: [], calls: $calls);
+
+		$this->assertNull($again);
+		$this->assertNull($absent);
+		$this->assertSame(expected: [], actual: $calls);
+	}//end testTheIndexStepChangesNothingTwiceOrWithoutTheTable()
+
+	/**
+	 * Without the placements table, nothing is executed or reported.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsRenamedWithoutThePlacementsTable(): void {
+		$statements = [];
+		$messages   = [];
+		$this->rename(hasTable: false, statements: $statements, messages: $messages);
+
+		$this->assertSame(expected: [], actual: $statements);
+		$this->assertSame(expected: [], actual: $messages);
+	}//end testNothingIsRenamedWithoutThePlacementsTable()
+
+	/**
+	 * A failing database is reported as a warning and does not stop the upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsAWarningNotAnException(): void {
+		$statements = [];
+		$messages   = [];
+		$this->rename(hasTable: true, statements: $statements, messages: $messages, failure: new \RuntimeException('no access'));
+
+		$this->assertSame(expected: [], actual: $statements);
+		$this->assertCount(1, $messages);
+		$this->assertStringStartsWith('warning: launchpad: could not rename acknowledgement_content_version (no access)', $messages[0]);
+	}//end testAFailureIsAWarningNotAnException()
 }//end class

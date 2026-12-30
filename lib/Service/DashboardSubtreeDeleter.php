@@ -44,15 +44,15 @@ class DashboardSubtreeDeleter {
 	/**
 	 * Constructor.
 	 *
+	 * @param IDBConnection         $db              The connection that wraps the cascade in a transaction.
 	 * @param DashboardMapper       $dashboardMapper The dashboard mapper.
 	 * @param WidgetPlacementMapper $placementMapper The widget placement mapper.
-	 * @param IDBConnection         $db              The connection that wraps the cascade in a transaction.
 	 * @param IEventDispatcher|null $eventDispatcher Dispatcher for DashboardDeletedEvent; none skips the event.
 	 */
 	public function __construct(
+		private readonly IDBConnection $db,
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly IDBConnection $db,
 		private readonly ?IEventDispatcher $eventDispatcher = null,
 	) {
 	}//end __construct()

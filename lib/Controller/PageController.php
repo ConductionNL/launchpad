@@ -208,8 +208,8 @@ class PageController extends Controller {
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	private function applyInitialState(string $userId, array $inputs, array $read): void {
-		(new WorkspaceInitialState(sources: $this->sources, userSession: $this->userSession, settings: $this->settings))
-			->apply(userId: $userId, inputs: $inputs, read: $read);
+		(new WorkspaceInitialState(sources: $this->sources, userSession: $this->userSession, settings: $this->settings, userId: $userId))
+			->apply(inputs: $inputs, read: $read);
 	}//end applyInitialState()
 
 	/**

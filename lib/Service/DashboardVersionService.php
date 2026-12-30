@@ -146,12 +146,7 @@ class DashboardVersionService {
 	) {
 		$this->placements = new SnapshotPlacements(stores: $stores, logger: $logger);
 		$this->access = new VersionAccess(groupManager: $groupManager, permissions: $permissions);
-		$this->debounce = new SnapshotDebounce(
-			cacheFactory: $cacheFactory,
-			logger: $logger,
-			namespace: self::CACHE_NAMESPACE,
-			seconds: self::DEBOUNCE_SECONDS
-		);
+		$this->debounce = new SnapshotDebounce(cacheFactory: $cacheFactory, logger: $logger, namespace: self::CACHE_NAMESPACE, seconds: self::DEBOUNCE_SECONDS);
 	}//end __construct()
 
 	/**

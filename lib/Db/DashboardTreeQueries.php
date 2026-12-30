@@ -88,6 +88,19 @@ trait DashboardTreeQueries {
 			)
 		)->setMaxResults(maxResults: 1);
 
+		return $this->firstDashboard(qb: $qb);
+	}//end findChildBySlug()
+
+	/**
+	 * The first dashboard a query returns.
+	 *
+	 * @param IQueryBuilder $qb The query.
+	 *
+	 * @return Dashboard|null The dashboard, or null when no row matches.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function firstDashboard(IQueryBuilder $qb): ?Dashboard {
 		$cursor = $qb->executeQuery();
 		$row = $cursor->fetch();
 		$cursor->closeCursor();
@@ -97,7 +110,7 @@ trait DashboardTreeQueries {
 		}
 
 		return Dashboard::fromRow($row);
-	}//end findChildBySlug()
+	}//end firstDashboard()
 
 	/**
 	 * `SELECT *` limited to the children of a parent (or the roots for NULL).

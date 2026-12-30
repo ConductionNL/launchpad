@@ -95,7 +95,8 @@ class WorkspaceInitialStateTest extends TestCase {
 				publicStartPage: $this->createMock(PublicStartPage::class),
 				urlGenerator: $this->createMock(IURLGenerator::class),
 				searchShortcuts: $shortcuts
-			)
+			),
+			userId: 'ann'
 		);
 	}//end makeFiller()
 
@@ -140,7 +141,7 @@ class WorkspaceInitialStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheDashboardReadsLandInTheInitialState(): void {
-		$this->makeFiller()->apply(userId: 'ann', inputs: $this->inputs(), read: $this->read());
+		$this->makeFiller()->apply(inputs: $this->inputs(), read: $this->read());
 
 		self::assertSame([['id' => 'clock']], $this->provided['widgets']);
 		self::assertSame('staff', $this->provided['primaryGroup']);
@@ -159,7 +160,7 @@ class WorkspaceInitialStateTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheReaderReadsLandInTheInitialState(): void {
-		$this->makeFiller()->apply(userId: 'ann', inputs: $this->inputs(), read: $this->read());
+		$this->makeFiller()->apply(inputs: $this->inputs(), read: $this->read());
 
 		self::assertSame('.a{}', $this->provided['customCss']);
 		self::assertSame(['mail'], $this->provided['integrationApps']);

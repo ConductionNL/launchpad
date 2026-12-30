@@ -41,18 +41,19 @@ class WorkspaceInitialState {
 	 * @param PageSources         $sources     The initial state, widget and dashboard services
 	 * @param IUserSession        $userSession The active user session
 	 * @param PageSettingsSources $settings    The search, analytics, image host and app services
+	 * @param string              $userId      The reader's id, '' when anonymous
 	 */
 	public function __construct(
 		private readonly PageSources $sources,
 		private readonly IUserSession $userSession,
 		private readonly PageSettingsSources $settings,
+		private readonly string $userId,
 	) {
 	}//end __construct()
 
 	/**
 	 * Fill and apply the workspace initial state.
 	 *
-	 * @param string               $userId The reader's id, '' when anonymous
 	 * @param array<string, mixed> $inputs The first-paint inputs
 	 * @param array<string, mixed> $read   The settings, widgets, dashboards and boot reads the page resolved
 	 *
@@ -60,11 +61,11 @@ class WorkspaceInitialState {
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
-	public function apply(string $userId, array $inputs, array $read): void {
+	public function apply(array $inputs, array $read): void {
 		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
 
 		$this->addDashboardState(builder: $builder, read: $read);
-		$this->addReaderState(builder: $builder, userId: $userId, inputs: $inputs, read: $read);
+		$this->addReaderState(builder: $builder, inputs: $inputs, read: $read);
 		$builder->apply();
 	}//end apply()
 
@@ -108,7 +109,6 @@ class WorkspaceInitialState {
 	 * Add the reader's settings, search, launch and boot reads to the initial state.
 	 *
 	 * @param InitialStateBuilder  $builder The builder being filled
-	 * @param string               $userId  The reader's id, '' when anonymous
 	 * @param array<string, mixed> $inputs  The first-paint inputs
 	 * @param array<string, mixed> $read    The reads index() resolved
 	 *
@@ -116,7 +116,7 @@ class WorkspaceInitialState {
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
-	private function addReaderState(InitialStateBuilder $builder, string $userId, array $inputs, array $read): void {
+	private function addReaderState(InitialStateBuilder $builder, array $inputs, array $read): void {
 		[
 			'settings'  => $settings,
 			'visible'   => $visible,
@@ -132,7 +132,7 @@ class WorkspaceInitialState {
 			->setSearchShortcuts($this->settings->searchShortcuts->getShortcuts())
 			->setCustomCss($inputs['customCss'])
 			->setTelemetry(filters: ($settings['filterTelemetryEnabled'] ?? false) === true, views: $this->settings->analytics?->isGloballyEnabled() ?? true)
-			->setSharingPolicy(...$this->sources->dashboards->sharingPolicy(userId: $userId))
+			->setSharingPolicy(...$this->sources->dashboards->sharingPolicy(userId: $this->userId))
 			->setTileLaunchOptions(schemes: (array)($settings['tileAllowedSchemes'] ?? []), templates: (array)($settings['ssoLaunchTemplates'] ?? []))
 			->setOnOfficeNetwork(($settings['currentAddressInOfficeNetworks'] ?? false) === true)
 			->setLegacyWidgetBridge(($settings['legacyWidgetBridgeEnabled'] ?? false) === true)
@@ -140,10 +140,10 @@ class WorkspaceInitialState {
 			->setTalkEnabled((new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->isEnabled(appId: 'spreed'))
 			->setIntegrationApps($inputs['apps'])
 			->setUserTimezone($inputs['timezone'])
-			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $userId))
+			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $this->userId))
 			->setDashboardFirstLoad($inputs['firstLoad'])
 			->setWorkspaceBootReads($bootReads)
-			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
+			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $this->userId, visible: $visible))
 			->setWorkspaceApiReads($inputs['apiReads']);
 	}//end addReaderState()
 }//end class

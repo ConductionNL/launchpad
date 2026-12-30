@@ -815,11 +815,9 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @return array<int, string> Sorted, de-duplicated user ids.
 	 */
 	private function resolveAudience(array $placements, ?array $holders=null): array {
-		return $this->audience->resolve(
-			placements: $placements,
-			dashboardOf: fn (WidgetPlacement $placement): ?Dashboard => $this->resolveDashboard(placement: $placement, holders: $holders),
-			holders: $holders
-		);
+		$dashboards = array_map(fn (WidgetPlacement $placement): ?Dashboard => $this->resolveDashboard(placement: $placement, holders: $holders), $placements);
+
+		return $this->audience->resolve(dashboards: $dashboards, holders: $holders);
 	}//end resolveAudience()
 
 	/**

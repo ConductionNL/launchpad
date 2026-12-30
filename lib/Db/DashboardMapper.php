@@ -609,15 +609,7 @@ class DashboardMapper extends QBMapper {
 		$qb = $this->selectWhere(match: ['user_id' => $userId, 'uuid' => $uuid, 'type' => Dashboard::TYPE_USER]);
 		$qb->setMaxResults(maxResults: 1);
 
-		$cursor = $qb->executeQuery();
-		$row = $cursor->fetch();
-		$cursor->closeCursor();
-
-		if ($row === false) {
-			return null;
-		}
-
-		return Dashboard::fromRow($row);
+		return $this->firstDashboard(qb: $qb);
 	}//end findOwnedByUserAndUuid()
 
 	/**

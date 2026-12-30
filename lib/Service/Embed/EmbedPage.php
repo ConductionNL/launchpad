@@ -55,38 +55,21 @@ class EmbedPage {
 	 * only ever its origin, never that URL (`strict-origin`): the token does
 	 * not reach access logs through the requests the page makes.
 	 *
-	 * @param string     $subjectType `widget` or `dashboard`.
-	 * @param string     $subjectId   Its id.
-	 * @param EmbedToken $token       The token.
+	 * @param array{subjectType: string, subjectId: string} $subject The framed subject: `widget` or `dashboard`, and its id.
+	 * @param EmbedToken                                    $token   The token.
 	 *
 	 * @return TemplateResponse
 	 *
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
 	 */
-	public function build(string $subjectType, string $subjectId, EmbedToken $token): TemplateResponse {
-		$logo     = $this->themeLogo(themeId: $token->tenantThemeId);
-		$response = new TemplateResponse(
-			appName: Application::APP_ID,
-			templateName: 'embed',
-			params: [
-				'subjectType' => $subjectType,
-				'subjectId'   => $subjectId,
-				'themeCss'    => $this->themes->rootCss(themeId: $token->tenantThemeId),
-				'themeLogo'   => $logo,
-			],
-			renderAs: TemplateResponse::RENDER_AS_BASE
-		);
-
-		$csp = new ContentSecurityPolicy();
-		$csp->addAllowedImageDomain(domain: 'data:');
-		if ($logo !== null) {
-			$csp->addAllowedImageDomain(domain: $logo['origin']);
-		}
-		foreach ($token->hostOrigins as $origin) {
-			$csp->addAllowedFrameAncestorDomain(domain: (string)$origin);
-		}
-
-		$response->setContentSecurityPolicy(csp: $csp);
+	public function build(array $subject, EmbedToken $token): TemplateResponse {
+		$logo   = $this->themeLogo(themeId: $token->tenantThemeId);
+		$params = $subject + [
+			'themeCss'  => $this->themes->rootCss(themeId: $token->tenantThemeId),
+			'themeLogo' => $logo,
+		];
+		$response = new TemplateResponse(appName: Application::APP_ID, templateName: 'embed', params: $params, renderAs: TemplateResponse::RENDER_AS_BASE);
+		$response->setContentSecurityPolicy(csp: self::csp(logo: $logo, hostOrigins: $token->hostOrigins));
 		$response->addHeader('X-Frame-Options', 'SAMEORIGIN');
 
 		// A refused external image says why in the embed too (REQ-ASET-023).
@@ -97,6 +80,31 @@ class EmbedPage {
 
 		return $response;
 	}//end build()
+
+	/**
+	 * The embed page's policy: images from data URIs and the theme logo's
+	 * origin, and the token's host origins as the only frame ancestors.
+	 *
+	 * @param array{url: string, name: string, origin: string}|null $logo        The theme logo, null without one.
+	 * @param list<string>                                          $hostOrigins The token's host origins.
+	 *
+	 * @return ContentSecurityPolicy The policy.
+	 *
+	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
+	 */
+	private static function csp(?array $logo, array $hostOrigins): ContentSecurityPolicy {
+		$csp = new ContentSecurityPolicy();
+		$csp->addAllowedImageDomain(domain: 'data:');
+		if ($logo !== null) {
+			$csp->addAllowedImageDomain(domain: $logo['origin']);
+		}
+
+		foreach ($hostOrigins as $origin) {
+			$csp->addAllowedFrameAncestorDomain(domain: (string)$origin);
+		}
+
+		return $csp;
+	}//end csp()
 
 	/**
 	 * The theme's logo for the embed header (5.5): its https URL, the theme's

@@ -267,7 +267,7 @@ class EmbedRenderService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-003--csp-frame-ancestors-enforced-from-token-hostorigins
 	 */
 	public function page(string $subjectType, string $subjectId, EmbedToken $token): TemplateResponse {
-		return $this->pages->build(subjectType: $subjectType, subjectId: $subjectId, token: $token);
+		return $this->pages->build(subject: ['subjectType' => $subjectType, 'subjectId' => $subjectId], token: $token);
 	}//end page()
 
 	/**

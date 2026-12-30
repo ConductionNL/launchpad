@@ -77,32 +77,74 @@ class DemoSeedTilePayloads {
 	 * @spec openspec/specs/demo-data-showcases/spec.md
 	 */
 	public function payload(array $entry): ?array {
-		$tile = $this->tiles[(string)$entry['tile']] ?? null;
-		if (is_array($tile) === false) {
+		$tile = $this->entryTile(entry: $entry);
+		if ($tile === null) {
 			return null;
 		}
-
-		// A board may draw a catalogue tile in another colour (LpIntranet's
-		// Verlof en rooster and Declaraties): the entry's token wins.
-		$colour = $entry['colour'] ?? null;
-		if (is_string($colour) === true && isset(DemoSeedWidgets::TOKEN_FALLBACKS[$colour]) === true) {
-			$tile['colour'] = $colour;
-		}
-
-		$layout = [
-			'gridX'      => (int)($entry['gridX'] ?? 0),
-			'gridY'      => (int)($entry['gridY'] ?? 0),
-			'gridWidth'  => (int)($entry['gridWidth'] ?? 2),
-			'gridHeight' => (int)($entry['gridHeight'] ?? 2),
-			'showTitle'  => 0,
-		];
 
 		$fields = $this->tileFields(tile: $tile);
 		if ($fields === null) {
 			return null;
 		}
 
-		$payload = [...$layout, ...$fields];
+		return self::withContentSettings(payload: [...self::layout(entry: $entry), ...$fields], entry: $entry);
+	}//end payload()
+
+	/**
+	 * The catalogue tile an entry names, in the entry's colour when it gives
+	 * a known token: a board may draw a catalogue tile in another colour
+	 * (LpIntranet's Verlof en rooster and Declaraties).
+	 *
+	 * @param array<string, mixed> $entry The seed entry.
+	 *
+	 * @return array<string, mixed>|null The tile, null for an unknown tile key.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	private function entryTile(array $entry): ?array {
+		$tile = $this->tiles[(string)$entry['tile']] ?? null;
+		if (is_array($tile) === false) {
+			return null;
+		}
+
+		$colour = $entry['colour'] ?? null;
+		if (is_string($colour) === true && isset(DemoSeedWidgets::TOKEN_FALLBACKS[$colour]) === true) {
+			$tile['colour'] = $colour;
+		}
+
+		return $tile;
+	}//end entryTile()
+
+	/**
+	 * The grid position and size of an entry, with the title hidden.
+	 *
+	 * @param array<string, mixed> $entry The seed entry.
+	 *
+	 * @return array<string, int> The layout fields.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	private static function layout(array $entry): array {
+		return [
+			'gridX'      => (int)($entry['gridX'] ?? 0),
+			'gridY'      => (int)($entry['gridY'] ?? 0),
+			'gridWidth'  => (int)($entry['gridWidth'] ?? 2),
+			'gridHeight' => (int)($entry['gridHeight'] ?? 2),
+			'showTitle'  => 0,
+		];
+	}//end layout()
+
+	/**
+	 * The payload with the entry's tile settings of the right type in its content.
+	 *
+	 * @param array<string, mixed> $payload The placement payload.
+	 * @param array<string, mixed> $entry   The seed entry.
+	 *
+	 * @return array<string, mixed> The payload.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	private static function withContentSettings(array $payload, array $entry): array {
 		foreach (self::TILE_CONTENT_SETTINGS as $key => $type) {
 			if (isset($entry[$key]) === true && gettype($entry[$key]) === $type) {
 				$payload['content'][$key] = $entry[$key];
@@ -110,7 +152,7 @@ class DemoSeedTilePayloads {
 		}
 
 		return $payload;
-	}//end payload()
+	}//end withContentSettings()
 
 	/**
 	 * The type-specific fields of a tile: an app tile for an enabled app when

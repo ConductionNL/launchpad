@@ -22,11 +22,9 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use Closure;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
-use OCA\LaunchPad\Db\WidgetPlacement;
 use OCP\IGroupManager;
 
 /**
@@ -58,38 +56,24 @@ class PlacementAudience {
 	 * share of a personal dashboard holding the announcement join it.
 	 * REQ-ACK-003, REQ-ACK-004 (design D5).
 	 *
-	 * @param WidgetPlacement[] $placements  The placements sharing the key.
-	 * @param Closure           $dashboardOf Maps a placement to its dashboard, or null.
-	 * @param array|null        $holders    Their dashboards and shares read already ({@see self::holdersOf()}), or null.
+	 * @param array<int, Dashboard|null> $dashboards The dashboards of the placements sharing the key, null where none.
+	 * @param array|null                 $holders    Their dashboards and shares read already ({@see self::holdersOf()}), or null.
 	 *
 	 * @return array<int, string> Sorted, de-duplicated user ids.
 	 *
 	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-004-admin-read-receipt-report-scoped-to-the-audience
 	 */
-	public function resolve(array $placements, Closure $dashboardOf, ?array $holders=null): array {
-		$groups = [];
-		foreach ($placements as $placement) {
-			$dashboard = ($dashboardOf)($placement);
-			if ($dashboard !== null
-				&& $dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
-			) {
-				$groups = $dashboard->getTargetGroupsArray();
-				break;
-			}
-		}
+	public function resolve(array $dashboards, ?array $holders=null): array {
+		$dashboards = array_filter($dashboards, static fn (?Dashboard $dashboard): bool => $dashboard !== null);
+		$groups     = self::templateGroups(dashboards: $dashboards);
+		// Without template groups the announcement applies to all: the recipients who hold a clone.
+		$audience = match (empty($groups)) {
+			false => $this->audienceFromGroups(groups: $groups),
+			true => $this->audienceFromRecipients(dashboards: $dashboards),
+		};
 
-		$audience = [];
-		if (empty($groups) === false) {
-			$audience = $this->audienceFromGroups(groups: $groups);
-		}
-
-		if (empty($groups) === true) {
-			// Applies-to-all fallback — the recipients who hold a clone.
-			$audience = $this->audienceFromRecipients(placements: $placements, dashboardOf: $dashboardOf);
-		}
-
-		$audience += $this->audienceFromShares(placements: $placements, dashboardOf: $dashboardOf, holders: $holders);
-		$audience += $this->audienceFromGroupDashboards(placements: $placements, dashboardOf: $dashboardOf);
+		$audience += $this->audienceFromShares(dashboards: $dashboards, shares: ($holders['shares'] ?? null));
+		$audience += $this->audienceFromGroupDashboards(dashboards: $dashboards);
 
 		// Numeric user ids come back from array_keys() as int keys.
 		$ids = array_map(callback: static fn (int|string $uid): string => (string)$uid, array: array_keys($audience));
@@ -97,6 +81,25 @@ class PlacementAudience {
 
 		return $ids;
 	}//end resolve()
+
+	/**
+	 * The target groups of the first admin template among the dashboards.
+	 *
+	 * @param array<int, Dashboard> $dashboards The dashboards holding the announcement.
+	 *
+	 * @return array<int, mixed> The template's target group ids, empty without a template.
+	 *
+	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-004-admin-read-receipt-report-scoped-to-the-audience
+	 */
+	private static function templateGroups(array $dashboards): array {
+		foreach ($dashboards as $dashboard) {
+			if ($dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE) {
+				return $dashboard->getTargetGroupsArray();
+			}
+		}
+
+		return [];
+	}//end templateGroups()
 
 	/**
 	 * Build the audience map (userId => true) from the union of the live
@@ -127,18 +130,14 @@ class PlacementAudience {
 	 * a cloned (non-template) placement for the announcement — the
 	 * applies-to-all fallback when the template has no group routing.
 	 *
-	 * @param WidgetPlacement[] $placements  The placements sharing the key.
-	 * @param Closure           $dashboardOf Maps a placement to its dashboard, or null.
+	 * @param array<int, Dashboard> $dashboards The dashboards holding the announcement.
 	 *
 	 * @return array<string, bool> The audience membership map.
 	 */
-	private function audienceFromRecipients(array $placements, Closure $dashboardOf): array {
+	private function audienceFromRecipients(array $dashboards): array {
 		$audience = [];
-		foreach ($placements as $placement) {
-			$dashboard = ($dashboardOf)($placement);
-			if ($dashboard === null
-				|| $dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
-			) {
+		foreach ($dashboards as $dashboard) {
+			if ($dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE) {
 				continue;
 			}
 
@@ -156,36 +155,23 @@ class PlacementAudience {
 	 * personal dashboards holding the announcement: every user a dashboard
 	 * is shared with and every live member of a group it is shared with.
 	 *
-	 * @param WidgetPlacement[] $placements  The placements sharing the key.
-	 * @param Closure           $dashboardOf Maps a placement to its dashboard, or null.
-	 * @param array|null        $holders    Their dashboards and shares read already, or null.
+	 * @param array<int, Dashboard> $dashboards The dashboards holding the announcement.
+	 * @param array|null            $shares     Their shares by dashboard id read already, or null.
 	 *
 	 * @return array<string, bool> The audience membership map.
 	 */
-	private function audienceFromShares(array $placements, Closure $dashboardOf, ?array $holders=null): array {
+	private function audienceFromShares(array $dashboards, ?array $shares=null): array {
 		$audience = [];
-		$groups = [];
-		foreach ($placements as $placement) {
-			$dashboard = ($dashboardOf)($placement);
-			if ($dashboard === null || $dashboard->getType() !== Dashboard::TYPE_USER) {
+		$groups   = [];
+		foreach ($dashboards as $dashboard) {
+			if ($dashboard->getType() !== Dashboard::TYPE_USER) {
 				continue;
 			}
 
-			$shares = $holders['shares'][(int)$dashboard->getId()] ?? null;
-			$shares ??= $this->shareMapper->findByDashboardId(dashboardId: (int)$dashboard->getId());
-			foreach ($shares as $share) {
-				$with = (string)$share->getShareWith();
-				if ($with === '') {
-					continue;
-				}
-
-				if ($share->getShareType() === DashboardShare::SHARE_TYPE_GROUP) {
-					$groups[$with] = $with;
-					continue;
-				}
-
-				$audience[$with] = true;
-			}
+			$id         = (int)$dashboard->getId();
+			$recipients = DashboardShare::recipientsOf(shares: ($shares[$id] ?? $this->shareMapper->findByDashboardId(dashboardId: $id)));
+			$audience  += array_fill_keys($recipients['users'], true);
+			$groups    += array_combine($recipients['groups'], $recipients['groups']);
 		}
 
 		return $audience + $this->audienceFromGroups(groups: array_values($groups));
@@ -198,18 +184,16 @@ class PlacementAudience {
 	 * dashboard for every user (the {@see Dashboard::DEFAULT_GROUP_ID}
 	 * sentinel) adds no one.
 	 *
-	 * @param WidgetPlacement[] $placements  The placements sharing the key.
-	 * @param Closure           $dashboardOf Maps a placement to its dashboard, or null.
+	 * @param array<int, Dashboard> $dashboards The dashboards holding the announcement.
 	 *
 	 * @return array<string, bool> The audience membership map.
 	 *
 	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-003-record-an-idempotent-acknowledgement-receipt
 	 */
-	private function audienceFromGroupDashboards(array $placements, Closure $dashboardOf): array {
+	private function audienceFromGroupDashboards(array $dashboards): array {
 		$groups = [];
-		foreach ($placements as $placement) {
-			$dashboard = ($dashboardOf)($placement);
-			if ($dashboard === null || $dashboard->getType() !== Dashboard::TYPE_GROUP_SHARED) {
+		foreach ($dashboards as $dashboard) {
+			if ($dashboard->getType() !== Dashboard::TYPE_GROUP_SHARED) {
 				continue;
 			}
 

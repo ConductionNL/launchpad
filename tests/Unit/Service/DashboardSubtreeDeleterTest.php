@@ -97,7 +97,7 @@ class DashboardSubtreeDeleterTest extends TestCase {
 			}
 		);
 
-		$count = (new DashboardSubtreeDeleter($dashboards, $placements, $db, $dispatcher))->deleteSubtree(dashboard: $root);
+		$count = (new DashboardSubtreeDeleter($db, $dashboards, $placements, $dispatcher))->deleteSubtree(dashboard: $root);
 
 		$this->assertSame(expected: 3, actual: $count);
 		$this->assertSame(expected: ['leaf', 'child', 'root'], actual: $deleted);
@@ -125,7 +125,7 @@ class DashboardSubtreeDeleterTest extends TestCase {
 		$this->expectException(exception: RuntimeException::class);
 		$this->expectExceptionMessage(message: 'disk full');
 
-		(new DashboardSubtreeDeleter($dashboards, $this->createMock(WidgetPlacementMapper::class), $db))->deleteSubtree(
+		(new DashboardSubtreeDeleter($db, $dashboards, $this->createMock(WidgetPlacementMapper::class)))->deleteSubtree(
 			dashboard: $this->dashboard(id: 1, uuid: 'root')
 		);
 	}//end testAFailureRollsBackAndRethrows()
@@ -144,7 +144,7 @@ class DashboardSubtreeDeleterTest extends TestCase {
 		$root = new Dashboard();
 		$root->setId(5);
 
-		$deleter = new DashboardSubtreeDeleter($dashboards, $this->createMock(WidgetPlacementMapper::class), $this->createMock(IDBConnection::class));
+		$deleter = new DashboardSubtreeDeleter($this->createMock(IDBConnection::class), $dashboards, $this->createMock(WidgetPlacementMapper::class));
 		$count   = $deleter->deleteSubtree(dashboard: $root);
 
 		$this->assertSame(expected: 1, actual: $count);

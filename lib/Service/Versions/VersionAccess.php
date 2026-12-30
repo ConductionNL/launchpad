@@ -66,29 +66,52 @@ class VersionAccess {
 	 */
 	public function assertMayOpen(Dashboard $dashboard, string $actorUserId): void {
 		$ownerId = $dashboard->getUserId();
-		if ($ownerId !== null && $ownerId === $actorUserId) {
-			return;
-		}
-
-		try {
-			if ($this->groupManager->isAdmin(userId: $actorUserId) === true) {
-				return;
-			}
-		} catch (Throwable) {
-			// Defensive: fall through to the denial path so a flaky
-			// group manager never silently authorises a caller.
-		}
-
-		if ($this->permissions !== null && $dashboard->getId() !== null
-			&& $this->permissions->canEditDashboard(userId: $actorUserId, dashboardId: (int)$dashboard->getId()) === true
+		if (($ownerId !== null && $ownerId === $actorUserId)
+			|| $this->isAdmin(userId: $actorUserId) === true
+			|| $this->mayEdit(dashboard: $dashboard, userId: $actorUserId) === true
 		) {
 			return;
 		}
 
-		throw new Exception(
-			message: DashboardVersionService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN
-		);
+		throw new Exception(message: DashboardVersionService::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN);
 	}//end assertMayOpen()
+
+	/**
+	 * Whether the user is an administrator; false when the group manager
+	 * fails, so a flaky group manager never silently authorises a caller.
+	 *
+	 * @param string $userId The acting user ID.
+	 *
+	 * @return bool True for an administrator.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 */
+	private function isAdmin(string $userId): bool {
+		try {
+			return $this->groupManager->isAdmin(userId: $userId) === true;
+		} catch (Throwable) {
+			return false;
+		}
+	}//end isAdmin()
+
+	/**
+	 * Whether the user may change the dashboard; false without a permission
+	 * service or a stored dashboard.
+	 *
+	 * @param Dashboard $dashboard The dashboard being acted upon.
+	 * @param string    $userId    The acting user ID.
+	 *
+	 * @return bool True when the user may change it.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
+	 */
+	private function mayEdit(Dashboard $dashboard, string $userId): bool {
+		if ($this->permissions === null || $dashboard->getId() === null) {
+			return false;
+		}
+
+		return $this->permissions->canEditDashboard(userId: $userId, dashboardId: (int)$dashboard->getId()) === true;
+	}//end mayEdit()
 
 	/**
 	 * Refuse versioning for a dashboard backed by a group folder.

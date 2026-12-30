@@ -49,7 +49,7 @@ class EmbedPageTest extends TestCase {
 	}//end setUp()
 
 	public function testThePageIsFramedOnlyByTheHostOriginsAndCarriesTheTheme(): void {
-		$response = $this->page()->build(subjectType: 'widget', subjectId: '42', token: self::token());
+		$response = $this->page()->build(subject: ['subjectType' => 'widget', 'subjectId' => '42'], token: self::token());
 
 		$this->assertInstanceOf(TemplateResponse::class, $response);
 		$this->assertSame('embed', $response->getTemplateName());
@@ -74,7 +74,7 @@ class EmbedPageTest extends TestCase {
 	 * @return void
 	 */
 	public function testThePageNeverSendsItsTokenUrlAsReferer(): void {
-		$response = $this->page()->build(subjectType: 'widget', subjectId: '42', token: self::token());
+		$response = $this->page()->build(subject: ['subjectType' => 'widget', 'subjectId' => '42'], token: self::token());
 
 		$headers = (new ReflectionProperty(Response::class, 'headers'))->getValue($response);
 		$this->assertSame(expected: 'strict-origin', actual: $headers['Referrer-Policy']);
@@ -85,7 +85,7 @@ class EmbedPageTest extends TestCase {
 		$imageHosts->expects($this->once())->method('provideImageSites');
 		$service = new EmbedPage(themes: $this->themes, imageHosts: $imageHosts);
 
-		$service->build(subjectType: 'widget', subjectId: '42', token: self::token());
+		$service->build(subject: ['subjectType' => 'widget', 'subjectId' => '42'], token: self::token());
 	}//end testThePageCarriesTheImageSites()
 
 	/**
@@ -107,7 +107,7 @@ class EmbedPageTest extends TestCase {
 			) : null)
 		);
 
-		$response = $this->page()->build(subjectType: 'widget', subjectId: '42', token: self::token());
+		$response = $this->page()->build(subject: ['subjectType' => 'widget', 'subjectId' => '42'], token: self::token());
 
 		$this->assertSame(
 			expected: ['url' => 'https://www.zeist.nl/logo.svg', 'name' => 'Gemeente Zeist', 'origin' => 'https://www.zeist.nl'],
@@ -118,7 +118,7 @@ class EmbedPageTest extends TestCase {
 			$response->getContentSecurityPolicy()->buildPolicy()
 		);
 
-		$none = $this->page()->build(subjectType: 'widget', subjectId: '42', token: self::token(theme: null));
+		$none = $this->page()->build(subject: ['subjectType' => 'widget', 'subjectId' => '42'], token: self::token(theme: null));
 		$this->assertNull($none->getParams()['themeLogo']);
 	}//end testAThemeLogoHeadsThePage()
 

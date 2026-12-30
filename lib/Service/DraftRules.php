@@ -111,16 +111,11 @@ class DraftRules {
 		}
 
 		foreach ($rules as $rule) {
-			$effect = RuleEffect::Include;
-			if ($rule['isInclude'] !== true) {
-				$effect = RuleEffect::Exclude;
-			}
-
 			$this->rules->addRule(
 				placementId: $placementId,
 				ruleType: $rule['ruleType'],
 				ruleConfig: $rule['ruleConfig'],
-				effect: $effect
+				effect: RuleEffect::fromIncludeFlag(isInclude: $rule['isInclude'])
 			);
 		}
 	}//end replace()

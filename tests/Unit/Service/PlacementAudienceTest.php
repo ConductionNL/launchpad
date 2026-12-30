@@ -120,7 +120,7 @@ class PlacementAudienceTest extends TestCase {
 		$dashboards = [1 => $this->dashboard(1, Dashboard::TYPE_ADMIN_TEMPLATE, targets: ['staff', 'ops', 'gone'])];
 		$audience   = $this->audience(groups: ['staff' => ['carol', 'alice'], 'ops' => ['alice', 'bob']]);
 
-		$ids = $audience->resolve([$this->placement(1)], $this->lookup($dashboards));
+		$ids = $audience->resolve(array_map($this->lookup($dashboards), [$this->placement(1)]));
 
 		$this->assertSame(['alice', 'bob', 'carol'], $ids);
 	}
@@ -133,8 +133,7 @@ class PlacementAudienceTest extends TestCase {
 		];
 
 		$ids = $this->audience()->resolve(
-			[$this->placement(1), $this->placement(2), $this->placement(3), $this->placement(9)],
-			$this->lookup($dashboards)
+			array_map($this->lookup($dashboards), [$this->placement(1), $this->placement(2), $this->placement(3), $this->placement(9)])
 		);
 
 		$this->assertSame(['dave'], $ids);
@@ -149,8 +148,7 @@ class PlacementAudienceTest extends TestCase {
 		]];
 
 		$ids = $this->audience(groups: ['team' => ['frank']], shares: $shares)->resolve(
-			[$this->placement(2)],
-			$this->lookup($dashboards)
+			array_map($this->lookup($dashboards), [$this->placement(2)])
 		);
 
 		$this->assertSame(['dave', 'erin', 'frank'], $ids);
@@ -161,8 +159,7 @@ class PlacementAudienceTest extends TestCase {
 		$holders    = ['shares' => [2 => [$this->share('gina', DashboardShare::SHARE_TYPE_USER)]]];
 
 		$ids = $this->audience(shares: [2 => [$this->share('wrong', DashboardShare::SHARE_TYPE_USER)]])->resolve(
-			[$this->placement(2)],
-			$this->lookup($dashboards),
+			array_map($this->lookup($dashboards), [$this->placement(2)]),
 			$holders
 		);
 
@@ -176,8 +173,7 @@ class PlacementAudienceTest extends TestCase {
 		];
 
 		$ids = $this->audience(groups: ['staff' => ['hank'], Dashboard::DEFAULT_GROUP_ID => ['everyone']])->resolve(
-			[$this->placement(4), $this->placement(5)],
-			$this->lookup($dashboards)
+			array_map($this->lookup($dashboards), [$this->placement(4), $this->placement(5)])
 		);
 
 		$this->assertSame(['hank'], $ids);
@@ -186,7 +182,7 @@ class PlacementAudienceTest extends TestCase {
 	public function testNumericUserIdsComeBackAsStrings(): void {
 		$dashboards = [1 => $this->dashboard(1, Dashboard::TYPE_ADMIN_TEMPLATE, targets: ['staff'])];
 
-		$ids = $this->audience(groups: ['staff' => ['42', '7']])->resolve([$this->placement(1)], $this->lookup($dashboards));
+		$ids = $this->audience(groups: ['staff' => ['42', '7']])->resolve(array_map($this->lookup($dashboards), [$this->placement(1)]));
 
 		$this->assertSame(['7', '42'], $ids);
 	}

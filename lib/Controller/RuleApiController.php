@@ -135,16 +135,11 @@ class RuleApiController extends Controller {
 				userId: $this->context->userId,
 				placementId: $placementId
 			);
-			$effect = RuleEffect::Include;
-			if ($isInclude === false) {
-				$effect = RuleEffect::Exclude;
-			}
-
 			$rule = $this->conditionalService->addRule(
 				placementId: $placementId,
 				ruleType: (string) $ruleType,
 				ruleConfig: (array) $ruleConfig,
-				effect: $effect
+				effect: RuleEffect::fromIncludeFlag(isInclude: $isInclude)
 			);
 
 			return $this->context->responseHelper->success(

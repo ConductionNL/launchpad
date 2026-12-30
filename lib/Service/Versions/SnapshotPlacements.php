@@ -66,20 +66,14 @@ class SnapshotPlacements {
 			return [];
 		}
 
-		$placements = [];
 		try {
 			$rows = $this->stores->placementMapper->findByDashboardId(dashboardId: $dashboardId);
-			foreach ($rows as $row) {
-				$placements[] = $row->jsonSerialize();
-			}
 		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to load placements for snapshot',
-				context: ['exception' => $t]
-			);
+			$this->logger->debug(message: 'launchpad: failed to load placements for snapshot', context: ['exception' => $t]);
+			return [];
 		}
 
-		return $placements;
+		return array_values(array_map(static fn (WidgetPlacement $row): mixed => $row->jsonSerialize(), $rows));
 	}//end current()
 
 	/**
@@ -168,18 +162,11 @@ class SnapshotPlacements {
 			return;
 		}
 
-		$rawPlacements = $payload['placements'] ?? [];
-		if (is_array($rawPlacements) === false) {
-			$rawPlacements = [];
-		}
-
 		try {
-			$this->replace(dashboardId: $dashboardId, rawPlacements: $rawPlacements);
+			// A scalar `placements` casts to a list of one non-array entry, which replace() skips.
+			$this->replace(dashboardId: $dashboardId, rawPlacements: (array)($payload['placements'] ?? []));
 		} catch (Throwable $t) {
-			$this->logger->error(
-				message: 'launchpad: applySnapshotPayload failed for dashboard ' . $dashboardId,
-				context: ['exception' => $t]
-			);
+			$this->logger->error(message: 'launchpad: applySnapshotPayload failed for dashboard ' . $dashboardId, context: ['exception' => $t]);
 			throw $t;
 		}
 	}//end restore()
@@ -195,19 +182,14 @@ class SnapshotPlacements {
 	 * @throws Throwable When a mapper operation fails.
 	 */
 	private function replace(int $dashboardId, array $rawPlacements): void {
-		$this->stores->placementMapper->deleteByDashboardId(
-			dashboardId: $dashboardId
-		);
+		$this->stores->placementMapper->deleteByDashboardId(dashboardId: $dashboardId);
 
 		foreach ($rawPlacements as $placementData) {
 			if (is_array($placementData) === false) {
 				continue;
 			}
 
-			$entity = $this->hydrate(
-				placementData: $placementData,
-				dashboardId: $dashboardId
-			);
+			$entity = $this->hydrate(placementData: $placementData, dashboardId: $dashboardId);
 			if ($entity === null) {
 				continue;
 			}

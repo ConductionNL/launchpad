@@ -150,15 +150,8 @@ class DashboardTreeService {
 		$parent = $this->findParent(parentUuid: (string)$newParentUuid);
 
 		$guard = new DashboardParentGuard(dashboardMapper: $this->dashboardMapper);
-		$guard->assertNotDescendant(
-			movingUuid: $movingUuid,
-			parent: $parent
-		);
-
-		$guard->assertDepthWithinCap(
-			movingUuid: $movingUuid,
-			parent: $parent
-		);
+		$guard->assertNotDescendant(movingUuid: $movingUuid, parent: $parent);
+		$guard->assertDepthWithinCap(movingUuid: $movingUuid, parent: $parent);
 	}//end validateParent()
 
 	/**

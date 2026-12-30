@@ -25,4 +25,21 @@ namespace OCA\LaunchPad\Db;
 enum RuleEffect {
 	case Include;
 	case Exclude;
+
+	/**
+	 * The effect for a request's include flag: only an explicit false excludes.
+	 *
+	 * @param bool|null $isInclude The include flag, null when it was not given.
+	 *
+	 * @return self Exclude for false, Include otherwise.
+	 *
+	 * @spec openspec/specs/conditional-visibility/spec.md
+	 */
+	public static function fromIncludeFlag(?bool $isInclude): self {
+		if ($isInclude === false) {
+			return self::Exclude;
+		}
+
+		return self::Include;
+	}//end fromIncludeFlag()
 }//end enum

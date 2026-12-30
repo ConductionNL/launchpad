@@ -352,6 +352,8 @@ THEN the API SHALL respond 200 with the dashboard data
 
 #### Scenario: 4.4 — Read-with-interactions token permits scoped actions
 
+@e2e exclude the public grid has no filter widget, so no filter request can be driven end to end (see the header of tests/e2e/embedded-analytics.spec.ts); that a read-with-interactions token lets its allowed actions through and refuses the others is asserted by ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions. The `filterApplied` event the scenario names is not written by any route today (see 8.7).
+
 GIVEN an `embed_token` with `scope.mode="read-with-interactions", allowedActions=["interact", "drillDown"]` for dashboard D
   AND the dashboard has a filter UI
 WHEN the SDK applies an in-bus filter clause (drill-down), invoking `POST /api/dashboards/D/filters` with `{dimension: "gemeente", value: "Amsterdam"}`

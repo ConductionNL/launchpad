@@ -240,7 +240,9 @@ class ImportService {
 			return $dashboards;
 		}
 
-		$stored = $this->assets->store(zip: $zip);
+		// A dashboard that will be skipped leaves no files behind.
+		$importable = array_values(array_filter($dashboards, fn (array $payload): bool => $this->skipReason(payload: $payload) === null));
+		$stored = $this->assets->store(zip: $zip, only: $this->assets->referencedPaths(payloads: $importable));
 
 		return array_map(
 			fn (array $payload): array => $this->assets->rewrite(payload: $payload, stored: $stored),
@@ -384,7 +386,7 @@ class ImportService {
 
 		$mismatch = $this->fields?->typeMismatch(assignments: $this->assignmentsOf(payload: $payload));
 		if ($mismatch !== null) {
-			return $this->fieldTypeMismatchError(uuid: $this->reportableUuid(payload: $payload), fieldKey: $mismatch);
+			return $this->fieldTypeMismatchError(uuid: $this->reportableUuid(payload: $payload), mismatch: $mismatch);
 		}
 
 		return null;
@@ -476,17 +478,18 @@ class ImportService {
 	/**
 	 * The error for a dashboard whose field has another type here.
 	 *
-	 * @param string $uuid     The archive's dashboard UUID.
-	 * @param string $fieldKey The conflicting field key.
+	 * @param string                                                   $uuid     The archive's dashboard UUID.
+	 * @param array{fieldKey: string, local: string, imported: string} $mismatch The conflicting field with both types.
 	 *
 	 * @return array<string, string> The entry for the `errors` array.
 	 */
-	private function fieldTypeMismatchError(string $uuid, string $fieldKey): array {
+	private function fieldTypeMismatchError(string $uuid, array $mismatch): array {
 		return [
 			'type' => self::ERR_FIELD_TYPE_MISMATCH,
 			'uuid' => $uuid,
-			'fieldKey' => $fieldKey,
-			'message' => 'Metadata field "' . $fieldKey . '" exists here with another type',
+			'fieldKey' => $mismatch['fieldKey'],
+			'message' => 'Metadata field "' . $mismatch['fieldKey'] . '" exists here as type "' . $mismatch['local']
+				. '" but the archive requires type "' . $mismatch['imported'] . '"',
 		];
 	}//end fieldTypeMismatchError()
 

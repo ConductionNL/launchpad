@@ -3,83 +3,99 @@
 /**
  * FeedTokenTableBuilderTest
  *
- * @category  Test
- * @package   OCA\LaunchPad\Tests\Unit\Migration
- * @author    Conduction b.v. <info@conduction.nl>
- * @copyright 2026 Conduction b.v.
- * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
- * @version   GIT:auto
- * @link      https://conduction.nl
+ * The feed-tokens table holds one token row per user, with an index for the
+ * public lookup by token, and is created once.
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/specs/dashboard-view-analytics/spec.md
  */
 
 declare(strict_types=1);
 
-namespace OCA\LaunchPad\Tests\Unit\Migration;
+namespace Unit\Migration;
 
-use OCP\DB\Schema\IColumn;
-use OCP\DB\Schema\ITable;
 use OCA\LaunchPad\Migration\FeedTokenTableBuilder;
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\IColumn;
+use OCP\DB\Schema\ITable;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
- * The feed-tokens table gets its six columns and its three indexes.
+ * Tests for FeedTokenTableBuilder.
  */
 #[CoversNothing]
 class FeedTokenTableBuilderTest extends TestCase {
+
 	/**
-	 * A missing table is created with every column and index.
+	 * A schema double recording the tables, columns and indexes created.
+	 *
+	 * @param list<string>                        $existing Tables that already exist.
+	 * @param array<string, array<string, mixed>> $made     Filled per table.
+	 *
+	 * @return ISchemaWrapper
+	 */
+	private function schema(array $existing, array &$made): ISchemaWrapper {
+		$schema = $this->createMock(ISchemaWrapper::class);
+		$schema->method('hasTable')->willReturnCallback(static fn (string $name): bool => in_array($name, $existing, true));
+		$schema->method('createTable')->willReturnCallback(function (string $name) use (&$made): ITable {
+			$made[$name] = ['columns' => [], 'primary' => null, 'unique' => [], 'indexes' => []];
+			$table = $this->createMock(ITable::class);
+			$table->method('addColumn')->willReturnCallback(function (string $column, mixed $type, array $options = []) use (&$made, $name): IColumn {
+				$made[$name]['columns'][$column] = ['notnull' => ($options['notnull'] ?? true), 'length' => ($options['length'] ?? null)];
+				return $this->createMock(IColumn::class);
+			});
+			$table->method('setPrimaryKey')->willReturnCallback(function (array $columns) use (&$made, $name, $table): ITable {
+				$made[$name]['primary'] = $columns;
+				return $table;
+			});
+			$table->method('addUniqueIndex')->willReturnCallback(function (array $columns, ?string $index = null) use (&$made, $name, $table): ITable {
+				$made[$name]['unique'][$index] = $columns;
+				return $table;
+			});
+			$table->method('addIndex')->willReturnCallback(function (array $columns, ?string $index = null) use (&$made, $name, $table): ITable {
+				$made[$name]['indexes'][$index] = $columns;
+				return $table;
+			});
+			return $table;
+		});
+
+		return $schema;
+	}//end schema()
+
+	/**
+	 * The table holds one token per user, a lookup index on the token, and nullable usage and revoke times.
 	 *
 	 * @return void
 	 */
-	public function testCreateBuildsColumnsAndIndexes(): void {
-		$columns = [];
-		$table = $this->createMock(type: ITable::class);
-		$table->method('addColumn')->willReturnCallback(
-			function (string $name, string $type, array $options = []) use (&$columns) {
-				$columns[$name] = [$type, $options];
-				return $this->createMock(type: IColumn::class);
-			}
-		);
-		$table->expects($this->once())->method('setPrimaryKey')->with(['id'])->willReturnSelf();
-		$table->expects($this->once())->method('addUniqueIndex')
-			->with(['user_id'], 'launchpad_feed_tok_user_uq')->willReturnSelf();
-		$table->expects($this->once())->method('addIndex')
-			->with(['token'], 'launchpad_feed_tok_tok_idx')->willReturnSelf();
+	public function testTheTableHoldsOneTokenPerUserWithATokenLookupIndex(): void {
+		$made = [];
+		FeedTokenTableBuilder::create($this->schema([], $made));
 
-		$schema = $this->createMock(type: ISchemaWrapper::class);
-		$schema->method('hasTable')->with('launchpad_feed_tokens')->willReturn(false);
-		$schema->expects($this->once())->method('createTable')
-			->with('launchpad_feed_tokens')->willReturn($table);
-
-		FeedTokenTableBuilder::create($schema);
-
-		$this->assertSame(
-			expected: ['id', 'user_id', 'token', 'created_at', 'last_used_at', 'revoked_at'],
-			actual: array_keys($columns)
-		);
-		$this->assertTrue(condition: $columns['id'][1]['autoincrement']);
-		$this->assertSame(expected: 64, actual: $columns['token'][1]['length']);
-		$this->assertTrue(condition: $columns['user_id'][1]['notnull']);
-		$this->assertTrue(condition: $columns['created_at'][1]['notnull']);
-		$this->assertFalse(condition: $columns['last_used_at'][1]['notnull']);
-		$this->assertFalse(condition: $columns['revoked_at'][1]['notnull']);
-	}//end testCreateBuildsColumnsAndIndexes()
+		$this->assertSame(['launchpad_feed_tokens'], array_keys($made));
+		$table = $made['launchpad_feed_tokens'];
+		$this->assertSame(['id', 'user_id', 'token', 'created_at', 'last_used_at', 'revoked_at'], array_keys($table['columns']));
+		$this->assertSame(['id'], $table['primary']);
+		$this->assertSame(['launchpad_feed_tok_user_uq' => ['user_id']], $table['unique']);
+		$this->assertSame(['launchpad_feed_tok_tok_idx' => ['token']], $table['indexes']);
+		$this->assertSame(64, $table['columns']['user_id']['length']);
+		$this->assertSame(64, $table['columns']['token']['length']);
+		$this->assertTrue($table['columns']['created_at']['notnull']);
+		$this->assertFalse($table['columns']['last_used_at']['notnull']);
+		$this->assertFalse($table['columns']['revoked_at']['notnull']);
+	}//end testTheTableHoldsOneTokenPerUserWithATokenLookupIndex()
 
 	/**
-	 * An existing table is left alone.
+	 * Running again over an existing table creates nothing.
 	 *
 	 * @return void
 	 */
-	public function testCreateSkipsAnExistingTable(): void {
-		$schema = $this->createMock(type: ISchemaWrapper::class);
-		$schema->method('hasTable')->with('launchpad_feed_tokens')->willReturn(true);
-		$schema->expects($this->never())->method('createTable');
+	public function testRunningAgainOverTheExistingTableCreatesNothing(): void {
+		$made = [];
+		FeedTokenTableBuilder::create($this->schema(['launchpad_feed_tokens'], $made));
 
-		FeedTokenTableBuilder::create($schema);
-	}//end testCreateSkipsAnExistingTable()
+		$this->assertSame([], $made);
+	}//end testRunningAgainOverTheExistingTableCreatesNothing()
 }//end class

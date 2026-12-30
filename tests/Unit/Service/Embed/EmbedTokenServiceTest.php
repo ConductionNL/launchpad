@@ -23,6 +23,8 @@ use OCA\LaunchPad\Exception\TokenExpiredException;
 use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
+use OCA\LaunchPad\Service\Embed\EmbedTokenInputValidator;
+use OCA\LaunchPad\Service\Embed\EmbedTokenNotifier;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
 use OCA\LaunchPad\Service\Embed\HostOriginRefusal;
 use OCA\LaunchPad\Service\Embed\JoseEncoding;
@@ -186,11 +188,10 @@ class EmbedTokenServiceTest extends TestCase {
 			$store,
 			$this->keyService,
 			$jwt,
-			new CspService(),
+			new EmbedTokenInputValidator(new CspService(), $time),
 			new RevocationCache($factory),
 			$time,
-			$notifications,
-			$this->logger,
+			new EmbedTokenNotifier($notifications, $this->logger),
 			$dispatcher
 		);
 	}//end service()

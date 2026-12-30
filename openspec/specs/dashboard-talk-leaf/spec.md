@@ -89,7 +89,7 @@ Access to a dashboard's discussion MUST be gated by the same authorization the d
 - **WHEN** `bob` attempts to access that dashboard's Talk discussion
 - **THEN** access MUST be denied with the same outcome as accessing the dashboard itself
 
-@e2e exclude covered by tests/Unit/Service/PermissionServiceDiscussionAccessTest.php::testAUserWithoutAShareCannotViewTheDashboard and ::testARevokedShareEndsViewAccess (phpunit; the discussion uses `PermissionService::canViewDashboard()`, which refuses a user with no share exactly as the dashboard is refused)
+@e2e exclude covered in part by tests/Unit/Service/PermissionServiceDiscussionAccessTest.php::testAUserWithoutAShareCannotViewTheDashboard and ::testARevokedShareEndsViewAccess (phpunit: `PermissionService::canViewDashboard()` refuses a user with no share, and a revoked share ends view access). Not covered: that the discussion itself is refused; no code under lib/ calls this guard for the discussion, whose reads follow the audience mirrored onto its OpenRegister object (DashboardDiscussionMirrorTest), so reaching the Talk room as bob needs Talk and OpenRegister on the instance
 
 #### Scenario: The discussion object carries the dashboard's audience
 

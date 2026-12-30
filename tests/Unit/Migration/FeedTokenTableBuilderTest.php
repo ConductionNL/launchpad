@@ -20,11 +20,13 @@ use OCA\LaunchPad\Migration\FeedTokenTableBuilder;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * Tests for FeedTokenTableBuilder.
  */
+#[CoversNothing]
 class FeedTokenTableBuilderTest extends TestCase {
 
 	/**

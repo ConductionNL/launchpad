@@ -27,6 +27,7 @@ use OCA\LaunchPad\Controller\FilesWidgetSources;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\FilesWidgetService;
+use OCA\LaunchPad\Service\FilesWidgetUploads;
 use OCA\LaunchPad\Service\PermissionService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Files\File;
@@ -45,8 +46,10 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The endpoint answers, case by case.
+ * @uses \OCA\LaunchPad\Service\FilesWidgetUploads
  */
 #[CoversClass(\OCA\LaunchPad\Controller\FilesWidgetController::class)]
+#[UsesClass(FilesWidgetUploads::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\FilesWidgetSources::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\FilesWidgetAccess::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FilesWidgetService::class)]

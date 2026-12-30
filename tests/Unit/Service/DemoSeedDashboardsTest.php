@@ -24,6 +24,8 @@ namespace Unit\Service;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\CssDeclarationJudge;
+use OCA\LaunchPad\Service\CssNestingScanner;
 use OCA\LaunchPad\Service\DashboardShareService;
 use OCA\LaunchPad\Service\DemoSeedDashboards;
 use OCA\LaunchPad\Service\DemoSeedPreferences;
@@ -39,6 +41,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 #[CoversClass(\OCA\LaunchPad\Service\DemoSeedDashboards::class)]
+#[UsesClass(CssDeclarationJudge::class)]
+#[UsesClass(CssNestingScanner::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ShowcaseStores::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DemoSeedPreferences::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementPayloadHydrator::class)]

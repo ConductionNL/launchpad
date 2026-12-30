@@ -24,13 +24,13 @@ use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
-use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The role-feature-permissions table gets its nine columns, its primary key and its group index.
  */
-#[CoversClass(RoleFeaturePermissionTableBuilder::class)]
+#[CoversNothing]
 class RoleFeaturePermissionTableBuilderTest extends TestCase {
 	/**
 	 * A missing table is created with every column, in order, and both indexes.

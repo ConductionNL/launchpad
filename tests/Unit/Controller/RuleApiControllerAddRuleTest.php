@@ -42,6 +42,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RuleEffect::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\CallerResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class RuleApiControllerAddRuleTest extends TestCase {
@@ -166,7 +167,7 @@ class RuleApiControllerAddRuleTest extends TestCase {
 		$this->permissions->expects($this->once())->method('verifyPlacementOwnership')->with('alice', 4);
 		$this->rules->expects($this->once())
 			->method('addRule')
-			->with(4, 'group', ['groups' => ['a']], false)
+			->with(4, 'group', ['groups' => ['a']], \OCA\LaunchPad\Db\RuleEffect::Exclude)
 			->willReturn($rule);
 
 		$response = $this->controller()->addRule(placementId: 4, ruleType: 'group', ruleConfig: ['groups' => ['a']], isInclude: false);
@@ -181,7 +182,7 @@ class RuleApiControllerAddRuleTest extends TestCase {
 		$rule->setRuleType('group');
 		$this->rules->expects($this->once())
 			->method('addRule')
-			->with(4, 'group', ['groups' => ['a']], true)
+			->with(4, 'group', ['groups' => ['a']], \OCA\LaunchPad\Db\RuleEffect::Include)
 			->willReturn($rule);
 
 		$response = $this->controller()->addRule(placementId: 4, ruleType: 'group', ruleConfig: ['groups' => ['a']]);

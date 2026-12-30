@@ -114,12 +114,14 @@ The system MUST register a `launchpad_weather` widget (v2) whose reading is fetc
 - THEN the app MUST register `WeatherWidgetProvider` by calling `$manager->registerWidget(...)`
 
 #### Scenario: Browser fetches via the placement endpoint, key never exposed
+@e2e exclude covered by PHPUnit: tests/Unit/Controller/WeatherControllerTest.php::testAuthorizedCallerGetsReadingWithoutCredentials asserts the 200 answer carries the reading and no `apiKey`, no `providerUrl` and no URL at all, and tests/Unit/Service/WeatherServiceTest.php::testResponseNeverContainsApiKeyOrProviderUrl asserts the service result never holds the configured key or provider host. The exact key set of the answer is not asserted.
 - GIVEN a weather placement the current user may view
 - WHEN the widget calls `GET /api/weather/{placementId}`
 - THEN the response MUST be `{ location, tempValue, units, condition, conditionText, language, fetchedAt, stale }`
 - AND the response MUST NOT contain the provider API key or the raw provider URL
 
 #### Scenario: Caller authorization
+@e2e exclude covered by tests/Unit/Controller/WeatherControllerTest.php::testUnauthorizedPlacementGets403AndNoFetch (PHPUnit): a user who may not view the placement gets 403 and `resolveForPlacement` is never called, so nothing is fetched.
 - GIVEN a weather placement on a dashboard the current user may NOT view
 - WHEN the user calls `GET /api/weather/{placementId}`
 - THEN the system MUST return 403 and MUST NOT perform the fetch
@@ -140,11 +142,13 @@ The system MUST resolve the weather reading via the Nextcloud `weather_status` p
 - THEN it MUST fetch from the admin-configured provider URL using `OCP\Http\Client`, sending the admin-held API key server-side only
 
 #### Scenario: Cached within TTL
+@e2e exclude covered by tests/Unit/Service/WeatherServiceTest.php::testCacheHitWithinTtlServesWithoutUpstreamCall (PHPUnit): with a 900-second TTL and a reading fetched just now, the service returns it with `stale = false` and never asks the HTTP client service for a client. The test uses a fresh reading, not one 200 seconds old.
 - GIVEN a weather reading fetched 200 seconds ago with a 900-second TTL
 - WHEN the endpoint is called again for the same location + units + language
 - THEN the system MUST return the cached reading with `stale = false` and MUST NOT perform a new upstream fetch
 
 #### Scenario: Upstream failure degrades gracefully
+@e2e exclude covered by tests/Unit/Service/WeatherServiceTest.php (PHPUnit): testStaleFallbackWhenUpstreamFails asserts the last-known reading comes back with `stale = true`, and testNoCacheAndUpstreamFailureReturnsErrorShape asserts the `weather_unavailable` error shape when nothing is cached. tests/Unit/Controller/WeatherControllerTest.php::testNoReadingAnswersTheErrorShapeWith200 asserts the route answers that shape with 200. The widget's error state is pinned by WeatherWidget.spec.js.
 - GIVEN the weather provider is unreachable or returns a non-2xx status
 - WHEN resolution fails and a previously cached reading exists
 - THEN the endpoint MUST return the last-known reading with `stale = true`
@@ -189,6 +193,7 @@ The system MUST derive units and forecast language from the requesting user's Ne
 - AND a user whose locale implies imperial units MUST receive °F / mph without any code change
 
 #### Scenario: Author override of units
+@e2e exclude covered by tests/Unit/Service/WeatherServiceTest.php::testAuthorUnitsOverrideWinsOverLocale (PHPUnit): an `imperial` override on the placement beats an `nl_NL` viewer, and the result says `imperial`.
 - GIVEN an author has overridden units to `imperial` for a specific weather tile
 - WHEN the reading is resolved
 - THEN the response `units` MUST be `imperial` regardless of the viewer's locale

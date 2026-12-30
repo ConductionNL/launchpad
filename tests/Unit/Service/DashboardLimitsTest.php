@@ -58,8 +58,8 @@ class DashboardLimitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEachWiredLimitKeepsItsOwnSlot(): void {
-		$quota = $this->createMock(originalClassName: QuotaService::class);
-		$lock  = $this->createMock(originalClassName: ILockingProvider::class);
+		$quota = $this->createMock(type: QuotaService::class);
+		$lock  = $this->createMock(type: ILockingProvider::class);
 
 		$limits = new DashboardLimits(quotaService: $quota, lockingProvider: $lock);
 
@@ -76,9 +76,9 @@ class DashboardLimitsTest extends TestCase {
 	 * @return void
 	 */
 	public function testAllLimitsCanBeWired(): void {
-		$role   = $this->createMock(originalClassName: RoleFeaturePermissionService::class);
-		$share  = $this->createMock(originalClassName: PublicShareContext::class);
-		$portal = $this->createMock(originalClassName: PortalUserPolicy::class);
+		$role   = $this->createMock(type: RoleFeaturePermissionService::class);
+		$share  = $this->createMock(type: PublicShareContext::class);
+		$portal = $this->createMock(type: PortalUserPolicy::class);
 
 		$limits = new DashboardLimits(
 			roleFeaturePerm: $role,

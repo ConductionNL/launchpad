@@ -70,6 +70,13 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	private readonly UserDashboards $userDashboards;
 
 	/**
+	 * Which placement of an announcement counts for whom.
+	 *
+	 * @var PlacementChoice
+	 */
+	private readonly PlacementChoice $placementChoice;
+
+	/**
 	 * Constructor
 	 *
 	 * @param AcknowledgementMapper $ackMapper The receipt mapper.
@@ -103,6 +110,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			shareMapper: $this->shareMapper,
 			adminTemplateService: $this->adminTemplateService
 		);
+		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $this->userDashboards);
 	}//end __construct()
 
 	/**
@@ -424,9 +432,9 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	#[\Override]
 	public function currentContentVersion(string $announcementKey, string $userId): ?int {
 		$placements = $this->placementMapper->findByAnnouncementKey(announcementKey: $announcementKey);
-		$placement = $this->templatePlacement(placements: $placements)
-			?? $this->ownCopy(placements: $placements, userId: $userId)
-			?? $this->sharedCopy(placements: $placements, userId: $userId)
+		$placement = $this->placementChoice->templatePlacement(placements: $placements)
+			?? $this->placementChoice->ownCopy(placements: $placements, userId: $userId)
+			?? $this->placementChoice->sharedCopy(placements: $placements, userId: $userId)
 			?? ($placements[0] ?? null);
 		if ($placement === null) {
 			return null;
@@ -490,7 +498,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			);
 		}
 
-		$blueprint = $this->resolveBlueprintPlacement(placements: $placements);
+		$blueprint = $this->placementChoice->blueprint(placements: $placements);
 		$contentVersion = $blueprint->getAcknowledgementContentVersion();
 		$deadline = $blueprint->getAcknowledgementDeadline();
 
@@ -533,7 +541,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 				continue;
 			}
 
-			$blueprint = $this->resolveBlueprintPlacement(placements: $placements);
+			$blueprint = $this->placementChoice->blueprint(placements: $placements);
 			$rows[]    = [
 				'announcementKey'   => (string)$key,
 				'title'             => self::widgetTitle(placement: $blueprint),
@@ -640,7 +648,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return null;
 		}
 
-		return $this->resolveBlueprintPlacement(placements: $placements);
+		return $this->placementChoice->blueprint(placements: $placements);
 	}//end blueprintOf()
 
 	/**
@@ -657,97 +665,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return ($holders['dashboards'][(int)$placement->getDashboardId()] ?? null);
 		}
 
-		return $this->findDashboard(id: (int)$placement->getDashboardId());
+		return $this->placementChoice->findDashboard(id: (int)$placement->getDashboardId());
 	}//end resolveDashboard()
-
-	/**
-	 * A dashboard by id, or null when the row has gone missing.
-	 *
-	 * @param int $id The dashboard id.
-	 *
-	 * @return Dashboard|null The dashboard or null.
-	 */
-	private function findDashboard(int $id): ?Dashboard {
-		try {
-			return $this->dashboardMapper->find(id: $id);
-		} catch (DoesNotExistException) {
-			return null;
-		}
-	}//end findDashboard()
-
-	/**
-	 * Pick the blueprint placement — the one on the admin template — from
-	 * the set sharing an announcement key. Falls back to the first
-	 * placement when none sits on a template (e.g. a single-user
-	 * dashboard that never came from a template).
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 *
-	 * @return WidgetPlacement The blueprint placement.
-	 */
-	private function resolveBlueprintPlacement(array $placements): WidgetPlacement {
-		return $this->templatePlacement(placements: $placements) ?? $placements[0];
-	}//end resolveBlueprintPlacement()
-
-	/**
-	 * The placement that sits on an admin template, or null.
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 *
-	 * @return WidgetPlacement|null The template placement.
-	 */
-	private function templatePlacement(array $placements): ?WidgetPlacement {
-		foreach ($placements as $placement) {
-			$dashboard = $this->resolveDashboard(placement: $placement);
-			if ($dashboard !== null
-				&& $dashboard->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
-			) {
-				return $placement;
-			}
-		}
-
-		return null;
-	}//end templatePlacement()
-
-	/**
-	 * The placement on a dashboard the user owns, or null.
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 * @param string            $userId     The user.
-	 *
-	 * @return WidgetPlacement|null The user's copy.
-	 */
-	private function ownCopy(array $placements, string $userId): ?WidgetPlacement {
-		foreach ($placements as $placement) {
-			if ($this->resolveDashboard(placement: $placement)?->getUserId() === $userId) {
-				return $placement;
-			}
-		}
-
-		return null;
-	}//end ownCopy()
-
-	/**
-	 * The placement on a personal dashboard shared with the user, or null.
-	 *
-	 * @param WidgetPlacement[] $placements The placements sharing the key.
-	 * @param string            $userId     The share recipient.
-	 *
-	 * @return WidgetPlacement|null The shared placement.
-	 */
-	private function sharedCopy(array $placements, string $userId): ?WidgetPlacement {
-		$sharedIds = array_map(
-			callback: static fn (Dashboard $dashboard): int => (int)$dashboard->getId(),
-			array: $this->userDashboards->sharedWith(userId: $userId)
-		);
-		foreach ($placements as $placement) {
-			if (in_array(needle: (int)$placement->getDashboardId(), haystack: $sharedIds, strict: true) === true) {
-				return $placement;
-			}
-		}
-
-		return null;
-	}//end sharedCopy()
 
 	/**
 	 * Resolve the current audience for an announcement, live ({@see PlacementAudience}).
@@ -787,7 +706,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			announcementKey: $announcementKey
 		);
 		if (empty($placements) === false) {
-			$blueprint = $this->resolveBlueprintPlacement(placements: $placements);
+			$blueprint = $this->placementChoice->blueprint(placements: $placements);
 			$dashboard = $this->resolveDashboard(placement: $blueprint);
 			if ($dashboard !== null) {
 				$dashboardUuid = (string)$dashboard->getUuid();

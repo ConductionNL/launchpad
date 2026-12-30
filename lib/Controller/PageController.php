@@ -27,7 +27,6 @@ namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
@@ -209,91 +208,9 @@ class PageController extends Controller {
 	 * @spec openspec/specs/runtime-shell/spec.md
 	 */
 	private function applyInitialState(string $userId, array $inputs, array $read): void {
-		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
-
-		$this->addDashboardState(builder: $builder, read: $read);
-		$this->addReaderState(builder: $builder, userId: $userId, inputs: $inputs, read: $read);
-		$builder->apply();
+		(new WorkspaceInitialState(sources: $this->sources, userSession: $this->userSession, settings: $this->settings))
+			->apply(userId: $userId, inputs: $inputs, read: $read);
 	}//end applyInitialState()
-
-	/**
-	 * Add the widgets, routing group and dashboard descriptors to the initial state.
-	 *
-	 * @param InitialStateBuilder  $builder The builder being filled
-	 * @param array<string, mixed> $read    The reads index() resolved
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	private function addDashboardState(InitialStateBuilder $builder, array $read): void {
-		[
-			'settings'       => $settings,
-			'widgets'        => $widgets,
-			'allowedWidgets' => $allowedWidgets,
-			'routingGroup'   => $routingGroup,
-			'isAdmin'        => $isAdmin,
-			'activeState'    => $activeState,
-			'descriptors'    => $descriptors,
-		] = $read;
-
-		$builder
-			->setWidgets($widgets)
-			->setPrimaryGroup($routingGroup['id'])
-			->setPrimaryGroupName($routingGroup['name'])
-			->setIsAdmin($isAdmin)
-			->setActiveDashboardId($activeState['activeDashboardId'])
-			->setDashboardSource($activeState['dashboardSource'])
-			->setGroupDashboards($descriptors['group'])
-			->setUserDashboards($descriptors['user'])
-			->setAllowUserDashboards($this->sources->dashboards->dashboardService->getAllowUserDashboards())
-			->setAllowedWidgets($allowedWidgets)
-			->setDeepLinkPath($activeState['deepLinkPath'])
-			->setPinnedCommunities($settings['pinnedCommunities'] ?? []);
-	}//end addDashboardState()
-
-	/**
-	 * Add the reader's settings, search, launch and boot reads to the initial state.
-	 *
-	 * @param InitialStateBuilder  $builder The builder being filled
-	 * @param string               $userId  The reader's id, '' when anonymous
-	 * @param array<string, mixed> $inputs  The first-paint inputs
-	 * @param array<string, mixed> $read    The reads index() resolved
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	private function addReaderState(InitialStateBuilder $builder, string $userId, array $inputs, array $read): void {
-		[
-			'settings'  => $settings,
-			'visible'   => $visible,
-			'active'    => $active,
-			'bootReads' => $bootReads,
-		] = $read;
-
-		// Tile-quick-search REQ-QSEARCH-004: the admin-configured no-match
-		// fallback target; `getSettings()` already resolves the safe 'none'
-		// default when unset/invalid, so this never throws.
-		$builder
-			->setQuicksearchFallbackTarget((string)($settings['quicksearchFallbackTarget'] ?? AdminSettingsService::DEFAULT_QUICKSEARCH_FALLBACK_TARGET))
-			->setSearchShortcuts($this->settings->searchShortcuts->getShortcuts())
-			->setCustomCss($inputs['customCss'])
-			->setTelemetry(filters: ($settings['filterTelemetryEnabled'] ?? false) === true, views: $this->settings->analytics?->isGloballyEnabled() ?? true)
-			->setSharingPolicy(...$this->sources->dashboards->sharingPolicy(userId: $userId))
-			->setTileLaunchOptions(schemes: (array)($settings['tileAllowedSchemes'] ?? []), templates: (array)($settings['ssoLaunchTemplates'] ?? []))
-			->setOnOfficeNetwork(($settings['currentAddressInOfficeNetworks'] ?? false) === true)
-			->setLegacyWidgetBridge(($settings['legacyWidgetBridgeEnabled'] ?? false) === true)
-			->setImageSites($this->settings->imageHosts?->imageSites())
-			->setTalkEnabled((new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->isEnabled(appId: 'spreed'))
-			->setIntegrationApps($inputs['apps'])
-			->setUserTimezone($inputs['timezone'])
-			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $userId))
-			->setDashboardFirstLoad($inputs['firstLoad'])
-			->setWorkspaceBootReads($bootReads)
-			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
-			->setWorkspaceApiReads($inputs['apiReads']);
-	}//end addReaderState()
 
 	/**
 	 * The signed-in reader's admin flag, visible dashboards and active
@@ -452,7 +369,7 @@ class PageController extends Controller {
 	 * them; when even that is not possible the list is empty and the card
 	 * library falls back to `GET /api/widgets`.
 	 *
-	 * @param array $settings Resolved admin settings (see AdminSettingsService).
+	 * @param array $settings Resolved admin settings (see \OCA\LaunchPad\Service\AdminSettingsService).
 	 *
 	 * @return array The widget descriptors, not yet narrowed to the user's role.
 	 *

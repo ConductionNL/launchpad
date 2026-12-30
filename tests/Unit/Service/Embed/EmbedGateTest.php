@@ -45,9 +45,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(ScopeEnforcementService::class)]
-#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
-#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
-#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
 class EmbedGateTest extends TestCase {
 
 	private EmbedTokenService&MockObject $tokens;

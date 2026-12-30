@@ -23,11 +23,13 @@ use OCA\LaunchPad\Migration\DashboardTranslationTableBuilder;
 use OCP\DB\ISchemaWrapper;
 use OCP\DB\Schema\IColumn;
 use OCP\DB\Schema\ITable;
+use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The dashboard translations table gets its nine columns, its key and its three indexes.
  */
+#[CoversNothing]
 class DashboardTranslationTableBuilderTest extends TestCase {
 	/**
 	 * A missing table is created with every column and index.

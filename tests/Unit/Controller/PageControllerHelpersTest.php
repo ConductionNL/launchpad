@@ -60,6 +60,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;

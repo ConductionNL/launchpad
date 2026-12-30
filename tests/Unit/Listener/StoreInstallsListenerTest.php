@@ -19,6 +19,7 @@ use OCA\LaunchPad\Listener\StoreInstallsListener;
 use OCA\LaunchPad\Service\StoreInstalls;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -27,6 +28,7 @@ use RuntimeException;
  * Deleting a dashboard forgets its marketplace install, and a failure never escapes.
  */
 #[CoversClass(\OCA\LaunchPad\Listener\StoreInstallsListener::class)]
+#[UsesClass(DashboardDeletedEvent::class)]
 class StoreInstallsListenerTest extends TestCase {
 
 	/**

@@ -57,6 +57,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\NoRedirectGet::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\BlockedSiteException::class)]
 #[Small]
+#[UsesClass(\OCA\LaunchPad\Service\HealthPingSender::class)]
 class HealthPingServiceGuardsTest extends TestCase {
 
 	private WidgetPlacementMapper&MockObject $placementMapper;

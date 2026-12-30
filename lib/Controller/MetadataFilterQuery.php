@@ -42,7 +42,7 @@ class MetadataFilterQuery {
 	 *
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
-	public static function fromRequest(IRequest $request): array {
+	public function fromRequest(IRequest $request): array {
 		$filters = $request->getParam('metadata');
 		if (is_array($filters) === false) {
 			$filters = [];
@@ -50,7 +50,7 @@ class MetadataFilterQuery {
 
 		$query = (string)parse_url($request->getRequestUri(), PHP_URL_QUERY);
 
-		return array_replace($filters, self::fromQueryString(query: $query));
+		return array_replace($filters, $this->fromQueryString(query: $query));
 	}//end fromRequest()
 
 	/**
@@ -67,7 +67,7 @@ class MetadataFilterQuery {
 	 *
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
-	public static function fromQueryString(string $query): array {
+	public function fromQueryString(string $query): array {
 		$filters = [];
 		foreach (explode('&', $query) as $pair) {
 			$parts = explode('=', $pair, 2);

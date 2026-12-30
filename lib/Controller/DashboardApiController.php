@@ -143,7 +143,7 @@ class DashboardApiController extends Controller {
 		$dashboards = $this->services->dashboardService->getUserDashboards(
 			userId: $this->context->userId
 		);
-		$filters    = MetadataFilterQuery::fromRequest(request: $this->request);
+		$filters    = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($filters !== [] && $this->services->metadataService !== null) {
 			$dashboards = $this->services->metadataService->filterDashboards(
 				dashboards: $dashboards,
@@ -403,7 +403,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
 	private function filterByMetadata(array $items): array {
-		$filters = MetadataFilterQuery::fromRequest(request: $this->request);
+		$filters = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($this->services->metadataService === null || $filters === []) {
 			return $items;
 		}

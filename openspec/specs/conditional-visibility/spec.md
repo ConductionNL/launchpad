@@ -384,6 +384,8 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - AND the evaluation logic is: first check include rules (OR -- at least one must match), then check exclude rules (AND -- if ANY exclude rule matches, hide)
 
 #### Scenario: No rules on placement with isVisible=1
+
+@e2e exclude covered by ConditionalServiceRulesTest::testAPlacementIsVisibleWithoutRulesOtherwiseTheCheckerDecides (a placement without rules is visible and the checker is not asked).
 - GIVEN widget placement id 10 has `isVisible: 1` but no ConditionalRule records exist
 - WHEN the dashboard is rendered
 - THEN the widget MUST default to visible (no rules means no restrictions)
@@ -399,18 +401,24 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 The ConditionalService MUST evaluate visibility through a defined pipeline: isVisible flag check, then rule loading, then VisibilityChecker evaluation.
 
 #### Scenario: Widget with isVisible=0 bypasses rule evaluation
+
+@e2e exclude covered by ConditionalServiceRulesTest::testAPlacementSwitchedOffIsHiddenWithoutEvaluatingRules (hidden, and neither the rules are loaded nor the checker called).
 - GIVEN widget placement id 10 has `isVisible: 0` and 3 conditional rules
 - WHEN the dashboard is rendered
 - THEN the system MUST immediately return false (hidden) without evaluating any rules
 - AND rule evaluation MUST be skipped for performance
 
 #### Scenario: Widget with isVisible=1 and rules triggers evaluation
+
+@e2e exclude covered by ConditionalServiceRulesTest::testAPlacementIsVisibleWithoutRulesOtherwiseTheCheckerDecides (the stored rules go to the checker, which decides); the service method is `checkRulesForPlacement()`.
 - GIVEN widget placement id 10 has `isVisible: 1` and 2 conditional rules
 - WHEN `ConditionalService::isWidgetVisible()` is called
 - THEN the system MUST load rules via `ConditionalRuleMapper::findByPlacementId()`
 - AND delegate evaluation to `VisibilityChecker::checkRules()`
 
 #### Scenario: Widget with isVisible=1 and no rules is always visible
+
+@e2e exclude covered by ConditionalServiceRulesTest::testAPlacementIsVisibleWithoutRulesOtherwiseTheCheckerDecides (no rules gives true, and the checker is called only for the placement that has rules); the service method is `checkRulesForPlacement()`.
 - GIVEN widget placement id 10 has `isVisible: 1` and no conditional rules
 - WHEN `ConditionalService::isWidgetVisible()` is called
 - THEN the system MUST return true without calling VisibilityChecker

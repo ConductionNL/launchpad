@@ -2935,104 +2935,6 @@
             ],
             "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\DashboardShare {\\\"id\\\":5,\\\"dashboardId\\\":null,\\\"shareType\\\":null,\\\"shareWith\\\":null,\\\"permissionLevel\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\DashboardShare {\\\"id\\\":6,\\\"dashboardId\\\":null,\\\"shareType\\\":null,\\\"shareWith\\\":null,\\\"permissionLevel\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null}\"]"
         },
-        "deleteByDashboardId all": {
-            "calls": [
-                "qb1 new",
-                "qb1.delete(\"launchpad_dashboard_shares\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(7, 1, null)",
-                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
-                "qb1.executeStatement(null)"
-            ],
-            "outcome": "returned 1"
-        },
-        "deleteByDashboardId rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.delete(\"launchpad_dashboard_shares\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(7, 1, null)",
-                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
-                "qb1.executeStatement(null)"
-            ],
-            "outcome": "returned 1"
-        },
-        "deleteByRecipientUser all": {
-            "calls": [
-                "qb1 new",
-                "qb1.delete(\"launchpad_dashboard_shares\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"user\", 2, null)",
-                "qb1.expr.eq(\"share_type\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"share_type\\\", \\\":p1\\\", null)\")",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-userId\", 2, null)",
-                "qb1.expr.eq(\"share_with\", \":p2\", null)",
-                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p2\\\", null)\")",
-                "qb1.executeStatement(null)"
-            ],
-            "outcome": "returned 1"
-        },
-        "deleteByRecipientUser rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.delete(\"launchpad_dashboard_shares\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"user\", 2, null)",
-                "qb1.expr.eq(\"share_type\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"share_type\\\", \\\":p1\\\", null)\")",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-userId\", 2, null)",
-                "qb1.expr.eq(\"share_with\", \":p2\", null)",
-                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p2\\\", null)\")",
-                "qb1.executeStatement(null)"
-            ],
-            "outcome": "returned 1"
-        },
-        "deleteNotIn all": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboard_shares\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(7, 1, null)",
-                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
-                "qb1.orderBy(\"created_at\", \"ASC\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned 0"
-        },
-        "deleteNotIn rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboard_shares\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(7, 1, null)",
-                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
-                "qb1.orderBy(\"created_at\", \"ASC\")",
-                "qb1.executeQuery(null)",
-                "qb2 new",
-                "qb2.delete(\"launchpad_dashboard_shares\", null)",
-                "qb2.expr()",
-                "qb2.createNamedParameter(5, 1, null)",
-                "qb2.expr.eq(\"id\", \":p2\", null)",
-                "qb2.where(\"eq(\\\"id\\\", \\\":p2\\\", null)\")",
-                "qb2.executeStatement(null)",
-                "qb3 new",
-                "qb3.delete(\"launchpad_dashboard_shares\", null)",
-                "qb3.expr()",
-                "qb3.createNamedParameter(6, 1, null)",
-                "qb3.expr.eq(\"id\", \":p3\", null)",
-                "qb3.where(\"eq(\\\"id\\\", \\\":p3\\\", null)\")",
-                "qb3.executeStatement(null)"
-            ],
-            "outcome": "returned 2"
-        },
         "countOrphaned all": {
             "calls": [
                 "qb1 new",
@@ -3130,6 +3032,104 @@
                 "qb2.executeStatement(null)"
             ],
             "outcome": "returned 1"
+        },
+        "deleteByDashboardId all": {
+            "calls": [
+                "qb1 new",
+                "qb1.delete(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(7, 1, null)",
+                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
+                "qb1.executeStatement(null)"
+            ],
+            "outcome": "returned 1"
+        },
+        "deleteByDashboardId rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.delete(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(7, 1, null)",
+                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
+                "qb1.executeStatement(null)"
+            ],
+            "outcome": "returned 1"
+        },
+        "deleteByRecipientUser all": {
+            "calls": [
+                "qb1 new",
+                "qb1.delete(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"user\", 2, null)",
+                "qb1.expr.eq(\"share_type\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"share_type\\\", \\\":p1\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-userId\", 2, null)",
+                "qb1.expr.eq(\"share_with\", \":p2\", null)",
+                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p2\\\", null)\")",
+                "qb1.executeStatement(null)"
+            ],
+            "outcome": "returned 1"
+        },
+        "deleteByRecipientUser rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.delete(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"user\", 2, null)",
+                "qb1.expr.eq(\"share_type\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"share_type\\\", \\\":p1\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-userId\", 2, null)",
+                "qb1.expr.eq(\"share_with\", \":p2\", null)",
+                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p2\\\", null)\")",
+                "qb1.executeStatement(null)"
+            ],
+            "outcome": "returned 1"
+        },
+        "deleteNotIn all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(7, 1, null)",
+                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned 0"
+        },
+        "deleteNotIn rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(7, 1, null)",
+                "qb1.expr.eq(\"dashboard_id\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"dashboard_id\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"created_at\", \"ASC\")",
+                "qb1.executeQuery(null)",
+                "qb2 new",
+                "qb2.delete(\"launchpad_dashboard_shares\", null)",
+                "qb2.expr()",
+                "qb2.createNamedParameter(5, 1, null)",
+                "qb2.expr.eq(\"id\", \":p2\", null)",
+                "qb2.where(\"eq(\\\"id\\\", \\\":p2\\\", null)\")",
+                "qb2.executeStatement(null)",
+                "qb3 new",
+                "qb3.delete(\"launchpad_dashboard_shares\", null)",
+                "qb3.expr()",
+                "qb3.createNamedParameter(6, 1, null)",
+                "qb3.expr.eq(\"id\", \":p3\", null)",
+                "qb3.where(\"eq(\\\"id\\\", \\\":p3\\\", null)\")",
+                "qb3.executeStatement(null)"
+            ],
+            "outcome": "returned 2"
         },
         "deleteByOwnerAndRecipient all": {
             "calls": [

@@ -24,6 +24,7 @@ namespace OCA\LaunchPad\Service;
 use DateTime;
 use OCA\LaunchPad\Db\ConditionalRule;
 use OCA\LaunchPad\Db\ConditionalRuleMapper;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
@@ -446,7 +447,7 @@ class ConditionalService implements ConditionalServiceInterface {
 	 * @param int $placementId The placement ID.
 	 * @param string $ruleType The rule type.
 	 * @param array $ruleConfig The rule configuration.
-	 * @param bool $isInclude Whether this is an include rule.
+	 * @param RuleEffect $effect Whether the rule includes or excludes the people it matches.
 	 *
 	 * @return ConditionalRule The created rule.
 	 *
@@ -458,7 +459,7 @@ class ConditionalService implements ConditionalServiceInterface {
 		int $placementId,
 		string $ruleType,
 		array $ruleConfig,
-		bool $isInclude,
+		RuleEffect $effect = RuleEffect::Include,
 	): ConditionalRule {
 		$rule = new ConditionalRule();
 		$rule->setWidgetPlacementId(
@@ -466,7 +467,7 @@ class ConditionalService implements ConditionalServiceInterface {
 		);
 		$rule->setRuleType($ruleType);
 		$rule->setRuleConfigArray($ruleConfig);
-		$rule->setIsInclude($isInclude);
+		$rule->setIsInclude($effect === RuleEffect::Include);
 		// The column is a DATETIME: MySQL and MariaDB refuse an ISO 8601 value
 		// with a 'T' and an offset (SQLSTATE 22007), so write the SQL form.
 		$rule->setCreatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));

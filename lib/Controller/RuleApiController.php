@@ -21,6 +21,7 @@ namespace OCA\LaunchPad\Controller;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\PermissionService;
@@ -134,11 +135,16 @@ class RuleApiController extends Controller {
 				userId: $this->context->userId,
 				placementId: $placementId
 			);
+			$effect = RuleEffect::Include;
+			if ($isInclude === false) {
+				$effect = RuleEffect::Exclude;
+			}
+
 			$rule = $this->conditionalService->addRule(
 				placementId: $placementId,
 				ruleType: (string) $ruleType,
 				ruleConfig: (array) $ruleConfig,
-				isInclude: $isInclude ?? true
+				effect: $effect
 			);
 
 			return $this->context->responseHelper->success(

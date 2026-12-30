@@ -40,11 +40,11 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Db\DashboardTranslationMapper
  */
 #[CoversClass(\OCA\LaunchPad\Controller\TranslationVariantResolver::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
-#[UsesClass(\OCA\LaunchPad\Controller\TranslationSources::class)]
-#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
-#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
-#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
+#[UsesClass(ActionCaller::class)]
+#[UsesClass(TranslationSources::class)]
+#[UsesClass(Dashboard::class)]
+#[UsesClass(DashboardTranslation::class)]
+#[UsesClass(DashboardTranslationMapper::class)]
 class TranslationVariantResolverTest extends TestCase {
 
 	/**

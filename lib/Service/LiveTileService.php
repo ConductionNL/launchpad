@@ -72,7 +72,9 @@ use Throwable;
  *     HTTP client, the cache and the config. The collaborators are the feature.
  * @spec                                             openspec/specs/live-data-tile-widget/spec.md
  *
- * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList, EgressGuard::mayReachPrivate and FleetAppId (which takes the app manager or container as an argument) are stateless checks of their arguments.
+ * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList, EgressGuard::mayReachPrivate and
+ *     FleetAppId (which takes the app manager or container as an argument) are
+ *     stateless checks of their arguments.
  */
 class LiveTileService {
 	use ReadsJsonCache;

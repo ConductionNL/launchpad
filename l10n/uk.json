@@ -832,6 +832,7 @@
         "Heading text is required": "Текст заголовка обов'язковий",
         "Section": "Секція",
         "Section heading": "Заголовок секції",
+        "Section heading {title}": "Заголовок секції {title}",
         "{heading} divider": "Роздільник {heading}",
         "Folder breadcrumb": "Навігаційний ланцюжок теки",
         "Root": "Корінь",

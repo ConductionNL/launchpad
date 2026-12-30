@@ -53,6 +53,13 @@ use OCP\IGroupManager;
  */
 class PermissionService {
 	/**
+	 * Group-shared dashboard questions.
+	 *
+	 * @var GroupDashboardAccess
+	 */
+	private readonly GroupDashboardAccess $groupAccess;
+
+	/**
 	 * Constructor
 	 *
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
@@ -85,6 +92,12 @@ class PermissionService {
 		private readonly RoleService $roleService,
 		private readonly ?AccessPolicies $policies=null,
 	) {
+		$this->groupAccess = new GroupDashboardAccess(
+			groupManager: $this->groupManager,
+			adminTemplateService: $this->adminTemplateService,
+			roleService: $this->roleService,
+			policies: $this->policies
+		);
 	}//end __construct()
 
 	/**
@@ -546,7 +559,7 @@ class PermissionService {
 		// row says `add_only`: an intranet colleagues add widgets to
 		// (demo-data-showcases, REQ-DEMO-001; board LpIntranet).
 		if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED) {
-			return $this->groupSharedPermissionLevel(dashboard: $dashboard, userId: $userId);
+			return $this->groupAccess->permissionLevel(dashboard: $dashboard, userId: $userId);
 		}
 
 		// If based on a template, use template's permission level.
@@ -570,74 +583,8 @@ class PermissionService {
 	}//end getEffectivePermissionLevel()
 
 	/**
-	 * REQ-ROLE-001 / REQ-ROLE-007: NC admin OR a LaunchPad Admin role
-	 * grants full permissions on group_shared dashboards, and so does being
-	 * a Nextcloud group admin of the dashboard's own group (REQ-DASH-014). Editors get full
-	 * access only when the underlying group membership check (in
-	 * `resolveAccessLevel`) has already succeeded — they edit through the
-	 * membership path, not an unconditional override.
-	 *
-	 * A member who is neither keeps the row's `add_only`, so a group
-	 * dashboard stored as add-only (the Zuiddrecht intranet) takes their
-	 * widgets; every other stored level reads view_only for them.
-	 *
-	 * @param Dashboard   $dashboard The group-shared dashboard.
-	 * @param string|null $userId    The user ID, or NULL for no user.
-	 *
-	 * @return string Full for admins and editors, add_only when the row says so, view_only otherwise.
-	 *
-	 * @spec openspec/specs/demo-data-showcases/spec.md
-	 */
-	private function groupSharedPermissionLevel(Dashboard $dashboard, ?string $userId): string {
-		if ($userId !== null && $this->editsGroupDashboard(userId: $userId, dashboard: $dashboard) === true) {
-			return Dashboard::PERMISSION_FULL;
-		}
-
-		if ($userId !== null && $dashboard->getPermissionLevel() === Dashboard::PERMISSION_ADD_ONLY) {
-			return Dashboard::PERMISSION_ADD_ONLY;
-		}
-
-		return Dashboard::PERMISSION_VIEW_ONLY;
-	}//end groupSharedPermissionLevel()
-
-	/**
-	 * Whether the user edits a group-shared dashboard in full: a Nextcloud
-	 * admin, a LaunchPad Admin or Editor, or a group admin of its group.
-	 *
-	 * @param string    $userId    The user ID.
-	 * @param Dashboard $dashboard The group-shared dashboard.
-	 *
-	 * @return bool TRUE for full editing.
-	 */
-	private function editsGroupDashboard(string $userId, Dashboard $dashboard): bool {
-		return $this->groupManager->isAdmin(userId: $userId) === true
-			|| $this->roleService->isAdmin(userId: $userId) === true
-			|| $this->roleService->isEditorOrHigher(userId: $userId) === true
-			|| $this->managesDashboardGroup(userId: $userId, dashboard: $dashboard) === true;
-	}//end editsGroupDashboard()
-
-	/**
-	 * Whether the user is a Nextcloud group admin (subadmin) of the group a
-	 * group-shared dashboard belongs to. Only that group counts: a group
-	 * admin of another group gets nothing extra, and the default group,
-	 * which reaches everyone, is managed by admins only (REQ-DASH-014).
-	 *
-	 * @param string    $userId    The user ID.
-	 * @param Dashboard $dashboard The group-shared dashboard.
-	 *
-	 * @return bool TRUE when the user administers the dashboard's group.
-	 *
-	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
-	 */
-	private function managesDashboardGroup(string $userId, Dashboard $dashboard): bool {
-		return $this->managesGroup(userId: $userId, groupId: (string)$dashboard->getGroupId());
-	}//end managesDashboardGroup()
-
-	/**
-	 * Whether the user is a Nextcloud group admin (subadmin) of a group,
-	 * as far as group dashboards go. The default group, which reaches
-	 * everyone, is managed by admins only (REQ-DASH-014), so it never
-	 * counts, and neither does an empty group ID.
+	 * Whether the user is a Nextcloud group admin of a group, as far as group
+	 * dashboards go (the default group and an empty ID never count).
 	 *
 	 * @param string $userId  The user ID.
 	 * @param string $groupId The group ID.
@@ -647,17 +594,12 @@ class PermissionService {
 	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
 	 */
 	public function managesGroup(string $userId, string $groupId): bool {
-		if ($groupId === '' || $groupId === Dashboard::DEFAULT_GROUP_ID) {
-			return false;
-		}
-
-		return $this->policies?->groupAdmins?->isGroupAdminOf(userId: $userId, groupId: $groupId) === true;
+		return $this->groupAccess->managesGroup(userId: $userId, groupId: $groupId);
 	}//end managesGroup()
 
 	/**
 	 * Whether the user may rename a group dashboard or change its icon or
-	 * look: a Nextcloud admin or a LaunchPad Admin. Group admins edit a
-	 * group dashboard's layout and columns only (REQ-PERM-012).
+	 * look: a Nextcloud admin or a LaunchPad Admin (REQ-PERM-012).
 	 *
 	 * @param string $userId The user ID.
 	 *
@@ -666,8 +608,7 @@ class PermissionService {
 	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
 	 */
 	public function administersGroupDashboards(string $userId): bool {
-		return $this->groupManager->isAdmin(userId: $userId) === true
-			|| $this->roleService->isAdmin(userId: $userId) === true;
+		return $this->groupAccess->administersDashboards(userId: $userId);
 	}//end administersGroupDashboards()
 
 	/**
@@ -762,7 +703,7 @@ class PermissionService {
 	 * @return string|null The access level, or NULL for no access.
 	 */
 	private function groupSharedAccessLevel(string $userId, Dashboard $dashboard): ?string {
-		if ($this->reachesGroupDashboard(userId: $userId, dashboard: $dashboard) === false) {
+		if ($this->groupAccess->reaches(userId: $userId, dashboard: $dashboard) === false) {
 			return null;
 		}
 
@@ -771,32 +712,6 @@ class PermissionService {
 			userId: $userId
 		);
 	}//end groupSharedAccessLevel()
-
-	/**
-	 * Whether a user reaches a group-shared dashboard: it is shared with
-	 * the default group, the user is in its group or administers it, or the
-	 * user is an NC admin or a LaunchPad Admin.
-	 *
-	 * @param string    $userId    The user ID.
-	 * @param Dashboard $dashboard The group-shared dashboard.
-	 *
-	 * @return bool TRUE when the user reaches it.
-	 */
-	private function reachesGroupDashboard(string $userId, Dashboard $dashboard): bool {
-		$groupId = (string)$dashboard->getGroupId();
-		if ($groupId === Dashboard::DEFAULT_GROUP_ID) {
-			return true;
-		}
-
-		$userGroupIds = $this->adminTemplateService->getUserGroupIdsFor(
-			userId: $userId
-		);
-
-		return in_array(needle: $groupId, haystack: $userGroupIds, strict: true) === true
-			|| $this->groupManager->isAdmin(userId: $userId) === true
-			|| $this->roleService->isAdmin(userId: $userId) === true
-			|| $this->managesDashboardGroup(userId: $userId, dashboard: $dashboard) === true;
-	}//end reachesGroupDashboard()
 
 	/**
 	 * The access level a user holds on someone else's dashboard through a

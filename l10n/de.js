@@ -970,6 +970,7 @@ OC.L10N.register(
     "Heading text is required" : "Überschriftentext ist erforderlich",
     "Section" : "Abschnitt",
     "Section heading" : "Abschnittsüberschrift",
+    "Section heading {title}" : "Abschnittsüberschrift {title}",
     "{heading} divider" : "{heading}-Trennlinie",
     "Folder breadcrumb" : "Ordner-Brotkrümelnavigation",
     "Root" : "Stamm",

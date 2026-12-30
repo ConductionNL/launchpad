@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Text nadpisu je povinný",
     "Section" : "Sekcia",
     "Section heading" : "Nadpis sekcie",
+    "Section heading {title}" : "Nadpis sekcie {title}",
     "{heading} divider" : "Oddeľovač {heading}",
     "Folder breadcrumb" : "Navigačná cesta priečinka",
     "Root" : "Koreň",

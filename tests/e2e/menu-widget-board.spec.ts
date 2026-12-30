@@ -122,16 +122,21 @@ test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', a
 	await expect(bar).toBeVisible({ timeout: 20_000 })
 	await expect(tree).toBeVisible()
 
-	// Neither card draws a title row of its own: the widget's title is its heading.
+	// The card heads a titled menu (#3498); the menu draws no heading of its own.
+	const barCard = page.locator('.launchpad-widget').filter({ has: bar })
+	const treeCard = page.locator('.launchpad-widget').filter({ has: tree })
 	for (const widget of [bar, tree]) {
-		const card = page.locator('.launchpad-widget').filter({ has: widget })
-		await expect(card.locator('.cn-widget-wrapper__header')).toHaveCount(0)
+		await expect(widget.locator('.cn-menu-widget__title--card')).toBeHidden()
 	}
 
 	// The bar: its title for screen readers only, its first-level items on one row.
-	const barTitle = bar.getByRole('heading', { name: 'Snel naar' })
-	await expect(barTitle).toHaveClass(/cn-menu-widget__title--hidden/)
-	expect((await barTitle.boundingBox())?.width ?? 0).toBeLessThanOrEqual(1)
+	await expect(barCard.locator('.cn-widget-wrapper__title')).toHaveText(
+		'Snel naar',
+	)
+	expect(
+		(await barCard.locator('.cn-widget-wrapper__header-left').boundingBox())
+			?.width ?? 0,
+	).toBeLessThanOrEqual(1)
 	const top = bar.getByRole('menubar').getByRole('menuitem')
 	await expect(top).toHaveCount(3)
 	const tops = await top.evaluateAll((items) =>
@@ -148,9 +153,9 @@ test('a bar at the top and a tree at the left, each as LpMenuWidget draws it', a
 	expect((await nieuws.boundingBox())!.height).toBeGreaterThanOrEqual(36)
 
 	// The tree: its title as the card title, its headings open.
-	const treeTitle = tree.getByRole('heading', { name: 'Organisatiemenu' })
+	const treeTitle = treeCard.locator('.cn-widget-wrapper__title')
+	await expect(treeTitle).toHaveText('Organisatiemenu')
 	await expect(treeTitle).toBeVisible()
-	await expect(treeTitle).toHaveCSS('font-weight', '700')
 	for (const label of [
 		'Personeelsgids',
 		'Verlof en verzuim',

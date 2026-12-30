@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Текстът на заглавието е задължителен",
     "Section" : "Секция",
     "Section heading" : "Заглавие на секция",
+    "Section heading {title}" : "Заглавие на секция {title}",
     "{heading} divider" : "Разделител {heading}",
     "Folder breadcrumb" : "Навигационна пътека на папката",
     "Root" : "Корен",

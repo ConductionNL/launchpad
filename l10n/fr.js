@@ -972,6 +972,7 @@ OC.L10N.register(
     "Heading text is required" : "Le texte du titre est requis",
     "Section" : "Section",
     "Section heading" : "Titre de section",
+    "Section heading {title}" : "Titre de section {title}",
     "{heading} divider" : "Séparateur {heading}",
     "Folder breadcrumb" : "Fil d'Ariane du dossier",
     "Root" : "Racine",

@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Antraštės tekstas yra privalomas",
     "Section" : "Skiltis",
     "Section heading" : "Skilties antraštė",
+    "Section heading {title}" : "Skilties antraštė {title}",
     "{heading} divider" : "{heading} skirtukas",
     "Folder breadcrumb" : "Aplanko naršymo kelias",
     "Root" : "Šaknis",

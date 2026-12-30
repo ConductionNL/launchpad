@@ -45,11 +45,11 @@ import type { Principal } from './support/principals.ts'
 import { expect, test } from '@playwright/test'
 import { loginAs } from './fixtures/secondary-user.ts'
 import {
-	activeDashboard,
 	createTemplate,
 	deleteTemplates,
 	importTemplate,
 	listTemplates,
+	openedLegacyCopy,
 	placementsOf,
 	readAllowUserDashboards,
 	rememberDefaultTemplate,
@@ -162,7 +162,9 @@ function templateRow(page: Page, name: string) {
 
 test.describe('the Templates page (REQ-TMPL-011)', () => {
 	// @e2e admin-templates::template-list-in-admin-settings
-	test('every template is listed with its name, its groups and its default status', async ({
+	// A template is a starting point, never a default: the list has no default badge
+	// (organisation-default-is-a-normal-dashboard task 6b).
+	test('every template is listed with its name and its groups, and none with a default badge', async ({
 		page,
 	}) => {
 		const a = await createTemplate(admin, {
@@ -190,7 +192,7 @@ test.describe('the Templates page (REQ-TMPL-011)', () => {
 			const rowB = templateRow(page, b.name)
 			await expect(rowB).toHaveCount(1)
 			await expect(rowB).toContainText('All users')
-			await expect(rowB.getByText('Default', { exact: true })).toBeVisible()
+			await expect(rowB.getByText('Default', { exact: true })).toHaveCount(0)
 
 			// Every template the server lists has a row.
 			const all = await listTemplates(admin)
@@ -224,7 +226,7 @@ test.describe('the Templates page (REQ-TMPL-011)', () => {
 			editor.getByText('Target groups', { exact: true }),
 		).toBeVisible()
 		await expect(editor.getByText('Permission level')).toBeVisible()
-		await expect(editor.getByText('Set as default template')).toBeVisible()
+		await expect(editor.getByText('Set as default template')).toHaveCount(0)
 
 		await editor.getByLabel('Template name').fill(name)
 		await editor.getByLabel('Description').fill('Made by the e2e suite')
@@ -351,7 +353,12 @@ test.describe('primary group routing (REQ-TMPL-012)', () => {
 	})
 })
 
-/** A template for one member, opened by them in the browser. */
+/**
+ * A template's copy for one member, opened by them in the browser. Opening
+ * LaunchPad makes no copy (REQ-TMPL-025), so the copy is made the way the
+ * copies that exist were made (support/adminTemplates.ts legacyCopy) and
+ * chosen as the member's start dashboard.
+ */
 async function memberOpens(
 	browser: Browser,
 	tag: string,
@@ -365,13 +372,13 @@ async function memberOpens(
 	ids: number[]
 }> {
 	const g = await group(tag)
-	await seedTemplate(tag, {
+	const template = await seedTemplate(tag, {
 		widgets,
 		targetGroups: [g],
 		permissionLevel: 'add_only',
 	})
 	const who = await member(tag, [g])
-	const copy = await activeDashboard(who.api)
+	const copy = await openedLegacyCopy(who, template.id)
 	const ids = copy.placements.map((p) => p.id)
 	const { context, page } = await loginAs(browser, who.username, who.password)
 	await setup(context)

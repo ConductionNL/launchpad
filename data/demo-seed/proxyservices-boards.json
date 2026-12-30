@@ -1,0 +1,362 @@
+{
+	"_comment": [
+		"Start pages of the Proxy demo (a fictitious managed Nextcloud and Kubernetes hosting company with a servicedesk) as launchpad data, drawn on board proxyservices/LpEngineer of identity.conduction.nl/screens.",
+		"Uses the accounts of workspace-demo demos/proxy (\"accounts\": \"existing\"): the demo's own start creates them, then occ launchpad:demo:load --seed proxyservices-boards. The seed checks they exist and never creates or changes them.",
+		"First page: the engineer's start (Sander Vos, servicedesk): greeting and shift line, his work queue and tonight's change, the team and the apps. The widgets read the case type proxy-change of dossiq (example set proxyservices, ConductionNL/dossiq#10987); every figure and name is made up.",
+		"Case fields are those of dossiq's case schema (assignee, deadline, identifier, caseTypeIdentifier, isFinalStatus). Two of the board's five KPI tiles (open reports, planned changes) read dossiq. The environments that need attention and the quality and audit block are the board's own made-up figures as text, until the proxy demo has an environments register."
+	],
+	"seedId": "proxyservices-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "servicedesk",
+			"name": "Servicedesk"
+		},
+		{
+			"id": "engineers",
+			"name": "Linux-engineers"
+		}
+	],
+	"users": [
+		{
+			"id": "sander.vos",
+			"displayName": "Sander Vos",
+			"email": "sander.vos@proxy.demo.example",
+			"groups": [
+				"servicedesk",
+				"engineers"
+			]
+		},
+		{
+			"id": "mirthe.deboer",
+			"displayName": "Mirthe de Boer",
+			"email": "mirthe.deboer@proxy.demo.example",
+			"groups": [
+				"servicedesk",
+				"engineers"
+			]
+		},
+		{
+			"id": "daan.vermeer",
+			"displayName": "Daan Vermeer",
+			"email": "daan.vermeer@proxy.demo.example",
+			"groups": [
+				"servicedesk",
+				"engineers"
+			]
+		}
+	],
+	"announcements": [
+		{
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000201",
+			"kind": "news",
+			"title": "Nextcloud 32 vanavond voor Zorggroep Linde",
+			"body": "Het onderhoudsvenster loopt van 22.00 tot 23.30. Sander voert uit, Mirthe is reserve. Het runbook NC-32 en de statuspagina staan klaar.",
+			"category": "Wijzigingen",
+			"level": "info",
+			"dismissible": 1,
+			"author": "mirthe.deboer",
+			"targetGroups": [
+				"servicedesk",
+				"engineers"
+			],
+			"publishedDaysAgo": 1
+		}
+	],
+	"dashboards": [
+		{
+			"key": "engineer",
+			"board": "proxyservices/LpEngineer",
+			"uuid": "5a7e1d00-2b4c-4e8f-9a10-000000000011",
+			"name": "Mijn dienst",
+			"description": "Startpagina van een engineer op de servicedesk: werkvoorraad, de wijziging van vanavond en het team",
+			"icon": "Headset",
+			"type": "user",
+			"owner": "sander.vos",
+			"gridColumns": 12,
+			"permissionLevel": "full",
+			"conversationEnabled": false,
+			"defaultFor": [
+				"sander.vos",
+				"mirthe.deboer"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": true,
+						"summary": {
+							"text": "Er {open} en {changes}.",
+							"counts": [
+								{
+									"name": "open",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"isFinalStatus": false
+									},
+									"one": "staat {n} melding open",
+									"other": "staan {n} meldingen open"
+								},
+								{
+									"name": "changes",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"caseTypeIdentifier": "proxy-change",
+										"isFinalStatus": false
+									},
+									"one": "is {n} wijziging gepland",
+									"other": "zijn {n} wijzigingen gepland"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Meldingen",
+						"icon": "AlertCircleOutline",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "open meldingen",
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"isFinalStatus": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "stat",
+					"gridX": 3,
+					"gridY": 2,
+					"gridWidth": 3,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"label": "Wijzigingen",
+						"icon": "CalendarClock",
+						"iconPlacement": "start",
+						"layout": "horizontal",
+						"caption": "geplande wijzigingen",
+						"source": {
+							"register": "dossiq",
+							"schema": "case",
+							"metric": "count",
+							"filter": {
+								"caseTypeIdentifier": "proxy-change",
+								"isFinalStatus": false
+							}
+						},
+						"link": "/index.php/apps/dossiq/",
+						"hideWhenUnavailable": true,
+						"format": {
+							"style": "decimal",
+							"decimals": 0
+						},
+						"fitRows": true,
+						"showActions": false,
+						"sizeToContent": true
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 4,
+					"gridWidth": 7,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Mijn werkvoorraad",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"assignee": "@me",
+							"isFinalStatus": false
+						},
+						"sort": {
+							"field": "deadline",
+							"dir": "asc"
+						},
+						"limit": 6,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Zaak",
+								"secondary": "{identifier} · {caseTypeIdentifier}"
+							}
+						],
+						"rowTitle": "plain",
+						"headerLink": {
+							"label": "Alles in Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						},
+						"hideWhenUnavailable": true,
+						"titleIcon": "FormatListChecks",
+						"sizeToContent": true,
+						"pager": false,
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 7,
+					"gridY": 4,
+					"gridWidth": 5,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Vanavond",
+					"content": {
+						"display": "single",
+						"announcement": "5a7e1d00-2b4c-4e8f-9a10-000000000201",
+						"frame": "announcement",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 7,
+					"gridY": 8,
+					"gridWidth": 5,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Team",
+					"content": {
+						"showActions": false,
+						"layout": "avatars",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"servicedesk"
+								]
+							}
+						],
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"presenceSummary": true,
+						"presenceSummaryPlacement": "header",
+						"presenceSummaryText": "{total} collega's, {present} aanwezig",
+						"showSearch": false,
+						"singleRow": true,
+						"highlightUsers": [
+							"sander.vos"
+						]
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 0,
+					"gridY": 11,
+					"gridWidth": 7,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Omgevingen die aandacht vragen",
+					"content": {
+						"text": "**cloud.zorggroeplinde.nl** · Managed Nextcloud · 99,98% december · productie · 1.240 gebruikers · 31.0.6 → 32.0.1 vanavond\n\n**k8s-prod-rietlanden** · Managed Kubernetes · 99,95% december · 3 clusters · 48 nodes · backup-verify faalt sinds 04.10 (INC-1191)\n\n**cloud.hogeschoolwestland.nl** · Managed Nextcloud · 99,99% december · productie · 6.800 gebruikers · opslag 85% (INC-1185)\n\n**cloud.waterschaprietlanden.nl** · Managed Nextcloud · 100% december · productie · 920 gebruikers · certificaat verloopt over 12 dagen, vernieuwing gepland",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 7,
+					"gridY": 11,
+					"gridWidth": 5,
+					"gridHeight": 5,
+					"showTitle": 1,
+					"customTitle": "Kwaliteit en audits",
+					"content": {
+						"text": "**Reactietijd storingen, Q4:** 14 min (afspraak 30 min)\n\n**Buiten de SLA, 2026:** 2 van 611, beide in februari\n\n**Interne audit NEN 7510**, hoofdstuk toegang: 14 jan\n\n**ISO 27001** hercertificering: feb 2028",
+						"fontSize": "14px",
+						"textAlign": "left",
+						"contentMode": "markdown",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "links",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 12,
+					"gridHeight": 3,
+					"showTitle": 1,
+					"customTitle": "Apps",
+					"content": {
+						"columns": 4,
+						"linkLayout": "tile",
+						"iconSize": "small",
+						"showSectionTitles": false,
+						"openInNewTab": false,
+						"sizeToContent": true,
+						"showActions": false,
+						"sections": [
+							{
+								"title": "Apps",
+								"links": [
+									{
+										"label": "Dossiq",
+										"url": "/index.php/apps/dossiq/",
+										"icon": "FileDocumentOutline"
+									},
+									{
+										"label": "Pipelinq",
+										"url": "/index.php/apps/pipelinq/",
+										"icon": "FilterVariant"
+									},
+									{
+										"label": "Monitoring",
+										"url": "/index.php/apps/launchpad/",
+										"icon": "ChartLine"
+									},
+									{
+										"label": "Talk",
+										"url": "/index.php/apps/spreed/",
+										"icon": "ForumOutline"
+									}
+								]
+							}
+						]
+					}
+				}
+			]
+		}
+	]
+}

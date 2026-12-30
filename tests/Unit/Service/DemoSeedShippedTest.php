@@ -17,8 +17,12 @@ declare(strict_types=1);
 namespace Unit\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Service\DemoSeedFolder;
 use OCA\LaunchPad\Service\DemoSeedShipped;
+use OCA\LaunchPad\Service\DemoSeedTranslation;
+use OCA\LaunchPad\Support\WidgetTexts;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -28,6 +32,9 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\LaunchPad\Support\WidgetTexts
  */
 #[CoversClass(DemoSeedShipped::class)]
+#[UsesClass(DemoSeedFolder::class)]
+#[UsesClass(DemoSeedTranslation::class)]
+#[UsesClass(WidgetTexts::class)]
 class DemoSeedShippedTest extends TestCase {
 
 	/**

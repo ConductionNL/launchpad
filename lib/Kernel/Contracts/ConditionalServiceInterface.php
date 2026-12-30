@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Kernel\Contracts;
 
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Service\RuleSetContext;
 
 /**
@@ -149,7 +150,7 @@ interface ConditionalServiceInterface {
 	 * @param int $placementId The placement ID.
 	 * @param string $ruleType The rule type.
 	 * @param array $ruleConfig The rule configuration.
-	 * @param bool $isInclude Whether this is an include rule.
+	 * @param RuleEffect $effect Whether the rule includes or excludes the people it matches.
 	 *
 	 * @return ConditionalRule The created rule.
 	 *
@@ -159,7 +160,7 @@ interface ConditionalServiceInterface {
 		int $placementId,
 		string $ruleType,
 		array $ruleConfig,
-		bool $isInclude,
+		RuleEffect $effect = RuleEffect::Include,
 	): ConditionalRule;
 
 	/**

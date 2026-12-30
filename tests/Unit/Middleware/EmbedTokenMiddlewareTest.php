@@ -22,6 +22,9 @@ namespace OCA\LaunchPad\Tests\Unit\Middleware;
 use OCA\LaunchPad\Controller\EmbedController;
 use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
@@ -35,6 +38,7 @@ use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
 use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -43,10 +47,12 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
-use OCP\AppFramework\Http\Response;
 
 #[CoversClass(EmbedTokenMiddleware::class)]
 #[CoversClass(EmbedRequestContext::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedGate::class)]
 #[UsesClass(EmbedRefusalException::class)]
 #[UsesClass(EmbedToken::class)]

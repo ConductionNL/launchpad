@@ -804,7 +804,9 @@ export default {
 
 .lp-title-widget--greeting-heading .lp-title-widget__title {
 	font-size: var(--lp-title-greeting-size, 40px);
+	font-weight: var(--lp-title-greeting-weight, 700);
 	line-height: 1.2;
+	color: var(--lp-title-greeting-color, var(--color-main-text));
 }
 
 .lp-title-widget__date {

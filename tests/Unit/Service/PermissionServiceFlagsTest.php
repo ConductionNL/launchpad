@@ -25,15 +25,17 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardShareService;
+use OCA\LaunchPad\Service\GroupDashboardAccess;
 use OCA\LaunchPad\Service\PermissionService;
 use OCA\LaunchPad\Service\RoleService;
 use OCP\IGroupManager;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Service\PermissionService::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\GroupDashboardAccess::class)]
+#[UsesClass(GroupDashboardAccess::class)]
 class PermissionServiceFlagsTest extends TestCase {
 
 	private AdminSettingMapper&MockObject $settings;

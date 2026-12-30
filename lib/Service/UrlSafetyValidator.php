@@ -32,6 +32,8 @@ use OCP\IAppConfig;
  *
  * @spec openspec/specs/news-widget/spec.md
  * @spec openspec/specs/calendar-widget/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard::isPublicAddress is a pure check of its argument.
  */
 class UrlSafetyValidator {
 	/**
@@ -56,6 +58,8 @@ class UrlSafetyValidator {
 	 *
 	 * @spec openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
 	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-the-server-never-fetches-private-loopback-or-link-local-addresses-req-aset-022
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) EgressGuard is a stateless helper of pure functions.
 	 */
 	public function isSafe(string $url): bool {
 		$host = $this->httpsHost(url: $url);

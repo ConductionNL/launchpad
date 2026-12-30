@@ -61,6 +61,20 @@ class Version002012Date20260930080000 extends SimpleMigrationStep {
 		}
 
 		$table = $schema->createTable('launchpad_profile_values');
+		self::addColumns(table: $table);
+		self::addIndexes(table: $table);
+
+		return $schema;
+	}//end changeSchema()
+
+	/**
+	 * Add the columns of the `launchpad_profile_values` table.
+	 *
+	 * @param \OCP\DB\Schema\ITable $table The table instance.
+	 *
+	 * @return void
+	 */
+	private static function addColumns($table): void {
 		$table->addColumn('id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]);
 		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
 		$table->addColumn('field_key', Types::STRING, ['notnull' => true, 'length' => 64]);
@@ -92,11 +106,18 @@ class Version002012Date20260930080000 extends SimpleMigrationStep {
 			]
 		);
 		$table->addColumn('updated_at', Types::DATETIME, ['notnull' => false]);
+	}//end addColumns()
 
+	/**
+	 * Add the primary key and indexes of the `launchpad_profile_values` table.
+	 *
+	 * @param \OCP\DB\Schema\ITable $table The table instance.
+	 *
+	 * @return void
+	 */
+	private static function addIndexes($table): void {
 		$table->setPrimaryKey(['id'], 'launchpad_pv_pk');
 		$table->addIndex(['user_id'], 'launchpad_pv_user');
 		$table->addIndex(['field_key'], 'launchpad_pv_field');
-
-		return $schema;
-	}//end changeSchema()
+	}//end addIndexes()
 }//end class

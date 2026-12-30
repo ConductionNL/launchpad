@@ -230,9 +230,7 @@ class RuleApiController extends Controller {
 			return $refusal;
 		}
 
-		if ($ruleType !== null
-			&& self::isAllowedRuleType(ruleType: $ruleType) === false
-		) {
+		if ($ruleType !== null && self::isAllowedRuleType(ruleType: $ruleType) === false) {
 			return $this->invalidRuleType();
 		}
 
@@ -245,20 +243,10 @@ class RuleApiController extends Controller {
 				placementId: $rule->getWidgetPlacementId()
 			);
 
-			$data = $this->buildRuleUpdateData(
-				ruleType: $ruleType,
-				ruleConfig: $ruleConfig,
-				isInclude: $isInclude
-			);
+			$data = $this->buildRuleUpdateData(ruleType: $ruleType, ruleConfig: $ruleConfig, isInclude: $isInclude);
+			$rule = $this->conditionalService->updateRule(ruleId: $ruleId, data: $data);
 
-			$rule = $this->conditionalService->updateRule(
-				ruleId: $ruleId,
-				data: $data
-			);
-
-			return $this->context->responseHelper->success(
-				data: $rule->jsonSerialize()
-			);
+			return $this->context->responseHelper->success(data: $rule->jsonSerialize());
 		} catch (ForbiddenException $e) {
 			return $this->context->responseHelper->forbidden();
 		} catch (\Exception $e) {

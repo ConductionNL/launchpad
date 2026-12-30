@@ -54,6 +54,9 @@ class QuicklinksContentValidatorTest extends TestCase {
 			'https with a query' => ['https://example.com/page?param=value'],
 			'http'               => ['http://intranet.example'],
 			'relative Nextcloud' => ['/apps/files/'],
+			'upper case scheme'  => ['HTTPS://Example.com'],
+			'padded with spaces' => ['  https://example.com  '],
+			'exactly 2048 chars' => ['https://example.com/' . str_repeat('a', (2048 - 20))],
 		];
 	}
 
@@ -70,6 +73,13 @@ class QuicklinksContentValidatorTest extends TestCase {
 			'vbscript'          => ['vbscript:msgbox(1)'],
 			'protocol-relative' => ['//evil.example/'],
 			'empty'             => [''],
+			'only spaces'       => ['   '],
+			'backslash host'    => ['/\\evil.example'],
+			'scheme no host'    => ['https://'],
+			'scheme then space' => ['https:// example.com'],
+			'bare host'         => ['example.com'],
+			'a number'          => [42],
+			'one over the limit' => ['https://example.com/' . str_repeat('a', (2048 - 19))],
 			'null'              => [null],
 			'too long'          => ['https://example.com/' . str_repeat('a', 2048)],
 		];
@@ -112,4 +122,36 @@ class QuicklinksContentValidatorTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		(new QuicklinksContentValidator())->validate(content: ['links' => 'nope']);
 	}//end testTheLinksShape()
+
+	/**
+	 * A link that is not an object, or has no url, refuses the content, even beside valid links.
+	 *
+	 * @return void
+	 */
+	public function testALinkWithoutAnAddressRefusesTheContent(): void {
+		$validator = new QuicklinksContentValidator();
+		$good      = ['url' => 'https://example.com'];
+
+		foreach (['https://example.com', ['label' => 'No address']] as $bad) {
+			try {
+				$validator->validate(content: ['links' => [$good, $bad]]);
+				$this->fail(message: 'A link without a url must be refused.');
+			} catch (InvalidArgumentException $error) {
+				$this->assertSame(expected: 'Invalid URL', actual: $error->getMessage());
+			}
+		}
+	}//end testALinkWithoutAnAddressRefusesTheContent()
+
+	/**
+	 * A list of valid links of both kinds passes.
+	 *
+	 * @return void
+	 */
+	public function testAListOfValidLinksPasses(): void {
+		(new QuicklinksContentValidator())->validate(
+			content: ['links' => [['url' => 'https://example.com'], ['url' => '/apps/files']]]
+		);
+		(new QuicklinksContentValidator())->validate(content: ['links' => []]);
+		$this->addToAssertionCount(count: 1);
+	}//end testAListOfValidLinksPasses()
 }//end class

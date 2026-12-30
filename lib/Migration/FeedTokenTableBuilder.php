@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Migration;
 
 use OCP\DB\ISchemaWrapper;
+use OCP\DB\Schema\ITable;
 use OCP\DB\Types;
 
 /**
@@ -53,7 +54,19 @@ class FeedTokenTableBuilder {
 		}
 
 		$table = $schema->createTable('launchpad_feed_tokens');
+		self::addColumns(table: $table);
+		self::addIndexes(table: $table);
+	}//end create()
 
+	/**
+	 * Add the six columns of the feed-tokens table.
+	 *
+	 * @param ITable $table The table being created.
+	 *
+	 * @return void
+	 * @spec openspec/changes/archive/2026-05-02-dashboard-rss-feeds/specs/dashboard-rss-feeds/spec.md
+	 */
+	private static function addColumns(ITable $table): void {
 		$table->addColumn(
 			'id',
 			Types::BIGINT,
@@ -63,46 +76,24 @@ class FeedTokenTableBuilder {
 				'unsigned' => true,
 			]
 		);
-		$table->addColumn(
-			'user_id',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'token',
-			Types::STRING,
-			[
-				'notnull' => true,
-				'length' => 64,
-			]
-		);
-		$table->addColumn(
-			'created_at',
-			Types::DATETIME,
-			['notnull' => true]
-		);
-		$table->addColumn(
-			'last_used_at',
-			Types::DATETIME,
-			['notnull' => false]
-		);
-		$table->addColumn(
-			'revoked_at',
-			Types::DATETIME,
-			['notnull' => false]
-		);
+		$table->addColumn('user_id', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('token', Types::STRING, ['notnull' => true, 'length' => 64]);
+		$table->addColumn('created_at', Types::DATETIME, ['notnull' => true]);
+		$table->addColumn('last_used_at', Types::DATETIME, ['notnull' => false]);
+		$table->addColumn('revoked_at', Types::DATETIME, ['notnull' => false]);
+	}//end addColumns()
 
+	/**
+	 * Add the primary key, the one-token-per-user index and the token lookup index.
+	 *
+	 * @param ITable $table The table being created.
+	 *
+	 * @return void
+	 * @spec openspec/changes/archive/2026-05-02-dashboard-rss-feeds/specs/dashboard-rss-feeds/spec.md
+	 */
+	private static function addIndexes(ITable $table): void {
 		$table->setPrimaryKey(['id']);
-		$table->addUniqueIndex(
-			['user_id'],
-			'launchpad_feed_tok_user_uq'
-		);
-		$table->addIndex(
-			['token'],
-			'launchpad_feed_tok_tok_idx'
-		);
-	}//end create()
+		$table->addUniqueIndex(['user_id'], 'launchpad_feed_tok_user_uq');
+		$table->addIndex(['token'], 'launchpad_feed_tok_tok_idx');
+	}//end addIndexes()
 }//end class

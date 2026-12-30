@@ -96,6 +96,7 @@ use ReflectionMethod;
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(\OCA\LaunchPad\Service\StartPageWidgetSeeds::class)]
+#[UsesClass(\OCA\LaunchPad\Service\WorkingDayLayout::class)]
 class DashboardServiceCreateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-service-create.json';

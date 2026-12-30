@@ -28,7 +28,6 @@ use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -421,7 +420,7 @@ class DashboardTranslationApiController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	private function resolvedResponse(string $uuid, Dashboard $dashboard): JSONResponse {
-		$variant = $this->resolveVariant(
+		$variant = (new TranslationVariantResolver(translations: $this->translations, caller: $this->caller))->resolveVariant(
 			uuid: $uuid,
 			dashboard: $dashboard,
 			explicitLang: $this->request->getParam(key: 'lang')
@@ -437,7 +436,7 @@ class DashboardTranslationApiController extends Controller {
 			data: [
 				'dashboard' => $dashboard->jsonSerialize(),
 				'translation' => $variant['translation']->jsonSerialize(),
-				'availableLanguages' => $this->resolveAvailableLanguages(
+				'availableLanguages' => (new TranslationVariantResolver(translations: $this->translations, caller: $this->caller))->resolveAvailableLanguages(
 					uuid: $uuid,
 					variant: $variant
 				),
@@ -446,146 +445,6 @@ class DashboardTranslationApiController extends Controller {
 			]
 		);
 	}//end resolvedResponse()
-
-	/**
-	 * Resolve the translation variant this request should render.
-	 *
-	 * A usable `?lang=` query parameter selects the strict exact-match
-	 * path (which may report "no such language" by returning null); its
-	 * absence — or a blank / non-string value — selects the viewer's own
-	 * locale, which always yields a variant. REQ-DASH-039.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 * @param Dashboard $dashboard The dashboard entity (legacy source).
-	 * @param mixed $explicitLang The raw `lang` query parameter.
-	 *
-	 * @return array{translation: mixed, isFallback: bool}|null The variant,
-	 *                                                          or null.
-	 */
-	private function resolveVariant(
-		string $uuid,
-		Dashboard $dashboard,
-		mixed $explicitLang,
-	): ?array {
-		if (is_string($explicitLang) === false || $explicitLang === '') {
-			return $this->resolveLocaleVariant(uuid: $uuid, dashboard: $dashboard);
-		}
-
-		return $this->resolveExactVariant(uuid: $uuid, explicitLang: $explicitLang);
-	}//end resolveVariant()
-
-	/**
-	 * Resolve a variant that matches the requested code exactly.
-	 *
-	 * Strict mode for the explicit `?lang=` parameter — when no exact
-	 * match exists for the requested code the caller must return 404
-	 * instead of the primary-fallback envelope, so a near-miss (the
-	 * service's own fallback) is reported as "no match" here.
-	 * REQ-DASH-039 strict scenario.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 * @param string $explicitLang The requested language code.
-	 *
-	 * @return array{translation: mixed, isFallback: bool}|null The exact
-	 *                                                          match, or
-	 *                                                          null.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardTranslationMapper::normaliseLanguageCode is a pure string function the mapper shares.
-	 */
-	private function resolveExactVariant(string $uuid, string $explicitLang): ?array {
-		$variant = $this->translations->translationService->resolveForLocale(
-			dashboardUuid: $uuid,
-			preferredLanguage: $explicitLang
-		);
-
-		$requested = DashboardTranslationMapper::normaliseLanguageCode(
-			raw: $explicitLang
-		);
-		$matched = null;
-		if ($variant !== null) {
-			$matched = (string)$variant['translation']->getLanguageCode();
-		}
-
-		if ($matched !== $requested) {
-			return null;
-		}
-
-		return $variant;
-	}//end resolveExactVariant()
-
-	/**
-	 * Resolve the variant for the viewer's own Nextcloud language.
-	 *
-	 * Legacy fallback — dashboards predating REQ-DASH-038 may have no
-	 * translation rows yet. Materialise an in-memory variant from the
-	 * dashboard's own fields so the response envelope shape stays
-	 * uniform. REQ-DASH-044.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 * @param Dashboard $dashboard The dashboard entity (legacy source).
-	 *
-	 * @return array{translation: mixed, isFallback: bool} The variant.
-	 */
-	private function resolveLocaleVariant(string $uuid, Dashboard $dashboard): array {
-		$variant = $this->translations->translationService->resolveForLocale(
-			dashboardUuid: $uuid,
-			preferredLanguage: $this->readerLanguage()
-		);
-
-		if ($variant !== null) {
-			return $variant;
-		}
-
-		return [
-			'translation' => $this->translations->translationService
-				->materialiseLegacyVariant(dashboard: $dashboard),
-			'isFallback' => true,
-		];
-	}//end resolveLocaleVariant()
-
-	/**
-	 * The reader's Nextcloud language (REQ-DASH-039); '' when unknown.
-	 *
-	 * @return string The language code, e.g. `nl` or `de_DE`.
-	 *
-	 * @spec openspec/specs/dashboard-language-content/spec.md
-	 */
-	private function readerLanguage(): string {
-		$user = $this->caller->userSession->getUser();
-		if ($user === null || $this->translations->l10nFactory === null) {
-			return '';
-		}
-
-		return $this->translations->l10nFactory->getUserLanguage($user);
-	}//end readerLanguage()
-
-	/**
-	 * List the language codes offered for this dashboard.
-	 *
-	 * A dashboard with no stored translation rows still advertises the
-	 * one code the resolved variant carries, so the language switcher is
-	 * never empty when content is being shown.
-	 *
-	 * @param string $uuid The dashboard UUID.
-	 * @param array{translation: mixed, isFallback: bool} $variant The resolved variant.
-	 *
-	 * @return array<int, string> The available codes.
-	 */
-	private function resolveAvailableLanguages(string $uuid, array $variant): array {
-		$available = $this->translations->translationService->listAvailableLanguages(
-			dashboardUuid: $uuid
-		);
-		if (count($available) > 0) {
-			return $available;
-		}
-
-		$code = (string)$variant['translation']->getLanguageCode();
-		if ($code === '') {
-			return $available;
-		}
-
-		return [$code];
-	}//end resolveAvailableLanguages()
 
 	/**
 	 * Look up the dashboard and verify the current user is the owner.

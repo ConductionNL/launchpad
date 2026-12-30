@@ -35,6 +35,8 @@ use OCP\L10N\IFactory;
  * are still the texts the app wrote.
  *
  * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) StartPageWidgetSeeds::isStartPage is a pure function of its argument.
  */
 class StartPageReaderTexts {
 	/**
@@ -237,6 +239,7 @@ class StartPageReaderTexts {
 	 * @return bool True for the `default` group's start page.
 	 */
 	private function isStartPage(Dashboard $dashboard): bool {
-		return StartPageWidgetSeeds::isStartPage(dashboard: $dashboard);
+		return $dashboard->getSlug() === StartPageWidgetSeeds::SLUG
+			&& $dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID;
 	}//end isStartPage()
 }//end class

@@ -36,6 +36,9 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The rate limit and usage events of an embed answer.
+ * @uses \OCA\LaunchPad\Entity\EmbedTokenLimits
+ * @uses \OCA\LaunchPad\Entity\EmbedTokenRevocation
+ * @uses \OCA\LaunchPad\Entity\EmbedTokenStamps
  */
 #[CoversClass(EmbedMeter::class)]
 #[UsesClass(EmbedTokenLimits::class)]

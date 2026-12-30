@@ -834,6 +834,7 @@
         "Heading text is required": "It-test tal-intestatura huwa meħtieġ",
         "Section": "Sezzjoni",
         "Section heading": "Intestatura tas-sezzjoni",
+        "Section heading {title}": "Intestatura tas-sezzjoni {title}",
         "{heading} divider": "Diviżorju ta' {heading}",
         "Folder breadcrumb": "Breadcrumb tal-folder",
         "Root": "Għerq",

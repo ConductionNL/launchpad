@@ -332,6 +332,7 @@ import { inFirstViewport } from '../utils/firstViewport.js'
 import { syncScrollRegions } from '../utils/focusableScrollRegion.js'
 import { withQuery } from '../utils/objectListExtras.js'
 import { readerText } from '../utils/readerLanguage.js'
+import { isTilePlacement } from '../utils/tilePlacement.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
 import { WIDGET_DOCS_URL, widgetDocsAnchor } from '../utils/widgetDocs.js'
 import { placementPlaceholder } from '../utils/widgetPlaceholder.js'
@@ -831,12 +832,12 @@ export default {
 		},
 
 		/**
-		 * Whether the reader's menu shows: on every card in view mode, for
-		 * every reader, on any dashboard. A placement's `showActions: false`
-		 * no longer hides it (Ruben, 20 Dec 2026: "widgets are missing their
-		 * ⋯" for staff). In edit mode the widget's own three-dot menu takes
-		 * its place (LpEdit); a tile, the title, the today-first hero (it holds
-		 * the page's More) and the export render have none.
+		 * Whether the reader's menu shows: by default on every card in view
+		 * mode, for every reader, on any dashboard; a placement whose content
+		 * sets `showActions: false` opts out. In edit mode the widget's own
+		 * three-dot menu takes its place (LpEdit); a tile, the title, the
+		 * today-first hero (it holds the page's More) and the export render
+		 * have none.
 		 *
 		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
 		 * @return {boolean}
@@ -844,13 +845,27 @@ export default {
 		showReaderMenu() {
 			return (
 				!this.editMode
-				&& !this.isTileWidget
+				&& !isTilePlacement(this.placement)
 				// REQ-TTL-003: the title widget is the dashboard's heading, not a card.
 				&& !this.isCompulsoryType
-				// The today-first hero holds the page's More at its top right
-				// (headerActionsDock HERO_DOCK_CLASS); a card menu there sat under it.
-				&& this.placement?.widgetId !== 'today-first'
+				&& this.placementAllowsReaderMenu
 				&& !isExportRender()
+			)
+		},
+
+		/**
+		 * Whether the placement itself leaves room for the reader's menu: the
+		 * today-first hero holds the page's More at its top right
+		 * (headerActionsDock HERO_DOCK_CLASS), where a card menu sat under it,
+		 * and a placement whose content sets `showActions: false` opts out.
+		 *
+		 * @spec openspec/specs/widgets/spec.md#requirement-the-widget-action-menu-follows-the-mode-req-wdg-050
+		 * @return {boolean}
+		 */
+		placementAllowsReaderMenu() {
+			return (
+				this.placement?.widgetId !== 'today-first'
+				&& this.placement?.content?.showActions !== false
 			)
 		},
 
@@ -1520,6 +1535,12 @@ export default {
 .launchpad-widget:has(> .launchpad-widget__cog--reader)
 	:deep(.cn-widget-wrapper__header) {
 	padding-inline-end: 44px;
+}
+
+/* REQ-PPL-008: the rows of a people grid keep their own height instead of
+   stretching to fill a tall card. */
+.launchpad-widget :deep(.cn-people-widget--grid .cn-people-widget__items) {
+	align-content: start;
 }
 
 /* A people list that asks for hexagons (`content.avatarShape: 'hex'`, board

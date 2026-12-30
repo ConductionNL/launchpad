@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 
 /**
  * The endpoint answers, case by case.
+ * @uses \OCA\LaunchPad\Service\FilesWidgetUploads
  */
 #[CoversClass(\OCA\LaunchPad\Controller\FilesWidgetController::class)]
 #[UsesClass(FilesWidgetUploads::class)]

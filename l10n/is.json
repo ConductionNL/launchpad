@@ -830,6 +830,7 @@
         "Heading text is required": "Fyrirsagnartexti er nauðsynlegur",
         "Section": "Hluti",
         "Section heading": "Fyrirsögn hluta",
+        "Section heading {title}": "Fyrirsögn hluta {title}",
         "{heading} divider": "{heading} skil",
         "Folder breadcrumb": "Möppuslóð",
         "Root": "Rót",

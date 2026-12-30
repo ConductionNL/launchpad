@@ -26,6 +26,7 @@ use OCP\DB\QueryBuilder\ICompositeExpression;
 use OCP\DB\QueryBuilder\IExpressionBuilder;
 use OCP\DB\QueryBuilder\IFunctionBuilder;
 use OCP\DB\QueryBuilder\ILiteral;
+use OCP\DB\QueryBuilder\IParameter;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 use OCP\DB\QueryBuilder\IQueryFunction;
 use OCP\IDBConnection;
@@ -66,6 +67,13 @@ class QueryRecorder {
 	 * @var int
 	 */
 	private int $placeholders = 0;
+
+	/**
+	 * The names of the placeholders handed out, as keys.
+	 *
+	 * @var array<string, true>
+	 */
+	private array $placeholderNames = [];
 
 	/**
 	 * Build the recorder for a test.
@@ -110,7 +118,7 @@ class QueryRecorder {
 					return match ($name) {
 						'expr' => $expr,
 						'func' => $func,
-						'createNamedParameter', 'createPositionalParameter', 'createParameter' => ':p' . (++$this->placeholders),
+						'createNamedParameter', 'createPositionalParameter', 'createParameter' => $this->parameter(),
 						'createFunction' => $this->queryFunction(text: (string)($args[0] ?? '')),
 						'executeQuery' => $result,
 						'executeStatement', 'getLastInsertId' => 1,
@@ -186,6 +194,21 @@ class QueryRecorder {
 				}
 			);
 		}
+
+		return $double;
+	}
+
+	/**
+	 * A parameter stand-in that prints as its placeholder name, as the real
+	 * builder's parameters do.
+	 *
+	 * @return IParameter The stand-in.
+	 */
+	private function parameter(): IParameter {
+		$name = ':p' . (++$this->placeholders);
+		$this->placeholderNames[$name] = true;
+		$double = $this->double(IParameter::class);
+		$double->method('__toString')->willReturn($name);
 
 		return $double;
 	}
@@ -305,6 +328,9 @@ class QueryRecorder {
 		$out = [];
 		foreach ($args as $key => $value) {
 			$text = match (true) {
+				$value instanceof IParameter => json_encode((string)$value),
+				// A placeholder cast to a string: the real builder quotes it as a column name.
+				is_string($value) && isset($this->placeholderNames[$value]) => '(string)' . json_encode($value),
 				is_object($value) && method_exists($value, '__toString') => (string)$value,
 				is_object($value) => get_class($value),
 				default => json_encode($value),

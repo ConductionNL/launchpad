@@ -79,22 +79,4 @@ class PageSettingsSources {
 		public readonly ?ImageHostService $imageHosts = null,
 	) {
 	}//end __construct()
-
-	/**
-	 * The viewer's Nextcloud timezone, which a clock without its own zone
-	 * shows (REQ-CLOCK-002), or '' when it is unknown.
-	 *
-	 * @param string $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return string The IANA timezone name, or ''.
-	 *
-	 * @spec openspec/specs/clock-weather-widgets/spec.md
-	 */
-	public function userTimezone(string $userId): string {
-		if ($userId === '' || $this->config === null) {
-			return '';
-		}
-
-		return $this->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
-	}//end userTimezone()
 }//end class

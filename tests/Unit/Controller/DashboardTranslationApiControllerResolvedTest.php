@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
 
 /**
  * Which language variant a dashboard is shown in, and what the response tells the client.
+ * @uses \OCA\LaunchPad\Controller\TranslationVariantResolver
  */
 #[CoversClass(\OCA\LaunchPad\Controller\DashboardTranslationApiController::class)]
 #[UsesClass(TranslationVariantResolver::class)]

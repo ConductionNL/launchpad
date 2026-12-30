@@ -15,7 +15,6 @@
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Controller/WidgetApiController.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyMethods" file="lib/Service/PermissionService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/DashboardShareMapper.php"/>
-  <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Db/WidgetPlacementMapper.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/CatalogueService.php"/>
   <violation rule="PHPMD\Rule\Design\TooManyPublicMethods" file="lib/Service/DashboardTranslationService.php"/>
   <violation rule="PHPMD\Rule\Design\WeightedMethodCount" file="lib/Controller/PageController.php"/>

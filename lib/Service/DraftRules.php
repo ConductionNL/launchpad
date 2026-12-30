@@ -104,6 +104,7 @@ class DraftRules {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
+	 * @SuppressWarnings(PHPMD.StaticAccess) RuleEffect::fromIncludeFlag is the enum's named constructor for the include flag.
 	 */
 	public function replace(int $placementId, array $rules): void {
 		foreach ($this->rules->getRules(placementId: $placementId) as $stored) {

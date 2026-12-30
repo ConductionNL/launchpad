@@ -159,6 +159,7 @@ class PlacementAudience {
 	 * @param array|null            $shares     Their shares by dashboard id read already, or null.
 	 *
 	 * @return array<string, bool> The audience membership map.
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardShare::recipientsOf is a pure function over the shares.
 	 */
 	private function audienceFromShares(array $dashboards, ?array $shares=null): array {
 		$audience = [];

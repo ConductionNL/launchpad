@@ -65,6 +65,7 @@ class DashboardAudienceDeriver {
 	 * @param list<DashboardShare> $shares Its user and group shares.
 	 *
 	 * @return DashboardAudience
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardShare::recipientsOf is a pure function over the shares.
 	 */
 	private function ofShares(string $owner, array $shares): DashboardAudience {
 		$recipients = DashboardShare::recipientsOf(shares: $shares);

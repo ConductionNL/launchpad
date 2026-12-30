@@ -21,6 +21,7 @@ namespace OCA\LaunchPad\Tests\Unit\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 use OCA\LaunchPad\Service\DraftRules;
@@ -126,8 +127,8 @@ class DraftRulesTest extends TestCase {
 			}
 		);
 		$this->rules->expects($this->exactly(2))->method('addRule')->willReturnCallback(
-			function (int $placementId, string $ruleType, array $ruleConfig, bool $isInclude) use (&$calls) {
-				$calls[] = ['add', $placementId, $ruleType, $ruleConfig, $isInclude];
+			function (int $placementId, string $ruleType, array $ruleConfig, RuleEffect $effect) use (&$calls) {
+				$calls[] = ['add', $placementId, $ruleType, $ruleConfig, $effect === RuleEffect::Include];
 
 				return $this->createMock(ConditionalRule::class);
 			}

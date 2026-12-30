@@ -16,6 +16,8 @@ The Communities widget MUST list the open Talk conversations that Talk lets the 
 - **WHEN** he opens the Workspace page
 - **THEN** the widget lists "Duurzaamheid" with its description and member count and a "Join" button
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/CommunitiesWidget.spec.js 'lists each community with its description and member count, and a Join button' (vitest: the row shows the name, description, "14 members" and a "Join" button); tests/e2e/communities-widget.spec.ts also lists an open conversation with its Join button on a real Talk
+
 ### Requirement: One click joins a community (REQ-COMM-002)
 
 "Join" MUST add the viewer to the conversation through Talk and change into "Open", which goes to the conversation in Talk.
@@ -27,6 +29,8 @@ The Communities widget MUST list the open Talk conversations that Talk lets the 
 - **THEN** he is a member of the conversation in Talk and the button reads "Open"
 - **AND WHEN** he clicks "Open", Talk opens the conversation
 
+@e2e tests/e2e/communities-widget.spec.ts (joins an open conversation on a real Talk, the button becomes "Open" and Talk lists the reader as a participant); CommunitiesWidget.spec.js 'joins in one click, and the button becomes Open' asserts the Join call and the Open link `/index.php/call/duurzaam42` (vitest)
+
 ### Requirement: Administrators pin official communities (REQ-COMM-003)
 
 An administrator MUST be able to pin up to 20 Talk conversations. The widget MUST show pinned conversations the viewer may see first, marked "Pinned by your organisation", and the widget form MUST offer "Show only pinned".
@@ -36,6 +40,8 @@ An administrator MUST be able to pin up to 20 Talk conversations. The widget MUS
 - **GIVEN** Noor pinned "Vraag het de ICT" and Pieter's widget lists "Duurzaamheid" and "Vraag het de ICT"
 - **WHEN** Pieter opens the Workspace page
 - **THEN** "Vraag het de ICT" is first and carries the mark "Pinned by your organisation"
+
+@e2e tests/e2e/communities-widget.spec.ts (the pinned conversation is the first row and shows the pinned mark for a real reader); CommunitiesWidget.spec.js 'shows the pinned community first with its mark, and Open for one already joined' asserts the order and the text "Pinned by your organisation" (vitest)
 
 ### Requirement: Without Talk the widget explains itself (REQ-COMM-004)
 

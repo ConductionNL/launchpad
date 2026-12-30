@@ -157,6 +157,8 @@ Administrators MUST be able to modify template configuration including name, des
 - AND existing user copies MUST inherit the new permission level at runtime because `PermissionService::getEffectivePermissionLevel()` dynamically resolves from the source template via `basedOnTemplate`
 - NOTE: This means permission level changes DO propagate to existing copies. The resolution chain is: template's level -> dashboard's own level -> admin default.
 
+@e2e exclude covered by PermissionServiceTemplateLevelPropagationTest::testAnExistingCopyInheritsTheTemplatesNewLevel (phpunit; an existing copy resolves the template's new level, not its own, and falls back to its own level once the template is gone)
+
 #### Scenario: Update template widget layout
 - GIVEN template id 1 has 4 widget placements
 - WHEN the admin adds a new widget to the template and repositions existing ones
@@ -211,6 +213,54 @@ Administrators MUST be able to delete templates, with proper cleanup of associat
 - AND new users without a group-targeted template will get no template on first access
 
 @e2e exclude covered by AdminTemplateDefaultAndDeleteTest::testDeletingTheDefaultTemplateIsAllowedWithoutPromotingAnother (phpunit; the template is deleted and no other template is promoted or updated)
+
+### Requirement: Template Distribution on First Access (REQ-TMPL-005)
+
+When a user accesses LaunchPad for the first time, the system MUST create personal copies of matching templates via the `DashboardResolver` chain.
+
+#### Scenario: First-time user receives default template
+- GIVEN a default template "Company Dashboard" exists with `isDefault: true` and 5 widget placements (3 compulsory)
+- AND user "alice" has never opened LaunchPad
+- WHEN alice navigates to LaunchPad (triggers GET /api/dashboard)
+- THEN the system MUST create a personal dashboard for alice as a copy of the template
+- AND the copy MUST have `type: "user"` and `userId: "alice"`
+- AND the copy MUST inherit the template's permissionLevel
+- AND the copy MUST include all 5 widget placements with their positions, sizes, and isCompulsory flags
+- AND `basedOnTemplate` on the copy MUST reference the template's ID
+- AND the copy MUST be set as alice's active dashboard
+
+@e2e exclude covered by TemplateServiceDistributionTest::testFirstCopyIsAnActiveUserDashboardBasedOnTheTemplate and ::testCopyKeepsEveryPlacementWithItsPositionSizeAndCompulsoryFlag (phpunit; the copy's type, owner, template reference, permission level, active flag and placements). The GET /api/dashboard trigger is not part of these tests.
+
+#### Scenario: First-time user receives group-targeted template
+- GIVEN template "Marketing Dashboard" targets groups ["marketing"]
+- AND user "bob" is a member of the "marketing" group
+- AND bob has never opened LaunchPad
+- WHEN bob navigates to LaunchPad
+- THEN the system MUST create a personal copy of "Marketing Dashboard" for bob
+- NOTE: `TemplateService::getApplicableTemplate()` returns only ONE template (a group-targeted template takes priority over the default; REQ-TMPL-021 says which one when several target the user's groups). Multiple template distribution is NOT implemented.
+
+#### Scenario: First-time user not in any target group
+- GIVEN template "Marketing Dashboard" targets groups ["marketing"]
+- AND no default template exists
+- AND user "carol" is only in the "engineering" group
+- WHEN carol navigates to LaunchPad
+- THEN the system MUST NOT create any dashboard for carol from the marketing template
+- AND if `allowUserDashboards` is true, the system MUST create a default "My Dashboard" with recommendations and activity widgets
+
+@e2e exclude The last clause needs an instance without the dashboard for everyone: SeedDefaultDashboard seeds it on install, it outranks the personal "My Dashboard" (DashboardService::resolveRoleLayoutOrDefaultGroupDashboard), and removing it would empty a fixture every suite uses. The personal path is pinned by DashboardServiceCreateDefaultsTest::testSeedDefaultsInsertsThreeTilesAndFilesWidget (which also shows the bundle is tiles and a files widget, not recommendations and activity). The THEN clause runs in tests/e2e/template-reaches-member.spec.ts (the outsider test).
+
+#### Scenario: Template already distributed to user
+- GIVEN user "alice" already has a personal copy of template "Company Dashboard"
+- WHEN alice navigates to LaunchPad again
+- THEN the system MUST NOT create a duplicate copy
+- AND `DashboardResolver::tryGetActiveDashboard()` MUST find her existing dashboard first
+
+#### Scenario: Multiple templates match the user
+- GIVEN templates "Company Dashboard" (default) and "Marketing Dashboard" (targets marketing group)
+- AND user "alice" is in the "marketing" group
+- WHEN alice navigates to LaunchPad for the first time
+- THEN alice MUST receive a copy of "Marketing Dashboard" (group-targeted template takes priority over default)
+- NOTE: Only ONE template per first-access. Group-targeted templates are evaluated first; the default template is the fallback.
 
 ### Requirement: Template Copy Independence (REQ-TMPL-006)
 
@@ -356,8 +406,6 @@ The function MUST be deterministic and idempotent (no writes).
 - GIVEN admin has not configured any active groups (`group_order = []`)
 - WHEN `resolvePrimaryGroup` is called for any user
 - THEN it MUST return `"default"` regardless of the user's actual group memberships
-
-@e2e exclude covered by AdminTemplateServiceTest::testResolvePrimaryGroupReturnsDefaultWhenGroupOrderEmpty (phpunit; the user is in two groups and still gets the default)
 
 #### Scenario: Configured group that the user is NOT in is skipped
 

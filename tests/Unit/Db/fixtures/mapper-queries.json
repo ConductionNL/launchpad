@@ -2039,164 +2039,6 @@
             ],
             "outcome": "returned 1"
         },
-        "findByParent all": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.orderBy(\"sort_order\", \"ASC\")",
-                "qb1.addOrderBy(\"name\", \"ASC\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned array []"
-        },
-        "findByParent rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.orderBy(\"sort_order\", \"ASC\")",
-                "qb1.addOrderBy(\"name\", \"ASC\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
-        },
-        "findChildBySlug all": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.expr()",
-                "qb1.func()",
-                "qb1.func.lower(\"slug\")",
-                "qb1.createNamedParameter(\"s-slug\", 2, null)",
-                "qb1.expr.eq(lower(\"slug\"), \":p2\", null)",
-                "qb1.andWhere(\"eq(lower(\\\"slug\\\"), \\\":p2\\\", null)\")",
-                "qb1.setMaxResults(1)",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned null"
-        },
-        "findChildBySlug rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.expr()",
-                "qb1.func()",
-                "qb1.func.lower(\"slug\")",
-                "qb1.createNamedParameter(\"s-slug\", 2, null)",
-                "qb1.expr.eq(lower(\"slug\"), \":p2\", null)",
-                "qb1.andWhere(\"eq(lower(\\\"slug\\\"), \\\":p2\\\", null)\")",
-                "qb1.setMaxResults(1)",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned OCA\\LaunchPad\\Db\\Dashboard {\"id\":5,\"uuid\":null,\"name\":null,\"description\":null,\"icon\":null,\"type\":\"user\",\"userId\":null,\"groupId\":null,\"basedOnTemplate\":null,\"gridColumns\":12,\"permissionLevel\":\"full\",\"targetGroups\":[],\"isDefault\":0,\"isActive\":0,\"commentsEnabled\":null,\"reactionsEnabled\":null,\"conversationEnabled\":null,\"createdAt\":null,\"updatedAt\":null,\"parentUuid\":null,\"slug\":null,\"sortOrder\":0,\"publicationStatus\":\"published\",\"publishAt\":null,\"publishedAt\":null,\"unpublishAt\":null,\"dashboardFooterMode\":\"inherit\",\"dashboardFooterHtml\":null,\"defaultLinkTarget\":null,\"hierarchies\":[],\"createAction\":null,\"templateCategory\":null,\"templateDescription\":null,\"templatePreviewImage\":null,\"themeAccent\":null,\"themeBackgroundColor\":null,\"themeBackgroundResource\":null,\"themeTextColor\":null,\"customCss\":null}"
-        },
-        "countChildrenByParent all": {
-            "calls": [
-                "qb1 new",
-                "qb1.func()",
-                "qb1.func.count(\"*\", \"cnt\")",
-                "qb1.select(count(\"*\", \"cnt\"))",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned 0"
-        },
-        "countChildrenByParent rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.func()",
-                "qb1.func.count(\"*\", \"cnt\")",
-                "qb1.select(count(\"*\", \"cnt\"))",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned 0"
-        },
-        "findAncestors all": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-uuid\", 2, null)",
-                "qb1.expr.eq(\"uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.executeQuery(null)",
-                "qb1.getSQL()"
-            ],
-            "outcome": "returned array []"
-        },
-        "findAncestors rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-uuid\", 2, null)",
-                "qb1.expr.eq(\"uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.executeQuery(null)",
-                "qb1.getSQL()"
-            ],
-            "outcome": "threw OCP\\AppFramework\\Db\\MultipleObjectsReturnedException: Did not expect more than one result when executing: query \"sql\"; "
-        },
-        "findDescendants all": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-ancestorUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.orderBy(\"sort_order\", \"ASC\")",
-                "qb1.addOrderBy(\"name\", \"ASC\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned array []"
-        },
-        "findDescendants rows": {
-            "calls": [
-                "qb1 new",
-                "qb1.select(\"*\")",
-                "qb1.from(\"launchpad_dashboards\", null)",
-                "qb1.expr()",
-                "qb1.createNamedParameter(\"s-ancestorUuid\", 2, null)",
-                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
-                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
-                "qb1.orderBy(\"sort_order\", \"ASC\")",
-                "qb1.addOrderBy(\"name\", \"ASC\")",
-                "qb1.executeQuery(null)"
-            ],
-            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
-        },
         "findDueScheduled all": {
             "calls": [
                 "qb1 new",
@@ -2397,6 +2239,164 @@
                 "qb1.executeStatement(null)"
             ],
             "outcome": "returned null"
+        },
+        "findByParent all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"sort_order\", \"ASC\")",
+                "qb1.addOrderBy(\"name\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findByParent rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"sort_order\", \"ASC\")",
+                "qb1.addOrderBy(\"name\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
+        },
+        "findChildBySlug all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.expr()",
+                "qb1.func()",
+                "qb1.func.lower(\"slug\")",
+                "qb1.createNamedParameter(\"s-slug\", 2, null)",
+                "qb1.expr.eq(lower(\"slug\"), \":p2\", null)",
+                "qb1.andWhere(\"eq(lower(\\\"slug\\\"), \\\":p2\\\", null)\")",
+                "qb1.setMaxResults(1)",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned null"
+        },
+        "findChildBySlug rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.expr()",
+                "qb1.func()",
+                "qb1.func.lower(\"slug\")",
+                "qb1.createNamedParameter(\"s-slug\", 2, null)",
+                "qb1.expr.eq(lower(\"slug\"), \":p2\", null)",
+                "qb1.andWhere(\"eq(lower(\\\"slug\\\"), \\\":p2\\\", null)\")",
+                "qb1.setMaxResults(1)",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned OCA\\LaunchPad\\Db\\Dashboard {\"id\":5,\"uuid\":null,\"name\":null,\"description\":null,\"icon\":null,\"type\":\"user\",\"userId\":null,\"groupId\":null,\"basedOnTemplate\":null,\"gridColumns\":12,\"permissionLevel\":\"full\",\"targetGroups\":[],\"isDefault\":0,\"isActive\":0,\"commentsEnabled\":null,\"reactionsEnabled\":null,\"conversationEnabled\":null,\"createdAt\":null,\"updatedAt\":null,\"parentUuid\":null,\"slug\":null,\"sortOrder\":0,\"publicationStatus\":\"published\",\"publishAt\":null,\"publishedAt\":null,\"unpublishAt\":null,\"dashboardFooterMode\":\"inherit\",\"dashboardFooterHtml\":null,\"defaultLinkTarget\":null,\"hierarchies\":[],\"createAction\":null,\"templateCategory\":null,\"templateDescription\":null,\"templatePreviewImage\":null,\"themeAccent\":null,\"themeBackgroundColor\":null,\"themeBackgroundResource\":null,\"themeTextColor\":null,\"customCss\":null}"
+        },
+        "countChildrenByParent all": {
+            "calls": [
+                "qb1 new",
+                "qb1.func()",
+                "qb1.func.count(\"*\", \"cnt\")",
+                "qb1.select(count(\"*\", \"cnt\"))",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned 0"
+        },
+        "countChildrenByParent rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.func()",
+                "qb1.func.count(\"*\", \"cnt\")",
+                "qb1.select(count(\"*\", \"cnt\"))",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-parentUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned 0"
+        },
+        "findAncestors all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-uuid\", 2, null)",
+                "qb1.expr.eq(\"uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.executeQuery(null)",
+                "qb1.getSQL()"
+            ],
+            "outcome": "returned array []"
+        },
+        "findAncestors rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-uuid\", 2, null)",
+                "qb1.expr.eq(\"uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.executeQuery(null)",
+                "qb1.getSQL()"
+            ],
+            "outcome": "threw OCP\\AppFramework\\Db\\MultipleObjectsReturnedException: Did not expect more than one result when executing: query \"sql\"; "
+        },
+        "findDescendants all": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-ancestorUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"sort_order\", \"ASC\")",
+                "qb1.addOrderBy(\"name\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findDescendants rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.select(\"*\")",
+                "qb1.from(\"launchpad_dashboards\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-ancestorUuid\", 2, null)",
+                "qb1.expr.eq(\"parent_uuid\", \":p1\", null)",
+                "qb1.where(\"eq(\\\"parent_uuid\\\", \\\":p1\\\", null)\")",
+                "qb1.orderBy(\"sort_order\", \"ASC\")",
+                "qb1.addOrderBy(\"name\", \"ASC\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array [\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":5,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\",\"OCA\\\\LaunchPad\\\\Db\\\\Dashboard {\\\"id\\\":6,\\\"uuid\\\":null,\\\"name\\\":null,\\\"description\\\":null,\\\"icon\\\":null,\\\"type\\\":\\\"user\\\",\\\"userId\\\":null,\\\"groupId\\\":null,\\\"basedOnTemplate\\\":null,\\\"gridColumns\\\":12,\\\"permissionLevel\\\":\\\"full\\\",\\\"targetGroups\\\":[],\\\"isDefault\\\":0,\\\"isActive\\\":0,\\\"commentsEnabled\\\":null,\\\"reactionsEnabled\\\":null,\\\"conversationEnabled\\\":null,\\\"createdAt\\\":null,\\\"updatedAt\\\":null,\\\"parentUuid\\\":null,\\\"slug\\\":null,\\\"sortOrder\\\":0,\\\"publicationStatus\\\":\\\"published\\\",\\\"publishAt\\\":null,\\\"publishedAt\\\":null,\\\"unpublishAt\\\":null,\\\"dashboardFooterMode\\\":\\\"inherit\\\",\\\"dashboardFooterHtml\\\":null,\\\"defaultLinkTarget\\\":null,\\\"hierarchies\\\":[],\\\"createAction\\\":null,\\\"templateCategory\\\":null,\\\"templateDescription\\\":null,\\\"templatePreviewImage\\\":null,\\\"themeAccent\\\":null,\\\"themeBackgroundColor\\\":null,\\\"themeBackgroundResource\\\":null,\\\"themeTextColor\\\":null,\\\"customCss\\\":null}\"]"
         }
     },
     "DashboardReactionMapper": {
@@ -3172,6 +3172,50 @@
                 "qb1.executeStatement(null)"
             ],
             "outcome": "returned 1"
+        },
+        "findDashboardIdsByOwnerAndRecipient all": {
+            "calls": [
+                "qb1 new",
+                "qb1.selectDistinct(\"dashboard_id\")",
+                "qb1.from(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-ownerId\", 2, null)",
+                "qb1.createFunction(\"(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1)\")",
+                "qb1.expr.in(\"dashboard_id\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)",
+                "qb1.where(\"in(\\\"dashboard_id\\\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareType\", 2, null)",
+                "qb1.expr.eq(\"share_type\", \":p2\", null)",
+                "qb1.andWhere(\"eq(\\\"share_type\\\", \\\":p2\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareWith\", 2, null)",
+                "qb1.expr.eq(\"share_with\", \":p3\", null)",
+                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p3\\\", null)\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "returned array []"
+        },
+        "findDashboardIdsByOwnerAndRecipient rows": {
+            "calls": [
+                "qb1 new",
+                "qb1.selectDistinct(\"dashboard_id\")",
+                "qb1.from(\"launchpad_dashboard_shares\", null)",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-ownerId\", 2, null)",
+                "qb1.createFunction(\"(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1)\")",
+                "qb1.expr.in(\"dashboard_id\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)",
+                "qb1.where(\"in(\\\"dashboard_id\\\", (SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `user_id` = :p1), null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareType\", 2, null)",
+                "qb1.expr.eq(\"share_type\", \":p2\", null)",
+                "qb1.andWhere(\"eq(\\\"share_type\\\", \\\":p2\\\", null)\")",
+                "qb1.expr()",
+                "qb1.createNamedParameter(\"s-shareWith\", 2, null)",
+                "qb1.expr.eq(\"share_with\", \":p3\", null)",
+                "qb1.andWhere(\"eq(\\\"share_with\\\", \\\":p3\\\", null)\")",
+                "qb1.executeQuery(null)"
+            ],
+            "outcome": "threw ErrorException: Undefined array key \"dashboard_id\""
         },
         "deleteByDashboardUuid all": {
             "calls": [

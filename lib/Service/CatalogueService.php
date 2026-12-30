@@ -46,6 +46,8 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One service for the catalogue and its requests, as the design keeps them together.
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class CatalogueService {
 	/**

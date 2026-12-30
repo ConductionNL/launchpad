@@ -142,7 +142,7 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	 * @return void
 	 */
 	public function testARevokedShareNarrowsTheObjectToTheOwner(): void {
-		$this->dashboards->method('findByUserId')->with('alice')->willReturn([$this->dashboard(id: 7, owner: 'alice')]);
+		$this->dashboards->method('find')->with(7)->willReturn($this->dashboard(id: 7, owner: 'alice'));
 		$this->shares->method('findByDashboardId')->willReturn([]);
 		$this->store->method('find')->willReturn(['id' => 'legacy-object-id']);
 		$this->store->expects($this->once())->method('save')->with(
@@ -150,7 +150,7 @@ class DashboardDiscussionMirrorTest extends TestCase {
 			$this->callback(callback: fn (array $data): bool => $data['id'] === 'legacy-object-id' && $data['audienceUsers'] === ['alice'])
 		)->willReturn([]);
 
-		$this->mirror->syncOwnedBy(ownerId: 'alice');
+		$this->mirror->syncDashboard(dashboardId: 7);
 	}//end testARevokedShareNarrowsTheObjectToTheOwner()
 
 	/**
@@ -216,21 +216,21 @@ class DashboardDiscussionMirrorTest extends TestCase {
 	}//end testSyncAllSharedVisitsSharedAndGroupDashboardsOnce()
 
 	/**
-	 * An owner's dashboards that cannot be read are logged, not thrown.
+	 * A dashboard that cannot be read is logged, not thrown.
 	 *
 	 * @return void
 	 */
-	public function testUnreadableOwnedDashboardsAreLogged(): void {
+	public function testAnUnreadableDashboardIsLogged(): void {
 		$failure = new RuntimeException('db down');
-		$this->dashboards->method('findByUserId')->with('alice')->willThrowException($failure);
+		$this->dashboards->method('find')->with(7)->willThrowException($failure);
 		$this->store->expects($this->never())->method('save');
 		$this->logger->expects($this->once())->method('warning')->with(
-			'LaunchPad: the discussion object of the dashboards of alice could not be updated: db down',
+			'LaunchPad: the discussion object of dashboard 7 could not be updated: db down',
 			['app' => 'launchpad', 'exception' => $failure]
 		);
 
-		$this->mirror->syncOwnedBy(ownerId: 'alice');
-	}//end testUnreadableOwnedDashboardsAreLogged()
+		$this->mirror->syncDashboard(dashboardId: 7);
+	}//end testAnUnreadableDashboardIsLogged()
 
 	/**
 	 * A failing removal is logged with the dashboard, not thrown.

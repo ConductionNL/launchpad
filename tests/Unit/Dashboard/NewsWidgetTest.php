@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(\OCA\LaunchPad\Dashboard\LaunchPadApiWidget::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Service\NewsWidgetService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\NewsWidgetConfigReader::class)]
 class NewsWidgetTest extends TestCase {
 
 	private WidgetPlacementMapper&MockObject $mapper;

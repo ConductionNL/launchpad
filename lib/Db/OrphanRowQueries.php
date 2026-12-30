@@ -25,11 +25,36 @@ namespace OCA\LaunchPad\Db;
 use OCP\DB\QueryBuilder\IQueryBuilder;
 
 /**
- * Orphan queries for QBMapper subclasses. A link is
+ * Orphan queries for QBMapper subclasses that declare an `ORPHAN_LINK`
+ * constant. A link is
  * `[alias, parent table, parent alias, foreign-key column]`: a row is an
  * orphan when no parent row has `id` equal to its foreign key.
  */
 trait OrphanRowQueries {
+	/**
+	 * Count the rows whose parent row is gone (REQ-CLN-001). The using
+	 * class names its parent link in `ORPHAN_LINK`. A healthy install
+	 * reports 0; a dangling row comes from a manual SQL delete or a delete
+	 * path that did not cascade.
+	 *
+	 * @return int The number of orphaned rows.
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function countOrphaned(): int {
+		return $this->countOrphanRows(link: self::ORPHAN_LINK);
+	}//end countOrphaned()
+
+	/**
+	 * Delete the rows whose parent row is gone (REQ-CLN-002), the purge
+	 * companion of {@see self::countOrphaned()}.
+	 *
+	 * @return int The number of rows deleted.
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function deleteOrphaned(): int {
+		return $this->deleteOrphanRows(link: self::ORPHAN_LINK);
+	}//end deleteOrphaned()
+
 	/**
 	 * Count the orphaned rows.
 	 *

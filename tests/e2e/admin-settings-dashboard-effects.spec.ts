@@ -151,8 +151,8 @@ async function createTemplate(
 }
 
 /**
- * Have a user open LaunchPad's API once and read what it opens. Opening
- * LaunchPad never copies a template (admin-templates REQ-TMPL-025).
+ * Have a user who owns nothing open LaunchPad's API once; a targeted template
+ * is not copied for them (admin-templates REQ-TMPL-025).
  *
  * @param user the member.
  * @return the dashboard GET /api/dashboard answers with.
@@ -163,6 +163,27 @@ async function firstVisit(
 	const res = await user.api.get(`${API}/dashboard`)
 	expect(res.status(), await res.text()).toBe(200)
 	return await res.json()
+}
+
+/**
+ * A copy of a template for a member, made the way the copies that exist were
+ * made (support/adminTemplates.ts legacyCopy): opening LaunchPad makes none
+ * any more (REQ-TMPL-025).
+ *
+ * @param user the member.
+ * @param template the template as the server serialised it.
+ * @return the copy as its owner reads it.
+ */
+async function templateCopy(
+	user: Principal,
+	template: Record<string, unknown>,
+): Promise<{ dashboard: Record<string, unknown>; permissionLevel: string }> {
+	const copy = await legacyCopy(user.api, user.username, Number(template.id))
+	expect(copy.status).toBe(200)
+	return copy as unknown as {
+		dashboard: Record<string, unknown>
+		permissionLevel: string
+	}
 }
 
 test.describe.configure({ mode: 'serial' })
@@ -464,6 +485,9 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 		expect(await ownDashboardIds(alice.api)).toEqual([made[0]])
 	})
 
+	// A template is a starting point only (REQ-TMPL-025, organisation-default-is-a-normal-dashboard):
+	// opening LaunchPad hands it to nobody, a first-time member included.
+	// @e2e admin-templates::opening-launchpad-makes-no-copy
 	// @e2e admin-settings::a-new-template-makes-no-copy-when-a-member-opens-launchpad
 	test('with multiple dashboards off a new template for the group makes no copy for a member who has a dashboard or one who has none', async () => {
 		const alice = await freshUser('e2e-aset-tmpl-multi')
@@ -503,6 +527,7 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 		expect(bobItems.map((d) => d.basedOnTemplate)).not.toContain(
 			Number(template.id),
 		)
+		expect(await ownDashboardIds(bob.api)).toEqual([])
 	})
 })
 
@@ -542,9 +567,7 @@ test.describe('REQ-ASET-005 the default permission level', () => {
 			permissionLevel: 'full',
 		})
 
-		// A copy as members carry them from before the first-visit hand-out
-		// was retired: nothing makes one on a request any more.
-		const visit = await legacyCopy(member.api, member.username, Number(template.id))
+		const visit = await templateCopy(member, template)
 		expect(
 			visit.dashboard.basedOnTemplate,
 			'precondition: no copy of the template was made',
@@ -584,7 +607,7 @@ test.describe('REQ-ASET-005 the default permission level', () => {
 			targetGroups: [group],
 			permissionLevel: 'full',
 		})
-		const copy = (await legacyCopy(member.api, member.username, Number(template.id))).dashboard
+		const copy = (await templateCopy(member, template)).dashboard
 		expect(
 			copy.basedOnTemplate,
 			'precondition: no copy of the template was made',
@@ -664,7 +687,7 @@ test.describe('REQ-ASET-006 the default grid columns', () => {
 		})
 		expect(set.status(), await set.text()).toBe(200)
 
-		const copy = (await legacyCopy(member.api, member.username, Number(template.id))).dashboard
+		const copy = (await templateCopy(member, template)).dashboard
 		expect(
 			copy.basedOnTemplate,
 			'precondition: no copy of the template was made',

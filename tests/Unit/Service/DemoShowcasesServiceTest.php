@@ -32,7 +32,7 @@ use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\ShowcaseNotFoundException;
-use OCA\LaunchPad\Service\CatalogueService;
+use OCA\LaunchPad\Service\CatalogueDemoSeeder;
 use OCA\LaunchPad\Service\DemoShowcasesService;
 use OCA\LaunchPad\Service\DemoSeedVariants;
 use OCA\LaunchPad\Service\ShowcaseTranslations;
@@ -401,8 +401,8 @@ class DemoShowcasesServiceTest extends TestCase {
 			$dashboardManager = $this->createMock(IManager::class);
 			$dashboardManager->method('getWidgets')->willReturn([]);
 
-			$catalogue = $this->createMock(CatalogueService::class);
-			$seed = $catalogue->expects($this->once())->method('seedDemoEntries');
+			$catalogue = $this->createMock(CatalogueDemoSeeder::class);
+			$seed = $catalogue->expects($this->once())->method('seed');
 			if ($seedFails === true) {
 				$seed->willThrowException(new \RuntimeException('no table'));
 			} else {

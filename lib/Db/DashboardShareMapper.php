@@ -38,6 +38,7 @@ class DashboardShareMapper extends QBMapper {
 	use ColumnMatchQueries;
 	use OrphanRowQueries;
 	use DashboardShareRemoval;
+	use DashboardUuidDeletes;
 
 	/**
 	 * Parent link for the orphan queries: alias, parent table, parent alias, foreign key.

@@ -86,42 +86,6 @@ class CatalogueService {
 	public const ERROR_NOT_OPEN = 'request_not_open';
 
 	/**
-	 * The entries a demo install starts with (design, "Seed data").
-	 *
-	 * @var array<int, array<string, mixed>>
-	 */
-	public const DEMO_ENTRIES = [
-		[
-			'name' => 'Zaaksysteem',
-			'description' => 'Cases and permits.',
-			'icon' => 'icon-category-organization',
-			'linkType' => 'url',
-			'linkValue' => 'https://zaken.example.nl',
-		],
-		[
-			'name' => 'Personeelsportaal',
-			'description' => 'Leave, payslips and personal details.',
-			'icon' => 'icon-user',
-			'linkType' => 'url',
-			'linkValue' => 'https://hr.example.nl',
-		],
-		[
-			'name' => 'Bestanden',
-			'description' => 'Your files and shared folders.',
-			'icon' => 'icon-files-dark',
-			'linkType' => 'app',
-			'linkValue' => 'files',
-		],
-		[
-			'name' => 'Agenda',
-			'description' => 'Your calendar and meetings.',
-			'icon' => 'icon-calendar-dark',
-			'linkType' => 'app',
-			'linkValue' => 'calendar',
-		],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param CatalogueAppMapper   $appMapper           The approved applications.
@@ -432,26 +396,6 @@ class CatalogueService {
 
 		return $groupId;
 	}//end setManagerGroup()
-
-	/**
-	 * Give an empty catalogue the four demo entries (design, "Seed data").
-	 * A catalogue that already holds entries is left alone.
-	 *
-	 * @return int How many entries were added.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-9
-	 */
-	public function seedDemoEntries(): int {
-		if ($this->appMapper->findAllOrdered() !== []) {
-			return 0;
-		}
-
-		foreach (self::DEMO_ENTRIES as $position => $entry) {
-			$this->create(input: [...$entry, 'iconType' => 'class', 'sortOrder' => $position]);
-		}
-
-		return count(self::DEMO_ENTRIES);
-	}//end seedDemoEntries()
 
 	/**
 	 * Validate the input and write it onto an entry.

@@ -95,39 +95,6 @@ trait DashboardShareRemoval {
 	}//end deleteNotIn()
 
 	/**
-	 * Count share rows whose `dashboard_id` no longer points at any
-	 * row in `launchpad_dashboards`.
-	 *
-	 * Used by the orphaned-data-cleanup scan path (REQ-CLN-001)
-	 * to surface the count of dangling shares that survived a manual
-	 * SQL delete or a corrupted cascade. Shares are normally cleared
-	 * by `DashboardService::delete()` in-band, so this number SHOULD
-	 * be 0 on a healthy install.
-	 *
-	 * @return int The number of orphaned share rows.
-	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 */
-	public function countOrphaned(): int {
-		return $this->countOrphanRows(link: self::ORPHAN_LINK);
-	}//end countOrphaned()
-
-	/**
-	 * Delete share rows whose `dashboard_id` no longer points at any
-	 * row in `launchpad_dashboards`.
-	 *
-	 * Companion to {@see self::countOrphaned()} on the purge path
-	 * (REQ-CLN-002). Resolves the orphan IDs first via a SELECT and
-	 * then deletes them by primary key — Doctrine DBAL doesn't
-	 * support DELETE…JOIN portably across MySQL/Postgres/SQLite.
-	 *
-	 * @return int The number of rows deleted.
-	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 */
-	public function deleteOrphaned(): int {
-		return $this->deleteOrphanRows(link: self::ORPHAN_LINK);
-	}//end deleteOrphaned()
-
-	/**
 	 * Delete all shares the caller owns that target a specific recipient.
 	 *
 	 * Joins logically: finds dashboards owned by $ownerId via DashboardMapper
@@ -172,40 +139,6 @@ trait DashboardShareRemoval {
 
 		return $ids;
 	}//end findDashboardIdsByOwnerAndRecipient()
-
-	/**
-	 * Delete all shares for a dashboard identified by UUID.
-	 *
-	 * Uses a subquery to translate the UUID to an integer dashboard_id.
-	 *
-	 * ⚠️ ONLY WHILE THE DASHBOARD ROW STILL EXISTS. This used to say it was
-	 * triggered by cascade-event processing. Nothing called it, and it could
-	 * not have worked there: `DashboardDeletedEvent` fires after the row is
-	 * gone, so the subquery matches nothing and zero rows are deleted.
-	 * `DashboardSharesListener` deletes by id and uses this only as the
-	 * fallback for an event that carries no id.
-	 *
-	 * @param string $dashboardUuid The dashboard UUID.
-	 *
-	 * @return int The number of rows deleted.
-	 *
-	 * @spec openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 */
-	public function deleteByDashboardUuid(string $dashboardUuid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete(delete: $this->getTableName())
-			->where(
-				$qb->expr()->in(
-					x: 'dashboard_id',
-					y: $qb->createFunction(
-						call: '(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = '
-							. (string)$qb->createNamedParameter(value: $dashboardUuid) . ')'
-					)
-				)
-			);
-
-		return $qb->executeStatement();
-	}//end deleteByDashboardUuid()
 
 	/**
 	 * Limit a builder to the shares of one owner's dashboards with one recipient.

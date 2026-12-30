@@ -175,7 +175,7 @@ class SummaryMailSenderTest extends TestCase {
 		$mailer->method('send')->willThrowException(new RuntimeException(message: 'smtp down'));
 		$logger = $this->createMock(type: LoggerInterface::class);
 		$logger->expects($this->once())->method('warning')->with(
-			$this->stringContains(substring: 'summary mail to {user} failed'),
+			$this->stringContains(string: 'summary mail to {user} failed'),
 			['user' => 'anna', 'message' => 'smtp down']
 		);
 

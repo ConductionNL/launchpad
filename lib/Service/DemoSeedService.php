@@ -86,18 +86,7 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function definition(string $seedId, string $language = ''): array {
-		$known = self::knownSeedId(seedId: $seedId);
-		if ($known === null) {
-			throw new InvalidArgumentException(
-				message: 'Unknown demo seed ' . $seedId . '. Known: ' . implode(separator: ', ', array: DemoSeedFolder::seedIds())
-			);
-		}
-
-		$decoded = self::readJson(path: self::seedDirectory() . $known . '.json');
-		if ($decoded === null) {
-			throw new InvalidArgumentException(message: 'Demo seed ' . $seedId . ' is missing or not valid JSON');
-		}
-
+		$decoded = DemoSeedShipped::seed(seedId: $seedId);
 		$translation = $this->translation(seedId: $seedId, language: $language);
 		return (new DemoSeedTranslation())->apply(seed: $decoded, strings: $translation['strings']);
 	}//end definition()
@@ -114,70 +103,8 @@ class DemoSeedService {
 	 * @spec openspec/changes/archive/2026-11-25-launchpad-demo-seed/specs/demo-data-showcases/spec.md
 	 */
 	public function translation(string $seedId, string $language): array {
-		$known = self::knownSeedId(seedId: $seedId);
-		if ($known === null) {
-			return ['language' => '', 'strings' => []];
-		}
-
-		foreach ((new DemoSeedTranslation())->candidates(language: $language) as $candidate) {
-			$decoded = self::readJson(path: self::seedDirectory() . $known . '.' . $candidate . '.json');
-			if ($decoded !== null && is_array($decoded['strings'] ?? null) === true) {
-				return [
-					'language' => $candidate,
-					'strings'  => array_map(callback: 'strval', array: $decoded['strings']),
-				];
-			}
-		}
-
-		return ['language' => '', 'strings' => []];
+		return (new DemoSeedShipped())->translation(seedId: $seedId, language: $language);
 	}//end translation()
-
-	/**
-	 * The shipped seed id equal to the given one, taken from the seed folder
-	 * itself so no caller's text reaches a file path; null when unknown.
-	 *
-	 * @param string $seedId The seed id asked for.
-	 *
-	 * @return string|null The shipped id, or null.
-	 */
-	private static function knownSeedId(string $seedId): ?string {
-		foreach (DemoSeedFolder::seedIds() as $known) {
-			if ($known === $seedId) {
-				return $known;
-			}
-		}
-
-		return null;
-	}//end knownSeedId()
-
-	/**
-	 * The directory that holds the seed files, with a trailing slash.
-	 *
-	 * @return string The directory.
-	 */
-	private static function seedDirectory(): string {
-		return DemoSeedFolder::directory();
-	}//end seedDirectory()
-
-	/**
-	 * Decode a JSON file into an array.
-	 *
-	 * @param string $path The file.
-	 *
-	 * @return array<string, mixed>|null The decoded array, null when missing or not a JSON object.
-	 */
-	private static function readJson(string $path): array|null {
-		if (is_readable(filename: $path) === false) {
-			return null;
-		}
-
-		$decoded = json_decode(json: (string)file_get_contents(filename: $path), associative: true);
-		if (is_array($decoded) === false) {
-			return null;
-		}
-
-		return $decoded;
-	}//end readJson()
 
 	/**
 	 * Load a seed in one language.
@@ -422,22 +349,7 @@ class DemoSeedService {
 	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-013-the-demo-seed-installs-every-language-it-ships
 	 */
 	public function shippedTranslations(string $seedId, string $source): array {
-		$shipped = [];
-		foreach ((array)glob(pattern: self::seedDirectory() . $seedId . '.*.json') as $path) {
-			$tag      = substr(string: basename(path: (string)$path, suffix: '.json'), offset: strlen(string: $seedId) + 1);
-			$language = WidgetTexts::baseLanguage(code: (new DemoSeedTranslation())->candidates(language: $tag)[0] ?? '');
-			if ($language === '' || $language === $source || isset($shipped[$language]) === true) {
-				continue;
-			}
-
-			$strings = $this->translation(seedId: $seedId, language: $tag)['strings'];
-			if ($strings !== []) {
-				$shipped[$language] = $strings;
-			}
-		}
-
-		ksort(array: $shipped);
-		return $shipped;
+		return (new DemoSeedShipped())->shippedTranslations(seedId: $seedId, source: $source);
 	}//end shippedTranslations()
 
 	/**

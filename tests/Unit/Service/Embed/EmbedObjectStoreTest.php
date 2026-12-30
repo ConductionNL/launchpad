@@ -151,6 +151,23 @@ class EmbedObjectStoreTest extends TestCase {
 	}//end testDeleteRemovesTheObjectAsTheSystem()
 
 	/**
+	 * Deleting an object the caller already found removes it without searching for it again.
+	 *
+	 * @return void
+	 */
+	public function testDeleteFoundSkipsTheLookup(): void {
+		$store = $this->store();
+		$store->save(schema: 'tenant_theme', object: ['name' => 'Zeist']);
+
+		$this->assertTrue($store->deleteFound(schema: 'tenant_theme', id: 'obj-1'));
+		$this->assertSame([], $this->objects->objects['launchpad/tenant_theme']);
+		$this->assertSame(
+			['save launchpad/tenant_theme system', 'delete launchpad/tenant_theme system'],
+			$this->objects->calls
+		);
+	}//end testDeleteFoundSkipsTheLookup()
+
+	/**
 	 * A failing save is reported with the schema; without OpenRegister every
 	 * call says so.
 	 *

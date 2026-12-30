@@ -44,6 +44,7 @@ use Psr\Log\NullLogger;
 
 /**
  * The metadata field rows of the admin endpoints, case by case.
+ * @uses \OCA\LaunchPad\Service\MetadataFieldShape
  */
 #[CoversClass(\OCA\LaunchPad\Controller\MetadataAdminController::class)]
 #[CoversClass(\OCA\LaunchPad\Service\MetadataService::class)]

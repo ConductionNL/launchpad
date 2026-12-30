@@ -186,7 +186,7 @@ class TenantThemeService {
 			];
 		}
 
-		$this->store->delete(schema: EmbedObjectStore::THEMES, id: $id);
+		$this->store->deleteFound(schema: EmbedObjectStore::THEMES, id: $id);
 
 		return ['deleted' => true, 'tokenCount' => 0];
 	}//end deleteTheme()
@@ -206,7 +206,7 @@ class TenantThemeService {
 		}
 
 		$tokenCount = count($this->store->findBy(schema: EmbedObjectStore::TOKENS, filters: ['tenantThemeId' => $id]));
-		$this->store->delete(schema: EmbedObjectStore::THEMES, id: $id);
+		$this->store->deleteFound(schema: EmbedObjectStore::THEMES, id: $id);
 
 		return ['deleted' => true, 'tokenCount' => $tokenCount];
 	}//end forceDeleteTheme()

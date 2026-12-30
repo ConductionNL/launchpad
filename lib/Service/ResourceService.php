@@ -197,6 +197,40 @@ class ResourceService {
 	 * @throws StorageFailureException When writing to IAppData fails.
 	 */
 	private function storeImageBytes(string $bytes, string $declaredType): array {
+		$bytes = $this->checkedImageBytes(bytes: $bytes, declaredType: $declaredType);
+
+		$extension = $this->normaliseExtension(declaredType: $declaredType);
+		$filename = ('resource_' . uniqid(prefix: '', more_entropy: true) . '.' . $extension);
+
+		$this->persist(filename: $filename, bytes: $bytes);
+
+		// Build the public URL directly — the serving endpoint is
+		// delivered by the sibling `resource-serving` change. The spec
+		// mandates the relative path form `/apps/launchpad/resource/<name>`,
+		// so we don't pass it through linkToRoute or getAbsoluteURL.
+		$url = ('/apps/' . Application::APP_ID . '/resource/' . $filename);
+
+		return [
+			'url' => $url,
+			'name' => $filename,
+			'size' => strlen(string: $bytes),
+		];
+	}//end storeImageBytes()
+
+	/**
+	 * The image bytes as they will be stored, once they pass the checks:
+	 * an SVG sanitised, at most 5 MB, and a raster's content matching its
+	 * declared type.
+	 *
+	 * @param string $bytes        The decoded image bytes.
+	 * @param string $declaredType The normalised, allow-listed declared type.
+	 *
+	 * @return string The bytes to store.
+	 *
+	 * @throws InvalidSvgException When an SVG payload is invalid.
+	 * @throws FileTooLargeException When the bytes exceed 5 MB.
+	 */
+	private function checkedImageBytes(string $bytes, string $declaredType): string {
 		// SVG branch: sanitise BEFORE the size check so the 5 MB cap
 		// is measured against the persisted (sanitised) byte count
 		// (REQ-RES-009). Sanitiser returns null on parse failure or
@@ -216,28 +250,10 @@ class ResourceService {
 		}
 
 		// Cross-check raster MIME (SVG short-circuits inside validate).
-		$this->mimeValidator->validate(
-			declaredType: $declaredType,
-			bytes: $bytes
-		);
+		$this->mimeValidator->validate(declaredType: $declaredType, bytes: $bytes);
 
-		$extension = $this->normaliseExtension(declaredType: $declaredType);
-		$filename = ('resource_' . uniqid(prefix: '', more_entropy: true) . '.' . $extension);
-
-		$this->persist(filename: $filename, bytes: $bytes);
-
-		// Build the public URL directly — the serving endpoint is
-		// delivered by the sibling `resource-serving` change. The spec
-		// mandates the relative path form `/apps/launchpad/resource/<name>`,
-		// so we don't pass it through linkToRoute or getAbsoluteURL.
-		$url = ('/apps/' . Application::APP_ID . '/resource/' . $filename);
-
-		return [
-			'url' => $url,
-			'name' => $filename,
-			'size' => strlen(string: $bytes),
-		];
-	}//end storeImageBytes()
+		return $bytes;
+	}//end checkedImageBytes()
 
 	/**
 	 * Parse a `data:image/<type>;base64,<payload>` string.

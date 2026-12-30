@@ -59,6 +59,8 @@ use Psr\Log\LoggerInterface;
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\SiteRefusal::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\LiveTileBadge::class)]
 #[UsesClass(\OCA\LaunchPad\Service\LiveTileMappingRules::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LiveTileConnectorSource::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LiveTileValuePath::class)]
 class LiveTileListsTest extends TestCase {
 
 	/** @var array<string,string> What the service wrote to the cache. */

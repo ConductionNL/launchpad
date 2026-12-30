@@ -471,6 +471,7 @@ class AdminController extends Controller {
 	 * @spec openspec/specs/admin-settings/spec.md#requirement-settings-api-error-handling-req-aset-011
 	 *
 	 * @SuppressWarnings(PHPMD.LongParameterList) Nextcloud binds each request field to a parameter by name, so the signature is the API contract.
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) The same reason: one parameter per request field.
 	 */
 	#[AuthorizedAdminSetting(LaunchPadAdmin::class)]
 	public function updateSettings(

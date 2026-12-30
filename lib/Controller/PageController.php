@@ -495,44 +495,9 @@ class PageController extends Controller {
 	 *
 	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
 	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) VisibleDashboards is a stateless helper of pure functions.
 	 */
 	private function resolveDeepLink(string $userId, string $deepLink, ?array $visible=null): ?array {
-		$active = null;
-		try {
-			$dashboardId = VisibleDashboards::addressed(
-				deepLink: $deepLink,
-				visible: $visible,
-				read: fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId)
-			);
-			if ($dashboardId === null) {
-				$dashboardId = $this->settings->treeService->resolvePath(path: $deepLink)?->getId();
-			}
-
-			if ($dashboardId !== null) {
-				$active = $this->sources->dashboards->dashboardService->getDashboardForUser(
-					dashboardId: $dashboardId,
-					userId: $userId
-				);
-			}
-		} catch (Throwable $t) {
-			$this->settings->logger->warning(
-				message: 'launchpad: deep-link resolution failed for path "{path}": {message}',
-				context: [
-					'path' => $deepLink,
-					'message' => $t->getMessage(),
-				]
-			);
-		}
-
-		if ($active === null) {
-			$this->settings->logger->info(
-				message: 'launchpad: deep-link path "{path}" not visible — falling back to default resolver',
-				context: ['path' => $deepLink]
-			);
-		}
-
-		return $active;
+		return $this->deepLinks()->dashboardAt(userId: $userId, deepLink: $deepLink, visible: $visible);
 	}//end resolveDeepLink()
 
 	/**
@@ -615,22 +580,21 @@ class PageController extends Controller {
 	 * @return string The slug-chain, or '' when it could not be computed.
 	 */
 	private function computeDeepLinkPath(Dashboard $dashboard): string {
-		try {
-			return $this->settings->treeService->computePath(
-				uuid: (string)$dashboard->getUuid()
-			);
-		} catch (Throwable $t) {
-			$this->settings->logger->warning(
-				message: 'launchpad: failed to compute path for active dashboard {uuid}: {message}',
-				context: [
-					'uuid' => (string)$dashboard->getUuid(),
-					'message' => $t->getMessage(),
-				]
-			);
-		}
-
-		return '';
+		return $this->deepLinks()->pathOf(dashboard: $dashboard);
 	}//end computeDeepLinkPath()
+
+	/**
+	 * The lookup that reads deep links and slug-chains, over this page's services.
+	 *
+	 * @return DeepLinkLookup The lookup.
+	 */
+	private function deepLinks(): DeepLinkLookup {
+		return new DeepLinkLookup(
+			dashboards: $this->sources->dashboards->dashboardService,
+			tree: $this->settings->treeService,
+			logger: $this->settings->logger
+		);
+	}//end deepLinks()
 
 	/**
 	 * Render the anonymous read-only public-share page.

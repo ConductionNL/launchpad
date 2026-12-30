@@ -35,17 +35,20 @@ The system MUST register a `launchpad_clock` widget with the Nextcloud Dashboard
 The system MUST store clock configuration in the placement `widgetContent` JSON so a dashboard author can choose analog or digital style, 12- or 24-hour format, a timezone, and a locale-aware date.
 
 #### Scenario: Digital style configuration
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidgetForm.spec.js (vitest) 'assembles {style, hourFormat, timezone, showDate} for a digital clock': a digital form with `24h`, `Europe/Amsterdam` and the date on assembles exactly the persisted content named here; there is no browser surface beyond the form.
 - GIVEN a clock widget is placed on a dashboard
 - WHEN the author selects style = `digital`, hourFormat = `24h`, timezone = `Europe/Amsterdam`, showDate = true
 - THEN the config MUST persist as `{ "style": "digital", "hourFormat": "24h", "timezone": "Europe/Amsterdam", "showDate": true }`
 
 #### Scenario: Analog style configuration
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidgetForm.spec.js (vitest): 'assembles only {style, timezone} for an analog clock' asserts the persisted shape with no `hourFormat` or `showDate`, 'switching style to analog via updateField drops hourFormat/showDate from the emitted content' asserts the switch, and 'offers a non-empty list of IANA timezone identifiers' asserts the picker lists `Europe/Amsterdam`.
 - GIVEN a clock widget is placed on a dashboard
 - WHEN the author selects style = `analog` and timezone = `America/New_York`
 - THEN the config MUST persist as `{ "style": "analog", "timezone": "America/New_York" }`
 - AND the config UI MUST offer a timezone picker listing IANA timezone identifiers
 
 #### Scenario: Defaults when unset
+@e2e exclude covered in parts by vitest: src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js 'defaults to style=digital, timezone follows device, showDate=true when content is empty' asserts the digital style and the date, and ClockWidget.timezone.spec.js 'shows the injected user timezone when the clock names none' asserts the Nextcloud timezone default. The `auto` hour format that follows the user locale is not pinned by a test yet.
 - GIVEN a newly placed clock widget with no explicit config
 - WHEN it first renders
 - THEN it MUST default to style = `digital`, hourFormat following the user locale, timezone = the user's Nextcloud timezone, showDate = true
@@ -55,17 +58,20 @@ The system MUST store clock configuration in the placement `widgetContent` JSON 
 The system MUST render the clock in the browser using the configured timezone and format, with a locale-aware date, accessible to screen readers.
 
 #### Scenario: Digital time honours timezone and format
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (vitest): 'renders digital time in the configured timezone and 24h format' (15:05:09 for Europe/Amsterdam), 'renders an AM/PM suffix for a 12h configuration', 'renders a different timezone correctly (America/New_York)' and 'updates the rendered time after one second elapses' (the per-second tick).
 - GIVEN a clock with style = `digital`, hourFormat = `24h`, timezone = `Europe/Amsterdam`
 - WHEN the widget renders
 - THEN it MUST display the current time in that timezone in 24-hour form, updating at least once per second (or per minute if seconds are hidden)
 - AND a `12h` configuration MUST render an AM/PM suffix instead
 
 #### Scenario: Locale-aware date
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (vitest) 'formats the date per the Dutch locale via Intl, not hardcoded English': on a Dutch locale the date contains `zaterdag` and `juni`.
 - GIVEN a clock with showDate = true and the user's Nextcloud locale is Dutch
 - WHEN the widget renders the date
 - THEN the date MUST be formatted per the Dutch locale via `Intl` (e.g. weekday and month names in Dutch), not hardcoded English
 
 #### Scenario: Analog clock is accessible
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.spec.js (vitest) 'analog clock exposes the current time as text via aria-label (WCAG AA)': the analog face has `role=img` and an `aria-label` that contains the time.
 - GIVEN a clock with style = `analog`
 - WHEN a screen reader accesses the widget
 - THEN the widget MUST expose the current time as text (e.g. via `aria-label` or a visually-hidden element), so the time is not conveyed by the analog face alone
@@ -78,11 +84,13 @@ the time MUST show hours and minutes only. The clock form MUST offer both and MU
 from the default (no caption, seconds shown), so a plain digital clock keeps the REQ-CLOCK-002 shape.
 
 #### Scenario: LpDemoKcc clock
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.caption.spec.js (vitest) 'draws the caption with the timezone and the time without seconds': the caption reads `Nu · Europe/Amsterdam` and the time `15:05`.
 - GIVEN a digital clock with `{ hourFormat: "24h", timezone: "Europe/Amsterdam", caption: "Nu", showSeconds: false }`
 - WHEN the widget renders
 - THEN the card shows "Nu · Europe/Amsterdam" above the time as HH:MM and the date under it
 
 #### Scenario: Plain digital clock
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/ClockWidget.caption.spec.js (vitest): 'keeps a plain digital clock in its REQ-CLOCK-002 shape' asserts the persisted `{ style, hourFormat, timezone, showDate }` and 'keeps the seconds and draws no caption by default' asserts the seconds stay.
 - GIVEN a digital clock without `caption` and `showSeconds`
 - WHEN the author saves the form unchanged
 - THEN the content MUST persist as `{ style, hourFormat, timezone, showDate }`
@@ -106,12 +114,14 @@ The system MUST register a `launchpad_weather` widget (v2) whose reading is fetc
 - THEN the app MUST register `WeatherWidgetProvider` by calling `$manager->registerWidget(...)`
 
 #### Scenario: Browser fetches via the placement endpoint, key never exposed
+@e2e exclude covered by PHPUnit: tests/Unit/Controller/WeatherControllerTest.php::testAuthorizedCallerGetsReadingWithoutCredentials asserts the 200 answer carries the reading and no `apiKey`, no `providerUrl` and no URL at all, and tests/Unit/Service/WeatherServiceTest.php::testResponseNeverContainsApiKeyOrProviderUrl asserts the service result never holds the configured key or provider host. The exact key set of the answer is not asserted.
 - GIVEN a weather placement the current user may view
 - WHEN the widget calls `GET /api/weather/{placementId}`
 - THEN the response MUST be `{ location, tempValue, units, condition, conditionText, language, fetchedAt, stale }`
 - AND the response MUST NOT contain the provider API key or the raw provider URL
 
 #### Scenario: Caller authorization
+@e2e exclude covered by tests/Unit/Controller/WeatherControllerTest.php::testUnauthorizedPlacementGets403AndNoFetch (PHPUnit): a user who may not view the placement gets 403 and `resolveForPlacement` is never called, so nothing is fetched.
 - GIVEN a weather placement on a dashboard the current user may NOT view
 - WHEN the user calls `GET /api/weather/{placementId}`
 - THEN the system MUST return 403 and MUST NOT perform the fetch
@@ -132,11 +142,13 @@ The system MUST resolve the weather reading via the Nextcloud `weather_status` p
 - THEN it MUST fetch from the admin-configured provider URL using `OCP\Http\Client`, sending the admin-held API key server-side only
 
 #### Scenario: Cached within TTL
+@e2e exclude covered by tests/Unit/Service/WeatherServiceTest.php::testCacheHitWithinTtlServesWithoutUpstreamCall (PHPUnit): with a 900-second TTL and a reading fetched just now, the service returns it with `stale = false` and never asks the HTTP client service for a client. The test uses a fresh reading, not one 200 seconds old.
 - GIVEN a weather reading fetched 200 seconds ago with a 900-second TTL
 - WHEN the endpoint is called again for the same location + units + language
 - THEN the system MUST return the cached reading with `stale = false` and MUST NOT perform a new upstream fetch
 
 #### Scenario: Upstream failure degrades gracefully
+@e2e exclude covered by tests/Unit/Service/WeatherServiceTest.php (PHPUnit): testStaleFallbackWhenUpstreamFails asserts the last-known reading comes back with `stale = true`, and testNoCacheAndUpstreamFailureReturnsErrorShape asserts the `weather_unavailable` error shape when nothing is cached. tests/Unit/Controller/WeatherControllerTest.php::testNoReadingAnswersTheErrorShapeWith200 asserts the route answers that shape with 200. The widget's error state is pinned by WeatherWidget.spec.js.
 - GIVEN the weather provider is unreachable or returns a non-2xx status
 - WHEN resolution fails and a previously cached reading exists
 - THEN the endpoint MUST return the last-known reading with `stale = true`
@@ -181,6 +193,7 @@ The system MUST derive units and forecast language from the requesting user's Ne
 - AND a user whose locale implies imperial units MUST receive °F / mph without any code change
 
 #### Scenario: Author override of units
+@e2e exclude covered by tests/Unit/Service/WeatherServiceTest.php::testAuthorUnitsOverrideWinsOverLocale (PHPUnit): an `imperial` override on the placement beats an `nl_NL` viewer, and the result says `imperial`.
 - GIVEN an author has overridden units to `imperial` for a specific weather tile
 - WHEN the reading is resolved
 - THEN the response `units` MUST be `imperial` regardless of the viewer's locale

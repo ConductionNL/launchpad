@@ -1153,6 +1153,8 @@ NOT:
 
 #### Scenario: 8.7 — Interaction events also captured
 
+@e2e exclude the public grid has no filter widget and no export button, so an interaction event cannot be produced end to end (see the header of tests/e2e/embedded-analytics.spec.ts); the event types and what is stored with them are asserted by UsageTelemetryServiceTest::testEveryInteractionIsWrittenAsAnEventOfItsOwnType. The `payload` of the example is not stored by the code today.
+
 GIVEN the user interacts with an embedded widget (filter applied, drill-down, export)
 WHEN the interaction is processed
 THEN an `embed_usage_event` SHALL be written with:

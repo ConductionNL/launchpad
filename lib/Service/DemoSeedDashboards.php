@@ -25,8 +25,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
-use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -38,7 +36,7 @@ use Throwable;
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
  *
- * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook and CustomCssSanitiser are pure helpers of their arguments.
+ * @SuppressWarnings(PHPMD.StaticAccess) the seed is written through pure helpers of its arguments.
  */
 class DemoSeedDashboards {
 	/**
@@ -47,6 +45,13 @@ class DemoSeedDashboards {
 	 * @var PlacementPayloadHydrator
 	 */
 	private readonly PlacementPayloadHydrator $hydrator;
+
+	/**
+	 * Writes the look, hierarchies and create action of a seeded dashboard.
+	 *
+	 * @var DemoSeedDashboardAppearance
+	 */
+	private readonly DemoSeedDashboardAppearance $appearance;
 
 	/**
 	 * Constructor.
@@ -62,7 +67,8 @@ class DemoSeedDashboards {
 		private readonly DemoSeedPreferences $preferences,
 		private readonly ?TitlePlacementService $titles = null,
 	) {
-		$this->hydrator = new PlacementPayloadHydrator();
+		$this->hydrator   = new PlacementPayloadHydrator();
+		$this->appearance = new DemoSeedDashboardAppearance();
 	}//end __construct()
 
 	/**
@@ -145,7 +151,7 @@ class DemoSeedDashboards {
 	 * @return array{0: Dashboard, 1: bool} The persisted dashboard and whether it was created.
 	 */
 	private function upsertDashboard(string $uuid, array $definition): array {
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$now = date(format: 'Y-m-d H:i:s');
 		try {
 			$dashboard = $this->stores->dashboardMapper->findByUuid(uuid: $uuid);
 			$created   = false;
@@ -188,114 +194,13 @@ class DemoSeedDashboards {
 		$dashboard->setSortOrder((int)($definition['sortOrder'] ?? 0));
 		$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 		$dashboard->setReactionsEnabled((int)($definition['reactionsEnabled'] ?? 0));
-		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
+		$dashboard->setUpdatedAt(date(format: 'Y-m-d H:i:s'));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$this->applyLook(dashboard: $dashboard, definition: $definition);
-		$this->applyHierarchies(dashboard: $dashboard, definition: $definition);
-		$this->applyCreateAction(dashboard: $dashboard, definition: $definition);
+		$this->appearance->apply(dashboard: $dashboard, definition: $definition);
 	}//end applyFields()
 
-	/**
-	 * Write the seeded look onto a dashboard: its background colour, its own
-	 * CSS and its conversation switch. Each is written only when the seed
-	 * names it, so a seed without the key keeps the stored value.
-	 *
-	 * @param Dashboard            $dashboard  The dashboard.
-	 * @param array<string, mixed> $definition The seed dashboard.
-	 *
-	 * @return void
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::normaliseHex is a pure helper.
-	 */
-	private function applyLook(Dashboard $dashboard, array $definition): void {
-		// Entity setters resolve through __call, which reads $args[0].
-		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		if (isset($definition['themeBackgroundColor']) === true) {
-			$background = DashboardLook::normaliseHex(colour: (string)$definition['themeBackgroundColor'], field: 'themeBackgroundColor');
-			$dashboard->setThemeBackgroundColor($background);
-		}
 
-		// The dashboard's own CSS (REQ-THM-003), cleaned and scoped to its
-		// region exactly as the look editor stores it; only an explicit value
-		// is written, so a seed without the key keeps the stored one.
-		if (array_key_exists(key: 'customCss', array: $definition) === true) {
-			$sanitiser = new CustomCssSanitiser();
-			$result    = $sanitiser->sanitise(
-				css: (string)$definition['customCss'],
-				scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
-			);
-			$stored = null;
-			if ($result['css'] !== '') {
-				$stored = $result['css'];
-			}
 
-			$dashboard->setCustomCss($stored);
-		}
-
-		// The dashboard's conversation switch (REQ-LEAF-006): only an explicit
-		// value is written, so a seed without the key keeps the stored one.
-		if (array_key_exists(key: 'conversationEnabled', array: $definition) === true) {
-			$dashboard->setConversationEnabled((int)(bool)$definition['conversationEnabled']);
-		}
-
-		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-	}//end applyLook()
-
-	/**
-	 * Write the seed's drill-down hierarchies onto a dashboard, as the importer
-	 * and the showcases do (REQ-CWF-011), so its filter bus names each level.
-	 * Only an explicit value is written.
-	 *
-	 * @param Dashboard            $dashboard  The dashboard.
-	 * @param array<string, mixed> $definition The seed dashboard.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the seed's hierarchies are not valid descriptors.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless validator.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
-	 */
-	private function applyHierarchies(Dashboard $dashboard, array $definition): void {
-		if (array_key_exists(key: 'hierarchies', array: $definition) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setHierarchiesArray((new DashboardHierarchies())->validated(value: $definition['hierarchies']));
-		} catch (InvalidArgumentException $e) {
-			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
-		}
-	}//end applyHierarchies()
-
-	/**
-	 * Write the seed's create action onto a dashboard: what its start page
-	 * lets the reader create (REQ-DCA-002). Only an explicit value is
-	 * written; null clears it.
-	 *
-	 * @param Dashboard            $dashboard  The dashboard.
-	 * @param array<string, mixed> $definition The seed dashboard.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the seed's create action is not valid.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardCreateAction is a stateless validator.
-	 *
-	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
-	 */
-	private function applyCreateAction(Dashboard $dashboard, array $definition): void {
-		if (array_key_exists(key: 'createAction', array: $definition) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setCreateActionArray(DashboardCreateAction::validated(value: $definition['createAction']));
-		} catch (InvalidArgumentException $e) {
-			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
-		}
-	}//end applyCreateAction()
 
 	/**
 	 * Write who a dashboard belongs to and what its audience may do: a

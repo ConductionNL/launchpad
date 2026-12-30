@@ -1,6 +1,6 @@
 <?php
 
- * ImportedDashboardWriter unit tests (REQ-EXIM-011).
+/**
  * ImportedDashboardWriter unit tests (REQ-EXIM-011).
  *
  * @category  Test

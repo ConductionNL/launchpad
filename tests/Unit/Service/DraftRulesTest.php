@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(DraftRules::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RuleEffect::class)]
 class DraftRulesTest extends TestCase {
 
 	private ConditionalServiceInterface&MockObject $rules;

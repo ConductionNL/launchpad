@@ -42,6 +42,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\ActionCaller::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ConditionalRule::class)]
+#[UsesClass(\OCA\LaunchPad\Db\RuleEffect::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\CallerResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
 class RuleApiControllerAddRuleTest extends TestCase {

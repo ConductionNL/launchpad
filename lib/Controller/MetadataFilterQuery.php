@@ -70,32 +70,65 @@ class MetadataFilterQuery {
 	public function fromQueryString(string $query): array {
 		$filters = [];
 		foreach (explode('&', $query) as $pair) {
-			$parts = explode('=', $pair, 2);
-			$name  = urldecode($parts[0]);
-			if (count($parts) !== 2 || str_starts_with($name, 'metadata.') === false) {
+			$filter = $this->filterOf(pair: $pair);
+			if ($filter === null) {
 				continue;
 			}
 
-			$path  = explode('.', substr($name, strlen('metadata.')));
-			$value = urldecode($parts[1]);
-			if ($path[0] === '' || count($path) > 2) {
-				continue;
+			[$key, $value] = $filter;
+			if (is_array($value) === true) {
+				$value = $this->withBound(current: ($filters[$key] ?? null), bound: $value);
 			}
 
-			if (count($path) === 1) {
-				$filters[$path[0]] = $value;
-				continue;
-			}
-
-			$bounds = [];
-			if (is_array($filters[$path[0]] ?? null) === true) {
-				$bounds = $filters[$path[0]];
-			}
-
-			$bounds[$path[1]]   = $value;
-			$filters[$path[0]] = $bounds;
-		}//end foreach
+			$filters[$key] = $value;
+		}
 
 		return $filters;
 	}//end fromQueryString()
+
+	/**
+	 * The field key and filter of one `metadata.<key>=<value>` or
+	 * `metadata.<key>.<bound>=<value>` pair, or null when the pair is not
+	 * such a filter. A bounded filter comes back as `[<bound> => <value>]`.
+	 *
+	 * @param string $pair One `name=value` pair of a raw query string.
+	 *
+	 * @return array{0: string, 1: string|array<string, string>}|null The key and the filter.
+	 *
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	private function filterOf(string $pair): ?array {
+		$parts = explode('=', $pair, 2);
+		$match = [];
+		if (count($parts) !== 2
+			|| preg_match('/^metadata\.([^.]+)(?:\.([^.]*))?\z/', urldecode($parts[0]), $match, PREG_UNMATCHED_AS_NULL) !== 1
+		) {
+			return null;
+		}
+
+		$value = urldecode($parts[1]);
+		if ($match[2] !== null) {
+			return [$match[1], [$match[2] => $value]];
+		}
+
+		return [$match[1], $value];
+	}//end filterOf()
+
+	/**
+	 * A field's bounds with one more bound; a plain value already there is replaced.
+	 *
+	 * @param mixed                $current The field's filter so far, or null.
+	 * @param array<string,string> $bound   The bound to add, by name.
+	 *
+	 * @return array<string, string> The bounds.
+	 *
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	private function withBound(mixed $current, array $bound): array {
+		if (is_array($current) === false) {
+			$current = [];
+		}
+
+		return array_replace($current, $bound);
+	}//end withBound()
 }//end class

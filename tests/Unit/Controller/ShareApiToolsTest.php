@@ -77,7 +77,7 @@ class ShareApiToolsTest extends TestCase {
 		$dispatched = [];
 		$this->toolsRecordingInto(dispatched: $dispatched)->audiencesChanged(dashboardIds: [7, 3, 9]);
 
-		$this->$ids = array_map(static fn (DashboardAudienceChangedEvent $event): int => $event->dashboardId, $dispatched);
+		$ids = array_map(static fn (DashboardAudienceChangedEvent $event): int => $event->dashboardId, $dispatched);
 		$this->assertSame(expected: [7, 3, 9], actual: $ids);
 	}//end testAudiencesChangedDispatchesOneEventPerDashboardInOrder()
 

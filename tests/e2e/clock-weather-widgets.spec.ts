@@ -33,8 +33,7 @@
  *   registered with Nextcloud's dashboard (no IWidget provider in lib/, no
  *   registerWidget call); the types live only in LaunchPad's own registry
  *   under the ids `clock` and `weather` (src/constants/widgetRegistry.js).
- *   The scenario is excluded as never built in spec.md; the test below is
- *   kept as `test.fixme`, untagged, for whoever builds the provider.
+ *   The scenario is excluded as never built in spec.md.
  * - defaults: an unset clock follows the DEVICE zone, not the user's
  *   Nextcloud zone (ClockWidget.vue DEFAULT_CONTENT `timezone: ''`). The
  *   test is written to the scenario and is expected to be red until fixed.
@@ -345,67 +344,6 @@ test.describe('clock widget', () => {
 
 	test.afterAll(async () => {
 		await removeSeededDashboard(admin, dashboard)
-	})
-
-	// NEVER BUILT: nothing registers `launchpad_clock` or `launchpad_weather`
-	// with OCP\Dashboard\IManager — there is no widget provider class in lib/
-	// and no registerWidget call; LaunchPad's own picker offers the types as
-	// `clock` and `weather` (src/constants/widgetRegistry.js:245, :271). The
-	// scenarios `clock-widget-appears-in-discovery` and
-	// `weather-widget-appears-in-discovery` are excluded in spec.md for that
-	// reason; tag this test again once the provider exists.
-	test.fixme('the clock and the weather widget are listed with their id, title and icon', async ({
-		page,
-	}) => {
-		const requested: string[] = []
-		page.on('request', (r) => requested.push(r.url()))
-
-		await gotoLaunchPad(page)
-		// The type is picked in the widget picker (REQ-WDG-010); the window
-		// that opens names it and offers no type select.
-		await page
-			.locator(MORE_MENU)
-			.locator('[data-testid="launchpad-more-menu-trigger"]')
-			.click()
-		await page
-			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
-			.click()
-		const picker = page.getByRole('dialog', { name: /^add widget$/i })
-		await expect(
-			picker.locator('[data-testid="widget-picker-type-clock"]'),
-		).toHaveCount(1)
-		await expect(
-			picker.locator('[data-testid="widget-picker-type-weather"]'),
-		).toHaveCount(1)
-		await chooseAndAdd(
-			picker.locator('[data-testid="widget-picker-type-clock"]'),
-		)
-		const dialog = page.getByRole('dialog', { name: /set up widget/i })
-		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await expect(
-			dialog.locator('[data-testid="widget-type-select"]'),
-		).toHaveCount(0)
-		await expect(dialog.getByLabel('Timezone', { exact: true })).toBeVisible()
-		expect(
-			requested.filter((u) => /clock/i.test(new URL(u).pathname)),
-			'discovering the clock fetches nothing',
-		).toEqual([])
-
-		const listed = await admin.get(
-			'/ocs/v2.php/apps/dashboard/api/v1/widgets?format=json',
-		)
-		expect(listed.status(), await listed.text()).toBe(200)
-		const widgets = (await listed.json()).ocs.data as Record<
-			string,
-			{ id: string; title: string; icon_class?: string; icon_url?: string }
-		>
-		for (const id of ['launchpad_clock', 'launchpad_weather']) {
-			const widget = widgets[id]
-			expect(widget, `${id} is registered`).toBeTruthy()
-			expect(widget.id).toBe(id)
-			expect(widget.title.trim()).not.toBe('')
-			expect(`${widget.icon_class ?? ''}${widget.icon_url ?? ''}`).not.toBe('')
-		}
 	})
 
 	// @e2e clock-weather-widgets::digital-style-configuration
@@ -1042,16 +980,17 @@ test.describe('weather widget', () => {
 				failed.push(`${r.status()} ${r.url()}`)
 			}
 		})
-		const location = `Leusden-${STAMP}`
-		const id = await weatherTile(location)
-		const before = hitsFor(location).length
+		// A placement location is a weather source of its own (Nominatim and
+		// met.no), so the tile without a source has no location.
+		const id = await weatherTile('')
+		const before = hits.length
 		const providerUrl = await readConfig(PROVIDER_URL_KEY)
 		await writeConfig(PROVIDER_URL_KEY, null)
 		try {
 			const res = await admin.get(`${API}/weather/${id}`)
 			expect(res.status(), await res.text()).toBe(200)
 			expect(await res.json()).toEqual({ configured: false })
-			expect(hitsFor(location).length, 'nothing was fetched').toBe(before)
+			expect(hits.length, 'nothing was fetched').toBe(before)
 
 			await gotoLaunchPad(page)
 			const tile = page.locator(`[data-placement-id="${id}"]`)

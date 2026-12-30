@@ -59,6 +59,8 @@ use Throwable;
  *      one service so callers see a single entry point.
  * @SuppressWarnings(PHPMD.TooManyMethods)
  *      Same reason: each step of an install is a small private method.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class DemoShowcasesService {
 	/**

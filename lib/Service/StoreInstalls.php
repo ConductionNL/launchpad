@@ -78,18 +78,34 @@ class StoreInstalls {
 
 		$installs = [];
 		foreach ($decoded as $slug => $entry) {
-			if (is_array($entry) === true && (int)($entry['dashboardId'] ?? 0) > 0) {
-				$installs[(string)$slug] = [
-					'version'       => (string)($entry['version'] ?? ''),
-					'dashboardId'   => (int)$entry['dashboardId'],
-					'dashboardUuid' => (string)($entry['dashboardUuid'] ?? ''),
-					'placementIds'  => self::ids(value: ($entry['placementIds'] ?? [])),
-				];
+			$install = self::install(entry: $entry);
+			if ($install !== null) {
+				$installs[(string)$slug] = $install;
 			}
 		}
 
 		return $installs;
 	}//end all()
+
+	/**
+	 * One stored install, or null when it names no dashboard.
+	 *
+	 * @param mixed $entry The stored entry.
+	 *
+	 * @return array{version: string, dashboardId: int, dashboardUuid: string, placementIds: list<int>}|null
+	 */
+	private static function install(mixed $entry): ?array {
+		if (is_array($entry) === false || (int)($entry['dashboardId'] ?? 0) <= 0) {
+			return null;
+		}
+
+		return [
+			'version'       => (string)($entry['version'] ?? ''),
+			'dashboardId'   => (int)$entry['dashboardId'],
+			'dashboardUuid' => (string)($entry['dashboardUuid'] ?? ''),
+			'placementIds'  => self::ids(value: ($entry['placementIds'] ?? [])),
+		];
+	}//end install()
 
 	/**
 	 * Record that an install of this item and version created this dashboard.
@@ -201,37 +217,58 @@ class StoreInstalls {
 	 */
 	public function annotate(array $cards): array {
 		$installs = $this->all();
-		$links = $this->links;
 
 		return array_map(
-			static function (mixed $card) use ($installs, $links): mixed {
-				if (is_array($card) === false) {
-					return $card;
-				}
-
-				$install = $installs[(string)($card['slug'] ?? '')] ?? null;
-				if ($install === null) {
-					return $card + ['installed' => false, 'updateAvailable' => false, 'status' => 'available'];
-				}
-
-				$newer = version_compare((string)($card['version'] ?? ''), $install['version'], '>');
-				$status = 'installed';
-				if ($newer === true) {
-					$status = 'update';
-				}
-
-				return $card + [
-					'installed'            => true,
-					'installedVersion'     => $install['version'],
-					'installedDashboardId' => $install['dashboardId'],
-					'openUrl'              => ($links?->openUrl(uuid: $install['dashboardUuid']) ?? ''),
-					'updateAvailable'      => $newer,
-					'status'               => $status,
-				];
-			},
+			fn (mixed $card): mixed => $this->annotated(card: $card, installs: $installs),
 			$cards
 		);
 	}//end annotate()
+
+	/**
+	 * One card with its install state; a card that is not an array passes through.
+	 *
+	 * @param mixed                                                                  $card     The register's card.
+	 * @param array<string, array{version: string, dashboardId: int, dashboardUuid: string}> $installs The installs by slug.
+	 *
+	 * @return mixed The card with its state.
+	 */
+	private function annotated(mixed $card, array $installs): mixed {
+		if (is_array($card) === false) {
+			return $card;
+		}
+
+		$install = $installs[(string)($card['slug'] ?? '')] ?? null;
+		if ($install === null) {
+			return $card + ['installed' => false, 'updateAvailable' => false, 'status' => 'available'];
+		}
+
+		return $card + $this->installedState(cardVersion: (string)($card['version'] ?? ''), install: $install);
+	}//end annotated()
+
+	/**
+	 * The state fields of an installed card: Update when the card's version is newer, else Installed.
+	 *
+	 * @param string                                                         $cardVersion The register's version of the item.
+	 * @param array{version: string, dashboardId: int, dashboardUuid: string} $install     The install.
+	 *
+	 * @return array<string, mixed> The state fields.
+	 */
+	private function installedState(string $cardVersion, array $install): array {
+		$newer  = version_compare($cardVersion, $install['version'], '>');
+		$status = 'installed';
+		if ($newer === true) {
+			$status = 'update';
+		}
+
+		return [
+			'installed'            => true,
+			'installedVersion'     => $install['version'],
+			'installedDashboardId' => $install['dashboardId'],
+			'openUrl'              => ($this->links?->openUrl(uuid: $install['dashboardUuid']) ?? ''),
+			'updateAvailable'      => $newer,
+			'status'               => $status,
+		];
+	}//end installedState()
 
 	/**
 	 * Write the map.

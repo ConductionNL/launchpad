@@ -29,6 +29,23 @@ use OCP\DB\Types;
  */
 class RoleFeaturePermissionTableBuilder {
 	/**
+	 * The table's columns, in order: name, type and options.
+	 *
+	 * @var array<int, array{0: string, 1: string, 2: array<string, mixed>}>
+	 */
+	private const COLUMNS = [
+		['id', Types::BIGINT, ['autoincrement' => true, 'notnull' => true, 'unsigned' => true]],
+		['name', Types::STRING, ['notnull' => true, 'length' => 255]],
+		['description', Types::TEXT, ['notnull' => false]],
+		['group_id', Types::STRING, ['notnull' => true, 'length' => 255]],
+		['allowed_widgets', Types::TEXT, ['notnull' => false]],
+		['denied_widgets', Types::TEXT, ['notnull' => false]],
+		['priority_weights', Types::TEXT, ['notnull' => false]],
+		['created_at', Types::STRING, ['notnull' => false, 'length' => 32]],
+		['updated_at', Types::STRING, ['notnull' => false, 'length' => 32]],
+	];
+
+	/**
 	 * Create the table when missing.
 	 *
 	 * @param ISchemaWrapper $schema The schema wrapper.
@@ -54,75 +71,9 @@ class RoleFeaturePermissionTableBuilder {
 	 * @return void
 	 */
 	private static function addColumns($table): void {
-		$table->addColumn(
-			name: 'id',
-			typeName: Types::BIGINT,
-			options: [
-				'autoincrement' => true,
-				'notnull' => true,
-				'unsigned' => true,
-			]
-		);
-		$table->addColumn(
-			name: 'name',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			name: 'description',
-			typeName: Types::TEXT,
-			options: [
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			name: 'group_id',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => true,
-				'length' => 255,
-			]
-		);
-		$table->addColumn(
-			name: 'allowed_widgets',
-			typeName: Types::TEXT,
-			options: [
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			name: 'denied_widgets',
-			typeName: Types::TEXT,
-			options: [
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			name: 'priority_weights',
-			typeName: Types::TEXT,
-			options: [
-				'notnull' => false,
-			]
-		);
-		$table->addColumn(
-			name: 'created_at',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => false,
-				'length' => 32,
-			]
-		);
-		$table->addColumn(
-			name: 'updated_at',
-			typeName: Types::STRING,
-			options: [
-				'notnull' => false,
-				'length' => 32,
-			]
-		);
+		foreach (self::COLUMNS as [$name, $type, $options]) {
+			$table->addColumn(name: $name, typeName: $type, options: $options);
+		}
 	}//end addColumns()
 
 	/**

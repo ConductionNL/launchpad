@@ -585,6 +585,46 @@ describe('LaunchpadMoreMenu', () => {
 		wrapper.unmount()
 	})
 
+	it('keeps New from a template below the list with New dashboard, not among the dashboards (REQ-SHELL-015)', async () => {
+		const wrapper = await openMenu({
+			dashboards: [
+				{
+					id: 'dashboard-1',
+					label: 'Vandaag',
+					checked: true,
+					favourite: false,
+					onToggleFavourite: vi.fn(),
+				},
+				{ id: 'new-dashboard', label: 'New dashboard', onClick: vi.fn() },
+				{
+					id: 'new-from-template',
+					label: 'New from a template',
+					onClick: vi.fn(),
+				},
+				{
+					id: 'all-dashboards',
+					label: 'Less',
+					keepOpen: true,
+					expanded: true,
+				},
+			],
+		})
+		const list = wrapper.find(
+			'[data-testid="launchpad-more-menu-dashboard-list"]',
+		)
+		expect(
+			list
+				.find('[data-testid="launchpad-more-menu-item-new-from-template"]')
+				.exists(),
+		).toBe(false)
+		expect(
+			wrapper
+				.find('[data-testid="launchpad-more-menu-item-new-from-template"]')
+				.classes(),
+		).toContain('lp-more-menu__foot')
+		wrapper.unmount()
+	})
+
 	it('puts a divider between the two Powered by logos (board LpMore)', async () => {
 		const wrapper = await openMenu()
 		const footer = wrapper.find('[data-testid="more-menu-footer"]')

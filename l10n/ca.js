@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "El text de l'encapçalament és obligatori",
     "Section" : "Secció",
     "Section heading" : "Encapçalament de la secció",
+    "Section heading {title}" : "Encapçalament de la secció {title}",
     "{heading} divider" : "Separador {heading}",
     "Folder breadcrumb" : "Ruta de navegació de la carpeta",
     "Root" : "Arrel",

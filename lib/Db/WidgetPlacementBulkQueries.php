@@ -1,0 +1,329 @@
+<?php
+
+/**
+ * WidgetPlacementBulkQueries
+ *
+ * The listing, deleting, repositioning, cloning and counting queries of
+ * WidgetPlacementMapper, kept in a trait so the mapper stays within the
+ * public-method limit.
+ *
+ * @category  Database
+ * @package   OCA\LaunchPad\Db
+ * @author    Conduction b.v. <info@conduction.nl>
+ * @copyright 2026 Conduction b.v.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ * @version   GIT:auto
+ * @link      https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\LaunchPad\Db;
+
+use DateTime;
+use InvalidArgumentException;
+use OCP\AppFramework\Db\Entity;
+use OCP\DB\QueryBuilder\IParameter;
+use OCP\DB\QueryBuilder\IQueryBuilder;
+
+/**
+ * Bulk queries on widget placements. Used by WidgetPlacementMapper, which
+ * supplies the QBMapper base, the column-match query trait and the placement
+ * field copy.
+ */
+trait WidgetPlacementBulkQueries {
+
+	/**
+	 * Return every widget placement in the instance, unfiltered.
+	 *
+	 * Used by {@see \OCA\LaunchPad\Service\HealthPingService::refreshDuePlacements()}
+	 * to discover ping-enabled tiles: the `healthPingEnabled` flag lives in
+	 * the generic `content` JSON blob rather than under a dedicated widget
+	 * id (a tile placement's `widget_id` is a per-instance value like
+	 * `tile-<uniqid>`, not a fixed constant), so enumeration cannot be
+	 * narrowed at the SQL layer the way {@see self::findByWidgetId()}
+	 * narrows the news widget. The caller filters in PHP via
+	 * `getContentArray()['healthPingEnabled']`.
+	 *
+	 * @return WidgetPlacement[] Every placement.
+	 * @spec   openspec/specs/service-health-ping/spec.md
+	 */
+	public function findAll(): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')
+			->from(from: $this->getTableName())
+			->orderBy(sort: 'id', order: 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findAll()
+
+	/**
+	 * Find every placement carrying a given `announcementKey`, across all
+	 * dashboards. Backs the read-receipt report's audience resolution: the
+	 * blueprint (template) placement and every cloned recipient placement
+	 * share one key (REQ-ACK-004, design D2).
+	 *
+	 * @param string $announcementKey The stable announcement identity.
+	 *
+	 * Ordered by id, oldest first: without a template, the report's author is
+	 * the owner of the first placement that carried the key, and only the id
+	 * says which that is. Without the order PostgreSQL returns an updated row
+	 * last, so the author's own edit handed the report to a later copy's owner.
+	 *
+	 * @return WidgetPlacement[] The matching placements (may be empty), oldest first.
+	 * @spec   openspec/changes/dashboard-acknowledgements/specs/dashboard-acknowledgements/spec.md
+	 */
+	public function findByAnnouncementKey(string $announcementKey): array {
+		$qb = $this->selectWhere(match: ['announcement_key' => $announcementKey])
+			->orderBy(sort: 'id', order: 'ASC');
+
+		return $this->findEntities(query: $qb);
+	}//end findByAnnouncementKey()
+
+	/**
+	 * Delete all placements for a dashboard.
+	 *
+	 * @param int $dashboardId The dashboard ID.
+	 *
+	 * @return void
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function deleteByDashboardId(int $dashboardId): void {
+		$this->deleteRulesOfPlacementsWhere(column: 'dashboard_id', value: $dashboardId);
+		$qb = $this->deleteWhere(match: ['dashboard_id' => $dashboardId]);
+
+		$qb->executeStatement();
+	}//end deleteByDashboardId()
+
+	/**
+	 * Delete a placement together with its conditional rules (REQ-VIS-011).
+	 *
+	 * @param Entity $entity The placement.
+	 *
+	 * @return WidgetPlacement The deleted placement.
+	 *
+	 * @throws InvalidArgumentException When the entity is not a widget placement.
+	 *
+	 * @spec openspec/specs/conditional-visibility/spec.md#requirement-rule-cascade-deletion-req-vis-011
+	 */
+	#[\Override]
+	public function delete(Entity $entity): Entity {
+		if (($entity instanceof WidgetPlacement) === false) {
+			throw new InvalidArgumentException(message: 'WidgetPlacementMapper deletes widget placements only');
+		}
+
+		$this->deleteRulesOfPlacementsWhere(column: 'id', value: (int)$entity->getId());
+
+		return parent::delete(entity: $entity);
+	}//end delete()
+
+	/**
+	 * Delete the conditional rules of the placements whose `$column`
+	 * equals `$value`, before those placements are deleted: the rules
+	 * table has no foreign key to cascade on.
+	 *
+	 * @param string $column The placement column to match (`id` or `dashboard_id`).
+	 * @param int    $value  The value it must have.
+	 *
+	 * @return void
+	 */
+	private function deleteRulesOfPlacementsWhere(string $column, int $value): void {
+		$qb = $this->db->getQueryBuilder();
+		$qb->delete(delete: 'launchpad_conditional_rules')
+			->where(
+				$qb->expr()->in(
+					x: 'widget_placement_id',
+					y: $qb->createFunction(
+						call: '(SELECT `id` FROM `*PREFIX*launchpad_widget_placements` WHERE `' . $column . '` = '
+							. (string)$qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT) . ')'
+					)
+				)
+			);
+
+		$qb->executeStatement();
+	}//end deleteRulesOfPlacementsWhere()
+
+	/**
+	 * Update grid positions for multiple placements.
+	 *
+	 * @param array $updates Array of position updates.
+	 *
+	 * @return void
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function updatePositions(array $updates): void {
+		foreach ($updates as $update) {
+			$this->updatePosition(update: $update);
+		}
+	}//end updatePositions()
+
+	/**
+	 * Write the grid position of one placement and stamp `updated_at`.
+	 *
+	 * Missing coordinates default to 0, missing sizes to 4.
+	 *
+	 * @param mixed $update One `{id, gridX?, gridY?, gridWidth?, gridHeight?}` entry
+	 *                      (untyped like the incoming list, so a malformed entry
+	 *                      fails exactly where it always did).
+	 *
+	 * @return void
+	 */
+	private function updatePosition(mixed $update): void {
+		$columns = [
+			'grid_x' => ($update['gridX'] ?? 0),
+			'grid_y' => ($update['gridY'] ?? 0),
+			'grid_width' => ($update['gridWidth'] ?? 4),
+			'grid_height' => ($update['gridHeight'] ?? 4),
+		];
+
+		$qb = $this->db->getQueryBuilder();
+		$qb->update(update: $this->getTableName());
+		foreach ($columns as $column => $value) {
+			$qb->set(key: $column, value: $this->intParameter(qb: $qb, value: $value));
+		}
+
+		// Every position write raises the widget's version, so a colleague's
+		// per-widget save made on the older version is refused
+		// (building-edit-a-dashboard-together, task 1.2).
+		$qb->set(key: 'version', value: $qb->createFunction(call: $qb->getColumnName(column: 'version') . ' + 1'));
+		$qb->set(
+			key: 'updated_at',
+			value: $qb->createNamedParameter(value: new DateTime(), type: IQueryBuilder::PARAM_DATETIME_MUTABLE)
+		)->where(
+			$qb->expr()->eq(x: 'id', y: $this->intParameter(qb: $qb, value: $update['id']))
+		);
+
+		$qb->executeStatement();
+	}//end updatePosition()
+
+	/**
+	 * Bind an integer value on the given builder.
+	 *
+	 * @param IQueryBuilder $qb    The builder the value is bound on.
+	 * @param mixed         $value The value.
+	 *
+	 * @return IParameter The named parameter, kept as a parameter so the
+	 *                    builder does not quote it as a column name.
+	 */
+	private function intParameter(IQueryBuilder $qb, mixed $value): IParameter {
+		return $qb->createNamedParameter(value: $value, type: IQueryBuilder::PARAM_INT);
+	}//end intParameter()
+
+	/**
+	 * Raise a widget's version by one, only when it is still the version the editor saw.
+	 *
+	 * One statement compares and raises, so of two saves on the same version
+	 * exactly one wins.
+	 *
+	 * @param int $id       The placement id.
+	 * @param int $expected The version the editor's change was made on.
+	 *
+	 * @return bool True when the version was claimed; false when a colleague saved first.
+	 *
+	 * @spec openspec/specs/dashboard-co-editing/spec.md
+	 */
+	public function claimVersion(int $id, int $expected): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->update(update: $this->getTableName())
+			->set(key: 'version', value: $qb->createNamedParameter(value: $expected + 1, type: IQueryBuilder::PARAM_INT))
+			->where($qb->expr()->eq(x: 'id', y: $qb->createNamedParameter(value: $id, type: IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq(x: 'version', y: $qb->createNamedParameter(value: $expected, type: IQueryBuilder::PARAM_INT)));
+
+		return $qb->executeStatement() === 1;
+	}//end claimVersion()
+
+	/**
+	 * Clone all placements from one dashboard to another.
+	 *
+	 * Reads the source rows via {@see self::findByDashboardId()} and
+	 * inserts a new row per source under `$targetDashboardId`. All
+	 * widget-, tile-, style- and grid-fields are byte-for-byte copied
+	 * (REQ-DASH-020) — including resource URL fields like `tileIcon`
+	 * which intentionally point at the same shared resource record
+	 * (REQ-DASH-022). The new rows receive fresh `id`, `dashboardId`
+	 * pointing at the target, and `createdAt` / `updatedAt` set to now.
+	 *
+	 * Used by {@see \OCA\LaunchPad\Service\DashboardService::forkAsPersonal()}
+	 * inside a single transaction — any DB exception thrown here MUST
+	 * be left to bubble so the caller can roll back.
+	 *
+	 * @param int $sourceDashboardId The source dashboard ID.
+	 * @param int $targetDashboardId The destination dashboard ID.
+	 *
+	 * @return int The number of placements cloned.
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function cloneToDashboard(
+		int $sourceDashboardId,
+		int $targetDashboardId,
+	): int {
+		$rows = $this->findByDashboardId(dashboardId: $sourceDashboardId);
+		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$count = 0;
+		$copy = new PlacementCopy();
+
+		foreach ($rows as $row) {
+			$clone = new WidgetPlacement();
+			// Force the new dashboard id — the rest of the fields are
+			// byte-for-byte copies of the source row.
+			$clone->setDashboardId($targetDashboardId);
+			$copy->into(row: $row, clone: $clone);
+			$clone->setCreatedAt($now);
+			$clone->setUpdatedAt($now);
+
+			$this->insert(entity: $clone);
+			$count++;
+		}//end foreach
+
+		return $count;
+	}//end cloneToDashboard()
+
+	/**
+	 * Count widget placements for a dashboard (REQ-TMPL-014).
+	 *
+	 * Used by the gallery serialiser so the response includes the
+	 * `widgetCount` field without fetching the full placement entities
+	 * (the gallery is a list view; widget bodies are not included).
+	 *
+	 * @param int $dashboardId The dashboard ID.
+	 *
+	 * @return int The number of placements (0 when none).
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function countByDashboardId(int $dashboardId): int {
+		return $this->countWhere(match: ['dashboard_id' => $dashboardId]);
+	}//end countByDashboardId()
+
+	/**
+	 * Count widget placements for many dashboards in one query per chunk
+	 * (REQ-TMPL-014), so the gallery does not ask once per template.
+	 *
+	 * @param int[] $dashboardIds The dashboard IDs.
+	 *
+	 * @return array<int,int> Placement count per dashboard ID; an ID
+	 *                        without placements is absent.
+	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
+	 */
+	public function countByDashboardIds(array $dashboardIds): array {
+		$counts = [];
+		foreach (array_chunk(array_values(array_unique($dashboardIds)), 1000) as $chunk) {
+			$qb = $this->db->getQueryBuilder();
+			$qb->select('dashboard_id')
+				->selectAlias($qb->func()->count('*'), 'cnt')
+				->from($this->getTableName())
+				->where($qb->expr()->in('dashboard_id', $qb->createNamedParameter($chunk, IQueryBuilder::PARAM_INT_ARRAY)))
+				->groupBy('dashboard_id');
+			$cursor = $qb->executeQuery();
+			while (($row = $cursor->fetch()) !== false) {
+				$counts[(int)$row['dashboard_id']] = (int)$row['cnt'];
+			}
+
+			$cursor->closeCursor();
+		}
+
+		return $counts;
+	}//end countByDashboardIds()
+}//end trait

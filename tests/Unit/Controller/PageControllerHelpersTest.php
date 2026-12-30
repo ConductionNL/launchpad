@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\ActiveDashboardResolver;
 use OCA\LaunchPad\Controller\PageController;
 use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\ViewerApps;
@@ -62,6 +63,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActiveDashboardResolver::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -71,6 +73,8 @@ class PageControllerHelpersTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 	private RoleFeaturePermissionService&MockObject $roles;
 	private PageController $controller;
+	private PageSources $sources;
+	private PageSettingsSources $settingsSources;
 
 	protected function setUp(): void {
 		$this->widgets = $this->createMock(WidgetService::class);
@@ -80,16 +84,13 @@ class PageControllerHelpersTest extends TestCase {
 		$this->tree = $this->createMock(DashboardTreeService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->roles = $this->createMock(RoleFeaturePermissionService::class);
-		$this->controller = new PageController(
-			request: $this->createMock(IRequest::class),
-			sources: new PageSources(
-				initialState: $this->createMock(IInitialState::class),
-				widgetService: $this->widgets,
-				dashboards: new PageDashboards(dashboardService: $this->dashboards),
-				adminTemplateService: $this->templates
-			),
-			userSession: $this->session,
-			settings: new PageSettingsSources(
+		$this->sources = new PageSources(
+			initialState: $this->createMock(IInitialState::class),
+			widgetService: $this->widgets,
+			dashboards: new PageDashboards(dashboardService: $this->dashboards),
+			adminTemplateService: $this->templates
+		);
+		$this->settingsSources = new PageSettingsSources(
 				roleFeaturePerm: $this->roles,
 				treeService: $this->tree,
 				logger: $this->logger,
@@ -97,8 +98,17 @@ class PageControllerHelpersTest extends TestCase {
 				publicStartPage: $this->createMock(\OCA\LaunchPad\Service\PublicStartPage::class),
 				urlGenerator: $this->createMock(\OCP\IURLGenerator::class),
 				searchShortcuts: $this->createMock(\OCA\LaunchPad\Service\SearchShortcutService::class)
-			)
 		);
+		$this->controller = new PageController(
+			request: $this->createMock(IRequest::class),
+			sources: $this->sources,
+			userSession: $this->session,
+			settings: $this->settingsSources
+		);
+	}
+
+	private function resolve(string $method, mixed ...$args): mixed {
+		return (new ActiveDashboardResolver($this->sources, $this->settingsSources))->{$method}(...$args);
 	}
 
 	private function call(string $method, mixed ...$args): mixed {
@@ -245,7 +255,7 @@ class PageControllerHelpersTest extends TestCase {
 			'dashboardSource' => Dashboard::SOURCE_GROUP,
 			'layout' => [],
 			'deepLinkPath' => '',
-		], $this->call('describeActive', null, 'alice'));
+		], $this->resolve('describe', null, 'alice'));
 	}
 
 	public function testActiveDashboardCarriesItsLayoutAndPath(): void {
@@ -257,7 +267,7 @@ class PageControllerHelpersTest extends TestCase {
 
 		$this->roles->expects($this->never())->method('hideUnpermittedPlacements');
 
-		$state = $this->call('describeActive', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_USER], '');
+		$state = $this->resolve('describe', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_USER], '');
 
 		$this->assertSame('uuid-5', $state['activeDashboardId']);
 		$this->assertSame(Dashboard::SOURCE_USER, $state['dashboardSource']);
@@ -277,7 +287,7 @@ class PageControllerHelpersTest extends TestCase {
 			->with([$placement->jsonSerialize()], 'alice')
 			->willReturn($hidden);
 
-		$state = $this->call('describeActive', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_GROUP], 'alice');
+		$state = $this->resolve('describe', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_GROUP], 'alice');
 
 		$this->assertSame($hidden, $state['layout']);
 	}
@@ -291,7 +301,7 @@ class PageControllerHelpersTest extends TestCase {
 				['uuid' => 'uuid-5', 'message' => 'cycle']
 			);
 
-		$this->assertSame('', $this->call('computeDeepLinkPath', $this->dashboard(5, 'uuid-5')));
+		$this->assertSame('', $this->resolve('pathOf', $this->dashboard(5, 'uuid-5')));
 	}
 
 	public function testWithoutDeepLinkTheDefaultResolverPicksTheDashboard(): void {
@@ -356,7 +366,7 @@ class PageControllerHelpersTest extends TestCase {
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
-		$this->assertNull(actual: $this->call('resolveDeepLink', 'alice', 'dashboards/uuid-9', $visible));
+		$this->assertNull(actual: $this->resolve('deepLink', 'alice', 'dashboards/uuid-9', $visible));
 	}//end testUnknownDashboardAddressFallsThroughToTheSlugChain()
 
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {
@@ -378,7 +388,7 @@ class PageControllerHelpersTest extends TestCase {
 		$this->tree->method('resolvePath')->willReturn(null);
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
-		$this->assertNull($this->call('resolveDeepLink', 'alice', 'nowhere'));
+		$this->assertNull($this->resolve('deepLink', 'alice', 'nowhere'));
 	}
 
 	public function testDeepLinkResolutionFailureIsLoggedAndYieldsNull(): void {
@@ -390,7 +400,7 @@ class PageControllerHelpersTest extends TestCase {
 				['path' => '../x', 'message' => 'bad path']
 			);
 
-		$this->assertNull($this->call('resolveDeepLink', 'alice', '../x'));
+		$this->assertNull($this->resolve('deepLink', 'alice', '../x'));
 	}
 
 	public function testWorkspacePolicyAllowsTheEmbedAndTileHosts(): void {

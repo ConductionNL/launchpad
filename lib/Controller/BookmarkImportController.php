@@ -27,7 +27,7 @@ use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Exception\QuotaExceededException;
 use OCA\LaunchPad\Service\BookmarkImportPlan;
 use OCA\LaunchPad\Service\PermissionService;
-use OCA\LaunchPad\Service\WidgetService;
+use OCA\LaunchPad\Service\BookmarkPlacementImporter;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -45,16 +45,16 @@ class BookmarkImportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param IRequest          $request           The request.
-	 * @param WidgetService     $widgetService     Creates the placements.
-	 * @param PermissionService $permissionService Whether the user may add to the dashboard.
-	 * @param ActorResponses $context Holds the actor, userId and responseHelper.
+	 * @param IRequest                  $request           The request.
+	 * @param BookmarkPlacementImporter $importer          Creates the placements.
+	 * @param PermissionService         $permissionService Whether the user may add to the dashboard.
+	 * @param ActorResponses            $context           Holds the actor, userId and responseHelper.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly WidgetService $widgetService,
+		private readonly BookmarkPlacementImporter $importer,
 		private readonly PermissionService $permissionService,
 		private readonly ActorResponses $context,
 	) {
@@ -118,7 +118,7 @@ class BookmarkImportController extends Controller {
 	 */
 	private function answer(int $dashboardId, BookmarkImportPlan $plan): JSONResponse {
 		if ($this->request->getParam('draft') === true) {
-			$this->widgetService->assertImportFits(dashboardId: $dashboardId, plan: $plan);
+			$this->importer->assertImportFits(dashboardId: $dashboardId, plan: $plan);
 			return $this->context->responseHelper->success(
 				data: [
 					'placements' => $plan->draftPlacements(bottom: max(0, (int)$this->request->getParam('bottom', 0))),
@@ -127,7 +127,7 @@ class BookmarkImportController extends Controller {
 			);
 		}
 
-		$created = $this->widgetService->importBookmarks(dashboardId: $dashboardId, plan: $plan);
+		$created = $this->importer->importBookmarks(dashboardId: $dashboardId, plan: $plan);
 		return $this->context->responseHelper->success(
 			data: [
 				'placements' => $this->context->responseHelper->serializeList(entities: $created),

@@ -75,7 +75,7 @@ class WidgetApiControllerGuardGoldenTest extends TestCase {
 				continue;
 			}
 			$body = implode('', array_slice($lines, $method->getStartLine() - 1, $method->getEndLine() - $method->getStartLine() + 1));
-			if (preg_match('/requireAction|Not authenticated|actionRefusal\(|deny[A-Z]/', $body) !== 1) {
+			if (preg_match('/requireAction|Not authenticated|actionRefusal\(|deny[A-Z]|->dataEndpoints\(\)|new PlacementUpdateEndpoint|new PlacementRemovalEndpoint/', $body) !== 1) {
 				continue;
 			}
 			foreach (self::SCENARIOS as $scenario) {

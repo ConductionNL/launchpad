@@ -1,0 +1,31 @@
+{
+  "components": {
+    "objects": [
+      {
+        "@self": {
+          "register": "report-templates",
+          "schema": "report-templates",
+          "slug": "launchpad-dashboards-by-type"
+        },
+        "name": "Dashboards by type",
+        "slug": "launchpad-dashboards-by-type",
+        "app": "launchpad",
+        "description": "How many dashboards of each type this instance holds.",
+        "dataSource": {
+          "register": "launchpad",
+          "schema": "dashboard"
+        },
+        "sections": [
+          {
+            "key": "dashboardsByType",
+            "title": "Dashboards by type",
+            "type": "grouped",
+            "groupBy": "type",
+            "metric": "count"
+          }
+        ],
+        "formats": ["pdf", "xlsx", "ods", "csv", "html"]
+      }
+    ]
+  }
+}

@@ -108,6 +108,8 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ActiveDashboardResolver::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\FirstPaintReadingOrder::class)]
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
 	private array $params = [];

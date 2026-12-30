@@ -278,7 +278,7 @@ class WidgetPlacementMapperCoverageTest extends TestCase {
 	public function testDeleteByDashboardUuidUsesBoundSubSelect(): void {
 		$deleted = $this->mapper()->deleteByDashboardUuid('uuid-1');
 
-		$sub = '(SELECT id FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = :p1)';
+		$sub = '(SELECT `id` FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = :p1)';
 		$this->assertSame(
 			[
 				'qb1 new',

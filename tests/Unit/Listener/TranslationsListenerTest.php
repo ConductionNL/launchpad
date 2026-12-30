@@ -18,6 +18,7 @@ use OCA\LaunchPad\Db\DashboardTranslationMapper;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\TranslationsListener;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -26,6 +27,7 @@ use RuntimeException;
  * Deleting a dashboard deletes its translation rows, and a failure never escapes.
  */
 #[CoversClass(\OCA\LaunchPad\Listener\TranslationsListener::class)]
+#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
 class TranslationsListenerTest extends TestCase {
 
 	/**

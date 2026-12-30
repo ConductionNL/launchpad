@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\AppRequestMapper;
 use OCA\LaunchPad\Db\CatalogueApp;
 use OCA\LaunchPad\Db\CatalogueAppMapper;
 use OCA\LaunchPad\Service\AdminTemplateService;
+use OCA\LaunchPad\Service\CatalogueDemoSeeder;
 use OCA\LaunchPad\Service\CatalogueService;
 use OCP\IGroup;
 use OCP\IGroupManager;
@@ -484,15 +485,16 @@ class CatalogueServiceTest extends TestCase {
 	 */
 	public function testTheDemoEntriesSeedAnEmptyCatalogueOnce(): void {
 		$service = $this->service();
+		$seeder  = new CatalogueDemoSeeder(catalogue: $service);
 
-		$this->assertSame(4, $service->seedDemoEntries());
+		$this->assertSame(4, $seeder->seed());
 		$this->assertSame(
 			['Zaaksysteem', 'Personeelsportaal', 'Bestanden', 'Agenda'],
 			array_map(static fn (CatalogueApp $a): string => $a->getName(), $service->listAll())
 		);
 		$this->assertSame(['files', 'calendar'], [$this->apps[3]->getLinkValue(), $this->apps[4]->getLinkValue()]);
 		$this->assertSame([], $this->apps[1]->getTargetGroupList());
-		$this->assertSame(0, $service->seedDemoEntries());
+		$this->assertSame(0, $seeder->seed());
 		$this->assertCount(4, $this->apps);
 	}//end testTheDemoEntriesSeedAnEmptyCatalogueOnce()
 	/**

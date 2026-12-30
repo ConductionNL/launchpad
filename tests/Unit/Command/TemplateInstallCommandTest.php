@@ -124,7 +124,7 @@ class TemplateInstallCommandTest extends TestCase {
 		self::assertStringContainsString('Already installed: template mijn-werkdag', $display);
 		self::assertStringContainsString('Groups: (none). Default for everyone: no.', $display);
 		self::assertStringContainsString('decidesk', $display);
-		self::assertStringContainsString('Personal dashboards are off. Members will see this template read-only', $display);
+		self::assertStringContainsString('Personal dashboards are off, so members cannot start a dashboard from this template.', $display);
 	}
 
 	public function testAnUnknownGroupExitsOne(): void {
@@ -262,8 +262,8 @@ class TemplateInstallCommandTest extends TestCase {
 			. "Groups: (none). Default for everyone: no.\n"
 			. "No app on this instance registers these widgets, so they will show empty: decidesk, pipelinq\n"
 			. "Its lists read these registers: dossiq, pipelinq. A list whose register is not on this instance is hidden for members.\n"
-			. "Personal dashboards are off. Members will see this template read-only and its compulsory widgets have no effect."
-			. " Turn on \"allow personal dashboards\" in the Launchpad admin settings to give each member their own copy.\n",
+			. "Personal dashboards are off, so members cannot start a dashboard from this template."
+			. " Turn on \"allow personal dashboards\" in the Launchpad admin settings so they can choose it in New from a template.\n",
 			$tester->getDisplay()
 		);
 	}

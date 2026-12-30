@@ -472,8 +472,8 @@ class PageControllerIndexTest extends TestCase {
 	}//end testTheVisibleListIsReadOnceWhenItHoldsTheOpenedDashboard()
 
 	/**
-	 * A dashboard the resolver created (a first-time user's template copy,
-	 * REQ-TMPL-019) is not in the list read before it, so the list is read
+	 * A dashboard the resolver created (a first-time user's new dashboard,
+	 * REQ-DASH-018) is not in the list read before it, so the list is read
 	 * again and the switcher holds the copy.
 	 *
 	 * @return void

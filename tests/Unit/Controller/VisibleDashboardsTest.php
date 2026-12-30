@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The visible list is read again only when it misses the opened dashboard.
  *
- * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-019-a-member-is-shown-their-template-on-the-first-visit
+ * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
  */
 final class VisibleDashboardsTest extends TestCase {
 

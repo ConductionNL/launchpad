@@ -31,8 +31,8 @@ use OCP\DB\QueryBuilder\IQueryBuilder;
 
 /**
  * Bulk queries on widget placements. Used by WidgetPlacementMapper, which
- * supplies the QBMapper base, the column-match and orphan query traits, the
- * ORPHAN_LINK constant and the placement field copy.
+ * supplies the QBMapper base, the column-match query trait and the placement
+ * field copy.
  */
 trait WidgetPlacementBulkQueries {
 
@@ -145,36 +145,6 @@ trait WidgetPlacementBulkQueries {
 
 		$qb->executeStatement();
 	}//end deleteRulesOfPlacementsWhere()
-
-	/**
-	 * Delete all placements for a dashboard identified by UUID.
-	 *
-	 * Used by the cascade-event listener path where only the UUID is
-	 * available (the int ID is not carried by DashboardDeletedEvent).
-	 * Executes a sub-select to translate UUID → id so no additional
-	 * mapper is required in the listener. C4 fix (REQ-CSC-003).
-	 *
-	 * @param string $dashboardUuid The dashboard UUID.
-	 *
-	 * @return int The number of rows deleted.
-	 *
-	 * @spec openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 */
-	public function deleteByDashboardUuid(string $dashboardUuid): int {
-		$qb = $this->db->getQueryBuilder();
-		$qb->delete(delete: $this->getTableName())
-			->where(
-				$qb->expr()->in(
-					x: 'dashboard_id',
-					y: $qb->createFunction(
-						call: '(SELECT id FROM `*PREFIX*launchpad_dashboards` WHERE `uuid` = '
-							. (string)$qb->createNamedParameter(value: $dashboardUuid) . ')'
-					)
-				)
-			);
-
-		return $qb->executeStatement();
-	}//end deleteByDashboardUuid()
 
 	/**
 	 * Update grid positions for multiple placements.
@@ -310,37 +280,6 @@ trait WidgetPlacementBulkQueries {
 
 		return $count;
 	}//end cloneToDashboard()
-
-	/**
-	 * Count placement rows whose `dashboard_id` no longer points at
-	 * any row in `launchpad_dashboards`.
-	 *
-	 * Used by the orphaned-data-cleanup scan path (REQ-CLN-001).
-	 * Placements are normally cleared by `DashboardService::delete()`;
-	 * a row left behind here usually indicates a crashed delete path
-	 * or a manual SQL operation.
-	 *
-	 * @return int The number of orphaned placement rows.
-	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 */
-	public function countOrphaned(): int {
-		return $this->countOrphanRows(link: self::ORPHAN_LINK);
-	}//end countOrphaned()
-
-	/**
-	 * Delete placement rows whose `dashboard_id` no longer points at
-	 * any row in `launchpad_dashboards`.
-	 *
-	 * Companion to {@see self::countOrphaned()} on the purge path
-	 * (REQ-CLN-002). Resolves the orphan IDs first via a SELECT and
-	 * then deletes by primary key for portability across drivers.
-	 *
-	 * @return int The number of rows deleted.
-	 * @spec   openspec/changes/launchpad-legacy-quality-cleanup/tasks.md#task-1
-	 */
-	public function deleteOrphaned(): int {
-		return $this->deleteOrphanRows(link: self::ORPHAN_LINK);
-	}//end deleteOrphaned()
 
 	/**
 	 * Count widget placements for a dashboard (REQ-TMPL-014).

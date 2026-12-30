@@ -37,6 +37,7 @@ use OCP\IDBConnection;
  */
 class WidgetPlacementMapper extends QBMapper {
 	use WidgetPlacementBulkQueries;
+	use DashboardUuidDeletes;
 	use AcknowledgeablePlacementQueries;
 	use ColumnMatchQueries;
 	use PlacementFieldCopy;

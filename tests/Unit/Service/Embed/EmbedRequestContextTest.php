@@ -1,10 +1,10 @@
 <?php
 
 /**
- * EmbedRequestContextTest
+ * EmbedRequestContext unit tests (REQ-EMB-004, REQ-EMB-008).
  *
  * @category  Test
- * @package   Unit\Service\Embed
+ * @package   OCA\LaunchPad\Tests\Unit\Service\Embed
  * @author    Conduction b.v. <info@conduction.nl>
  * @copyright 2026 Conduction b.v.
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
@@ -17,10 +17,11 @@
 
 declare(strict_types=1);
 
-namespace Unit\Service\Embed;
+namespace OCA\LaunchPad\Tests\Unit\Service\Embed;
 
 use OCA\LaunchPad\Entity\EmbedToken;
-use OCA\LaunchPad\Entity\EmbedVisit;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Service\Embed\EmbedRequestContext;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -28,126 +29,108 @@ use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * What an embed request remembers about itself: the token it was admitted
- * with, how it arrived, its latency, and the facts of the visit.
+ * The validated embed token of a request, how it arrived, its latency and the visit facts.
  *
- * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-004--read-only-enforcement-at-the-api-tier
+ * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
  */
 #[CoversClass(EmbedRequestContext::class)]
-#[UsesClass(EmbedToken::class)]
-#[UsesClass(EmbedVisit::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedToken::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedRequestContextTest extends TestCase {
 
 	/**
-	 * A token as the gate would have validated it.
+	 * A request answering the three headers and the viewport parameter.
+	 *
+	 * @param mixed $viewport The viewport parameter the SDK sent.
+	 *
+	 * @return IRequest
+	 */
+	private function request(mixed $viewport): IRequest {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key) => ($key === 'viewport') ? $viewport : null
+		);
+		$request->method('getHeader')->willReturnCallback(
+			static fn (string $name): string => [
+				'Origin'     => 'https://host.example',
+				'Referer'    => 'https://host.example/page?x=1',
+				'User-Agent' => 'TestAgent/1.0',
+			][$name] ?? ''
+		);
+
+		return $request;
+	}
+
+	/**
+	 * A token entity (final, so built rather than doubled).
 	 *
 	 * @return EmbedToken
 	 */
 	private function token(): EmbedToken {
 		return new EmbedToken(
-			id: 't1',
-			name: 'Partner site',
+			name: 'Test',
 			description: '',
 			tokenHash: 'hash',
 			subject: [],
 			scope: [],
-			hostOrigins: ['https://partner.example'],
-			tenantThemeId: null,
-			tokenExpiresAt: null,
-			rateLimitPolicy: null,
-			keyId: 'k1',
-			createdBy: 'ann',
-			createdAt: '2026-12-01 10:00:00'
+			hostOrigins: ['https://host.example'],
+			limits: new EmbedTokenLimits(),
+			stamps: new EmbedTokenStamps(id: 't-1', keyId: 'k-1', createdBy: 'admin', createdAt: '2026-12-29T00:00:00Z'),
 		);
-	}//end token()
+	}
 
-	/**
-	 * A request that was never admitted has no token, no form and no latency.
-	 *
-	 * @return void
-	 */
-	public function testARequestThatWasNeverAdmittedIsEmpty(): void {
+	public function testARequestWithoutATokenHoldsNoneAndNoForm(): void {
 		$context = new EmbedRequestContext();
 
-		$this->assertNull(actual: $context->token());
-		$this->assertSame(expected: '', actual: $context->form());
-		$this->assertSame(expected: 0, actual: $context->latencyMs(now: 5000.0));
-	}//end testARequestThatWasNeverAdmittedIsEmpty()
+		$this->assertNull($context->token());
+		$this->assertSame('', $context->form());
+		$this->assertSame(0, $context->latencyMs(now: 5000.0));
+	}
 
-	/**
-	 * An admitted request keeps its token and how it arrived.
-	 *
-	 * @return void
-	 */
-	public function testAnAdmittedRequestKeepsItsTokenAndForm(): void {
-		$context = new EmbedRequestContext();
+	public function testAdmitKeepsTheTokenTheFormAndTheStartTime(): void {
 		$token   = $this->token();
+		$context = new EmbedRequestContext();
+
 		$context->admit(token: $token, form: 'bearer', startedAt: 1000.0);
 
-		$this->assertSame(expected: $token, actual: $context->token());
-		$this->assertSame(expected: 'bearer', actual: $context->form());
-	}//end testAnAdmittedRequestKeepsItsTokenAndForm()
+		$this->assertSame($token, $context->token());
+		$this->assertSame('bearer', $context->form());
+		$this->assertSame(250, $context->latencyMs(now: 1250.0));
+	}
 
-	/**
-	 * Latency is the rounded milliseconds since admission, never negative.
-	 *
-	 * @return void
-	 */
-	public function testLatencyIsRoundedAndNeverNegative(): void {
+	public function testLatencyRoundsToWholeMillisecondsAndNeverGoesNegative(): void {
 		$context = new EmbedRequestContext();
 		$context->admit(token: $this->token(), form: 'query', startedAt: 1000.0);
 
-		$this->assertSame(expected: 250, actual: $context->latencyMs(now: 1250.0));
-		$this->assertSame(expected: 13, actual: $context->latencyMs(now: 1012.6));
-		$this->assertSame(expected: 0, actual: $context->latencyMs(now: 900.0));
-	}//end testLatencyIsRoundedAndNeverNegative()
+		$this->assertSame(13, $context->latencyMs(now: 1012.6));
+		$this->assertSame(0, $context->latencyMs(now: 900.0));
+	}
 
-	/**
-	 * A start time of zero means the clock was never read: latency is 0, not the epoch.
-	 *
-	 * @return void
-	 */
 	public function testAZeroStartGivesNoLatency(): void {
 		$context = new EmbedRequestContext();
 		$context->admit(token: $this->token(), form: 'query', startedAt: 0.0);
 
-		$this->assertSame(expected: 0, actual: $context->latencyMs(now: 1700000000000.0));
-	}//end testAZeroStartGivesNoLatency()
+		$this->assertSame(0, $context->latencyMs(now: 1700000000000.0));
+	}
 
-	/**
-	 * The visit carries the three headers and the viewport the SDK reported.
-	 *
-	 * @return void
-	 */
-	public function testTheVisitCarriesTheHeadersAndTheViewport(): void {
-		$request = $this->createMock(type: IRequest::class);
-		$request->method(constraint: 'getParam')->with('viewport')->willReturn(value: '1280x720');
-		$request->method(constraint: 'getHeader')->willReturnMap(valueMap: [
-			['Origin', 'https://partner.example'],
-			['Referer', 'https://partner.example/page'],
-			['User-Agent', 'TestAgent/1.0'],
-		]);
+	public function testVisitCarriesTheHeadersAndAStringViewport(): void {
+		$visit = (new EmbedRequestContext())->visit(request: $this->request(viewport: '800x600'));
 
-		$visit = (new EmbedRequestContext())->visit(request: $request);
+		$this->assertSame('https://host.example', $visit->origin);
+		$this->assertSame('https://host.example/page?x=1', $visit->referer);
+		$this->assertSame('TestAgent/1.0', $visit->userAgent);
+		$this->assertSame('800x600', $visit->viewport);
+	}
 
-		$this->assertSame(expected: 'https://partner.example', actual: $visit->origin);
-		$this->assertSame(expected: 'https://partner.example/page', actual: $visit->referer);
-		$this->assertSame(expected: 'TestAgent/1.0', actual: $visit->userAgent);
-		$this->assertSame(expected: '1280x720', actual: $visit->viewport);
-	}//end testTheVisitCarriesTheHeadersAndTheViewport()
-
-	/**
-	 * An empty or non-string viewport is none.
-	 *
-	 * @return void
-	 */
 	public function testAnEmptyOrNonStringViewportIsNone(): void {
-		foreach (['', 1280, ['w' => 1], null] as $reported) {
-			$request = $this->createMock(type: IRequest::class);
-			$request->method(constraint: 'getParam')->willReturn(value: $reported);
-			$request->method(constraint: 'getHeader')->willReturn(value: '');
+		$context = new EmbedRequestContext();
 
-			$this->assertNull(actual: (new EmbedRequestContext())->visit(request: $request)->viewport);
-		}
-	}//end testAnEmptyOrNonStringViewportIsNone()
-}//end class
+		$this->assertNull($context->visit(request: $this->request(viewport: ''))->viewport);
+		$this->assertNull($context->visit(request: $this->request(viewport: 800))->viewport);
+		$this->assertNull($context->visit(request: $this->request(viewport: ['w' => 1]))->viewport);
+		$this->assertNull($context->visit(request: $this->request(viewport: null))->viewport);
+	}
+}

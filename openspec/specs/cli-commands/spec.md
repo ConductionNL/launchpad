@@ -579,6 +579,7 @@ The command `php occ list launchpad` MUST enumerate all registered `launchpad:*`
 - GIVEN `php occ list launchpad:dashboard`
 - WHEN the operator runs the command
 - THEN only commands starting with `launchpad:dashboard:` MUST be shown
+@e2e exclude an occ listing, not a screen; proven by tests/Unit/Command/CommandNamespaceListTest.php (testListingBySubNamespaceShowsOnlyThatNamespace: Symfony's own `list launchpad:dashboard` over the command names info.xml registers shows exactly the `launchpad:dashboard:` commands) (phpunit)
 
 #### Scenario: Pre-existing commands are not broken
 

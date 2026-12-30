@@ -21,7 +21,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSettingKey;
 use OCA\LaunchPad\Db\AdminSettingMapper;
@@ -212,7 +211,7 @@ class PublicStartPage implements PublicStartPageInterface {
 			return false;
 		}
 
-		$expiry = DateTime::createFromFormat('Y-m-d H:i:s', $expiresAt);
+		$expiry = date_create_from_format('Y-m-d H:i:s', $expiresAt);
 		return $expiry === false || $expiry <= $this->time->getDateTime();
 	}//end hasExpired()
 

@@ -16,6 +16,8 @@ The talk leaf MUST be declared declaratively, not in code. A new overlay file `l
 - **THEN** the imported `Dashboard` schema MUST carry `configuration.linkedTypes` containing exactly `"talk"`
 - **AND** no other leaf type MUST be declared by launchpad
 
+@e2e exclude covered by tests/Unit/Settings/DashboardTalkLeafDeclarationTest.php::testTheOverlayDeclaresExactlyTheTalkLeaf (phpunit: the overlay's Dashboard schema declares exactly ["talk"] and no other register.d file declares linkedTypes)
+
 #### Scenario: Base register file untouched
 
 - **GIVEN** the change is implemented

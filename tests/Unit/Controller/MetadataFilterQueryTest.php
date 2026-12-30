@@ -40,7 +40,7 @@ class MetadataFilterQueryTest extends TestCase {
 	public function testDottedFiltersAreReadFromTheRawQuery(): void {
 		$this->assertSame(
 			['department' => 'hr', 'start' => ['from' => '2026-01-01', 'to' => '2026-12-31']],
-			MetadataFilterQuery::fromQueryString('metadata.department=hr&metadata.start.from=2026-01-01&metadata.start.to=2026-12-31')
+			(new MetadataFilterQuery())->fromQueryString('metadata.department=hr&metadata.start.from=2026-01-01&metadata.start.to=2026-12-31')
 		);
 	}//end testDottedFiltersAreReadFromTheRawQuery()
 
@@ -50,7 +50,7 @@ class MetadataFilterQueryTest extends TestCase {
 	 * @return void
 	 */
 	public function testOtherParametersAreIgnored(): void {
-		$this->assertSame([], MetadataFilterQuery::fromQueryString('limit=5&metadata.=x&metadata.a.b.c=1&metadata.flag'));
+		$this->assertSame([], (new MetadataFilterQuery())->fromQueryString('limit=5&metadata.=x&metadata.a.b.c=1&metadata.flag'));
 	}//end testOtherParametersAreIgnored()
 
 	/**
@@ -59,7 +59,7 @@ class MetadataFilterQueryTest extends TestCase {
 	 * @return void
 	 */
 	public function testValuesAreDecoded(): void {
-		$this->assertSame(['team'=> 'a b'], MetadataFilterQuery::fromQueryString('metadata.team=a%20b'));
+		$this->assertSame(['team'=> 'a b'], (new MetadataFilterQuery())->fromQueryString('metadata.team=a%20b'));
 	}//end testValuesAreDecoded()
 
 	/**
@@ -73,7 +73,7 @@ class MetadataFilterQueryTest extends TestCase {
 		$request->method('getParam')->with('metadata')->willReturn(['team' => 'old', 'region' => 'north']);
 		$request->method('getRequestUri')->willReturn('/apps/launchpad/api/dashboards?metadata.team=new');
 
-		$this->assertSame(['team' => 'new', 'region' => 'north'], MetadataFilterQuery::fromRequest($request));
+		$this->assertSame(['team' => 'new', 'region' => 'north'], (new MetadataFilterQuery())->fromRequest($request));
 	}//end testBothFormsMergeAndTheDottedFormWins()
 
 	/**
@@ -86,6 +86,6 @@ class MetadataFilterQueryTest extends TestCase {
 		$request->method('getParam')->willReturn(null);
 		$request->method('getRequestUri')->willReturn('/apps/launchpad/api/dashboards');
 
-		$this->assertSame([], MetadataFilterQuery::fromRequest($request));
+		$this->assertSame([], (new MetadataFilterQuery())->fromRequest($request));
 	}//end testARequestWithoutFiltersGivesNone()
 }//end class

@@ -107,17 +107,7 @@ class CustomCssService {
 	 */
 	public function setDashboardCss(string $uuid, string $css): array {
 		$dashboard = $this->dashboards->findByUuid(uuid: $uuid);
-		$result    = $this->sanitiser->sanitise(
-			css: $css,
-			scope: $this->sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
-		);
-
-		$stored = null;
-		if ($result['css'] !== '') {
-			$stored = $result['css'];
-		}
-
-		$dashboard->setCustomCss($stored);
+		$result    = $this->sanitiser->applyToDashboard(dashboard: $dashboard, css: $css);
 		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
 		$this->dashboards->update(entity: $dashboard);
 

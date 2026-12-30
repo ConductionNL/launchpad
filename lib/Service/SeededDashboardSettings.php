@@ -78,17 +78,7 @@ class SeededDashboardSettings {
 		// region exactly as the look editor stores it; only an explicit value
 		// is written, so a seed without the key keeps the stored one.
 		if (array_key_exists(key: 'customCss', array: $definition) === true) {
-			$sanitiser = new CustomCssSanitiser();
-			$result    = $sanitiser->sanitise(
-				css: (string)$definition['customCss'],
-				scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
-			);
-			$stored = null;
-			if ($result['css'] !== '') {
-				$stored = $result['css'];
-			}
-
-			$dashboard->setCustomCss($stored);
+			(new CustomCssSanitiser())->applyToDashboard(dashboard: $dashboard, css: (string)$definition['customCss']);
 		}
 
 		// The dashboard's conversation switch (REQ-LEAF-006): only an explicit

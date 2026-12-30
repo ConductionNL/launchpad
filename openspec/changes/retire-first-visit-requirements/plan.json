@@ -1,0 +1,14 @@
+{
+  "change": "retire-first-visit-requirements",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4929,
+  "feature_branch": "feature/4929/retire-first-visit-requirements",
+  "created": "2026-12-28",
+  "tasks": [
+    { "id": 1, "title": "Remove REQ-TMPL-010 and REQ-TMPL-019 and the note added by launchpad#4928", "status": "done" },
+    { "id": 2, "title": "Re-point the @spec anchors that named REQ-TMPL-019", "status": "done" },
+    { "id": 3, "title": "Rewrite the dashboards and admin-settings references", "status": "done" }
+  ]
+}

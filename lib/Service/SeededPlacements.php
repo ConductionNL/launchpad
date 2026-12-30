@@ -3,9 +3,8 @@
 /**
  * SeededPlacements
  *
- * Builds the placements a user's dashboard is seeded with from the role layout
- * defaults (REQ-RFP-002). Split from RoleFeaturePermissionService so that class
- * stays within the method-count limit.
+ * Builds the placements of a seeded dashboard from their payloads, with the
+ * read receipt a payload asks for.
  *
  * @category  Service
  * @package   OCA\LaunchPad\Service
@@ -14,89 +13,54 @@
  * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
  * @version   GIT:auto
  * @link      https://conduction.nl
+ * @spec      openspec/specs/demo-data-showcases/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
- *
- * @spec openspec/specs/admin-roles/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use OCA\LaunchPad\Db\RoleLayoutDefault;
 use OCA\LaunchPad\Db\WidgetPlacement;
 
 /**
- * Pure builders for the placements seeded from role layout defaults.
+ * Turns seed placement payloads into placements.
+ *
+ * @spec openspec/specs/demo-data-showcases/spec.md
  */
 class SeededPlacements {
 
 	/**
-	 * The first grid row below a dashboard's existing placements.
+	 * Builds placements from payloads, the same way showcases and imports do.
 	 *
-	 * @param array<int, WidgetPlacement> $existing The dashboard's placements.
-	 *
-	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
-	 *
-	 * @return int|null The row, or null when the user already holds a placement besides the title.
+	 * @var PlacementPayloadHydrator
 	 */
-	public function firstFreeRow(array $existing): ?int {
-		$firstRow = 0;
-		foreach ($existing as $placement) {
-			if ($placement->isTitleWidget() === false) {
-				return null;
-			}
-
-			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
-		}
-
-		return $firstRow;
-	}//end firstFreeRow()
+	private readonly PlacementPayloadHydrator $hydrator;
 
 	/**
-	 * A user placement seeded from one role layout default, pushed down by the title rows.
-	 *
-	 * @param int             $dashboardId The dashboard being seeded.
-	 * @param RoleLayoutDefault $default     The role default.
-	 * @param int             $firstRow    The first free grid row.
-	 * @param string          $now         The creation time.
-	 *
-	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
-	 *
-	 * @return WidgetPlacement The unsaved placement.
+	 * Constructor.
 	 */
-	public function placement(int $dashboardId, RoleLayoutDefault $default, int $firstRow, string $now): WidgetPlacement {
-			$placement = new WidgetPlacement();
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setDashboardId($dashboardId);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setWidgetId($default->getWidgetId());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridX($default->getGridX());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY() + $firstRow);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridWidth($default->getGridWidth());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridHeight($default->getGridHeight());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setSortOrder($default->getSortOrder());
-			// REQ-RFP-002: isCompulsory is part of the layout the admin
-			// defined, and it was dropped here, so a compulsory role widget
-			// seeded as removable. The scenario names it explicitly.
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsCompulsory($default->getIsCompulsory());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setShowTitle(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsVisible(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setCreatedAt($now);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setUpdatedAt($now);
+	public function __construct() {
+		$this->hydrator = new PlacementPayloadHydrator();
+	}//end __construct()
 
-		return $placement;
-	}//end placement()
+	/**
+	 * A placement for a payload, with its read receipt when the payload asks
+	 * for one. A relative deadline (`+4 days`) resolves against the run time.
+	 *
+	 * @param integer              $dashboardId The dashboard id.
+	 * @param array<string, mixed> $payload     The placement payload.
+	 *
+	 * @return WidgetPlacement The placement, not yet persisted.
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function placementFor(int $dashboardId, array $payload): WidgetPlacement {
+		return $this->hydrator->applyAcknowledgement(
+			placement: $this->hydrator->hydrate(dashboardId: $dashboardId, payload: $payload),
+			payload: $payload
+		);
+	}//end placementFor()
 }//end class

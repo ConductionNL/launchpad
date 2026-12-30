@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Virsraksta teksts ir obligāts",
     "Section" : "Sadaļa",
     "Section heading" : "Sadaļas virsraksts",
+    "Section heading {title}" : "Sadaļas virsraksts {title}",
     "{heading} divider" : "{heading} atdalītājs",
     "Folder breadcrumb" : "Mapes navigācijas josla",
     "Root" : "Sakne",

@@ -830,6 +830,7 @@
         "Heading text is required": "O texto do cabeçalho é obrigatório",
         "Section": "Secção",
         "Section heading": "Cabeçalho da secção",
+        "Section heading {title}": "Cabeçalho da secção {title}",
         "{heading} divider": "Separador {heading}",
         "Folder breadcrumb": "Trilho de navegação da pasta",
         "Root": "Raiz",

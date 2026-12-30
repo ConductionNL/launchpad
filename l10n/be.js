@@ -871,6 +871,7 @@ OC.L10N.register(
     "Heading text is required" : "Тэкст загалоўка абавязковы",
     "Section" : "Раздзел",
     "Section heading" : "Загаловак раздзела",
+    "Section heading {title}" : "Загаловак раздзела {title}",
     "{heading} divider" : "Падзяляльнік {heading}",
     "Folder breadcrumb" : "Хлебныя крошкі папкі",
     "Root" : "Корань",

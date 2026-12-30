@@ -871,6 +871,7 @@ OC.L10N.register(
     "Heading text is required" : "Текст наслова је обавезан",
     "Section" : "Одељак",
     "Section heading" : "Наслов одељка",
+    "Section heading {title}" : "Наслов одељка {title}",
     "{heading} divider" : "{heading} раздвајач",
     "Folder breadcrumb" : "Путања фасцикле",
     "Root" : "Корен",

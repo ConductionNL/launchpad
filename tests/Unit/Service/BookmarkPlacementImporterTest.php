@@ -1,7 +1,7 @@
 <?php
 
 /**
- * PlacementServiceBookmarkImportTest
+ * BookmarkPlacementImporterTest
  *
  * A bookmark import checks the quota once for the whole import, creates every
  * placement in one transaction below the dashboard, and leaves nothing behind
@@ -30,7 +30,7 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\QuotaExceededException;
 use OCA\LaunchPad\Service\BookmarkImportPlan;
-use OCA\LaunchPad\Service\PlacementService;
+use OCA\LaunchPad\Service\BookmarkPlacementImporter;
 use OCA\LaunchPad\Service\PlacementUpdater;
 use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\QuotaService;
@@ -42,7 +42,8 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-#[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
+#[CoversClass(\OCA\LaunchPad\Service\BookmarkPlacementImporter::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PlacementSpots::class)]
 #[CoversClass(\OCA\LaunchPad\Service\QuotaService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\BookmarkImportPlan::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementUpdaters::class)]
@@ -52,7 +53,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\TileLinkTarget::class)]
 #[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
-class PlacementServiceBookmarkImportTest extends TestCase {
+class BookmarkPlacementImporterTest extends TestCase {
 	/** @var WidgetPlacementMapper&MockObject */
 	private $placementMapper;
 
@@ -62,14 +63,14 @@ class PlacementServiceBookmarkImportTest extends TestCase {
 	/** @var IDBConnection&MockObject */
 	private $db;
 
-	private PlacementService $service;
+	private BookmarkPlacementImporter $service;
 
 	protected function setUp(): void {
 		parent::setUp();
 		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$this->settingMapper = $this->createMock(AdminSettingMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
-		$this->service = new PlacementService(
+		$this->service = new BookmarkPlacementImporter(
 			placementMapper: $this->placementMapper,
 			updaters: new PlacementUpdaters(tileUpdater: new TileUpdater(), placementUpdater: $this->createMock(PlacementUpdater::class)),
 			publicShareContext: null,

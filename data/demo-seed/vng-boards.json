@@ -1,0 +1,540 @@
+{
+	"_comment": [
+		"Start pages of the vng demo of workspace-demo (demos/vng): the workplace of the VNG Informatiecentrum. Board canon: design-system screens-src/vng/LpToday.",
+		"Uses the accounts and groups workspace-demo's vng seed makes (\"accounts\": \"existing\"): run that first, then occ launchpad:demo:load --seed vng-boards. The seed checks they exist and never creates or changes them.",
+		"The cluster fysiek domein gets the page of the board, with its work queue; Juridische Zaken gets the same page without the queue, because it reads the member letters and answers no questions.",
+		"The figures and the work queue read dossiq's cases: until dossiq ships a vng example set (dossiq#10986) they show nothing and the figures stay hidden. The appreciation figure of the board (9,1) has no source yet and is left out.",
+		"Every uuid is fixed, so a second run updates the same rows instead of adding new ones."
+	],
+	"seedId": "vng-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "fysiek-domein",
+			"name": "Cluster fysiek domein"
+		},
+		{
+			"id": "juridische-zaken",
+			"name": "Juridische Zaken"
+		}
+	],
+	"users": [
+		{
+			"id": "sanne.willems",
+			"displayName": "Sanne Willems",
+			"email": "sanne.willems@vng.demo.example",
+			"groups": [
+				"fysiek-domein"
+			]
+		},
+		{
+			"id": "marijke.bosman",
+			"displayName": "Marijke Bosman",
+			"email": "marijke.bosman@vng.demo.example",
+			"groups": [
+				"fysiek-domein"
+			]
+		},
+		{
+			"id": "daan.kuipers",
+			"displayName": "Daan Kuipers",
+			"email": "daan.kuipers@vng.demo.example",
+			"groups": [
+				"fysiek-domein"
+			]
+		},
+		{
+			"id": "fleur.jansen",
+			"displayName": "Fleur Jansen",
+			"email": "fleur.jansen@vng.demo.example",
+			"groups": [
+				"juridische-zaken"
+			]
+		}
+	],
+	"announcements": [
+		{
+			"uuid": "4b1d7e20-9a3c-4f6e-8d25-000000000101",
+			"kind": "news",
+			"title": "Floor Vermeulen nieuwe vicevoorzitter VNG",
+			"body": "",
+			"category": "Nieuws van de vereniging",
+			"level": "info",
+			"dismissible": 0,
+			"author": "daan.kuipers",
+			"targetGroups": [
+				"fysiek-domein",
+				"juridische-zaken"
+			]
+		},
+		{
+			"uuid": "4b1d7e20-9a3c-4f6e-8d25-000000000102",
+			"kind": "news",
+			"title": "Gemeenten kiezen gezamenlijke koers collectief digitaliseren",
+			"body": "",
+			"category": "Uitkomst Najaars-ALV",
+			"level": "info",
+			"dismissible": 0,
+			"author": "daan.kuipers",
+			"targetGroups": [
+				"fysiek-domein",
+				"juridische-zaken"
+			]
+		},
+		{
+			"uuid": "4b1d7e20-9a3c-4f6e-8d25-000000000103",
+			"kind": "news",
+			"title": "Kerstsluiting: het Informatiecentrum is bereikbaar tot 24 december",
+			"body": "",
+			"category": "Intern bericht",
+			"level": "info",
+			"dismissible": 0,
+			"author": "daan.kuipers",
+			"targetGroups": [
+				"fysiek-domein",
+				"juridische-zaken"
+			]
+		}
+	],
+	"dashboards": [
+		{
+			"key": "cluster",
+			"board": "vng/LpToday",
+			"uuid": "4b1d7e20-9a3c-4f6e-8d25-000000000001",
+			"name": "Vandaag",
+			"description": "Startpagina van het cluster fysiek domein",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "fysiek-domein",
+			"conversationEnabled": false,
+			"gridColumns": 48,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"sanne.willems",
+				"marijke.bosman",
+				"daan.kuipers"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 48,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"dateLineContext": "Informatiecentrum, cluster fysiek domein",
+						"figures": [
+							{
+								"caption": "vragen op mijn naam",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							},
+							{
+								"caption": "termijnen deze week",
+								"format": {
+									"style": "decimal",
+									"decimals": 0
+								},
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"metric": "count",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									}
+								},
+								"link": "/index.php/apps/dossiq/",
+								"hideWhenUnavailable": true,
+								"valueColor": "var(--color-primary-element)"
+							}
+						],
+						"summary": {
+							"text": "Je hebt {cases} op je naam en {deadlines} deze week.",
+							"counts": [
+								{
+									"name": "cases",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false
+									},
+									"one": "{n} vraag",
+									"other": "{n} vragen"
+								},
+								{
+									"name": "deadlines",
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d"
+									},
+									"one": "{n} termijn",
+									"other": "{n} termijnen"
+								}
+							]
+						}
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Wat eerst moet",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"appSources": false,
+						"order": "when",
+						"whenField": "deadline",
+						"limit": 4,
+						"fitRows": true,
+						"showActions": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"sources": [
+							{
+								"appId": "dossiq",
+								"appName": "Dossiq",
+								"id": "questions-due-this-week",
+								"title": "Termijn deze week",
+								"reason": "{value} vragen met een termijn deze week",
+								"recordReason": "Zaak {identifier}, de termijn loopt deze week af",
+								"severity": "warning",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lte]": "@today+7d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open de zaak",
+									"path": "/cases"
+								},
+								"whenField": "deadline",
+								"whenPrecision": "day"
+							},
+							{
+								"kind": "calendar",
+								"appName": "Agenda",
+								"id": "meetings-today",
+								"title": "Afspraak vandaag",
+								"reason": "{value} afspraken vandaag",
+								"recordReason": "{description}",
+								"severity": "info",
+								"from": "@now",
+								"to": "@today+1d",
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open de agenda",
+									"path": "/"
+								}
+							}
+						],
+						"headerLink": {
+							"label": "Dossiq",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 24,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda van vandaag",
+					"content": {
+						"title": "Agenda van vandaag",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open de agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "object-list",
+					"gridX": 0,
+					"gridY": 9,
+					"gridWidth": 32,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Werkvoorraad van het cluster",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"filter": {
+							"isFinalStatus": false,
+							"statusHiddenInLists": false,
+							"isDraft": false
+						},
+						"sort": {
+							"field": "@self.created",
+							"dir": "desc"
+						},
+						"limit": 5,
+						"allowCreate": false,
+						"columns": [
+							{
+								"key": "title",
+								"label": "Vraag",
+								"secondary": "{identifier}"
+							}
+						],
+						"rowTitle": "plain",
+						"hideWhenUnavailable": true,
+						"showActions": false,
+						"headerLink": {
+							"label": "Alle vragen",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 32,
+					"gridY": 9,
+					"gridWidth": 16,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Ledenbrieven deze week de deur uit",
+					"content": {
+						"text": "**Lbr. 26/072**\n\nLegesverordening 2027 en de Omgevingswet: naar de directie op 15 december. Jouw hoofdstuk 2 is klaar; Juridische Zaken leest mee.\n\n[Open het concept](/index.php/apps/files/?dir=/Ledenbrieven)",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 32,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Van de vereniging",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"cardMedia": false,
+						"cardMetaAuthor": false,
+						"cardCategory": "meta"
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 32,
+					"gridY": 16,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Verder waar je was",
+					"content": {
+						"limit": 5,
+						"showActions": false,
+						"apps": [
+							"files",
+							"dav"
+						],
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		},
+		{
+			"key": "juridisch",
+			"board": "vng/LpToday",
+			"uuid": "4b1d7e20-9a3c-4f6e-8d25-000000000002",
+			"name": "Vandaag",
+			"description": "Startpagina van Juridische Zaken",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "juridische-zaken",
+			"conversationEnabled": false,
+			"gridColumns": 48,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"fleur.jansen"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 48,
+					"gridHeight": 3,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"figuresWrap": true,
+						"figuresBelow": true,
+						"showControls": false,
+						"subline": "none",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"dateLineContext": "Juridische Zaken",
+						"figures": []
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 3,
+					"gridWidth": 24,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda van vandaag",
+					"content": {
+						"title": "Agenda van vandaag",
+						"viewMode": "agenda",
+						"daysAhead": 0,
+						"agendaLayout": "start",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Open de agenda",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "text",
+					"gridX": 24,
+					"gridY": 9,
+					"gridWidth": 24,
+					"gridHeight": 7,
+					"showTitle": 1,
+					"customTitle": "Ledenbrieven deze week de deur uit",
+					"content": {
+						"text": "**Lbr. 26/072**\n\nLegesverordening 2027 en de Omgevingswet: naar de directie op 15 december. Jouw hoofdstuk 2 is klaar; Juridische Zaken leest mee.\n\n[Open het concept](/index.php/apps/files/?dir=/Ledenbrieven)",
+						"showActions": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 0,
+					"gridY": 16,
+					"gridWidth": 32,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Van de vereniging",
+					"content": {
+						"category": "",
+						"limit": 3,
+						"showActions": false,
+						"display": "cards",
+						"columns": 1,
+						"cardMedia": false,
+						"cardMetaAuthor": false,
+						"cardCategory": "meta"
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 32,
+					"gridY": 16,
+					"gridWidth": 16,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Verder waar je was",
+					"content": {
+						"limit": 5,
+						"showActions": false,
+						"apps": [
+							"files",
+							"dav"
+						],
+						"headerLink": {
+							"label": "Bestanden",
+							"href": "/index.php/apps/files/",
+							"placement": "header"
+						}
+					}
+				}
+			]
+		}
+	]
+}

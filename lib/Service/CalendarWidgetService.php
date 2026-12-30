@@ -333,11 +333,7 @@ class CalendarWidgetService implements CalendarWidgetServiceInterface {
 			// Never fail the widget over reading the results; the real error goes to the log.
 			return CalendarFetchResult::internalFailure(
 				exception: $exception,
-				log: [
-					'logger' => $this->logger,
-					'message' => 'Calendar widget: reading internal events failed: ',
-					'context' => ['exception' => $exception],
-				]
+				log: ['logger' => $this->logger, 'message' => 'Calendar widget: reading internal events failed: ', 'context' => ['exception' => $exception]]
 			);
 		}
 	}//end internalEvents()

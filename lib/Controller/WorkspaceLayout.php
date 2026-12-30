@@ -1,9 +1,10 @@
 <?php
 
 /**
- * WorkspaceContentSecurityPolicy
+ * WorkspaceLayout
  *
- * The content-security policy of the Workspace page.
+ * How the Workspace page is framed: its content-security policy and whether it
+ * drops the Nextcloud chrome for the kiosk screen.
  *
  * @category  Controller
  * @package   OCA\LaunchPad\Controller
@@ -24,12 +25,42 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use OCP\AppFramework\Http\ContentSecurityPolicy;
+use OCP\AppFramework\Http\TemplateResponse;
+use OCP\IRequest;
 
 /**
- * Builds the content-security policy the Workspace page is served with.
+ * The layout and policy of the Workspace and public pages.
+ *
+ * @spec openspec/specs/runtime-shell/spec.md
  */
-final class WorkspaceContentSecurityPolicy
+final class WorkspaceLayout
 {
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IRequest $request The request, for the `kiosk` flag.
+	 */
+	public function __construct(
+		private readonly IRequest $request,
+	) {
+	}//end __construct()
+
+	/**
+	 * The layout a page renders as: bare with the `kiosk=1` flag, else the given one.
+	 * The flag only changes the layout; every access check runs unchanged.
+	 *
+	 * @param string $default The layout without the flag.
+	 *
+	 * @return string The layout to render as.
+	 */
+	public function renderAs(string $default): string {
+		if ($this->request->getParam(key: 'kiosk') === '1') {
+			return TemplateResponse::RENDER_AS_BASE;
+		}
+
+		return $default;
+	}//end renderAs()
 
 	/**
 	 * Build the workspace content-security policy.
@@ -45,7 +76,7 @@ final class WorkspaceContentSecurityPolicy
 	 *
 	 * @return ContentSecurityPolicy The workspace policy.
 	 */
-	public function build(): ContentSecurityPolicy {
+	public function policy(): ContentSecurityPolicy {
 		$csp = new ContentSecurityPolicy();
 		$csp->addAllowedFrameDomain(domain: 'https://www.youtube.com');
 		$csp->addAllowedFrameDomain(domain: 'https://www.youtube-nocookie.com');
@@ -55,6 +86,5 @@ final class WorkspaceContentSecurityPolicy
 		$csp->addAllowedImageDomain(domain: 'https://*.tile.openstreetmap.org');
 
 		return $csp;
-	}//end build()
-
+	}//end policy()
 }//end class

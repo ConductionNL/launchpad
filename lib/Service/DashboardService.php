@@ -67,6 +67,9 @@ use Throwable;
  * @SuppressWarnings(PHPMD.ExcessiveClassLength)     Single source of truth for CRUD + tree + publication + footer.
  * @SuppressWarnings(PHPMD.TooManyMethods)           Mode methods live next to one another for grep-ability.
  * @spec                                             openspec/specs/dashboards/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator, DashboardLook, StartPageWidgetSeeds, StarterWidgetSeeds,
+ *                                       TileLinkTarget, DashboardHierarchies and CustomCssSanitiser are pure helpers of their arguments.
  */
 class DashboardService {
 	/**

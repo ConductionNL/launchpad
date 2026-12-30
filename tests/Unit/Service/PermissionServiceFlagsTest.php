@@ -33,6 +33,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Service\PermissionService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\GroupDashboardAccess::class)]
 class PermissionServiceFlagsTest extends TestCase {
 
 	private AdminSettingMapper&MockObject $settings;

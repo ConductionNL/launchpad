@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Otsikon teksti vaaditaan",
     "Section" : "Osio",
     "Section heading" : "Osion otsikko",
+    "Section heading {title}" : "Osion otsikko {title}",
     "{heading} divider" : "{heading}-erotin",
     "Folder breadcrumb" : "Kansion polkupalkki",
     "Root" : "Juuri",

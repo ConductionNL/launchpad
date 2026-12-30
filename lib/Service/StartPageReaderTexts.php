@@ -35,6 +35,8 @@ use OCP\L10N\IFactory;
  * are still the texts the app wrote.
  *
  * @spec openspec/specs/dashboard-language-content/spec.md#requirement-req-dash-045-the-dashboard-list-names-each-dashboard-in-the-readers-language
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) StartPageWidgetSeeds::isStartPage is a pure function of its argument.
  */
 class StartPageReaderTexts {
 	/**

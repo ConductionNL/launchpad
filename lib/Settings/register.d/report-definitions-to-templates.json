@@ -21,7 +21,8 @@
             "title": "Dashboards by type",
             "type": "grouped",
             "groupBy": "type",
-            "metric": "count"
+            "metric": "count",
+            "emptyLabel": "No type"
           }
         ],
         "formats": ["pdf", "xlsx", "ods", "csv", "html"]

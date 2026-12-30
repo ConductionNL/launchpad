@@ -93,6 +93,7 @@ class ReportDefinitionTemplatesTest extends TestCase {
 		$this->assertSame(expected: 'grouped', actual: $section['type']);
 		$this->assertSame(expected: $old['aggregation']['property'], actual: $section['groupBy']);
 		$this->assertSame(expected: 'count', actual: $section['metric']);
+		$this->assertSame(expected: $old['aggregation']['emptyLabel'], actual: $section['emptyLabel']);
 	}//end testTheDashboardsByTypeTemplateMatchesItsDefinition()
 
 	/**

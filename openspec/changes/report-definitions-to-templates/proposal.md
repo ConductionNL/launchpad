@@ -22,8 +22,9 @@ it reads:
 | `dashboards-by-type` | `launchpad` / `dashboard`, count per `type` | Launchpad | `launchpad-dashboards-by-type`: one grouped section, `groupBy` `type`, `metric` `count` |
 
 Each template carries the old definition's title and description, so the gallery
-text does not change. The empty labels (`Unassigned`, `No type`) become the
-section's label for the empty group.
+text does not change. The empty labels (`Unassigned`, `No type`, the areas' `noLocation`) become
+the section's `emptyLabel`, and the share per area its `share: true`; both are
+new in the engine (ConductionNL/openregister#22266).
 
 When the three templates have merged, a follow-up removes the engine from
 launchpad: `ReportApiController`, `lib/Service/Reporting/*`, `lib/Settings/reports.json`,

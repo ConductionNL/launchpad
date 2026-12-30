@@ -140,33 +140,4 @@ class ConditionalRuleMapper extends QBMapper {
 
 		$qb->executeStatement();
 	}//end deleteByPlacementId()
-
-	/**
-	 * Count conditional-rule rows whose `widget_placement_id` no
-	 * longer points at any row in `launchpad_widget_placements`.
-	 *
-	 * Used by the orphaned-data-cleanup scan path (REQ-CLN-001).
-	 * Rules are normally cleared by the placement removal flow; a row
-	 * left behind here typically indicates a manual SQL delete or an
-	 * older code path that didn't cascade.
-	 *
-	 * @return int The number of orphaned rule rows.
-	 */
-	public function countOrphaned(): int {
-		return $this->countOrphanRows(link: self::ORPHAN_LINK);
-	}//end countOrphaned()
-
-	/**
-	 * Delete conditional-rule rows whose `widget_placement_id` no
-	 * longer points at any row in `launchpad_widget_placements`.
-	 *
-	 * Companion to {@see self::countOrphaned()} on the purge path
-	 * (REQ-CLN-002). Resolves the orphan IDs first via a SELECT and
-	 * then deletes by primary key for portability across drivers.
-	 *
-	 * @return int The number of rows deleted.
-	 */
-	public function deleteOrphaned(): int {
-		return $this->deleteOrphanRows(link: self::ORPHAN_LINK);
-	}//end deleteOrphaned()
 }//end class

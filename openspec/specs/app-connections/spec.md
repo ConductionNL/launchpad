@@ -141,6 +141,8 @@ REQ-LP-CONN-003 reports it. A connection no placement uses SHALL NOT be listed. 
 
 #### Scenario: The management dashboard's connections
 
+@e2e tests/e2e/dashboard-connections-widget.spec.ts (lists Live tiles with its state and leaves the weather provider out); the error row with its time and host is asserted in src/services/__tests__/dashboardConnections.spec.js 'joins integriq's rows by key with the status, last success, last error and message'.
+
 - **GIVEN** Managementinformatie holds the live tile "Wachttijd KCC" and a news widget
 - **AND** integriq holds `live-tiles` as working, last success 10:44, and `news-feeds` as error since 09:30 with "feeds.example.nl answered 503"
 - **WHEN** Pieter opens the dashboard

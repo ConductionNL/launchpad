@@ -206,7 +206,7 @@ describe('WidgetWrapper — chrome and frame', () => {
 		expect(bare.widgetButtons).toEqual([])
 	})
 
-	it('shows the reader menu on every card in view mode, also when the content opts out, and gives way to the three-dot menu in edit mode', () => {
+	it('shows the reader menu on every card in view mode unless the content opts out, and gives way to the three-dot menu in edit mode', () => {
 		expect(mountWrapper({ id: 1, widgetId: 'data' }).vm.showReaderMenu).toBe(
 			true,
 		)
@@ -216,11 +216,22 @@ describe('WidgetWrapper — chrome and frame', () => {
 				widgetId: 'data',
 				content: { showActions: false },
 			}).vm.showReaderMenu,
-		).toBe(true)
+		).toBe(false)
 		expect(
 			mountWrapper({ id: 1, widgetId: 'data' }, { editMode: true }).vm
 				.showReaderMenu,
 		).toBe(false)
+	})
+
+	it('gives no tile a reader menu, whatever shape its placement has', () => {
+		for (const placement of [
+			{ id: 1, widgetId: 'tile' },
+			{ id: 2, widgetId: 'tile-42' },
+			{ id: 3, widgetId: 'app-tile' },
+			{ id: 4, widgetId: 'mydash-tile', tileType: 'custom' },
+		]) {
+			expect(mountWrapper(placement).vm.showReaderMenu).toBe(false)
+		}
 	})
 
 	it('gives the today-first hero no card menu, because the page More sits in its corner', () => {

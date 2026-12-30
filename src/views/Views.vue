@@ -916,6 +916,7 @@ import {
 	RETIRED_APP_TILE,
 	tileMode,
 } from '../utils/tileMode.js'
+import { isTilePlacement } from '../utils/tilePlacement.js'
 import { childTitle, textOf } from '../utils/tileSort.js'
 import {
 	isTitlePlacement,
@@ -946,23 +947,7 @@ function barePath(path) {
 	return path.replace(/^\/index\.php(?=\/)/, '').replace(/\/+$/, '')
 }
 
-/**
- * Whether a placement is a tile: a launcher tile (`tile`, `tile-{id}`, or an
- * inline tile with a `tileType`) or an app tile.
- *
- * @param {object} placement The placement.
- * @return {boolean}
- * @spec openspec/specs/widgets/spec.md
- */
-export function isTilePlacement(placement) {
-	const id = String(placement?.widgetId ?? '')
-	return (
-		id === 'tile'
-		|| id === 'app-tile'
-		|| id.startsWith('tile-')
-		|| Boolean(placement?.tileType)
-	)
-}
+export { isTilePlacement }
 
 /**
  * Whether a placement is an App or link tile in app mode (or a retired app

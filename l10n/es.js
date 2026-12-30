@@ -972,6 +972,7 @@ OC.L10N.register(
     "Heading text is required" : "El texto del encabezado es obligatorio",
     "Section" : "Sección",
     "Section heading" : "Encabezado de sección",
+    "Section heading {title}" : "Encabezado de sección {title}",
     "{heading} divider" : "Separador {heading}",
     "Folder breadcrumb" : "Ruta de navegación de carpetas",
     "Root" : "Raíz",

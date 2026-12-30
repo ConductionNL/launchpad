@@ -34,7 +34,7 @@ use OCA\LaunchPad\Exception\QuotaExceededException;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\BookmarkImportPlan;
 use OCA\LaunchPad\Service\PermissionService;
-use OCA\LaunchPad\Service\WidgetService;
+use OCA\LaunchPad\Service\BookmarkPlacementImporter;
 use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 use OCP\IUser;
@@ -58,8 +58,8 @@ class BookmarkImportControllerTest extends TestCase {
 	/** @var IRequest&MockObject */
 	private $request;
 
-	/** @var WidgetService&MockObject */
-	private $widgetService;
+	/** @var BookmarkPlacementImporter&MockObject */
+	private $importer;
 
 	/** @var PermissionService&MockObject */
 	private $permissions;
@@ -73,7 +73,7 @@ class BookmarkImportControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request = $this->createMock(IRequest::class);
-		$this->widgetService = $this->createMock(WidgetService::class);
+		$this->importer = $this->createMock(BookmarkPlacementImporter::class);
 		$this->permissions = $this->createMock(PermissionService::class);
 		$this->session = $this->createMock(IUserSession::class);
 		$this->actionAuth = $this->createMock(ActionAuthService::class);
@@ -91,7 +91,7 @@ class BookmarkImportControllerTest extends TestCase {
 		$this->request->method('getParam')->willReturnCallback(static fn (string $key, $default = null) => ($body[$key] ?? $default));
 		return new BookmarkImportController(
 			request: $this->request,
-			widgetService: $this->widgetService,
+			importer: $this->importer,
 			permissionService: $this->permissions,
 			context: new ActorResponses(actor: new RequestActor(
 				$this->session,
@@ -121,10 +121,10 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testWithoutASessionTheImportIs401(): void {
 		$this->session->method('getUser')->willReturn(null);
-		$this->widgetService->expects(self::never())->method('importBookmarks');
+		$this->importer->expects(self::never())->method('importBookmarks');
 		$controller = new BookmarkImportController(
 			request: $this->request,
-			widgetService: $this->widgetService,
+			importer: $this->importer,
 			permissionService: $this->permissions,
 			context: new ActorResponses(actor: new RequestActor(
 				$this->session,
@@ -146,7 +146,7 @@ class BookmarkImportControllerTest extends TestCase {
 		$this->actionAuth->expects(self::once())->method('requireAction')
 			->with(self::isInstanceOf(IUser::class), 'widget.import-bookmarks')
 			->willThrowException(new OCSForbiddenException('no'));
-		$this->widgetService->expects(self::never())->method('importBookmarks');
+		$this->importer->expects(self::never())->method('importBookmarks');
 
 		$this->expectException(OCSForbiddenException::class);
 		$this->controller(self::body())->import(dashboardId: 3);
@@ -160,7 +160,7 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testAViewOnlyDashboardIs403(): void {
 		$this->permissions->expects(self::once())->method('canAddWidget')->with('pieter', 3)->willReturn(false);
-		$this->widgetService->expects(self::never())->method('importBookmarks');
+		$this->importer->expects(self::never())->method('importBookmarks');
 
 		self::assertSame(403, $this->controller(self::body())->import(dashboardId: 3)->getStatus());
 	}//end testAViewOnlyDashboardIs403()
@@ -172,7 +172,7 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testAMalformedRequestIs400(): void {
 		$this->permissions->method('canAddWidget')->willReturn(true);
-		$this->widgetService->expects(self::never())->method('importBookmarks');
+		$this->importer->expects(self::never())->method('importBookmarks');
 
 		$response = $this->controller(['folders' => 'x'])->import(dashboardId: 3);
 		self::assertSame(400, $response->getStatus());
@@ -187,7 +187,7 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testAnImportOverTheQuotaIs409(): void {
 		$this->permissions->method('canAddWidget')->willReturn(true);
-		$this->widgetService->method('importBookmarks')->willThrowException(new QuotaExceededException(quota: QuotaExceededException::QUOTA_WIDGETS, limit: 20, current: 18));
+		$this->importer->method('importBookmarks')->willThrowException(new QuotaExceededException(quota: QuotaExceededException::QUOTA_WIDGETS, limit: 20, current: 18));
 
 		$response = $this->controller(self::body())->import(dashboardId: 3);
 		self::assertSame(409, $response->getStatus());
@@ -205,7 +205,7 @@ class BookmarkImportControllerTest extends TestCase {
 		$this->permissions->method('canAddWidget')->willReturn(true);
 		$placement = new WidgetPlacement();
 		$placement->setWidgetId('container');
-		$this->widgetService->expects(self::once())->method('importBookmarks')
+		$this->importer->expects(self::once())->method('importBookmarks')
 			->with(3, self::callback(static fn (BookmarkImportPlan $plan): bool => $plan->placementCount() === 1))
 			->willReturn([$placement]);
 
@@ -229,8 +229,8 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testADraftImportAnswersThePlacementsWithoutCreatingThem(): void {
 		$this->permissions->method('canAddWidget')->willReturn(true);
-		$this->widgetService->expects(self::never())->method('importBookmarks');
-		$this->widgetService->expects(self::once())->method('assertImportFits')
+		$this->importer->expects(self::never())->method('importBookmarks');
+		$this->importer->expects(self::once())->method('assertImportFits')
 			->with(3, self::callback(callback: static fn (BookmarkImportPlan $plan): bool => $plan->placementCount() === 2));
 
 		$body = self::body() + ['draft' => true, 'bottom' => 7];
@@ -262,7 +262,7 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testADraftImportOverTheQuotaIs409(): void {
 		$this->permissions->method('canAddWidget')->willReturn(true);
-		$this->widgetService->method('assertImportFits')
+		$this->importer->method('assertImportFits')
 			->willThrowException(new QuotaExceededException(quota: QuotaExceededException::QUOTA_WIDGETS, limit: 20, current: 20));
 
 		$response = $this->controller(body: self::body() + ['draft' => true])->import(dashboardId: 3);
@@ -276,7 +276,7 @@ class BookmarkImportControllerTest extends TestCase {
 	 */
 	public function testAnUnexpectedImportFailureIsTheGenericError(): void {
 		$this->permissions->method('canAddWidget')->willReturn(true);
-		$this->widgetService->method('importBookmarks')->willThrowException(new \RuntimeException('db down'));
+		$this->importer->method('importBookmarks')->willThrowException(new \RuntimeException('db down'));
 
 		$response = $this->controller(self::body())->import(dashboardId: 3);
 

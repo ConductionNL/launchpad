@@ -30,6 +30,7 @@ use OCA\LaunchPad\Exception\InvalidWidgetContentException;
 use OCA\LaunchPad\Exception\StalePlacementException;
 use OCA\LaunchPad\Service\FreeSpotFinder;
 use OCA\LaunchPad\Service\PlacementService;
+use OCA\LaunchPad\Service\PlacementSpots;
 use OCA\LaunchPad\Service\PlacementUpdater;
 use OCA\LaunchPad\Service\PlacementUpdaters;
 use OCA\LaunchPad\Service\TileUpdater;
@@ -39,6 +40,7 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
 #[CoversClass(\OCA\LaunchPad\Service\FreeSpotFinder::class)]
+#[CoversClass(\OCA\LaunchPad\Service\PlacementSpots::class)]
 #[CoversClass(\OCA\LaunchPad\Exception\StalePlacementException::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
@@ -248,7 +250,7 @@ class DashboardCoEditingTest extends TestCase {
 		return new PlacementService(
 			placementMapper: $mapper,
 			updaters: new PlacementUpdaters(tileUpdater: new TileUpdater(), placementUpdater: new PlacementUpdater()),
-			dashboardMapper: $dashboards
+			spots: new PlacementSpots(placementMapper: $mapper, dashboardMapper: $dashboards)
 		);
 	}
 

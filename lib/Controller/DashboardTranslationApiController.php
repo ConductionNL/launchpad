@@ -25,16 +25,13 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Controller;
 
 use Exception;
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IRequest;
 
 /**
@@ -44,6 +41,13 @@ use OCP\IRequest;
  */
 class DashboardTranslationApiController extends Controller {
 	use RespondsWithErrors;
+
+	/**
+	 * The create and resolved responses.
+	 *
+	 * @var TranslationVariantResponses
+	 */
+	private readonly TranslationVariantResponses $responses;
 
 	/**
 	 * Error code per refused-delete message; anything else is `invalid_state`.
@@ -72,6 +76,7 @@ class DashboardTranslationApiController extends Controller {
 		private readonly UserResponses $context,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
+		$this->responses = new TranslationVariantResponses(translations: $translations, caller: $caller, context: $context);
 	}//end __construct()
 
 	/**
@@ -88,7 +93,7 @@ class DashboardTranslationApiController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function list(string $uuid): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.list') ?? $this->assertOwner(uuid: $uuid);
+		$denied = $this->caller->refusal(userId: $this->context->userId, action: 'dashboard-translation.list') ?? $this->assertOwner(uuid: $uuid);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -129,7 +134,7 @@ class DashboardTranslationApiController extends Controller {
 		?string $widgetTreeJson = null,
 		?string $copyFrom = null,
 	): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.create')
+		$denied = $this->caller->refusal(userId: $this->context->userId, action: 'dashboard-translation.create')
 			?? $this->assertOwner(uuid: $uuid)
 			?? $this->treeRetired(widgetTreeJson: $widgetTreeJson);
 		if ($denied !== null) {
@@ -142,47 +147,16 @@ class DashboardTranslationApiController extends Controller {
 			);
 		}
 
-		return $this->createVariantResponse(
+		return $this->responses->created(
 			uuid: $uuid,
-			draft: new TranslationVariantDraft(
-				languageCode: (string)$languageCode,
-				content: [
-					'name'             => $name,
-					'description'      => $description,
-					'copyFromLanguage' => $copyFrom,
-				]
-			)
+			languageCode: (string)$languageCode,
+			content: [
+				'name'             => $name,
+				'description'      => $description,
+				'copyFromLanguage' => $copyFrom,
+			]
 		);
 	}//end create()
-
-	/**
-	 * Create the variant and answer 201, or map the failure.
-	 *
-	 * @param string                  $uuid  The dashboard UUID.
-	 * @param TranslationVariantDraft $draft The variant to create.
-	 *
-	 * @return JSONResponse The created variant or the error envelope.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function createVariantResponse(string $uuid, TranslationVariantDraft $draft): JSONResponse {
-		try {
-			$variant = $this->translations->translationService->createVariant(
-				dashboardUuid: $uuid,
-				languageCode: $draft->languageCode,
-				content: $draft->content
-			);
-
-			return new JSONResponse(
-				data: ['translation' => $variant->jsonSerialize()],
-				statusCode: Http::STATUS_CREATED
-			);
-		} catch (InvalidArgumentException $e) {
-			return $this->context->responseHelper->invalidArgument(message: $e->getMessage());
-		} catch (Exception $e) {
-			return $this->mapCreateFailure(exception: $e);
-		}//end try
-	}//end createVariantResponse()
 
 	/**
 	 * Test whether an optional string parameter carries no value.
@@ -197,34 +171,6 @@ class DashboardTranslationApiController extends Controller {
 	private function isBlank(?string $value): bool {
 		return ($value === null || $value === '');
 	}//end isBlank()
-
-	/**
-	 * Map a create-variant failure onto its HTTP envelope.
-	 *
-	 * A duplicate-language collision is the one domain failure with a
-	 * dedicated status (HTTP 409); everything else falls through to the
-	 * generic error envelope. REQ-DASH-040.
-	 *
-	 * @param Exception $exception The failure thrown by the service.
-	 *
-	 * @return JSONResponse The mapped response.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function mapCreateFailure(Exception $exception): JSONResponse {
-		if ($exception->getMessage() === DashboardTranslationService::ERR_LANGUAGE_EXISTS) {
-			return new JSONResponse(
-				data: [
-					'status' => 'error',
-					'error' => 'language_exists',
-					'message' => $exception->getMessage(),
-				],
-				statusCode: Http::STATUS_CONFLICT
-			);
-		}
-
-		return $this->context->responseHelper->error(exception: $exception);
-	}//end mapCreateFailure()
 
 	/**
 	 * PUT /api/dashboards/{uuid}/translations/{lang} — update a variant.
@@ -250,7 +196,7 @@ class DashboardTranslationApiController extends Controller {
 		?string $description = null,
 		?string $widgetTreeJson = null,
 	): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.update')
+		$denied = $this->caller->refusal(userId: $this->context->userId, action: 'dashboard-translation.update')
 			?? $this->assertOwner(uuid: $uuid)
 			?? $this->treeRetired(widgetTreeJson: $widgetTreeJson);
 		if ($denied !== null) {
@@ -287,7 +233,7 @@ class DashboardTranslationApiController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function destroy(string $uuid, string $lang): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.destroy') ?? $this->assertOwner(uuid: $uuid);
+		$denied = $this->caller->refusal(userId: $this->context->userId, action: 'dashboard-translation.destroy') ?? $this->assertOwner(uuid: $uuid);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -337,7 +283,7 @@ class DashboardTranslationApiController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function setPrimary(string $uuid, string $lang): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.set-primary') ?? $this->assertOwner(uuid: $uuid);
+		$denied = $this->caller->refusal(userId: $this->context->userId, action: 'dashboard-translation.set-primary') ?? $this->assertOwner(uuid: $uuid);
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -395,7 +341,7 @@ class DashboardTranslationApiController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function resolved(string $uuid): JSONResponse {
-		$denied = $this->actionRefusal(action: 'dashboard-translation.resolved');
+		$denied = $this->caller->refusal(userId: $this->context->userId, action: 'dashboard-translation.resolved');
 		if ($denied !== null) {
 			return $denied;
 		}
@@ -406,45 +352,12 @@ class DashboardTranslationApiController extends Controller {
 			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->resolvedResponse(uuid: $uuid, dashboard: $dashboard);
-	}//end resolved()
-
-	/**
-	 * The resolved payload for the request's language, 404 when a strict `?lang=` has no variant.
-	 *
-	 * @param string    $uuid      The dashboard UUID.
-	 * @param Dashboard $dashboard The dashboard entity.
-	 *
-	 * @return JSONResponse The resolved payload or the error envelope.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function resolvedResponse(string $uuid, Dashboard $dashboard): JSONResponse {
-		$variant = (new TranslationVariantResolver(translations: $this->translations, caller: $this->caller))->resolveVariant(
+		return $this->responses->resolved(
 			uuid: $uuid,
 			dashboard: $dashboard,
-			explicitLang: $this->request->getParam(key: 'lang')
+			lang: $this->request->getParam(key: 'lang')
 		);
-
-		// Only the strict explicit-lang path yields null; the locale path
-		// always materialises a variant. REQ-DASH-039 strict scenario.
-		if ($variant === null) {
-			return $this->errorCode(code: 'language_not_available', statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return $this->context->responseHelper->success(
-			data: [
-				'dashboard' => $dashboard->jsonSerialize(),
-				'translation' => $variant['translation']->jsonSerialize(),
-				'availableLanguages' => (new TranslationVariantResolver(translations: $this->translations, caller: $this->caller))->resolveAvailableLanguages(
-					uuid: $uuid,
-					variant: $variant
-				),
-				'currentLanguage' => $variant['translation']->getLanguageCode(),
-				'isFallback' => $variant['isFallback'],
-			]
-		);
-	}//end resolvedResponse()
+	}//end resolved()
 
 	/**
 	 * Look up the dashboard and verify the current user is the owner.
@@ -473,30 +386,6 @@ class DashboardTranslationApiController extends Controller {
 
 		return null;
 	}//end assertOwner()
-
-	/**
-	 * Refuse an anonymous caller (401) or one the action guard denies (403).
-	 *
-	 * @param string $action The action identifier to require.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function actionRefusal(string $action): ?JSONResponse {
-		$user = $this->caller->userSession->getUser();
-		if ($this->context->userId === null || $user === null) {
-			return new JSONResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
-		}
-
-		try {
-			$this->caller->actionAuth->requireAction($user, $action);
-		} catch (OCSForbiddenException) {
-			return new JSONResponse(['error' => 'Forbidden'], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end actionRefusal()
 
 	/**
 	 * Build the patch payload from individual nullable parameters.

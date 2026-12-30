@@ -57,6 +57,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Controller\TranslationSources::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\TranslationVariantDraft::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\TranslationVariantResponses::class)]
 class DashboardTranslationCreateGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-translation-create.json';

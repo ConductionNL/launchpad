@@ -58,7 +58,6 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Exception\BlockedSiteException::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\HealthPingSender::class)]
 #[Small]
-#[UsesClass(\OCA\LaunchPad\Service\HealthPingSender::class)]
 class HealthPingServiceGuardsTest extends TestCase {
 
 	private WidgetPlacementMapper&MockObject $placementMapper;

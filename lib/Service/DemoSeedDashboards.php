@@ -37,6 +37,8 @@ use Throwable;
  * Write seeded dashboards, their placements, shares and user preferences.
  *
  * @spec openspec/specs/demo-data-showcases/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook and CustomCssSanitiser are pure helpers of their arguments.
  */
 class DemoSeedDashboards {
 	/**

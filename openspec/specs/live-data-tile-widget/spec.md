@@ -122,6 +122,7 @@ The system MUST render the resolved value with author-configured formatting and 
 The system MUST treat OpenConnector as an optional leaf and remain functional when it is absent.
 
 #### Scenario: OpenConnector absent
+@e2e exclude the CI fixture installs Integriq (additional-apps), so it cannot stage an instance without it
 - GIVEN OpenConnector is NOT installed
 - WHEN a user opens the tile config
 - THEN the `connector` source mode MUST be hidden or disabled and only `url` mode offered

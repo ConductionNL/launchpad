@@ -863,6 +863,7 @@ OC.L10N.register(
     "Heading text is required" : "Başlık metni gereklidir",
     "Section" : "Bölüm",
     "Section heading" : "Bölüm başlığı",
+    "Section heading {title}" : "Bölüm başlığı {title}",
     "{heading} divider" : "{heading} ayırıcısı",
     "Folder breadcrumb" : "Klasör içerik haritası",
     "Root" : "Kök",

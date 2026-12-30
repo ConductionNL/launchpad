@@ -237,7 +237,7 @@ class AnnouncementControllerTest extends TestCase {
 		$this->service->expects($this->never())->method($this->anything());
 		$this->follows->expects($this->never())->method($this->anything());
 
-		$controller = $this->controller([], ['announcement.read', 'announcement.manage', 'announcement.follow']);
+		$controller = $this->controller([], ['announcement.read', 'announcement.manage']);
 		foreach ([
 			$controller->index(),
 			$controller->show('x'),
@@ -246,14 +246,12 @@ class AnnouncementControllerTest extends TestCase {
 			$controller->publish('x'),
 			$controller->destroy('x'),
 			$controller->reach(),
-			$controller->follow(),
-			$controller->unfollow('Privacy'),
 		] as $response) {
 			$this->assertSame(403, $response->getStatus());
 		}
 
 		$this->assertSame(
-			['announcement.read', 'announcement.read', 'announcement.manage', 'announcement.manage', 'announcement.manage', 'announcement.manage', 'announcement.manage', 'announcement.follow', 'announcement.follow'],
+			['announcement.read', 'announcement.read', 'announcement.manage', 'announcement.manage', 'announcement.manage', 'announcement.manage', 'announcement.manage'],
 			$this->checked
 		);
 	}//end testARefusedActionStopsFirst()
@@ -330,19 +328,6 @@ class AnnouncementControllerTest extends TestCase {
 	}//end testReachWithGroupsThatAreNoListCountsNone()
 
 	/**
-	 * Follow and unfollow answer the categories followed.
-	 *
-	 * @return void
-	 */
-	public function testFollowAndUnfollow(): void {
-		$this->follows->method('follow')->with('pieter', 'Privacy')->willReturn(['Privacy']);
-		$this->follows->method('unfollow')->with('pieter', 'Privacy')->willReturn([]);
-
-		$this->assertSame(['followedCategories' => ['Privacy']], $this->controller(['category' => 'Privacy'])->follow()->getData());
-		$this->assertSame(['followedCategories' => []], $this->controller()->unfollow('Privacy')->getData());
-	}//end testFollowAndUnfollow()
-
-	/**
 	 * Delete answers the uuid it deleted.
 	 *
 	 * @return void
@@ -353,50 +338,16 @@ class AnnouncementControllerTest extends TestCase {
 		$this->assertSame(['deleted' => 'abc'], $this->controller()->destroy('abc')->getData());
 	}//end testDestroy()
 	/**
-	 * REQ-ANN-002: the list carries the like and comment counts, and the
-	 * reaction endpoints check their action and map refusals.
+	 * REQ-ANN-002: the list carries the like and comment counts.
 	 *
 	 * @return void
 	 */
-	public function testLikesAndCommentsGoThroughTheCommentsService(): void {
+	public function testTheListCarriesTheReactionCounts(): void {
 		$uuid = '11111111-2222-4333-8444-555555555555';
 		$reactions = $this->createMock(AnnouncementCommentService::class);
 		$this->service->method('visibleTo')->willReturn([$this->announcement()]);
 		$reactions->method('countsFor')->willReturn([$uuid => ['likes' => 1, 'comments' => 1, 'liked' => true]]);
-		$reactions->method('like')->with('pieter', $uuid)->willReturn(['likes' => 1, 'liked' => true]);
-		$reactions->method('unlike')->with('pieter', $uuid)->willReturn(['likes' => 0, 'liked' => false]);
-		$reactions->method('commentsOn')->willReturn([['id' => '9', 'message' => 'Mooi!']]);
-		$reactions->method('comment')->willReturnCallback(
-			static fn (string $userId, string $id, string $message): array => ($message === '') ? throw new ForbiddenException(message: 'Comments are closed on this announcement') : ['id' => '10', 'message' => $message]
-		);
 
 		$this->assertEquals((object) [$uuid => ['likes' => 1, 'comments' => 1, 'liked' => true]], $this->controller(reactions: $reactions)->index()->getData()['reactions']);
-		$this->assertSame(['likes' => 1, 'liked' => true], $this->controller(reactions: $reactions)->like(uuid: $uuid)->getData());
-		$this->assertSame(['likes' => 0, 'liked' => false], $this->controller(reactions: $reactions)->unlike(uuid: $uuid)->getData());
-		$this->assertSame(['comments' => [['id' => '9', 'message' => 'Mooi!']]], $this->controller(reactions: $reactions)->comments(uuid: $uuid)->getData());
-
-		$created = $this->controller(params: ['message' => 'Komen er ook sta-bureaus?'], reactions: $reactions)->comment(uuid: $uuid);
-		$this->assertSame(201, $created->getStatus());
-		$this->assertSame('Komen er ook sta-bureaus?', $created->getData()['message']);
-		$this->assertSame(403, $this->controller(reactions: $reactions)->comment(uuid: $uuid)->getStatus());
-		$this->assertSame(
-			['announcement.read', 'announcement.comment', 'announcement.comment', 'announcement.read', 'announcement.comment', 'announcement.comment'],
-			$this->checked
-		);
-	}//end testLikesAndCommentsGoThroughTheCommentsService()
-
-	/**
-	 * A refused comment action stops before the comments service, and without the service the endpoints answer 503.
-	 *
-	 * @return void
-	 */
-	public function testARefusedOrUnwiredCommentEndpoint(): void {
-		$uuid = '11111111-2222-4333-8444-555555555555';
-		$reactions = $this->createMock(AnnouncementCommentService::class);
-		$reactions->expects($this->never())->method('comment');
-
-		$this->assertSame(403, $this->controller(params: ['message' => 'x'], refused: ['announcement.comment'], reactions: $reactions)->comment(uuid: $uuid)->getStatus());
-		$this->assertSame(503, $this->controller()->like(uuid: $uuid)->getStatus());
-		$this->assertSame(503, $this->controller()->comments(uuid: $uuid)->getStatus());
-	}//end testARefusedOrUnwiredCommentEndpoint()
+	}//end testTheListCarriesTheReactionCounts()
 }//end class

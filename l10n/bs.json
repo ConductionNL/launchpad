@@ -832,6 +832,7 @@
         "Heading text is required": "Tekst naslova je obavezan",
         "Section": "Sekcija",
         "Section heading": "Naslov sekcije",
+        "Section heading {title}": "Naslov sekcije {title}",
         "{heading} divider": "{heading} razdjelnik",
         "Folder breadcrumb": "Putanja mape",
         "Root": "Korijen",

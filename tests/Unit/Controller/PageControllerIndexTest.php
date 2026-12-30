@@ -68,6 +68,7 @@ use Psr\Log\NullLogger;
 use RuntimeException;
 
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\AllowedWidgetFilter::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
@@ -106,6 +107,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintContentRules::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
 	private array $params = [];

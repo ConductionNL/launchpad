@@ -284,35 +284,6 @@ class WidgetService {
 	}//end addTileFromArray()
 
 	/**
-	 * Import chosen bookmarks onto a dashboard as containers and tiles.
-	 *
-	 * @param int                $dashboardId The dashboard.
-	 * @param BookmarkImportPlan $plan        What to create.
-	 *
-	 * @return list<WidgetPlacement> The created placements.
-	 *
-	 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md#requirement-users-can-import-a-browser-bookmarks-file-as-tiles-req-bmi-001
-	 */
-	public function importBookmarks(int $dashboardId, BookmarkImportPlan $plan): array {
-		return $this->placementService->importBookmarks(dashboardId: $dashboardId, plan: $plan);
-	}//end importBookmarks()
-
-	/**
-	 * Refuse a bookmark import that does not fit the quota, before an
-	 * edit-mode draft takes its placements; nothing is written.
-	 *
-	 * @param int                $dashboardId The dashboard.
-	 * @param BookmarkImportPlan $plan        What to create.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
-	 */
-	public function assertImportFits(int $dashboardId, BookmarkImportPlan $plan): void {
-		$this->placementService->assertImportFits(dashboardId: $dashboardId, plan: $plan);
-	}//end assertImportFits()
-
-	/**
 	 * Update a widget placement.
 	 *
 	 * When the update carries a `content` payload, run the same save-time

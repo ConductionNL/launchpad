@@ -23,6 +23,9 @@ use OCA\LaunchPad\Exception\TokenExpiredException;
 use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\EmbedObjectStore;
+use OCA\LaunchPad\Service\Embed\EmbedTokenAudit;
+use OCA\LaunchPad\Service\Embed\EmbedTokenInputValidator;
+use OCA\LaunchPad\Service\Embed\EmbedTokenNotifier;
 use OCA\LaunchPad\Service\Embed\EmbedTokenService;
 use OCA\LaunchPad\Service\Embed\HostOriginRefusal;
 use OCA\LaunchPad\Service\Embed\JoseEncoding;
@@ -56,6 +59,9 @@ use Unit\Service\Embed\Support\InMemoryObjectService;
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(CspService::class)]
 #[UsesClass(HostOriginRefusal::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedTokenAudit::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedTokenInputValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedTokenNotifier::class)]
 class EmbedTokenServiceTest extends TestCase {
 
 	private const INPUT = [
@@ -186,12 +192,11 @@ class EmbedTokenServiceTest extends TestCase {
 			$store,
 			$this->keyService,
 			$jwt,
-			new CspService(),
+			new EmbedTokenInputValidator(new CspService(), $time),
 			new RevocationCache($factory),
 			$time,
-			$notifications,
-			$this->logger,
-			$dispatcher
+			new EmbedTokenNotifier($notifications, $this->logger),
+			new EmbedTokenAudit($dispatcher)
 		);
 	}//end service()
 

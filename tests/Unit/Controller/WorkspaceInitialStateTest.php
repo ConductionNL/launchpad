@@ -54,6 +54,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(PageDashboards::class)]
 #[UsesClass(ShellBootReads::class)]
 #[UsesClass(ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\MoreMenuFirstLoad::class)]
 class WorkspaceInitialStateTest extends TestCase {
 	/**
 	 * Everything provided to the initial state, by key.

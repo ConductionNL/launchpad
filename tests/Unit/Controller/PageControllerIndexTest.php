@@ -111,7 +111,6 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActiveDashboardResolver::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DeepLinkRequest::class)]
-#[UsesClass(\OCA\LaunchPad\Service\FirstPaintReadingOrder::class)]
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
 	private array $params = [];

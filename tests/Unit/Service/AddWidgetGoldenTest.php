@@ -65,6 +65,7 @@ use Throwable;
 #[CoversClass(\OCA\LaunchPad\Service\WidgetService::class)]
 #[CoversClass(\OCA\LaunchPad\Service\PlacementService::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementSpots::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
 #[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
 #[UsesClass(\OCA\LaunchPad\Service\MenuService::class)]

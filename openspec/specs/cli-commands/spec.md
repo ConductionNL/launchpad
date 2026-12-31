@@ -494,6 +494,8 @@ Every LaunchPad command MUST implement `getDescription()` (one-line, ≤60 chars
 
 #### Scenario: Detailed help via --help
 
+@e2e exclude covered by tests/Unit/Command/CommandHelpTest::testDashboardListHelpHasPurposeOptionsAndTwoExamples (the help names the purpose, the options and both examples, seen failing when an example was removed).
+
 - GIVEN `php occ launchpad:dashboard:list --help`
 - WHEN the command outputs help
 - THEN the output MUST include: purpose (2–3 sentences), arguments with types, options with defaults, and at least 2 examples
@@ -597,6 +599,8 @@ The command `php occ list launchpad` MUST enumerate all registered `launchpad:*`
 - NOTE Enforcement is by convention and code review, not runtime validation
 
 #### Scenario: occ list links to --help for each command
+
+@e2e exclude covered by tests/Unit/Command/CommandHelpTest::testAListedCommandHasADetailedHelpText (launchpad:i18n:export-strings has a help text beyond its one-line description).
 
 - GIVEN an operator sees `launchpad:i18n:export-strings` in `php occ list launchpad` output
 - WHEN they run `php occ launchpad:i18n:export-strings --help`

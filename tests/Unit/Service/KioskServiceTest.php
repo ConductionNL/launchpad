@@ -290,6 +290,53 @@ class KioskServiceTest extends TestCase {
 		$this->assertInstanceOf(KioskPlaylist::class, $result);
 	}
 
+	/**
+	 * Update reorders: entries sent as [B, A] are stored as [B, A], so the screen plays B first.
+	 *
+	 * @spec openspec/specs/dashboard-kiosk-mode/spec.md#scenario-update-reorders
+	 */
+	public function testUpdatePlaylistStoresTheEntriesInTheOrderSent(): void {
+		$playlist = new KioskPlaylist();
+		$playlist->setCreatedBy('alice');
+		$playlist->setEntries((string)json_encode([
+			['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 15],
+			['dashboardUuid' => 'uuid-B', 'dwellSeconds' => 20],
+		]));
+
+		$this->playlistMapper->method('findById')->willReturn($playlist);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+		$this->dashMapper->method('findByUuid')->willReturn($this->dashboard('alice'));
+
+		$stored = null;
+		$this->playlistMapper
+			->expects($this->once())
+			->method('update')
+			->willReturnCallback(
+				static function (KioskPlaylist $entity) use (&$stored) {
+					$stored = $entity;
+					return $entity;
+				}
+			);
+
+		$this->service->updatePlaylist(
+			id: 5,
+			draft: new KioskPlaylistDraft(
+				name: 'Lobby',
+				entries: [
+					['dashboardUuid' => 'uuid-B', 'dwellSeconds' => 20],
+					['dashboardUuid' => 'uuid-A', 'dwellSeconds' => 15],
+				],
+				refresh: 120
+			),
+			callerId: 'alice'
+		);
+
+		$this->assertInstanceOf(KioskPlaylist::class, $stored);
+		$entries = json_decode((string)$stored->getEntries(), true);
+		$this->assertSame(['uuid-B', 'uuid-A'], array_column($entries, 'dashboardUuid'));
+		$this->assertSame([20, 15], array_column($entries, 'dwellSeconds'));
+	}
+
 	// -------------------------------------------------------------------------
 	// listPlaylists
 	// -------------------------------------------------------------------------

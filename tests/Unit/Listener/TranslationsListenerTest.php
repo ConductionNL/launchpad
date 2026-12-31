@@ -27,7 +27,7 @@ use RuntimeException;
  * Deleting a dashboard deletes its translation rows, and a failure never escapes.
  */
 #[CoversClass(\OCA\LaunchPad\Listener\TranslationsListener::class)]
-#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(DashboardDeletedEvent::class)]
 class TranslationsListenerTest extends TestCase {
 
 	/**

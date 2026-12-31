@@ -28,6 +28,8 @@ xxllnc-zaken).
 - **THEN** that member sees their arrangement
 - **AND** every other member still sees the arrangement the administrator composed
 
+@e2e tests/e2e/dashboards-personal-layer.spec.ts '"Hide for me" removes the widget for Pieter only; Sanne still sees it' (a hidden widget is gone for Pieter and still shown to Sanne) and tests/e2e/api-direct/personal-dashboard-layer.api.spec.ts 'a saved arrangement comes back, and the reset removes all of it' (a saved arrangement is returned for its user); the moved widgets are asserted for the same user in the reset test of dashboards-personal-layer.spec.ts, not for a second member
+
 #### Scenario: A compulsory widget cannot be hidden
 
 - **GIVEN** a shared dashboard with one compulsory placement
@@ -51,6 +53,8 @@ Candidate C-reporting-10, the reset half.
 - **WHEN** the user chooses to reset the dashboard
 - **THEN** the layer is deleted and the owner's arrangement renders
 - **AND** the action is confirmed before it runs
+
+@e2e tests/e2e/dashboards-personal-layer.spec.ts '"Reset my view", confirmed, brings back both hidden widgets and the moved one to the shared layout' (the dialog "Reset your view?" is confirmed, the layer is gone and the shared layout renders again) and api-direct/personal-dashboard-layer.api.spec.ts 'a saved arrangement comes back, and the reset removes all of it' (the reset deletes the whole layer)
 
 ### Requirement: REQ-DWMS-003 Reports the product ships
 

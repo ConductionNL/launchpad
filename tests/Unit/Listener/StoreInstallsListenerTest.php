@@ -28,7 +28,7 @@ use RuntimeException;
  * Deleting a dashboard forgets its marketplace install, and a failure never escapes.
  */
 #[CoversClass(\OCA\LaunchPad\Listener\StoreInstallsListener::class)]
-#[UsesClass(\OCA\LaunchPad\Event\DashboardDeletedEvent::class)]
+#[UsesClass(DashboardDeletedEvent::class)]
 class StoreInstallsListenerTest extends TestCase {
 
 	/**

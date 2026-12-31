@@ -68,6 +68,13 @@ class VisibilityCheckerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Two include rules, the first not matching and the second matching, show the widget.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conditional-visibility/spec.md#scenario-multiple-include-rules----at-least-one-matches
+	 */
 	public function testIncludeRulesOrLogicOneMatches(): void {
 		$rule1 = $this->createRule(isInclude: true);
 		$rule2 = $this->createRule(isInclude: true);
@@ -83,6 +90,13 @@ class VisibilityCheckerTest extends TestCase {
 		);
 	}
 
+	/**
+	 * Two include rules that both fail hide the widget.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/conditional-visibility/spec.md#scenario-multiple-include-rules----none-match
+	 */
 	public function testIncludeRulesOrLogicNoneMatch(): void {
 		$rule1 = $this->createRule(isInclude: true);
 		$rule2 = $this->createRule(isInclude: true);

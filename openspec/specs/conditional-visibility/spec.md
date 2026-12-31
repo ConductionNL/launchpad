@@ -362,6 +362,7 @@ Attribute-based rules MUST show or hide widgets based on user profile attributes
 When a widget placement has multiple conditional rules, they MUST be combined using the VisibilityChecker logic: include rules use OR (at least one must match), exclude rules use AND (any match hides).
 
 #### Scenario: Multiple include rules -- at least one matches
+@e2e exclude covered by VisibilityCheckerTest::testIncludeRulesOrLogicOneMatches (the first rule fails, the second matches, the widget is visible; the OR logic of the checker, seen failing when the combination broke).
 - GIVEN widget placement id 10 has two inclusion rules:
   - Rule 1: group rule, groups: ["marketing"] -- user is NOT in marketing
   - Rule 2: group rule, groups: ["sales"] -- user IS in sales
@@ -369,6 +370,7 @@ When a widget placement has multiple conditional rules, they MUST be combined us
 - THEN the widget MUST be visible (at least one include rule matches -- OR logic)
 
 #### Scenario: Multiple include rules -- none match
+@e2e exclude covered by VisibilityCheckerTest::testIncludeRulesOrLogicNoneMatch (both rules fail, the widget is hidden; the OR logic of the checker, seen failing when the combination broke).
 - GIVEN widget placement id 10 has two inclusion rules:
   - Rule 1: group rule, groups: ["marketing"] -- user is NOT in marketing
   - Rule 2: time rule, 09:00-17:00 -- current time is 20:00

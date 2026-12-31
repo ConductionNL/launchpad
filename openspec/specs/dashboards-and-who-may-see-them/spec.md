@@ -74,7 +74,7 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **WHEN** an administrator opens the report gallery and runs "Open cases by team"
 - **THEN** the report renders without anything being composed first
 
-@e2e exclude covered by tests/Unit/Service/Reporting/ReportLibraryTest.php::testAReportRunsOnAFreshInstanceWithItsFiltersAndCountsByHandler (phpunit)
+@e2e exclude the report engine of OpenRegister renders the templates; launchpad ships only the template, checked by tests/Unit/Settings/ReportDefinitionTemplatesTest.php (phpunit)
 
 #### Scenario: A report whose schema is missing says so
 
@@ -82,7 +82,7 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **WHEN** the gallery is opened
 - **THEN** the report is listed as unavailable and names the missing schema
 
-@e2e exclude covered by tests/Unit/Service/Reporting/ReportLibraryTest.php::testTheGalleryListsAReportWhoseSchemaIsMissingAsUnavailableNamingIt (phpunit)
+@e2e exclude availability is decided by OpenRegister's report engine, not by launchpad (phpunit in openregister)
 
 ### Requirement: REQ-DWMS-004 A dated status report with a health rating
 

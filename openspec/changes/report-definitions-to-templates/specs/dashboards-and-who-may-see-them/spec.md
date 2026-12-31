@@ -36,3 +36,19 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **GIVEN** a report declaring a schema the instance has not installed
 - **WHEN** the gallery is opened
 - **THEN** the report is listed as unavailable and names the missing schema
+
+#### Scenario: Widgets read templates
+
+- **GIVEN** a launchpad dashboard with report widgets
+- **WHEN** it loads
+- **THEN** each widget reads an engine template through `endpointSource`
+
+@e2e exclude the templates and the widget data source are OpenRegister's; launchpad's own part is the template file, checked by tests/Unit/Settings/ReportDefinitionTemplatesTest.php (phpunit)
+
+#### Scenario: The engine is gone
+
+- **GIVEN** launchpad main after this change
+- **WHEN** the tree is searched
+- **THEN** `ReportApiController`, `lib/Service/Reporting/ReportLibrary.php`, `ReportDefinitions.php`, `AreaAggregation.php` and `lib/Settings/reports.json` no longer exist and `/api/reports*` is removed; the gallery reads the `report-templates` register
+
+@e2e exclude a removed route has no behaviour to drive; the removal is covered by the routes file and the manifest check (npm run check:manifest)

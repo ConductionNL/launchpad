@@ -1,5 +1,5 @@
 {
-	"_note": "ADR-037 manifest fragment for dashboards-and-who-may-see-them task 2.2 (REQ-DWMS-003). The report gallery is an ordinary index over launchpad's own endpoint (entitySource endpoint, GET /api/reports): the definitions ship with the app and are not OpenRegister objects, so there is no register to point at and no component to write. A report whose registers or schemas are missing stays in the list, says Unavailable and names them (the endpoint answers available and missing per row). Opening a row runs the report through GET /api/reports/{id}, which answers an unavailable report with available false and no result rather than an error. Save as dashboard is the endpoint's POST /api/reports/{id}/dashboard: a dashboard owned by the caller holding the result; the server refuses an unavailable report.",
+	"_note": "ADR-037 manifest fragment for dashboards-and-who-may-see-them task 2.2 (REQ-DWMS-003). The report gallery is an ordinary index over the report templates in OpenRegister's `report-templates` register: every app ships its own templates there (report-definitions-to-templates), and OpenRegister's report engine renders them, so launchpad owns no report engine of its own. Opening a row shows the template; its figures come from the engine.",
 	"menu": [],
 	"pages": [
 		{
@@ -8,11 +8,8 @@
 			"type": "index",
 			"title": "Ready-made reports",
 			"config": {
-				"entitySource": "endpoint",
-				"sourceConfig": {
-					"url": "/apps/launchpad/api/reports",
-					"rowsPath": "reports"
-				},
+				"register": "report-templates",
+				"schema": "report-templates",
 				"rowRoute": "ReportRun",
 				"showAdd": false,
 				"showEditAction": false,
@@ -20,9 +17,13 @@
 				"showDeleteAction": false,
 				"selectable": false,
 				"emptyText": "No reports ship with this version.",
+				"defaultSort": {
+					"field": "name",
+					"direction": "asc"
+				},
 				"columns": [
 					{
-						"key": "title",
+						"key": "name",
 						"label": "Report",
 						"cellClass": "cn-cell--strong"
 					},
@@ -31,32 +32,8 @@
 						"label": "What it shows"
 					},
 					{
-						"key": "available",
-						"label": "Status",
-						"formatter": "valueMap",
-						"formatterOptions": {
-							"map": {
-								"true": "Available",
-								"false": "Unavailable"
-							}
-						}
-					},
-					{
-						"key": "missing",
-						"label": "Missing registers or schemas"
-					}
-				],
-				"actions": [
-					"builtin:view",
-					{
-						"id": "report-save-as-dashboard",
-						"label": "Save as dashboard",
-						"icon": "ViewDashboardOutline",
-						"type": "api-call",
-						"url": "/apps/launchpad/api/reports/{objectId}/dashboard",
-						"method": "POST",
-						"successMessage": "The report was saved as a dashboard of your own.",
-						"errorMessage": "The report could not be saved as a dashboard. An unavailable report cannot be saved."
+						"key": "app",
+						"label": "App"
 					}
 				]
 			}
@@ -67,22 +44,8 @@
 			"type": "detail",
 			"title": "Report",
 			"config": {
-				"entitySource": "endpoint",
-				"sourceConfig": {
-					"url": "/apps/launchpad/api/reports/{id}"
-				},
-				"headerActions": [
-					{
-						"id": "report-run-save-as-dashboard",
-						"label": "Save as dashboard",
-						"icon": "ViewDashboardOutline",
-						"type": "api-call",
-						"url": "/apps/launchpad/api/reports/{objectId}/dashboard",
-						"method": "POST",
-						"successMessage": "The report was saved as a dashboard of your own.",
-						"errorMessage": "The report could not be saved as a dashboard. An unavailable report cannot be saved."
-					}
-				],
+				"register": "report-templates",
+				"schema": "report-templates",
 				"widgets": [
 					{
 						"id": "report-run-about",
@@ -91,24 +54,7 @@
 						"content": {
 							"title": "About this report",
 							"columns": 2,
-							"include": [
-								"title",
-								"description",
-								"available",
-								"missing"
-							]
-						}
-					},
-					{
-						"id": "report-run-result",
-						"type": "data",
-						"title": "Result",
-						"content": {
-							"title": "Result",
-							"columns": 1,
-							"include": [
-								"result"
-							]
+							"include": ["name", "description", "app"]
 						}
 					}
 				],
@@ -120,14 +66,6 @@
 						"gridY": 0,
 						"gridWidth": 12,
 						"gridHeight": 4
-					},
-					{
-						"id": "2",
-						"widgetId": "report-run-result",
-						"gridX": 0,
-						"gridY": 4,
-						"gridWidth": 12,
-						"gridHeight": 8
 					}
 				]
 			}

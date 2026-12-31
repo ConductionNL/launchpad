@@ -53,29 +53,11 @@ class ReportDefinitionTemplatesTest extends TestCase {
 	}//end json()
 
 	/**
-	 * The old definition with this id.
-	 *
-	 * @param string $id The definition id.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function definition(string $id): array {
-		foreach (self::json(path: 'lib/Settings/reports.json')['reports'] as $report) {
-			if ($report['id'] === $id) {
-				return $report;
-			}
-		}
-
-		self::fail(message: 'No definition ' . $id);
-	}//end definition()
-
-	/**
 	 * The dashboards-by-type template carries the old definition's text, source and grouping.
 	 *
 	 * @return void
 	 */
 	public function testTheDashboardsByTypeTemplateMatchesItsDefinition(): void {
-		$old = self::definition(id: 'dashboards-by-type');
 		$objects = self::json(path: 'lib/Settings/register.d/report-definitions-to-templates.json')['components']['objects'];
 		$this->assertCount(expectedCount: 1, haystack: $objects);
 		$template = $objects[0];
@@ -83,17 +65,17 @@ class ReportDefinitionTemplatesTest extends TestCase {
 		$self = ['register' => 'report-templates', 'schema' => 'report-templates', 'slug' => 'launchpad-dashboards-by-type'];
 		$this->assertSame(expected: $self, actual: $template['@self']);
 		$this->assertSame(expected: 'launchpad', actual: $template['app']);
-		$this->assertSame(expected: $old['title'], actual: $template['name']);
-		$this->assertSame(expected: $old['description'], actual: $template['description']);
-		$this->assertSame(expected: $old['source'], actual: $template['dataSource']);
-		$this->assertSame(expected: $old['filters'], actual: ($template['filters'] ?? []));
+		$this->assertSame(expected: 'Dashboards by type', actual: $template['name']);
+		$this->assertSame(expected: 'How many dashboards of each type this instance holds.', actual: $template['description']);
+		$this->assertSame(expected: ['register' => 'launchpad', 'schema' => 'dashboard'], actual: $template['dataSource']);
+		$this->assertSame(expected: [], actual: ($template['filters'] ?? []));
 
 		$this->assertCount(expectedCount: 1, haystack: $template['sections']);
 		$section = $template['sections'][0];
 		$this->assertSame(expected: 'grouped', actual: $section['type']);
-		$this->assertSame(expected: $old['aggregation']['property'], actual: $section['groupBy']);
+		$this->assertSame(expected: 'type', actual: $section['groupBy']);
 		$this->assertSame(expected: 'count', actual: $section['metric']);
-		$this->assertSame(expected: $old['aggregation']['emptyLabel'], actual: $section['emptyLabel']);
+		$this->assertSame(expected: 'No type', actual: $section['emptyLabel']);
 	}//end testTheDashboardsByTypeTemplateMatchesItsDefinition()
 
 	/**

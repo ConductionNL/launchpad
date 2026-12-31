@@ -53,6 +53,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementRemovalEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]

@@ -67,24 +67,33 @@ class AddressedAnnouncements {
 			return [];
 		}
 
+		$byKey    = $this->placementsByKey(keys: $keys);
+		$holders  = $this->holdersOf(placements: array_merge([], ...array_values($byKey)));
+		$addressed = [];
+		foreach ($keys as $key) {
+			$placements      = ($byKey[$key] ?? []);
+			$audience        = ($placements === []) ? [] : $this->audienceOf(placements: $placements, holders: $holders);
+			$addressed[$key] = in_array(needle: $userId, haystack: $audience, strict: true);
+		}
+
+		return $addressed;
+	}//end among()
+
+	/**
+	 * The placements of the keys, grouped by announcement key.
+	 *
+	 * @param list<string> $keys The announcement keys.
+	 *
+	 * @return array<string, list<WidgetPlacement>> Placements per key.
+	 */
+	private function placementsByKey(array $keys): array {
 		$byKey = [];
 		foreach ($this->placementMapper->findByAnnouncementKeys(announcementKeys: $keys) as $placement) {
 			$byKey[(string)$placement->getAnnouncementKey()][] = $placement;
 		}
 
-		$holders = $this->holdersOf(placements: array_merge([], ...array_values($byKey)));
-		$addressed = [];
-		foreach ($keys as $key) {
-			$placements = ($byKey[$key] ?? []);
-			$addressed[$key] = false;
-			if ($placements !== []) {
-				$audience        = $this->audienceOf(placements: $placements, holders: $holders);
-				$addressed[$key] = in_array(needle: $userId, haystack: $audience, strict: true);
-			}
-		}
-
-		return $addressed;
-	}//end among()
+		return $byKey;
+	}//end placementsByKey()
 
 	/**
 	 * The live audience of the placements of one key, read from the dashboards already loaded.

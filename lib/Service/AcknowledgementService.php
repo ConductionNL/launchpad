@@ -119,16 +119,10 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly AdminTemplateService $adminTemplateService,
 	) {
 		$this->audience = new PlacementAudience(groupManager: $this->groupManager, shareMapper: $this->shareMapper);
-		$users = new UserDashboards(dashboardMapper: $dashboardMapper, shareMapper: $shareMapper, adminTemplateService: $adminTemplateService);
-		$this->userDashboards = $users;
-		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $users);
+		$this->userDashboards = new UserDashboards(dashboardMapper: $dashboardMapper, shareMapper: $shareMapper, adminTemplateService: $adminTemplateService);
+		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $this->userDashboards);
 		$this->titles          = new PlacementTitle();
-		$this->addressed       = new AddressedAnnouncements(
-			placementMapper: $this->placementMapper,
-			dashboardMapper: $this->dashboardMapper,
-			shareMapper: $this->shareMapper,
-			audience: $this->audience
-		);
+		$this->addressed       = new AddressedAnnouncements($this->placementMapper, $this->dashboardMapper, $this->shareMapper, $this->audience);
 	}//end __construct()
 
 	/**

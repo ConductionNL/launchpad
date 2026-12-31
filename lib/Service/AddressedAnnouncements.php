@@ -72,8 +72,8 @@ class AddressedAnnouncements {
 		$addressed = [];
 		foreach ($keys as $key) {
 			$placements      = ($byKey[$key] ?? []);
-			$audience        = ($placements === []) ? [] : $this->audienceOf(placements: $placements, holders: $holders);
-			$addressed[$key] = in_array(needle: $userId, haystack: $audience, strict: true);
+			$addressed[$key] = $placements !== []
+				&& in_array(needle: $userId, haystack: $this->audienceOf(placements: $placements, holders: $holders), strict: true);
 		}
 
 		return $addressed;

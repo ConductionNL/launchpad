@@ -119,11 +119,38 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly AdminTemplateService $adminTemplateService,
 	) {
 		$this->audience = new PlacementAudience(groupManager: $this->groupManager, shareMapper: $this->shareMapper);
-		$this->userDashboards = new UserDashboards(dashboardMapper: $dashboardMapper, shareMapper: $shareMapper, adminTemplateService: $adminTemplateService);
+		$this->userDashboards  = $this->newUserDashboards();
 		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $this->userDashboards);
 		$this->titles          = new PlacementTitle();
-		$this->addressed       = new AddressedAnnouncements($this->placementMapper, $this->dashboardMapper, $this->shareMapper, $this->audience);
+		$this->addressed       = $this->newAddressedAnnouncements();
 	}//end __construct()
+
+	/**
+	 * The reader of the shared and group dashboards a user reaches.
+	 *
+	 * @return UserDashboards The reader.
+	 */
+	private function newUserDashboards(): UserDashboards {
+		return new UserDashboards(
+			dashboardMapper: $this->dashboardMapper,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService
+		);
+	}//end newUserDashboards()
+
+	/**
+	 * The reader of which announcements address a user.
+	 *
+	 * @return AddressedAnnouncements The reader.
+	 */
+	private function newAddressedAnnouncements(): AddressedAnnouncements {
+		return new AddressedAnnouncements(
+			placementMapper: $this->placementMapper,
+			dashboardMapper: $this->dashboardMapper,
+			shareMapper: $this->shareMapper,
+			audience: $this->audience
+		);
+	}//end newAddressedAnnouncements()
 
 	/**
 	 * Record an acknowledgement receipt for `$userId` at `$contentVersion`.

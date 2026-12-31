@@ -231,6 +231,8 @@ export default {
 		},
 	},
 
+	emits: ['header'],
+
 	data() {
 		const initialMode = VIEW_MODES.includes(this.content?.viewMode)
 			? this.content.viewMode
@@ -436,9 +438,48 @@ export default {
 			}
 			return groups
 		},
+
+		/**
+		 * Whether the card needs the reader's action
+		 * (`content.attentionWithinMinutes`): a timed event starts after now
+		 * and within that many minutes. Null when the content does not ask.
+		 *
+		 * @return {boolean|null}
+		 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-030-the-calendar-can-say-an-event-starts-soon
+		 */
+		attentionValue() {
+			const minutes = Number(this.content?.attentionWithinMinutes)
+			if (!Number.isFinite(minutes) || minutes <= 0) {
+				return null
+			}
+			const now = this.today.getTime()
+			const until = now + minutes * 60000
+			return this.events.some((event) => {
+				if (event.allDay || !event.start) {
+					return false
+				}
+				const start = new Date(event.start).getTime()
+				return Number.isFinite(start) && start > now && start <= until
+			})
+		},
 	},
 
 	watch: {
+		attentionValue: {
+			immediate: true,
+			/**
+			 * Tell the card whether it needs action, for its attention mark.
+			 *
+			 * @param {boolean|null} value The attention state, null for none asked.
+			 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-030-the-calendar-can-say-an-event-starts-soon
+			 */
+			handler(value) {
+				if (value !== null) {
+					this.$emit('header', { attention: value })
+				}
+			},
+		},
+
 		content: {
 			deep: true,
 			/** @spec openspec/specs/calendar-widget/spec.md */
@@ -453,8 +494,32 @@ export default {
 		},
 	},
 
+	/**
+	 * Load the events; with `content.attentionWithinMinutes` move the clock
+	 * on every minute, so "starts soon" follows the time (REQ-CAL-030).
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-030-the-calendar-can-say-an-event-starts-soon
+	 */
 	mounted() {
 		this.fetchEvents()
+		// Not reactive state: only the interval handle, cleared on unmount.
+		this.clockTimer =
+			Number(this.content?.attentionWithinMinutes) > 0
+				? setInterval(() => {
+						this.today = new Date()
+					}, 60000)
+				: null
+	},
+
+	/**
+	 * Stop the minute clock.
+	 *
+	 * @spec openspec/specs/calendar-widget/spec.md#requirement-req-cal-030-the-calendar-can-say-an-event-starts-soon
+	 */
+	beforeUnmount() {
+		if (this.clockTimer) {
+			clearInterval(this.clockTimer)
+		}
 	},
 
 	methods: {

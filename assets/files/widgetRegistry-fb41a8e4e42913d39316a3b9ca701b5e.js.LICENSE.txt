@@ -1,0 +1,42 @@
+/*!
+ * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * Widget registry — LaunchPad's view onto the COMMUNAL dashboard widget
+ * catalog. The single source of truth for "what widget types exist" is
+ * nc-vue's `dashboardWidgetRegistry` (every `Cn*Widget` self-registers into it
+ * at import time); OpenBuild and LaunchPad both consume that one catalog. This
+ * module no longer hardcodes per-type entries — it re-exports the communal
+ * registry, applying only the small set of LaunchPad-specific concerns:
+ *
+ *  1. Renderer overrides — a few types dispatch through an in-app host wrapper
+ *     instead of the communal renderer:
+ *       - `link`        → LinkButtonHost  (host-side internal-action registry +
+ *                         create-file modal)
+ *       - `container`   → ContainerWidget (recursive GridStack sub-grid host,
+ *                         REQ-CONT depth guard; children render via this registry)
+ *       - `chart`       → ChartHost       (maps the registry `content` shape onto
+ *                         CnChartWidget's apexcharts props)
+ *       - `stats-block` → StatsBlockHost  (maps `content` onto CnStatsBlockWidget's
+ *                         separate props)
+ *       - `tile`        → TileHost        (a `create` office tile opens the new-file
+ *                         dialog; every other tile renders through CnDashTileWidget)
+ *       - `video`       → VideoHost       (resolves a Nextcloud-file source's streaming
+ *                         URL for the viewer, REQ-VID-006)
+ *       - `image`       → ImageHost       (an image the allowed websites refuse says
+ *                         why, REQ-ASET-023)
+ *     `files` keeps the communal CnFilesWidget renderer — its launchpad backend
+ *     `apiBase` is injected by WidgetRenderer.rendererProps, not the registry.
+ *
+ *  2. displayName localisation — the communal registration stores a plain
+ *     English label; we re-localise it through `t('launchpad', …)` so the type
+ *     picker still honours the user's language.
+ *
+ * The helper API (`listWidgetTypes` / `getWidgetTypeEntry` / `getDefaultContent`)
+ * mirrors the communal helpers so existing consumers (AddWidgetModal type
+ * picker, WidgetRenderer dispatch, the store) are unchanged. Adding a widget
+ * type is now a nc-vue change (register it in `dashboardWidgetRegistry`) — it
+ * flows into LaunchPad automatically, no edit here required.
+ *
+ * REQ-WDG-014: the supported widget types come from this single registry.
+ */

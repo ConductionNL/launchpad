@@ -24,7 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
-use Exception;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Service\DashboardTranslationService;
 use OCP\AppFramework\Controller;
@@ -48,16 +47,6 @@ class DashboardTranslationApiController extends Controller {
 	 * @var TranslationVariantResponses
 	 */
 	private readonly TranslationVariantResponses $responses;
-
-	/**
-	 * Error code per refused-delete message; anything else is `invalid_state`.
-	 *
-	 * @var array<string, string>
-	 */
-	private const DELETE_FAILURE_CODES = [
-		DashboardTranslationService::ERR_LAST_VARIANT => 'last_variant',
-		DashboardTranslationService::ERR_DELETE_PRIMARY => 'primary_variant',
-	];
 
 	/**
 	 * Constructor
@@ -207,7 +196,7 @@ class DashboardTranslationApiController extends Controller {
 			widgetTreeJson: $widgetTreeJson
 		);
 
-		return $this->respondWithVariant(
+		return $this->responses->variantOf(
 			operation: fn () => $this->translations->translationService->updateVariant(
 				dashboardUuid: $uuid,
 				languageCode: $lang,
@@ -236,37 +225,8 @@ class DashboardTranslationApiController extends Controller {
 			return $denied;
 		}
 
-		try {
-			$this->translations->translationService->deleteVariant(
-				dashboardUuid: $uuid,
-				languageCode: $lang
-			);
-
-			return $this->context->responseHelper->success(data: ['status' => 'ok']);
-		} catch (DoesNotExistException) {
-			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
-		} catch (Exception $e) {
-			return $this->mapDeleteFailure(exception: $e);
-		}//end try
+		return $this->responses->deleted(uuid: $uuid, lang: $lang);
 	}//end destroy()
-
-	/**
-	 * Map a refused delete to HTTP 400 with its error code.
-	 *
-	 * @param Exception $exception The service refusal.
-	 *
-	 * @return JSONResponse The error envelope.
-	 */
-	private function mapDeleteFailure(Exception $exception): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'status' => 'error',
-				'error' => (self::DELETE_FAILURE_CODES[$exception->getMessage()] ?? 'invalid_state'),
-				'message' => $exception->getMessage(),
-			],
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end mapDeleteFailure()
 
 	/**
 	 * POST /api/dashboards/{uuid}/translations/{lang}/set-primary —
@@ -286,36 +246,13 @@ class DashboardTranslationApiController extends Controller {
 			return $denied;
 		}
 
-		return $this->respondWithVariant(
+		return $this->responses->variantOf(
 			operation: fn () => $this->translations->translationService->promoteVariantToPrimary(
 				dashboardUuid: $uuid,
 				languageCode: $lang
 			)
 		);
 	}//end setPrimary()
-
-	/**
-	 * Run a variant operation and answer with the variant, 404 when it is unknown.
-	 *
-	 * @param \Closure $operation Returns the changed variant.
-	 *
-	 * @return JSONResponse The variant or the error envelope.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function respondWithVariant(\Closure $operation): JSONResponse {
-		try {
-			$variant = $operation();
-
-			return $this->context->responseHelper->success(
-				data: ['translation' => $variant->jsonSerialize()]
-			);
-		} catch (DoesNotExistException) {
-			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
-		} catch (Exception $e) {
-			return $this->context->responseHelper->error(exception: $e);
-		}//end try
-	}//end respondWithVariant()
 
 	/**
 	 * GET /api/dashboards/{uuid}/resolved — resolve the dashboard's

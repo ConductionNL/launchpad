@@ -136,12 +136,16 @@ Every server-side request LaunchPad sends to another site, for news feeds, calen
 
 #### Scenario: A live tile behind the organisation's proxy
 
+@e2e exclude the proxy and no-proxy lists are applied by Nextcloud's own HTTP client from config.php, which an e2e run cannot change; what LaunchPad owes, that every outbound request goes through that client and none through its own curl or URL read, is asserted by NoConnectionOfItsOwnTest::testOnlyTheSftpChannelCallsCurl and ::testNoOwnClientAndNoUrlRead (the SFTP channel takes the same settings itself, SftpUploaderTest).
+
 - **GIVEN** the Nextcloud server has `proxy` set to `http://proxy.gemeente.local:3128`
 - **AND** Ella placed a live tile that reads `https://data.gemeente.nl/api/meldingen`
 - **WHEN** Pieter opens the dashboard and the tile fetches its value
 - **THEN** the request leaves the server through `proxy.gemeente.local:3128`
 
 #### Scenario: A host on the no-proxy list
+
+@e2e exclude the proxy and no-proxy lists are applied by Nextcloud's own HTTP client from config.php, which an e2e run cannot change; what LaunchPad owes, that every outbound request goes through that client and none through its own curl or URL read, is asserted by NoConnectionOfItsOwnTest::testOnlyTheSftpChannelCallsCurl and ::testNoOwnClientAndNoUrlRead (the SFTP channel takes the same settings itself, SftpUploaderTest).
 
 - **GIVEN** `noproxy` lists `intranet.gemeente.local`
 - **WHEN** a news widget reads a feed from `https://intranet.gemeente.local/nieuws.rss`

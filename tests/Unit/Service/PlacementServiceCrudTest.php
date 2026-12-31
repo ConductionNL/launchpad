@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementSpots::class)]
 class PlacementServiceCrudTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $mapper;
 	private PublicShareContext $shareContext;

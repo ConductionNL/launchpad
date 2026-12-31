@@ -297,13 +297,13 @@ class DashboardTranslationApiController extends Controller {
 	/**
 	 * Run a variant operation and answer with the variant, 404 when it is unknown.
 	 *
-	 * @param \Closure $operation Returns the changed variant.
+	 * @param callable $operation Returns the changed variant.
 	 *
 	 * @return JSONResponse The variant or the error envelope.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
 	 */
-	private function respondWithVariant(\Closure $operation): JSONResponse {
+	private function respondWithVariant(callable $operation): JSONResponse {
 		try {
 			$variant = $operation();
 

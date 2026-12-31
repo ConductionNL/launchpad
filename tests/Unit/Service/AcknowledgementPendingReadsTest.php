@@ -46,7 +46,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AddressedAnnouncements::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AcknowledgementReport::class)]
-#[UsesClass(\OCA\LaunchPad\Service\AddressedAnnouncements::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementAudience::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementChoice::class)]
 #[UsesClass(\OCA\LaunchPad\Service\UserDashboards::class)]

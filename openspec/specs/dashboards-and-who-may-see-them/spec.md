@@ -62,9 +62,10 @@ The system MUST ship report definitions with the app: an id, a title, a
 description, the aggregation to run, its parameters and its rendering. The
 definitions MUST be listed in a gallery, MUST be runnable without composing
 a dashboard, and MUST NOT be editable in place. A report whose registers or
-schemas are absent MUST be listed as unavailable with the missing names,
-and MUST NOT error when opened. A result MUST be saveable as an ordinary
-dashboard owned by the user who saved it.
+schemas are absent MUST NOT error when opened: OpenRegister's report engine
+answers with its own message naming what is missing. A result is saved as an
+ordinary dashboard by adding a report widget over the template to a dashboard of
+the user's own; launchpad has no save action of its own.
 
 Candidate C-reporting-2, `could`, one driven passer (glpi).
 
@@ -79,10 +80,10 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 #### Scenario: A report whose schema is missing says so
 
 - **GIVEN** a report declaring a schema the instance has not installed
-- **WHEN** the gallery is opened
-- **THEN** the report is listed as unavailable and names the missing schema
+- **WHEN** the report is opened
+- **THEN** the report engine names the missing schema and no error page is shown
 
-@e2e exclude availability is decided by OpenRegister's report engine, not by launchpad (phpunit in openregister)
+@e2e exclude the message comes from OpenRegister's report engine, not from launchpad (phpunit in openregister)
 
 ### Requirement: REQ-DWMS-004 A dated status report with a health rating
 
@@ -211,7 +212,7 @@ Candidate C-reporting-25, `could`, one documented passer (mozard).
 Documented, never counted in a driven tally (D21).
 
 #### Scenario: Reports per district over a quarter
-@e2e exclude covered by tests/Unit/Service/Reporting/AreaAggregationTest.php::testEachDistrictCarriesACountAndARateAndTheRestIsNoLocation (phpunit): over a quarter each district gets a count and a rate, a blank or missing district lands in the no-location bucket, rows outside the quarter are not counted
+@e2e exclude covered by the `cases-per-area` template in dossiq (`lib/Settings/register.d/40-launchpad-report-templates.json`), proven by openregister's `LaunchpadTemplateParityTest` and dossiq's `LaunchpadReportTemplatesTest` (phpunit): over a quarter each district gets a count and a rate, a blank or missing district lands in the no-location bucket, rows outside the quarter are not counted
 
 - **GIVEN** objects with a district property and a quarter to report on
 - **WHEN** the report runs

@@ -6,10 +6,11 @@ The system MUST ship its reports as templates of OpenRegister's report engine,
 each in the app that owns the register the report reads: an id, a title, a
 description, the sections to compute and their rendering. Launchpad MUST NOT
 compute report figures itself. The templates MUST be listed in a gallery, MUST
-be runnable without composing a dashboard, and MUST NOT be editable in place. A
-report whose registers or schemas are absent MUST be listed as unavailable with
-the missing names, and MUST NOT error when opened. A result MUST be saveable as
-an ordinary dashboard owned by the user who saved it.
+be runnable without composing a dashboard, and MUST NOT be editable in place. A report whose registers or
+schemas are absent MUST NOT error when opened: OpenRegister's report engine
+answers with its own message naming what is missing. A result is saved as an
+ordinary dashboard by adding a report widget over the template to a dashboard of
+the user's own; launchpad has no save action of its own.
 
 Candidate C-reporting-2, `could`, one driven passer (glpi).
 
@@ -34,8 +35,8 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 #### Scenario: A report whose schema is missing says so
 
 - **GIVEN** a report declaring a schema the instance has not installed
-- **WHEN** the gallery is opened
-- **THEN** the report is listed as unavailable and names the missing schema
+- **WHEN** the report is opened
+- **THEN** the report engine names the missing schema and no error page is shown
 
 #### Scenario: Widgets read templates
 

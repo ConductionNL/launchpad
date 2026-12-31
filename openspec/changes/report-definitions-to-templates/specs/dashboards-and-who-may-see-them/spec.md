@@ -44,7 +44,7 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **WHEN** it loads
 - **THEN** each widget reads an engine template through `endpointSource`
 
-@e2e exclude the templates and the widget data source are OpenRegister's; launchpad's own part is the template file, checked by tests/Unit/Settings/ReportDefinitionTemplatesTest.php (phpunit)
+@e2e exclude covered by tests/Unit/Settings/ReportDefinitionTemplatesTest.php::testTheGalleryReadsTheReportTemplatesRegister (phpunit)
 
 #### Scenario: The engine is gone
 
@@ -52,4 +52,4 @@ Candidate C-reporting-2, `could`, one driven passer (glpi).
 - **WHEN** the tree is searched
 - **THEN** `ReportApiController`, `lib/Service/Reporting/ReportLibrary.php`, `ReportDefinitions.php`, `AreaAggregation.php` and `lib/Settings/reports.json` no longer exist and `/api/reports*` is removed; the gallery reads the `report-templates` register
 
-@e2e exclude a removed route has no behaviour to drive; the removal is covered by the routes file and the manifest check (npm run check:manifest)
+@e2e exclude covered by tests/Unit/Settings/ReportDefinitionTemplatesTest.php::testTheLaunchpadReportEngineIsGone (phpunit)

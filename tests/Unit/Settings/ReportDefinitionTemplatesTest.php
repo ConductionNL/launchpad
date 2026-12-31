@@ -89,4 +89,42 @@ class ReportDefinitionTemplatesTest extends TestCase {
 
 		$this->assertContains(needle: 'dashboard', haystack: $slugs);
 	}//end testTheTemplateReadsASchemaOfTheLaunchpadRegister()
+
+	/**
+	 * The report engine of launchpad is gone: no controller, no services, no settings file, no routes.
+	 *
+	 * @return void
+	 */
+	public function testTheLaunchpadReportEngineIsGone(): void {
+		foreach (
+			[
+				'lib/Controller/ReportApiController.php',
+				'lib/Service/Reporting/ReportLibrary.php',
+				'lib/Service/Reporting/ReportDefinitions.php',
+				'lib/Service/Reporting/AreaAggregation.php',
+				'lib/Settings/reports.json',
+			] as $path
+		) {
+			$this->assertFileDoesNotExist(filename: self::ROOT . '/' . $path);
+		}
+
+		$routes = (string)file_get_contents(filename: self::ROOT . '/appinfo/routes.php');
+		$this->assertStringNotContainsString(needle: "'url' => '/api/reports", haystack: $routes);
+		$this->assertStringNotContainsString(needle: 'reportApi#', haystack: $routes);
+	}//end testTheLaunchpadReportEngineIsGone()
+
+	/**
+	 * The gallery reads the report-templates register instead of an endpoint of launchpad.
+	 *
+	 * @return void
+	 */
+	public function testTheGalleryReadsTheReportTemplatesRegister(): void {
+		$pages = self::json(path: 'src/manifest.d/dashboards-and-who-may-see-them.json')['pages'];
+		$this->assertNotEmpty(actual: $pages);
+		foreach ($pages as $page) {
+			$this->assertSame(expected: 'report-templates', actual: $page['config']['register']);
+			$this->assertSame(expected: 'report-templates', actual: $page['config']['schema']);
+			$this->assertArrayNotHasKey(key: 'entitySource', array: $page['config']);
+		}
+	}//end testTheGalleryReadsTheReportTemplatesRegister()
 }//end class

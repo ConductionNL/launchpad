@@ -59,34 +59,69 @@ class UserDashboards {
 	 * @spec openspec/specs/dashboard-acknowledgements/spec.md#requirement-req-ack-004-admin-read-receipt-report-scoped-to-the-audience
 	 */
 	public function sharedWith(string $userId): array {
-		$groupIds = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
-
-		$ids = array_map(
-			static fn (DashboardShare $share): int => (int)$share->getDashboardId(),
-			$this->shareMapper->findForRecipient(userId: $userId, groupIds: $groupIds)
-		);
+		$ids = $this->sharedDashboardIds(userId: $userId);
 		if ($ids === []) {
 			return [];
 		}
 
-		$byId = [];
-		foreach ($this->dashboardMapper->findByIds(ids: $ids) as $dashboard) {
-			$byId[(int)$dashboard->getId()] = $dashboard;
-		}
+		$byId = $this->byId(ids: $ids);
 
 		$dashboards = [];
 		foreach (array_unique($ids) as $dashboardId) {
 			$dashboard = ($byId[$dashboardId] ?? null);
-			if ($dashboard !== null
-				&& $dashboard->getType() === Dashboard::TYPE_USER
-				&& $dashboard->getUserId() !== $userId
-			) {
+			if ($this->isOthersPersonal(dashboard: $dashboard, userId: $userId) === true) {
 				$dashboards[] = $dashboard;
 			}
 		}
 
 		return $dashboards;
 	}//end sharedWith()
+
+	/**
+	 * The ids of the dashboards shared with the user, directly or through one of the user's groups.
+	 *
+	 * @param string $userId The share recipient.
+	 *
+	 * @return list<int> The dashboard ids, one per share.
+	 */
+	private function sharedDashboardIds(string $userId): array {
+		$groupIds = $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
+
+		return array_map(
+			static fn (DashboardShare $share): int => (int)$share->getDashboardId(),
+			$this->shareMapper->findForRecipient(userId: $userId, groupIds: $groupIds)
+		);
+	}//end sharedDashboardIds()
+
+	/**
+	 * The dashboards with these ids, keyed by id.
+	 *
+	 * @param list<int> $ids The dashboard ids.
+	 *
+	 * @return array<int, Dashboard> The dashboards found.
+	 */
+	private function byId(array $ids): array {
+		$byId = [];
+		foreach ($this->dashboardMapper->findByIds(ids: $ids) as $dashboard) {
+			$byId[(int)$dashboard->getId()] = $dashboard;
+		}
+
+		return $byId;
+	}//end byId()
+
+	/**
+	 * Whether a dashboard is another user's personal dashboard.
+	 *
+	 * @param Dashboard|null $dashboard The dashboard, null when it was not found.
+	 * @param string         $userId    The viewer.
+	 *
+	 * @return bool
+	 */
+	private function isOthersPersonal(?Dashboard $dashboard, string $userId): bool {
+		return $dashboard !== null
+			&& $dashboard->getType() === Dashboard::TYPE_USER
+			&& $dashboard->getUserId() !== $userId;
+	}//end isOthersPersonal()
 
 	/**
 	 * The group dashboards of the user's groups: the group_shared dashboards

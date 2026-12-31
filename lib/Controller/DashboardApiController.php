@@ -80,6 +80,9 @@ use OCP\IRequest;
  *                                                  splitting would
  *                                                  fragment the routing
  *                                                  surface.
+ * @SuppressWarnings(PHPMD.StaticAccess)            MetadataFilterQuery::fromRequest is a
+ *                                                  pure function of the
+ *                                                  request's query string.
  * @spec                                             openspec/specs/dashboards/spec.md
  *
  * @psalm-import-type LaunchPadDashboard from ResponseDefinitions
@@ -143,7 +146,7 @@ class DashboardApiController extends Controller {
 		$dashboards = $this->services->dashboardService->getUserDashboards(
 			userId: $this->context->userId
 		);
-		$filters    = MetadataFilterQuery::fromRequest(request: $this->request);
+		$filters    = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($filters !== [] && $this->services->metadataService !== null) {
 			$dashboards = $this->services->metadataService->filterDashboards(
 				dashboards: $dashboards,
@@ -334,10 +337,20 @@ class DashboardApiController extends Controller {
 			'sharedBy' => $sharedBy,
 			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
 			'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
-			'breadcrumbs' => (new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService))
-				->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
+			'breadcrumbs' => $this->breadcrumbs()->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
 		];
 	}//end showEnvelope()
+
+	/**
+	 * The breadcrumbs of a dashboard as the caller may see them.
+	 *
+	 * @return DashboardBreadcrumbs The breadcrumb builder.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function breadcrumbs(): DashboardBreadcrumbs {
+		return new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService);
+	}//end breadcrumbs()
 
 	/**
 	 * The placements a dashboard renders for the caller, with the widget
@@ -403,7 +416,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
 	private function filterByMetadata(array $items): array {
-		$filters = MetadataFilterQuery::fromRequest(request: $this->request);
+		$filters = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($this->services->metadataService === null || $filters === []) {
 			return $items;
 		}

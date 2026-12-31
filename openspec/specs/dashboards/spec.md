@@ -333,8 +333,8 @@ The system MUST resolve the effective dashboard of GET /api/dashboard through th
 - GIVEN user "alice" has no dashboards
 - AND a matching admin template exists
 - WHEN GET /api/dashboard is called
-- THEN the template rung (REQ-DASH-018 step 1b, admin-templates REQ-TMPL-019) MUST apply
-- AND a template copy MUST be created and returned
+- THEN the template MUST NOT be served and no copy of it MUST be made (admin-templates REQ-TMPL-025, "Opening Launchpad makes no copy")
+- AND the resolution continues with the group and organisation defaults (REQ-DASH-018 steps 2-3)
 
 ### Requirement: Dashboard Serialization (REQ-DASH-010)
 
@@ -650,8 +650,6 @@ opens on the start page unless the person chose another start dashboard):
 
 1. The person's chosen start dashboard: the dashboard whose UUID equals their `default_dashboard_uuid` preference (set
    with Set as default in the More menu), IF that dashboard is currently visible to the user (per REQ-DASH-013).
-1b. For a user who owns no personal dashboard and has no start dashboard: the admin template that applies to them
-   (admin-templates REQ-TMPL-019).
 2. The `group_shared` dashboard with `isDefault = 1` in the user's primary group (per REQ-DASH-015).
 3. The `group_shared` dashboard with `isDefault = 1` in the synthetic `'default'` group: the start page Vandaag
    (default-widget-bundle REQ-DWB-008).

@@ -25,6 +25,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Controller\ActionCaller;
 use OCA\LaunchPad\Controller\ResponseHelper;
 use OCA\LaunchPad\Controller\TranslationSources;
+use OCA\LaunchPad\Controller\TranslationVariantDraft;
 use OCA\LaunchPad\Controller\TranslationVariantResponses;
 use OCA\LaunchPad\Controller\UserResponses;
 use OCA\LaunchPad\Db\DashboardMapper;
@@ -43,8 +44,10 @@ use RuntimeException;
 #[UsesClass(ActionCaller::class)]
 #[UsesClass(ResponseHelper::class)]
 #[UsesClass(TranslationSources::class)]
+#[UsesClass(TranslationVariantDraft::class)]
 #[UsesClass(UserResponses::class)]
 #[UsesTrait(\OCA\LaunchPad\Controller\RespondsWithErrors::class)]
+#[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
 class TranslationVariantResponsesTest extends TestCase {
 
 	/**
@@ -86,7 +89,7 @@ class TranslationVariantResponsesTest extends TestCase {
 				$seen = [$dashboardUuid, $languageCode, $content];
 				return $variant;
 			}
-		)->created(uuid: 'uuid-1', languageCode: 'fr', content: ['name' => 'Naam']);
+		)->created(uuid: 'uuid-1', draft: new TranslationVariantDraft(languageCode: 'fr', content: ['name' => 'Naam']));
 
 		$this->assertSame(201, $response->getStatus());
 		$this->assertSame('fr', $response->getData()['translation']['languageCode']);
@@ -103,7 +106,7 @@ class TranslationVariantResponsesTest extends TestCase {
 			createVariant: static function (): never {
 				throw new RuntimeException(DashboardTranslationService::ERR_LANGUAGE_EXISTS);
 			}
-		)->created(uuid: 'uuid-1', languageCode: 'en', content: []);
+		)->created(uuid: 'uuid-1', draft: new TranslationVariantDraft(languageCode: 'en', content: []));
 
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame('language_exists', $response->getData()['error']);
@@ -119,7 +122,7 @@ class TranslationVariantResponsesTest extends TestCase {
 			createVariant: static function (): never {
 				throw new InvalidArgumentException('bad language');
 			}
-		)->created(uuid: 'uuid-1', languageCode: '__', content: []);
+		)->created(uuid: 'uuid-1', draft: new TranslationVariantDraft(languageCode: '__', content: []));
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertSame('invalid_argument', $response->getData()['error']);
@@ -136,7 +139,7 @@ class TranslationVariantResponsesTest extends TestCase {
 			createVariant: static function (): never {
 				throw new RuntimeException('disk full');
 			}
-		)->created(uuid: 'uuid-1', languageCode: 'fr', content: []);
+		)->created(uuid: 'uuid-1', draft: new TranslationVariantDraft(languageCode: 'fr', content: []));
 
 		$this->assertSame(400, $response->getStatus());
 		$this->assertNotSame('language_exists', $response->getData()['error'] ?? null);

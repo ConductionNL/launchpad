@@ -4289,18 +4289,7 @@ class DashboardService {
 			return;
 		}
 
-		$sanitiser = new CustomCssSanitiser();
-		$result    = $sanitiser->sanitise(
-			css: (string)$data['customCss'],
-			scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
-		);
-
-		$stored = null;
-		if ($result['css'] !== '') {
-			$stored = $result['css'];
-		}
-
-		$dashboard->setCustomCss($stored);
+		(new CustomCssSanitiser())->applyToDashboard(dashboard: $dashboard, css: (string)$data['customCss']);
 	}//end applyCustomCssUpdate()
 
 	/**

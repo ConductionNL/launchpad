@@ -352,6 +352,8 @@ THEN the API SHALL respond 200 with the dashboard data
 
 #### Scenario: 4.4 — Read-with-interactions token permits scoped actions
 
+@e2e exclude the public grid has no filter widget, so no filter request can be driven end to end (see the header of tests/e2e/embedded-analytics.spec.ts); that a read-with-interactions token lets its allowed actions through and refuses the others is asserted by ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions. The `filterApplied` event the scenario names is not written by any route today (see 8.7).
+
 GIVEN an `embed_token` with `scope.mode="read-with-interactions", allowedActions=["interact", "drillDown"]` for dashboard D
   AND the dashboard has a filter UI
 WHEN the SDK applies an in-bus filter clause (drill-down), invoking `POST /api/dashboards/D/filters` with `{dimension: "gemeente", value: "Amsterdam"}`
@@ -1152,6 +1154,8 @@ NOT:
 @e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData and testAPageViewFromAWideChromeIsStoredWithItsBuckets (phpunit)
 
 #### Scenario: 8.7 — Interaction events also captured
+
+@e2e exclude the public grid has no filter widget and no export button, so an interaction event cannot be produced end to end (see the header of tests/e2e/embedded-analytics.spec.ts); the event types and what is stored with them are asserted by UsageTelemetryServiceTest::testEveryInteractionIsWrittenAsAnEventOfItsOwnType. The `payload` of the example is not stored by the code today.
 
 GIVEN the user interacts with an embedded widget (filter applied, drill-down, export)
 WHEN the interaction is processed

@@ -258,12 +258,9 @@ class EmbedTokenService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-009--token-revocation-takes-effect-within-60-seconds
 	 */
 	public function revokeToken(string $id, string $reason, ?string $notes, string $userId): ?array {
-		if (in_array($reason, EmbedToken::REASONS, true) === false) {
-			return EmbedTokenInputValidator::refusal(
-				error: 'invalid_reason',
-				message: 'Choose a revocation reason: ' . implode(', ', EmbedToken::REASONS) . '.',
-				field: 'reason'
-			);
+		$refusal = self::reasonRefusal(reason: $reason);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$token = $this->load(id: $id);
@@ -272,13 +269,43 @@ class EmbedTokenService {
 		}
 
 		$revoked = $token->revoked(revokedAt: $this->nowIso(), reason: $reason, notes: $notes, revokedBy: $userId);
-		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $revoked->toObject());
-		$this->revocations->markRevoked(tokenId: $token->id);
-		$this->notifier->revoked(token: $revoked);
+		$this->storeRevoked(revoked: $revoked);
 		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) revoked by %s, reason %s', params: [$revoked->name, $revoked->id, $userId, $reason]);
 
 		return $revoked->metadata() + ['actions' => self::actionsOf(token: $revoked)];
 	}//end revokeToken()
+
+	/**
+	 * The refusal for a revocation reason that is not one of EmbedToken::REASONS, null for a valid one.
+	 *
+	 * @param string $reason The submitted reason.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function reasonRefusal(string $reason): ?array {
+		if (in_array($reason, EmbedToken::REASONS, true) === true) {
+			return null;
+		}
+
+		return EmbedTokenInputValidator::refusal(
+			error: 'invalid_reason',
+			message: 'Choose a revocation reason: ' . implode(', ', EmbedToken::REASONS) . '.',
+			field: 'reason'
+		);
+	}//end reasonRefusal()
+
+	/**
+	 * Store a revoked token, mark it in the revocation list and tell its creator.
+	 *
+	 * @param EmbedToken $revoked The revoked token.
+	 *
+	 * @return void
+	 */
+	private function storeRevoked(EmbedToken $revoked): void {
+		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $revoked->toObject());
+		$this->revocations->markRevoked(tokenId: $revoked->id);
+		$this->notifier->revoked(token: $revoked);
+	}//end storeRevoked()
 
 	/**
 	 * Clear a token's revocation.

@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Db\DashboardTranslation::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardTranslationMapper::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\UserResponses::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\TranslationVariantResponses::class)]
 class DashboardTranslationApiControllerResolvedTest extends TestCase {
 
 	/**

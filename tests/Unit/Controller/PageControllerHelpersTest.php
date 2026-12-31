@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\ActiveDashboardResolver;
+use OCA\LaunchPad\Controller\DeepLinkRequest;
 use OCA\LaunchPad\Controller\PageController;
 use OCA\LaunchPad\Controller\PageDashboards;
 use OCA\LaunchPad\Controller\ViewerApps;
@@ -64,6 +65,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActiveDashboardResolver::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DeepLinkRequest::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -366,7 +368,7 @@ class PageControllerHelpersTest extends TestCase {
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
-		$this->assertNull(actual: $this->resolve('deepLink', 'alice', 'dashboards/uuid-9', $visible));
+		$this->assertNull(actual: $this->resolve('deepLink', new DeepLinkRequest('alice', 'dashboards/uuid-9', $visible)));
 	}//end testUnknownDashboardAddressFallsThroughToTheSlugChain()
 
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {
@@ -388,7 +390,7 @@ class PageControllerHelpersTest extends TestCase {
 		$this->tree->method('resolvePath')->willReturn(null);
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
-		$this->assertNull($this->resolve('deepLink', 'alice', 'nowhere'));
+		$this->assertNull($this->resolve('deepLink', new DeepLinkRequest('alice', 'nowhere')));
 	}
 
 	public function testDeepLinkResolutionFailureIsLoggedAndYieldsNull(): void {
@@ -400,7 +402,7 @@ class PageControllerHelpersTest extends TestCase {
 				['path' => '../x', 'message' => 'bad path']
 			);
 
-		$this->assertNull($this->resolve('deepLink', 'alice', '../x'));
+		$this->assertNull($this->resolve('deepLink', new DeepLinkRequest('alice', '../x')));
 	}
 
 	public function testWorkspacePolicyAllowsTheEmbedAndTileHosts(): void {

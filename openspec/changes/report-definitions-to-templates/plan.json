@@ -1,0 +1,14 @@
+{
+  "change": "report-definitions-to-templates",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 4749,
+  "feature_branch": "feature/4749/report-definitions-to-templates",
+  "created": "2026-12-30",
+  "tasks": [
+    {"id": 1, "title": "List every definition and its owning app", "status": "done"},
+    {"id": 2, "title": "Write the templates in the owning apps", "status": "todo"},
+    {"id": 3, "title": "Parity tests", "status": "todo"}
+  ]
+}

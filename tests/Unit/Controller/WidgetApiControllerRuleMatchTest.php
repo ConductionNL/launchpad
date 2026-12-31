@@ -49,6 +49,8 @@ use Psr\Log\NullLogger;
  * The rule match mode on the placement update path.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateWriter::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestDataExtractor::class)]

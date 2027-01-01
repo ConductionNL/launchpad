@@ -263,6 +263,8 @@ data.
 
 #### Scenario: drillThroughTarget=detail-page renders launchpad overlay
 
+@e2e exclude never built: CnSpendAnalyticsWidget renders each top-category row as a plain link to its deep link and has no overlay or object-interactions panel. `drillThroughTarget` is only stored by CnSpendAnalyticsWidgetForm.
+
 
 - **GIVEN** `content.drillThroughTarget === 'detail-page'` (the
   default — for users who prefer staying in launchpad)
@@ -281,6 +283,8 @@ The widget MUST NOT POST/PUT to docudesk endpoints — uploads are
 the sibling app's responsibility.
 
 #### Scenario: Evidence files surface inline
+
+@e2e exclude never built: there is no evidence code. Neither launchpad nor CnSpendAnalyticsWidget in nextcloud-vue renders evidence chips or names the docudesk viewer, and no test drives the scenario. The widget's `attachEvidence` setting is only stored by CnSpendAnalyticsWidgetForm.
 
 
 - **GIVEN** a transaction with 2 docudesk-attached invoices
@@ -301,6 +305,8 @@ the sibling app's responsibility.
 - **THEN** zero matches MUST exist — uploads happen in docudesk
 
 #### Scenario: No evidence attached
+
+@e2e exclude never built: the widget renders no evidence area at all, with or without attachments, so there is no hidden chip slot or attach affordance to assert. The spec's behaviour is not in the code.
 
 
 - **GIVEN** a transaction with zero attached evidence

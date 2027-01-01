@@ -190,6 +190,8 @@ MUST resume without losing in-progress widget state.
 
 #### Scenario: Re-auth preserves in-progress state
 
+@e2e exclude never built: launchpad has no session-expiry or re-auth overlay code in src/ or lib/, so there is no flow that could keep the widget edit modal open across a re-auth. The scenario describes behaviour that does not exist.
+
 
 - **GIVEN** a viewer is editing a widget's config when the session
   expires

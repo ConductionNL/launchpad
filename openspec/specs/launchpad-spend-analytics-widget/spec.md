@@ -115,6 +115,8 @@ REQ-WDG-010 emit shape). The `content` object MUST carry:
 
 #### Scenario: Invalid viewMode rejected
 
+@e2e exclude covered by src/components/Widgets/Renderers/__tests__/SpendAnalyticsWidgetForm.spec.js 'rejects a view mode outside the enum, so Add/Save stays disabled' (vitest: the library form's `validate()` returns "Invalid view mode" for `forecast`; the modal disabling its button on a non-empty result is the library modal's own behaviour)
+
 
 - **GIVEN** the form attempts to save `content.viewMode = 'forecast'`
 - **WHEN** `validate()` runs

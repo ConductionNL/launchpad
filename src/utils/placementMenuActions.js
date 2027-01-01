@@ -53,42 +53,100 @@ export function linkAvailable(href, roots) {
  * @return {Array<{key: string, label: string, icon: string, run: () => unknown}>}
  * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
  */
-export function placementMenuActions(placement, {
-	text = (value) => (typeof value === 'string' ? value : ''),
-	navigate = (href) => window.location.assign(href),
-	dispatch = () => undefined,
-	roots = (typeof window !== 'undefined' && window.OC?.appswebroots) || null,
-} = {}) {
+export function placementMenuActions(placement, options = {}) {
 	const list = Array.isArray(placement?.content?.menuActions) ? placement.content.menuActions : []
-	const entries = []
-	list.forEach((entry, index) => {
-		if (!entry || typeof entry !== 'object') {
-			return
-		}
-		const label = String(text(entry.label) || '').trim()
-		const icon = typeof entry.icon === 'string' ? entry.icon : ''
-		const key = `menu-${index}`
-		if (label === '') {
-			return
-		}
-		if (typeof entry.href === 'string' && entry.href !== '') {
-			if (!linkAvailable(entry.href, roots)) {
-				return
-			}
-			entries.push({ key, label, icon, run: () => navigate(entry.href) })
-			return
-		}
-		if (typeof entry.event === 'string' && entry.event !== '') {
-			const action = { type: 'event', event: entry.event, payload: entry.payload ?? null }
-			const [resolved] = resolveWidgetHeaderActions(
-				{ menuActions: [{ label, icon, action }] },
-				{ dispatch },
-				'menuActions',
-			)
-			if (resolved) {
-				entries.push({ key, label, icon, run: resolved.run })
-			}
-		}
-	})
-	return entries
+	const handlers = { ...defaultHandlers(), ...options }
+	return list
+		.map((entry, index) => menuEntry(entry, { ...handlers, key: `menu-${index}` }))
+		.filter((entry) => entry !== null)
+}
+
+/**
+ * The handlers placementMenuActions uses when its caller names none.
+ *
+ * @return {{text: (value: unknown) => string, navigate: (href: string) => void, dispatch: (action: object) => unknown, roots: object|null}}
+ */
+function defaultHandlers() {
+	return {
+		text: (value) => (typeof value === 'string' ? value : ''),
+		navigate: (href) => window.location.assign(href),
+		dispatch: () => undefined,
+		roots: (typeof window !== 'undefined' && window.OC?.appswebroots) || null,
+	}
+}
+
+/**
+ * One declared menu action as a menu entry, or null when it cannot be shown.
+ *
+ * @param {unknown} entry The declared action.
+ * @param {{key: string, text: (value: unknown) => string, navigate: (href: string) => void, dispatch: (action: object) => unknown, roots: object|null}} context The entry's key and the handlers.
+ * @return {{key: string, label: string, icon: string, run: () => unknown}|null}
+ */
+function menuEntry(entry, context) {
+	const label = entryLabel(entry, context.text)
+	if (label === '') {
+		return null
+	}
+	const shown = { key: context.key, label, icon: typeof entry.icon === 'string' ? entry.icon : '' }
+	const run = entryRun(entry, shown, context)
+	return run ? { ...shown, run } : null
+}
+
+/**
+ * The reader's label of a declared action, '' when it is not an action or has none.
+ *
+ * @param {unknown} entry The declared action.
+ * @param {(value: unknown) => string} text Resolves a plain string or a language map.
+ * @return {string}
+ */
+function entryLabel(entry, text) {
+	if (!entry || typeof entry !== 'object') {
+		return ''
+	}
+	return String(text(entry.label) || '').trim()
+}
+
+/**
+ * What choosing the action does: open its link or dispatch its event; null when neither can run.
+ *
+ * @param {object} entry The declared action.
+ * @param {{label: string, icon: string}} shown Its label and icon.
+ * @param {{navigate: (href: string) => void, dispatch: (action: object) => unknown, roots: object|null}} context The handlers.
+ * @return {(() => unknown)|null}
+ */
+function entryRun(entry, shown, context) {
+	if (isFilled(entry.href)) {
+		return linkAvailable(entry.href, context.roots) ? () => context.navigate(entry.href) : null
+	}
+	if (isFilled(entry.event)) {
+		return eventRun({ ...shown, event: entry.event, payload: entry.payload ?? null }, context.dispatch)
+	}
+	return null
+}
+
+/**
+ * An event action resolved through nextcloud-vue's header-action resolver.
+ *
+ * @param {{label: string, icon: string, event: string, payload: unknown}} declared The action's label, icon, event and payload.
+ * @param {(action: object) => unknown} dispatch Receives the event action.
+ * @return {(() => unknown)|null}
+ */
+function eventRun(declared, dispatch) {
+	const action = { type: 'event', event: declared.event, payload: declared.payload }
+	const [resolved] = resolveWidgetHeaderActions(
+		{ menuActions: [{ label: declared.label, icon: declared.icon, action }] },
+		{ dispatch },
+		'menuActions',
+	)
+	return resolved ? resolved.run : null
+}
+
+/**
+ * Whether a value is a non-empty string.
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isFilled(value) {
+	return typeof value === 'string' && value !== ''
 }

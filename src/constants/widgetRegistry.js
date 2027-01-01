@@ -58,6 +58,9 @@ import {
 	registerBuiltinDashboardWidgets,
 	registerDashboardWidget,
 } from '@conduction/nextcloud-vue'
+import { withMenuActionTexts } from './menuActionTexts.js'
+
+export { MENU_ACTION_TEXT_PATH } from './menuActionTexts.js'
 
 // The kit's own types, so a page that loads only this registry (admin
 // settings, #3863) knows their names too.
@@ -1226,22 +1229,6 @@ for (const type of offerableTypes()) {
 	}
 }
 
-// widget-menu-actions: a placement's own reader-menu actions
-// (`content.menuActions`) carry reader texts, so every type with chrome lists
-// their labels as translatable (REQ-WTL-008); lib/widget-text-paths.json lists
-// the same. Assigned directly, as the displayName above.
-export const MENU_ACTION_TEXT_PATH = 'menuActions[].label'
-for (const type of Object.keys(dashboardWidgetRegistry)) {
-	const entry = dashboardWidgetRegistry[type]
-	if (!entry || entry.noChrome === true) {
-		continue
-	}
-	const declared = Array.isArray(entry.translatable) ? entry.translatable : []
-	if (!declared.includes(MENU_ACTION_TEXT_PATH)) {
-		dashboardWidgetRegistry[type] = { ...entry, translatable: [...declared, MENU_ACTION_TEXT_PATH] }
-	}
-}
-
 /**
  * LaunchPad's effective widget registry — the offerable types with LaunchPad's
  * overlay applied. Built once at module load (all widgets self-register when
@@ -1252,7 +1239,9 @@ for (const type of Object.keys(dashboardWidgetRegistry)) {
  * @type {Record<string, WidgetRegistryEntry>}
  */
 export const widgetRegistry = Object.fromEntries(
-	offerableTypes().map((type) => [
+	// widget-menu-actions: every type with chrome lists its menu action
+	// labels as reader texts (REQ-WTL-008) before the entries are copied.
+	withMenuActionTexts(dashboardWidgetRegistry, offerableTypes()).map((type) => [
 		type,
 		decorate(type, dashboardWidgetRegistry[type]),
 	]),

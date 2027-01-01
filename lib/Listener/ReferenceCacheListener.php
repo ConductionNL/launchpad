@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
  */
 
 declare(strict_types=1);
@@ -36,7 +36,7 @@ use OCP\EventDispatcher\IEventListener;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
  */
 class ReferenceCacheListener implements IEventListener {
 	/**
@@ -56,7 +56,7 @@ class ReferenceCacheListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	#[\Override]
 	public function handle(Event $event): void {

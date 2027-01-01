@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\AppFramework\Db\MultipleObjectsReturnedException;
  * by DashboardService, ownership, group reach and shares by
  * PermissionService.
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 class DashboardReferenceAccess {
 	/**
@@ -66,7 +66,7 @@ class DashboardReferenceAccess {
 	 *
 	 * @return Dashboard|null The readable dashboard.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function findReadable(string $key, ?string $userId): ?Dashboard {
 		if ($userId === null || $userId === '') {
@@ -89,7 +89,7 @@ class DashboardReferenceAccess {
 	 *
 	 * @return Dashboard|null The public dashboard.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-public-pages-resolve-only-what-an-anonymous-reader-may-read
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-003-public-pages-resolve-only-public-dashboards
 	 */
 	public function findPublic(string $key): ?Dashboard {
 		$dashboard = $this->find(key: $key);
@@ -113,7 +113,7 @@ class DashboardReferenceAccess {
 	 *
 	 * @return Dashboard|null The dashboard, null when it does not exist.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	private function find(string $key): ?Dashboard {
 		try {
@@ -135,7 +135,7 @@ class DashboardReferenceAccess {
 	 *
 	 * @return bool True when the user may open it.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	private function mayRead(Dashboard $dashboard, string $userId): bool {
 		return $this->visibility->passesVisibilityFilters(dashboard: $dashboard, userId: $userId) === true

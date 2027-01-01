@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 
 declare(strict_types=1);
@@ -31,7 +31,7 @@ use OCP\IURLGenerator;
  * manifest route `/apps/launchpad/dashboards/<id>`, each with or without
  * `/index.php`.
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 class DashboardLinkParser {
 	/**
@@ -60,7 +60,7 @@ class DashboardLinkParser {
 	 *
 	 * @return string|null The dashboard key.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function keyOf(string $link): ?string {
 		$root = rtrim(string: $this->urlGenerator->getAbsoluteURL(url: '/'), characters: '/') . '/';

@@ -1130,7 +1130,7 @@ class DashboardService {
 	 * @return Dashboard The updated dashboard.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function updateDashboard(
 		int $dashboardId,
@@ -1637,7 +1637,7 @@ class DashboardService {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function updateGroupShared(
 		string $actorUserId,
@@ -1938,7 +1938,7 @@ class DashboardService {
 	 *
 	 * @return bool True when the filters let the viewer see it.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function passesVisibilityFilters(Dashboard $dashboard, string $userId): bool {
 		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
@@ -4000,7 +4000,7 @@ class DashboardService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	private function announceChanged(Dashboard $dashboard): void {
 		$this->outlets->eventDispatcher?->dispatchTyped(

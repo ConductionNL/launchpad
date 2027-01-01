@@ -131,7 +131,7 @@ class PublicShareService {
 	 * @throws RuntimeException When the share cannot be stored.
 	 *
 	 * @spec openspec/changes/dashboard-public-share/tasks.md#task-5
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function createPublicShare(
 		string $dashboardUuid,
@@ -327,7 +327,7 @@ class PublicShareService {
 	 * @throws ShareNotFoundException When the share does not belong to this dashboard.
 	 *
 	 * @spec openspec/changes/dashboard-public-share/tasks.md#task-5
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function revokeShare(
 		string $dashboardUuid,
@@ -366,7 +366,7 @@ class PublicShareService {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	private function announceChanged(Dashboard $dashboard): void {
 		$this->events?->dispatchTyped(

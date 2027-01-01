@@ -16,7 +16,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use OCP\Collaboration\Reference\IReferenceManager;
  * uuid for the hash and uuid links, its numeric id for `/dashboards/<id>`.
  * Invalidation drops both, for every viewer and every share token.
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
  */
 class DashboardReferenceCache {
 	/**
@@ -63,7 +63,7 @@ class DashboardReferenceCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function invalidate(string $uuid, ?int $dashboardId): void {
 		foreach ([$uuid, (string)$dashboardId] as $key) {
@@ -80,7 +80,7 @@ class DashboardReferenceCache {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function invalidateById(int $dashboardId): void {
 		$uuid = '';

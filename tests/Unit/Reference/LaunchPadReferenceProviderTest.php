@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 
 declare(strict_types=1);
@@ -148,7 +148,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	/**
 	 * Both link forms, with and without index.php, match; other links do not.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function testMatchesBothLinkForms(): void {
 		foreach ([
@@ -178,7 +178,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	/**
 	 * A dashboard the user may see resolves to its card, from every link form.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function testAVisibleDashboardResolvesToItsCard(): void {
 		$this->signIn('bob');
@@ -207,7 +207,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	/**
 	 * A group dashboard's line names the group.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function testAGroupDashboardNamesItsGroup(): void {
 		$this->signIn('bob');
@@ -230,7 +230,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	 * A dashboard the user may not see and one that does not exist give the
 	 * same "No access" card, which carries nothing about the dashboard.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-viewer-who-cannot-read-the-target-gets-the-no-access-card
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-002-a-dashboard-the-viewer-may-not-see-gets-the-no-access-card
 	 */
 	public function testHiddenAndMissingGiveTheSameNoAccessCard(): void {
 		$this->signIn('outsider');
@@ -264,7 +264,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	/**
 	 * A draft the filters hide is "No access" even when a share would grant it.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-viewer-who-cannot-read-the-target-gets-the-no-access-card
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-002-a-dashboard-the-viewer-may-not-see-gets-the-no-access-card
 	 */
 	public function testADashboardTheFiltersHideIsNoAccess(): void {
 		$this->signIn('bob');
@@ -280,7 +280,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	/**
 	 * Without a signed-in user the private resolution reads nothing.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-viewer-who-cannot-read-the-target-gets-the-no-access-card
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-002-a-dashboard-the-viewer-may-not-see-gets-the-no-access-card
 	 */
 	public function testNobodySignedInIsNoAccess(): void {
 		$this->userSession->method('getUser')->willReturn(null);
@@ -295,7 +295,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	 * Public resolution shows the card only for a dashboard with an active
 	 * public link without a password, and then names no owner.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-public-pages-resolve-only-what-an-anonymous-reader-may-read
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-003-public-pages-resolve-only-public-dashboards
 	 */
 	public function testPublicResolutionOnlyForPublicDashboards(): void {
 		$link = self::ROOT . 'apps/launchpad/#dashboard/' . self::UUID;
@@ -323,7 +323,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	 * Cards are cached under one prefix per dashboard, per user, and per
 	 * share token in public.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testCachePrefixAndKeys(): void {
 		$this->signIn('bob');
@@ -344,7 +344,7 @@ class LaunchPadReferenceProviderTest extends TestCase {
 	 * The Smart Picker entry is "Launchpad" and searches Launchpad's own
 	 * unified search provider.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-004-the-smart-picker-offers-launchpad-dashboards
 	 */
 	public function testSmartPickerEntry(): void {
 		$json = $this->provider->jsonSerialize();

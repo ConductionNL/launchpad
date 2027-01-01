@@ -303,7 +303,7 @@ class Registrations {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	private function registerIntegrations(IRegistrationContext $context): void {
 		// Surface dashboards, widget content, and metadata values in

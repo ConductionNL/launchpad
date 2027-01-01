@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
  */
 
 declare(strict_types=1);
@@ -126,7 +126,7 @@ class ReferenceCacheInvalidationTest extends TestCase {
 	/**
 	 * Deleting a dashboard drops its cards under uuid and id.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testDeleteDropsTheCards(): void {
 		$this->listener->handle(
@@ -145,7 +145,7 @@ class ReferenceCacheInvalidationTest extends TestCase {
 	/**
 	 * A share change names the dashboard by id; its uuid is read once.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testAudienceChangeDropsTheCards(): void {
 		$this->mapper->expects($this->once())->method('find')->with(7)->willReturn($this->incidents());
@@ -158,7 +158,7 @@ class ReferenceCacheInvalidationTest extends TestCase {
 	/**
 	 * An audience change of a dashboard that is gone drops the id-keyed cards.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testAudienceChangeOfAGoneDashboardDropsTheIdCards(): void {
 		$this->mapper->method('find')->willThrowException(new DoesNotExistException('gone'));
@@ -172,7 +172,7 @@ class ReferenceCacheInvalidationTest extends TestCase {
 	 * Renaming a dashboard drops its cards, so the next resolution shows the
 	 * new title.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testRenamingDropsTheCards(): void {
 		$dashboard = $this->incidents();
@@ -217,7 +217,7 @@ class ReferenceCacheInvalidationTest extends TestCase {
 	 * Creating and revoking a public link drops the cards, so public
 	 * resolution follows the link's state.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testPublicLinkChangesDropTheCards(): void {
 		$this->mapper->method('findByUuid')->willReturn($this->incidents());
@@ -257,7 +257,7 @@ class ReferenceCacheInvalidationTest extends TestCase {
 	/**
 	 * A changed-event without an id drops the uuid-keyed cards only.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function testAChangeWithoutAnIdDropsTheUuidCards(): void {
 		$this->listener->handle(new DashboardChangedEvent(dashboardUuid: self::UUID));

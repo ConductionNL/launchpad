@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 
 declare(strict_types=1);
@@ -39,7 +39,7 @@ use OCP\L10N\IFactory;
  * and Launchpad's icon. The "No access" card carries nothing about the
  * target, so a hidden dashboard and a missing one look the same.
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 class DashboardReferenceCards {
 	/**
@@ -82,7 +82,7 @@ class DashboardReferenceCards {
 	 *
 	 * @return IReference The card.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function card(string $link, Dashboard $dashboard, bool $public): IReference {
 		$l10n = $this->l10nFactory->get(app: Application::APP_ID);
@@ -119,7 +119,7 @@ class DashboardReferenceCards {
 	 *
 	 * @return IReference The card.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-a-viewer-who-cannot-read-the-target-gets-the-no-access-card
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-002-a-dashboard-the-viewer-may-not-see-gets-the-no-access-card
 	 */
 	public function noAccess(string $link): IReference {
 		$reference = new Reference(reference: $link);
@@ -135,7 +135,7 @@ class DashboardReferenceCards {
 	 *
 	 * @return string The icon URL.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	public function iconUrl(): string {
 		return $this->urlGenerator->getAbsoluteURL(
@@ -152,7 +152,7 @@ class DashboardReferenceCards {
 	 *
 	 * @return string The detail line.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	private function detailLine(Dashboard $dashboard, IL10N $l10n): string {
 		$groupId = (string)$dashboard->getGroupId();

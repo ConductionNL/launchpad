@@ -17,7 +17,7 @@
  * SPDX-FileCopyrightText: 2027 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 
 declare(strict_types=1);
@@ -38,7 +38,7 @@ use OCP\L10N\IFactory;
  * to the same "No access" card. Cards are cached per viewer (per share
  * token in public) under one prefix per dashboard.
  *
- * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+ * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
  */
 class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implements ISearchableReferenceProvider, IPublicReferenceProvider {
 	/**
@@ -71,7 +71,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return string The id.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-004-the-smart-picker-offers-launchpad-dashboards
 	 */
 	#[\Override]
 	public function getId(): string {
@@ -83,7 +83,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return string The title.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-004-the-smart-picker-offers-launchpad-dashboards
 	 */
 	#[\Override]
 	public function getTitle(): string {
@@ -95,7 +95,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return int The order.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-004-the-smart-picker-offers-launchpad-dashboards
 	 */
 	#[\Override]
 	public function getOrder(): int {
@@ -107,7 +107,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return string The absolute icon URL.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-004-the-smart-picker-offers-launchpad-dashboards
 	 */
 	#[\Override]
 	public function getIconUrl(): string {
@@ -120,7 +120,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return string[] The search provider ids.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-004-the-smart-picker-offers-launchpad-dashboards
 	 */
 	#[\Override]
 	public function getSupportedSearchProviderIds(): array {
@@ -134,7 +134,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return bool True when this provider resolves it.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	#[\Override]
 	public function matchReference(string $referenceText): bool {
@@ -148,7 +148,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return IReference|null The card, null when the link is not ours.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	#[\Override]
 	public function resolveReference(string $referenceText): ?IReference {
@@ -176,7 +176,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The token keys the cache, not the answer.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-public-pages-resolve-only-what-an-anonymous-reader-may-read
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-003-public-pages-resolve-only-public-dashboards
 	 */
 	#[\Override]
 	public function resolveReferencePublic(string $referenceText, string $sharingToken): ?IReference {
@@ -200,7 +200,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @return string The cache prefix.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	#[\Override]
 	public function getCachePrefix(string $referenceId): string {
@@ -216,7 +216,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The key depends on the viewer only.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	#[\Override]
 	public function getCacheKey(string $referenceId): ?string {
@@ -233,7 +233,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The key depends on the token only.
 	 *
-	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-public-pages-resolve-only-what-an-anonymous-reader-may-read
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-003-public-pages-resolve-only-public-dashboards
 	 */
 	#[\Override]
 	public function getCacheKeyPublic(string $referenceId, string $sharingToken): ?string {

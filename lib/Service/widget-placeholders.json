@@ -41,6 +41,9 @@
 	"code": {
 		"shape": "block"
 	},
+	"compare": {
+		"shape": "block"
+	},
 	"conflict-resolve": {
 		"shape": "block"
 	},
@@ -63,6 +66,9 @@
 		"shape": "block"
 	},
 	"data": {
+		"shape": "block"
+	},
+	"data-matrix": {
 		"shape": "block"
 	},
 	"delta": {
@@ -88,6 +94,9 @@
 	},
 	"field-list": {
 		"shape": "lines"
+	},
+	"file-pair": {
+		"shape": "rows"
 	},
 	"files": {
 		"shape": "rows"
@@ -157,6 +166,9 @@
 	},
 	"notepad": {
 		"shape": "lines"
+	},
+	"object-flow-runs": {
+		"shape": "rows"
 	},
 	"object-geo": {
 		"shape": "block"

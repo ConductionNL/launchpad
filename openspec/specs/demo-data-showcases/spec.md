@@ -1026,6 +1026,7 @@ The kvk board seed's figure "werkdagen doorlooptijd" SHALL read `summary.avgDays
 metrics.
 
 #### Scenario: the team lead page
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadFigureShowsProcessingTimeToOneDecimal (phpunit: the seeded figure reads dossiq's lead time to one decimal; the value 3,4 is dossiq's metric over the example set)
 - GIVEN the kvk demo with its example set installed
 - WHEN Ruud opens the team lead page
 - THEN the figure "werkdagen doorlooptijd" reads 3,4
@@ -1098,11 +1099,13 @@ The kvk seed SHALL colour the `kcc` Agenda bars by the event's place: "balie" ma
 default.
 
 #### Scenario: a counter appointment
+@e2e exclude covered by DemoSeedAgendaMarkFactsTest::testACounterAppointmentTakesTheCounterMark (phpunit: the seeded mark rule and colour token; the hex is the kvk house style's token, resolved on the live page)
 - GIVEN Sanne has an appointment at "balie 2" today
 - WHEN the kvk Dashboard renders
 - THEN its Agenda bar is #aa418c
 
 #### Scenario: a call back
+@e2e exclude covered by DemoSeedAgendaMarkFactsTest::testACallBackTakesThePhoneMark (phpunit: the seeded mark rule and colour token; the hex is the kvk house style's token, resolved on the live page)
 - GIVEN Sanne has an appointment with place "telefonisch"
 - THEN its Agenda bar is #f56600
 
@@ -1471,6 +1474,7 @@ The seed `kvk-boards` SHALL open the team lead start page (board kvk/LpTeamLead)
 The kvk team lead's "Doorlooptijd per zaaktype" widget MUST read dossiq's metrics with `breakdownClosedWithin=1m`.
 
 #### Scenario: a case closed long ago does not set a bar
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkLeadTimeCountsTheCasesClosedInThePastMonth (phpunit: the widget asks dossiq for `breakdownClosedWithin=1m`; which cases fall inside that month is dossiq's own metric)
 - GIVEN the kvk example set, where HR-2025-0211 closed 516 days ago after 182 days
 - WHEN ruud.hofstede opens Mijn team
 - THEN "Doorlooptijd per zaaktype" has no bar for Deponering jaarrekening

@@ -25,14 +25,14 @@ export function linkedApp(href) {
 /**
  * Whether a link is safe to open: a path on this site (one leading `/`) or an
  * http(s) URL. Anything else, such as `javascript:`, `data:` or a `//host`
- * link, is refused, as the links widget's server-side validator does.
+ * or `/\\host` link, is refused, as the links widget's server-side validator does.
  *
  * @param {unknown} href The link.
  * @return {boolean}
  * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
  */
 export function safeHref(href) {
-	return typeof href === 'string' && /^(?:\/(?!\/)|https?:\/\/)/i.test(href.trim())
+	return typeof href === 'string' && /^(?:\/(?![/\\])|https?:\/\/)/i.test(href.trim())
 }
 
 /**
@@ -145,10 +145,11 @@ function entryRun(entry, context) {
  * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
  */
 function linkRun(href, context) {
-	if (!safeHref(href) || !linkAvailable(href, context.roots)) {
+	const link = typeof href === 'string' ? href.trim() : ''
+	if (!safeHref(link) || !linkAvailable(link, context.roots)) {
 		return null
 	}
-	return () => context.navigate(href)
+	return () => context.navigate(link)
 }
 
 /**

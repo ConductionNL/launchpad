@@ -79,7 +79,8 @@ describe('placementMenuActions', () => {
 				{ label: 'Script, spaced', href: '  JavaScript:alert(1)' },
 				{ label: 'Data', href: 'data:text/html,<script>alert(1)</script>' },
 				{ label: 'Other host', href: '//evil.example/x' },
-				{ label: 'Path', href: '/settings/user' },
+				{ label: 'Backslash host', href: '/\\evil.example/x' },
+				{ label: 'Path', href: ' /settings/user ' },
 				{ label: 'Web', href: 'https://nextcloud.com/' },
 			]),
 			{ roots: null, navigate },
@@ -98,6 +99,8 @@ describe('safeHref', () => {
 		expect(safeHref('javascript:alert(1)')).toBe(false)
 		expect(safeHref('data:text/html,x')).toBe(false)
 		expect(safeHref('//evil.example/x')).toBe(false)
+		expect(safeHref('/\\evil.example/x')).toBe(false)
+		expect(safeHref(' /apps/files/ ')).toBe(true)
 		expect(safeHref('mailto:a@b.c')).toBe(false)
 		expect(safeHref('')).toBe(false)
 		expect(safeHref(null)).toBe(false)

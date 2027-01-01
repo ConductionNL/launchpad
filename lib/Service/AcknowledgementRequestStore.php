@@ -64,6 +64,8 @@ class AcknowledgementRequestStore {
 	 * @param string            $resolvedAt      When the audience was resolved (ISO 8601).
 	 *
 	 * @return array{uuid: string, object: array<string, mixed>}
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
 	 */
 	public static function requestOf(string $announcementKey, int $contentVersion, array $audience, ?string $deadline, string $resolvedAt): array {
 		$hash = md5(string: 'launchpad:acknowledgement-request:' . $announcementKey . ':' . $contentVersion);
@@ -98,6 +100,8 @@ class AcknowledgementRequestStore {
 	 * @return void
 	 *
 	 * @throws RuntimeException When OpenRegister is missing or the save fails.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
 	 */
 	public function save(string $uuid, array $object): void {
 		try {

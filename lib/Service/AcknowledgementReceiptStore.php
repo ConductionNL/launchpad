@@ -63,6 +63,8 @@ class AcknowledgementReceiptStore {
 	 * @param Acknowledgement $row The stored confirmation.
 	 *
 	 * @return array{announcementKey: string, contentVersion: int, userId: string, acknowledgedAt: string|null}
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
 	 */
 	public static function receiptOf(Acknowledgement $row): array {
 		$moment = $row->getAcknowledgedAt();
@@ -109,6 +111,8 @@ class AcknowledgementReceiptStore {
 	 * @return void
 	 *
 	 * @throws RuntimeException When OpenRegister is missing or the save fails.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
 	 */
 	public function save(array $receipt): void {
 		try {

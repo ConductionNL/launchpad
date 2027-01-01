@@ -75,6 +75,8 @@ class CopyAcknowledgementReceipts implements IRepairStep {
 	 * @return void
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AcknowledgementReceiptStore::receiptOf is a pure function over one stored row.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

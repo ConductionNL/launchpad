@@ -201,12 +201,14 @@ Users MUST be able to remove widget placements from their dashboards, subject to
 - WHEN the user sends DELETE /api/widgets/10
 - THEN the system MUST allow the deletion
 - AND `canRemoveWidget()` MUST return true for full permission regardless of compulsory status
+@e2e exclude a permission rule on a seeded placement, no browser step; pinned by tests/Unit/Service/PermissionServiceLevelsTest.php::testFullAllowsRemovingACompulsoryWidget (phpunit), which asserts canRemoveWidget is true at full permission for a compulsory placement
 
 #### Scenario: Remove a compulsory widget without full permission
 - GIVEN widget placement id 10 with `isCompulsory: 1` on a dashboard with `permissionLevel: add_only`
 - WHEN the user sends DELETE /api/widgets/10
 - THEN the system MUST return HTTP 403 with a message indicating compulsory widgets cannot be removed
 - AND `canRemoveWidget()` MUST check `placement.getIsCompulsory()` for add_only
+@e2e exclude a permission rule on a seeded placement, no browser step; pinned by tests/Unit/Service/PermissionServiceLevelsTest.php::testAddOnlyAllowsEverythingButRemovingACompulsoryWidget (phpunit) for canRemoveWidget at add_only, and by tests/Unit/Controller/WidgetApiControllerGuardGoldenTest.php::testGuardOutcomes, which pins the 403 the removal route answers when canRemoveWidget refuses
 
 #### Scenario: Remove another user's widget placement
 - GIVEN widget placement id 10 belongs to alice's dashboard

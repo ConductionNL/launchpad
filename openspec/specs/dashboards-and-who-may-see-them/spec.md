@@ -153,6 +153,8 @@ Candidates C-reporting-13 and C-reporting-19.
 
 #### Scenario: A month as a heatmap
 
+@e2e exclude covered by tests/Unit/Service/ActivityReport/ActivityReportServiceTest.php::testFiguresLeaveADayWithoutActivityOut (phpunit: twelve days of September give twelve per-day counts and the other days are absent). How the calendar view draws those counts is not asserted; no heatmap component exists in src/.
+
 - **GIVEN** a user with activity on twelve days of September
 - **WHEN** an administrator opens the calendar view for September
 - **THEN** twelve days carry an intensity and the rest are empty

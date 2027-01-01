@@ -130,6 +130,8 @@ Users MUST be able to retrieve their currently active dashboard along with its p
 - AND the copy MUST be set as her active dashboard
 - AND the response MUST return the newly created dashboard with its placements
 
+@e2e exclude out of date since REQ-DASH-040: a template is a starting point only and is never copied or served on a read, so GET /api/dashboard creates no copy and sets no active dashboard from a template. Pinned by tests/Unit/Service/DashboardServiceLifecycleTest.php::testATemplateIsNeverCopiedOnARead and DashboardServiceCreationGoldenTest::testProvisionWithATemplateServesNothing (phpunit). The scenario text needs a spec-drift fix.
+
 #### Scenario: First-time user with no template gets default dashboard
 - GIVEN user "dave" has no dashboards
 - AND no admin template matches dave's groups

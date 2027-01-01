@@ -208,12 +208,16 @@ instead of requesting its endpoint.
 
 #### Scenario: An admin opens the workspace without asking for setup state
 
+@e2e exclude covered by tests/Unit/Controller/SetupStatusFirstLoadTest.php::testAnAdminGetsTheDocument (phpunit): the page-side outcome, what `setup_status` carries for an admin, is asserted there and in tests/Unit/Controller/ShellBootReadsTest.php. The shell skipping the request is nextcloud-vue reading the key before it asks, which is not launchpad code.
+
 - **GIVEN** Pieter is a Nextcloud admin
 - **WHEN** he opens the workspace
 - **THEN** the page carries the setup status document in `setup_status`
 - **AND** the shell does not request `/api/setup/status`
 
 #### Scenario: A user opens the workspace without a refused request
+
+@e2e exclude covered by tests/Unit/Controller/SetupStatusFirstLoadTest.php::testAnyoneElseIsForbidden (phpunit) and ShellBootReadsTest::testTheShellReadsComeByInitialStateKey: a non-admin without delegation gets `{forbidden: true}` in `setup_status`. Not opening the wizard and not requesting the endpoint is nextcloud-vue reading that key, which is not launchpad code.
 
 - **GIVEN** Marieke is no admin and LaunchPad's admin settings are not delegated to her
 - **WHEN** she opens the workspace

@@ -19,6 +19,9 @@ import { permits } from './permissions.js'
 /** vue-router 4's spelling of "any other path". */
 const CATCH_ALL = '/:pathMatch(.*)*'
 
+/** The named route one dashboard opens on: `WorkspaceApp` at `/dashboards/:id`. */
+export const DASHBOARD_DETAIL_ROUTE = 'dashboard-detail'
+
 /**
  * Build the vue-router config from the manifest. Each declared page becomes one
  * route, named for its `id`, so a page cannot be declared without being served.
@@ -58,6 +61,12 @@ export function routesFromManifest(manifest, component) {
 	const start = routes.find((route) => route.path === '/')
 	if (start) {
 		start.alias = CATCH_ALL
+		// One dashboard opens on the start page's component under its own
+		// named route (custom-page-cleanup), so the manifest needs no page of its own.
+		if (routes.some((route) => route.name === DASHBOARD_DETAIL_ROUTE) === false) {
+			const { alias, ...page } = start
+			routes.push({ ...page, name: DASHBOARD_DETAIL_ROUTE, path: '/dashboards/:id', props: true })
+		}
 	} else {
 		routes.push({ path: CATCH_ALL, redirect: '/' })
 	}

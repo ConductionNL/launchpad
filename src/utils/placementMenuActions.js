@@ -23,6 +23,19 @@ export function linkedApp(href) {
 }
 
 /**
+ * Whether a link is safe to open: a path on this site (one leading `/`) or an
+ * http(s) URL. Anything else, such as `javascript:`, `data:` or a `//host`
+ * link, is refused, as the links widget's server-side validator does.
+ *
+ * @param {unknown} href The link.
+ * @return {boolean}
+ * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
+ */
+export function safeHref(href) {
+	return typeof href === 'string' && /^(?:\/(?!\/)|https?:\/\/)/i.test(href.trim())
+}
+
+/**
  * Whether a link's app is installed and enabled for this reader. Unknown
  * roots (no `OC.appswebroots`) hide nothing.
  *
@@ -115,12 +128,27 @@ function entryLabel(entry, text) {
  */
 function entryRun(entry, context) {
 	if (isFilled(entry.href)) {
-		return linkAvailable(entry.href, context.roots) ? () => context.navigate(entry.href) : null
+		return linkRun(entry.href, context)
 	}
 	if (isFilled(entry.event)) {
 		return eventRun({ label: context.label, icon: context.icon, event: entry.event, payload: entry.payload ?? null }, context.dispatch)
 	}
 	return null
+}
+
+/**
+ * Opening a link, or null when the link is unsafe or leads into an app this reader lacks.
+ *
+ * @param {string} href The link.
+ * @param {{navigate: (href: string) => void, roots: object|null}} context The handlers.
+ * @return {(() => unknown)|null}
+ * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
+ */
+function linkRun(href, context) {
+	if (!safeHref(href) || !linkAvailable(href, context.roots)) {
+		return null
+	}
+	return () => context.navigate(href)
 }
 
 /**

@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it, vi } from 'vitest'
-import { linkAvailable, linkedApp, placementMenuActions } from '../placementMenuActions.js'
+import { linkAvailable, linkedApp, placementMenuActions, safeHref } from '../placementMenuActions.js'
 
 const roots = { humaniq: '/apps/humaniq', pipelinq: '/custom_apps/pipelinq' }
 
@@ -69,6 +69,38 @@ describe('placementMenuActions', () => {
 			{ roots },
 		)
 		expect(entries.map((entry) => entry.label)).toEqual(['B', 'A'])
+	})
+
+	it('leaves out a link that would run script or leave the site by scheme', () => {
+		const navigate = vi.fn()
+		const entries = placementMenuActions(
+			placement([
+				{ label: 'Script', href: 'javascript:alert(1)' },
+				{ label: 'Script, spaced', href: '  JavaScript:alert(1)' },
+				{ label: 'Data', href: 'data:text/html,<script>alert(1)</script>' },
+				{ label: 'Other host', href: '//evil.example/x' },
+				{ label: 'Path', href: '/settings/user' },
+				{ label: 'Web', href: 'https://nextcloud.com/' },
+			]),
+			{ roots: null, navigate },
+		)
+		expect(entries.map((entry) => entry.label)).toEqual(['Path', 'Web'])
+		entries.forEach((entry) => entry.run())
+		expect(navigate.mock.calls.map(([href]) => href)).toEqual(['/settings/user', 'https://nextcloud.com/'])
+	})
+})
+
+describe('safeHref', () => {
+	it('accepts a path on this site and an http(s) URL only', () => {
+		expect(safeHref('/apps/mail/compose')).toBe(true)
+		expect(safeHref('http://example.org/')).toBe(true)
+		expect(safeHref('https://example.org/')).toBe(true)
+		expect(safeHref('javascript:alert(1)')).toBe(false)
+		expect(safeHref('data:text/html,x')).toBe(false)
+		expect(safeHref('//evil.example/x')).toBe(false)
+		expect(safeHref('mailto:a@b.c')).toBe(false)
+		expect(safeHref('')).toBe(false)
+		expect(safeHref(null)).toBe(false)
 	})
 })
 

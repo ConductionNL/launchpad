@@ -30,7 +30,7 @@
     {
       "id": 5,
       "title": "The calendar widget handles the Vandaag action (back to today)",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 6,
@@ -40,17 +40,17 @@
     {
       "id": 7,
       "title": "Check the Calendar new-event and Mail compose routes and the stackiq failing filter against the installed apps",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 8,
       "title": "Tests (vitest, DemoSeedIntegrityTest)",
-      "status": "todo"
+      "status": "done"
     },
     {
       "id": 9,
       "title": "Screenshots in the PR",
-      "status": "todo"
+      "status": "done"
     }
   ]
 }

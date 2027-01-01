@@ -362,7 +362,7 @@
 									"en": "Log hours"
 								},
 								"icon": "ClockPlusOutline",
-								"href": "/index.php/apps/humaniq/mijn/uren"
+								"href": "/apps/humaniq/mijn/uren"
 							},
 							{
 								"label": {
@@ -370,7 +370,7 @@
 									"en": "Start timer"
 								},
 								"icon": "TimerPlayOutline",
-								"href": "/index.php/apps/humaniq/mijn/uren?timer=start"
+								"href": "/apps/humaniq/mijn/uren?timer=start"
 							},
 							{
 								"label": {
@@ -378,7 +378,7 @@
 									"en": "Close the day"
 								},
 								"icon": "CalendarCheckOutline",
-								"href": "/index.php/apps/humaniq/mijn/uren"
+								"href": "/apps/humaniq/mijn/uren"
 							}
 						]
 					},
@@ -446,7 +446,7 @@
 									"en": "New request"
 								},
 								"icon": "TicketOutline",
-								"href": "/index.php/apps/pipelinq/tickets?new=1"
+								"href": "/apps/pipelinq/tickets?new=1"
 							}
 						]
 					},
@@ -508,7 +508,7 @@
 									"en": "New lead"
 								},
 								"icon": "AccountPlusOutline",
-								"href": "/index.php/apps/pipelinq/leads?new=1"
+								"href": "/apps/pipelinq/leads?new=1"
 							}
 						]
 					},
@@ -569,7 +569,7 @@
 									"en": "View failures"
 								},
 								"icon": "ServerNetwork",
-								"href": "/index.php/apps/stackiq/omgevingen"
+								"href": "/apps/stackiq/omgevingen"
 							}
 						]
 					},
@@ -631,7 +631,7 @@
 									"en": "Report an issue"
 								},
 								"icon": "AlertCircleOutline",
-								"href": "/index.php/apps/dossiq/cases?new=1&caseTypeIdentifier=conduction-issue"
+								"href": "/apps/dossiq/cases?new=1&caseTypeIdentifier=conduction-issue"
 							}
 						]
 					},
@@ -761,7 +761,7 @@
 									"en": "New appointment"
 								},
 								"icon": "CalendarPlus",
-								"href": "/index.php/apps/calendar/new"
+								"href": "/apps/calendar/new"
 							}
 						]
 					},
@@ -794,7 +794,7 @@
 									"en": "New mail"
 								},
 								"icon": "EmailPlusOutline",
-								"href": "/index.php/apps/mail/compose?uri=mailto:"
+								"href": "/apps/mail/compose?uri=mailto:"
 							}
 						]
 					},

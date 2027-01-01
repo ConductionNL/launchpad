@@ -596,6 +596,8 @@ acknowledgement; the announcement's own read confirmation (REQ-ANN-007) SHALL be
 - **THEN** the 8-column card at the top left shows the Woo announcement with its read row
 - **AND** no widget acknowledgement prompt is drawn for it
 
+@e2e exclude covered by tests/Unit/Service/DemoSeedScenarioFactsTest.php::testTheIntranetShowsTheWooAnnouncementAsOneFramedCard (phpunit: the seeded Zuiddrecht intranet holds one 8-column, single-display announcements card framed as an announcement, without a title row, over the seeded Woo announcement that asks for its own confirmation). Where the card is drawn and that no prompt shows needs a loaded seed in a browser and is not tested.
+
 ### Requirement: The single card has a small size for a three-row card (REQ-ANN-016)
 
 With `content.cardSize: "small"` the single display (REQ-ANN-014) SHALL draw the card as board LpToday does: no Required

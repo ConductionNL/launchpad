@@ -43,6 +43,8 @@ row starts 25px under its title.
 - **THEN** the greeting's top is at about y 135 and the figure tiles at about y 229
 - **AND** the Agenda's first row starts about 25px under the title
 
+@e2e exclude covered by tests/Unit/Service/DemoSeedScenarioFactsTest.php::testTheKvkTeamLeadGreetingAndAgendaCarryTheBoardsOffsets (phpunit: the seeded title placement carries `blockOffset` -3.8 and `cellEndTrim` 3.4, the Agenda placement `--cn-widget-header-gap` 10.4px; the measured y 135 and 25px in the browser are compared by compdiff, not asserted here)
+
 ### Requirement: Upcoming deadlines on the kvk team lead page are KVK orange
 
 The kvk example set's teamleider "Termijnen in gevaar" placement SHALL draw its warning deadlines and their dots in

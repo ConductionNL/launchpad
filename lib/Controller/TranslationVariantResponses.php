@@ -31,6 +31,7 @@ use Exception;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\DashboardTranslationService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 
@@ -82,6 +83,77 @@ class TranslationVariantResponses {
 			return $this->createFailure(exception: $e);
 		}//end try
 	}//end created()
+
+	/**
+	 * Run a variant operation and answer with the variant, 404 when it is unknown.
+	 *
+	 * @param callable $operation Returns the changed variant.
+	 *
+	 * @return JSONResponse The variant or the error envelope.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
+	 */
+	public function variantOf(callable $operation): JSONResponse {
+		try {
+			$variant = $operation();
+
+			return $this->context->responseHelper->success(
+				data: ['translation' => $variant->jsonSerialize()]
+			);
+		} catch (DoesNotExistException) {
+			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
+		} catch (Exception $e) {
+			return $this->context->responseHelper->error(exception: $e);
+		}//end try
+	}//end variantOf()
+
+	/**
+	 * Delete a variant. The last-variant and primary-variant guards answer HTTP 400 with their code.
+	 *
+	 * @param string $uuid The dashboard UUID.
+	 * @param string $lang The language code from the URL.
+	 *
+	 * @return JSONResponse The status payload, 404 for an unknown dashboard or variant.
+	 *
+	 * @spec openspec/specs/dashboard-language-content/spec.md
+	 */
+	public function deleted(string $uuid, string $lang): JSONResponse {
+		try {
+			$this->translations->translationService->deleteVariant(
+				dashboardUuid: $uuid,
+				languageCode: $lang
+			);
+
+			return $this->context->responseHelper->success(data: ['status' => 'ok']);
+		} catch (DoesNotExistException) {
+			return $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND);
+		} catch (Exception $e) {
+			return $this->deleteFailure(exception: $e);
+		}//end try
+	}//end deleted()
+
+	/**
+	 * Map a refused delete to HTTP 400 with its error code.
+	 *
+	 * @param Exception $exception The service refusal.
+	 *
+	 * @return JSONResponse The error envelope.
+	 */
+	private function deleteFailure(Exception $exception): JSONResponse {
+		$codes = [
+			DashboardTranslationService::ERR_LAST_VARIANT => 'last_variant',
+			DashboardTranslationService::ERR_DELETE_PRIMARY => 'primary_variant',
+		];
+
+		return new JSONResponse(
+			data: [
+				'status' => 'error',
+				'error' => ($codes[$exception->getMessage()] ?? 'invalid_state'),
+				'message' => $exception->getMessage(),
+			],
+			statusCode: Http::STATUS_BAD_REQUEST
+		);
+	}//end deleteFailure()
 
 	/**
 	 * Map a create-variant failure onto its HTTP envelope.

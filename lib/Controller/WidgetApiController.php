@@ -571,7 +571,8 @@ class WidgetApiController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function newsItems(int $placementId, ?int $limit = 10): JSONResponse {
-		return $this->dataEndpoints()->newsItems(placementId: $placementId, limit: $limit);
+		return (new WidgetDataEndpoints(sources: $this->sources, access: $this->access, context: $this->context))
+			->newsItems(placementId: $placementId, limit: $limit);
 	}//end newsItems()
 
 	/**
@@ -628,7 +629,8 @@ class WidgetApiController extends Controller {
 		string $from = '',
 		string $to = '',
 	): JSONResponse {
-		return $this->dataEndpoints()->events(placementId: $placementId, from: $from, to: $to);
+		return (new WidgetDataEndpoints(sources: $this->sources, access: $this->access, context: $this->context))
+			->events(placementId: $placementId, from: $from, to: $to);
 	}//end calendarEvents()
 
 	/**

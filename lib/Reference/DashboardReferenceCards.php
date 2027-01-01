@@ -124,19 +124,30 @@ class DashboardReferenceCards {
 		$reference->setTitle(title: (string)$dashboard->getName());
 		$reference->setImageUrl(imageUrl: $this->iconUrl());
 		$reference->setUrl(url: $reference->getId());
-		$reference->setRichObject(
-			type: self::DASHBOARD_TYPE,
-			richObject: [
-				'id'          => (string)$dashboard->getUuid(),
-				'name'        => $reference->getTitle(),
-				'description' => $reference->getDescription(),
-				'url'         => $reference->getId(),
-				'icon_url'    => $reference->getImageUrl(),
-			]
-		);
+		$reference->setRichObject(type: self::DASHBOARD_TYPE, richObject: $this->richObject(reference: $reference, uuid: (string)$dashboard->getUuid()));
 
 		return $reference;
 	}//end withDashboard()
+
+	/**
+	 * The rich object of a filled card.
+	 *
+	 * @param Reference $reference The card.
+	 * @param string    $uuid      The dashboard uuid.
+	 *
+	 * @return array<string, string|null> The rich object.
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
+	 */
+	private function richObject(Reference $reference, string $uuid): array {
+		return [
+			'id'          => $uuid,
+			'name'        => $reference->getTitle(),
+			'description' => $reference->getDescription(),
+			'url'         => $reference->getId(),
+			'icon_url'    => $reference->getImageUrl(),
+		];
+	}//end richObject()
 
 	/**
 	 * The "No access" card: a translated title, the link as given and the

@@ -174,18 +174,6 @@
       "_note": "ADR-080. Discovery is engine-owned: openregister's GenericStoreService owns the SSRF guard, the redirect refusal and the Bearer-only token. Install is LaunchPad's, in Controller\\StoreController, and runs through the existing ImportService. With no registry configured the page makes NO network call and reports not_configured. There is deliberately NO top-level `store` block: it configures the engine's GenericStoreController, which cannot write a LaunchPad dashboard, so the engine alias yields to the leaf controller. The block this replaced declared `openregister.configset` types, which would have offered configuration sets to somebody looking for a dashboard. Board LpStore (store-page-board-sync REQ-STORE-010): the lenses are All, Installed, Update available and the categories the register's items carry (categoryLenses), not the engine's kind lenses, which are not dashboard kinds; 8 cards a page; the banner names the register the items answer carries (registry, checkedAt) and, without one, links to the Sharing tab."
     },
     {
-      "id": "dashboard-detail",
-      "route": "/dashboards/:id",
-      "type": "custom",
-      "title": "Dashboard",
-      "_note": "type:custom for the same reason as Workspace: this is the grid addressed by dashboard id, not a declarative dashboard page. The :id selects the active dashboard (dashboard-deeplinking).",
-      "widgets": [],
-      "config": {
-        "documentationUrl": "https://launchpad.conduction.nl"
-      },
-      "component": "WorkspaceApp"
-    },
-    {
       "id": "Flows",
       "route": "/flows",
       "type": "index",
@@ -466,7 +454,7 @@
         "id": "launchpad:getting-started",
         "title": "Getting started",
         "trigger": "first-visit",
-        "startOn": ["Workspace", "dashboard-detail"],
+        "startOn": ["Workspace"],
         "steps": [
           {
             "id": "open-more",

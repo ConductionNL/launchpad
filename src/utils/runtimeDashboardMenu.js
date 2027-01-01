@@ -12,7 +12,7 @@
  * `NcAppNavigationItem` render throw vue-router's MATCHER_NOT_FOUND, logged as
  * a console error per entry on every page load, and the entry led nowhere.
  *
- * The bundled `dashboard-detail` route (`/dashboards/:id`) opens a dashboard
+ * The `dashboard-detail` route (`/dashboards/:id`, registered by `routesFromManifest`) opens a dashboard
  * by id, uuid or slug, so a runtime dashboard entry links there with its slug.
  * A runtime entry that names neither a known route nor a runtime dashboard
  * page is left out: it cannot be followed.
@@ -30,14 +30,27 @@ const DASHBOARD_DETAIL = 'dashboard-detail'
  * @spec openspec/specs/runtime-or-consumption/spec.md
  */
 export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
-	const routeNames = new Set(
-		(bundledPages ?? []).map((page) => page?.id).filter(Boolean),
-	)
+	const routeNames = knownRouteNames(bundledPages ?? [])
 	const dashboardSlugs = runtimeDashboardSlugs(runtimePages ?? [])
 	return (runtimeMenu ?? [])
 		.filter(Boolean)
 		.map((entry) => linkedEntry(entry, { routeNames, dashboardSlugs }))
 		.filter(Boolean)
+}
+
+/**
+ * The router's route names: the bundled pages, plus the dashboard-by-id
+ * route that routesFromManifest registers next to a start page.
+ *
+ * @param {object[]} pages The bundled manifest's pages.
+ * @return {Set<string>}
+ */
+function knownRouteNames(pages) {
+	const names = new Set(pages.map((page) => page?.id).filter(Boolean))
+	if (pages.some((page) => page?.route === '/')) {
+		names.add(DASHBOARD_DETAIL)
+	}
+	return names
 }
 
 /**

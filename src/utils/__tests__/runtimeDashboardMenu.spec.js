@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import bundledStub from '../../manifest.json'
+import { routesFromManifest } from '../manifestRoutes.js'
 import { linkRuntimeMenu } from '../runtimeDashboardMenu.js'
 
 const UUID = 'e7ca0df0-ba08-4f3d-9452-89966249f71c'
@@ -28,8 +29,10 @@ describe('linkRuntimeMenu', () => {
 		])
 	})
 
-	it('names only routes the bundled manifest declares', () => {
-		const routeNames = new Set(bundledStub.pages.map((page) => page.id))
+	it('names only routes the router has: the bundled pages and the dashboard-by-id route', () => {
+		const routeNames = new Set(
+			routesFromManifest(bundledStub, { render: () => null }).map((route) => route.name).filter(Boolean),
+		)
 		for (const entry of linkRuntimeMenu(
 			[runtimeEntry],
 			runtimePages,

@@ -156,37 +156,60 @@ class StoreUpdateService {
 	 * @spec openspec/changes/archive/2026-11-27-store-update-and-publish/specs/dashboard-store/spec.md#requirement-req-store-012-update-brings-an-installed-dashboard-to-the-newer-version-in-place
 	 */
 	private function apply(Dashboard $dashboard, array $job): array {
-		$install  = $job['install'];
-		$resolved = $job['resolved'];
-		$userId   = (string)$job['userId'];
-		[$plan, $own] = $this->updatePlan(dashboard: $dashboard, install: $install, payload: $resolved['dashboards'][0]);
+		[$plan, $own] = $this->updatePlan(dashboard: $dashboard, install: $job['install'], payload: $job['resolved']['dashboards'][0]);
 
 		$report = $this->pairing->describe(plan: $plan);
 		$this->pairing->apply(template: $dashboard, plan: $plan);
+		$this->recordUpdate(dashboard: $dashboard, job: $job, plan: $plan);
 
+		$copies = $this->resyncCopies(dashboard: $dashboard, userId: (string)$job['userId']);
+		return self::updatedReport(version: $job['resolved']['version'], kept: count($own), copies: $copies) + $report;
+	}//end apply()
+
+	/**
+	 * Record the new version with the widgets it placed, and keep a version snapshot.
+	 *
+	 * @param Dashboard            $dashboard The installed dashboard.
+	 * @param array<string, mixed> $job       The update job, as apply() takes it.
+	 * @param array<string, mixed> $plan      The applied pairing plan.
+	 *
+	 * @return void
+	 */
+	private function recordUpdate(Dashboard $dashboard, array $job, array $plan): void {
 		$this->installs->record(
 			slug: $job['slug'],
-			version: $resolved['version'],
+			version: $job['resolved']['version'],
 			dashboard: ['id' => (int)$dashboard->getId(), 'uuid' => (string)$dashboard->getUuid(), 'placementIds' => $this->idsAfter(plan: $plan)]
 		);
 
 		$this->followUps->versions->captureSnapshot(
 			dashboard: $dashboard,
-			createdBy: $userId,
+			createdBy: (string)$job['userId'],
 			options: ['note' => self::VERSION_NOTE, 'explicit' => true]
 		);
+	}//end recordUpdate()
 
+	/**
+	 * The report of an update, before the pairing's own fields.
+	 *
+	 * @param mixed $version The version the dashboard now has.
+	 * @param int   $kept    The person's own widgets that were kept.
+	 * @param mixed $copies  What re-syncing the copies did.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private static function updatedReport(mixed $version, int $kept, mixed $copies): array {
 		return [
 			'success'    => true,
 			// The store page names every component that is not `installed`; an update has none to name.
 			'components' => [],
 			'upToDate'   => false,
-			'message'    => 'Updated to version ' . $resolved['version'] . '.',
-			'version'    => $resolved['version'],
-			'kept'       => count($own),
-			'copies'     => $this->resyncCopies(dashboard: $dashboard, userId: $userId),
-		] + $report;
-	}//end apply()
+			'message'    => 'Updated to version ' . $version . '.',
+			'version'    => $version,
+			'kept'       => $kept,
+			'copies'     => $copies,
+		];
+	}//end updatedReport()
 
 	/**
 	 * Pair the widgets the install placed with the ones the new version wants.

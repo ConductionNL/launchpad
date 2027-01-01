@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The admin page carries its first reads (REQ-ADM-040): opened by an

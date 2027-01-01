@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  *
  * @spec openspec/changes/archive/2026-11-27-dashboard-switch-reads-early/tasks.md#task-3
  */
+
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { api } from '../../services/api.js'

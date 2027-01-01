@@ -27,12 +27,10 @@ namespace OCA\LaunchPad\Controller;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\InitialState\Page;
 use OCA\LaunchPad\Service\InitialStateBuilder;
 use OCA\LaunchPad\Service\PortalUserPolicy;
-use OCA\LaunchPad\Support\FleetAppId;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -44,7 +42,6 @@ use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
 use OCP\Util;
-use Throwable;
 
 /**
  * Workspace page controller — wires the typed initial-state contract.
@@ -53,6 +50,9 @@ use Throwable;
  *                                                  dashboard, settings and
  *                                                  group services to fill
  *                                                  the contract.
+ * @SuppressWarnings(PHPMD.StaticAccess) AllowedWidgetFilter, FirstPaintPage and VisibleDashboards are
+ *                                       pure functions of their arguments, and Nextcloud registers page
+ *                                       assets only through the static OCP\Util.
  */
 class PageController extends Controller {
 	/**
@@ -127,6 +127,8 @@ class PageController extends Controller {
 	 * @spec openspec/changes/archive/2026-11-28-more-menu-favourites/tasks.md#task-2
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
 	 * @spec openspec/changes/organisation-default-is-a-normal-dashboard/tasks.md#task-8
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AllowedWidgetFilter, FirstPaintPage are stateless helpers of pure functions.
 	 */
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
@@ -156,19 +158,11 @@ class PageController extends Controller {
 
 		$routingGroup = $this->resolveRoutingGroup(userId: $userId);
 
-		$isAdmin = false;
-		$visible = [];
-		$active = null;
-		if ($userId !== '') {
-			$isAdmin = $this->sources->dashboards->dashboardService->isAdmin(userId: $userId);
-			$read = fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId);
-			$visible = $read();
-			$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id'], visible: $visible);
-			$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
-		}
+		$loaded = $this->loadDashboards(userId: $userId, deepLink: $deepLink, primaryGroupId: $routingGroup['id']);
+		['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active] = $loaded;
 
-		$descriptors = $this->splitDescriptors(visible: $visible);
-		$activeState = $this->describeActive(active: $active, userId: $userId);
+		$descriptors = PageInputs::splitDescriptors(visible: $visible);
+		$activeState = $this->activeDashboards()->describe(active: $active, userId: $userId);
 		$bootReads = $this->sources->bootReads?->firstLoad(userId: $userId);
 		$inputs = $this->firstPaintInputs(userId: $userId, visible: $visible, active: $active, state: $activeState) + [
 			'widgets' => $widgets,
@@ -176,44 +170,22 @@ class PageController extends Controller {
 			'defaultDashboardUuid' => $bootReads['defaultDashboard']['uuid'] ?? null,
 		];
 
-		$builder = new InitialStateBuilder(initialState: $this->sources->initialState, page: Page::WORKSPACE);
-
-		$builder
-			->setWidgets($widgets)
-			->setPrimaryGroup($routingGroup['id'])
-			->setPrimaryGroupName($routingGroup['name'])
-			->setIsAdmin($isAdmin)
-			->setActiveDashboardId($activeState['activeDashboardId'])
-			->setDashboardSource($activeState['dashboardSource'])
-			->setGroupDashboards($descriptors['group'])
-			->setUserDashboards($descriptors['user'])
-			->setAllowUserDashboards($this->sources->dashboards->dashboardService->getAllowUserDashboards());
-
-		// Tile-quick-search REQ-QSEARCH-004: the admin-configured no-match
-		// fallback target; `getSettings()` already resolves the safe 'none'
-		// default when unset/invalid, so this never throws.
-		$builder
-			->setAllowedWidgets($allowedWidgets)
-			->setDeepLinkPath($activeState['deepLinkPath'])
-			->setQuicksearchFallbackTarget((string)($settings['quicksearchFallbackTarget'] ?? AdminSettingsService::DEFAULT_QUICKSEARCH_FALLBACK_TARGET))
-			->setSearchShortcuts($this->settings->searchShortcuts->getShortcuts())
-			->setCustomCss($inputs['customCss'])
-			->setTelemetry(filters: ($settings['filterTelemetryEnabled'] ?? false) === true, views: $this->settings->analytics?->isGloballyEnabled() ?? true)
-			->setSharingPolicy(...$this->sources->dashboards->sharingPolicy(userId: $userId))
-			->setTileLaunchOptions(schemes: (array)($settings['tileAllowedSchemes'] ?? []), templates: (array)($settings['ssoLaunchTemplates'] ?? []))
-			->setOnOfficeNetwork(($settings['currentAddressInOfficeNetworks'] ?? false) === true)
-			->setLegacyWidgetBridge(($settings['legacyWidgetBridgeEnabled'] ?? false) === true)
-			->setImageSites($this->settings->imageHosts?->imageSites())
-			->setTalkEnabled($this->isAppEnabledForViewer(appId: 'spreed'))
-			->setIntegrationApps($inputs['apps'])
-			->setUserTimezone($inputs['timezone'])
-			->setFooter(...$this->sources->dashboards->footerState(dashboard: $active['dashboard'] ?? null, userId: $userId))
-			->setPinnedCommunities($settings['pinnedCommunities'] ?? [])
-			->setDashboardFirstLoad($inputs['firstLoad'])
-			->setWorkspaceBootReads($bootReads)
-			->setShellReads(reads: $this->sources->shell->firstLoad(userId: $userId, visible: $visible))
-			->setWorkspaceApiReads($inputs['apiReads'])
-			->apply();
+		$this->applyInitialState(
+			userId: $userId,
+			inputs: $inputs,
+			read: [
+				'settings'       => $settings,
+				'widgets'        => $widgets,
+				'allowedWidgets' => $allowedWidgets,
+				'routingGroup'   => $routingGroup,
+				'isAdmin'        => $isAdmin,
+				'visible'        => $visible,
+				'active'         => $active,
+				'activeState'    => $activeState,
+				'descriptors'    => $descriptors,
+				'bootReads'      => $bootReads,
+			]
+		);
 
 		// First-paint-skeleton D1: the header and the widget frames in the
 		// page's HTML, from the same values; none without a dashboard.
@@ -222,6 +194,49 @@ class PageController extends Controller {
 
 		return $this->workspaceResponse(params: FirstPaintPage::params(page: $inputs, context: $context));
 	}//end index()
+
+	/**
+	 * Fill the workspace initial-state contract from what index() read.
+	 *
+	 * @param string               $userId The reader's id, '' when anonymous
+	 * @param array<string, mixed> $inputs The first-paint inputs
+	 * @param array<string, mixed> $read   The settings, widgets, dashboards and boot reads index() resolved
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/runtime-shell/spec.md
+	 */
+	private function applyInitialState(string $userId, array $inputs, array $read): void {
+		(new WorkspaceInitialState(sources: $this->sources, userSession: $this->userSession, settings: $this->settings, userId: $userId))
+			->apply(inputs: $inputs, read: $read);
+	}//end applyInitialState()
+
+	/**
+	 * The signed-in reader's admin flag, visible dashboards and active
+	 * dashboard; empty for an anonymous reader.
+	 *
+	 * @param string      $userId         The reader's id, '' when anonymous
+	 * @param string      $deepLink       The deep-link segment of the address
+	 * @param string      $primaryGroupId The reader's routing group id
+	 *
+	 * @return array{isAdmin: bool, visible: array, active: ?array}
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) VisibleDashboards is a stateless helper of pure functions.
+	 */
+	private function loadDashboards(string $userId, string $deepLink, string $primaryGroupId): array {
+		if ($userId === '') {
+			return ['isAdmin' => false, 'visible' => [], 'active' => null];
+		}
+
+		$service = $this->sources->dashboards->dashboardService;
+		$isAdmin = $service->isAdmin(userId: $userId);
+		$read = fn (): array => $service->getVisibleToUser(userId: $userId);
+		$visible = $read();
+		$active = $this->resolveActive(userId: $userId, deepLink: $deepLink, primaryGroupId: $primaryGroupId, visible: $visible);
+		$visible = VisibleDashboards::holding(visible: $visible, active: $active, read: $read);
+
+		return ['isAdmin' => $isAdmin, 'visible' => $visible, 'active' => $active];
+	}//end loadDashboards()
 
 	/**
 	 * The values the initial state and the first-paint shell share, read
@@ -246,6 +261,8 @@ class PageController extends Controller {
 	 * @return array<string, mixed> `firstLoad`, `apps`, `timezone`, `customCss`, `kiosk`, `resourceUrl`, `apiReads`, `active` and the state's keys.
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/tasks.md#task-3
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) FirstPaintPage is a stateless helper of pure functions.
 	 */
 	private function firstPaintInputs(string $userId, array $visible, ?array $active, array $state): array {
 		$resource = $this->settings->urlGenerator->linkToRoute(routeName: 'launchpad.resourceServe.getResource', arguments: ['filename' => 'x']);
@@ -259,8 +276,8 @@ class PageController extends Controller {
 
 		return [
 			'firstLoad'   => $firstLoad,
-			'apps'        => $this->integrationApps(),
-			'timezone'    => $this->userTimezone(userId: $userId),
+			'apps'        => (new ViewerApps(userSession: $this->userSession, appManager: $this->settings->appManager))->integrationApps(),
+			'timezone'    => PageInputs::userTimezone(config: $this->settings->config, userId: $userId),
 			// The first paint prints the widget texts in the reader's language (REQ-WTL-003).
 			'language'    => (string)($this->settings->config?->getUserValue(userId: $userId, appName: 'core', key: 'lang', default: '') ?? ''),
 			'customCss'   => $this->settings->customCss?->getGlobalCss() ?? '',
@@ -309,9 +326,9 @@ class PageController extends Controller {
 			appName: Application::APP_ID,
 			templateName: 'index',
 			params: $params,
-			renderAs: $this->kioskRenderAs(default: TemplateResponse::RENDER_AS_USER)
+			renderAs: (new WorkspaceLayout(request: $this->request))->renderAs(default: TemplateResponse::RENDER_AS_USER)
 		);
-		$response->setContentSecurityPolicy(csp: $this->buildWorkspaceCsp());
+		$response->setContentSecurityPolicy(csp: (new WorkspaceLayout(request: $this->request))->policy());
 
 		return $response;
 	}//end workspaceResponse()
@@ -351,7 +368,7 @@ class PageController extends Controller {
 	 * them; when even that is not possible the list is empty and the card
 	 * library falls back to `GET /api/widgets`.
 	 *
-	 * @param array $settings Resolved admin settings (see AdminSettingsService).
+	 * @param array $settings Resolved admin settings (see \OCA\LaunchPad\Service\AdminSettingsService).
 	 *
 	 * @return array The widget descriptors, not yet narrowed to the user's role.
 	 *
@@ -402,99 +419,6 @@ class PageController extends Controller {
 		];
 	}//end resolveRoutingGroup()
 
-	/**
-	 * The viewer's Nextcloud timezone, which a clock without its own zone
-	 * shows (REQ-CLOCK-002), or '' when it is unknown.
-	 *
-	 * @param string $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return string The IANA timezone name, or ''.
-	 *
-	 * @spec openspec/specs/clock-weather-widgets/spec.md
-	 */
-	private function userTimezone(string $userId): string {
-		if ($userId === '' || $this->settings->config === null) {
-			return '';
-		}
-
-		return $this->settings->config->getUserValue(userId: $userId, appName: 'core', key: 'timezone', default: '');
-	}//end userTimezone()
-
-	/**
-	 * Which apps behind the integration widgets are enabled for the
-	 * signed-in user, by app id (wiki-widget REQ-WIKI-004).
-	 *
-	 * @return array<string, bool|string> Whether each app is enabled, or the id it is installed under.
-	 *
-	 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
-	 * @spec openspec/changes/archive/2026-11-25-dashboard-connections-widget/specs/app-connections/spec.md#requirement-req-lp-conn-005-a-dashboard-shows-the-state-of-its-own-connections
-	 */
-	private function integrationApps(): array {
-		return [
-			'openregister'            => $this->isAppEnabledForViewer(appId: 'openregister'),
-			'integration_openproject' => $this->isAppEnabledForViewer(appId: 'integration_openproject'),
-			'dossiq'                  => $this->enabledFleetAppId(canonical: 'dossiq'),
-			'integriq'                => $this->isAppEnabledForViewer(appId: 'integriq'),
-			// #3485, #3733: Activity, Talk and FinanceQ behind the activity,
-			// communities and spend analytics widgets.
-			'activity'                => $this->isAppEnabledForViewer(appId: 'activity'),
-			'spreed'                  => $this->isAppEnabledForViewer(appId: 'spreed'),
-			'financeq'                => $this->isAppEnabledForViewer(appId: 'financeq'),
-			// #3733: Hermiq behind the Assistant widget.
-			'hermiq'                  => $this->isAppEnabledForViewer(appId: 'hermiq'),
-		];
-	}//end integrationApps()
-
-	/**
-	 * Whether an app is enabled for the signed-in user. Talk and the apps
-	 * behind the integration widgets are optional: when one is absent,
-	 * disabled for this user, or the check fails, its widget explains itself
-	 * or stays out of the picker (engagement-communities REQ-COMM-004,
-	 * wiki-widget REQ-WIKI-004).
-	 *
-	 * @param string $appId The app id.
-	 *
-	 * @return bool True when the app is enabled for the viewer.
-	 *
-	 * @spec openspec/changes/engagement-communities/specs/communities-widget/spec.md#requirement-without-talk-the-widget-explains-itself-req-comm-004
-	 * @spec openspec/changes/wiki-widget/specs/wiki-widget/spec.md#requirement-the-picker-offers-the-wiki-only-where-it-can-work-req-wiki-004
-	 */
-	private function isAppEnabledForViewer(string $appId): bool {
-		$user = $this->userSession->getUser();
-		if ($user === null || $this->settings->appManager === null) {
-			return false;
-		}
-
-		try {
-			return $this->settings->appManager->isEnabledForUser(appId: $appId, user: $user);
-		} catch (Throwable) {
-			return false;
-		}
-	}//end isAppEnabledForViewer()
-
-	/**
-	 * The id under which a renamed fleet app is installed and enabled for the
-	 * signed-in user, or false. The app is looked up by every name it has had
-	 * ({@see FleetAppId}), never by one spelling (assigned-cases-widget REQ-CASES-004).
-	 *
-	 * @param string $canonical The app's current name.
-	 *
-	 * @return string|false The installed id, or false.
-	 *
-	 * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md#requirement-the-widget-is-offered-only-with-dossiq-req-cases-004
-	 */
-	private function enabledFleetAppId(string $canonical): string|false {
-		if ($this->settings->appManager === null) {
-			return false;
-		}
-
-		$installed = FleetAppId::resolve(appManager: $this->settings->appManager, canonical: $canonical);
-		if ($installed === null || $this->isAppEnabledForViewer(appId: $installed) === false) {
-			return false;
-		}
-
-		return $installed;
-	}//end enabledFleetAppId()
 
 	/**
 	 * Resolve the active session's user id.
@@ -510,45 +434,6 @@ class PageController extends Controller {
 		return $user->getUID();
 	}//end resolveUserId()
 
-	/**
-	 * Split the visible dashboards into the group and user descriptor
-	 * lists the initial-state contract expects (REQ-INIT-002).
-	 *
-	 * User-sourced entries drop the `source` key — the frontend infers it
-	 * from the list the descriptor arrived in.
-	 *
-	 * @param array<int, array{dashboard: Dashboard, source: string}> $visible The visible entries.
-	 *
-	 * @return array{group: list<array<string, string>>, user: list<array<string, string>>}
-	 */
-	private function splitDescriptors(array $visible): array {
-		$groupDashboards = [];
-		$userDashboards = [];
-		foreach ($visible as $entry) {
-			$dashboard = $entry['dashboard'];
-			// Dashboard entity has no icon column today — surface an empty
-			// string so the frontend descriptor shape matches REQ-INIT-002.
-			$descriptor = [
-				'id' => (string)$dashboard->getUuid(),
-				'name' => (string)$dashboard->getName(),
-				'icon' => '',
-				'source' => $entry['source'],
-			];
-
-			if ($entry['source'] === Dashboard::SOURCE_USER) {
-				unset($descriptor['source']);
-				$userDashboards[] = $descriptor;
-				continue;
-			}
-
-			$groupDashboards[] = $descriptor;
-		}
-
-		return [
-			'group' => $groupDashboards,
-			'user' => $userDashboards,
-		];
-	}//end splitDescriptors()
 
 	/**
 	 * Resolve the dashboard that should open for this request.
@@ -576,7 +461,7 @@ class PageController extends Controller {
 	): ?array {
 		$active = null;
 		if ($deepLink !== '') {
-			$active = $this->resolveDeepLink(userId: $userId, deepLink: $deepLink, visible: $visible);
+			$active = $this->activeDashboards()->deepLink(request: new DeepLinkRequest(userId: $userId, deepLink: $deepLink, visible: $visible));
 		}
 
 		if ($active !== null) {
@@ -592,183 +477,13 @@ class PageController extends Controller {
 	}//end resolveActive()
 
 	/**
-	 * Resolve a deep link to a dashboard the caller may read: the address
-	 * `dashboards/<id or uuid>` (REQ-ROUTE-003) or a slug-chain.
+	 * The resolver of the dashboard a request opens.
 	 *
-	 * Every failure mode — unresolvable path, dashboard not visible, or a
-	 * throwing resolver — returns null after logging, so the caller can
-	 * fall back to the default resolver.
-	 *
-	 * @param string     $userId   The caller's uid.
-	 * @param string     $deepLink The address or slug-chain from the URL.
-	 * @param array|null $visible  The user's visible dashboards when already read, or null.
-	 *
-	 * @return array{dashboard: Dashboard, source: string}|null The matched
-	 *                                                          entry, or
-	 *                                                          null.
-	 *
-	 * @spec openspec/changes/deep-link-address-in-first-load/tasks.md#task-1
+	 * @return ActiveDashboardResolver
 	 */
-	private function resolveDeepLink(string $userId, string $deepLink, ?array $visible=null): ?array {
-		$active = null;
-		try {
-			$dashboardId = VisibleDashboards::addressed(
-				deepLink: $deepLink,
-				visible: $visible,
-				read: fn (): array => $this->sources->dashboards->dashboardService->getVisibleToUser(userId: $userId)
-			);
-			if ($dashboardId === null) {
-				$dashboardId = $this->settings->treeService->resolvePath(path: $deepLink)?->getId();
-			}
-
-			if ($dashboardId !== null) {
-				$active = $this->sources->dashboards->dashboardService->getDashboardForUser(
-					dashboardId: $dashboardId,
-					userId: $userId
-				);
-			}
-		} catch (Throwable $t) {
-			$this->settings->logger->warning(
-				message: 'launchpad: deep-link resolution failed for path "{path}": {message}',
-				context: [
-					'path' => $deepLink,
-					'message' => $t->getMessage(),
-				]
-			);
-		}
-
-		if ($active === null) {
-			$this->settings->logger->info(
-				message: 'launchpad: deep-link path "{path}" not visible — falling back to default resolver',
-				context: ['path' => $deepLink]
-			);
-		}
-
-		return $active;
-	}//end resolveDeepLink()
-
-	/**
-	 * Derive the initial-state keys that describe the active dashboard.
-	 *
-	 * Returns the documented empty defaults when nothing is active, so
-	 * the contract is fully populated either way.
-	 *
-	 * The layout leaves out nothing but marks a widget the user's role does
-	 * not permit with `isVisible` 0, as the dashboard reads do (REQ-RFP-001).
-	 *
-	 * @param array{dashboard: Dashboard, source: string}|null $active The active entry.
-	 * @param string                                           $userId The user, or '' when nobody is logged in.
-	 *
-	 * @return array{activeDashboardId: string, dashboardSource: string, layout: array<int, mixed>, deepLinkPath: string}
-	 */
-	private function describeActive(?array $active, string $userId): array {
-		if ($active === null) {
-			return [
-				'activeDashboardId' => '',
-				'dashboardSource' => Dashboard::SOURCE_GROUP,
-				'layout' => [],
-				'deepLinkPath' => '',
-			];
-		}
-
-		$activeDashboard = $active['dashboard'];
-		$placements = $this->sources->widgetService->getDashboardPlacements(
-			dashboardId: $activeDashboard->getId()
-		);
-
-		return [
-			'activeDashboardId' => (string)$activeDashboard->getUuid(),
-			'dashboardSource' => (string)($active['source'] ?? ''),
-			'layout' => $this->hideUnpermitted(
-				placements: array_map(
-					callback: function ($placement) {
-						return $placement->jsonSerialize();
-					},
-					array: $placements
-				),
-				userId: $userId
-			),
-			'deepLinkPath' => $this->computeDeepLinkPath(dashboard: $activeDashboard),
-		];
-	}//end describeActive()
-
-	/**
-	 * The serialised placements with the ones the user's role does not
-	 * permit marked `isVisible` 0; unchanged when nobody is logged in.
-	 *
-	 * @param array<int, array<string, mixed>> $placements The serialised placements.
-	 * @param string                           $userId     The user, or ''.
-	 *
-	 * @return array<int, array<string, mixed>> The placements.
-	 *
-	 * @spec openspec/specs/role-feature-permissions/spec.md
-	 */
-	private function hideUnpermitted(array $placements, string $userId): array {
-		if ($userId === '') {
-			return $placements;
-		}
-
-		return $this->settings->roleFeaturePerm->hideUnpermittedPlacements(
-			placements: $placements,
-			userId: $userId
-		);
-	}//end hideUnpermitted()
-
-	/**
-	 * Compute the canonical slug-chain for the active dashboard.
-	 *
-	 * The frontend reads this to keep the URL in sync (e.g. after a
-	 * parent rename, a stale bookmarked path is normalised in-place via
-	 * `history.replaceState`). A failure is logged and degrades to an
-	 * empty path rather than breaking the render.
-	 *
-	 * @param Dashboard $dashboard The active dashboard.
-	 *
-	 * @return string The slug-chain, or '' when it could not be computed.
-	 */
-	private function computeDeepLinkPath(Dashboard $dashboard): string {
-		try {
-			return $this->settings->treeService->computePath(
-				uuid: (string)$dashboard->getUuid()
-			);
-		} catch (Throwable $t) {
-			$this->settings->logger->warning(
-				message: 'launchpad: failed to compute path for active dashboard {uuid}: {message}',
-				context: [
-					'uuid' => (string)$dashboard->getUuid(),
-					'message' => $t->getMessage(),
-				]
-			);
-		}
-
-		return '';
-	}//end computeDeepLinkPath()
-
-	/**
-	 * Build the workspace content-security policy.
-	 *
-	 * REQ-VID: the video widget embeds YouTube/Vimeo players in an
-	 * `<iframe>`; Nextcloud's default `frame-src 'self'` blocks them, so
-	 * the page must explicitly allow the player origins (and their
-	 * poster/thumbnail CDNs) or the widget renders an empty/broken frame.
-	 * REQ-MMW: the map widget (CnMapWidget) falls back to OpenStreetMap
-	 * tiles when no basemap is configured; Nextcloud's default `img-src`
-	 * blocks external images, so allow the OSM tile hosts or the map
-	 * paints white.
-	 *
-	 * @return ContentSecurityPolicy The workspace policy.
-	 */
-	private function buildWorkspaceCsp(): ContentSecurityPolicy {
-		$csp = new ContentSecurityPolicy();
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube.com');
-		$csp->addAllowedFrameDomain(domain: 'https://www.youtube-nocookie.com');
-		$csp->addAllowedFrameDomain(domain: 'https://player.vimeo.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.ytimg.com');
-		$csp->addAllowedImageDomain(domain: 'https://i.vimeocdn.com');
-		$csp->addAllowedImageDomain(domain: 'https://*.tile.openstreetmap.org');
-
-		return $csp;
-	}//end buildWorkspaceCsp()
+	private function activeDashboards(): ActiveDashboardResolver {
+		return new ActiveDashboardResolver(sources: $this->sources, settings: $this->settings);
+	}//end activeDashboards()
 
 	/**
 	 * Render the anonymous read-only public-share page.
@@ -872,7 +587,7 @@ class PageController extends Controller {
 			appName: Application::APP_ID,
 			templateName: 'public',
 			params: [],
-			renderAs: $this->kioskRenderAs(default: $default)
+			renderAs: (new WorkspaceLayout(request: $this->request))->renderAs(default: $default)
 		);
 
 		$csp = new ContentSecurityPolicy();
@@ -886,23 +601,6 @@ class PageController extends Controller {
 	}//end publicPage()
 
 	/**
-	 * The page layout: without any Nextcloud chrome (header, navigation)
-	 * when the request carries `kiosk=1` (REQ-KIOSK-001), else the default.
-	 * The flag only changes the layout; every access check runs unchanged.
-	 *
-	 * @param string $default The layout without the flag.
-	 *
-	 * @return string The layout to render as.
-	 */
-	private function kioskRenderAs(string $default): string {
-		if ($this->request->getParam(key: 'kiosk') === '1') {
-			return TemplateResponse::RENDER_AS_BASE;
-		}
-
-		return $default;
-	}//end kioskRenderAs()
-
-	/**
 	 * Add an app script and the app stylesheet to the page.
 	 *
 	 * @param string $script The script, `launchpad-main` or `launchpad-public`.
@@ -910,10 +608,12 @@ class PageController extends Controller {
 	 * @return void
 	 *
 	 * @spec openspec/specs/runtime-shell/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Util is the library's static API, which has no injectable form.
 	 */
 	protected function addAssets(string $script): void {
 		Util::addScript(application: Application::APP_ID, file: $script);
-		foreach (self::stylesFor(script: $script) as $style) {
+		foreach (WorkspaceStylesheets::stylesFor(script: $script) as $style) {
 			Util::addStyle(application: Application::APP_ID, file: $style);
 		}
 
@@ -922,34 +622,5 @@ class PageController extends Controller {
 			Util::addHeader(tag: 'link', attributes: $link);
 		}
 	}//end addAssets()
-
-	/**
-	 * The app stylesheets a page with this script links, in order.
-	 *
-	 * The Workspace links only `launchpad` and preloads the rest (WorkspaceStylesheets).
-	 * The public page and the kiosk screen link nextcloud-vue's stylesheet (`css/nextcloud-vue.css`,
-	 * copied there by the build) instead of launchpad-main inserting its ~1 MB
-	 * as text from JavaScript: the browser keeps a linked sheet parsed between
-	 * page loads, which took ~30-100 ms off every warm Workspace load. The
-	 * script's own components' styles come last, from `css/<script>.css`, which
-	 * the build extracts from the bundle for the same reason.
-	 *
-	 * @param string $script The script, `launchpad-main`, `launchpad-public` or `launchpad-kiosk`.
-	 *
-	 * @return array<int, string> The stylesheet names under css/.
-	 *
-	 * @spec openspec/specs/runtime-shell/spec.md
-	 */
-	public static function stylesFor(string $script): array {
-		if ($script === 'launchpad-main') {
-			return ['launchpad'];
-		}
-
-		if (in_array(needle: $script, haystack: ['launchpad-public', 'launchpad-kiosk'], strict: true) === true) {
-			return ['nextcloud-vue', 'launchpad', $script];
-		}
-
-		return ['launchpad'];
-	}//end stylesFor()
 
 }//end class

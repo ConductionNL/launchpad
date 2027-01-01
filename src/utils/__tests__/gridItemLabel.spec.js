@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -94,5 +94,19 @@ describe('gridItemLabel', () => {
 				{ editing: false, columns: 12, availableWidgets: [] },
 			),
 		).toBe('Widget: Statistic / KPI')
+	})
+
+	it('tells a section heading apart from the card below it with the same words', () => {
+		const opts = { editing: false, columns: 12, availableWidgets: [] }
+		const heading = gridItemLabel(
+			{ widgetId: 'section-heading', content: { title: 'Snel naar' } },
+			opts,
+		)
+		const links = gridItemLabel(
+			{ widgetId: 'links', customTitle: 'Snel naar' },
+			opts,
+		)
+		expect(heading).toBe('Widget: Section heading Snel naar')
+		expect(links).toBe('Widget: Snel naar')
 	})
 })

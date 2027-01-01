@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2024 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -309,7 +309,9 @@ app.provide('manifestLoading', manifestLoading)
 // The page's big stylesheets load after the shell's first paint (deferredStyles.js).
 linkDeferredStyles().then(() => {
 	holdMountWhileShellShows()
-	whenLibraryTranslated(libraryTranslationsReady, () => app.mount('#workspace-vue'))
+	whenLibraryTranslated(libraryTranslationsReady, () =>
+		app.mount('#workspace-vue'),
+	)
 })
 
 export default app

@@ -187,33 +187,95 @@ class RecurrenceResolver {
 		}
 
 		if ($type === 'cron') {
-			try {
-				self::parseCron(expression: (string)($recurrence['expression'] ?? ''));
-			} catch (InvalidArgumentException $e) {
-				return [$e->getMessage()];
-			}
-
-			return [];
+			return self::cronErrors(recurrence: $recurrence);
 		}
 
+		return self::scheduleErrors(recurrence: $recurrence, type: (string) $type);
+	}//end validate()
+
+	/**
+	 * What is wrong with a cron rule's expression, or nothing.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 *
+	 * @return list<string> The parser's sentence, or none.
+	 *
+	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-001-recurrence-editor-produces-deterministic-next-run-timestamps
+	 */
+	private static function cronErrors(array $recurrence): array {
+		try {
+			self::parseCron(expression: (string)($recurrence['expression'] ?? ''));
+		} catch (InvalidArgumentException $e) {
+			return [$e->getMessage()];
+		}
+
+		return [];
+	}//end cronErrors()
+
+	/**
+	 * What is wrong with a daily, weekly or monthly rule: its time of day,
+	 * then what its type needs.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 * @param string               $type       The rule's type.
+	 *
+	 * @return list<string> One sentence per problem.
+	 *
+	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-001-recurrence-editor-produces-deterministic-next-run-timestamps
+	 */
+	private static function scheduleErrors(array $recurrence, string $type): array {
 		$errors = [];
 		if (self::timeOf(value: $recurrence['timeOfDay'] ?? null) === null) {
 			$errors[] = 'The time of day must be HH:MM.';
 		}
 
-		if ($type === 'weekly' && self::weekdays(value: $recurrence['daysOfWeek'] ?? null) === null) {
-			$errors[] = 'A weekly recurrence needs one or more days of the week (MO to SU).';
-		}
-
-		if ($type === 'monthly' && ($recurrence['lastDay'] ?? false) !== true) {
-			$day = $recurrence['dayOfMonth'] ?? null;
-			if (is_int($day) === false || $day < 1 || $day > 31) {
-				$errors[] = 'A monthly recurrence needs a day of the month from 1 to 31, or the last day.';
-			}
+		$typeError = self::typeError(recurrence: $recurrence, type: $type);
+		if ($typeError !== '') {
+			$errors[] = $typeError;
 		}
 
 		return $errors;
-	}//end validate()
+	}//end scheduleErrors()
+
+	/**
+	 * What a weekly or monthly rule lacks, or ''.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 * @param string               $type       The rule's type.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-001-recurrence-editor-produces-deterministic-next-run-timestamps
+	 */
+	private static function typeError(array $recurrence, string $type): string {
+		if ($type === 'weekly' && self::weekdays(value: $recurrence['daysOfWeek'] ?? null) === null) {
+			return 'A weekly recurrence needs one or more days of the week (MO to SU).';
+		}
+
+		if ($type === 'monthly' && self::isBadMonthDay(recurrence: $recurrence) === true) {
+			return 'A monthly recurrence needs a day of the month from 1 to 31, or the last day.';
+		}
+
+		return '';
+	}//end typeError()
+
+	/**
+	 * Whether a monthly rule names neither the last day nor a day from 1 to 31.
+	 *
+	 * @param array<string, mixed> $recurrence The rule.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/scheduled-exports/specs/scheduled-exports/spec.md#requirement-req-sch-001-recurrence-editor-produces-deterministic-next-run-timestamps
+	 */
+	private static function isBadMonthDay(array $recurrence): bool {
+		if (($recurrence['lastDay'] ?? false) === true) {
+			return false;
+		}
+
+		$day = $recurrence['dayOfMonth'] ?? null;
+		return is_int($day) === false || $day < 1 || $day > 31;
+	}//end isBadMonthDay()
 
 	/**
 	 * A rule as day filters and sorted wall-clock times.

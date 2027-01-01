@@ -85,49 +85,87 @@ class BroadenDefaultWidgetRule implements IRepairStep {
 			$output->info(message: 'There is no default widget rule, so there is nothing to widen.');
 			return;
 		} catch (Throwable $e) {
-			$this->logger->warning(message: '[BroadenDefaultWidgetRule] could not read the default widget rule: ' . $e->getMessage());
-			$output->warning(message: 'The default widget rule was not widened: ' . $e->getMessage());
+			$this->warn(output: $output, step: 'read the default widget rule', error: $e);
 			return;
 		}
 
 		try {
-			$types = new WidgetTypeList();
-			$allowed = $rule->getAllowedWidgetsDecoded();
-			$untouched = $types->isUntouchedShippedRule(
-				allowed: $allowed,
-				denied: $rule->getDeniedWidgetsDecoded(),
-				shippedAllowed: WidgetTypeList::DEFAULT_RULE_DASHBOARD_WIDGETS,
-				shippedDenied: []
-			);
-			$widened = $types->defaultRuleWidgets();
+			$plan = $this->plan(rule: $rule);
 		} catch (Throwable $e) {
-			$this->logger->warning(message: '[BroadenDefaultWidgetRule] could not read the widget type lists: ' . $e->getMessage());
-			$output->warning(message: 'The default widget rule was not widened: ' . $e->getMessage());
+			$this->warn(output: $output, step: 'read the widget type lists', error: $e);
 			return;
 		}
 
-		if ($untouched === false) {
+		if ($plan['untouched'] === false) {
 			$output->info(message: 'An administrator changed the default widget rule, so LaunchPad keeps it.');
 			return;
 		}
 
-		if (array_diff($widened, $allowed) === []) {
+		if (array_diff($plan['widened'], $plan['allowed']) === []) {
 			$output->info(message: 'The default widget rule already lets every user add LaunchPad widgets.');
 			return;
 		}
 
 		try {
-			// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$rule->setAllowedWidgets(json_encode(value: $widened));
-			$rule->setUpdatedAt((new DateTime())->format(format: 'c'));
-			// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$this->permMapper->update(entity: $rule);
+			$this->widen(rule: $rule, widened: $plan['widened']);
 		} catch (Throwable $e) {
-			$this->logger->warning(message: '[BroadenDefaultWidgetRule] could not widen the default widget rule: ' . $e->getMessage());
-			$output->warning(message: 'The default widget rule was not widened: ' . $e->getMessage());
+			$this->warn(output: $output, step: 'widen the default widget rule', error: $e);
 			return;
 		}
 
 		$output->info(message: 'The default widget rule now lets every user add LaunchPad widgets.');
 	}//end run()
+
+	/**
+	 * Read what the rule holds and what it would be widened to.
+	 *
+	 * @param RoleFeaturePermission $rule The stored default rule.
+	 *
+	 * @return array{untouched: bool, allowed: array, widened: array} The comparison.
+	 */
+	private function plan(RoleFeaturePermission $rule): array {
+		$types = new WidgetTypeList();
+		$allowed = $rule->getAllowedWidgetsDecoded();
+		$untouched = $types->isUntouchedShippedRule(
+			allowed: $allowed,
+			denied: $rule->getDeniedWidgetsDecoded(),
+			shippedAllowed: WidgetTypeList::DEFAULT_RULE_DASHBOARD_WIDGETS,
+			shippedDenied: []
+		);
+		return [
+			'untouched' => $untouched,
+			'allowed'   => $allowed,
+			'widened'   => $types->defaultRuleWidgets(),
+		];
+	}//end plan()
+
+	/**
+	 * Store the widened widget list on the rule.
+	 *
+	 * @param RoleFeaturePermission $rule    The stored default rule.
+	 * @param array                 $widened The widget types to allow.
+	 *
+	 * @return void
+	 */
+	private function widen(RoleFeaturePermission $rule, array $widened): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rule->setAllowedWidgets(json_encode(value: $widened));
+		$rule->setUpdatedAt((new DateTime())->format(format: 'c'));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$this->permMapper->update(entity: $rule);
+	}//end widen()
+
+	/**
+	 * Log and report a failed step; a failure is a warning, never a failed upgrade.
+	 *
+	 * @param IOutput   $output Migration output stream.
+	 * @param string    $step   What was being done, as "read the ...".
+	 * @param Throwable $error  The failure.
+	 *
+	 * @return void
+	 */
+	private function warn(IOutput $output, string $step, Throwable $error): void {
+		$this->logger->warning(message: '[BroadenDefaultWidgetRule] could not ' . $step . ': ' . $error->getMessage());
+		$output->warning(message: 'The default widget rule was not widened: ' . $error->getMessage());
+	}//end warn()
 }//end class

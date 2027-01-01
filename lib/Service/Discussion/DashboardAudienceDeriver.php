@@ -55,29 +55,27 @@ class DashboardAudienceDeriver {
 			return new DashboardAudience(users: [], groups: [], everyone: false, collaborative: false);
 		}
 
-		$users  = [];
-		$groups = [];
-		$owner  = (string)$dashboard->getUserId();
+		return $this->ofShares(owner: (string)$dashboard->getUserId(), shares: $shares);
+	}//end of()
+
+	/**
+	 * The audience of a personal dashboard: its owner and the people and groups it is shared with.
+	 *
+	 * @param string               $owner  The owner's user id, empty when there is none.
+	 * @param list<DashboardShare> $shares Its user and group shares.
+	 *
+	 * @return DashboardAudience
+	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardShare::recipientsOf is a pure function over the shares.
+	 */
+	private function ofShares(string $owner, array $shares): DashboardAudience {
+		$recipients = DashboardShare::recipientsOf(shares: $shares);
+		$users      = $recipients['users'];
 		if ($owner !== '') {
-			$users[] = $owner;
-		}
-
-		foreach ($shares as $share) {
-			$with = (string)$share->getShareWith();
-			if ($with === '') {
-				continue;
-			}
-
-			if ($share->getShareType() === DashboardShare::SHARE_TYPE_GROUP) {
-				$groups[] = $with;
-				continue;
-			}
-
-			$users[] = $with;
+			array_unshift($users, $owner);
 		}
 
 		$users  = array_values(array_unique($users));
-		$groups = array_values(array_unique($groups));
+		$groups = array_values(array_unique($recipients['groups']));
 
 		return new DashboardAudience(
 			users: $users,
@@ -85,7 +83,7 @@ class DashboardAudienceDeriver {
 			everyone: false,
 			collaborative: ($groups !== [] || count($users) > 1)
 		);
-	}//end of()
+	}//end ofShares()
 
 	/**
 	 * The audience of a group dashboard.

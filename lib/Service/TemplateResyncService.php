@@ -113,6 +113,13 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	private readonly PlacementLayout $layout;
 
 	/**
+	 * Copies a template placement's fields onto copies and clones.
+	 *
+	 * @var TemplatePlacementFields
+	 */
+	private readonly TemplatePlacementFields $fields;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ResyncStores         $stores The dashboard and placement mappers, the database and the job list.
@@ -138,6 +145,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		private readonly ResyncFollowUps $followUps,
 	) {
 		$this->layout = new PlacementLayout();
+		$this->fields = new TemplatePlacementFields(layout: $this->layout);
 		$this->differ = new ResyncDiffer(layout: $this->layout);
 	}//end __construct()
 
@@ -149,14 +157,14 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 * synchronous apply, or the async job enqueue depending on `$dryRun`
 	 * and the provisioned-copy count.
 	 *
-	 * @param int $templateId The admin template's dashboard ID.
-	 * @param string $strategy `'overwrite'`, `'merge'` or `'add_only'`.
+	 * @param TemplateResyncRequest $request The template, the strategy (`'overwrite'`,
+	 *                                       `'merge'` or `'add_only'`) and whether
+	 *                                       every changed copy publishes its new version
+	 *                                       (otherwise it is a draft).
 	 * @param bool $dryRun When true, compute and return the plan
 	 *                     without mutating anything.
 	 * @param string $actingAdminId The acting admin's NC user ID (for the
 	 *                              audit record).
-	 * @param bool $publishCopies Whether every changed copy publishes its
-	 *                            new version; otherwise it is a draft.
 	 *
 	 * @return array<string, mixed> The dry-run report, the applied result,
 	 *                              or the async-accepted envelope.
@@ -166,19 +174,12 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) The dry run previews the same re-sync, it is not a separate operation.
 	 */
 	#[\Override]
-	public function resync(
-		int $templateId,
-		string $strategy,
-		bool $dryRun,
-		string $actingAdminId,
-		bool $publishCopies=false,
-	): array {
-		$this->assertValidStrategy(strategy: $strategy);
-		$this->getValidatedTemplate(templateId: $templateId);
-		$request = new TemplateResyncRequest(templateId: $templateId, strategy: $strategy, publishCopies: $publishCopies);
+	public function resync(TemplateResyncRequest $request, bool $dryRun, string $actingAdminId): array {
+		$this->assertValidStrategy(strategy: $request->strategy);
+		$this->getValidatedTemplate(templateId: $request->templateId);
 
 		if ($dryRun === true) {
 			return $this->dryRunPlan(request: $request);
@@ -226,12 +227,7 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			return $this->acceptedReport(request: $request, totalCopies: $totalCopies) + ['affectedCount' => $affectedCount];
 		}
 
-		return $this->applyResync(
-			templateId: $request->templateId,
-			strategy: $request->strategy,
-			actingAdminId: $actingAdminId,
-			publishCopies: $request->publishCopies
-		);
+		return $this->applyResync(request: $request, actingAdminId: $actingAdminId);
 	}//end resyncNow()
 
 	/**
@@ -307,32 +303,10 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			templateId: $templateId
 		);
 
-		$copyReports = [];
-		$affectedCount = 0;
-		$copyLayouts = [];
-
-		foreach ($copies as $copy) {
-			$copyPlacements = $this->stores->placementMapper->findByDashboardId(
-				dashboardId: $copy->getId()
-			);
-			$copyLayouts[] = $copyPlacements;
-			$diff = $this->differ->bound(strategy: $strategy, columns: $this->columnsOf(copy: $copy))->diff(
-				templatePlacements: $templatePlacements,
-				copyPlacements: $copyPlacements
-			);
-
-			$hasChanges = $this->differ->hasChanges(diff: $diff);
-			if ($hasChanges === true) {
-				$affectedCount++;
-			}
-
-			$copyReports[] = $this->summarizeCopy(
-				copy: $copy,
-				diff: $diff,
-				applied: false,
-				error: null
-			);
-		}//end foreach
+		$preview       = $this->previewCopies(copies: $copies, templatePlacements: $templatePlacements, strategy: $strategy);
+		$copyReports   = $preview['reports'];
+		$affectedCount = $preview['affected'];
+		$copyLayouts   = $preview['layouts'];
 
 		return [
 			'templateId' => $templateId,
@@ -345,6 +319,50 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			copies: $copyLayouts
 		);
 	}//end planResync()
+
+	/**
+	 * Diff every copy against the template without applying anything.
+	 *
+	 * @param array<int, Dashboard> $copies             The copies based on the template.
+	 * @param array<int, mixed>     $templatePlacements The template's placements.
+	 * @param string                $strategy           The resync strategy.
+	 *
+	 * @return array{reports: array<int, mixed>, affected: int, layouts: array<int, mixed>} Per-copy reports, copies with changes, copy layouts.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
+	 */
+	private function previewCopies(array $copies, array $templatePlacements, string $strategy): array {
+		$reports  = [];
+		$affected = 0;
+		$layouts  = [];
+		foreach ($copies as $copy) {
+			$copyPlacements = $this->stores->placementMapper->findByDashboardId(
+				dashboardId: $copy->getId()
+			);
+			$layouts[] = $copyPlacements;
+			$diff = $this->differ->bound(strategy: $strategy, columns: $this->columnsOf(copy: $copy))->diff(
+				templatePlacements: $templatePlacements,
+				copyPlacements: $copyPlacements
+			);
+
+			if ($this->differ->hasChanges(diff: $diff) === true) {
+				$affected++;
+			}
+
+			$reports[] = $this->summarizeCopy(
+				copy: $copy,
+				diff: $diff,
+				applied: false,
+				error: null
+			);
+		}
+
+		return [
+			'reports' => $reports,
+			'affected' => $affected,
+			'layouts' => $layouts,
+		];
+	}//end previewCopies()
 
 	/**
 	 * The copy's grid column count; 12 when unset.
@@ -377,10 +395,9 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 * Called both inline (small target groups, from {@see self::resync()})
 	 * and from {@see TemplateResyncJob::run()} (large target groups).
 	 *
-	 * @param int $templateId The admin template's dashboard ID.
-	 * @param string $strategy `'overwrite'` or `'merge'`.
-	 * @param string $actingAdminId The acting admin's NC user ID.
-	 * @param bool $publishCopies Whether every changed copy publishes its new version.
+	 * @param TemplateResyncRequest $request       The template, the strategy and whether every changed
+	 *                                             copy publishes its new version.
+	 * @param string                $actingAdminId The acting admin's NC user ID.
 	 *
 	 * @return array<string, mixed> `{templateId, strategy, dryRun: false,
 	 *                              async: false, totalCopies,
@@ -388,22 +405,20 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 *
 	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-resync-005-re-sync-is-idempotent-audited-async-capable-and-notifies-users
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/admin-templates/spec.md#requirement-req-resync-001-re-sync-action-pushes-template-updates-to-existing-copies
-	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Publishing every changed copy is an opt-in on the same re-sync, not a separate operation.
 	 */
 	#[\Override]
-	public function applyResync(
-		int $templateId,
-		string $strategy,
-		string $actingAdminId,
-		bool $publishCopies=false,
-	): array {
-		$request = new TemplateResyncRequest(templateId: $templateId, strategy: $strategy, publishCopies: $publishCopies);
-		$template = $this->getValidatedTemplate(templateId: $templateId);
+	public function applyResync(TemplateResyncRequest $request, string $actingAdminId): array {
+		$template = $this->getValidatedTemplate(templateId: $request->templateId);
 		$tally = $this->resyncCopiesOf(template: $template, request: $request, actingAdminId: $actingAdminId);
 
 		$this->emitAuditEvent(
 			template: $template,
-			run: ['templateId' => $templateId, 'strategy' => $strategy, 'affectedCount' => count($tally->affected), 'actingAdminId' => $actingAdminId]
+			run: [
+				'templateId'    => $request->templateId,
+				'strategy'      => $request->strategy,
+				'affectedCount' => count($tally->affected),
+				'actingAdminId' => $actingAdminId,
+			]
 		);
 
 		$this->notifyAffected(tally: $tally);
@@ -581,25 +596,8 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		$this->stores->db->beginTransaction();
 
 		try {
-			foreach ($diff['toAdd'] as $index => $templatePlacement) {
-				$this->stores->placementMapper->insert(
-					entity: $this->placedClone(
-						clone: $this->cloneTemplatePlacementInto(template: $templatePlacement, dashboardId: $copy->getId()),
-						spot: ($diff['addSpots'][$index] ?? null)
-					)
-				);
-			}
-
-			foreach ($diff['toUpdate'] as $pair) {
-				$ownLayout = $this->layout->rectOf(placement: $pair['copy']);
-				$this->applyTemplateFields(copy: $pair['copy'], template: $pair['template']);
-				$this->layout->stamp(placement: $pair['copy']);
-				if ($pair['keepLayout'] === true) {
-					// REQ-RESYNC-007: the owner's position and size stay.
-					$this->layout->apply(placement: $pair['copy'], rect: $ownLayout);
-				}
-				$this->stores->placementMapper->update(entity: $pair['copy']);
-			}
+			$this->insertAdded(copy: $copy, diff: $diff);
+			$this->updatePairs(diff: $diff);
 
 			foreach ($diff['toRemove'] as $copyPlacement) {
 				$this->stores->placementMapper->delete(entity: $copyPlacement);
@@ -622,134 +620,46 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 		return null;
 	}//end applyDiffToCopy()
 
-
 	/**
-	 * Mutate a copy placement in place so its reconcilable fields match
-	 * the template placement's current fields (REQ-RESYNC-004 "position
-	 * and flags aligned").
+	 * Insert a clone of every template placement the copy lacks.
 	 *
-	 * @param WidgetPlacement $copy The copy's placement (mutated).
-	 * @param WidgetPlacement $template The template placement to copy
-	 *                                  from.
+	 * @param Dashboard            $copy The copy.
+	 * @param array<string, mixed> $diff The resync diff.
 	 *
 	 * @return void
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-007-merge-leaves-a-widget-where-the-person-put-it
 	 */
-	private function applyTemplateFields(
-		WidgetPlacement $copy,
-		WidgetPlacement $template,
-	): void {
-		$copy->setWidgetId($template->getWidgetId());
-		$copy->setGridX($template->getGridX());
-		$copy->setGridY($template->getGridY());
-		$copy->setGridWidth($template->getGridWidth());
-		$copy->setGridHeight($template->getGridHeight());
-		$copy->setIsCompulsory($template->getIsCompulsory());
-		$copy->setIsVisible($template->getIsVisible());
-		$copy->setStyleConfig($template->getStyleConfig());
-		$copy->setCustomTitle($template->getCustomTitle());
-		$copy->setTextTranslations($template->getTextTranslations());
-		$copy->setCustomIcon($template->getCustomIcon());
-		$copy->setShowTitle($template->getShowTitle());
-		$copy->setSortOrder($template->getSortOrder());
-		$copy->setContent($template->getContent());
-		$copy->setTileType($template->getTileType());
-		$copy->setTileTitle($template->getTileTitle());
-		$copy->setTileIcon($template->getTileIcon());
-		$copy->setTileIconType($template->getTileIconType());
-		$copy->setTileBackgroundColor($template->getTileBackgroundColor());
-		$copy->setTileTextColor($template->getTileTextColor());
-		$copy->setTileLinkType($template->getTileLinkType());
-		$copy->setTileLinkValue($template->getTileLinkValue());
-		$copy->setRequiresAcknowledgement($template->getRequiresAcknowledgement());
-		$copy->setAcknowledgementPrompt($template->getAcknowledgementPrompt());
-		$copy->setAcknowledgementDeadline($template->getAcknowledgementDeadline());
-		$copy->setReacknowledgeOnChange($template->getReacknowledgeOnChange());
-		$copy->setAcknowledgementContentVersion($template->getAcknowledgementContentVersion());
-		$copy->setAnnouncementKey($template->getAnnouncementKey());
-		$copy->setRuleMatch($template->getRuleMatch());
-		$copy->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
-		);
-	}//end applyTemplateFields()
-
-	/**
-	 * Build a fresh placement for `$dashboardId` cloned from a template
-	 * placement, stamping the origin key so future re-syncs recognise it
-	 * as template-origin.
-	 *
-	 * @param WidgetPlacement $template The template placement to clone.
-	 * @param int $dashboardId The target copy's dashboard ID.
-	 *
-	 * @return WidgetPlacement The new (uninserted) placement entity.
-	 * @spec openspec/changes/archive/2026-11-24-visibility-dialog-board-sync/specs/conditional-visibility/spec.md#requirement-all-or-one-rule-must-match-req-vis-014
-	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
-	 */
-	private function cloneTemplatePlacementInto(
-		WidgetPlacement $template,
-		int $dashboardId,
-	): WidgetPlacement {
-		$clone = new WidgetPlacement();
-		$clone->setDashboardId($dashboardId);
-		$clone->setWidgetId($template->getWidgetId());
-		$clone->setGridX($template->getGridX());
-		$clone->setGridY($template->getGridY());
-		$clone->setGridWidth($template->getGridWidth());
-		$clone->setGridHeight($template->getGridHeight());
-		$clone->setIsCompulsory($template->getIsCompulsory());
-		$clone->setIsVisible($template->getIsVisible());
-		$clone->setStyleConfig($template->getStyleConfig());
-		$clone->setCustomTitle($template->getCustomTitle());
-		$clone->setTextTranslations($template->getTextTranslations());
-		$clone->setCustomIcon($template->getCustomIcon());
-		$clone->setShowTitle($template->getShowTitle());
-		$clone->setSortOrder($template->getSortOrder());
-		$clone->setContent($template->getContent());
-		$clone->setTileType($template->getTileType());
-		$clone->setTileTitle($template->getTileTitle());
-		$clone->setTileIcon($template->getTileIcon());
-		$clone->setTileIconType($template->getTileIconType());
-		$clone->setTileBackgroundColor($template->getTileBackgroundColor());
-		$clone->setTileTextColor($template->getTileTextColor());
-		$clone->setTileLinkType($template->getTileLinkType());
-		$clone->setTileLinkValue($template->getTileLinkValue());
-		$clone->setRequiresAcknowledgement($template->getRequiresAcknowledgement());
-		$clone->setAcknowledgementPrompt($template->getAcknowledgementPrompt());
-		$clone->setAcknowledgementDeadline($template->getAcknowledgementDeadline());
-		$clone->setReacknowledgeOnChange($template->getReacknowledgeOnChange());
-		$clone->setAcknowledgementContentVersion($template->getAcknowledgementContentVersion());
-		$clone->setAnnouncementKey($template->getAnnouncementKey());
-		$clone->setRuleMatch($template->getRuleMatch());
-		$clone->setTemplatePlacementId($template->getId());
-		$this->layout->stamp(placement: $clone);
-
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$clone->setCreatedAt($now);
-		$clone->setUpdatedAt($now);
-
-		return $clone;
-	}//end cloneTemplatePlacementInto()
-
-	/**
-	 * Put an added clone on its `add_only` spot and make that its baseline
-	 * (REQ-RESYNC-006); without a spot it keeps the template's.
-	 *
-	 * @param WidgetPlacement                                               $clone The new placement (mutated).
-	 * @param array{gridX:int,gridY:int,gridWidth:int,gridHeight:int}|null $spot  The spot, or null.
-	 *
-	 * @return WidgetPlacement The placement.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
-	 */
-	private function placedClone(WidgetPlacement $clone, ?array $spot): WidgetPlacement {
-		if ($spot !== null) {
-			$this->layout->apply(placement: $clone, rect: $spot);
-			$this->layout->stamp(placement: $clone);
+	private function insertAdded(Dashboard $copy, array $diff): void {
+		foreach ($diff['toAdd'] as $index => $templatePlacement) {
+			$this->stores->placementMapper->insert(
+				entity: $this->fields->placed(
+					clone: $this->fields->cloneInto(template: $templatePlacement, dashboardId: $copy->getId()),
+					spot: ($diff['addSpots'][$index] ?? null)
+				)
+			);
 		}
+	}//end insertAdded()
 
-		return $clone;
-	}//end placedClone()
+	/**
+	 * Apply the template fields to every copy placement the diff updates.
+	 *
+	 * @param array<string, mixed> $diff The resync diff.
+	 *
+	 * @return void
+	 */
+	private function updatePairs(array $diff): void {
+		foreach ($diff['toUpdate'] as $pair) {
+			$ownLayout = $this->layout->rectOf(placement: $pair['copy']);
+			$this->fields->apply(copy: $pair['copy'], template: $pair['template']);
+			$this->layout->stamp(placement: $pair['copy']);
+			if ($pair['keepLayout'] === true) {
+				// REQ-RESYNC-007: the owner's position and size stay.
+				$this->layout->apply(placement: $pair['copy'], rect: $ownLayout);
+			}
+
+			$this->stores->placementMapper->update(entity: $pair['copy']);
+		}
+	}//end updatePairs()
+
 
 	// ---------------------------------------------------------------
 	// Validation
@@ -862,25 +772,9 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 	 */
 	private function emitAuditEvent(Dashboard $template, array $run): void {
 		$templateId    = $run['templateId'];
-		$templateName  = (string)$template->getName();
-		$strategy      = $run['strategy'];
-		$affectedCount = $run['affectedCount'];
 		$actingAdminId = $run['actingAdminId'];
 		try {
-			$row = new ActivityRow(
-				type: Extension::EVENT_UPDATED,
-				actorUserId: $actingAdminId,
-				dashboard: new ActivitySubject(
-					uuid: 'template-resync-' . $templateId,
-					name: 'Template resync: ' . $templateName . ' (' . $strategy . ', ' . $affectedCount . ' copies)'
-				),
-				extraParams: [
-					'templateResync' => true,
-					'templateId' => $templateId,
-					'strategy' => $strategy,
-					'affectedCount' => $affectedCount,
-				]
-			);
+			$row = $this->auditRow(template: $template, run: $run);
 			$this->activityPublisher->publish(row: $row, recipientUserId: $actingAdminId);
 		} catch (Throwable $t) {
 			$this->logger->warning(
@@ -892,6 +786,37 @@ class TemplateResyncService implements TemplateResyncServiceInterface {
 			);
 		}//end try
 	}//end emitAuditEvent()
+
+	/**
+	 * The activity row that records a template resync run.
+	 *
+	 * @param Dashboard            $template The resynced template.
+	 * @param array<string, mixed> $run      The run: templateId, strategy, affectedCount, actingAdminId.
+	 *
+	 * @return ActivityRow The row to publish.
+	 *
+	 * @spec openspec/changes/archive/2026-11-25-template-rollout-choices/specs/admin-templates/spec.md#requirement-req-resync-006-add-only-strategy-adds-new-template-widgets-and-changes-nothing-else
+	 */
+	private function auditRow(Dashboard $template, array $run): ActivityRow {
+		$templateId    = $run['templateId'];
+		$strategy      = $run['strategy'];
+		$affectedCount = $run['affectedCount'];
+
+		return new ActivityRow(
+			type: Extension::EVENT_UPDATED,
+			actorUserId: $run['actingAdminId'],
+			dashboard: new ActivitySubject(
+				uuid: 'template-resync-' . $templateId,
+				name: 'Template resync: ' . (string)$template->getName() . ' (' . $strategy . ', ' . $affectedCount . ' copies)'
+			),
+			extraParams: [
+				'templateResync' => true,
+				'templateId' => $templateId,
+				'strategy' => $strategy,
+				'affectedCount' => $affectedCount,
+			]
+		);
+	}//end auditRow()
 
 	/**
 	 * Notify the copy's owner that an administrator updated their

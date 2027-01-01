@@ -33,6 +33,8 @@ use OCA\LaunchPad\Kernel\Contracts\SearchShortcutServiceInterface;
  * Read and validate the search shortcut list.
  *
  * @spec openspec/specs/tile-quick-search/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a pure validator of its argument.
  */
 class SearchShortcutService implements SearchShortcutServiceInterface {
 	/**
@@ -136,6 +138,8 @@ class SearchShortcutService implements SearchShortcutServiceInterface {
 	 * @return array{prefix: string, name: string, urlTemplate: string}
 	 *
 	 * @throws InvalidArgumentException When the entry is invalid.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) QueryUrlTemplate is a stateless helper of pure functions.
 	 */
 	private function validateEntry(mixed $entry, array $seen): array {
 		if (is_array(value: $entry) === false) {
@@ -157,7 +161,7 @@ class SearchShortcutService implements SearchShortcutServiceInterface {
 		}
 
 		$template = trim(string: (string)($entry['urlTemplate'] ?? ''));
-		if (QueryUrlTemplate::isValid(value: $template) === false) {
+		if ((new QueryUrlTemplate())->isValid(value: $template) === false) {
 			throw new InvalidArgumentException(message: 'Use an https address that contains {query}: ' . $prefix);
 		}
 

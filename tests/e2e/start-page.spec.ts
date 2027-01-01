@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -31,6 +31,7 @@ import {
 } from './fixtures/secondary-user.ts'
 import { BASE_URL } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
+import { entranceSettled } from './support/gridMotion.ts'
 
 const ADMIN = {
 	user: process.env.ADMIN_USER ?? process.env.NC_ADMIN_USER ?? 'admin',
@@ -229,6 +230,7 @@ test.describe('the top row of the start page (REQ-DWB-008, board LpToday)', () =
 				`.launchpad-grid-item[data-placement-id="${brands[0].id}"]`,
 			)
 			await expect(cell).toBeVisible({ timeout: 30_000 })
+			await entranceSettled(page)
 			const top = (await page
 				.locator(`.launchpad-grid-item[data-placement-id="${banner!.id}"]`)
 				.boundingBox())!.y

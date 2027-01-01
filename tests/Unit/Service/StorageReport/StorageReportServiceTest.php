@@ -136,6 +136,10 @@ class StorageReportServiceTest extends TestCase {
 		$this->assertSame(6, $report['workspaces'][0]['series']['2025-12']);
 		$this->assertNull($report['workspaces'][0]['series']['2026-03']);
 		$this->assertSame(['name' => 'trash', 'bytes' => 30], array_slice($report['services'][1], 0, 2));
+		// A service's monthly series comes from the services section of the snapshots, not the workspaces one.
+		$this->assertSame('files', $report['services'][0]['name']);
+		$this->assertSame(6, $report['services'][0]['series']['2025-12']);
+		$this->assertSame(40, $report['services'][0]['series']['2026-03']);
 		$this->assertSame(['Cases' => 4], $report['registers']);
 		$this->assertSame(33, $report['removable']['total']);
 		$this->assertSame(25, $report['removable']['pastRetention']['bytes']);

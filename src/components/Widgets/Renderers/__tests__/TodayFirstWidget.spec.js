@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -246,6 +246,51 @@ describe('TodayFirstWidget', () => {
 			items.map((entry) => entry.get('.today-first__title').text()),
 		).toEqual(['Urgent: overdue', 'Soon: today', 'Soon: Ticket', 'Soon: later'])
 		expect(items[0].classes()).toContain('today-first__item--error')
+	})
+
+	it('shows the deadline, not a time, for a task due today served at midnight UTC', async () => {
+		const wrapper = await mountWith({
+			items: [
+				{
+					...row(
+						'due',
+						'Sign the contract',
+						'warning',
+						{ id: 'd1', dueDate: '2026-12-12T00:00:00+00:00' },
+						'due 12 December',
+					),
+					dueField: 'dueDate',
+					whenField: 'dueDate',
+				},
+				row('meeting', 'Team meeting', 'info', {
+					id: 'e1',
+					start: '2026-12-12T09:30:00',
+				}),
+			],
+		})
+		const metas = wrapper.findAll('[data-testid="today-first-meta"]')
+		expect(metas.map((meta) => meta.text())).toContain('due 12 December')
+		expect(metas.map((meta) => meta.text())).toContain('09:30')
+	})
+
+	it('shows no clock time for a task due today at midnight with a local offset, but a time for a timed due', async () => {
+		const due = (id, title, dueDate) => ({
+			...row('due', title, 'warning', { id, dueDate }, `${title} reason`),
+			dueField: 'dueDate',
+			whenField: 'dueDate',
+		})
+		const wrapper = await mountWith({
+			items: [
+				due('d1', 'Date only', '2026-12-12T00:00:00+01:00'),
+				due('d2', 'Timed', '2026-12-12T14:30:00'),
+			],
+		})
+		const metas = wrapper
+			.findAll('[data-testid="today-first-meta"]')
+			.map((meta) => meta.text())
+		expect(metas).toContain('Date only reason')
+		expect(metas).toContain('14:30')
+		expect(metas.join(' ')).not.toMatch(/12:00|00:00/)
 	})
 
 	it("shows a record row's reference when it has no time today", async () => {
@@ -586,6 +631,15 @@ describe('TodayFirstWidget motion styles', () => {
 		)
 		expect(css).toMatch(
 			/\.today-first \{[^}]*grid-template-columns: minmax\(0, 1\.3fr\) minmax\(360px, 1fr\);/,
+		)
+	})
+
+	it('keeps every row on one line and shows the full title as a tooltip', () => {
+		expect(css).toMatch(
+			/\.today-first__title \{[^}]*overflow: hidden;[^}]*text-overflow: ellipsis;[^}]*white-space: nowrap;/,
+		)
+		expect(css).toMatch(
+			/\.today-first__meta \{[^}]*max-width: 14em;[^}]*text-overflow: ellipsis;/,
 		)
 	})
 

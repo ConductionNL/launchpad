@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
-use OCA\LaunchPad\Support\AnnouncementTexts;
-use OCP\L10N\IFactory;
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Announcement;
 use OCA\LaunchPad\Exception\ForbiddenException;
@@ -44,7 +42,6 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserManager;
 
 /**
  * List, read, write, publish and follow announcements.
@@ -84,8 +81,7 @@ class AnnouncementController extends Controller {
 	 * @param RequestGuard        $guard         The session user and the action check.
 	 * @param AnnouncementFollowServiceInterface $follows The followed categories.
 	 * @param AnnouncementCommentServiceInterface|null $reactions Likes and comments through Nextcloud's comments service.
-	 * @param IFactory|null       $l10nFactory   The reader's language (REQ-ATL-004).
-	 * @param IUserManager|null   $users         The author's display name for the reader.
+	 * @param AnnouncementReaderView|null $readers The reader's language and the author's display name.
 	 * @param AnnouncementAudience|null $audience "Preview as": the people the targeting reaches.
 	 */
 	public function __construct(
@@ -94,8 +90,7 @@ class AnnouncementController extends Controller {
 		private readonly RequestGuard $guard,
 		private readonly AnnouncementFollowServiceInterface $follows,
 		private readonly ?AnnouncementCommentServiceInterface $reactions = null,
-		private readonly ?IFactory $l10nFactory = null,
-		private readonly ?IUserManager $users = null,
+		private readonly ?AnnouncementReaderView $readers = null,
 		private readonly ?AnnouncementAudience $audience = null,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
@@ -163,27 +158,16 @@ class AnnouncementController extends Controller {
 	}//end show()
 
 	/**
-	 * An announcement as its reader gets it: title and text in the reader's
-	 * Nextcloud language, else the primary (REQ-ATL-004), with the author's
-	 * display name (`authorName`, null when the account is gone) for a meta line.
+	 * An announcement as its reader gets it (REQ-ATL-004), through the reader view.
 	 *
 	 * @param Announcement $announcement The announcement.
 	 *
 	 * @return array<string, mixed> The payload.
 	 *
 	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-every-path-shows-the-readers-language-with-the-primary-as-fallback-req-atl-004
-	 * @spec openspec/changes/archive/2026-12-04-announcement-meta-author-and-time/specs/announcements/spec.md
 	 */
 	private function forReader(Announcement $announcement): array {
-		$payload  = AnnouncementTexts::forReader(announcement: $announcement, language: (string)$this->l10nFactory?->findLanguage());
-		$authorId = (string)$announcement->getAuthorId();
-
-		$payload['authorName'] = null;
-		if ($authorId !== '') {
-			$payload['authorName'] = $this->users?->getDisplayName(uid: $authorId);
-		}
-
-		return $payload;
+		return ($this->readers ?? new AnnouncementReaderView())->forReader(announcement: $announcement);
 	}//end forReader()
 
 	/**
@@ -289,7 +273,7 @@ class AnnouncementController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
-	 * @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
+	 * @spec openspec/specs/announcements/spec.md#requirement-authors-preview-before-publishing-req-ann-004
 	 */
 	#[AuthorizedAdminSetting(settings: LaunchPadAnnouncementsAdmin::class)]
 	#[AuthorizedAdminSetting(settings: LaunchPadAdmin::class)]
@@ -322,126 +306,6 @@ class AnnouncementController extends Controller {
 		return array_values(array_filter($groups, 'is_string'));
 	}//end targetGroups()
 
-	/**
-	 * `POST /api/announcements/follows`: follow a category.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
-	 */
-	#[NoAdminRequired]
-	public function follow(): JSONResponse {
-		return $this->guard->actionRefusal(action: 'announcement.follow') ?? $this->asUser(run: fn (string $userId): JSONResponse => new JSONResponse(
-			['followedCategories' => $this->follows->follow(userId: $userId, category: (string) $this->request->getParam(key: 'category', default: ''))]
-		));
-	}//end follow()
-
-	/**
-	 * `DELETE /api/announcements/follows/{category}`: stop following a category.
-	 *
-	 * @param string $category The category.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-follow-categories-req-ann-003
-	 */
-	#[NoAdminRequired]
-	public function unfollow(string $category): JSONResponse {
-		return $this->guard->actionRefusal(action: 'announcement.follow') ?? $this->asUser(run: fn (string $userId): JSONResponse => new JSONResponse(
-			['followedCategories' => $this->follows->unfollow(userId: $userId, category: $category)]
-		));
-	}//end unfollow()
-
-	/**
-	 * `GET /api/announcements/{uuid}/comments`: the comments on an announcement, oldest first.
-	 *
-	 * @param string $uuid The announcement.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
-	 */
-	#[NoAdminRequired]
-	public function comments(string $uuid): JSONResponse {
-		return $this->guard->actionRefusal(action: 'announcement.read') ?? $this->withReactions(
-			run: fn (string $userId, AnnouncementCommentServiceInterface $reactions): JSONResponse => new JSONResponse(
-				['comments' => $reactions->commentsOn(userId: $userId, uuid: $uuid)]
-			)
-		);
-	}//end comments()
-
-	/**
-	 * `POST /api/announcements/{uuid}/comments`: comment on an announcement that allows comments.
-	 *
-	 * @param string $uuid The announcement.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
-	 */
-	#[NoAdminRequired]
-	public function comment(string $uuid): JSONResponse {
-		return $this->guard->actionRefusal(action: 'announcement.comment') ?? $this->withReactions(
-			run: fn (string $userId, AnnouncementCommentServiceInterface $reactions): JSONResponse => new JSONResponse(
-				$reactions->comment(userId: $userId, uuid: $uuid, message: (string) $this->request->getParam(key: 'message', default: '')),
-				Http::STATUS_CREATED
-			)
-		);
-	}//end comment()
-
-	/**
-	 * `POST /api/announcements/{uuid}/like`: like an announcement.
-	 *
-	 * @param string $uuid The announcement.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
-	 */
-	#[NoAdminRequired]
-	public function like(string $uuid): JSONResponse {
-		return $this->guard->actionRefusal(action: 'announcement.comment') ?? $this->withReactions(
-			run: fn (string $userId, AnnouncementCommentServiceInterface $reactions): JSONResponse => new JSONResponse(
-				$reactions->like(userId: $userId, uuid: $uuid)
-			)
-		);
-	}//end like()
-
-	/**
-	 * `DELETE /api/announcements/{uuid}/like`: take back a like.
-	 *
-	 * @param string $uuid The announcement.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
-	 */
-	#[NoAdminRequired]
-	public function unlike(string $uuid): JSONResponse {
-		return $this->guard->actionRefusal(action: 'announcement.comment') ?? $this->withReactions(
-			run: fn (string $userId, AnnouncementCommentServiceInterface $reactions): JSONResponse => new JSONResponse(
-				$reactions->unlike(userId: $userId, uuid: $uuid)
-			)
-		);
-	}//end unlike()
-
-	/**
-	 * Run a likes-and-comments call as the session user, or 503 when the comments service is not wired.
-	 *
-	 * @param callable $run Receives the user id and the comments service.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/engagement-announcements/specs/announcements/spec.md#requirement-readers-like-and-comment-through-nextcloud-comments-req-ann-002
-	 */
-	private function withReactions(callable $run): JSONResponse {
-		$reactions = $this->reactions;
-		if ($reactions === null) {
-			return new JSONResponse(['error' => 'Likes and comments are not available'], Http::STATUS_SERVICE_UNAVAILABLE);
-		}
-
-		return $this->asUser(run: fn (string $userId): JSONResponse => $run($userId, $reactions));
-	}//end withReactions()
 	/**
 	 * The author's fields from the request, only those that were sent.
 	 *

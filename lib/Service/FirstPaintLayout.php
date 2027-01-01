@@ -146,19 +146,19 @@ class FirstPaintLayout {
 	 */
 	public static function columnLayout(int $column, int $oldColumn, array $nodes, string $firstId=''): array {
 		if ($column <= self::NARROW_COLUMNS && $oldColumn > $column) {
-			$ordered = self::readingOrder(nodes: $nodes, fromColumns: $oldColumn, firstId: $firstId);
-			return self::flowNarrow(nodes: $ordered, column: $column, fromColumns: $oldColumn);
+			$ordered = (new FirstPaintReadingOrder())->readingOrder(nodes: $nodes, fromColumns: $oldColumn, firstId: $firstId);
+			return (new FirstPaintReadingOrder())->flowNarrow(nodes: $ordered, column: $column, fromColumns: $oldColumn);
 		}
 
 		if ($oldColumn > $column) {
-			$ordered = self::readingOrder(nodes: $nodes, fromColumns: $oldColumn, firstId: $firstId);
+			$ordered = (new FirstPaintReadingOrder())->readingOrder(nodes: $nodes, fromColumns: $oldColumn, firstId: $firstId);
 			return self::flowScaled(nodes: $ordered, column: $column, fromColumns: $oldColumn);
 		}
 
 		$ratio = ((float)$column / (float)$oldColumn);
-		foreach ($nodes as $i => $node) {
-			$nodes[$i]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
-			$nodes[$i]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
+		foreach ($nodes as $index => $node) {
+			$nodes[$index]['x'] = min(self::round(value: ((float)$node['x'] * $ratio)), ($column - 1));
+			$nodes[$index]['w'] = min(max(self::round(value: ((float)$node['w'] * $ratio)), 1), $column);
 		}
 
 		return $nodes;
@@ -183,236 +183,183 @@ class FirstPaintLayout {
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
 	public static function flowScaled(array $nodes, int $column, int $fromColumns): array {
-		$ratio    = ((float)$column / (float)$fromColumns);
-		$from     = array_values($nodes);
-		$nodes    = array_values($nodes);
-		$headings = [];
-		foreach ($from as $i => $node) {
-			if ((int) $node['h'] === 1 && self::isCell(node: $node, fromColumns: $fromColumns) === false) {
-				$headings[$i] = $node;
-			}
+		$from   = array_values($nodes);
+		$owners = (new FirstPaintReadingOrder())->cellOwners(from: $from, fromColumns: $fromColumns);
+		$state  = [
+			'from'    => $from,
+			'nodes'   => $from,
+			'owners'  => $owners,
+			'shares'  => (new FirstPaintRowShare())->sharedRows(from: $from, owners: $owners, column: $column, fromColumns: $fromColumns),
+			'skyline' => array_fill(0, $column, 0),
+			'flows'   => [],
+			'placed'  => [],
+			'column'  => $column,
+			'ratio'   => ((float) $column / (float) $fromColumns),
+		];
+		foreach (array_keys($from) as $index) {
+			self::placeOne(state: $state, index: $index);
+			$state['placed'][] = $index;
 		}
 
-		$owners = [];
-		foreach ($from as $i => $was) {
-			$owners[$i] = null;
-			if (self::isCell(node: $was, fromColumns: $fromColumns) === true) {
-				$owners[$i] = self::ownerIndex(node: $was, headings: $headings);
-			}
-		}
-
-		$shares  = self::sharedRows(from: $from, owners: $owners, column: $column, fromColumns: $fromColumns);
-		$skyline = array_fill(0, $column, 0);
-		$flows   = [];
-		$placed  = [];
-		foreach ($from as $i => $was) {
-			$owner = $owners[$i];
-
-			if ($owner !== null) {
-				$span = $nodes[$owner];
-				if (isset($flows[$owner]) === false) {
-					$flows[$owner] = ['x' => (int) $span['x'], 'y' => ((int) $span['y'] + (int) $span['h']), 'rowHeight' => 0, 'row' => (int) $was['y']];
-				}
-
-				$flow = $flows[$owner];
-				if ($flow['x'] > (int) $span['x'] && ((int) $was['y'] !== $flow['row'] || ($flow['x'] + 1) > ((int) $span['x'] + (int) $span['w']))) {
-					$flow['y']        += $flow['rowHeight'];
-					$flow['x']         = (int) $span['x'];
-					$flow['rowHeight'] = 0;
-				}
-
-				$flow['row'] = (int) $was['y'];
-				$x           = min($flow['x'], ($column - 1));
-				$y           = max($flow['y'], $skyline[$x]);
-				$nodes[$i]   = ['x' => $x, 'y' => $y, 'w' => 1] + $was;
-				$flow['x']  += 1;
-				$flow['rowHeight'] = max($flow['rowHeight'], ($y + (int) $was['h'] - $flow['y']));
-				$flows[$owner]     = $flow;
-				$skyline[$x]       = max($skyline[$x], ($y + (int) $was['h']));
-				$placed[]          = $i;
-				continue;
-			}
-
-			$left  = min(self::round(value: ((float) $was['x'] * $ratio)), ($column - 1));
-			$right = min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $ratio)), $column);
-			if (isset($shares[$i]) === true) {
-				$left  = $shares[$i]['x'];
-				$right = ($shares[$i]['x'] + $shares[$i]['w']);
-			}
-
-			$width = min(max(($right - $left), (int) ($was['minW'] ?? 1), 1), $column);
-			$want  = min($left, ($column - $width));
-			$floor = self::floorOf(was: $was, from: $from, nodes: $nodes, placed: $placed);
-			$best  = null;
-			for ($x = 0; ($x + $width) <= $column; $x++) {
-				$y        = max($floor, max(array_slice($skyline, $x, $width)));
-				$distance = abs($x - $want);
-				if ($best === null || $y < $best['y'] || ($y === $best['y'] && $distance < $best['distance'])) {
-					$best = ['x' => $x, 'y' => $y, 'distance' => $distance];
-				}
-			}
-
-			$nodes[$i] = ['x' => $best['x'], 'y' => $best['y'], 'w' => $width] + $was;
-			for ($c = $best['x']; $c < ($best['x'] + $width); $c++) {
-				$skyline[$c] = max($skyline[$c], ($best['y'] + (int) $was['h']));
-			}
-
-			$placed[] = $i;
-		}//end foreach
-
-		return $nodes;
+		return $state['nodes'];
 	}//end flowScaled()
 
 	/**
-	 * The shared widths of every row of side-by-side widgets (shareRow), by
-	 * node index: the widgets that stood at one height touching each other,
-	 * without the app tiles that flow under a heading. Mirrors sharedRows()
-	 * in src/utils/narrowGridLayout.js.
+	 * Place node $index: an app tile flows under its heading, any other widget
+	 * keeps its scaled edges at the highest free spot.
 	 *
-	 * @param list<array<string, int|string>> $from        The wide-layout nodes, in reading order.
-	 * @param array<int, int|null>            $owners      The heading each node flows under, or null.
-	 * @param int                             $column      The new column count.
-	 * @param int                             $fromColumns The column count the nodes come from.
+	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
+	 * @param int                  $index     The node index.
 	 *
-	 * @return array<int, array{x: int, w: int}>
+	 * @return void
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
-	private static function sharedRows(array $from, array $owners, int $column, int $fromColumns): array {
-		$rows = [];
-		foreach ($from as $i => $was) {
-			if ($owners[$i] === null) {
-				$rows[(int) $was['y']][] = $i;
+	private static function placeOne(array &$state, int $index): void {
+		if ($state['owners'][$index] !== null) {
+			self::placeCell(state: $state, index: $index);
+			return;
+		}
+
+		self::placeWidget(state: $state, index: $index);
+	}//end placeOne()
+
+	/**
+	 * The flow of node $index's heading before the tile is placed: started under
+	 * the heading, or wrapped to the next line when the tile stood on another
+	 * row or the line is full.
+	 *
+	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
+	 * @param int                  $index     The node index of the app tile.
+	 *
+	 * @return array{x: int, y: int, rowHeight: int, row: int} The flow.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function flowBefore(array $state, int $index): array {
+		$was   = $state['from'][$index];
+		$owner = $state['owners'][$index];
+		$span  = $state['nodes'][$owner];
+		$spanX = (int) $span['x'];
+		$flow  = $state['flows'][$owner] ?? ['x' => $spanX, 'y' => ((int) $span['y'] + (int) $span['h']), 'rowHeight' => 0, 'row' => (int) $was['y']];
+		if ($flow['x'] > $spanX && ((int) $was['y'] !== $flow['row'] || ($flow['x'] + 1) > ($spanX + (int) $span['w']))) {
+			$flow['y']        += $flow['rowHeight'];
+			$flow['x']         = $spanX;
+			$flow['rowHeight'] = 0;
+		}
+
+		return $flow;
+	}//end flowBefore()
+
+	/**
+	 * Place app tile $index one cell wide in its heading's flow.
+	 *
+	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
+	 * @param int                  $index     The node index of the app tile.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function placeCell(array &$state, int $index): void {
+		$was         = $state['from'][$index];
+		$flow        = self::flowBefore(state: $state, index: $index);
+		$flow['row'] = (int) $was['y'];
+		$spotX           = min($flow['x'], ($state['column'] - 1));
+		$spotY           = max($flow['y'], $state['skyline'][$spotX]);
+		$state['nodes'][$index] = ['x' => $spotX, 'y' => $spotY, 'w' => 1] + $was;
+		$flow['x']  += 1;
+		$flow['rowHeight'] = max($flow['rowHeight'], ($spotY + (int) $was['h'] - $flow['y']));
+		$state['flows'][$state['owners'][$index]] = $flow;
+		$state['skyline'][$spotX] = max($state['skyline'][$spotX], ($spotY + (int) $was['h']));
+	}//end placeCell()
+
+	/**
+	 * Node $index's scaled left and right edge, or its shared row's.
+	 *
+	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
+	 * @param int                  $index     The node index.
+	 *
+	 * @return array{0: int, 1: int} The left and right edge.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function scaledEdges(array $state, int $index): array {
+		if (isset($state['shares'][$index]) === true) {
+			$share = $state['shares'][$index];
+			return [$share['x'], ($share['x'] + $share['w'])];
+		}
+
+		$was = $state['from'][$index];
+		return [
+			min(self::round(value: ((float) $was['x'] * $state['ratio'])), ($state['column'] - 1)),
+			min(self::round(value: ((float) ((int) $was['x'] + (int) $was['w']) * $state['ratio'])), $state['column']),
+		];
+	}//end scaledEdges()
+
+	/**
+	 * The highest free spot for a widget of $want['width'], not above
+	 * $want['floor'], nearest column $want['x'] on a tie.
+	 *
+	 * @param array<string, mixed>                  $state The layout so far (see flowScaled()).
+	 * @param array{width: int, x: int, floor: int} $want  The width, wanted column and floor.
+	 *
+	 * @return array{x: int, y: int, distance: int} The spot.
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function bestSpot(array $state, array $want): array {
+		// Width never exceeds the column count, so column 0 is always tried.
+		$best = ['x' => 0, 'y' => PHP_INT_MAX, 'distance' => PHP_INT_MAX];
+		for ($spotX = 0; ($spotX + $want['width']) <= $state['column']; $spotX++) {
+			$spotY        = max($want['floor'], max(array_slice($state['skyline'], $spotX, $want['width'])));
+			$distance = abs($spotX - $want['x']);
+			if ([$spotY, $distance] < [$best['y'], $best['distance']]) {
+				$best = ['x' => $spotX, 'y' => $spotY, 'distance' => $distance];
 			}
 		}
 
-		$shares = [];
-		foreach ($rows as $indexes) {
-			usort($indexes, static fn (int $a, int $b): int => ((int) $from[$a]['x'] <=> (int) $from[$b]['x']));
-			$touching = true;
-			for ($k = 1; $k < count($indexes); $k++) {
-				$before = $from[$indexes[($k - 1)]];
-				if (((int) $before['x'] + (int) $before['w']) !== (int) $from[$indexes[$k]]['x']) {
-					$touching = false;
-				}
-			}
-
-			if (count($indexes) < 2 || $touching === false) {
-				continue;
-			}
-
-			$row    = array_map(
-				static fn (int $i): array => ['x' => (int) $from[$i]['x'], 'w' => (int) $from[$i]['w'], 'min' => (int) ($from[$i]['minW'] ?? 1)],
-				$indexes
-			);
-			$shared = self::shareRow(row: $row, column: $column, fromColumns: $fromColumns);
-			if ($shared === null) {
-				continue;
-			}
-
-			foreach ($indexes as $k => $i) {
-				$shares[$i] = $shared[$k];
-			}
-		}//end foreach
-
-		return $shares;
-	}//end sharedRows()
+		return $best;
+	}//end bestSpot()
 
 	/**
-	 * Widths for a row of widgets side by side on a medium grid, so widgets of
-	 * one width stay one width (#3436): each gets its scaled width rounded
-	 * down (at least its minimum), the columns left go first to widgets whose
-	 * width and minimum no other shares,
-	 * then one more to each widget of a shared width while the set fits. Null
-	 * when equal widths cannot stay equal and still fill the row's columns.
-	 * Mirrors shareRow() in src/utils/narrowGridLayout.js.
+	 * Place widget $index with its scaled edges at the highest free spot nearest
+	 * its own column, not above what stood over it.
 	 *
-	 * @param list<array{x: int, w: int, min?: int}> $row The row, left to right, without gaps, with each minimum width.
-	 * @param int                         $column      The new column count.
-	 * @param int                         $fromColumns The column count the row comes from.
+	 * @param array<string, mixed> $state The layout so far (see flowScaled()).
+	 * @param int                  $index     The node index.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
+	 */
+	private static function placeWidget(array &$state, int $index): void {
+		$was           = $state['from'][$index];
+		[$left, $right] = self::scaledEdges(state: $state, index: $index);
+		$width         = min(max(($right - $left), (int) ($was['minW'] ?? 1), 1), $state['column']);
+		$floor         = self::floorOf(was: $was, from: $state['from'], nodes: $state['nodes'], placed: $state['placed']);
+		$best          = self::bestSpot(state: $state, want: ['width' => $width, 'x' => min($left, ($state['column'] - $width)), 'floor' => $floor]);
+		$state['nodes'][$index] = ['x' => $best['x'], 'y' => $best['y'], 'w' => $width] + $was;
+		for ($c = $best['x']; $c < ($best['x'] + $width); $c++) {
+			$state['skyline'][$c] = max($state['skyline'][$c], ($best['y'] + (int) $was['h']));
+		}
+	}//end placeWidget()
+
+	/**
+	 * Widths for a row of widgets side by side on a medium grid; see
+	 * FirstPaintRowShare::shareRow().
+	 *
+	 * @param list<array{x: int, w: int, min?: int}> $row         The row, left to right, without gaps, with each minimum width.
+	 * @param int                                    $column      The new column count.
+	 * @param int                                    $fromColumns The column count the row comes from.
 	 *
 	 * @return list<array{x: int, w: int}>|null
 	 *
 	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
 	 */
 	public static function shareRow(array $row, int $column, int $fromColumns): ?array {
-		$ratio  = ((float) $column / (float) $fromColumns);
-		$left   = min(self::round(value: ((float) $row[0]['x'] * $ratio)), ($column - 1));
-		$last   = $row[(count($row) - 1)];
-		$budget = (min(self::round(value: ((float) ($last['x'] + $last['w']) * $ratio)), $column) - $left);
-		$widths = array_map(static fn (array $cell): int => max((int) floor((float) $cell['w'] * $ratio), (int) ($cell['min'] ?? 1), 1), $row);
-		$rest   = ($budget - array_sum($widths));
-		if ($rest < 0) {
-			return null;
-		}
-
-		$fraction = static fn (int $i): float => fmod((float) $row[$i]['w'] * $ratio, 1.0);
-		[$single, $shared] = self::sizeGroups(row: $row);
-		usort($single, static fn (int $a, int $b): int => ($fraction($b) <=> $fraction($a)));
-		for ($k = 0; $rest > 0 && count($single) > 0; $k = (($k + 1) % count($single))) {
-			$widths[$single[$k]] += 1;
-			$rest--;
-		}
-
-		usort($shared, static fn (array $a, array $b): int => ($fraction($b[0]) <=> $fraction($a[0])));
-		foreach ($shared as $group) {
-			if (count($group) <= $rest) {
-				foreach ($group as $i) {
-					$widths[$i] += 1;
-				}
-
-				$rest -= count($group);
-			}
-		}
-
-		if ($rest !== 0) {
-			return null;
-		}
-
-		return self::cellsFrom(left: $left, widths: $widths);
+		return (new FirstPaintRowShare())->shareRow(row: $row, grid: ['column' => $column, 'fromColumns' => $fromColumns]);
 	}//end shareRow()
-
-	/**
-	 * The row's cells grouped by width and minimum: indexes of cells alone in
-	 * their group, and the groups of two or more, which grow together.
-	 *
-	 * @param list<array{x: int, w: int, min?: int}> $row The row.
-	 *
-	 * @return array{0: list<int>, 1: list<list<int>>} The single cells and the shared groups.
-	 *
-	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
-	 */
-	private static function sizeGroups(array $row): array {
-		$groups = [];
-		foreach ($row as $i => $cell) {
-			$groups[$cell['w'].'/'.($cell['min'] ?? 1)][] = $i;
-		}
-
-		$single = array_filter($groups, static fn (array $group): bool => count($group) === 1);
-		$shared = array_filter($groups, static fn (array $group): bool => count($group) > 1);
-		return [array_map(static fn (array $group): int => $group[0], array_values($single)), array_values($shared)];
-	}//end sizeGroups()
-
-	/**
-	 * Cells side by side from a left edge.
-	 *
-	 * @param int       $left   The first cell's column.
-	 * @param list<int> $widths The cells' widths, left to right.
-	 *
-	 * @return list<array{x: int, w: int}>
-	 *
-	 * @spec openspec/specs/grid-layout/spec.md#req-grid-007
-	 */
-	private static function cellsFrom(int $left, array $widths): array {
-		$x     = $left;
-		$cells = [];
-		foreach ($widths as $width) {
-			$cells[] = ['x' => $x, 'w' => $width];
-			$x      += $width;
-		}
-
-		return $cells;
-	}//end cellsFrom()
 
 	/**
 	 * The lowest row a widget may take: where it stood, and below every widget
@@ -438,156 +385,6 @@ class FirstPaintLayout {
 
 		return $floor;
 	}//end floorOf()
-
-	/**
-	 * The index of the heading a tile belongs to: the nearest heading above
-	 * it whose columns it falls in, null for none.
-	 *
-	 * @param array<string, int|string>            $node     The tile, in the wider layout.
-	 * @param array<int, array<string, int|string>> $headings The headings by index, in the wider layout.
-	 *
-	 * @return int|null
-	 */
-	private static function ownerIndex(array $node, array $headings): ?int {
-		$owner = null;
-		foreach ($headings as $index => $heading) {
-			$covers = $heading['y'] < $node['y'] && $node['x'] >= $heading['x'] && $node['x'] < ($heading['x'] + $heading['w']);
-			if ($covers === true && ($owner === null || $heading['y'] > $headings[$owner]['y'])) {
-				$owner = $index;
-			}
-		}
-
-		return $owner;
-	}//end ownerIndex()
-
-	/**
-	 * Reading order on a narrow grid: the title widget first (REQ-TTL-006),
-	 * then top to bottom, left to right, except that a tile belongs to the
-	 * nearest heading above it whose columns it falls in, so two tile groups
-	 * side by side each stay under their heading.
-	 *
-	 * @param list<array<string, int|string>> $nodes       The nodes in the wider layout.
-	 * @param int                             $fromColumns The column count of that layout.
-	 * @param string                          $firstId     The node that comes first, '' for none.
-	 *
-	 * @return list<array<string, int|string>> The nodes in reading order.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
-	 */
-	public static function readingOrder(array $nodes, int $fromColumns, string $firstId=''): array {
-		$headings = array_values(
-			array_filter(
-				$nodes,
-				static fn (array $node): bool => $node['h'] === 1 && self::isCell(node: $node, fromColumns: $fromColumns) === false
-			)
-		);
-		$keyed    = [];
-		foreach ($nodes as $index => $node) {
-			$key = [-1, -1, -1, -1];
-			if ($firstId === '' || (string) $node['id'] !== $firstId) {
-				$key = self::keyOf(node: $node, headings: $headings, fromColumns: $fromColumns);
-			}
-
-			$keyed[] = ['node' => $node, 'key' => $key, 'index' => $index];
-		}
-
-		usort(
-			$keyed,
-			static function (array $left, array $right): int {
-				foreach ($left['key'] as $i => $value) {
-					if ($value !== $right['key'][$i]) {
-						return ($value <=> $right['key'][$i]);
-					}
-				}
-
-				// Array.prototype.sort is stable: equal keys keep their order.
-				return ($left['index'] <=> $right['index']);
-			}
-		);
-
-		return array_map(static fn (array $entry): array => $entry['node'], $keyed);
-	}//end readingOrder()
-
-	/**
-	 * Place nodes on a narrow grid in reading order: tiles flow one cell
-	 * each, as many to a row as fit; every other widget takes a full row.
-	 *
-	 * @param list<array<string, int|string>> $nodes       The nodes in reading order.
-	 * @param int                             $column      The narrow column count.
-	 * @param int                             $fromColumns The column count the nodes come from.
-	 *
-	 * @return list<array<string, int|string>> The placed nodes.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-server-renders-every-widget-frame-in-place-req-fps-002
-	 */
-	public static function flowNarrow(array $nodes, int $column, int $fromColumns): array {
-		$col       = 0;
-		$row       = 0;
-		$rowHeight = 0;
-		foreach ($nodes as $i => $node) {
-			$cell = self::isCell(node: $node, fromColumns: $fromColumns);
-			if ($cell === false || ($col + 1) > $column) {
-				// A new row: below the tiles placed so far.
-				if ($col > 0) {
-					$row += $rowHeight;
-				}
-
-				$col       = 0;
-				$rowHeight = 0;
-			}
-
-			if ($cell === true) {
-				$nodes[$i] = ['x' => $col, 'y' => $row, 'w' => 1] + $node;
-				$col      += 1;
-				$rowHeight = max($rowHeight, (int) $node['h']);
-				continue;
-			}
-
-			$nodes[$i] = ['x' => 0, 'y' => $row, 'w' => $column] + $node;
-			$row      += (int) $node['h'];
-		}
-
-		return $nodes;
-	}//end flowNarrow()
-
-	/**
-	 * The sort key of a node: its own place, or for a tile its heading's place first.
-	 *
-	 * @param array<string, int|string>       $node        The node.
-	 * @param list<array<string, int|string>> $headings    The one-row headings.
-	 * @param int                             $fromColumns The column count of the layout.
-	 *
-	 * @return array{0: int, 1: int, 2: int, 3: int}
-	 */
-	private static function keyOf(array $node, array $headings, int $fromColumns): array {
-		if (self::isCell(node: $node, fromColumns: $fromColumns) === true) {
-			$owner = null;
-			foreach ($headings as $heading) {
-				$covers = $heading['y'] < $node['y'] && $node['x'] >= $heading['x'] && $node['x'] < ($heading['x'] + $heading['w']);
-				if ($covers === true && ($owner === null || $heading['y'] > $owner['y'])) {
-					$owner = $heading;
-				}
-			}
-
-			if ($owner !== null) {
-				return [(int) $owner['y'], (int) $owner['x'], (int) $node['y'], (int) $node['x']];
-			}
-		}
-
-		return [(int) $node['y'], (int) $node['x'], -1, -1];
-	}//end keyOf()
-
-	/**
-	 * Whether a node is one cell wide in the layout it comes from: an app tile.
-	 *
-	 * @param array<string, int|string> $node        The node.
-	 * @param int                       $fromColumns The column count of that layout.
-	 *
-	 * @return bool
-	 */
-	private static function isCell(array $node, int $fromColumns): bool {
-		return ((int) $node['w'] * 12) <= $fromColumns;
-	}//end isCell()
 
 	/**
 	 * A node with every field set as the JS defaults do (x, y 0; w, h 1).

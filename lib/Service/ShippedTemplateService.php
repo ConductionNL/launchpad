@@ -121,38 +121,49 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 	public function listTemplates(): array {
 		$result = [];
 		foreach (self::SHIPPED_IDS as $id) {
-			$definition = $this->readDefinition(templateId: $id);
-			$dashboard = $definition['dashboard'];
-			$installedUuid = $this->findInstalledUuid(templateId: $id);
-
-			$installedVersion = null;
-			if ($installedUuid !== '') {
-				$installedVersion = $this->store->appConfig->getValueInt(
-					Application::APP_ID,
-					self::CONFIG_VERSION_PREFIX . $id,
-					0
-				);
-			}
-
-			$result[] = [
-				'id' => $id,
-				'name' => (string)$dashboard['name'],
-				'description' => (string)($dashboard['description'] ?? ''),
-				'language' => (string)($definition['language'] ?? 'en'),
-				'version' => (int)$definition['templateVersion'],
-				'widgetCount' => count($dashboard['widgets']),
-				'isInstalled' => $installedUuid !== '',
-				'installedUuid' => $installedUuid,
-				'installedVersion' => $installedVersion,
-				// REQ-TMPL-020: a newer version ships than the one installed.
-				'updateAvailable' => $installedUuid !== '' && $installedVersion < (int)$definition['templateVersion'],
-				'missingWidgets' => $this->findMissingWidgets(widgets: $dashboard['widgets']),
-				'registers' => $this->registers->find(widgets: $dashboard['widgets']),
-			];
-		}//end foreach
+			$result[] = $this->describeTemplate(id: $id);
+		}
 
 		return $result;
 	}//end listTemplates()
+
+	/**
+	 * The descriptor of one shipped template, with its install state.
+	 *
+	 * @param string $id The shipped template id.
+	 *
+	 * @return array<string, mixed> The descriptor.
+	 */
+	private function describeTemplate(string $id): array {
+		$definition = $this->readDefinition(templateId: $id);
+		$dashboard = $definition['dashboard'];
+		$installedUuid = $this->findInstalledUuid(templateId: $id);
+
+		$installedVersion = null;
+		if ($installedUuid !== '') {
+			$installedVersion = $this->store->appConfig->getValueInt(
+				Application::APP_ID,
+				self::CONFIG_VERSION_PREFIX . $id,
+				0
+			);
+		}
+
+		return [
+			'id' => $id,
+			'name' => (string)$dashboard['name'],
+			'description' => (string)($dashboard['description'] ?? ''),
+			'language' => (string)($definition['language'] ?? 'en'),
+			'version' => (int)$definition['templateVersion'],
+			'widgetCount' => count($dashboard['widgets']),
+			'isInstalled' => $installedUuid !== '',
+			'installedUuid' => $installedUuid,
+			'installedVersion' => $installedVersion,
+			// REQ-TMPL-020: a newer version ships than the one installed.
+			'updateAvailable' => $installedUuid !== '' && $installedVersion < (int)$definition['templateVersion'],
+			'missingWidgets' => $this->findMissingWidgets(widgets: $dashboard['widgets']),
+			'registers' => $this->registers->find(widgets: $dashboard['widgets']),
+		];
+	}//end describeTemplate()
 
 	/**
 	 * Install a shipped template as an admin template.
@@ -188,41 +199,13 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 		$userId       = $options['userId'];
 		$definition = $this->readDefinition(templateId: $templateId);
 
-		// A mistyped group would target nobody and still report success.
-		foreach ($targetGroups as $group) {
-			if ($this->platform->groupManager->groupExists(gid: $group) === false) {
-				throw new InvalidArgumentException(message: 'Unknown group: ' . $group);
-			}
-		}
+		$this->assertGroupsExist(groups: $targetGroups);
+		$installed        = $this->installOrFind(templateId: $templateId, definition: $definition, force: $force, userId: $userId);
+		$uuid             = $installed['uuid'];
+		$dashboardId      = $installed['id'];
+		$alreadyInstalled = $installed['alreadyInstalled'];
 
-		$alreadyInstalled = false;
-		$uuid = $this->findInstalledUuid(templateId: $templateId);
-		if ($uuid !== '' && $force === false) {
-			$alreadyInstalled = true;
-			$dashboardId = (int)$this->store->dashboardMapper->findByUuid(uuid: $uuid)->getId();
-		}
-
-		if ($alreadyInstalled === false) {
-			$created = $this->importDefinition(definition: $definition, userId: $userId);
-			$uuid = $created['uuid'];
-			$dashboardId = $created['id'];
-			$this->store->appConfig->setValueString(Application::APP_ID, self::CONFIG_PREFIX . $templateId, $uuid);
-			$this->store->appConfig->setValueInt(
-				Application::APP_ID,
-				self::CONFIG_VERSION_PREFIX . $templateId,
-				(int)$definition['templateVersion']
-			);
-		}
-
-		$update = [];
-		if ($targetGroups !== []) {
-			$update['targetGroups'] = array_values(array: $targetGroups);
-		}
-
-		if ($makeDefault === true) {
-			$update['isDefault'] = true;
-		}
-
+		$update   = $this->installUpdate(targetGroups: $targetGroups, makeDefault: $makeDefault);
 		$template = $this->store->dashboardMapper->find(id: $dashboardId);
 		if ($update !== []) {
 			$template = $this->templateService->updateTemplate(id: $dashboardId, data: $update);
@@ -240,6 +223,88 @@ class ShippedTemplateService implements ShippedTemplateServiceInterface {
 			'registers' => $this->registers->find(widgets: $definition['dashboard']['widgets']),
 		];
 	}//end install()
+
+	/**
+	 * Refuse a group that does not exist: a mistyped one would target nobody and still report success.
+	 *
+	 * @param array<int, string> $groups The group ids.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When a group is unknown.
+	 */
+	private function assertGroupsExist(array $groups): void {
+		foreach ($groups as $group) {
+			if ($this->platform->groupManager->groupExists(gid: $group) === false) {
+				throw new InvalidArgumentException(message: 'Unknown group: ' . $group);
+			}
+		}
+	}//end assertGroupsExist()
+
+	/**
+	 * The recorded install of a shipped id, or a fresh one when none exists or a copy is forced.
+	 *
+	 * @param string               $templateId The shipped template id.
+	 * @param array<string, mixed> $definition The checked definition.
+	 * @param mixed                $force      Add a fresh copy even when installed (anything but `false`).
+	 * @param string               $userId     Who runs the install, for the archive.
+	 *
+	 * @return array{uuid:string, id:int, alreadyInstalled:bool} The template.
+	 */
+	private function installOrFind(string $templateId, array $definition, mixed $force, string $userId): array {
+		$uuid = $this->findInstalledUuid(templateId: $templateId);
+		if ($uuid !== '' && $force === false) {
+			$id = (int)$this->store->dashboardMapper->findByUuid(uuid: $uuid)->getId();
+
+			return ['uuid' => $uuid, 'id' => $id, 'alreadyInstalled' => true];
+		}
+
+		$created = $this->installFresh(templateId: $templateId, definition: $definition, userId: $userId);
+
+		return ['uuid' => $created['uuid'], 'id' => $created['id'], 'alreadyInstalled' => false];
+	}//end installOrFind()
+
+	/**
+	 * Import a definition as a new admin template and record it as the install of its id.
+	 *
+	 * @param string               $templateId The shipped template id.
+	 * @param array<string, mixed> $definition The checked definition.
+	 * @param string               $userId     Who runs the install, for the archive.
+	 *
+	 * @return array{uuid:string, id:int} The created template.
+	 */
+	private function installFresh(string $templateId, array $definition, string $userId): array {
+		$created = $this->importDefinition(definition: $definition, userId: $userId);
+		$this->store->appConfig->setValueString(Application::APP_ID, self::CONFIG_PREFIX . $templateId, $created['uuid']);
+		$this->store->appConfig->setValueInt(
+			Application::APP_ID,
+			self::CONFIG_VERSION_PREFIX . $templateId,
+			(int)$definition['templateVersion']
+		);
+
+		return $created;
+	}//end installFresh()
+
+	/**
+	 * The template fields an install applies on top of the definition.
+	 *
+	 * @param array<int, string> $targetGroups Groups whose members get the template.
+	 * @param mixed              $makeDefault  Whether it becomes the default template (only `true` counts).
+	 *
+	 * @return array<string, mixed> The fields to update, empty when none.
+	 */
+	private function installUpdate(array $targetGroups, mixed $makeDefault): array {
+		$update = [];
+		if ($targetGroups !== []) {
+			$update['targetGroups'] = array_values(array: $targetGroups);
+		}
+
+		if ($makeDefault === true) {
+			$update['isDefault'] = true;
+		}
+
+		return $update;
+	}//end installUpdate()
 
 	/**
 	 * The installed template of a shipped id, or null when it is not

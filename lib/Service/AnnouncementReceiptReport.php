@@ -86,16 +86,84 @@ class AnnouncementReceiptReport {
 	 */
 	public function report(string $userId, string $uuid): array {
 		$announcement = $this->managed(userId: $userId, uuid: $uuid);
-		$byUser       = [];
-		foreach ($this->receipts->findByAnnouncement(uuid: $uuid) as $receipt) {
+		$rows         = $this->audienceRows(announcement: $announcement);
+		$counts       = $this->counts(rows: $rows);
+		$pending      = array_values(array_filter($rows, static fn (array $row): bool => $row['status'] === 'pending'));
+
+		return $this->people->withPeople(report: [
+			...$this->heading(announcement: $announcement),
+			...$counts,
+			'remindedAt'         => $announcement->getRemindedAt()?->format(DateTimeInterface::ATOM),
+			'canRemind'          => $this->mayRemind(announcement: $announcement),
+			'acknowledgedCount'  => $counts['confirmedCount'],
+			'pendingCount'       => count($pending),
+			'pending'            => array_column($pending, 'userId'),
+			'rows'               => $rows,
+		], viewerId: $userId);
+	}//end report()
+
+	/**
+	 * One row per person in the announcement's audience, with their receipt when they have one.
+	 *
+	 * @param Announcement $announcement The announcement.
+	 *
+	 * @return list<array<string, mixed>> The rows.
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+	 */
+	private function audienceRows(Announcement $announcement): array {
+		$byUser = [];
+		foreach ($this->receipts->findByAnnouncement(uuid: (string) $announcement->getUuid()) as $receipt) {
 			$byUser[(string) $receipt->getUserId()] = $receipt;
 		}
 
-		$rows    = [];
-		$figures = ['seen' => 0, 'check' => 0, 'x' => 0];
+		$rows = [];
 		foreach ($this->audience->members(announcement: $announcement) as $member) {
-			$row    = $this->row(userId: $member, receipt: $byUser[$member] ?? null);
-			$rows[] = $row;
+			$rows[] = $this->row(userId: $member, receipt: $byUser[$member] ?? null);
+		}
+
+		return $rows;
+	}//end audienceRows()
+
+	/**
+	 * The report's heading: which announcement, its title in the reader's
+	 * language, and whether and by when it must be confirmed.
+	 *
+	 * @param Announcement $announcement The announcement.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+	 */
+	private function heading(Announcement $announcement): array {
+		$deadline = $announcement->getConfirmBefore()?->format('Y-m-d');
+
+		return [
+			'uuid'                 => (string) $announcement->getUuid(),
+			'title'                => AnnouncementTexts::textFor(
+				announcement: $announcement,
+				field: 'title',
+				language: (string)$this->l10nFactory?->findLanguage()
+			),
+			'requiresConfirmation' => $announcement->getRequiresConfirmation() === 1,
+			'deadline'             => $deadline,
+			'overdue'              => $deadline !== null && $deadline < (new DateTime('today'))->format('Y-m-d'),
+		];
+	}//end heading()
+
+	/**
+	 * Seen and confirmed counts over the audience rows.
+	 *
+	 * @param list<array<string, mixed>> $rows The audience rows.
+	 *
+	 * @return array{audienceCount: int, seenCount: int, notSeenCount: int, confirmedCount: int,
+	 *     confirmedViaCheck: int, confirmedViaX: int, notConfirmedCount: int}
+	 *
+	 * @spec openspec/changes/archive/2026-11-27-announcements-managed-in-settings/specs/announcements/spec.md#requirement-seen-and-confirmed-per-announcement-req-ann-009
+	 */
+	private function counts(array $rows): array {
+		$figures = ['seen' => 0, 'check' => 0, 'x' => 0];
+		foreach ($rows as $row) {
 			$figures['seen'] += (int) ($row['seenAt'] !== null);
 			if ($row['confirmedVia'] !== null) {
 				$figures[$row['confirmedVia']]++;
@@ -104,34 +172,17 @@ class AnnouncementReceiptReport {
 
 		$audience  = count($rows);
 		$confirmed = ($figures['check'] + $figures['x']);
-		$pending   = array_values(array_filter($rows, static fn (array $row): bool => $row['status'] === 'pending'));
-		$deadline  = $announcement->getConfirmBefore()?->format('Y-m-d');
 
-		return $this->people->withPeople(report: [
-			'uuid'               => $uuid,
-			'title'              => AnnouncementTexts::textFor(
-				announcement: $announcement,
-				field: 'title',
-				language: (string)$this->l10nFactory?->findLanguage()
-			),
-			'requiresConfirmation' => $announcement->getRequiresConfirmation() === 1,
-			'deadline'           => $deadline,
-			'overdue'            => $deadline !== null && $deadline < (new DateTime('today'))->format('Y-m-d'),
-			'audienceCount'      => $audience,
-			'seenCount'          => $figures['seen'],
-			'notSeenCount'       => ($audience - $figures['seen']),
-			'confirmedCount'     => $confirmed,
-			'confirmedViaCheck'  => $figures['check'],
-			'confirmedViaX'      => $figures['x'],
-			'notConfirmedCount'  => ($audience - $confirmed),
-			'remindedAt'         => $announcement->getRemindedAt()?->format(DateTimeInterface::ATOM),
-			'canRemind'          => $this->mayRemind(announcement: $announcement),
-			'acknowledgedCount'  => $confirmed,
-			'pendingCount'       => count($pending),
-			'pending'            => array_column($pending, 'userId'),
-			'rows'               => $rows,
-		], viewerId: $userId);
-	}//end report()
+		return [
+			'audienceCount'     => $audience,
+			'seenCount'         => $figures['seen'],
+			'notSeenCount'      => ($audience - $figures['seen']),
+			'confirmedCount'    => $confirmed,
+			'confirmedViaCheck' => $figures['check'],
+			'confirmedViaX'     => $figures['x'],
+			'notConfirmedCount' => ($audience - $confirmed),
+		];
+	}//end counts()
 
 	/**
 	 * The seen and confirmed counts of the given announcements, for the

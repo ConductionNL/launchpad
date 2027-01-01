@@ -164,6 +164,58 @@ class SvgSanitiser {
 	 * @spec openspec/specs/resource-uploads/spec.md
 	 */
 	public function sanitize(string $bytes): ?string {
+		$root = $this->allowedRoot(bytes: $bytes);
+		if ($root === null) {
+			return null;
+		}
+
+		$this->cleanElement(element: $root);
+		$this->walkChildren(node: $root);
+
+		$serialised = $root->ownerDocument->saveXML($root);
+		if ($serialised === false || $serialised === '') {
+			return null;
+		}
+
+		return $serialised;
+	}//end sanitize()
+
+	/**
+	 * The root element of the parsed SVG, or null when the bytes do not parse
+	 * or the root itself is not in the whitelist (the recursive walker only
+	 * inspects children).
+	 *
+	 * @param string $bytes The raw uploaded SVG bytes.
+	 *
+	 * @return DOMElement|null The whitelisted root element, or null.
+	 *
+	 * @spec openspec/specs/resource-uploads/spec.md
+	 */
+	private function allowedRoot(string $bytes): ?DOMElement {
+		$root = $this->parsedRoot(bytes: $bytes);
+		if ($root === null) {
+			return null;
+		}
+
+		$name = strtolower(string: $root->localName);
+		if (in_array(needle: $name, haystack: self::ALLOWED_ELEMENTS, strict: true) === false) {
+			return null;
+		}
+
+		return $root;
+	}//end allowedRoot()
+
+	/**
+	 * Parse the bytes with external DTD and entity fetches blocked; the
+	 * document element, or null when the bytes are empty or do not parse.
+	 *
+	 * @param string $bytes The raw uploaded SVG bytes.
+	 *
+	 * @return DOMElement|null The document element, or null.
+	 *
+	 * @spec openspec/specs/resource-uploads/spec.md
+	 */
+	private function parsedRoot(string $bytes): ?DOMElement {
 		if ($bytes === '') {
 			return null;
 		}
@@ -172,48 +224,20 @@ class SvgSanitiser {
 
 		$document = new DOMDocument();
 		$document->preserveWhiteSpace = false;
-		$document->formatOutput = false;
 
-		// C2: LIBXML_NOENT removed — it resolves (not disables) entities,
+		// C2: LIBXML_NOENT removed: it resolves (not disables) entities,
 		// enabling XXE. LIBXML_NONET blocks external DTD/entity fetches.
-		$loaded = $document->loadXML(
-			source: $bytes,
-			options: LIBXML_NONET
-		);
+		$loaded = $document->loadXML(source: $bytes, options: LIBXML_NONET);
 
 		libxml_clear_errors();
 		libxml_use_internal_errors(use_errors: $previousErrors);
 
-		if ($loaded === false) {
-			return null;
+		if ($loaded === true) {
+			return $document->documentElement;
 		}
 
-		$root = $document->documentElement;
-		if ($root === null) {
-			return null;
-		}
-
-		// Validate the root element itself — reject if it is not in
-		// the whitelist (the recursive walker only inspects children).
-		if (in_array(
-			needle: strtolower(string: $root->localName),
-			haystack: self::ALLOWED_ELEMENTS,
-			strict: true
-		) === false
-		) {
-			return null;
-		}
-
-		$this->cleanElement(element: $root);
-		$this->walkChildren(node: $root);
-
-		$serialised = $document->saveXML($root);
-		if ($serialised === false || $serialised === '') {
-			return null;
-		}
-
-		return $serialised;
-	}//end sanitize()
+		return null;
+	}//end parsedRoot()
 
 	/**
 	 * Recursively walk children of $node, removing disallowed elements

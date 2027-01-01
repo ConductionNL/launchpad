@@ -102,6 +102,30 @@ class ShareNotifier {
 		string $sharerUserId,
 		Dashboard $dashboard,
 	): void {
+		$perShare = $this->recordSharedActivity(shares: $shares, sharerUserId: $sharerUserId, dashboard: $dashboard);
+
+		foreach ($shares as $index => $share) {
+			$this->notifyRecipients(
+				share: $share,
+				recipients: ($perShare[$index] ?? []),
+				sharerUserId: $sharerUserId,
+				dashboard: $dashboard
+			);
+		}
+	}//end sharedAll()
+
+	/**
+	 * Publish the activity rows of a batch of shares and return each share's recipients.
+	 *
+	 * A failure is logged; the recipients resolved before it are still returned.
+	 *
+	 * @param DashboardShare[] $shares       The share rows.
+	 * @param string           $sharerUserId The user who created the shares.
+	 * @param Dashboard        $dashboard    The shared dashboard.
+	 *
+	 * @return array<int|string, string[]> The recipient user ids per share index.
+	 */
+	private function recordSharedActivity(array $shares, string $sharerUserId, Dashboard $dashboard): array {
 		$perShare = [];
 		try {
 			foreach ($shares as $index => $share) {
@@ -121,15 +145,8 @@ class ShareNotifier {
 			$this->logFailure(exception: $e);
 		}
 
-		foreach ($shares as $index => $share) {
-			$this->notifyRecipients(
-				share: $share,
-				recipients: ($perShare[$index] ?? []),
-				sharerUserId: $sharerUserId,
-				dashboard: $dashboard
-			);
-		}
-	}//end sharedAll()
+		return $perShare;
+	}//end recordSharedActivity()
 
 	/**
 	 * Send the `dashboard_shared` notification of one share to its recipients.

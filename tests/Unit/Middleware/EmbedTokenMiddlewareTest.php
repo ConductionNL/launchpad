@@ -20,7 +20,12 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Tests\Unit\Middleware;
 
 use OCA\LaunchPad\Controller\EmbedController;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
 use OCA\LaunchPad\Exception\TokenRevokedException;
@@ -33,6 +38,7 @@ use OCA\LaunchPad\Service\Embed\ScopeEnforcementService;
 use OCA\LaunchPad\Service\Embed\UsageTelemetryService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\JSONResponse;
+use OCP\AppFramework\Http\Response;
 use OCP\AppFramework\Http\TemplateResponse;
 use OCP\IRequest;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -41,16 +47,20 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
-use OCP\AppFramework\Http\Response;
 
 #[CoversClass(EmbedTokenMiddleware::class)]
 #[CoversClass(EmbedRequestContext::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedGate::class)]
 #[UsesClass(EmbedRefusalException::class)]
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(ScopeEnforcementService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\Embed\EmbedRefusalPage::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedTokenMiddlewareTest extends TestCase {
 
 	private EmbedTokenService&MockObject $tokens;
@@ -135,13 +145,8 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		} catch (EmbedRefusalException $refusal) {
 			$this->telemetry->expects($this->once())->method('record')->with(
 				'token-1',
-				'pageView',
-				'https://www.zeist.nl',
-				'',
-				'Firefox/125.0',
-				'1280x800',
-				401,
-				$this->greaterThanOrEqual(0)
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 401] && $a->latencyMs >= 0),
+				$this->equalTo(new EmbedVisit(origin: 'https://www.zeist.nl', referer: '', userAgent: 'Firefox/125.0', viewport: '1280x800'))
 			);
 
 			$response = $middleware->afterException($controller, 'render', $refusal);
@@ -170,13 +175,8 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		} catch (EmbedRefusalException $refusal) {
 			$this->telemetry->expects($this->once())->method('record')->with(
 				'token-1',
-				'pageView',
-				'https://www.zeist.nl',
-				'',
-				'Firefox/125.0',
-				'1280x800',
-				401,
-				$this->greaterThanOrEqual(0)
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 401] && $a->latencyMs >= 0),
+				$this->equalTo(new EmbedVisit(origin: 'https://www.zeist.nl', referer: '', userAgent: 'Firefox/125.0', viewport: '1280x800'))
 			);
 
 			$response = $middleware->afterException($controller, 'render', $refusal);
@@ -218,13 +218,8 @@ class EmbedTokenMiddlewareTest extends TestCase {
 
 		$this->telemetry->expects($this->once())->method('record')->with(
 			'token-1',
-			'pageView',
-			'',
-			'https://evil.example.com/page',
-			'Firefox/125.0',
-			null,
-			403,
-			$this->greaterThanOrEqual(0)
+			$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 403] && $a->latencyMs >= 0),
+			$this->equalTo(new EmbedVisit(origin: '', referer: 'https://evil.example.com/page', userAgent: 'Firefox/125.0', viewport: null))
 		);
 		$response = $middleware->afterException($controller, 'render', $refusal);
 
@@ -245,13 +240,8 @@ class EmbedTokenMiddlewareTest extends TestCase {
 		} catch (EmbedRefusalException $refusal) {
 			$this->telemetry->expects($this->once())->method('record')->with(
 				'token-1',
-				'pageView',
-				$this->anything(),
-				$this->anything(),
-				$this->anything(),
-				null,
-				401,
-				$this->greaterThanOrEqual(0)
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 401] && $a->latencyMs >= 0),
+				$this->callback(static fn (EmbedVisit $v): bool => $v->viewport === null)
 			);
 
 			$this->assertSame(401, $middleware->afterException($controller, 'render', $refusal)->getStatus());

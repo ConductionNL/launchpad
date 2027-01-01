@@ -472,7 +472,29 @@ final class CalculatedFieldFunctions {
 	 */
 	private static function parsePattern(string $value, string $pattern): int {
 		$order = [];
-		$regex = (string)preg_replace_callback(
+		$regex = self::patternRegex(pattern: $pattern, order: $order);
+		if (preg_match('/^' . $regex . '$/', $value, $match) !== 1) {
+			throw new EvaluationError('invalid date');
+		}
+
+		$parts = ['yyyy' => 1970, 'MM' => 1, 'dd' => 1, 'HH' => 0, 'mm' => 0, 'ss' => 0];
+		foreach ($order as $index => $token) {
+			$parts[$token] = (int)$match[$index + 1];
+		}
+
+		return self::strictSeconds(parts: $parts);
+	}//end parsePattern()
+
+	/**
+	 * The regular expression of a date pattern; the tokens it holds are written to $order.
+	 *
+	 * @param string       $pattern The pattern.
+	 * @param list<string> $order   The tokens, in pattern order.
+	 *
+	 * @return string
+	 */
+	private static function patternRegex(string $pattern, array &$order): string {
+		return (string)preg_replace_callback(
 			self::PATTERN_TOKENS,
 			static function (array $match) use (&$order): string {
 				$order[] = $match[0];
@@ -484,15 +506,16 @@ final class CalculatedFieldFunctions {
 			},
 			preg_quote($pattern, '/')
 		);
-		if (preg_match('/^' . $regex . '$/', $value, $match) !== 1) {
-			throw new EvaluationError('invalid date');
-		}
+	}//end patternRegex()
 
-		$parts = ['yyyy' => 1970, 'MM' => 1, 'dd' => 1, 'HH' => 0, 'mm' => 0, 'ss' => 0];
-		foreach ($order as $index => $token) {
-			$parts[$token] = (int)$match[$index + 1];
-		}
-
+	/**
+	 * The UTC seconds of the date parts, refusing a date that rolls over (31 February).
+	 *
+	 * @param array<string,int> $parts The yyyy, MM, dd, HH, mm and ss parts.
+	 *
+	 * @return int
+	 */
+	private static function strictSeconds(array $parts): int {
 		$seconds = gmmktime($parts['HH'], $parts['mm'], $parts['ss'], $parts['MM'], $parts['dd'], $parts['yyyy']);
 		if ($seconds === false) {
 			throw new EvaluationError('invalid date');
@@ -503,7 +526,7 @@ final class CalculatedFieldFunctions {
 		}
 
 		return $seconds;
-	}//end parsePattern()
+	}//end strictSeconds()
 
 	/**
 	 * @param array<int, mixed> $args [end, start]

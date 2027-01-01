@@ -27,6 +27,7 @@ namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\ConditionalRule;
+use OCA\LaunchPad\Db\RuleEffect;
 use OCA\LaunchPad\Exception\ForbiddenException;
 use OCA\LaunchPad\Kernel\Contracts\ConditionalServiceInterface;
 
@@ -103,6 +104,7 @@ class DraftRules {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-save-stores-the-whole-draft-at-once-req-edit-002
+	 * @SuppressWarnings(PHPMD.StaticAccess) RuleEffect::fromIncludeFlag is the enum's named constructor for the include flag.
 	 */
 	public function replace(int $placementId, array $rules): void {
 		foreach ($this->rules->getRules(placementId: $placementId) as $stored) {
@@ -114,7 +116,7 @@ class DraftRules {
 				placementId: $placementId,
 				ruleType: $rule['ruleType'],
 				ruleConfig: $rule['ruleConfig'],
-				isInclude: $rule['isInclude']
+				effect: RuleEffect::fromIncludeFlag(isInclude: $rule['isInclude'])
 			);
 		}
 	}//end replace()

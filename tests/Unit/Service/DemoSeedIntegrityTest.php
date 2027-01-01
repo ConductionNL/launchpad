@@ -338,7 +338,7 @@ class DemoSeedIntegrityTest extends TestCase {
 		$isManagement = static fn (array $d): bool => $d['key'] === 'management';
 		$management   = array_values(array: array_filter(array: $seed['dashboards'], callback: $isManagement))[0];
 
-		$hierarchies = DashboardHierarchies::validated(value: $management['hierarchies']);
+		$hierarchies = (new DashboardHierarchies())->validated(value: $management['hierarchies']);
 		$this->assertSame(expected: 'caseType', actual: $hierarchies[0]['levels'][0]['dimension']);
 		$this->assertSame(expected: 'Case type', actual: $hierarchies[0]['levels'][0]['label']);
 
@@ -584,7 +584,7 @@ class DemoSeedIntegrityTest extends TestCase {
 			foreach ($dashboard['widgets'] as $index => $widget) {
 				$width  = ($widget['gridWidth'] ?? 2);
 				$height = ($widget['gridHeight'] ?? 2);
-				$this->assertLessThanOrEqual($dashboard['gridColumns'], actual: $widget['gridX'] + $width, message: $dashboard['key'] . ' ' . $index);
+				$this->assertLessThanOrEqual(maximum: $dashboard['gridColumns'], actual: $widget['gridX'] + $width, message: $dashboard['key'] . ' ' . $index);
 				for ($x = $widget['gridX']; $x < $widget['gridX'] + $width; $x++) {
 					for ($y = $widget['gridY']; $y < $widget['gridY'] + $height; $y++) {
 						$this->assertArrayNotHasKey(key: $x . ':' . $y, array: $cells, message: $dashboard['key'] . ' placement ' . $index);

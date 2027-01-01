@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -161,7 +161,8 @@ test.describe('creating a template (REQ-TMPL-001)', () => {
 	})
 
 	// @e2e admin-templates::create-a-default-template-for-all-users
-	test('a default template clears the previous default and reaches a user in no group', async () => {
+	// @e2e admin-templates::opening-launchpad-makes-no-copy
+	test('a default template clears the previous default, and opening LaunchPad makes no copy of it', async () => {
 		const earlier = await seed({
 			name: `${STAMP} Earlier default`,
 			isDefault: true,
@@ -188,15 +189,15 @@ test.describe('creating a template (REQ-TMPL-001)', () => {
 		expect(now.map((t) => t.id)).toEqual([company.id])
 		expect(Number((await rowOf(earlier.id))?.isDefault)).toBe(0)
 
-		// Distributed regardless of group membership: an account in no group
-		// at all gets a copy of it on its first access.
+		// A template is a starting point only (REQ-TMPL-025): an account in no
+		// group opens the organisation default, not a copy of the template.
 		await setAllowUserDashboards(admin, true)
 		const nobody = await createPrincipal(admin, 'e2e-tmpl-nogroup')
 		try {
 			const first = await activeDashboard(nobody.api)
 			expect(first.status).toBe(200)
-			expect(first.dashboard.basedOnTemplate).toBe(company.id)
-			expect(first.dashboard.userId).toBe(nobody.username)
+			expect(first.dashboard.basedOnTemplate ?? null).not.toBe(company.id)
+			expect(first.dashboard.userId ?? null).not.toBe(nobody.username)
 		} finally {
 			await removePrincipal(admin, nobody)
 			// Hand the flag on so later tests start from "no default of ours".

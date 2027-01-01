@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -29,6 +29,7 @@ import {
 	loginAs,
 	provisionThrowawayUser,
 } from './fixtures/secondary-user.ts'
+import { openedLegacyCopy } from './support/adminTemplates.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
 import { basicAuth } from './support/basicAuth.ts'
 import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
@@ -133,6 +134,11 @@ test('the member gets a copy and the listing offers no update yet', async ({
 		member!.password,
 	)
 	try {
+		// Opening LaunchPad makes no copy any more (REQ-TMPL-025); the member
+		// holds one made the earlier way, which an update re-syncs, and opens
+		// it as her start dashboard.
+		const copy = await openedLegacyCopy(member!, templateId!)
+		expect(copy.dashboard.basedOnTemplate).toBe(templateId)
 		await page.goto('/index.php/apps/launchpad/')
 		await expectOpenDashboard(page, 'Mijn werkdag', 30_000)
 	} finally {

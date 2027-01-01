@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -1173,7 +1173,7 @@ describe('AnnouncementDialog', () => {
 		expect(announcementsApi.create).not.toHaveBeenCalled()
 	})
 
-	// @spec openspec/changes/announcement-form-explains-itself/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
+	// @spec openspec/specs/announcements/spec.md#requirement-authors-publish-targeted-announcements-req-ann-001
 	it('starts "Show until" 30 days ahead, so title and text are enough to publish', async () => {
 		const before = Date.now()
 		const wrapper = mountWith(AnnouncementDialog)

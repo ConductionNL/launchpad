@@ -37,6 +37,8 @@ use OCA\LaunchPad\Db\DashboardMapper;
  * that the user is an administrator.
  *
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) CustomCssSanitiser::dashboardScope is a pure function of its argument.
  */
 class CustomCssService {
 
@@ -100,20 +102,12 @@ class CustomCssService {
 	 * @throws \OCP\AppFramework\Db\DoesNotExistException When there is no such dashboard.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) CustomCssSanitiser is a stateless helper of pure functions.
 	 */
 	public function setDashboardCss(string $uuid, string $css): array {
 		$dashboard = $this->dashboards->findByUuid(uuid: $uuid);
-		$result    = $this->sanitiser->sanitise(
-			css: $css,
-			scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
-		);
-
-		$stored = null;
-		if ($result['css'] !== '') {
-			$stored = $result['css'];
-		}
-
-		$dashboard->setCustomCss($stored);
+		$result    = $this->sanitiser->applyToDashboard(dashboard: $dashboard, css: $css);
 		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
 		$this->dashboards->update(entity: $dashboard);
 

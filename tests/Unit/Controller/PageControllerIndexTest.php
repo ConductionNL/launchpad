@@ -67,7 +67,9 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use RuntimeException;
 
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintReadingOrder::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintBanner::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\AllowedWidgetFilter::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
@@ -100,6 +102,15 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\CarriedApiRead::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\VariantLanguages::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintContentRules::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActiveDashboardResolver::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DeepLinkRequest::class)]
 class PageControllerIndexTest extends TestCase {
 	/** @var array<string, mixed> The request's parameters. */
 	private array $params = [];
@@ -464,8 +475,8 @@ class PageControllerIndexTest extends TestCase {
 	}//end testTheVisibleListIsReadOnceWhenItHoldsTheOpenedDashboard()
 
 	/**
-	 * A dashboard the resolver created (a first-time user's template copy,
-	 * REQ-TMPL-019) is not in the list read before it, so the list is read
+	 * A dashboard the resolver created (a first-time user's new dashboard,
+	 * REQ-DASH-018) is not in the list read before it, so the list is read
 	 * again and the switcher holds the copy.
 	 *
 	 * @return void

@@ -20,7 +20,13 @@ declare(strict_types=1);
 namespace Unit\Controller;
 
 use OCA\LaunchPad\Controller\EmbedController;
+use OCA\LaunchPad\Controller\EmbedMeter;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
+use OCA\LaunchPad\Entity\EmbedVisit;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
 use OCA\LaunchPad\Service\Embed\EmbedRenderService;
@@ -46,12 +52,18 @@ use ReflectionMethod;
 use ReflectionProperty;
 
 #[CoversClass(EmbedController::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedGate::class)]
+#[UsesClass(EmbedMeter::class)]
 #[UsesClass(EmbedRefusalException::class)]
 #[UsesClass(EmbedRequestContext::class)]
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(RateLimitService::class)]
 #[UsesClass(ScopeEnforcementService::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedAnswer::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedVisit::class)]
 class EmbedControllerTest extends TestCase {
 
 	private EmbedRenderService&MockObject $renderer;
@@ -81,13 +93,8 @@ class EmbedControllerTest extends TestCase {
 		$this->renderer->expects($this->once())->method('page')->with('widget', '42', $this->context->token())->willReturn($page);
 		$this->telemetry->expects($this->once())->method('record')->with(
 			'token-1',
-			'pageView',
-			'',
-			'https://www.zeist.nl/woo/',
-			'Mozilla/5.0',
-			'small',
-			200,
-			$this->greaterThanOrEqual(0)
+			$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 200] && $a->latencyMs >= 0),
+			$this->equalTo(new EmbedVisit(origin: '', referer: 'https://www.zeist.nl/woo/', userAgent: 'Mozilla/5.0', viewport: 'small'))
 		);
 
 		$response = $this->controller(request: $this->request(
@@ -144,13 +151,8 @@ class EmbedControllerTest extends TestCase {
 		$this->renderer->expects($this->once())->method('page')->with('widget', '42', $this->context->token())->willReturn($page);
 		$this->telemetry->expects($this->once())->method('record')->with(
 			'token-1',
-			'pageView',
-			'',
-			'',
-			'Mozilla/5.0',
-			null,
-			200,
-			$this->greaterThanOrEqual(0)
+			$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['pageView', 200] && $a->latencyMs >= 0),
+			$this->equalTo(new EmbedVisit(origin: '', referer: '', userAgent: 'Mozilla/5.0', viewport: null))
 		);
 
 		$response = $this->controller(request: $this->request(
@@ -173,7 +175,7 @@ class EmbedControllerTest extends TestCase {
 			->willReturnCallback(static fn (): TemplateResponse => new TemplateResponse('launchpad', 'embed'));
 		$statuses = [];
 		$this->telemetry->method('record')->willReturnCallback(function (...$args) use (&$statuses): void {
-			$statuses[] = $args[6];
+			$statuses[] = $args[1]->status;
 		});
 		$controller = $this->controller(request: $this->request());
 
@@ -220,8 +222,9 @@ class EmbedControllerTest extends TestCase {
 		$this->admit(token: self::token(policy: ['requestsPerMinute' => 60, 'burstSize' => 1]));
 		$this->renderer->method('page')->willReturn(new TemplateResponse('launchpad', 'embed'));
 		$events = [];
-		$this->telemetry->method('record')->willReturnCallback(function (...$args) use (&$events): void {
-			$events[] = [$args[0], $args[1], $args[6]];
+		$this->telemetry->method('record')->willReturnCallback(function (string $tokenId, EmbedAnswer $answer) use (&$events): ?array {
+			$events[] = [$tokenId, $answer->eventType, $answer->status];
+			return null;
 		});
 		$controller = $this->controller(request: $this->request());
 
@@ -242,7 +245,11 @@ class EmbedControllerTest extends TestCase {
 		$this->renderer->expects($this->exactly(2))->method('render')
 			->willReturnCallback(static fn (string $type, string $id, EmbedToken $token, array $filters): array => ['subjectType' => $type, 'filters' => $filters]);
 		$this->telemetry->expects($this->exactly(2))->method('record')
-			->with('token-1', 'widgetRendered', $this->anything(), $this->anything(), $this->anything(), null, 200, $this->anything());
+			->with(
+				'token-1',
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['widgetRendered', 200]),
+				$this->callback(static fn (EmbedVisit $v): bool => $v->viewport === null)
+			);
 
 		$withFilters = $this->controller(request: $this->request(params: ['filters' => ['status' => 'open']]))->data(subjectType: 'widget', subjectId: '42');
 		$withJunk    = $this->controller(request: $this->request(params: ['filters' => 'status=open']))->data(subjectType: 'widget', subjectId: '42');
@@ -256,7 +263,11 @@ class EmbedControllerTest extends TestCase {
 		$this->admit(token: self::token());
 		$this->renderer->method('render')->willReturn(null);
 		$this->telemetry->expects($this->once())->method('record')
-			->with('token-1', 'widgetRendered', $this->anything(), $this->anything(), $this->anything(), null, 404, $this->anything());
+			->with(
+				'token-1',
+				$this->callback(static fn (EmbedAnswer $a): bool => [$a->eventType, $a->status] === ['widgetRendered', 404]),
+				$this->callback(static fn (EmbedVisit $v): bool => $v->viewport === null)
+			);
 
 		$response = $this->controller(request: $this->request())->data(subjectType: 'widget', subjectId: '42');
 
@@ -285,9 +296,12 @@ class EmbedControllerTest extends TestCase {
 			$this->context,
 			new EmbedGate($this->createMock(EmbedTokenService::class), new ScopeEnforcementService(), new JoseEncoding()),
 			$this->renderer,
-			new RateLimitService($caches),
-			$this->telemetry,
-			$time
+			new EmbedMeter(
+				context: $this->context,
+				limits: new RateLimitService($caches),
+				telemetry: $this->telemetry,
+				time: $time
+			)
 		);
 	}//end controller()
 

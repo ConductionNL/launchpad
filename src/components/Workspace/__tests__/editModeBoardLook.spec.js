@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -44,7 +44,9 @@ describe('edit mode cards in the board look (LpEdit)', () => {
 			'.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header'
 		const editing =
 			'.cn-look-board .launchpad-container .launchpad-widget--editing .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header'
-		expect(ruleBody(workspaceCss, base)).toMatch(/padding: 16px 18px 8px;/)
+		expect(ruleBody(workspaceCss, base)).toMatch(
+			/padding: var\(--cn-board-card-head-padding, 16px 18px 8px\);/,
+		)
 		expect(ruleBody(workspaceCss, editing)).toMatch(
 			/padding-inline-start: 46px;/,
 		)

@@ -205,15 +205,15 @@ THEN the response SHALL be 200 with HTML body (same as Scenario 2.1)
 
 @e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (same render call and CSP, one shared bucket with the same limit headers) and EmbedGateTest::testTheBearerHeaderWinsAndTheQueryCountsOnlyWhereAllowed (phpunit)
 
-#### Scenario: 2.8 — Query-parameter tokens enforce stricter rate limits
+#### Scenario: 2.8 — Both token forms share one rate limit
+
+@e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (phpunit)
 
 GIVEN a token with `rateLimitPolicy: {requestsPerMinute: 600, burstSize: 60}`
   AND requests arriving via `?token=<jwt>` (query parameter)
   AND requests arriving via `Authorization: Bearer <jwt>` (header)
 WHEN both form-factors are used for the same embed in the same minute
-THEN the query-parameter form SHALL count against the token's configured rate limit
-  AND the Bearer-header form MAY have a separate (stricter) rate limit (e.g., 10× lower) to account for the token leak risk
-  AND the admin UI SHOULD surface this distinction in the token-creation flow
+THEN both SHALL count against the token's one configured rate limit, as scenario 2.7 states
 
 ### Requirement: REQ-EMB-003 — CSP frame-ancestors enforced from token hostOrigins
 
@@ -351,6 +351,8 @@ THEN the API SHALL respond 200 with the dashboard data
 @e2e exclude covered by ScopeEnforcementServiceTest::testAReadTokenRefusesEveryWrite (GET and HEAD pass), EmbedGateTest::testTheScopeDecidesWritesAndLetsReadsThrough and EmbedTokenMiddlewareTest::testAReadTokenMayStillRead (phpunit)
 
 #### Scenario: 4.4 — Read-with-interactions token permits scoped actions
+
+@e2e exclude the public grid has no filter widget, so no filter request can be driven end to end (see the header of tests/e2e/embedded-analytics.spec.ts); that a read-with-interactions token lets its allowed actions through and refuses the others is asserted by ScopeEnforcementServiceTest::testAnInteractionsTokenRunsOnlyItsActions. The `filterApplied` event the scenario names is not written by any route today (see 8.7).
 
 GIVEN an `embed_token` with `scope.mode="read-with-interactions", allowedActions=["interact", "drillDown"]` for dashboard D
   AND the dashboard has a filter UI
@@ -892,14 +894,14 @@ The system SHALL apply the token's `rateLimitPolicy` to all requests, return 429
 
 #### Scenario: 7.1 — Token-bucket rate limiting with burst
 
-GIVEN a token with `rateLimitPolicy={requestsPerMinute: 60, burstSize: 10}`
-  AND the current time is T=0
-WHEN 70 requests arrive between T=0 and T=10 seconds (10 seconds into the first minute)
+GIVEN a token with `rateLimitPolicy={requestsPerMinute: 60, burstSize: 10}` (one token refills per second, up to 10)
+  AND the current time is T=0 with a full bucket
+WHEN 70 requests arrive at T=0
 THEN:
-  - Requests 1-10 SHALL be processed (up to burst size)
-  - Requests 11-70 SHALL receive 429 responses with `Retry-After: 50` (seconds until next bucket refill)
+  - Requests 1-10 SHALL be processed (up to burst size), the remaining count dropping from 9 to 0
+  - Requests 11-70 SHALL receive 429 responses with `Retry-After: 1` (seconds until one token has refilled at 60 per minute)
   AND each 429 response SHALL include an `embed_usage_event` with `responseStatusCode: 429`
-  AND after 60 seconds (one full minute), the bucket is refilled and new requests can be processed
+  AND one second later a new request can be processed, and after 10 seconds the bucket is full again (`resetAt`)
 
 #### Scenario: 7.2 — Org-default rate limit for tokens without policy
 
@@ -960,26 +962,23 @@ THEN an `embed_usage_event` row SHALL be written with:
 #### Scenario: 7.5 — Bucket refill and sliding window
 
 GIVEN a token with `requestsPerMinute: 60, burstSize: 10` (1 req/sec, burst 10)
-  AND 8 requests have been consumed at T=0
+  AND 8 requests have been consumed at T=0, leaving 2
 WHEN new requests arrive at T=30 seconds (midway through the first minute)
 THEN:
-  - 30 seconds of refill grants 30 requests (60 rpm ÷ 60 sec × 30 sec)
-  - Bucket now has: 10 (burst) + 30 (refilled) - 8 (used) = 32 capacity
-  - New request consumes 1, bucket now 31
+  - The bucket refills continuously at the per-minute rate (60 rpm ÷ 60 sec = 1 per second), up to the burst size: at T=5 it holds 7
+  - 30 seconds of refill would grant 30, but the bucket is capped at the burst size, so it holds 10, not 32
+  - New request consumes 1, bucket now 9
   AND this is a token-bucket algorithm, not a fixed sliding window (continuous refill, not window resets)
 
-#### Scenario: 7.6 — Query-parameter vs Bearer-header rate limit distinction
+@e2e exclude covered by RateLimitServiceTest::testTheBucketRefills (phpunit)
+
+#### Scenario: 7.6 — Query-parameter and Bearer-header tokens share the rate limit
+
+@e2e exclude covered by EmbedControllerTest::testABearerTokenRendersAndIsLimitedLikeAQueryToken (phpunit)
 
 GIVEN a token with `rateLimitPolicy: {requestsPerMinute: 600, burstSize: 60}`
-WHEN requests arrive via `?token=<jwt>` (query parameter)
-THEN the query-parameter form MAY enforce a stricter limit:
-  - Override to 10× lower: 60 rpm, burst 6 (token leak risk warrants stricter throttling)
-  AND requests via `Authorization: Bearer <jwt>` (header) use the configured limit (600 rpm, burst 60)
-  AND the admin UI displays this distinction when creating a token:
-    ```
-    Query-parameter form: up to 60 requests/minute (stricter for security)
-    Bearer header form: up to 600 requests/minute (as configured)
-    ```
+WHEN requests arrive via `?token=<jwt>` (query parameter) and via `Authorization: Bearer <jwt>` (header)
+THEN both forms SHALL count against the same configured limit (600 rpm, burst 60)
 
 #### Scenario: 7.7 — Rate limit policy updateable after token creation
 
@@ -1037,8 +1036,9 @@ THEN the response SHALL include rate-limit headers (RFC 6585 style):
   ```
   RateLimit-Limit: 60
   RateLimit-Remaining: 45
-  RateLimit-Reset: 2026-05-22T14:31:00Z
+  RateLimit-Reset: 12
   ```
+  (`RateLimit-Reset` is the number of seconds until the bucket is full again, as in the IETF RateLimit header draft, not a timestamp; the refusal body's `resetAt` is the timestamp)
   AND the host page / SDK can read these headers to show a rate-limit warning to the user
 
 ### Requirement: REQ-EMB-008 — Usage telemetry without leaking PII
@@ -1154,6 +1154,8 @@ NOT:
 @e2e exclude covered by UsageTelemetryServiceTest::testARecordedEventHoldsNoPersonalData and testAPageViewFromAWideChromeIsStoredWithItsBuckets (phpunit)
 
 #### Scenario: 8.7 — Interaction events also captured
+
+@e2e exclude the public grid has no filter widget and no export button, so an interaction event cannot be produced end to end (see the header of tests/e2e/embedded-analytics.spec.ts); the event types and what is stored with them are asserted by UsageTelemetryServiceTest::testEveryInteractionIsWrittenAsAnEventOfItsOwnType. The `payload` of the example is not stored by the code today.
 
 GIVEN the user interacts with an embedded widget (filter applied, drill-down, export)
 WHEN the interaction is processed
@@ -1436,6 +1438,8 @@ THEN each row SHALL display:
 
 #### Scenario: 9.10 — Soft revocation (can be undone)
 
+@e2e exclude covered by EmbedTokenServiceTest::testAnUnrevokedTokenRecordsWhoRestoredItAndTellsItsCreator (phpunit) and NotifierTest::testEverySubjectRendersItsTextAndLink (phpunit): the restore is an admin call whose Then is the stored token and the creator's notification
+
 GIVEN a revoked token
 WHEN an admin clicks "Undo revocation" (or "Un-revoke")
 THEN the system SHALL:
@@ -1452,6 +1456,8 @@ GIVEN multiple tokens that are no longer needed
 WHEN an admin selects them and invokes "Revoke selected" (future v1.1 feature)
 THEN all tokens are revoked in a single operation
   (This is a note for future; not implemented in v1, but the schema supports bulk operations)
+
+@e2e exclude out of scope for v1, as the scenario itself says: there is no bulk revocation to test
 
 #### Scenario: 9.12 — Revocation email notification
 

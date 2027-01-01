@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -334,11 +334,12 @@ export async function activeDashboard(
  */
 export async function useTemplate(
 	api: APIRequestContext,
-	template: Pick<TemplateRow, 'uuid'>,
+	template: Pick<TemplateRow, 'uuid' | 'name'>,
 ): Promise<ActiveDashboard> {
+	// The gallery's Use this template names the copy after the template.
 	const res = await api.post(
 		`${API}/dashboards/${encodeURIComponent(template.uuid)}/fork`,
-		{ data: {} },
+		{ data: { name: template.name } },
 	)
 	if (res.status() !== 201) {
 		throw new Error(`using the template answered ${res.status()}`)

@@ -15,7 +15,7 @@
 			},
 			{
 				"key": "password",
-				"value": "{{adminPassword}}",
+				"value": "{{adminAppPassword}}",
 				"type": "string"
 			}
 		]
@@ -6599,13 +6599,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/ocs/v1.php/cloud/groups?format=json",
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/groups?format=json",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"ocs",
-								"v1.php",
+								"v2.php",
 								"cloud",
 								"groups"
 							],
@@ -6681,13 +6681,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/ocs/v1.php/cloud/users?format=json",
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"ocs",
-								"v1.php",
+								"v2.php",
 								"cloud",
 								"users"
 							],
@@ -6768,13 +6768,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/ocs/v1.php/cloud/users/{{annManagerUser}}/groups?format=json",
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{annManagerUser}}/groups?format=json",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"ocs",
-								"v1.php",
+								"v2.php",
 								"cloud",
 								"users",
 								"{{annManagerUser}}",
@@ -6911,7 +6911,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -6979,7 +6979,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7054,7 +7054,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7122,7 +7122,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7190,7 +7190,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7472,7 +7472,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7550,7 +7550,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7689,7 +7689,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -7826,7 +7826,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]
@@ -8055,13 +8055,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/ocs/v1.php/cloud/users/{{annManagerUser}}?format=json",
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/users/{{annManagerUser}}?format=json",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"ocs",
-								"v1.php",
+								"v2.php",
 								"cloud",
 								"users",
 								"{{annManagerUser}}"
@@ -8128,13 +8128,13 @@
 							}
 						],
 						"url": {
-							"raw": "{{baseUrl}}/ocs/v1.php/cloud/groups/newman-ann-managers?format=json",
+							"raw": "{{baseUrl}}/ocs/v2.php/cloud/groups/newman-ann-managers?format=json",
 							"host": [
 								"{{baseUrl}}"
 							],
 							"path": [
 								"ocs",
-								"v1.php",
+								"v2.php",
 								"cloud",
 								"groups",
 								"newman-ann-managers"
@@ -8375,7 +8375,7 @@
 								},
 								{
 									"key": "password",
-									"value": "{{regularPassword}}",
+									"value": "{{regularAppPassword}}",
 									"type": "string"
 								}
 							]

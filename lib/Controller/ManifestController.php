@@ -61,12 +61,6 @@ class ManifestController extends Controller {
 	 */
 	private const SCHEMA = 'dashboard';
 
-	/**
-	 * Columns of the manifest's body slot (v2 `widgetEntry`: gridX + gridWidth <= 12).
-	 *
-	 * @var integer
-	 */
-	private const BODY_COLUMNS = 12;
 
 	/**
 	 * V2 manifest schema URL.
@@ -74,6 +68,13 @@ class ManifestController extends Controller {
 	 * @var string
 	 */
 	private const SCHEMA_URL = 'https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json';
+
+	/**
+	 * Turns a dashboard's stored widgets into the manifest's widget entries.
+	 *
+	 * @var ManifestWidgetEntries
+	 */
+	private readonly ManifestWidgetEntries $entries;
 
 	/**
 	 * Constructor.
@@ -90,6 +91,7 @@ class ManifestController extends Controller {
 		private readonly ?string $userId,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
+		$this->entries = new ManifestWidgetEntries();
 	}//end __construct()
 
 	/**
@@ -190,62 +192,12 @@ class ManifestController extends Controller {
 		$dashboards = [];
 		$seen = [];
 
-		try {
-			// C5 fix: use the real ObjectService::findAll() API.
-			// `findObjects()` does not exist; the old call threw
-			// BadMethodCallException that was silently swallowed, causing the
-			// manifest to always return empty pages/menu arrays.
-			//
-			// The owner filter MUST be NESTED under `@self`. OpenRegister splits
-			// filters into metadata filters (the magic table's `_`-prefixed
-			// columns, addressed as a nested `@self` array) and property filters
-			// (matched against the schema's own properties). A bare `owner` is
-			// therefore read as a property filter on an `owner` property, which
-			// the dashboard schema does not have — so it matched nothing and
-			// this endpoint returned an EMPTY MANIFEST to every user, including
-			// the owner of the dashboards.
-			//
-			// Measured on a live instance with admin owning two dashboards: no
-			// owner filter returned 2; a bare `owner => admin` returned 0; a
-			// DOTTED `@self.owner => admin` also returned 0; the nested
-			// `@self => [owner => admin]` returned 2. The control was a nested
-			// filter with a nonexistent user, which returned 0 — without it,
-			// "nested returns 2" could not be distinguished from "the filter was
-			// ignored, here is everything", which is the failure mode that
-			// produced the always-empty manifest in the first place.
-			$ownedResults = $objectService->findAll(
-				config: [
-					'filters' => [
-						'register' => self::REGISTER,
-						'schema' => self::SCHEMA,
-						'@self' => ['owner' => $userId],
-					],
-					'limit' => 500,
-				]
-			);
-
-			if (is_array($ownedResults) === true) {
-				$this->foldInto(rows: $ownedResults, dashboards: $dashboards, seen: $seen, extract: true);
-			}
-		} catch (DoesNotExistException $e) {
-			// The 'mydash' register or 'dashboard' schema has not been
-			// provisioned in OpenRegister on this instance yet. That simply
-			// means the user has no dashboards — degrade to an empty manifest
-			// so the frontend renders its "no dashboards yet" CTA instead of a
-			// 500 (OpenRegister surfaces this as DoesNotExistException, which
-			// extends \Exception and so is not a RuntimeException).
-			$this->tools->logger->info(
-				'MyDash: OpenRegister register/schema not provisioned — returning empty manifest. ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'userId' => $userId]
-			);
-		} catch (\RuntimeException|\InvalidArgumentException $e) {
-			// Narrow catch: only handle recoverable OR API errors. Let
-			// unexpected errors propagate so they are visible in the logs.
-			$this->tools->logger->error(
-				'LaunchPad: failed to fetch dashboards from OpenRegister: ' . $e->getMessage(),
-				['app' => Application::APP_ID, 'userId' => $userId]
-			);
-		}//end try
+		$this->foldInto(
+			rows: $this->fetchOwnedDashboards(objectService: $objectService, userId: $userId),
+			dashboards: $dashboards,
+			seen: $seen,
+			extract: true
+		);
 
 		// Second source: dashboards explicitly granted to this user. Additive,
 		// and folded through the SAME $seen map so a dashboard the user both
@@ -259,6 +211,75 @@ class ManifestController extends Controller {
 
 		return $dashboards;
 	}//end fetchUserDashboards()
+
+	/**
+	 * Fetch the dashboards the user owns, or an empty list when none can be read.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService instance.
+	 * @param string $userId The authenticated Nextcloud user ID.
+	 *
+	 * @return array<int, mixed> The raw rows owned by the user.
+	 */
+	private function fetchOwnedDashboards(object $objectService, string $userId): array {
+		$context = ['app' => Application::APP_ID, 'userId' => $userId];
+		try {
+			return $this->ownedRows(objectService: $objectService, userId: $userId);
+		} catch (DoesNotExistException $e) {
+			// The 'mydash' register or 'dashboard' schema has not been
+			// provisioned in OpenRegister on this instance yet. That simply
+			// means the user has no dashboards — degrade to an empty manifest
+			// so the frontend renders its "no dashboards yet" CTA instead of a
+			// 500 (OpenRegister surfaces this as DoesNotExistException, which
+			// extends \Exception and so is not a RuntimeException).
+			$this->tools->logger->info('MyDash: OpenRegister register/schema not provisioned — returning empty manifest. ' . $e->getMessage(), $context);
+		} catch (\RuntimeException|\InvalidArgumentException $e) {
+			// Narrow catch: only handle recoverable OR API errors. Let
+			// unexpected errors propagate so they are visible in the logs.
+			$this->tools->logger->error('LaunchPad: failed to fetch dashboards from OpenRegister: ' . $e->getMessage(), $context);
+		}//end try
+
+		return [];
+	}//end fetchOwnedDashboards()
+
+	/**
+	 * The dashboards the user owns, read through OpenRegister's findAll.
+	 *
+	 * @param object $objectService The OpenRegister ObjectService instance.
+	 * @param string $userId        The authenticated Nextcloud user ID.
+	 *
+	 * @return array<int, mixed> The raw rows owned by the user, or none when the answer is not a list.
+	 */
+	private function ownedRows(object $objectService, string $userId): array {
+		// C5 fix: use the real ObjectService::findAll() API.
+		// `findObjects()` does not exist; the old call threw
+		// BadMethodCallException that was silently swallowed, causing the
+		// manifest to always return empty pages/menu arrays.
+		//
+		// The owner filter MUST be NESTED under `@self`. OpenRegister splits
+		// filters into metadata filters (the magic table's `_`-prefixed
+		// columns, addressed as a nested `@self` array) and property filters
+		// (matched against the schema's own properties). A bare `owner` is
+		// therefore read as a property filter on an `owner` property, which
+		// the dashboard schema does not have — so it matched nothing and
+		// this endpoint returned an EMPTY MANIFEST to every user, including
+		// the owner of the dashboards.
+		//
+		// Measured on a live instance with admin owning two dashboards: no
+		// owner filter returned 2; a bare `owner => admin` returned 0; a
+		// DOTTED `@self.owner => admin` also returned 0; the nested
+		// `@self => [owner => admin]` returned 2. The control was a nested
+		// filter with a nonexistent user, which returned 0 — without it,
+		// "nested returns 2" could not be distinguished from "the filter was
+		// ignored, here is everything", which is the failure mode that
+		// produced the always-empty manifest in the first place.
+		$filters      = ['register' => self::REGISTER, 'schema' => self::SCHEMA, '@self' => ['owner' => $userId]];
+		$ownedResults = $objectService->findAll(config: ['filters' => $filters, 'limit' => 500]);
+		if (is_array($ownedResults) === false) {
+			return [];
+		}
+
+		return $ownedResults;
+	}//end ownedRows()
 
 	/**
 	 * Fold one source's rows into the accumulator, skipping ones already seen.
@@ -335,39 +356,15 @@ class ManifestController extends Controller {
 	 * @return array<int, array<string, mixed>> Granted dashboard data arrays.
 	 */
 	private function fetchGrantedDashboards(object $objectService, string $userId): array {
-		try {
-			$grantResolver = $this->tools->container->get('OCA\OpenRegister\Service\Rbac\ObjectGrantResolver');
-		} catch (\Throwable $e) {
-			// OpenRegister without the per-object sharing primitive. Not an
-			// error: degrade to owned-only, which is the pre-existing behaviour.
-			$this->tools->logger->debug(
-				'LaunchPad: OpenRegister object-grant resolver unavailable — manifest is owned-only. ' . $e->getMessage(),
-				['app' => Application::APP_ID]
-			);
-
+		$grantResolver = $this->grantResolver();
+		if ($grantResolver === null) {
 			return [];
 		}
 
 		try {
-			// Keys, not values: the resolver returns uuid => permission
-			// bitmask, so array_values() would yield the bitmasks.
-			$grantedUuids = array_keys($grantResolver->grantedObjectUuidsFor($userId, 'read'));
+			$grantedUuids = $this->grantedUuids(grantResolver: $grantResolver, userId: $userId);
 			if (empty($grantedUuids) === true) {
 				return [];
-			}
-
-			if (count($grantedUuids) > self::MAX_GRANTED) {
-				// Logged, never silent: a truncated manifest must not be
-				// indistinguishable from "nothing is shared with this user".
-				$this->tools->logger->warning(
-					sprintf(
-						'LaunchPad: %d granted dashboards exceeds the %d cap — manifest truncated.',
-						count($grantedUuids),
-						self::MAX_GRANTED
-					),
-					['app' => Application::APP_ID, 'userId' => $userId]
-				);
-				$grantedUuids = array_slice($grantedUuids, 0, self::MAX_GRANTED);
 			}
 
 			// `ids` is a first-class config key that matches `_uuid` OR `_slug`.
@@ -385,19 +382,7 @@ class ManifestController extends Controller {
 				]
 			);
 
-			if (is_array($results) === false) {
-				return [];
-			}
-
-			$granted = [];
-			foreach ($results as $item) {
-				$data = $this->extractData(item: $item);
-				if (empty($data) === false) {
-					$granted[] = $data;
-				}
-			}
-
-			return $granted;
+			return $this->dataOfAll(results: $results);
 		} catch (DoesNotExistException $e) {
 			// Register/schema not provisioned — same benign case the owned
 			// query already handles.
@@ -412,6 +397,83 @@ class ManifestController extends Controller {
 		}//end try
 
 	}//end fetchGrantedDashboards()
+
+	/**
+	 * The OpenRegister object-grant resolver, or null when OpenRegister has no
+	 * per-object sharing primitive (the manifest then stays owned-only).
+	 *
+	 * @return object|null The resolver.
+	 */
+	private function grantResolver(): ?object {
+		try {
+			return $this->tools->container->get('OCA\OpenRegister\Service\Rbac\ObjectGrantResolver');
+		} catch (\Throwable $e) {
+			// OpenRegister without the per-object sharing primitive. Not an
+			// error: degrade to owned-only, which is the pre-existing behaviour.
+			$this->tools->logger->debug(
+				'LaunchPad: OpenRegister object-grant resolver unavailable — manifest is owned-only. ' . $e->getMessage(),
+				['app' => Application::APP_ID]
+			);
+
+			return null;
+		}
+
+	}//end grantResolver()
+
+	/**
+	 * The UUIDs of the dashboards granted to a user for read, capped at MAX_GRANTED.
+	 *
+	 * @param object $grantResolver The OpenRegister object-grant resolver.
+	 * @param string $userId The authenticated Nextcloud user ID.
+	 *
+	 * @return array<int, string> The granted UUIDs.
+	 */
+	private function grantedUuids(object $grantResolver, string $userId): array {
+		// Keys, not values: the resolver returns uuid => permission
+		// bitmask, so array_values() would yield the bitmasks.
+		$grantedUuids = array_keys($grantResolver->grantedObjectUuidsFor($userId, 'read'));
+		if (count($grantedUuids) <= self::MAX_GRANTED) {
+			return $grantedUuids;
+		}
+
+		// Logged, never silent: a truncated manifest must not be
+		// indistinguishable from "nothing is shared with this user".
+		$this->tools->logger->warning(
+			sprintf(
+				'LaunchPad: %d granted dashboards exceeds the %d cap — manifest truncated.',
+				count($grantedUuids),
+				self::MAX_GRANTED
+			),
+			['app' => Application::APP_ID, 'userId' => $userId]
+		);
+
+		return array_slice($grantedUuids, 0, self::MAX_GRANTED);
+
+	}//end grantedUuids()
+
+	/**
+	 * The non-empty data arrays of an ObjectService result list.
+	 *
+	 * @param mixed $results The findAll() result.
+	 *
+	 * @return array<int, array<string, mixed>> The data arrays.
+	 */
+	private function dataOfAll(mixed $results): array {
+		if (is_array($results) === false) {
+			return [];
+		}
+
+		$data = [];
+		foreach ($results as $item) {
+			$row = $this->extractData(item: $item);
+			if (empty($row) === false) {
+				$data[] = $row;
+			}
+		}
+
+		return $data;
+
+	}//end dataOfAll()
 
 	/**
 	 * Normalise a raw ObjectService result item to a plain data array.
@@ -477,7 +539,7 @@ class ManifestController extends Controller {
 				'route' => '/' . $slug,
 				'type' => 'dashboard',
 				'title' => $title,
-				'widgets' => $this->widgetEntries(widgets: $data['widgets'] ?? []),
+				'widgets' => $this->entries->forPage(widgets: $data['widgets'] ?? []),
 			];
 
 			$menu[] = [
@@ -512,74 +574,6 @@ class ManifestController extends Controller {
 		];
 
 	}//end buildManifest()
-
-	/**
-	 * The v2 `widgetEntry` list of a page (#319). A stored dashboard's
-	 * `widgets` can hold placement rows (`widgetId`, `gridX`, ...), not the
-	 * v2 shape, and one entry outside the shape made the frontend reject the
-	 * whole runtime manifest and keep the bundled stub. Each entry becomes
-	 * `{widgetKey, slot, gridX, gridY, gridWidth, gridHeight}` (plus a
-	 * `props` object it carries); an entry without a key or a usable grid
-	 * position is left out.
-	 *
-	 * @param mixed $widgets The dashboard's stored widgets.
-	 *
-	 * @return array<int, array<string, mixed>> The widget entries.
-	 */
-	private function widgetEntries(mixed $widgets): array {
-		if (is_array(value: $widgets) === false) {
-			return [];
-		}
-
-		$entries = [];
-		foreach ($widgets as $widget) {
-			if (is_array(value: $widget) === false) {
-				continue;
-			}
-
-			$entry = $this->widgetEntry(widget: $widget);
-			if ($entry !== null) {
-				$entries[] = $entry;
-			}
-		}
-
-		return $entries;
-	}//end widgetEntries()
-
-	/**
-	 * One stored widget as a v2 `widgetEntry` in the body slot, or NULL.
-	 *
-	 * @param array<string, mixed> $widget The stored widget (v2 entry or placement row).
-	 *
-	 * @return array<string, mixed>|null The entry, or NULL when it has no key or grid.
-	 */
-	private function widgetEntry(array $widget): ?array {
-		$key = $widget['widgetKey'] ?? ($widget['widgetId'] ?? null);
-		if (is_string(value: $key) === false || $key === '') {
-			return null;
-		}
-
-		$grid = [];
-		foreach (['gridX' => 0, 'gridY' => 0, 'gridWidth' => 1, 'gridHeight' => 1] as $field => $minimum) {
-			$value = $widget[$field] ?? null;
-			if (is_numeric(value: $value) === false || (int) $value < $minimum) {
-				return null;
-			}
-
-			$grid[$field] = (int) $value;
-		}
-
-		// The body slot has 12 columns: gridX + gridWidth <= 12.
-		$grid['gridWidth'] = min($grid['gridWidth'], self::BODY_COLUMNS);
-		$grid['gridX']     = min($grid['gridX'], self::BODY_COLUMNS - $grid['gridWidth']);
-
-		$entry = array_merge(['widgetKey' => $key, 'slot' => 'body'], $grid);
-		if (is_array(value: $widget['props'] ?? null) === true && $widget['props'] !== [] && array_is_list(array: $widget['props']) === false) {
-			$entry['props'] = $widget['props'];
-		}
-
-		return $entry;
-	}//end widgetEntry()
 
 	/**
 	 * The caller guard: the 401/403 refusal for a caller who may not perform the action, or NULL.

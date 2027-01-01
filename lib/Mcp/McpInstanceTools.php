@@ -30,6 +30,7 @@ namespace OCA\LaunchPad\Mcp;
 use OCA\LaunchPad\Controller\AdminTemplateTools;
 use OCA\LaunchPad\Controller\DashboardApiServices;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use Throwable;
 
 /**
@@ -256,8 +257,7 @@ class McpInstanceTools {
 
 		return $this->validator->attempt(
 			operation: fn (): array => $this->templates->resyncService->resync(
-				templateId: (int)$args['templateId'],
-				strategy: (string)$args['strategy'],
+				request: new TemplateResyncRequest(templateId: (int)$args['templateId'], strategy: (string)$args['strategy']),
 				dryRun: (($args['dryRun'] ?? true) !== false),
 				actingAdminId: $this->gate->currentUserId()
 			)

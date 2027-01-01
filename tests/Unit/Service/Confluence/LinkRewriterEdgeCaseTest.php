@@ -62,4 +62,16 @@ class LinkRewriterEdgeCaseTest extends TestCase {
 		);
 		$this->assertSame([], $result['warnings']);
 	}//end testBlankAnchorAndRootRelativeLinksAreLeftAlone()
+
+	/**
+	 * A relative link that names no page (no file name before the extension) is kept and raises no warning.
+	 *
+	 * @return void
+	 */
+	public function testALinkWithoutAFileNameIsKeptWithoutAWarning(): void {
+		$result = (new LinkRewriter())->rewrite(html: '<a href=".html">x</a>', pageIdToUuid: ['page' => 'u-1']);
+
+		$this->assertSame('<a href=".html">x</a>', $result['html']);
+		$this->assertSame([], $result['warnings']);
+	}//end testALinkWithoutAFileNameIsKeptWithoutAWarning()
 }//end class

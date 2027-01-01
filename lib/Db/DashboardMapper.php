@@ -43,9 +43,11 @@ use OCP\IDBConnection;
  *  + tree + publication-state + template-discovery query paths converge here
  *  per the cross-cutting `dashboards` table design.
  * @spec                                             openspec/specs/dashboards/spec.md
+ * @SuppressWarnings(PHPMD.StaticAccess) Entity::fromRow is Nextcloud's static row hydrator.
  */
 class DashboardMapper extends QBMapper {
 	use ColumnMatchQueries;
+	use DashboardTreeQueries;
 
 	/**
 	 * Constructor
@@ -287,57 +289,41 @@ class DashboardMapper extends QBMapper {
 			groupId: Dashboard::DEFAULT_GROUP_ID
 		);
 
+		// The default-group sentinel rows are filtered out of the
+		// group-bucket so they always appear under SOURCE_DEFAULT.
+		$groupRows = array_filter(
+			$groupRows,
+			static fn (Dashboard $dashboard): bool => $dashboard->getGroupId() !== Dashboard::DEFAULT_GROUP_ID
+		);
+
 		// Dedup by UUID with priority user > group > default.
-		$seen = [];
 		$result = [];
+		$this->appendUnseen(result: $result, dashboards: $personal, source: Dashboard::SOURCE_USER);
+		$this->appendUnseen(result: $result, dashboards: $groupRows, source: Dashboard::SOURCE_GROUP);
+		$this->appendUnseen(result: $result, dashboards: $defaultRows, source: Dashboard::SOURCE_DEFAULT);
 
-		foreach ($personal as $dashboard) {
-			$uuid = (string)$dashboard->getUuid();
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
-
-			$seen[$uuid] = true;
-			$result[] = [
-				'dashboard' => $dashboard,
-				'source' => Dashboard::SOURCE_USER,
-			];
-		}
-
-		foreach ($groupRows as $dashboard) {
-			$uuid = (string)$dashboard->getUuid();
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
-
-			// The default-group sentinel rows are filtered out of the
-			// group-bucket so they always appear under SOURCE_DEFAULT.
-			if ($dashboard->getGroupId() === Dashboard::DEFAULT_GROUP_ID) {
-				continue;
-			}
-
-			$seen[$uuid] = true;
-			$result[] = [
-				'dashboard' => $dashboard,
-				'source' => Dashboard::SOURCE_GROUP,
-			];
-		}
-
-		foreach ($defaultRows as $dashboard) {
-			$uuid = (string)$dashboard->getUuid();
-			if (isset($seen[$uuid]) === true) {
-				continue;
-			}
-
-			$seen[$uuid] = true;
-			$result[] = [
-				'dashboard' => $dashboard,
-				'source' => Dashboard::SOURCE_DEFAULT,
-			];
-		}
-
-		return $result;
+		return array_values($result);
 	}//end findVisibleToUser()
+
+	/**
+	 * Add each dashboard whose UUID is not in the result yet, under one source.
+	 *
+	 * @param array<string, array{dashboard: Dashboard, source: string}> $result     The result so far, by UUID.
+	 * @param iterable<Dashboard>                                         $dashboards The dashboards of this source.
+	 * @param string                                                      $source     The source they come from.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function appendUnseen(array &$result, iterable $dashboards, string $source): void {
+		foreach ($dashboards as $dashboard) {
+			$uuid = (string)$dashboard->getUuid();
+			if (isset($result[$uuid]) === false) {
+				$result[$uuid] = ['dashboard' => $dashboard, 'source' => $source];
+			}
+		}
+	}//end appendUnseen()
 
 	/**
 	 * Find group-shared dashboards whose group_id is in the supplied list.
@@ -466,202 +452,6 @@ class DashboardMapper extends QBMapper {
 			match: ['type' => Dashboard::TYPE_GROUP_SHARED, 'group_id' => $groupId, 'uuid' => $uuid]
 		)->executeStatement();
 	}//end setGroupDefaultUuid()
-
-	/**
-	 * Find direct children of a parent dashboard (REQ-DASH-026, REQ-DASH-029).
-	 *
-	 * Returns rows ordered by `sort_order` ASC, then `name` ASC for tie
-	 * breaking. Pass `null` for `$parentUuid` to fetch root dashboards
-	 * (`parent_uuid IS NULL`). The query is user-agnostic — caller is
-	 * responsible for filtering visible-to-user results in the service
-	 * layer.
-	 *
-	 * @param string|null $parentUuid The parent UUID (null ⇒ root).
-	 *
-	 * @return Dashboard[] The direct children, ordered for tree display.
-	 * @spec   openspec/specs/dashboards/spec.md
-	 */
-	public function findByParent(?string $parentUuid): array {
-		$qb = $this->selectUnderParent(parentUuid: $parentUuid);
-
-		$qb->orderBy(sort: 'sort_order', order: 'ASC')
-			->addOrderBy(sort: 'name', order: 'ASC');
-
-		return $this->findEntities(query: $qb);
-	}//end findByParent()
-
-	/**
-	 * Find a single child by `(parent_uuid, slug)` (REQ-DASH-024,
-	 * REQ-DASH-027).
-	 *
-	 * Used by the path resolver to walk the tree segment by segment.
-	 * Returns `null` when no row matches — the resolver translates that
-	 * into a 404 to the caller. Slug comparison is case-insensitive
-	 * (slugs are stored lowercase by `SlugGenerator::slugify()` but
-	 * `LOWER(slug)` keeps stale rows uppercased pre-migration matching
-	 * predictably).
-	 *
-	 * @param string|null $parentUuid The parent UUID, or null for root.
-	 * @param string $slug The slug to look up (case folded).
-	 *
-	 * @return Dashboard|null The matching child, or null when not found.
-	 * @spec   openspec/specs/dashboards/spec.md
-	 */
-	public function findChildBySlug(
-		?string $parentUuid,
-		string $slug,
-	): ?Dashboard {
-		$qb = $this->selectUnderParent(parentUuid: $parentUuid);
-
-		$qb->andWhere(
-			$qb->expr()->eq(
-				x: $qb->func()->lower('slug'),
-				y: $qb->createNamedParameter(value: strtolower($slug))
-			)
-		)->setMaxResults(maxResults: 1);
-
-		$cursor = $qb->executeQuery();
-		$row = $cursor->fetch();
-		$cursor->closeCursor();
-
-		if ($row === false) {
-			return null;
-		}
-
-		return Dashboard::fromRow($row);
-	}//end findChildBySlug()
-
-	/**
-	 * `SELECT *` limited to the children of a parent (or the roots for NULL).
-	 *
-	 * @param string|null $parentUuid The parent UUID, or null for root.
-	 *
-	 * @return IQueryBuilder The query, ready for more conditions.
-	 */
-	private function selectUnderParent(?string $parentUuid): IQueryBuilder {
-		$qb = $this->db->getQueryBuilder();
-		$qb->select('*')
-			->from(from: $this->getTableName());
-
-		if ($parentUuid === null) {
-			$qb->where($qb->expr()->isNull(x: 'parent_uuid'));
-		}
-
-		if ($parentUuid !== null) {
-			$qb->where(
-				$qb->expr()->eq(
-					x: 'parent_uuid',
-					y: $qb->createNamedParameter(value: $parentUuid)
-				)
-			);
-		}
-
-		return $qb;
-	}//end selectUnderParent()
-
-	/**
-	 * Count direct children of a parent dashboard.
-	 *
-	 * Used by the cascade-delete guard (REQ-DASH-030) to populate the
-	 * 409 response body without materialising every child entity.
-	 *
-	 * @param string $parentUuid The parent UUID.
-	 *
-	 * @return int The number of direct children.
-	 * @spec   openspec/specs/dashboards/spec.md
-	 */
-	public function countChildrenByParent(string $parentUuid): int {
-		return $this->countWhere(match: ['parent_uuid' => $parentUuid]);
-	}//end countChildrenByParent()
-
-	/**
-	 * Walk the ancestor chain upward from a child dashboard (REQ-DASH-025).
-	 *
-	 * Returns the ancestor entities in **root-first** order (so the
-	 * caller can append the child itself to build a breadcrumb list
-	 * without re-sorting). The walk hard-stops at
-	 * {@see Dashboard::MAX_DEPTH} hops to defend against pre-existing
-	 * malformed cycles surviving from before the cycle guard shipped.
-	 *
-	 * @param string $uuid The child dashboard UUID.
-	 *
-	 * @return Dashboard[] The ancestor entities ordered root → parent
-	 *                     (the child itself is NOT included).
-	 * @spec   openspec/specs/dashboards/spec.md
-	 */
-	public function findAncestors(string $uuid): array {
-		$ancestors = [];
-		$cursor = $uuid;
-
-		for ($i = 0; $i < Dashboard::MAX_DEPTH; $i++) {
-			try {
-				$current = $this->findByUuid(uuid: $cursor);
-			} catch (DoesNotExistException) {
-				break;
-			}
-
-			$parent = $current->getParentUuid();
-			if ($parent === null || $parent === '') {
-				break;
-			}
-
-			try {
-				$parentEntity = $this->findByUuid(uuid: $parent);
-			} catch (DoesNotExistException) {
-				break;
-			}
-
-			// Prepend so the final list is root-first.
-			array_unshift($ancestors, $parentEntity);
-			$cursor = $parent;
-		}//end for
-
-		return $ancestors;
-	}//end findAncestors()
-
-	/**
-	 * Walk every descendant of an ancestor dashboard.
-	 *
-	 * Implements iterative breadth-first traversal capped at
-	 * {@see Dashboard::MAX_DEPTH} hops below the ancestor. Used by the
-	 * cascade-delete path (REQ-DASH-030) and by the cycle-detection
-	 * guard (REQ-DASH-028) when the proposed parent is the dashboard
-	 * itself or a known descendant.
-	 *
-	 * @param string $ancestorUuid The ancestor dashboard UUID.
-	 *
-	 * @return Dashboard[] Every descendant dashboard, breadth-first.
-	 * @spec   openspec/specs/dashboards/spec.md
-	 */
-	public function findDescendants(string $ancestorUuid): array {
-		$descendants = [];
-		$frontier = [$ancestorUuid];
-
-		// Cap iterations at MAX_DEPTH as a belt-and-braces guard against
-		// pre-existing malformed cycles surviving from before the cycle
-		// guard shipped — the for limit is the explicit defence.
-		for ($depth = 0; $depth < Dashboard::MAX_DEPTH; $depth++) {
-			if (count($frontier) === 0) {
-				break;
-			}
-
-			$next = [];
-			foreach ($frontier as $parentUuid) {
-				$children = $this->findByParent(parentUuid: $parentUuid);
-				foreach ($children as $child) {
-					$descendants[] = $child;
-					$childUuid = $child->getUuid();
-					if ($childUuid !== null && $childUuid !== '') {
-						$next[] = $childUuid;
-					}
-				}
-			}
-
-			$frontier = $next;
-		}
-
-		return $descendants;
-	}//end findDescendants()
 
 	/**
 	 * Find every scheduled dashboard whose `publishAt` is past-due.
@@ -819,15 +609,7 @@ class DashboardMapper extends QBMapper {
 		$qb = $this->selectWhere(match: ['user_id' => $userId, 'uuid' => $uuid, 'type' => Dashboard::TYPE_USER]);
 		$qb->setMaxResults(maxResults: 1);
 
-		$cursor = $qb->executeQuery();
-		$row = $cursor->fetch();
-		$cursor->closeCursor();
-
-		if ($row === false) {
-			return null;
-		}
-
-		return Dashboard::fromRow($row);
+		return $this->firstDashboard(qb: $qb);
 	}//end findOwnedByUserAndUuid()
 
 	/**

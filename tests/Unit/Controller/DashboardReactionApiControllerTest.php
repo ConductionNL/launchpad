@@ -178,6 +178,27 @@ class DashboardReactionApiControllerTest extends TestCase {
 	}//end testRemoveReactionPropagatesForbiddenWhenActionDenied()
 
 	/**
+	 * Bob's DELETE of an emoji only alice reacted with removes nothing of
+	 * alice's: the service is asked for bob's own reaction, finds none,
+	 * and the answer is still 204.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-reactions/spec.md#scenario-user-cannot-remove-another-user-s-reaction
+	 */
+	public function testRemovingAnEmojiOnlyAnotherUserReactedWithIsAnIdempotent204(): void {
+		$this->reactionService
+			->expects($this->once())
+			->method('removeReaction')
+			->with('dash-123', 'bob', '❤️')
+			->willReturn(false);
+
+		$response = $this->makeController(userId: 'bob')->removeReaction(uuid: 'dash-123', emoji: '❤️');
+
+		$this->assertSame(expected: Http::STATUS_NO_CONTENT, actual: $response->getStatus());
+	}//end testRemovingAnEmojiOnlyAnotherUserReactedWithIsAnIdempotent204()
+
+	/**
 	 * M4: getReactorsByEmoji() must call requireAction with the correct action name.
 	 */
 	public function testGetReactorsByEmojiCallsRequireAction(): void {

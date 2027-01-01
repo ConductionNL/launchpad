@@ -47,6 +47,17 @@ class SftpUploaderTest extends TestCase {
 	 * @return SftpUploader
 	 */
 	private function uploader(array $system = []): SftpUploader {
+		return new SftpUploader($this->systemConfig(system: $system));
+	}//end uploader()
+
+	/**
+	 * A system config that answers with the given config.php values.
+	 *
+	 * @param array<string, mixed> $system The config.php values.
+	 *
+	 * @return IConfig
+	 */
+	private function systemConfig(array $system = []): IConfig {
 		$config = $this->createMock(IConfig::class);
 		$config->method('getSystemValueString')->willReturnCallback(
 			static fn (string $key, string $default = ''): string => (string)($system[$key] ?? $default)
@@ -54,8 +65,8 @@ class SftpUploaderTest extends TestCase {
 		$config->method('getSystemValue')->willReturnCallback(
 			static fn (string $key, mixed $default = ''): mixed => $system[$key] ?? $default
 		);
-		return new SftpUploader($config);
-	}//end uploader()
+		return $config;
+	}//end systemConfig()
 
 	/**
 	 * Without a proxy in config.php the transfer goes direct.
@@ -192,4 +203,73 @@ class SftpUploaderTest extends TestCase {
 
 		$this->assertSame(expected: $before, actual: $keyFiles());
 	}//end testAFailedTransferIsRefusedAndTheKeyFileRemoved()
+
+	/**
+	 * An upload sends the bytes, then measures the stored size with a body-less request.
+	 *
+	 * @return void
+	 */
+	public function testAnUploadSendsTheBytesAndMeasuresTheStoredSize(): void {
+		$uploader = new class ($this->systemConfig()) extends SftpUploader {
+
+			/**
+			 * @var list<array{options: array<int, mixed>, info: int|null, keyMode: int|null}>
+			 */
+			public array $calls = [];
+
+			protected function transfer(array $options, ?int $info=null): mixed {
+				$key = $options[CURLOPT_SSH_PRIVATE_KEYFILE] ?? null;
+				$this->calls[] = ['options' => $options, 'info' => $info, 'keyMode' => ($key === null) ? null : (fileperms($key) & 0777)];
+				return ($info === null) ? true : 5.0;
+			}
+		};
+
+		$size = $uploader->upload(
+			config: ['host' => 'h', 'username' => 'u', 'privateKey' => 'KEYDATA', 'hostKeySha256' => 'abc'],
+			artefact: new RenderResult(format: 'csv', filename: 'a.csv', content: 'hello')
+		);
+
+		$this->assertSame(expected: 5, actual: $size);
+		$this->assertCount(expectedCount: 2, haystack: $uploader->calls);
+		$this->assertTrue(condition: $uploader->calls[0]['options'][CURLOPT_UPLOAD]);
+		$this->assertSame(expected: 5, actual: $uploader->calls[0]['options'][CURLOPT_INFILESIZE]);
+		$this->assertTrue(condition: $uploader->calls[1]['options'][CURLOPT_NOBODY]);
+		$this->assertSame(expected: CURLINFO_CONTENT_LENGTH_DOWNLOAD, actual: $uploader->calls[1]['info']);
+		$this->assertSame(expected: 0600, actual: $uploader->calls[0]['keyMode']);
+		$this->assertFalse(condition: file_exists($uploader->calls[0]['options'][CURLOPT_SSH_PRIVATE_KEYFILE]));
+	}//end testAnUploadSendsTheBytesAndMeasuresTheStoredSize()
+
+	/**
+	 * A stored size that differs from the sent one is refused, and no key file is written without a key.
+	 *
+	 * @return void
+	 */
+	public function testADifferentStoredSizeIsRefused(): void {
+		$uploader = new class ($this->systemConfig()) extends SftpUploader {
+
+			/**
+			 * @var array<int, mixed>
+			 */
+			public array $first = [];
+
+			protected function transfer(array $options, ?int $info=null): mixed {
+				$this->first = ($this->first === []) ? $options : $this->first;
+				return ($info === null) ? true : 3.0;
+			}
+		};
+		$before = glob(sys_get_temp_dir() . '/lpk*') ?: [];
+
+		try {
+			$uploader->upload(
+				config: ['host' => 'h', 'username' => 'u', 'password' => 'p', 'privateKey' => '', 'hostKeySha256' => 'abc'],
+				artefact: new RenderResult(format: 'csv', filename: 'a.csv', content: 'hello')
+			);
+			$this->fail('expected a refusal');
+		} catch (DeliveryException $e) {
+			$this->assertSame(expected: 'The server reports 3 bytes for a.csv, expected 5', actual: $e->getMessage());
+		}
+
+		$this->assertArrayNotHasKey(key: CURLOPT_SSH_PRIVATE_KEYFILE, array: $uploader->first);
+		$this->assertSame(expected: $before, actual: glob(sys_get_temp_dir() . '/lpk*') ?: []);
+	}//end testADifferentStoredSizeIsRefused()
 }//end class

@@ -402,8 +402,12 @@ class HealthPingServiceTest extends TestCase {
 
 		foreach (['transport failure', 'wrong status'] as $failure) {
 			$this->expireCacheEntryFor(placementId: 30);
-			$lastKnown = (new \DateTime('@' . json_decode($this->cache->get('badge_30'), true)['checkedAtTs']))->format(DATE_ATOM);
+			$entry = json_decode($this->cache->get('badge_30'), true);
+			$entry['latencyMs'] = 777;
+			$this->cache->set('badge_30', json_encode($entry));
+			$lastKnown = (new \DateTime('@' . $entry['checkedAtTs']))->format(DATE_ATOM);
 			$failed = $this->service->resolveForPlacement(placementId: 30);
+			$this->assertSame(777, $failed['latencyMs'], $failure . ': with its own latency');
 			$this->assertSame('online', $failed['state'], $failure . ': the last-known state is served');
 			$this->assertSame($lastKnown, $failed['checkedAt'], $failure . ': with its own check time');
 			$this->assertTrue($failed['stale'], $failure);

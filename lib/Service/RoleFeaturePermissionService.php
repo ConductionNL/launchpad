@@ -26,16 +26,12 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
-use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\RoleFeaturePermission;
 use OCA\LaunchPad\Db\RoleFeaturePermissionMapper;
 use OCA\LaunchPad\Db\RoleLayoutDefault;
 use OCA\LaunchPad\Db\RoleLayoutDefaultMapper;
-use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IGroupManager;
 use OCP\IUserManager;
 
@@ -151,142 +147,9 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function savePermission(array $data): RoleFeaturePermission {
-		$groupId = (string)($data['groupId'] ?? '');
-		if ($groupId === '') {
-			throw new InvalidArgumentException(message: 'groupId is required');
-		}
-
 		$this->allowedByUser = [];
-		$entity = $this->resolvePermissionEntity(groupId: $groupId);
-		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
-
-		$this->applyPermissionCopy(entity: $entity, data: $data);
-		$this->applyPermissionWidgetLists(entity: $entity, data: $data);
-
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$entity->setUpdatedAt((new DateTime())->format(format: 'c'));
-
-		// Entity::getId() can return null when the row hasn't been
-		// persisted yet (REQ-RFP-007 — upsert semantics). PHPStan's
-		// PHPDoc says `int` but the runtime allows null until insert.
-		// @phpstan-ignore-next-line identical.alwaysFalse — null on insert, ok.
-		if ($entity->getId() === null) {
-			return $this->permissionMapper->insert(entity: $entity);
-		}
-
-		return $this->permissionMapper->update(entity: $entity);
+		return $this->permissions()->save(data: $data);
 	}//end savePermission()
-
-	/**
-	 * Load the existing permission row for a group, or mint a fresh one.
-	 *
-	 * A miss is the insert half of the upsert (REQ-RFP-007): the new
-	 * entity is stamped with `createdAt` and the group key so the caller
-	 * only has to apply the submitted fields.
-	 *
-	 * @param string $groupId The group key.
-	 *
-	 * @return RoleFeaturePermission The existing or freshly minted row.
-	 */
-	private function resolvePermissionEntity(string $groupId): RoleFeaturePermission {
-		try {
-			return $this->permissionMapper->findByGroupId(groupId: $groupId);
-		} catch (DoesNotExistException $e) {
-			$entity = new RoleFeaturePermission();
-			$now = (new DateTime())->format(format: 'c');
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setCreatedAt($now);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setGroupId($groupId);
-			return $entity;
-		}
-	}//end resolvePermissionEntity()
-
-	/**
-	 * Apply the human-facing name/description fields when submitted.
-	 *
-	 * Both use `array_key_exists` so an omitted key leaves the stored
-	 * value alone while an explicit null clears the description.
-	 *
-	 * @param RoleFeaturePermission $entity The row being upserted.
-	 * @param array $data The submitted permission data.
-	 *
-	 * @return void
-	 */
-	private function applyPermissionCopy(
-		RoleFeaturePermission $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'name', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setName((string)$data['name']);
-		}
-
-		if (array_key_exists(key: 'description', array: $data) === true) {
-			$description = null;
-			if ($data['description'] !== null) {
-				$description = (string)$data['description'];
-			}
-
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setDescription($description);
-		}
-	}//end applyPermissionCopy()
-
-	/**
-	 * Apply the JSON-encoded widget allow/deny lists and priority weights.
-	 *
-	 * The two widget lists are re-indexed with `array_values()` so they
-	 * always encode as a JSON array; `priorityWeights` is a keyed map and
-	 * is encoded as-is.
-	 *
-	 * @param RoleFeaturePermission $entity The row being upserted.
-	 * @param array $data The submitted permission data.
-	 *
-	 * @return void
-	 */
-	private function applyPermissionWidgetLists(
-		RoleFeaturePermission $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'allowedWidgets', array: $data) === true) {
-			$allowed = self::normaliseArrayPayload(data: $data, key: 'allowedWidgets');
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setAllowedWidgets(json_encode(value: array_values(array: $allowed)));
-		}
-
-		if (array_key_exists(key: 'deniedWidgets', array: $data) === true) {
-			$denied = self::normaliseArrayPayload(data: $data, key: 'deniedWidgets');
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setDeniedWidgets(json_encode(value: array_values(array: $denied)));
-		}
-
-		if (array_key_exists(key: 'priorityWeights', array: $data) === true) {
-			$weights = self::normaliseArrayPayload(data: $data, key: 'priorityWeights');
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setPriorityWeights(json_encode(value: $weights));
-		}
-	}//end applyPermissionWidgetLists()
-
-	/**
-	 * Read an array-typed payload key, defaulting a non-array to `[]`.
-	 *
-	 * Clients occasionally submit a scalar or null for a list field; the
-	 * empty array keeps the JSON column well-formed instead of storing
-	 * `"null"` or a coerced scalar.
-	 *
-	 * @param array $data The submitted data.
-	 * @param string $key The key to read.
-	 *
-	 * @return array The array value, or [] when the value is not an array.
-	 */
-	private static function normaliseArrayPayload(array $data, string $key): array {
-		if (is_array(value: $data[$key]) === true) {
-			return $data[$key];
-		}
-
-		return [];
-	}//end normaliseArrayPayload()
 
 	/**
 	 * Delete a RoleFeaturePermission row by id.
@@ -295,14 +158,11 @@ class RoleFeaturePermissionService {
 	 *
 	 * @return void
 	 *
-	 * @throws DoesNotExistException When the row does not exist.
-	 *
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function deletePermission(int $id): void {
 		$this->allowedByUser = [];
-		$entity = $this->permissionMapper->find(id: $id);
-		$this->permissionMapper->delete(entity: $entity);
+		$this->permissions()->delete(id: $id);
 	}//end deletePermission()
 
 	/**
@@ -315,168 +175,8 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function saveLayoutDefault(array $data): RoleLayoutDefault {
-		$groupId = (string)($data['groupId'] ?? '');
-		$widgetId = (string)($data['widgetId'] ?? '');
-		if ($groupId === '' || $widgetId === '') {
-			throw new InvalidArgumentException(
-				message: 'groupId and widgetId are required'
-			);
-		}
-
-		$entity = $this->resolveLayoutDefaultEntity(
-			groupId: $groupId,
-			widgetId: $widgetId
-		);
-		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
-
-		$this->applyLayoutDefaultCopy(entity: $entity, data: $data);
-		$this->applyLayoutDefaultGeometry(entity: $entity, data: $data);
-		$this->applyLayoutDefaultOrdering(entity: $entity, data: $data);
-
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$entity->setUpdatedAt((new DateTime())->format(format: 'c'));
-
-		// Same upsert semantics as above — null-on-insert tolerated.
-		// @phpstan-ignore-next-line identical.alwaysFalse — null on insert, ok.
-		if ($entity->getId() === null) {
-			return $this->defaultMapper->insert(entity: $entity);
-		}
-
-		return $this->defaultMapper->update(entity: $entity);
+		return $this->layouts()->save(data: $data);
 	}//end saveLayoutDefault()
-
-	/**
-	 * Load the existing layout default for a `(groupId, widgetId)` pair,
-	 * or mint a fresh one.
-	 *
-	 * A miss is the insert half of the upsert: the new entity is stamped
-	 * with `createdAt` and both key columns so the caller only has to
-	 * apply the submitted fields.
-	 *
-	 * @param string $groupId The group key.
-	 * @param string $widgetId The widget key.
-	 *
-	 * @return RoleLayoutDefault The existing or freshly minted row.
-	 */
-	private function resolveLayoutDefaultEntity(
-		string $groupId,
-		string $widgetId,
-	): RoleLayoutDefault {
-		try {
-			return $this->defaultMapper->findByGroupAndWidget(
-				groupId: $groupId,
-				widgetId: $widgetId
-			);
-		} catch (DoesNotExistException $e) {
-			$entity = new RoleLayoutDefault();
-			$now = (new DateTime())->format(format: 'c');
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setCreatedAt($now);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setGroupId($groupId);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setWidgetId($widgetId);
-			return $entity;
-		}
-	}//end resolveLayoutDefaultEntity()
-
-	/**
-	 * Apply the human-facing name/description fields when submitted.
-	 *
-	 * Both use `array_key_exists` so an omitted key leaves the stored
-	 * value alone while an explicit null clears the description.
-	 *
-	 * @param RoleLayoutDefault $entity The row being upserted.
-	 * @param array $data The submitted layout default data.
-	 *
-	 * @return void
-	 */
-	private function applyLayoutDefaultCopy(
-		RoleLayoutDefault $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'name', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setName((string)$data['name']);
-		}
-
-		if (array_key_exists(key: 'description', array: $data) === true) {
-			$description = null;
-			if ($data['description'] !== null) {
-				$description = (string)$data['description'];
-			}
-
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setDescription($description);
-		}
-	}//end applyLayoutDefaultCopy()
-
-	/**
-	 * Apply the grid geometry fields when submitted.
-	 *
-	 * Width and height are floored at 1 — a zero or negative span would
-	 * make the widget unrenderable on the grid.
-	 *
-	 * @param RoleLayoutDefault $entity The row being upserted.
-	 * @param array $data The submitted layout default data.
-	 *
-	 * @return void
-	 */
-	private function applyLayoutDefaultGeometry(
-		RoleLayoutDefault $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'gridX', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setGridX((int)$data['gridX']);
-		}
-
-		if (array_key_exists(key: 'gridY', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setGridY((int)$data['gridY']);
-		}
-
-		if (array_key_exists(key: 'gridWidth', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setGridWidth(max(1, (int)$data['gridWidth']));
-		}
-
-		if (array_key_exists(key: 'gridHeight', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setGridHeight(max(1, (int)$data['gridHeight']));
-		}
-	}//end applyLayoutDefaultGeometry()
-
-	/**
-	 * Apply the ordering and compulsory-placement fields when submitted.
-	 *
-	 * `isCompulsory` is normalised to the canonical 0/1 column value so
-	 * any truthy shape the client sends lands consistently.
-	 *
-	 * @param RoleLayoutDefault $entity The row being upserted.
-	 * @param array $data The submitted layout default data.
-	 *
-	 * @return void
-	 */
-	private function applyLayoutDefaultOrdering(
-		RoleLayoutDefault $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'sortOrder', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setSortOrder((int)$data['sortOrder']);
-		}
-
-		if (array_key_exists(key: 'isCompulsory', array: $data) === true) {
-			$isCompulsory = 0;
-			if ((bool)$data['isCompulsory'] === true) {
-				$isCompulsory = 1;
-			}
-
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setIsCompulsory($isCompulsory);
-		}
-	}//end applyLayoutDefaultOrdering()
 
 	/**
 	 * Delete a RoleLayoutDefault row by id.
@@ -485,13 +185,10 @@ class RoleFeaturePermissionService {
 	 *
 	 * @return void
 	 *
-	 * @throws DoesNotExistException When the row does not exist.
-	 *
 	 * @spec openspec/specs/admin-roles/spec.md
 	 */
 	public function deleteLayoutDefault(int $id): void {
-		$entity = $this->defaultMapper->find(id: $id);
-		$this->defaultMapper->delete(entity: $entity);
+		$this->layouts()->delete(id: $id);
 	}//end deleteLayoutDefault()
 
 	/**
@@ -545,13 +242,13 @@ class RoleFeaturePermissionService {
 
 		$userGroups = $this->groupIdsForUser(userId: $userId);
 		if ($userGroups === []) {
-			return $this->fallbackAllowedWidgets();
+			return $this->permissions()->fallbackAllowedWidgets();
 		}
 
 		$resolved = $this->resolveGroupOrderWidgets(userGroups: $userGroups);
 		if ($resolved === null) {
 			// No group_order match — try the explicit 'default' row.
-			return $this->fallbackAllowedWidgets();
+			return $this->permissions()->fallbackAllowedWidgets();
 		}
 
 		$effective = array_values(
@@ -574,46 +271,18 @@ class RoleFeaturePermissionService {
 	 *                                                   sets, or null on no match.
 	 */
 	private function resolveGroupOrderWidgets(array $userGroups): ?array {
-		$groupOrder = $this->adminSettings->getGroupOrder();
-		$base = null;
-		$allowed = [];
-		$denied = [];
-
-		// Pre-fetch all RoleFeaturePermission rows for the user's groups (one query).
-		$rows = $this->permissionMapper->findByGroupIds(groupIds: $userGroups);
-		$byGid = [];
-		foreach ($rows as $row) {
-			$byGid[$row->getGroupId()] = $row;
+		$rows = $this->rowsInGroupOrder(userGroups: $userGroups);
+		if ($rows === []) {
+			return null;
 		}
 
-		foreach ($groupOrder as $gid) {
-			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
-			if ($matchesUser === false || array_key_exists(key: $gid, array: $byGid) === false) {
-				continue;
-			}
-
-			$row = $byGid[$gid];
-			$rowAllow = $row->getAllowedWidgetsDecoded();
-			$rowDeny = $row->getDeniedWidgetsDecoded();
-			$isFirstMatch = ($base === null);
-			if ($isFirstMatch === true) {
-				$base = true;
-				$allowed = $rowAllow;
-			}
-
-			if ($isFirstMatch === false) {
-				$allowed = array_values(
-					array: array_unique(array: array_merge($allowed, $rowAllow))
-				);
-			}
-
-			$denied = array_values(
-				array: array_unique(array: array_merge($denied, $rowDeny))
-			);
-		}//end foreach
-
-		if ($base === null) {
-			return null;
+		// The first matching group sets the allow list; later ones extend it.
+		$allowed = $rows[0]->getAllowedWidgetsDecoded();
+		$union   = static fn (array $first, array $second): array => array_values(array: array_unique(array: array_merge($first, $second)));
+		$denied  = $union(first: [], second: $rows[0]->getDeniedWidgetsDecoded());
+		foreach (array_slice($rows, 1) as $row) {
+			$allowed = $union(first: $allowed, second: $row->getAllowedWidgetsDecoded());
+			$denied  = $union(first: $denied, second: $row->getDeniedWidgetsDecoded());
 		}
 
 		return [
@@ -621,6 +290,32 @@ class RoleFeaturePermissionService {
 			'denied' => $denied,
 		];
 	}//end resolveGroupOrderWidgets()
+
+	/**
+	 * The permission rows of the groups the user belongs to, in the admin's group order.
+	 *
+	 * @param array<int, string> $userGroups The user's group ids.
+	 *
+	 * @return list<RoleFeaturePermission> The matching rows, first match first.
+	 */
+	private function rowsInGroupOrder(array $userGroups): array {
+		$byGid = [];
+		foreach ($this->permissionMapper->findByGroupIds(groupIds: $userGroups) as $row) {
+			$byGid[$row->getGroupId()] = $row;
+		}
+
+		$rows  = [];
+		foreach ($this->adminSettings->getGroupOrder() as $gid) {
+			$matchesUser = in_array(needle: $gid, haystack: $userGroups, strict: true);
+			if ($matchesUser === false || array_key_exists(key: $gid, array: $byGid) === false) {
+				continue;
+			}
+
+			$rows[] = $byGid[$gid];
+		}
+
+		return $rows;
+	}//end rowsInGroupOrder()
 
 	/**
 	 * Check whether a specific widget is allowed for the given user.
@@ -650,7 +345,7 @@ class RoleFeaturePermissionService {
 
 		// REQ-TTL-003: every dashboard has its title, whatever the role; the
 		// active filters show only what the reader set.
-		return in_array(needle: $widgetId, haystack: [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS], strict: true);
+		return in_array(needle: $widgetId, haystack: $this->permissions()->withExemptWidgets(allowed: $allowed), strict: true);
 	}//end isWidgetAllowed()
 
 	/**
@@ -674,7 +369,7 @@ class RoleFeaturePermissionService {
 		}
 
 		// REQ-TTL-003: no role hides the title widget, nor the active filters.
-		$allowed = [...$allowed, ...WidgetPlacement::ROLE_EXEMPT_WIDGET_IDS];
+		$allowed = $this->permissions()->withExemptWidgets(allowed: $allowed);
 		foreach ($placements as $index => $placement) {
 			$widgetId = (string)($placement['widgetId'] ?? '');
 			if (str_starts_with(haystack: $widgetId, needle: 'tile-') === true) {
@@ -707,48 +402,15 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function hasRoleLayoutDefaultsFor(string $userId): bool {
-		return ($this->resolveLayoutDefaultsFor(userId: $userId) !== []);
+		return $this->layouts()->hasDefaultsFor(userId: $userId);
 	}//end hasRoleLayoutDefaultsFor()
-
-	/**
-	 * The RoleLayoutDefault rows that apply to this user, in seeding order.
-	 *
-	 * @param string $userId The user.
-	 *
-	 * @return array<int, \OCA\LaunchPad\Db\RoleLayoutDefault> The rows, or an empty array.
-	 *
-	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
-	 */
-	private function resolveLayoutDefaultsFor(string $userId): array {
-		$userGroups = $this->groupIdsForUser(userId: $userId);
-		if ($userGroups === []) {
-			return [];
-		}
-
-		foreach ($this->adminSettings->getGroupOrder() as $gid) {
-			if (in_array(needle: $gid, haystack: $userGroups, strict: true) === false) {
-				continue;
-			}
-
-			$defaults = $this->defaultMapper->findByGroupId(groupId: $gid);
-			if (count(value: $defaults) > 0) {
-				return $defaults;
-			}
-		}
-
-		return [];
-	}//end resolveLayoutDefaultsFor()
 
 	/**
 	 * Seed the default layout for a freshly created dashboard from the
 	 * RoleLayoutDefault rows attached to the user's primary group.
 	 *
-	 * No-op when the dashboard already has placements (REQ-RFP-002 scenario 3
-	 * — never overwrite personal customisations). The title widget every new
-	 * dashboard gets (REQ-TTL-002) does not count: the defaults go under it.
-	 *
-	 * Resolves the user's primary group by walking `group_order` and taking
-	 * the first match that has at least one RoleLayoutDefault row.
+	 * No-op when the dashboard already has placements (REQ-RFP-002 scenario 3,
+	 * never overwrite personal customisations).
 	 *
 	 * @param string $userId The user's UID.
 	 * @param Dashboard $dashboard The dashboard to seed (must already exist).
@@ -759,83 +421,31 @@ class RoleFeaturePermissionService {
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function seedLayoutFromRoleDefaults(string $userId, Dashboard $dashboard): int {
-		$existing = $this->placementMapper->findByDashboardId(
-			dashboardId: $dashboard->getId()
-		);
-		$firstRow = 0;
-		foreach ($existing as $placement) {
-			if ($placement->isTitleWidget() === false) {
-				return 0;
-			}
-
-			$firstRow = max($firstRow, (int) $placement->getGridY() + (int) $placement->getGridHeight());
-		}
-
-		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
-		if ($defaults === []) {
-			return 0;
-		}
-
-		$created = 0;
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		foreach ($defaults as $default) {
-			$placement = new WidgetPlacement();
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setDashboardId($dashboard->getId());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setWidgetId($default->getWidgetId());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridX($default->getGridX());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridY($default->getGridY() + $firstRow);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridWidth($default->getGridWidth());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setGridHeight($default->getGridHeight());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setSortOrder($default->getSortOrder());
-			// REQ-RFP-002: isCompulsory is part of the layout the admin
-			// defined, and it was dropped here, so a compulsory role widget
-			// seeded as removable. The scenario names it explicitly.
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsCompulsory($default->getIsCompulsory());
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setShowTitle(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setIsVisible(1);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setCreatedAt($now);
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$placement->setUpdatedAt($now);
-
-			$this->placementMapper->insert(entity: $placement);
-			$created++;
-		}//end foreach
-
-		return $created;
+		return $this->layouts()->seed(userId: $userId, dashboard: $dashboard);
 	}//end seedLayoutFromRoleDefaults()
 
 	/**
-	 * Look up `default` RoleFeaturePermission row when no user-group match
-	 * occurred. Returns null when there is no `default` row.
+	 * The layout default writer and seeder over this service's mappers and group lookup.
 	 *
-	 * @return array|null The allowed widget list from the default row.
+	 * @return RoleLayoutDefaults The layout defaults.
 	 */
-	private function fallbackAllowedWidgets(): ?array {
-		try {
-			$row = $this->permissionMapper->findByGroupId(
-				groupId: RoleFeaturePermission::GROUP_DEFAULT
-			);
-		} catch (DoesNotExistException $e) {
-			return null;
-		}
+	private function layouts(): RoleLayoutDefaults {
+		return new RoleLayoutDefaults(
+			defaultMapper: $this->defaultMapper,
+			placementMapper: $this->placementMapper,
+			adminSettings: $this->adminSettings,
+			groupIds: $this->groupIdsForUser(...),
+		);
+	}//end layouts()
 
-		$allowed = $row->getAllowedWidgetsDecoded();
-		$denied = $row->getDeniedWidgetsDecoded();
-		$eff = array_values(array: array_diff($allowed, $denied));
-		sort(array: $eff);
-		return $eff;
-	}//end fallbackAllowedWidgets()
+	/**
+	 * The permission writer over this service's mapper.
+	 *
+	 * @return RolePermissions The permissions.
+	 */
+	private function permissions(): RolePermissions {
+		return new RolePermissions(permissionMapper: $this->permissionMapper);
+	}//end permissions()
 
 	/**
 	 * Pull the list of group IDs a user belongs to. Wraps `IGroupManager`.
@@ -857,28 +467,4 @@ class RoleFeaturePermissionService {
 
 		return $this->adminTemplateService->getUserGroupIdsFor(userId: $userId);
 	}//end groupIdsForUser()
-	/**
-	 * Refuse a new row that carries no `name`.
-	 *
-	 * `name` is NOT NULL with no default in both tables, and the spec lists it
-	 * as required. The copy helpers set it only when the payload carries it, so
-	 * a new row without it used to reach the database with the column missing
-	 * and fail there with SQLSTATE 23502, which the API reported as a bare
-	 * "Operation failed". An existing row keeps its stored name, and an empty
-	 * string is still accepted, as the admin editors send one.
-	 *
-	 * @param bool                 $isNew Whether the save will INSERT.
-	 * @param array<string, mixed> $data  The request payload.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When a new row carries no name.
-	 *
-	 * @spec openspec/specs/role-feature-permissions/spec.md
-	 */
-	private function requireNameForNewRow(bool $isNew, array $data): void {
-		if ($isNew === true && array_key_exists(key: 'name', array: $data) === false) {
-			throw new InvalidArgumentException(message: 'name is required');
-		}
-	}//end requireNameForNewRow()
 }//end class

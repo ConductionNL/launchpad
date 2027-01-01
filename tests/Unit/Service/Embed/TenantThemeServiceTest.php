@@ -175,8 +175,26 @@ class TenantThemeServiceTest extends TestCase {
 		$this->assertNotNull($service->getTheme(id: 'obj-1'));
 
 		$this->assertSame(['deleted' => true, 'tokenCount' => 0], $service->deleteTheme(id: 'obj-2'));
-		$this->assertSame(['deleted' => true, 'tokenCount' => 2], $service->deleteTheme(id: 'obj-1', force: true));
+		$this->assertSame(['deleted' => true, 'tokenCount' => 2], $service->forceDeleteTheme(id: 'obj-1'));
 		$this->assertNull($service->getTheme(id: 'obj-1'));
 		$this->assertNull($service->deleteTheme(id: 'obj-1'));
 	}//end testDeleteKeepsAThemeInUseUnlessForced()
+
+	/**
+	 * A forced delete looks the theme up once: the existence check, the token count, the delete.
+	 *
+	 * @return void
+	 */
+	public function testForceDeleteLooksTheThemeUpOnce(): void {
+		$service = $this->service();
+		$service->createTheme(input: self::ZEIST, userId: 'admin');
+		$this->objects->calls = [];
+
+		$service->forceDeleteTheme(id: 'obj-1');
+
+		$this->assertSame(
+			['search launchpad/tenant_theme', 'search launchpad/embed_token', 'delete launchpad/tenant_theme system'],
+			$this->objects->calls
+		);
+	}//end testForceDeleteLooksTheThemeUpOnce()
 }//end class

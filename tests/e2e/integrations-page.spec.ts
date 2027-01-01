@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -36,6 +36,7 @@
  * @e2e app-connections::a-saved-registry-url-reads-configured
  * @e2e app-connections::a-registry-that-cannot-be-reached-reads-error
  */
+
 import type { APIRequestContext, Page } from '@playwright/test'
 
 import { expect, request, test } from '@playwright/test'

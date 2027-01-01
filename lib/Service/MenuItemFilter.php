@@ -159,26 +159,70 @@ class MenuItemFilter {
 			return $placement;
 		}
 
-		if (($placement['widgetId'] ?? null) === self::MENU_WIDGET && is_array($content['items'] ?? null) === true) {
-			$content['hasGroupItems'] = self::hasGroupItems(items: $content['items']);
-			$content['items']         = self::filterItems(items: $content['items'], groupIds: $groupIds);
+		if (($placement['widgetId'] ?? null) === self::MENU_WIDGET) {
+			$content = self::withMenuItems(content: $content, groupIds: $groupIds);
 		}
 
+		$placement['content'] = $this->withChildren(content: $content, groupIds: $groupIds);
+		return $placement;
+	}//end filterPlacement()
+
+	/**
+	 * A menu widget's content with its items filtered for the reader and
+	 * whether it had items for groups.
+	 *
+	 * @param array<string, mixed>    $content  The menu widget's content.
+	 * @param array<int, string>|null $groupIds The reader's group ids, null for a visitor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private static function withMenuItems(array $content, ?array $groupIds): array {
+		if (is_array($content['items'] ?? null) === false) {
+			return $content;
+		}
+
+		$content['hasGroupItems'] = self::hasGroupItems(items: $content['items']);
+		$content['items']         = self::filterItems(items: $content['items'], groupIds: $groupIds);
+		return $content;
+	}//end withMenuItems()
+
+	/**
+	 * A content with the placements it holds, directly or per tab, filtered.
+	 *
+	 * @param array<string, mixed>    $content  The placement's content.
+	 * @param array<int, string>|null $groupIds The reader's group ids, null for a visitor.
+	 *
+	 * @return array<string, mixed>
+	 */
+	private function withChildren(array $content, ?array $groupIds): array {
 		if (is_array($content['placements'] ?? null) === true) {
 			$content['placements'] = $this->filterChildren(children: $content['placements'], groupIds: $groupIds);
 		}
 
 		if (is_array($content['tabs'] ?? null) === true) {
-			foreach ($content['tabs'] as $at => $tab) {
-				if (is_array($tab) === true && is_array($tab['placements'] ?? null) === true) {
-					$content['tabs'][$at]['placements'] = $this->filterChildren(children: $tab['placements'], groupIds: $groupIds);
-				}
+			$content['tabs'] = $this->withTabChildren(tabs: $content['tabs'], groupIds: $groupIds);
+		}
+
+		return $content;
+	}//end withChildren()
+
+	/**
+	 * Tabs with the placements of each tab filtered.
+	 *
+	 * @param array<mixed>            $tabs     The tabs.
+	 * @param array<int, string>|null $groupIds The reader's group ids, null for a visitor.
+	 *
+	 * @return array<mixed>
+	 */
+	private function withTabChildren(array $tabs, ?array $groupIds): array {
+		foreach ($tabs as $at => $tab) {
+			if (is_array($tab) === true && is_array($tab['placements'] ?? null) === true) {
+				$tabs[$at]['placements'] = $this->filterChildren(children: $tab['placements'], groupIds: $groupIds);
 			}
 		}
 
-		$placement['content'] = $content;
-		return $placement;
-	}//end filterPlacement()
+		return $tabs;
+	}//end withTabChildren()
 
 	/**
 	 * Filter the child placements of a container or a tab.

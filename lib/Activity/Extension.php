@@ -278,6 +278,16 @@ class Extension implements IProvider {
 	 * @spec   openspec/specs/activity-feed-integration/spec.md
 	 */
 	public function getSubjectTemplates(): array {
+		return ($this->lifecycleTemplates() + $this->collaborationTemplates());
+	}//end getSubjectTemplates()
+
+	/**
+	 * Subject templates of the lifecycle events (created to scheduled).
+	 *
+	 * @return array<string, array{self: string, other: string}>
+	 * @spec   openspec/specs/activity-feed-integration/spec.md
+	 */
+	private function lifecycleTemplates(): array {
 		return [
 			self::EVENT_CREATED => [
 				'self' => 'You created dashboard {dashboard}',
@@ -303,6 +313,17 @@ class Extension implements IProvider {
 				'self' => 'You scheduled dashboard {dashboard}',
 				'other' => '{actor} scheduled dashboard {dashboard}',
 			],
+		];
+	}//end lifecycleTemplates()
+
+	/**
+	 * Subject templates of the sharing, discussion and access events.
+	 *
+	 * @return array<string, array{self: string, other: string}>
+	 * @spec   openspec/specs/activity-feed-integration/spec.md
+	 */
+	private function collaborationTemplates(): array {
+		return [
 			self::EVENT_SHARED => [
 				'self' => 'You shared dashboard {dashboard} with {recipient}',
 				'other' => '{actor} shared dashboard {dashboard} with you',

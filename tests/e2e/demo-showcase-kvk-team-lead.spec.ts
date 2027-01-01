@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -15,9 +15,10 @@
  *
  * The band's figures and the Doorlooptijd chart read dossiq cases, so this
  * file needs dossiq and the kvk example set. When dossiq is enabled it
- * installs the case type packages and the set itself (adopting the six
- * colleagues demo-seed-kvk-boards.spec.ts may have made) and loads the
- * kvk-boards seed in Dutch; without dossiq it skips and says so.
+ * installs the case type packages and the set itself (adopting the cast
+ * accounts demo-seed-kvk-boards.spec.ts and demo-seed-kvk-team-strip.spec.ts
+ * may have made) and loads the kvk-boards seed in Dutch; without dossiq it
+ * skips and says so.
  *
  * @e2e demo-data-showcases::doorlooptijd-notes
  * @spec openspec/specs/demo-data-showcases/spec.md
@@ -30,13 +31,20 @@ import { runOcc } from './support/occ.ts'
 const APP = '/index.php/apps/launchpad'
 const PASSWORD = 'Kvk-demo-e2e-2026!'
 const LEAD = 'ruud.hofstede'
-const COLLEAGUES = [
+// Every account of the kvk cast. The set refuses an existing account it is
+// not told to adopt, and then writes no account, group or object at all.
+const CAST = [
 	'ruud.hofstede',
 	'sanne.verhoeven',
 	'yusuf.demir',
 	'esmee.vos',
 	'bas.wolters',
 	'iris.brouwer',
+	'marco.hendriks',
+	'petra.kwakman',
+	'thomas.akkerman',
+	'noor.elidrissi',
+	'lotte.degraaf',
 ]
 const PACKAGES = [
 	'bezwaar-beroep',
@@ -62,12 +70,19 @@ test.beforeAll(async () => {
 		const packages = await runOcc('dossiq:package:install', ...PACKAGES)
 		expect(packages.code, packages.stdout + packages.stderr).toBe(0)
 		const adopt = []
-		for (const uid of COLLEAGUES) {
+		for (const uid of CAST) {
 			if ((await runOcc('user:info', uid)).code === 0) {
 				adopt.push(`--adopt=${uid}`)
 			}
 		}
-		await runOcc('openregister:example-set:install', 'kvk', ...adopt)
+		const install = await runOcc(
+			'openregister:example-set:install',
+			'kvk',
+			...adopt,
+		)
+		// Exit 1 is a refused set. The listing still reads "installed" then,
+		// because the set's registers were imported before the refusal.
+		expect(install.code, install.stdout + install.stderr).not.toBe(1)
 		const after = await runOcc('openregister:example-set:list')
 		if (!/^kvk \(installed/m.test(after.stdout)) {
 			unavailable = `the kvk example set did not install: ${after.stdout}`

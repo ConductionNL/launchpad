@@ -121,6 +121,17 @@ class ObjectRows {
 			return null;
 		}
 
+		return $this->toRows(found: $found);
+	}//end search()
+
+	/**
+	 * Turn the found objects into arrays, leaving out any that cannot be read.
+	 *
+	 * @param array<mixed> $found The objects the search returned.
+	 *
+	 * @return list<array<string, mixed>>
+	 */
+	private function toRows(array $found): array {
 		$rows = [];
 		foreach ($found as $object) {
 			$row = $this->toArray(object: $object);
@@ -130,7 +141,7 @@ class ObjectRows {
 		}
 
 		return $rows;
-	}//end search()
+	}//end toRows()
 
 	/**
 	 * Whether OpenRegister's object service is installed.

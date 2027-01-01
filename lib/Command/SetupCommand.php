@@ -35,7 +35,7 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Yaml\Exception\ParseException;
-use Symfony\Component\Yaml\Yaml;
+use Symfony\Component\Yaml\Parser;
 use Throwable;
 
 /**
@@ -124,6 +124,8 @@ class SetupCommand extends Command {
 	 * @param OutputInterface $output     CLI output.
 	 *
 	 * @return array<string, mixed>|null The parsed config, or null.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) Symfony's YAML component parses only through the static Yaml::parseFile.
 	 */
 	private function readConfig(string $configPath, OutputInterface $output): array|null {
 		$pathError = (new FileOptionCheck())->error(option: 'config', path: $configPath);
@@ -133,7 +135,7 @@ class SetupCommand extends Command {
 		}
 
 		try {
-			$config = Yaml::parseFile(filename: $configPath);
+			$config = (new Parser())->parseFile(filename: $configPath);
 		} catch (ParseException $e) {
 			$output->writeln(
 				messages: '<error>Invalid setup.yaml: ' . $e->getMessage() . '</error>'

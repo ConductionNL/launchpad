@@ -217,28 +217,99 @@ class ResourceController extends Controller {
 	 *
 	 * @throws FileTooLargeException When the reported upload size exceeds the cap.
 	 *
+	 * @spec openspec/specs/resource-uploads/spec.md
+	 */
+	protected function readUploadedFile(): ?array {
+		$raw = $this->singleUpload();
+		if ($raw === null) {
+			return null;
+		}
+
+		$tmp = $this->acceptedTmpPath(raw: $raw);
+		if ($tmp === null) {
+			return null;
+		}
+
+		return [
+			'name' => (string)($raw['name'] ?? ''),
+			'bytes' => (string)file_get_contents(filename: $tmp),
+		];
+	}//end readUploadedFile()
+
+	/**
+	 * The `file` multipart entry when it holds exactly one file, otherwise null.
+	 *
+	 * A multi-file `file[]` submission makes each entry an array (`error` and
+	 * `tmp_name` become arrays). This endpoint takes a single file, so that shape
+	 * is refused up front: casting an array to int or string later would emit an
+	 * "Array to string conversion" warning.
+	 *
+	 * @return array<string, mixed>|null The entry, or null.
+	 *
 	 * @SuppressWarnings(PHPMD.Superglobals) — required for multipart uploads.
 	 *
 	 * @spec openspec/specs/resource-uploads/spec.md
 	 */
-	protected function readUploadedFile(): ?array {
+	private function singleUpload(): ?array {
 		// @phpstan-ignore-next-line — superglobal access is mixed.
 		$raw = ($_FILES['file'] ?? null);
-		if (is_array(value: $raw) === false) {
+		if (is_array(value: $raw) === false || is_array(value: ($raw['error'] ?? null)) === true) {
 			return null;
 		}
 
-		// A multi-file `file[]` submission makes each entry an array
-		// (`error`/`tmp_name` become arrays). This endpoint takes a single
-		// file, so reject that shape up front — casting an array to int/string
-		// below would otherwise emit an "Array to string conversion" warning.
-		if (is_array(value: ($raw['error'] ?? null)) === true) {
+		return $raw;
+	}//end singleUpload()
+
+	/**
+	 * The temp path of an upload that may be read, or null when there is nothing to read.
+	 *
+	 * The reported size is a cheap pre-read cap, so a large file (allowed by a
+	 * generous upload_max_filesize) is refused before file_get_contents() pulls
+	 * it into memory; ResourceService::storeImageBytes() still checks the real
+	 * bytes. is_uploaded_file() guards against local-file inclusion through a
+	 * crafted tmp_name (the same defence as FilesWidgetService).
+	 *
+	 * @param array<string, mixed> $raw The single upload entry.
+	 *
+	 * @return string|null The temp path, or null.
+	 *
+	 * @throws FileTooLargeException When PHP or the reported size says the file is too large.
+	 *
+	 * @spec openspec/specs/resource-uploads/spec.md
+	 */
+	private function acceptedTmpPath(array $raw): ?string {
+		$tmp = $this->completedTmpPath(raw: $raw);
+		if ($tmp === null) {
 			return null;
 		}
 
+		if ((int)($raw['size'] ?? 0) > ResourceService::MAX_BYTES) {
+			throw new FileTooLargeException();
+		}
+
+		if (is_uploaded_file(filename: $tmp) === false) {
+			return null;
+		}
+
+		return $tmp;
+	}//end acceptedTmpPath()
+
+	/**
+	 * The temp path of an upload PHP completed, or null for a missing or failed upload.
+	 *
+	 * PHP refusing the file for its size (upload_max_filesize or the form's
+	 * MAX_FILE_SIZE) means a file too large, not a missing file.
+	 *
+	 * @param array<string, mixed> $raw The single upload entry.
+	 *
+	 * @return string|null The temp path, or null.
+	 *
+	 * @throws FileTooLargeException When PHP refused the file for its size.
+	 *
+	 * @spec openspec/specs/resource-uploads/spec.md
+	 */
+	private function completedTmpPath(array $raw): ?string {
 		$error = (int)($raw['error'] ?? UPLOAD_ERR_NO_FILE);
-		// PHP refused the file for its size (upload_max_filesize or the form's
-		// MAX_FILE_SIZE): that is a file too large, not a missing file.
 		if (in_array($error, [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], true) === true) {
 			throw new FileTooLargeException();
 		}
@@ -248,29 +319,8 @@ class ResourceController extends Controller {
 			return null;
 		}
 
-		// Cheap pre-read cap using PHP's reported upload size, so a large file
-		// (allowed by a generous upload_max_filesize) is rejected before it is
-		// pulled into memory by file_get_contents(). The authoritative check on
-		// the actual bytes still runs in ResourceService::storeImageBytes().
-		if ((int)($raw['size'] ?? 0) > ResourceService::MAX_BYTES) {
-			throw new FileTooLargeException();
-		}
-
-		// Assert the temp file came through a real PHP upload to prevent
-		// local-file-inclusion via a crafted tmp_name (mirrors the defence in
-		// FilesWidgetService). Without this, file_get_contents() below would
-		// read any path the superglobal points at.
-		if (is_uploaded_file(filename: $tmp) === false) {
-			return null;
-		}
-
-		$bytes = (string)file_get_contents(filename: $tmp);
-
-		return [
-			'name' => (string)($raw['name'] ?? ''),
-			'bytes' => $bytes,
-		];
-	}//end readUploadedFile()
+		return $tmp;
+	}//end completedTmpPath()
 
 	/**
 	 * Derive a declared image type from an uploaded filename's extension.

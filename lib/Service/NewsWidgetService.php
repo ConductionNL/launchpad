@@ -26,19 +26,11 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DOMDocument;
-use DOMNode;
-use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCA\LaunchPad\Service\Connection\ConnectionReporter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
-use OCP\ICache;
-use OCP\ICacheFactory;
 use Psr\Log\LoggerInterface;
-use SimpleXMLElement;
 use Throwable;
 
 /**
@@ -56,13 +48,6 @@ use Throwable;
 class NewsWidgetService {
 
 	/**
-	 * Default per-feed cache TTL in seconds (60 minutes). Overridden at
-	 * runtime by the app-config key
-	 * `launchpad.news_widget_feed_cache_ttl_seconds`.
-	 */
-	private const DEFAULT_CACHE_TTL = 3600;
-
-	/**
 	 * Hard ceiling on the per-request item count. Server-side cap that
 	 * enforces a safety rail regardless of client-supplied `limit` —
 	 * see design D4 in `openspec/changes/news-widget/design.md`.
@@ -70,95 +55,44 @@ class NewsWidgetService {
 	private const HARD_ITEM_CEILING = 200;
 
 	/**
-	 * Maximum accepted feed response size in bytes (1 MB). Rejects
-	 * oversized payloads before they reach the XML parser (C1 SSRF
-	 * DoS guard — REQ-NEWS-008).
-	 */
-	private const MAX_RESPONSE_SIZE_BYTES = 1048576;
-
-	/**
-	 * IAppConfig key for the JSON-encoded allow-list of feed hostnames.
-	 */
-	private const CONFIG_KEY_ALLOWED_HOSTS = 'news_widget_allowed_feed_hosts';
-
-	/**
-	 * HTML tags retained by the summary sanitiser (REQ-NEWS-005).
+	 * Gets one feed's raw body, cached and size-capped.
 	 *
-	 * @var array<int,string>
+	 * @var NewsFeedPayloadFetcher|null Built on first use.
 	 */
-	private const ALLOWED_SUMMARY_TAGS = [
-		'p',
-		'a',
-		'strong',
-		'em',
-		'br',
-		'ul',
-		'ol',
-		'li',
-	];
+	private ?NewsFeedPayloadFetcher $payloadFetcher = null;
 
 	/**
-	 * Per-feed HTTP fetch timeout in seconds (REQ-NEWS-008).
+	 * Decides which feed hosts may be fetched.
+	 *
+	 * @var NewsFeedAllowList|null Built on first use.
 	 */
-	private const FETCH_TIMEOUT_SECONDS = 10;
+	private ?NewsFeedAllowList $allowList = null;
 
 	/**
-	 * Default of each boolean config field (REQ-NEWS-002).
+	 * Reads a placement's news configuration (REQ-NEWS-002).
 	 *
-	 * @var array<string, bool>
+	 * @var NewsWidgetConfigReader|null Built on first use.
 	 */
-	private const BOOL_FIELD_DEFAULTS = [
-		'showThumbnails' => true,
-		'showSummary' => true,
-	];
+	private ?NewsWidgetConfigReader $configReader = null;
 
 	/**
-	 * Default, lower bound and upper bound of each integer config field
-	 * (REQ-NEWS-002).
+	 * Parses, de-duplicates, orders and sanitises items.
 	 *
-	 * @var array<string, array{0: int, 1: int, 2: int}>
+	 * @var NewsItemPipeline|null Built on first use.
 	 */
-	private const INT_FIELD_RANGES = [
-		'itemLimit' => [10, 1, 50],
-		'summaryMaxChars' => [200, 0, 5000],
-	];
-
-	/**
-	 * HTTP client options of a live feed fetch.
-	 *
-	 * C1/H3: redirect-following is disabled so an attacker cannot chain a
-	 * public URL to an internal redirect target (SSRF via open redirect).
-	 *
-	 * @var array<string, int|bool>
-	 */
-	private const FETCH_OPTIONS = [
-		'timeout' => self::FETCH_TIMEOUT_SECONDS,
-		'connect_timeout' => self::FETCH_TIMEOUT_SECONDS,
-		'verify' => true,
-		'allow_redirects' => false,
-	];
-
-	/**
-	 * Lazily resolved {@see ICache} backing the per-feed payload cache.
-	 * Created on first use so unit tests can construct the service
-	 * with a stub `ICacheFactory` that never gets called.
-	 *
-	 * @var ICache|null
-	 */
-	private ?ICache $cache = null;
+	private ?NewsItemPipeline $itemPipeline = null;
 
 	/**
 	 * Constructor.
 	 *
-	 * @param WidgetPlacementMapper $placementMapper Resolves placements by id.
-	 * @param FeedFetchTools        $fetch The HTTP client service, cache factory, URL validator and
-	 *                                     connection reporter.
-	 * @param IAppConfig            $appConfig Reads admin settings: `news_widget_feed_cache_ttl_seconds` and
-	 *                                         `news_widget_allowed_feed_hosts`.
-	 * @param LoggerInterface       $logger PSR logger.
-	 * @param MetadataService|null  $metadata Reads a dashboard's metadata for the placement's metadata filter;
-	 *                                        without it a configured filter never matches.
-	 * @param DashboardMapper|null  $dashboards Resolves the placement's dashboard to its uuid.
+	 * @param WidgetPlacementMapper   $placementMapper Resolves placements by id.
+	 * @param FeedFetchTools          $fetch The HTTP client service, cache factory, URL validator and
+	 *                                       connection reporter.
+	 * @param IAppConfig              $appConfig Reads admin settings: `news_widget_feed_cache_ttl_seconds` and
+	 *                                           `news_widget_allowed_feed_hosts`.
+	 * @param LoggerInterface         $logger PSR logger.
+	 * @param NewsMetadataFilter|null $metadataFilter Applies the placement's metadata filter; without it a
+	 *                                                configured filter never matches.
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
 	 */
@@ -167,8 +101,7 @@ class NewsWidgetService {
 		private readonly FeedFetchTools $fetch,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly ?MetadataService $metadata=null,
-		private readonly ?DashboardMapper $dashboards=null,
+		private readonly ?NewsMetadataFilter $metadataFilter=null,
 	) {
 	}//end __construct()
 
@@ -258,206 +191,9 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function extractNewsConfig(WidgetPlacement $placement): array {
-		// The unified Add-Widget modal stores per-type config (feedUrls, …) in
-		// the `content` column; `style_config` only carries chrome
-		// (background/title). Read `content` first, falling back to
-		// `style_config` for any legacy placement that stored config there.
-		$decoded = $this->readConfigBlob(placement: $placement);
-
-		return [
-			'feedUrls' => $this->extractFeedUrls(decoded: $decoded),
-			'layout' => $this->extractLayout(decoded: $decoded),
-			'itemLimit' => $this->extractIntInRange(decoded: $decoded, key: 'itemLimit'),
-			'showThumbnails' => $this->extractBool(decoded: $decoded, key: 'showThumbnails'),
-			'showSummary' => $this->extractBool(decoded: $decoded, key: 'showSummary'),
-			'summaryMaxChars' => $this->extractIntInRange(decoded: $decoded, key: 'summaryMaxChars'),
-			'dateFormat' => $this->extractDateFormat(decoded: $decoded),
-			'metadataFilter' => $this->extractMetadataFilter(decoded: $decoded),
-		];
+		$this->configReader ??= new NewsWidgetConfigReader();
+		return $this->configReader->read(placement: $placement);
 	}//end extractNewsConfig()
-
-	/**
-	 * Decoded config of a placement: its `content` column, or its legacy
-	 * `style_config` column when `content` holds no feed URLs and the
-	 * legacy column is not empty.
-	 *
-	 * @param WidgetPlacement $placement The placement.
-	 *
-	 * @return array<string, mixed> Decoded content map (empty when invalid).
-	 */
-	private function readConfigBlob(WidgetPlacement $placement): array {
-		$decoded = $this->decodeStyleConfigBlob(raw: $placement->getContent());
-		if ($decoded !== [] && $this->extractFeedUrls(decoded: $decoded) !== []) {
-			return $decoded;
-		}
-
-		$legacy = $this->decodeStyleConfigBlob(raw: $placement->getStyleConfig());
-		if ($legacy !== []) {
-			return $legacy;
-		}
-
-		return $decoded;
-	}//end readConfigBlob()
-
-	/**
-	 * Parse the widget's persisted JSON blob and unwrap the outer
-	 * `{type, content}` envelope when present so callers always get
-	 * the flat content map.
-	 *
-	 * @param string|null $raw Raw JSON string from the placement.
-	 *
-	 * @return array<string, mixed> Decoded content map (empty when invalid).
-	 */
-	private function decodeStyleConfigBlob(?string $raw): array {
-		if (is_string(value: $raw) === false || $raw === '') {
-			return [];
-		}
-
-		$parsed = json_decode(json: $raw, associative: true);
-		if (is_array(value: $parsed) === false) {
-			return [];
-		}
-
-		if (isset($parsed['content']) === true && is_array(value: $parsed['content']) === true) {
-			return $parsed['content'];
-		}
-
-		return $parsed;
-	}//end decodeStyleConfigBlob()
-
-	/**
-	 * Extract the configured feed URL list, dropping non-HTTP(S) entries.
-	 *
-	 * @param array<string, mixed> $decoded Decoded config map.
-	 *
-	 * @return array<int, string>
-	 */
-	private function extractFeedUrls(array $decoded): array {
-		$candidates = $decoded['feedUrls'] ?? null;
-		if (is_array(value: $candidates) === false) {
-			return [];
-		}
-
-		$out = [];
-		foreach ($candidates as $candidate) {
-			if (self::isHttpsUrl(candidate: $candidate) === true) {
-				$out[] = $candidate;
-			}
-		}
-
-		return $out;
-	}//end extractFeedUrls()
-
-	/**
-	 * Whether a configured feed URL is a non-empty string starting with
-	 * `https://` (any case).
-	 *
-	 * C1: accept HTTPS only — plain HTTP leaks feed content in transit and
-	 * bypasses the SSRF guard's scheme check.
-	 *
-	 * @param mixed $candidate Configured entry.
-	 *
-	 * @return boolean
-	 */
-	private static function isHttpsUrl(mixed $candidate): bool {
-		if (is_string(value: $candidate) === false || $candidate === '') {
-			return false;
-		}
-
-		$lower = strtolower(string: $candidate);
-		return str_starts_with(haystack: $lower, needle: 'https://');
-	}//end isHttpsUrl()
-
-	/**
-	 * Extract the layout enum (`list` | `grid` | `carousel`).
-	 *
-	 * @param array<string, mixed> $decoded Decoded config map.
-	 *
-	 * @return string
-	 */
-	private function extractLayout(array $decoded): string {
-		$value = $decoded['layout'] ?? null;
-		if (is_string(value: $value) === true
-			&& in_array(needle: $value, haystack: ['list', 'grid', 'carousel'], strict: true) === true
-		) {
-			return $value;
-		}
-
-		return 'list';
-	}//end extractLayout()
-
-	/**
-	 * Extract a clamped int field; its default and range come from
-	 * INT_FIELD_RANGES.
-	 *
-	 * @param array<string, mixed> $decoded Decoded config map.
-	 * @param string $key Field key (a key of INT_FIELD_RANGES).
-	 *
-	 * @return integer
-	 */
-	private function extractIntInRange(array $decoded, string $key): int {
-		[$default, $min, $max] = self::INT_FIELD_RANGES[$key];
-		$value = $decoded[$key] ?? null;
-		if (is_int(value: $value) === false) {
-			return $default;
-		}
-
-		return max($min, min($max, $value));
-	}//end extractIntInRange()
-
-	/**
-	 * Extract a boolean field; its default (used when the key is missing)
-	 * comes from BOOL_FIELD_DEFAULTS.
-	 *
-	 * @param array<string, mixed> $decoded Decoded config map.
-	 * @param string $key Field key (a key of BOOL_FIELD_DEFAULTS).
-	 *
-	 * @return boolean
-	 */
-	private function extractBool(array $decoded, string $key): bool {
-		if (array_key_exists(key: $key, array: $decoded) === false) {
-			return self::BOOL_FIELD_DEFAULTS[$key];
-		}
-
-		return $decoded[$key] === true;
-	}//end extractBool()
-
-	/**
-	 * Extract the date-format enum, defaulting to `relative`.
-	 *
-	 * @param array<string, mixed> $decoded Decoded config map.
-	 *
-	 * @return string `relative` or `absolute`.
-	 */
-	private function extractDateFormat(array $decoded): string {
-		if (($decoded['dateFormat'] ?? null) === 'absolute') {
-			return 'absolute';
-		}
-
-		return 'relative';
-	}//end extractDateFormat()
-
-	/**
-	 * Extract the optional metadata filter `{fieldKey, value}` shape.
-	 *
-	 * @param array<string, mixed> $decoded Decoded config map.
-	 *
-	 * @return array{fieldKey: string, value: string}|null
-	 */
-	private function extractMetadataFilter(array $decoded): ?array {
-		$filter = $decoded['metadataFilter'] ?? null;
-		if (is_array(value: $filter) === false) {
-			return null;
-		}
-
-		$key = $filter['fieldKey'] ?? null;
-		$val = $filter['value'] ?? null;
-		if (is_string(value: $key) === false || $key === '' || is_string(value: $val) === false) {
-			return null;
-		}
-
-		return ['fieldKey' => $key, 'value' => $val];
-	}//end extractMetadataFilter()
 
 	/**
 	 * Fetch each URL (cache-first), parse, merge, deduplicate, sort, and
@@ -503,27 +239,37 @@ class NewsWidgetService {
 	}//end fetchAndMergeFeeds()
 
 	/**
-	 * The failed feeds that the mode, the list or the egress guard refused,
-	 * each with its host and reason (REQ-ASET-023).
+	 * The feeds that failed because the allow-list refused them, with why.
 	 *
 	 * @param array<int, string> $failedUrls The feeds that failed.
 	 *
 	 * @return array<int, array{host: string, reason: string}>
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-a-widget-pointing-at-a-blocked-site-says-why-req-aset-023
 	 */
 	private function blockedFeeds(array $failedUrls): array {
-		$reasons = new BlockedSiteReason(appConfig: $this->appConfig);
-		$blocked = [];
-		foreach ($failedUrls as $url) {
-			$entry = $reasons->reasonFor(url: $url, listPasses: $this->checkAllowList(url: $url));
-			if ($entry !== null) {
-				$blocked[] = $entry;
-			}
-		}
-
-		return $blocked;
+		return $this->allowList()->blockedFeeds(failedUrls: $failedUrls);
 	}//end blockedFeeds()
+
+	/**
+	 * The item pipeline, built on first use.
+	 *
+	 * @return NewsItemPipeline
+	 */
+	private function itemPipeline(): NewsItemPipeline {
+		$this->itemPipeline ??= new NewsItemPipeline(logger: $this->logger);
+
+		return $this->itemPipeline;
+	}//end itemPipeline()
+
+	/**
+	 * The feed allow-list, built on first use.
+	 *
+	 * @return NewsFeedAllowList
+	 */
+	private function allowList(): NewsFeedAllowList {
+		$this->allowList ??= new NewsFeedAllowList(fetch: $this->fetch, appConfig: $this->appConfig);
+
+		return $this->allowList;
+	}//end allowList()
 
 	/**
 	 * Fetch and parse every feed URL in order, tolerating failures.
@@ -576,7 +322,8 @@ class NewsWidgetService {
 			return null;
 		}
 
-		$payload = $this->fetchFeedPayload(url: $url);
+		$this->payloadFetcher ??= new NewsFeedPayloadFetcher(fetch: $this->fetch, appConfig: $this->appConfig, logger: $this->logger);
+		$payload = $this->payloadFetcher->fetchFeedPayload(url: $url);
 		if ($payload === null) {
 			return null;
 		}
@@ -639,128 +386,8 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function parseRssFeed(string $feedContent, string $sourceUrl, string $sourceTitle): array {
-		if (trim(string: $feedContent) === '') {
-			return [];
-		}
-
-		$xml = $this->loadFeedXml(feedContent: $feedContent, sourceUrl: $sourceUrl);
-		if ($xml === null) {
-			return [];
-		}
-
-		$source = new FeedSource(url: $sourceUrl, title: $sourceTitle);
-
-		// Atom 1.0: <feed><entry/>…</feed>.
-		if ($xml->getName() === 'feed') {
-			return $this->normaliseAtomFeed(feed: $xml, source: $source->titledBy(node: $xml));
-		}
-
-		return $this->normaliseRssFeed(xml: $xml, fallback: $source);
+		return $this->itemPipeline()->parse(feedContent: $feedContent, sourceUrl: $sourceUrl, sourceTitle: $sourceTitle);
 	}//end parseRssFeed()
-
-	/**
-	 * Convert every `<entry>` of an Atom feed into the canonical item shape.
-	 *
-	 * @param SimpleXMLElement $feed The Atom `<feed>` root.
-	 * @param FeedSource $source Feed URL and resolved display name.
-	 *
-	 * @return array<int, array<string, mixed>> Parsed items.
-	 */
-	private function normaliseAtomFeed(SimpleXMLElement $feed, FeedSource $source): array {
-		$items = [];
-		foreach ($feed->entry as $entry) {
-			$items[] = $this->normaliseAtomEntry(entry: $entry, source: $source);
-		}
-
-		return $items;
-	}//end normaliseAtomFeed()
-
-	/**
-	 * Convert every `<item>` of an RSS 2.0 channel into the canonical item
-	 * shape, accepting the bare `<channel>` root some publishers ship.
-	 *
-	 * @param SimpleXMLElement $xml The parsed feed document.
-	 * @param FeedSource $fallback Feed URL and the display name used when
-	 *                             the channel has no title.
-	 *
-	 * @return array<int, array<string, mixed>> Parsed items, empty for an
-	 *                                          unsupported root.
-	 */
-	private function normaliseRssFeed(SimpleXMLElement $xml, FeedSource $fallback): array {
-		$rootName = $xml->getName();
-		$channel = self::resolveRssChannel(xml: $xml, rootName: $rootName);
-		if ($channel === null) {
-			$this->logger->info(
-				message: 'NewsWidget: unsupported feed root <' . $rootName . '> for ' . $fallback->url
-			);
-			return [];
-		}
-
-		$source = $fallback->titledBy(node: $channel);
-		$items = [];
-		foreach ($channel->item as $item) {
-			$items[] = $this->normaliseRssItem(item: $item, source: $source);
-		}
-
-		return $items;
-	}//end normaliseRssFeed()
-
-	/**
-	 * Parse a raw feed payload, logging and returning null when the XML is
-	 * not well-formed so the caller can skip the feed.
-	 *
-	 * C2: LIBXML_NOENT is deliberately NOT passed — it resolves (not
-	 * disables) entities, enabling XXE. LIBXML_NONET blocks external
-	 * DTD/entity fetches.
-	 *
-	 * @param string $feedContent Raw XML payload.
-	 * @param string $sourceUrl URL the payload came from (for logging).
-	 *
-	 * @return SimpleXMLElement|null Parsed document, or null when malformed.
-	 */
-	private function loadFeedXml(string $feedContent, string $sourceUrl): ?SimpleXMLElement {
-		$previousErrors = libxml_use_internal_errors(use_errors: true);
-		$xml = simplexml_load_string(
-			data: $feedContent,
-			class_name: SimpleXMLElement::class,
-			options: LIBXML_NONET
-		);
-		libxml_clear_errors();
-		libxml_use_internal_errors(use_errors: $previousErrors);
-
-		if ($xml === false) {
-			$this->logger->info(
-				message: 'NewsWidget: could not parse feed XML for ' . $sourceUrl
-			);
-			return null;
-		}
-
-		return $xml;
-	}//end loadFeedXml()
-
-	/**
-	 * Locate the RSS `<channel>` node for either supported RSS shape.
-	 *
-	 * Accepts the standard `<rss><channel>` nesting and the bare
-	 * `<channel>` root some publishers ship without an `<rss>` wrapper.
-	 *
-	 * @param SimpleXMLElement $xml The parsed feed document.
-	 * @param string $rootName Name of the document root element.
-	 *
-	 * @return SimpleXMLElement|null The channel node, or null when the
-	 *                               root is not a supported RSS shape.
-	 */
-	private static function resolveRssChannel(SimpleXMLElement $xml, string $rootName): ?SimpleXMLElement {
-		if ($rootName === 'rss' && isset($xml->channel) === true) {
-			return $xml->channel;
-		}
-
-		if ($rootName === 'channel') {
-			return $xml;
-		}
-
-		return null;
-	}//end resolveRssChannel()
 
 	/**
 	 * Deduplicate parsed items by `guid`, keeping the first occurrence
@@ -773,42 +400,8 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function deduplicateItems(array $items): array {
-		$seen = [];
-		$out = [];
-		foreach ($items as $item) {
-			// Items missing a guid bypass the dedupe map but still flow
-			// through so we don't lose them; the synthetic guid in
-			// normaliseRssItem / normaliseAtomEntry ensures this path is
-			// rarely hit.
-			$guid = self::itemGuid(item: $item);
-			if ($guid !== '' && isset($seen[$guid]) === true) {
-				continue;
-			}
-
-			if ($guid !== '') {
-				$seen[$guid] = true;
-			}
-
-			$out[] = $item;
-		}
-
-		return $out;
+		return $this->itemPipeline()->deduplicate(items: $items);
 	}//end deduplicateItems()
-
-	/**
-	 * An item's guid as a string, or '' when it has none.
-	 *
-	 * @param array<string, mixed> $item Item.
-	 *
-	 * @return string
-	 */
-	private static function itemGuid(array $item): string {
-		if (isset($item['guid']) === true) {
-			return (string)$item['guid'];
-		}
-
-		return '';
-	}//end itemGuid()
 
 	/**
 	 * Sort items by ISO 8601 `pubDate`, descending (newest first).
@@ -822,53 +415,8 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sortItemsByDate(array $items): array {
-		$sortable = $items;
-		usort(array: $sortable, callback: self::compareByPubDateDesc(...));
-
-		return $sortable;
+		return $this->itemPipeline()->sortByDate(items: $items);
 	}//end sortItemsByDate()
-
-	/**
-	 * Order two items newest first; items without a parseable pubDate
-	 * sink below dated ones and keep their relative order.
-	 *
-	 * @param array<string, mixed> $a First item.
-	 * @param array<string, mixed> $b Second item.
-	 *
-	 * @return integer
-	 */
-	private static function compareByPubDateDesc(array $a, array $b): int {
-		$aTs = self::pubDateTimestamp(item: $a);
-		$bTs = self::pubDateTimestamp(item: $b);
-		if ($aTs === false && $bTs === false) {
-			return 0;
-		}
-
-		if ($aTs === false) {
-			return 1;
-		}
-
-		if ($bTs === false) {
-			return -1;
-		}
-
-		return ($bTs <=> $aTs);
-	}//end compareByPubDateDesc()
-
-	/**
-	 * Unix timestamp of an item's pubDate, or false when absent or unparseable.
-	 *
-	 * @param array<string, mixed> $item Item.
-	 *
-	 * @return integer|false
-	 */
-	private static function pubDateTimestamp(array $item): int|false {
-		if (isset($item['pubDate']) === false) {
-			return false;
-		}
-
-		return strtotime(datetime: (string)$item['pubDate']);
-	}//end pubDateTimestamp()
 
 	/**
 	 * Allow-list the small set of inline tags safe to render inside a
@@ -882,132 +430,20 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sanitiseSummaryHtml(string $html): string {
-		if ($html === '') {
-			return '';
-		}
-
-		$allowed = '<' . implode(separator: '><', array: self::ALLOWED_SUMMARY_TAGS) . '>';
-		$stripped = strip_tags(string: $html, allowed_tags: $allowed);
-
-		// After tag stripping, any `javascript:` href that survives must
-		// be neutralised; reuse PHP's HTML parser via DOMDocument so we
-		// can rewrite href attributes safely without false-positives on
-		// body text containing the substring.
-		$document = self::loadSummaryDocument(html: $stripped);
-		self::neutraliseAnchors(document: $document);
-
-		// Re-serialise just the wrapper's children so we don't leak
-		// <html><body> from DOMDocument's auto-wrapping.
-		$body = $document->getElementsByTagName(qualifiedName: 'div')->item(index: 0);
-		if ($body === null) {
-			return $stripped;
-		}
-
-		return self::serialiseChildren(document: $document, parent: $body);
+		return $this->itemPipeline()->sanitise(html: $html);
 	}//end sanitiseSummaryHtml()
 
 	/**
-	 * Parse stripped summary HTML inside a `<div>` wrapper, silencing
-	 * libxml's warnings for the duration of the parse.
-	 *
-	 * C2: LIBXML_NOENT removed — resolves entities (XXE risk).
-	 *
-	 * @param string $html Tag-stripped summary HTML.
-	 *
-	 * @return DOMDocument
-	 */
-	private static function loadSummaryDocument(string $html): DOMDocument {
-		$previousErrors = libxml_use_internal_errors(use_errors: true);
-		$document = new DOMDocument();
-		$document->loadHTML(
-			source: '<?xml encoding="UTF-8"><div>' . $html . '</div>',
-			options: LIBXML_NONET
-		);
-		libxml_clear_errors();
-		libxml_use_internal_errors(use_errors: $previousErrors);
-
-		return $document;
-	}//end loadSummaryDocument()
-
-	/**
-	 * Point `javascript:` and `data:` anchors at `#` and force `rel` on
-	 * every anchor.
-	 *
-	 * @param DOMDocument $document Parsed summary document.
-	 *
-	 * @return void
-	 */
-	private static function neutraliseAnchors(DOMDocument $document): void {
-		$anchors = $document->getElementsByTagName(qualifiedName: 'a');
-		foreach ($anchors as $anchor) {
-			$href = $anchor->getAttribute(qualifiedName: 'href');
-			$normalised = strtolower(string: trim(string: $href));
-			if (str_starts_with(haystack: $normalised, needle: 'javascript:') === true
-				|| str_starts_with(haystack: $normalised, needle: 'data:') === true
-			) {
-				$anchor->setAttribute(qualifiedName: 'href', value: '#');
-			}
-
-			$anchor->setAttribute(qualifiedName: 'rel', value: 'noopener noreferrer');
-		}
-	}//end neutraliseAnchors()
-
-	/**
-	 * Serialise the child nodes of a parent element as HTML.
-	 *
-	 * @param DOMDocument $document Document the parent belongs to.
-	 * @param DOMNode $parent The wrapper element.
-	 *
-	 * @return string
-	 */
-	private static function serialiseChildren(DOMDocument $document, DOMNode $parent): string {
-		$out = '';
-		foreach ($parent->childNodes as $child) {
-			$serialised = $document->saveHTML(node: $child);
-			if (is_string(value: $serialised) === true) {
-				$out .= $serialised;
-			}
-		}
-
-		return $out;
-	}//end serialiseChildren()
-
-	/**
-	 * Whether the supplied URL's hostname passes the allowed websites
-	 * (REQ-ASET-021): under Allow all every feed passes the list check, under
-	 * Allow none none does. Under Only this list a host on the allowed
-	 * websites with purpose fetch passes, else the feed list decides; an
-	 * empty feed list still means all hosts (REQ-NEWS-006). The egress guard
-	 * runs on every fetch whatever the mode.
+	 * Whether a feed URL's host may be fetched (see {@see NewsFeedAllowList}).
 	 *
 	 * @param string $url Candidate feed URL.
 	 *
 	 * @return boolean True when the host is allowed.
 	 *
 	 * @spec openspec/specs/news-widget/spec.md
-	 * @spec openspec/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
 	 */
 	public function checkAllowList(string $url): bool {
-		$sites = new AllowedSitesService(appConfig: $this->appConfig);
-		$mode  = $sites->mode();
-		if ($mode === AllowedSitesService::MODE_ALL) {
-			return true;
-		}
-
-		if ($mode === AllowedSitesService::MODE_NONE) {
-			return false;
-		}
-
-		$host = strtolower(string: (string) parse_url(url: $url, component: PHP_URL_HOST));
-		if ($host !== '' && in_array(needle: $host, haystack: $sites->hostsFor(purpose: AllowedSitesService::PURPOSE_FETCH), strict: true) === true) {
-			return true;
-		}
-
-		return $this->fetch->urlValidator->checkAllowList(
-			url: $url,
-			appId: Application::APP_ID,
-			configKey: self::CONFIG_KEY_ALLOWED_HOSTS
-		);
+		return $this->allowList()->checkAllowList(url: $url);
 	}//end checkAllowList()
 
 	/**
@@ -1025,23 +461,11 @@ class NewsWidgetService {
 	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function checkMetadataFilter(int $dashboardId, array $metadataFilter): bool {
-		if ($this->metadata === null || $this->dashboards === null) {
+		if ($this->metadataFilter === null) {
 			return false;
 		}
 
-		try {
-			$uuid   = (string)$this->dashboards->find(id: $dashboardId)->getUuid();
-			$values = $this->metadata->getMetadataForDashboard(dashboardUuid: $uuid);
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				message: 'News widget: dashboard metadata unreadable, metadata filter fails',
-				context: ['app' => Application::APP_ID, 'dashboardId' => $dashboardId, 'exception' => $exception->getMessage()]
-			);
-			return false;
-		}
-
-		$actual = ($values[$metadataFilter['fieldKey']] ?? null);
-		return $actual !== null && (string)$actual === $metadataFilter['value'];
+		return $this->metadataFilter->passes(dashboardId: $dashboardId, metadataFilter: $metadataFilter);
 	}//end checkMetadataFilter()
 
 	/**
@@ -1061,345 +485,6 @@ class NewsWidgetService {
 
 		return min(self::HARD_ITEM_CEILING, $limit);
 	}//end clampLimit()
-
-	/**
-	 * Cache-first feed fetch. Returns `null` on any failure so the
-	 * caller can record the URL as failed without short-circuiting the
-	 * other URLs in the batch.
-	 *
-	 * A live fetch (not a cache hit) is reported to integriq's connection
-	 * registry, at most once an hour while it stays the same
-	 * (adopt-connection-registry). The report never changes the payload.
-	 *
-	 * @param string $url Feed URL to fetch.
-	 *
-	 * @return string|null Raw feed payload, or null on failure.
-	 *
-	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
-	 */
-	private function fetchFeedPayload(string $url): ?string {
-		$cache = $this->getCache();
-		$cached = $this->readCachedPayload(cache: $cache, cacheKey: self::feedCacheKey(url: $url));
-		if ($cached !== null) {
-			return $cached;
-		}
-
-		try {
-			return $this->fetchAndCachePayload(url: $url, cache: $cache);
-		} catch (Throwable $e) {
-			$this->reportFetchFailure(url: $url, exception: $e);
-			return null;
-		}
-	}//end fetchFeedPayload()
-
-	/**
-	 * Cache key of one feed URL's payload.
-	 *
-	 * @param string $url Feed URL.
-	 *
-	 * @return string
-	 */
-	private static function feedCacheKey(string $url): string {
-		return 'feed_' . sha1(string: $url);
-	}//end feedCacheKey()
-
-	/**
-	 * Fetch a feed live and store an accepted payload in the cache for the
-	 * configured TTL.
-	 *
-	 * @param string $url Feed URL.
-	 * @param ICache|null $cache The resolved cache, or null when unavailable.
-	 *
-	 * @return string|null Raw feed payload, or null when rejected.
-	 */
-	private function fetchAndCachePayload(string $url, ?ICache $cache): ?string {
-		$body = $this->fetchLiveBody(url: $url);
-		if ($body !== null && $cache !== null) {
-			$ttl = $this->appConfig->getValueInt(
-				app: Application::APP_ID,
-				key: 'news_widget_feed_cache_ttl_seconds',
-				default: self::DEFAULT_CACHE_TTL
-			);
-			$cache->set(key: self::feedCacheKey(url: $url), value: $body, ttl: $ttl);
-		}
-
-		return $body;
-	}//end fetchAndCachePayload()
-
-	/**
-	 * GET a feed URL without following redirects and report the status to
-	 * the connection registry.
-	 *
-	 * @param string $url Feed URL.
-	 *
-	 * @return string|null Raw feed payload, or null when the status, an
-	 *                     empty body or the size cap rejects it.
-	 */
-	private function fetchLiveBody(string $url): ?string {
-		$client = $this->fetch->clientService->newClient();
-		$response = $client->get(uri: $url, options: self::FETCH_OPTIONS);
-
-		$statusCode = $response->getStatusCode();
-		if ($statusCode < 200 || $statusCode >= 300) {
-			$this->logger->warning(
-				message: 'NewsWidget: feed fetch returned HTTP ' . $statusCode . ' for ' . $url
-			);
-			$this->fetch->connectionReporter?->reportCall(key: ConnectionReporter::KEY_NEWS_FEEDS, url: $url, httpStatus: $statusCode);
-			return null;
-		}
-
-		$this->fetch->connectionReporter?->reportCall(key: ConnectionReporter::KEY_NEWS_FEEDS, url: $url, httpStatus: $statusCode);
-
-		return $this->acceptBody(url: $url, body: (string)$response->getBody());
-	}//end fetchLiveBody()
-
-	/**
-	 * The response body, or null when it is empty or over the size cap.
-	 *
-	 * @param string $url Feed URL (for logging).
-	 * @param string $body Response body.
-	 *
-	 * @return string|null
-	 */
-	private function acceptBody(string $url, string $body): ?string {
-		if ($body === '') {
-			return null;
-		}
-
-		// C1: body cap — reject oversized payloads before XML parse.
-		if (strlen(string: $body) > self::MAX_RESPONSE_SIZE_BYTES) {
-			$this->logger->warning(
-				message: 'NewsWidget: feed response exceeds 1MB cap, skipping ' . $url
-			);
-			return null;
-		}
-
-		return $body;
-	}//end acceptBody()
-
-	/**
-	 * Log a failed feed fetch and report it to the connection registry.
-	 *
-	 * @param string $url Feed URL.
-	 * @param Throwable $exception What the fetch threw.
-	 *
-	 * @return void
-	 */
-	private function reportFetchFailure(string $url, Throwable $exception): void {
-		$this->logger->warning(
-			message: 'NewsWidget: feed fetch failed for ' . $url,
-			context: ['exception' => $exception]
-		);
-		$this->fetch->connectionReporter?->reportCall(
-			key: ConnectionReporter::KEY_NEWS_FEEDS,
-			url: $url,
-			httpStatus: $this->fetch->connectionReporter->httpStatusOf(exception: $exception)
-		);
-	}//end reportFetchFailure()
-
-	/**
-	 * Read a previously cached feed payload.
-	 *
-	 * Treats a missing cache subsystem, a cache miss, a non-string entry
-	 * and an empty entry alike: all mean "no usable payload", so the
-	 * caller falls through to a live fetch.
-	 *
-	 * @param ICache|null $cache The resolved cache, or null when the
-	 *                           subsystem is unavailable.
-	 * @param string $cacheKey Cache key for this feed URL.
-	 *
-	 * @return string|null Cached payload, or null when there is none.
-	 */
-	private function readCachedPayload(?ICache $cache, string $cacheKey): ?string {
-		if ($cache === null) {
-			return null;
-		}
-
-		$cached = $cache->get(key: $cacheKey);
-		if (is_string(value: $cached) === true && $cached !== '') {
-			return $cached;
-		}
-
-		return null;
-	}//end readCachedPayload()
-
-	/**
-	 * Lazily resolve the distributed cache. Returns `null` when the
-	 * Nextcloud cache subsystem is unavailable (e.g. unit tests with a
-	 * stub factory that returns `null`).
-	 *
-	 * @return ICache|null
-	 */
-	private function getCache(): ?ICache {
-		if ($this->cache !== null) {
-			return $this->cache;
-		}
-
-		try {
-			$this->cache = $this->fetch->cacheFactory->createDistributed(prefix: 'launchpad_news_');
-		} catch (Throwable $e) {
-			$this->logger->info(
-				message: 'NewsWidget: cache subsystem unavailable, falling back to direct fetch',
-				context: ['exception' => $e]
-			);
-			$this->cache = null;
-		}
-
-		return $this->cache;
-	}//end getCache()
-
-	/**
-	 * Text of the first child element present out of `$names`.
-	 *
-	 * Encodes the "optional child, empty string when absent" convention
-	 * the feed normalisers apply to every scalar field. A child that
-	 * exists but is empty still wins over a later name in the list.
-	 *
-	 * @param SimpleXMLElement $node Parent node.
-	 * @param array $names Child element names, tried in order.
-	 *
-	 * @return string Text of the first present child, or '' when none is.
-	 */
-	private static function childText(SimpleXMLElement $node, array $names): string {
-		foreach ($names as $name) {
-			if (isset($node->$name) === true) {
-				return (string)$node->$name;
-			}
-		}
-
-		return '';
-	}//end childText()
-
-	/**
-	 * Convert a single Atom `<entry>` into the canonical item shape.
-	 *
-	 * @param SimpleXMLElement $entry The Atom entry node.
-	 * @param FeedSource $source The feed URL and display name.
-	 *
-	 * @return array<string, mixed> Canonical item.
-	 */
-	private function normaliseAtomEntry(SimpleXMLElement $entry, FeedSource $source): array {
-		return $this->canonicalItem(
-			fields: [
-				'guid' => self::childText(node: $entry, names: ['id']),
-				'title' => self::childText(node: $entry, names: ['title']),
-				'summary' => self::childText(node: $entry, names: ['summary', 'content']),
-				'link' => self::atomLink(entry: $entry),
-				'pubDate' => self::childText(node: $entry, names: ['updated', 'published']),
-				'thumbnailUrl' => null,
-			],
-			source: $source
-		);
-	}//end normaliseAtomEntry()
-
-	/**
-	 * The `href` of an Atom entry's `<link href="…"/>`, or '' without one.
-	 *
-	 * @param SimpleXMLElement $entry The Atom entry node.
-	 *
-	 * @return string
-	 */
-	private static function atomLink(SimpleXMLElement $entry): string {
-		if (isset($entry->link) === false) {
-			return '';
-		}
-
-		$href = $entry->link['href'] ?? null;
-		if ($href === null) {
-			return '';
-		}
-
-		return (string)$href;
-	}//end atomLink()
-
-	/**
-	 * Convert a single RSS `<item>` into the canonical item shape.
-	 *
-	 * @param SimpleXMLElement $item The RSS item node.
-	 * @param FeedSource $source The feed URL and display name.
-	 *
-	 * @return array<string, mixed> Canonical item.
-	 */
-	private function normaliseRssItem(SimpleXMLElement $item, FeedSource $source): array {
-		return $this->canonicalItem(
-			fields: [
-				'guid' => self::childText(node: $item, names: ['guid']),
-				'title' => self::childText(node: $item, names: ['title']),
-				'summary' => self::childText(node: $item, names: ['description']),
-				'link' => self::childText(node: $item, names: ['link']),
-				'pubDate' => self::childText(node: $item, names: ['pubDate']),
-				'thumbnailUrl' => self::rssThumbnail(item: $item),
-			],
-			source: $source
-		);
-	}//end normaliseRssItem()
-
-	/**
-	 * The URL of an RSS item's image enclosure (an enclosure without a
-	 * type counts as an image), or null without one.
-	 *
-	 * @param SimpleXMLElement $item The RSS item node.
-	 *
-	 * @return string|null
-	 */
-	private static function rssThumbnail(SimpleXMLElement $item): ?string {
-		if (isset($item->enclosure) === false) {
-			return null;
-		}
-
-		$url = $item->enclosure['url'] ?? null;
-		$type = $item->enclosure['type'] ?? null;
-		if ($url !== null && self::isImageEnclosureType(type: $type) === true) {
-			return (string)$url;
-		}
-
-		return null;
-	}//end rssThumbnail()
-
-	/**
-	 * Whether an enclosure type marks an image; a missing type counts as one.
-	 *
-	 * @param SimpleXMLElement|null $type The enclosure's `type` attribute.
-	 *
-	 * @return boolean
-	 */
-	private static function isImageEnclosureType(?SimpleXMLElement $type): bool {
-		return $type === null || str_starts_with(haystack: (string)$type, needle: 'image/') === true;
-	}//end isImageEnclosureType()
-
-	/**
-	 * Complete the fields read from one feed entry into the canonical item
-	 * shape: a synthetic `sha1(title|pubDate|sourceUrl)` guid when the
-	 * entry has none, the sanitised summary and the feed source.
-	 *
-	 * @param array<string, string|null> $fields Fields read from the entry: guid, title, summary, link,
-	 *                                           pubDate (strings) and thumbnailUrl (string or null).
-	 * @param FeedSource $source The feed URL and display name.
-	 *
-	 * @return array<string, mixed> Canonical item.
-	 */
-	private function canonicalItem(array $fields, FeedSource $source): array {
-		$fields['guid'] = self::guidOf(fields: $fields, source: $source);
-		$fields['summary'] = $this->sanitiseSummaryHtml(html: $fields['summary']);
-
-		return $source->item(fields: $fields);
-	}//end canonicalItem()
-
-	/**
-	 * The entry's own guid, or `sha1(title|pubDate|sourceUrl)` when empty.
-	 *
-	 * @param array{guid: string, title: string, pubDate: string} $fields Fields read from the entry.
-	 * @param FeedSource $source The feed URL and display name.
-	 *
-	 * @return string
-	 */
-	private static function guidOf(array $fields, FeedSource $source): string {
-		if ($fields['guid'] !== '') {
-			return $fields['guid'];
-		}
-
-		return sha1(string: $fields['title'] . '|' . $fields['pubDate'] . '|' . $source->url);
-	}//end guidOf()
 
 	/**
 	 * Canonical empty response so callers don't repeat the literal.

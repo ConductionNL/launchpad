@@ -59,47 +59,127 @@ final class EmbedToken {
 	public const REASONS = ['compromised', 'no_longer_needed', 'host_decommissioned', 're-issued', 'other'];
 
 	/**
+	 * The object id ('' before the first save).
+	 *
+	 * @var string
+	 */
+	public readonly string $id;
+
+	/**
+	 * The kid it was signed with.
+	 *
+	 * @var string
+	 */
+	public readonly string $keyId;
+
+	/**
+	 * The admin who issued it.
+	 *
+	 * @var string
+	 */
+	public readonly string $createdBy;
+
+	/**
+	 * ISO 8601.
+	 *
+	 * @var string
+	 */
+	public readonly string $createdAt;
+
+	/**
+	 * ISO 8601 of the last change.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $updatedAt;
+
+	/**
+	 * The theme, if any.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $tenantThemeId;
+
+	/**
+	 * ISO 8601, null for no expiry.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $tokenExpiresAt;
+
+	/**
+	 * The stored {requestsPerMinute, burstSize}, if any.
+	 *
+	 * @var array<string, int>|null
+	 */
+	public readonly ?array $rateLimitPolicy;
+
+	/**
+	 * ISO 8601 once revoked.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $revokedAt;
+
+	/**
+	 * One of REASONS once revoked.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $revocationReason;
+
+	/**
+	 * Free text once revoked.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $revocationNotes;
+
+	/**
+	 * The admin who revoked it.
+	 *
+	 * @var string|null
+	 */
+	public readonly ?string $revokedBy;
+
+	/**
 	 * Constructor.
 	 *
-	 * @param string                    $id               The object id ('' before the first save).
-	 * @param string                    $name             The name.
-	 * @param string                    $description      The description.
-	 * @param string                    $tokenHash        sha256 of the token, hex.
-	 * @param array<string, mixed>      $subject          {type, id, filterContext?}.
-	 * @param array<string, mixed>      $scope            {mode, allowedFilters, allowedActions}.
-	 * @param list<string>              $hostOrigins      The origins that may frame it.
-	 * @param string|null               $tenantThemeId    The theme, if any.
-	 * @param string|null               $tokenExpiresAt   ISO 8601, null for no expiry.
-	 * @param array<string, int>|null   $rateLimitPolicy  {requestsPerMinute, burstSize}.
-	 * @param string                    $keyId            The kid it was signed with.
-	 * @param string                    $createdBy        The admin who issued it.
-	 * @param string                    $createdAt        ISO 8601.
-	 * @param string|null               $revokedAt        ISO 8601 once revoked.
-	 * @param string|null               $revocationReason One of REASONS once revoked.
-	 * @param string|null               $revocationNotes  Free text once revoked.
-	 * @param string|null               $revokedBy        The admin who revoked it.
-	 * @param string|null               $updatedAt        ISO 8601 of the last change.
+	 * @param string                 $name        The name.
+	 * @param string                 $description The description.
+	 * @param string                 $tokenHash   sha256 of the token, hex.
+	 * @param array<string, mixed>   $subject     {type, id, filterContext?}.
+	 * @param array<string, mixed>   $scope       {mode, allowedFilters, allowedActions}.
+	 * @param list<string>           $hostOrigins The origins that may frame it.
+	 * @param EmbedTokenLimits       $limits      The theme, expiry and rate limit.
+	 * @param EmbedTokenStamps       $stamps      The id, key and issue stamps.
+	 * @param EmbedTokenRevocation   $revocation  The revocation, empty while it holds.
 	 */
 	public function __construct(
-		public readonly string $id,
 		public readonly string $name,
 		public readonly string $description,
 		public readonly string $tokenHash,
 		public readonly array $subject,
 		public readonly array $scope,
 		public readonly array $hostOrigins,
-		public readonly ?string $tenantThemeId,
-		public readonly ?string $tokenExpiresAt,
-		public readonly ?array $rateLimitPolicy,
-		public readonly string $keyId,
-		public readonly string $createdBy,
-		public readonly string $createdAt,
-		public readonly ?string $revokedAt=null,
-		public readonly ?string $revocationReason=null,
-		public readonly ?string $revocationNotes=null,
-		public readonly ?string $revokedBy=null,
-		public readonly ?string $updatedAt=null,
+		EmbedTokenLimits $limits,
+		EmbedTokenStamps $stamps,
+		EmbedTokenRevocation $revocation=new EmbedTokenRevocation(),
 	) {
+		$this->id        = $stamps->id;
+		$this->keyId     = $stamps->keyId;
+		$this->createdBy = $stamps->createdBy;
+		$this->createdAt = $stamps->createdAt;
+		$this->updatedAt = $stamps->updatedAt;
+
+		$this->tenantThemeId   = $limits->tenantThemeId;
+		$this->tokenExpiresAt  = $limits->tokenExpiresAt;
+		$this->rateLimitPolicy = $limits->rateLimitPolicy;
+
+		$this->revokedAt        = $revocation->revokedAt;
+		$this->revocationReason = $revocation->revocationReason;
+		$this->revocationNotes  = $revocation->revocationNotes;
+		$this->revokedBy        = $revocation->revokedBy;
 	}//end __construct()
 
 	/**
@@ -112,47 +192,66 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public static function fromObject(array $object): self {
-		$policy = null;
-		if (is_array($object['rateLimitPolicy'] ?? null) === true) {
-			$policy = [
-				'requestsPerMinute' => (int)($object['rateLimitPolicy']['requestsPerMinute'] ?? 0),
-				'burstSize'         => (int)($object['rateLimitPolicy']['burstSize'] ?? 0),
-			];
-		}
-
-		$subject = [];
-		if (is_array($object['subject'] ?? null) === true) {
-			$subject = $object['subject'];
-		}
-
-		$scope = [];
-		if (is_array($object['scope'] ?? null) === true) {
-			$scope = $object['scope'];
-		}
-
-		$origins = array_values(array_filter((array)($object['hostOrigins'] ?? []), is_string(...)));
-
 		return new self(
-			id: (string)($object['id'] ?? ''),
 			name: (string)($object['name'] ?? ''),
 			description: (string)($object['description'] ?? ''),
 			tokenHash: (string)($object['tokenHash'] ?? ''),
-			subject: $subject,
-			scope: $scope,
-			hostOrigins: $origins,
-			tenantThemeId: self::optional(value: $object['tenantThemeId'] ?? null),
-			tokenExpiresAt: self::optional(value: $object['tokenExpiresAt'] ?? null),
-			rateLimitPolicy: $policy,
-			keyId: (string)($object['keyId'] ?? ''),
-			createdBy: (string)($object['createdBy'] ?? ''),
-			createdAt: (string)($object['createdAt'] ?? ''),
-			revokedAt: self::optional(value: $object['revokedAt'] ?? null),
-			revocationReason: self::optional(value: $object['revocationReason'] ?? null),
-			revocationNotes: self::optional(value: $object['revocationNotes'] ?? null),
-			revokedBy: self::optional(value: $object['revokedBy'] ?? null),
-			updatedAt: self::optional(value: $object['updatedAt'] ?? null),
+			subject: self::arrayOrEmpty(value: $object['subject'] ?? null),
+			scope: self::arrayOrEmpty(value: $object['scope'] ?? null),
+			hostOrigins: array_values(array_filter((array)($object['hostOrigins'] ?? []), is_string(...))),
+			limits: new EmbedTokenLimits(
+				tenantThemeId: self::optional(value: $object['tenantThemeId'] ?? null),
+				tokenExpiresAt: self::optional(value: $object['tokenExpiresAt'] ?? null),
+				rateLimitPolicy: self::policyFrom(value: $object['rateLimitPolicy'] ?? null),
+			),
+			stamps: new EmbedTokenStamps(
+				id: (string)($object['id'] ?? ''),
+				keyId: (string)($object['keyId'] ?? ''),
+				createdBy: (string)($object['createdBy'] ?? ''),
+				createdAt: (string)($object['createdAt'] ?? ''),
+				updatedAt: self::optional(value: $object['updatedAt'] ?? null),
+			),
+			revocation: new EmbedTokenRevocation(
+				revokedAt: self::optional(value: $object['revokedAt'] ?? null),
+				revocationReason: self::optional(value: $object['revocationReason'] ?? null),
+				revocationNotes: self::optional(value: $object['revocationNotes'] ?? null),
+				revokedBy: self::optional(value: $object['revokedBy'] ?? null),
+			),
 		);
 	}//end fromObject()
+
+	/**
+	 * A stored rate-limit policy as its two numbers, or null when none is stored.
+	 *
+	 * @param mixed $value The stored rateLimitPolicy.
+	 *
+	 * @return array{requestsPerMinute: int, burstSize: int}|null
+	 */
+	private static function policyFrom(mixed $value): ?array {
+		if (is_array($value) === false) {
+			return null;
+		}
+
+		return [
+			'requestsPerMinute' => (int)($value['requestsPerMinute'] ?? 0),
+			'burstSize'         => (int)($value['burstSize'] ?? 0),
+		];
+	}//end policyFrom()
+
+	/**
+	 * A stored object field that is an array, or an empty array.
+	 *
+	 * @param mixed $value The stored field.
+	 *
+	 * @return array<array-key, mixed>
+	 */
+	private static function arrayOrEmpty(mixed $value): array {
+		if (is_array($value) === true) {
+			return $value;
+		}
+
+		return [];
+	}//end arrayOrEmpty()
 
 	/**
 	 * The object to store, with the hash; `id` only once it has one.
@@ -262,7 +361,10 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public function revoked(string $revokedAt, string $reason, ?string $notes, string $revokedBy): self {
-		return $this->with(revokedAt: $revokedAt, revocationReason: $reason, revocationNotes: $notes, revokedBy: $revokedBy, updatedAt: $revokedAt);
+		return $this->with(
+			revocation: ['revokedAt' => $revokedAt, 'revocationReason' => $reason, 'revocationNotes' => $notes, 'revokedBy' => $revokedBy],
+			updatedAt: $revokedAt
+		);
 	}//end revoked()
 
 	/**
@@ -275,40 +377,44 @@ final class EmbedToken {
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-2
 	 */
 	public function unrevoked(string $restoredAt): self {
-		return $this->with(revokedAt: null, revocationReason: null, revocationNotes: null, revokedBy: null, updatedAt: $restoredAt);
+		return $this->with(revocation: [], updatedAt: $restoredAt);
 	}//end unrevoked()
 
 	/**
 	 * A copy with other revocation fields.
 	 *
-	 * @param string|null $revokedAt        ISO 8601.
-	 * @param string|null $revocationReason The reason.
-	 * @param string|null $revocationNotes  The notes.
-	 * @param string|null $revokedBy        The admin.
-	 * @param string      $updatedAt        ISO 8601.
+	 * @param array<string, string|null> $revocation The revocation fields (revokedAt, revocationReason, revocationNotes,
+	 *                                               revokedBy); a missing one is null (not revoked).
+	 * @param string                     $updatedAt  ISO 8601.
 	 *
 	 * @return self
 	 */
-	private function with(?string $revokedAt, ?string $revocationReason, ?string $revocationNotes, ?string $revokedBy, string $updatedAt): self {
+	private function with(array $revocation, string $updatedAt): self {
 		return new self(
-			id: $this->id,
 			name: $this->name,
 			description: $this->description,
 			tokenHash: $this->tokenHash,
 			subject: $this->subject,
 			scope: $this->scope,
 			hostOrigins: $this->hostOrigins,
-			tenantThemeId: $this->tenantThemeId,
-			tokenExpiresAt: $this->tokenExpiresAt,
-			rateLimitPolicy: $this->rateLimitPolicy,
-			keyId: $this->keyId,
-			createdBy: $this->createdBy,
-			createdAt: $this->createdAt,
-			revokedAt: $revokedAt,
-			revocationReason: $revocationReason,
-			revocationNotes: $revocationNotes,
-			revokedBy: $revokedBy,
-			updatedAt: $updatedAt,
+			limits: new EmbedTokenLimits(
+				tenantThemeId: $this->tenantThemeId,
+				tokenExpiresAt: $this->tokenExpiresAt,
+				rateLimitPolicy: $this->rateLimitPolicy,
+			),
+			stamps: new EmbedTokenStamps(
+				id: $this->id,
+				keyId: $this->keyId,
+				createdBy: $this->createdBy,
+				createdAt: $this->createdAt,
+				updatedAt: $updatedAt,
+			),
+			revocation: new EmbedTokenRevocation(
+				revokedAt: ($revocation['revokedAt'] ?? null),
+				revocationReason: ($revocation['revocationReason'] ?? null),
+				revocationNotes: ($revocation['revocationNotes'] ?? null),
+				revokedBy: ($revocation['revokedBy'] ?? null),
+			),
 		);
 	}//end with()
 

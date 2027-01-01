@@ -49,6 +49,8 @@ use Psr\Log\NullLogger;
  * The rule match mode on the placement update path.
  */
 #[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateWriter::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestDataExtractor::class)]
@@ -62,6 +64,8 @@ use Psr\Log\NullLogger;
 #[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields::class)]
 #[UsesClass(\OCA\LaunchPad\Service\PlacementUpdater::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Support\StrayLanguageMaps::class)]
+#[UsesClass(\OCA\LaunchPad\Support\TextPaths::class)]
 class WidgetApiControllerRuleMatchTest extends TestCase {
 
 	/**

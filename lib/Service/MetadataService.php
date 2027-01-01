@@ -27,7 +27,6 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
 use OCA\LaunchPad\Db\MetadataField;
 use OCA\LaunchPad\Db\MetadataFieldMapper;
 use OCA\LaunchPad\Db\MetadataValueMapper;
@@ -47,13 +46,6 @@ use Psr\Log\LoggerInterface;
  */
 class MetadataService {
 	/**
-	 * Maximum field-key length (matches schema column).
-	 *
-	 * @var int
-	 */
-	private const MAX_KEY_LENGTH = 64;
-
-	/**
 	 * How `created_at` / `updated_at` are written. Both columns are
 	 * DATETIME; MySQL and MariaDB strict mode refuse ISO-8601 with a `T`
 	 * and an offset ('c'), so a field could not be defined there at all.
@@ -61,13 +53,6 @@ class MetadataService {
 	 * @var string
 	 */
 	private const DB_DATETIME = 'Y-m-d H:i:s';
-
-	/**
-	 * Maximum label length (matches schema column).
-	 *
-	 * @var int
-	 */
-	private const MAX_LABEL_LENGTH = 255;
 
 	/**
 	 * Constructor.
@@ -130,10 +115,11 @@ class MetadataService {
 	public function createFieldDefinition(string $key, string $label, string $type, array $settings=[]): MetadataField {
 		$settings += ['options' => null, 'required' => 0, 'sortOrder' => 0];
 		$options   = $settings['options'];
-		self::assertKeyShape(key: $key);
-		self::assertLabelShape(label: $label);
-		self::assertTypeShape(type: $type);
-		self::assertOptionsShape(type: $type, options: $options);
+		$shape = new MetadataFieldShape();
+		$shape->assertKey(key: $key);
+		$shape->assertLabel(label: $label);
+		$shape->assertType(type: $type);
+		$shape->assertOptions(type: $type, options: $options);
 
 		try {
 			$this->fieldMapper->findByKey(key: $key);
@@ -144,7 +130,7 @@ class MetadataService {
 			// Expected — key is free.
 		}
 
-		$now   = (new DateTime())->format(format: self::DB_DATETIME);
+		$now   = date(format: self::DB_DATETIME);
 		$field = new MetadataField();
 		$requiredFlag = 0;
 		if ($settings['required'] === 1) {
@@ -200,7 +186,7 @@ class MetadataService {
 		self::patchOptions(field: $field, patch: $patch);
 
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$field->setUpdatedAt((new DateTime())->format(format: self::DB_DATETIME));
+		$field->setUpdatedAt(date(format: self::DB_DATETIME));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 
 		return $this->fieldMapper->update(entity: $field);
@@ -222,7 +208,7 @@ class MetadataService {
 		}
 
 		$label = (string)$patch['label'];
-		self::assertLabelShape(label: $label);
+		(new MetadataFieldShape())->assertLabel(label: $label);
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$field->setLabel($label);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -292,43 +278,52 @@ class MetadataService {
 			);
 		}
 
-		self::assertOptionsShape(type: $field->getType(), options: $options);
+		(new MetadataFieldShape())->assertOptions(type: $field->getType(), options: $options);
 		$field->setOptionsArray(options: $options);
 	}//end patchOptions()
 
 	/**
-	 * Delete a field definition (REQ-MDFL-003).
+	 * Delete a field definition that holds no values (REQ-MDFL-003).
 	 *
-	 * Soft-by-default: when the field has dependent value rows the
-	 * caller MUST opt in via `$cascade = true`, otherwise a 409 is
-	 * raised.
+	 * Soft-by-default: when the field has dependent value rows a 409 is
+	 * raised, and the caller deletes it with deleteFieldDefinitionWithValues().
 	 *
 	 * @param int $id The field id.
-	 * @param bool $cascade Whether to cascade-delete dependent values.
 	 *
 	 * @return bool True on success.
 	 *
 	 * @throws DoesNotExistException When the field is missing.
-	 * @throws MetadataFieldHasValuesException When values exist and
-	 *                                         cascade is false.
+	 * @throws MetadataFieldHasValuesException When values exist.
 	 *
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
-	public function deleteFieldDefinition(int $id, bool $cascade = false): bool {
+	public function deleteFieldDefinition(int $id): bool {
 		$field = $this->fieldMapper->findById(id: $id);
 		$valueCount = $this->fieldMapper->countValuesForField(fieldId: $id);
 
-		if ($valueCount > 0 && $cascade === false) {
+		if ($valueCount > 0) {
 			throw new MetadataFieldHasValuesException(valueCount: $valueCount);
-		}
-
-		if ($cascade === true) {
-			return $this->fieldMapper->deleteWithCascade(fieldId: $id);
 		}
 
 		$this->fieldMapper->delete(entity: $field);
 		return true;
 	}//end deleteFieldDefinition()
+
+	/**
+	 * Delete a field definition together with its dependent values (REQ-MDFL-003, cascade).
+	 *
+	 * @param int $id The field id.
+	 *
+	 * @return bool True on success.
+	 *
+	 * @throws DoesNotExistException When the field is missing.
+	 *
+	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
+	 */
+	public function deleteFieldDefinitionWithValues(int $id): bool {
+		$this->fieldMapper->findById(id: $id);
+		return $this->fieldMapper->deleteWithCascade(fieldId: $id);
+	}//end deleteFieldDefinitionWithValues()
 
 	/**
 	 * Read every metadata value for the dashboard, as a flat key→value
@@ -532,8 +527,7 @@ class MetadataService {
 
 			$matching = [];
 			foreach ($this->valueMapper->findByField(fieldId: (int)$field->getId()) as $row) {
-				if (self::matchesCriterion(
-					field: $field,
+				if ($field->matches(
 					storedValue: $row->getValue(),
 					criterion: $criterion
 				) === true
@@ -649,335 +643,4 @@ class MetadataService {
 
 		return null;
 	}//end rowUuid()
-
-	/**
-	 * Per-criterion match logic.
-	 *
-	 * @param MetadataField $field The field definition.
-	 * @param string $storedValue The persisted value string.
-	 * @param mixed $criterion The raw filter value.
-	 *
-	 * @return bool True when the value satisfies the criterion.
-	 */
-	private static function matchesCriterion(
-		MetadataField $field,
-		string $storedValue,
-		mixed $criterion,
-	): bool {
-		return match ($field->getType()) {
-			MetadataField::TYPE_NUMBER => self::matchesNumberRange(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			MetadataField::TYPE_DATE => self::matchesDateRange(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			MetadataField::TYPE_MULTI_SELECT => self::matchesMultiSelect(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-			default => self::matchesExact(
-				stored: $storedValue,
-				criterion: $criterion
-			),
-		};
-	}//end matchesCriterion()
-
-	/**
-	 * Exact-string match for text / select / boolean.
-	 *
-	 * @param string $stored The persisted value.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on equality.
-	 */
-	private static function matchesExact(string $stored, mixed $criterion): bool {
-		if (is_array($criterion) === true) {
-			return false;
-		}
-
-		return ($stored === (string)$criterion);
-	}//end matchesExact()
-
-	/**
-	 * Numeric range filter — supports `min` / `max` (inclusive) or
-	 * scalar exact-match.
-	 *
-	 * @param string $stored The persisted decimal string.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on match.
-	 */
-	private static function matchesNumberRange(string $stored, mixed $criterion): bool {
-		if (is_numeric(value: $stored) === false) {
-			return false;
-		}
-
-		$value = (float)$stored;
-
-		if (is_array($criterion) === true) {
-			return self::withinNumberRange(value: $value, range: $criterion);
-		}
-
-		if (is_numeric(value: $criterion) === false) {
-			return false;
-		}
-
-		return ($value === (float)$criterion);
-	}//end matchesNumberRange()
-
-	/**
-	 * Whether a number lies inside an inclusive `min` / `max` range;
-	 * a missing bound does not limit.
-	 *
-	 * @param float                $value The stored number.
-	 * @param array<string, mixed> $range The `min` / `max` criterion.
-	 *
-	 * @return bool True when inside the range.
-	 */
-	private static function withinNumberRange(float $value, array $range): bool {
-		if (array_key_exists(key: 'min', array: $range) === true
-			&& $value < (float)$range['min']
-		) {
-			return false;
-		}
-
-		if (array_key_exists(key: 'max', array: $range) === true
-			&& $value > (float)$range['max']
-		) {
-			return false;
-		}
-
-		return true;
-	}//end withinNumberRange()
-
-	/**
-	 * Date range filter — supports `after` / `before` (inclusive) or
-	 * exact-match.
-	 *
-	 * @param string $stored The persisted ISO-8601 date.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on match.
-	 */
-	private static function matchesDateRange(string $stored, mixed $criterion): bool {
-		if (is_array($criterion) === true) {
-			return self::withinDateRange(stored: $stored, range: $criterion);
-		}
-
-		return ($stored === (string)$criterion);
-	}//end matchesDateRange()
-
-	/**
-	 * Whether an ISO-8601 date lies inside an inclusive `after` / `before`
-	 * range; a missing bound does not limit.
-	 *
-	 * @param string               $stored The persisted ISO-8601 date.
-	 * @param array<string, mixed> $range  The `after` / `before` criterion.
-	 *
-	 * @return bool True when inside the range.
-	 */
-	private static function withinDateRange(string $stored, array $range): bool {
-		return self::isOnOrAfter(stored: $stored, range: $range) === true
-			&& self::isOnOrBefore(stored: $stored, range: $range) === true;
-	}//end withinDateRange()
-
-	/**
-	 * Whether an ISO-8601 date is not before the range's `after` bound.
-	 *
-	 * @param string               $stored The persisted ISO-8601 date.
-	 * @param array<string, mixed> $range  The `after` / `before` criterion.
-	 *
-	 * @return bool True when there is no bound or the date is on or after it.
-	 */
-	private static function isOnOrAfter(string $stored, array $range): bool {
-		if (array_key_exists(key: 'after', array: $range) === false) {
-			return true;
-		}
-
-		return strcmp(string1: $stored, string2: (string)$range['after']) >= 0;
-	}//end isOnOrAfter()
-
-	/**
-	 * Whether an ISO-8601 date is not after the range's `before` bound.
-	 *
-	 * @param string               $stored The persisted ISO-8601 date.
-	 * @param array<string, mixed> $range  The `after` / `before` criterion.
-	 *
-	 * @return bool True when there is no bound or the date is on or before it.
-	 */
-	private static function isOnOrBefore(string $stored, array $range): bool {
-		if (array_key_exists(key: 'before', array: $range) === false) {
-			return true;
-		}
-
-		return strcmp(string1: $stored, string2: (string)$range['before']) <= 0;
-	}//end isOnOrBefore()
-
-	/**
-	 * Multi-select containment: the stored value is a JSON array;
-	 * the criterion is matched as substring of the JSON encoding so
-	 * `?metadata.tags=news` matches an array containing `"news"`.
-	 *
-	 * Documented limitation in design.md (D6 risks): the substring
-	 * match is sufficient for the MVP; v2 will switch to JSON_CONTAINS
-	 * or PHP-side array containment.
-	 *
-	 * @param string $stored The persisted JSON-array string.
-	 * @param mixed $criterion The filter value.
-	 *
-	 * @return bool True on match.
-	 */
-	private static function matchesMultiSelect(string $stored, mixed $criterion): bool {
-		if (is_array($criterion) === true) {
-			return false;
-		}
-
-		$needle = (string)$criterion;
-		$decoded = json_decode(json: $stored, associative: true);
-		if (is_array($decoded) === true) {
-			return in_array(needle: $needle, haystack: $decoded, strict: true);
-		}
-
-		return str_contains(haystack: $stored, needle: $needle);
-	}//end matchesMultiSelect()
-
-	/**
-	 * Validate the slug shape: lowercase alphanumeric + underscore,
-	 * 1..MAX_KEY_LENGTH characters.
-	 *
-	 * @param string $key The candidate slug.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When malformed.
-	 */
-	private static function assertKeyShape(string $key): void {
-		if ($key === '' || strlen(string: $key) > self::MAX_KEY_LENGTH) {
-			throw new InvalidMetadataFieldException(
-				message: 'Field key must be 1..' . self::MAX_KEY_LENGTH . ' characters'
-			);
-		}
-
-		if (preg_match(pattern: '/^[a-z0-9_]+$/', subject: $key) !== 1) {
-			throw new InvalidMetadataFieldException(
-				message: 'Field key must be lowercase alphanumeric with underscores only'
-			);
-		}
-	}//end assertKeyShape()
-
-	/**
-	 * Validate label length.
-	 *
-	 * @param string $label The candidate label.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When malformed.
-	 */
-	private static function assertLabelShape(string $label): void {
-		if ($label === '' || strlen(string: $label) > self::MAX_LABEL_LENGTH) {
-			throw new InvalidMetadataFieldException(
-				message: 'Field label must be 1..' . self::MAX_LABEL_LENGTH . ' characters'
-			);
-		}
-	}//end assertLabelShape()
-
-	/**
-	 * Validate that the type is in the supported enum.
-	 *
-	 * @param string $type The candidate type.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When unsupported.
-	 */
-	private static function assertTypeShape(string $type): void {
-		if (in_array(needle: $type, haystack: MetadataField::VALID_TYPES, strict: true) === false) {
-			throw new InvalidMetadataFieldException(
-				message: "Unsupported field type '" . $type . "'"
-			);
-		}
-	}//end assertTypeShape()
-
-	/**
-	 * Validate that `options` matches the type: select types REQUIRE
-	 * a non-empty string array; non-select types REQUIRE NULL.
-	 *
-	 * @param string $type The field type.
-	 * @param array<int, mixed>|null $options The candidate options (validated entry-by-entry).
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When mismatched.
-	 */
-	private static function assertOptionsShape(string $type, ?array $options): void {
-		if (self::isSelectType(type: $type) === true) {
-			self::assertSelectOptions(options: $options);
-			return;
-		}
-
-		if ($options !== null && count($options) > 0) {
-			throw new InvalidMetadataFieldException(
-				message: "Type '" . $type . "' does not support options"
-			);
-		}
-	}//end assertOptionsShape()
-
-	/**
-	 * Whether a field type takes a list of options (select / multi-select).
-	 *
-	 * @param string $type The field type.
-	 *
-	 * @return bool True for the select types.
-	 */
-	private static function isSelectType(string $type): bool {
-		return ($type === MetadataField::TYPE_SELECT
-			|| $type === MetadataField::TYPE_MULTI_SELECT);
-	}//end isSelectType()
-
-	/**
-	 * Validate the `options` array of a select / multi-select field.
-	 *
-	 * The list MUST be present, non-empty, and hold only non-empty
-	 * strings — an entry-by-entry runtime check because callers can hand
-	 * in an arbitrarily shaped decoded JSON array.
-	 *
-	 * @param array<int, mixed>|null $options The candidate options.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException When missing, empty, or holding
-	 *                                       a non-string / empty entry.
-	 */
-	private static function assertSelectOptions(?array $options): void {
-		if ($options === null || count($options) === 0) {
-			throw new InvalidMetadataFieldException(
-				message: 'Select type requires non-empty options array'
-			);
-		}
-
-		self::assertOptionEntries(options: $options);
-	}//end assertSelectOptions()
-
-	/**
-	 * Validate that every option is a non-empty string.
-	 *
-	 * @param array<int, mixed> $options The candidate options.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidMetadataFieldException On a non-string or empty entry.
-	 */
-	private static function assertOptionEntries(array $options): void {
-		// Defensive runtime check: callers may pass non-string entries.
-		foreach ($options as $option) {
-			if (is_string($option) === false || $option === '') {
-				throw new InvalidMetadataFieldException(
-					message: 'Select options must be non-empty strings'
-				);
-			}
-		}
-	}//end assertOptionEntries()
 }//end class

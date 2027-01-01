@@ -190,6 +190,13 @@ class PublicStartPageTest extends TestCase {
 		$this->links['noord']->setExpiresAt('2026-06-01 12:00:00');
 		$this->assertSame('expired', $this->service()->status()['reason']);
 
+		// An expiry that does not read as a date counts as reached; an empty one as none.
+		$this->links['noord']->setExpiresAt('next Tuesday');
+		$this->assertSame('expired', $this->service()->status()['reason']);
+		$this->links['noord']->setExpiresAt('');
+		$this->assertTrue($this->service()->status()['active']);
+		$this->links['noord']->setExpiresAt('2026-12-31 00:00:00');
+
 		unset($this->links['noord']);
 		$this->assertSame('not-found', $this->service()->status()['reason']);
 	}//end testTheStartPageSwitchesItselfOffAndSaysWhy()

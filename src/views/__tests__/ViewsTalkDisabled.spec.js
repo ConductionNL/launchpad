@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -12,7 +12,7 @@
  * only where a `discussion` widget is placed (DiscussionWidget.spec.js).
  *
  * @spec openspec/changes/openregister-leaf-integrations/tasks.md#task-15
- * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+ * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
  */
 
 import axios from '@nextcloud/axios'

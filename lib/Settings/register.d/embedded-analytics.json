@@ -165,6 +165,17 @@
             "title": "Revoked by",
             "description": "The user id of the administrator who revoked the token."
           },
+          "unrevokedAt": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Restored at",
+            "description": "When an administrator un-revoked the token; empty until then."
+          },
+          "unrevokedBy": {
+            "type": "string",
+            "title": "Restored by",
+            "description": "The user id of the administrator who un-revoked the token."
+          },
           "rateLimitPolicy": {
             "type": "object",
             "title": "Rate limit policy",

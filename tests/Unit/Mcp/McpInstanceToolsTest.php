@@ -34,6 +34,7 @@ use OCA\LaunchPad\Mcp\McpInstanceTools;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -48,6 +49,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiServices::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\DashboardApiWidgets::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TemplateResyncRequest::class)]
 class McpInstanceToolsTest extends TestCase {
 
 	private const UUID = '0b1e8a52-6c1f-4c3a-9d55-1a2b3c4d5e6f';
@@ -284,7 +286,7 @@ class McpInstanceToolsTest extends TestCase {
 	 * @return void
 	 */
 	public function testResyncTemplateChecksItsArguments(): void {
-		$this->resync->expects($this->once())->method('resync')->with(3, 'overwrite', false, 'root')->willReturn(['changed' => 2]);
+		$this->resync->expects($this->once())->method('resync')->with($this->equalTo(new TemplateResyncRequest(templateId: 3, strategy: 'overwrite')), false, 'root')->willReturn(['changed' => 2]);
 
 		$unknownStrategy = $this->tools->resyncTemplate(args: ['templateId' => 3, 'strategy' => 'replace']);
 		$textDryRun      = $this->tools->resyncTemplate(args: ['templateId' => 3, 'strategy' => 'merge', 'dryRun' => 'no']);

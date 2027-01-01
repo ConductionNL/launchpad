@@ -605,6 +605,8 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 			->update(7, placements: [['id' => 5, 'gridY' => 1, 'version' => 1]]);
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $response->getStatus());
 		$this->assertSame(expected: 5, actual: $response->getData()['placements'][0]['id']);
+		$this->assertSame(expected: 'stale', actual: $response->getData()['error']);
+		$this->assertSame(expected: 'error', actual: $response->getData()['status']);
 	}//end testARefusedOrConflictingDraftAnswers403Or409()
 
 	/**
@@ -694,11 +696,9 @@ class DashboardApiControllerUpdateAccessTest extends TestCase {
 			)->update(7, placements: []);
 		}
 
-		$version = new \OCA\LaunchPad\Db\DashboardVersion();
-		$version->setId(15);
-		$steps[1](dashboard: $dashboard, version: $version);
+		$steps[1](dashboard: $dashboard);
 		$this->assertNull(actual: $dashboard->getPublishedVersionId());
-		$steps[0](dashboard: $dashboard, version: $version);
+		$steps[0](dashboard: $dashboard);
 		$this->assertSame(expected: 15, actual: $dashboard->getPublishedVersionId());
 	}//end testSaveAndPublishPublishesTheSavedVersion()
 }//end class

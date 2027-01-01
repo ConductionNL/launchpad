@@ -212,35 +212,57 @@ class DashboardVersionMapper extends QBMapper {
 			return 0;
 		}
 
-		// Delete the lowest version_number rows (oldest by monotonic
-		// numbering). We DO NOT use ORDER BY + LIMIT in the DELETE
-		// because Postgres does not support it; instead we determine
-		// the cutoff version number then delete everything below it.
-		$cutoff = $this->findCutoffVersionNumber(
-			dashboardUuid: $dashboardUuid,
-			keepCount: $keepCount
-		);
-		// A protected version below the cutoff stays and counts towards the
-		// limit, so the cutoff moves up by one for each (REQ-VERS-006).
-		$kept = $this->countProtectedBelow(dashboardUuid: $dashboardUuid, cutoff: $cutoff, protectedIds: $protectedIds);
-		if ($kept > 0) {
-			$cutoff = $this->findCutoffVersionNumber(dashboardUuid: $dashboardUuid, keepCount: max(1, $keepCount - $kept));
-		}
-
+		$cutoff = $this->retentionCutoff(dashboardUuid: $dashboardUuid, keepCount: $keepCount, protectedIds: $protectedIds);
 		if ($cutoff === null) {
 			return 0;
 		}
 
+		return $this->deleteBelowCutoff(dashboardUuid: $dashboardUuid, cutoff: $cutoff, protectedIds: $protectedIds);
+	}//end pruneOldVersions()
+
+	/**
+	 * The version number below which versions are pruned. A protected version
+	 * below the first cutoff stays and counts towards the limit, so the cutoff
+	 * moves up by one for each (REQ-VERS-006).
+	 *
+	 * @param string    $dashboardUuid The dashboard.
+	 * @param int       $keepCount     The maximum row count to retain.
+	 * @param list<int> $protectedIds  The version ids never pruned.
+	 *
+	 * @return int|null The cutoff, or null when nothing is to be pruned.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 */
+	private function retentionCutoff(string $dashboardUuid, int $keepCount, array $protectedIds): ?int {
+		$cutoff = $this->findCutoffVersionNumber(dashboardUuid: $dashboardUuid, keepCount: $keepCount);
+		$kept = $this->countProtectedBelow(dashboardUuid: $dashboardUuid, cutoff: $cutoff, protectedIds: $protectedIds);
+		if ($kept > 0) {
+			return $this->findCutoffVersionNumber(dashboardUuid: $dashboardUuid, keepCount: max(1, $keepCount - $kept));
+		}
+
+		return $cutoff;
+	}//end retentionCutoff()
+
+	/**
+	 * Delete the versions below the cutoff except the protected ones. No
+	 * ORDER BY + LIMIT in the DELETE: Postgres does not support it.
+	 *
+	 * @param string    $dashboardUuid The dashboard.
+	 * @param int       $cutoff        The lowest version number kept.
+	 * @param list<int> $protectedIds  The version ids never pruned.
+	 *
+	 * @return int The number of rows deleted.
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-req-vers-006-version-retention
+	 */
+	private function deleteBelowCutoff(string $dashboardUuid, int $cutoff, array $protectedIds): int {
 		$qb = $this->deleteWhere(match: ['dashboard_uuid' => $dashboardUuid]);
 		$qb->andWhere(
-				$qb->expr()->lt(
-					x: 'version_number',
-					y: $qb->createNamedParameter(
-						value: $cutoff,
-						type: IQueryBuilder::PARAM_INT
-					)
-				)
-			);
+			$qb->expr()->lt(
+				x: 'version_number',
+				y: $qb->createNamedParameter(value: $cutoff, type: IQueryBuilder::PARAM_INT)
+			)
+		);
 		if ($protectedIds !== []) {
 			$qb->andWhere(
 				$qb->expr()->notIn(
@@ -251,7 +273,7 @@ class DashboardVersionMapper extends QBMapper {
 		}
 
 		return $qb->executeStatement();
-	}//end pruneOldVersions()
+	}//end deleteBelowCutoff()
 
 	/**
 	 * How many protected versions sit below the cutoff.

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -443,7 +443,7 @@ export async function ensureDefaultGroupDefault(
 /**
  * Fail unless no admin template is marked default: a default template with no
  * target groups is copied for a user who owns nothing and whose primary group
- * has no default dashboard (REQ-TMPL-019), which would answer a resolution
+ * has no default dashboard (the retired REQ-TMPL-019), which would answer a resolution
  * scenario before the rung it is about.
  *
  * @param admin an admin context.

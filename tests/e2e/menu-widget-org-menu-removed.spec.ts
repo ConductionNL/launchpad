@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: EUPL-1.2
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  *
  * The organisation menu is a Menu widget on a dashboard (menu-widget task 6):

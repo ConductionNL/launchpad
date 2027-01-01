@@ -30,6 +30,8 @@ use OCP\AppFramework\Utility\ITimeFactory;
 /**
  * Creates, updates and renders tenant themes.
  *
+ * @SuppressWarnings(PHPMD.StaticAccess) The entity classes are stateless value helpers: named constructors and pure converters.
+ *
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-005--per-tenant-theming-via-css-variables
  */
 class TenantThemeService {
@@ -160,24 +162,22 @@ class TenantThemeService {
 	}//end listThemes()
 
 	/**
-	 * Delete a theme. A theme tokens still use is kept unless `force` is set:
-	 * those tokens then render with the platform default (5.4).
+	 * Delete a theme. A theme tokens still use is kept: a refusal names how many tokens use it.
 	 *
-	 * @param string $id    The theme id.
-	 * @param bool   $force Delete even when tokens use it.
+	 * @param string $id The theme id.
 	 *
 	 * @return array<string, mixed>|null {deleted, tokenCount}, a refusal {status: error, error: theme_in_use, tokenCount},
 	 *                                   or null when there is no such theme.
 	 *
 	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
 	 */
-	public function deleteTheme(string $id, bool $force=false): ?array {
+	public function deleteTheme(string $id): ?array {
 		if ($this->getTheme(id: $id) === null) {
 			return null;
 		}
 
 		$tokenCount = count($this->store->findBy(schema: EmbedObjectStore::TOKENS, filters: ['tenantThemeId' => $id]));
-		if ($tokenCount > 0 && $force === false) {
+		if ($tokenCount > 0) {
 			return [
 				'status'     => 'error',
 				'error'      => 'theme_in_use',
@@ -186,10 +186,30 @@ class TenantThemeService {
 			];
 		}
 
-		$this->store->delete(schema: EmbedObjectStore::THEMES, id: $id);
+		$this->store->deleteFound(schema: EmbedObjectStore::THEMES, id: $id);
+
+		return ['deleted' => true, 'tokenCount' => 0];
+	}//end deleteTheme()
+
+	/**
+	 * Delete a theme even when tokens use it: those tokens then render with the platform default (5.4).
+	 *
+	 * @param string $id The theme id.
+	 *
+	 * @return array<string, mixed>|null {deleted, tokenCount}, or null when there is no such theme.
+	 *
+	 * @spec openspec/changes/embedded-analytics/tasks.md#task-16
+	 */
+	public function forceDeleteTheme(string $id): ?array {
+		if ($this->getTheme(id: $id) === null) {
+			return null;
+		}
+
+		$tokenCount = count($this->store->findBy(schema: EmbedObjectStore::TOKENS, filters: ['tenantThemeId' => $id]));
+		$this->store->deleteFound(schema: EmbedObjectStore::THEMES, id: $id);
 
 		return ['deleted' => true, 'tokenCount' => $tokenCount];
-	}//end deleteTheme()
+	}//end forceDeleteTheme()
 
 	/**
 	 * The CSS an embed injects for a theme: its variables and custom CSS on
@@ -232,40 +252,98 @@ class TenantThemeService {
 		}
 
 		$variables = ($input['cssVariables'] ?? []);
-		if (is_array($variables) === false) {
-			return self::refusal(
-				error: 'invalid_cssVariables',
-				message: 'CSS variables are an object of --name: value.',
-				field: 'cssVariables',
-				code: 'invalid_cssVariables'
-			);
-		}
-
-		foreach ($variables as $name => $value) {
-			if (is_string($name) === false || preg_match('~^--[a-zA-Z0-9_-]+$~', $name) !== 1
-				|| is_scalar($value) === false || preg_match('~[;{}<>\\\\]~', (string)$value) === 1
-			) {
-				return self::refusal(
-					error: 'invalid_cssVariables',
-					message: 'A CSS variable is named --name and its value holds no ; { } < > or \\.',
-					field: 'cssVariables.' . (string)$name,
-					code: 'invalid_cssVariables'
-				);
-			}
-		}
-
-		$css = $this->validator->validateCss(customCss: (string)($input['customCss'] ?? ''));
-		if ($css !== null) {
-			return self::refusal(error: 'invalid_customCss', message: (string)$css['message'], field: 'customCss', code: 'non_root_selector');
-		}
-
-		$logo = ($input['logoUrl'] ?? null);
-		if ($logo !== null && $logo !== '' && (is_string($logo) === false || preg_match('~^https://[^\s"\'<>]+$~', $logo) !== 1)) {
-			return self::refusal(error: 'invalid_logoUrl', message: 'The logo is an https URL.', field: 'logoUrl', code: 'invalid_logoUrl');
+		$refusal   = self::variablesRefusal(variables: $variables)
+			?? $this->customCssRefusal(customCss: (string)($input['customCss'] ?? ''))
+			?? self::logoRefusal(logo: ($input['logoUrl'] ?? null));
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		return $this->contrastRefusal(variables: $variables);
 	}//end refusalFor()
+
+	/**
+	 * Why the CSS variables are refused, or null: an object of --name: value
+	 * whose values hold no ; { } < > or \.
+	 *
+	 * @param mixed $variables The theme's cssVariables.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function variablesRefusal(mixed $variables): ?array {
+		if (is_array($variables) === false) {
+			$message = 'CSS variables are an object of --name: value.';
+			return self::refusal(error: 'invalid_cssVariables', message: $message, field: 'cssVariables', code: 'invalid_cssVariables');
+		}
+
+		foreach ($variables as $name => $value) {
+			if (self::isBadVariable(name: $name, value: $value) === true) {
+				$message = 'A CSS variable is named --name and its value holds no ; { } < > or \\.';
+				return self::refusal(error: 'invalid_cssVariables', message: $message, field: 'cssVariables.' . (string)$name, code: 'invalid_cssVariables');
+			}
+		}
+
+		return null;
+	}//end variablesRefusal()
+
+	/**
+	 * Whether one CSS variable is not a --name with a plain scalar value.
+	 *
+	 * @param mixed $name  The variable name.
+	 * @param mixed $value The variable value.
+	 *
+	 * @return bool
+	 */
+	private static function isBadVariable(mixed $name, mixed $value): bool {
+		return is_string($name) === false || preg_match('~^--[a-zA-Z0-9_-]+$~', $name) !== 1
+			|| is_scalar($value) === false || preg_match('~[;{}<>\\\\]~', (string)$value) === 1;
+	}//end isBadVariable()
+
+	/**
+	 * Why the custom CSS is refused, or null.
+	 *
+	 * @param string $customCss The theme's custom CSS.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private function customCssRefusal(string $customCss): ?array {
+		$css = $this->validator->validateCss(customCss: $customCss);
+		if ($css === null) {
+			return null;
+		}
+
+		return self::refusal(error: 'invalid_customCss', message: (string)$css['message'], field: 'customCss', code: 'non_root_selector');
+	}//end customCssRefusal()
+
+	/**
+	 * Why the logo is refused, or null: an https URL when given.
+	 *
+	 * @param mixed $logo The theme's logoUrl.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function logoRefusal(mixed $logo): ?array {
+		if (self::isBadLogo(logo: $logo) === true) {
+			return self::refusal(error: 'invalid_logoUrl', message: 'The logo is an https URL.', field: 'logoUrl', code: 'invalid_logoUrl');
+		}
+
+		return null;
+	}//end logoRefusal()
+
+	/**
+	 * Whether a given logo is not an https URL; no logo is fine.
+	 *
+	 * @param mixed $logo The theme's logoUrl.
+	 *
+	 * @return bool
+	 */
+	private static function isBadLogo(mixed $logo): bool {
+		if ($logo === null || $logo === '') {
+			return false;
+		}
+
+		return is_string($logo) === false || preg_match('~^https://[^\s"\'<>]+$~', $logo) !== 1;
+	}//end isBadLogo()
 
 	/**
 	 * Why the colours fail WCAG AA on the surface, or null.

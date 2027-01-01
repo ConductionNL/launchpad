@@ -165,6 +165,21 @@ class CalculatedFieldServiceTest extends TestCase {
 	}//end testSetsTheReturnTypeOfEveryField()
 
 	/**
+	 * A field is checked against the type of the field it reads, so arithmetic on a text field is refused.
+	 *
+	 * @return void
+	 */
+	public function testARefusalNamesTheFieldThatReadsAFieldOfTheWrongType(): void {
+		$text  = self::calc('text', self::lit('abc'));
+		$wrong = self::calc('wrong', self::bin('*', ['type' => 'calculatedRef', 'name' => 'text'], self::lit(2)));
+
+		$detail = self::refusal(widget: ['id' => 5, 'calculatedFields' => [$wrong, $text]]);
+
+		self::assertSame('typeError', $detail['error']);
+		self::assertSame('wrong', $detail['field']);
+	}//end testARefusalNamesTheFieldThatReadsAFieldOfTheWrongType()
+
+	/**
 	 * Field types come from the schema when one is given.
 	 *
 	 * @return void

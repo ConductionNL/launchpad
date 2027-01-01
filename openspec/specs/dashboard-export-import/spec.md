@@ -66,7 +66,7 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - AND the manifest MUST declare `scope: "dashboard"` and `dashboardCount: 1`
 - AND all file paths inside the ZIP MUST be relative (no leading `/`)
 
-@e2e exclude The admin page exports the whole site; there is no control for exporting one dashboard, so only a direct API caller reaches this. The archive layout is pinned by ExportServiceTest::testExportDashboardProducesValidArchive. Its metadata-fields and assets clauses are REQ-EXIM-006 and REQ-EXIM-007, which were deferred and never built.
+@e2e exclude The admin page exports the whole site; there is no control for exporting one dashboard, so only a direct API caller reaches this. The archive layout is pinned by ExportServiceTest::testExportDashboardProducesValidArchive. Its metadata-fields and assets clauses are REQ-EXIM-006 and REQ-EXIM-007, each with its own tests.
 
 #### Scenario: Site export includes all dashboards
 - GIVEN an admin exports the entire site via `POST /api/admin/export?scope=site`
@@ -87,7 +87,7 @@ The export output MUST be a ZIP container with a versioned schema that includes 
 - THEN all file references MUST use relative asset paths (e.g., `"assets/icons/dashboard-icon.png"` or `"assets/widgets/<placement-uuid>/image.png"`)
 - AND these paths MUST correspond to actual files in the ZIP archive
 
-@e2e exclude Not implemented. The export reserves empty `assets/icons/` and `assets/widgets/<uuid>/` directories and writes no asset bytes or paths (change task 1.5), and asset import was deferred with task 2.6. See REQ-EXIM-007.
+@e2e exclude Asserted at the archive level by tests/Unit/Service/DashboardAssetExportTest.php::testBundlesTheIconAndWidgetFiles: a launchpad resource the icon or a widget config references is written to `assets/icons/<name>` or `assets/widgets/<dashboard uuid>/<name>`, and the payload names that path. Widget files are grouped per dashboard, not per placement. tests/Unit/Service/DashboardAssetRoundTripTest.php carries an icon through export and import.
 
 ### Requirement: REQ-EXIM-002 Dashboard Scope Export
 
@@ -103,18 +103,26 @@ An admin MUST be able to export a single dashboard with all its configuration, w
 - AND the dashboards JSON MUST include all 3 widgets with their full config (row, column, width, height, config object)
 - AND the metadata-fields.json MUST include only the 2 fields referenced by the dashboard (not unrelated instance metadata)
 
+@e2e exclude partly covered by tests/Unit/Service/ExportServiceTest.php::testSerializeDashboardEmbedsWidgets and ::testExportDashboardProducesValidArchive (phpunit: the archive holds one dashboard file, its widgets are embedded without database ids, and the manifest counts 1). Not asserted: the HTTP 200 and `application/zip` header, all of a widget's grid fields with 3 widgets, and the two metadata fields, which are not built (REQ-EXIM-006).
+
 #### Scenario: Export non-existent dashboard
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard&dashboardUuid=00000000-0000-0000-0000-000000000000`
 - AND that UUID does not exist in the instance
 - THEN the system MUST return HTTP 404
 
+@e2e exclude covered by tests/Unit/Controller/AdminControllerExportImportTest.php::testExportDashboardNotFoundReturns404 (phpunit: a UUID the service does not find answers 404)
+
 #### Scenario: Invalid UUID format rejected
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard&dashboardUuid=invalid-uuid-format`
 - THEN the system MUST return HTTP 400 with error message `"Invalid dashboard UUID format"`
 
+@e2e exclude covered by tests/Unit/Controller/AdminControllerExportImportTest.php::testExportDashboardRejectsInvalidUuidFormat (phpunit: status 400 and the exact message)
+
 #### Scenario: dashboardUuid parameter required for scope=dashboard
 - GIVEN an admin calls `POST /api/admin/export?scope=dashboard` (missing dashboardUuid)
 - THEN the system MUST return HTTP 400 with error message `"dashboardUuid parameter is required when scope=dashboard"`
+
+@e2e exclude covered by tests/Unit/Controller/AdminControllerExportImportTest.php::testExportDashboardRequiresUuid (phpunit: status 400 and the exact message)
 
 ### Requirement: REQ-EXIM-003 Site Scope Export
 
@@ -264,6 +272,8 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND each dashboard's `metadataFieldAssignments` MUST name the fields it uses
 - NOTE: This is where REQ-EXIM-001, REQ-EXIM-002 and REQ-EXIM-003 used to state the same promise in passing. It is written once, here, beside the import half that has to read it back.
 
+@e2e exclude Asserted at the archive level: tests/Unit/Service/MetadataFieldExportTest.php::testDefinitionsAreListedOncePerKey lists each used definition once, and ExportService writes them to `metadata-fields.json` with each dashboard's `metadataFieldAssignments`. No admin control exports a chosen set of dashboards with fields, so there is nothing for an e2e to drive.
+
 #### Scenario: Reuse existing field on key collision (same type)
 - GIVEN the instance has a metadata field `{key: "department", type: "string"}`
 - AND the imported ZIP contains a dashboard that references `{fieldKey: "department", type: "string"}`
@@ -272,14 +282,18 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the dashboard MUST be updated to reference the existing field's ID (not the imported field ID)
 - AND import MUST succeed with that dashboard counted in `importedDashboardCount`
 
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAFieldWithTheSameKeyAndTypeIsReused: no field is inserted, the value lands on the local field's id and the dashboard counts as imported.
+
 #### Scenario: Skip dashboard on field type mismatch
 - GIVEN the instance has a metadata field `{key: "priority", type: "string", id: 5}`
 - AND the imported ZIP contains a dashboard that references `{fieldKey: "priority", type: "number"}`
 - WHEN admin imports the ZIP
 - THEN the system MUST NOT create a duplicate field
 - AND the dashboard MUST be skipped (field type mismatch cannot be auto-resolved)
-- AND the `errors` array MUST include: `{type: "metadataFieldTypeMismatch", field: "priority", message: "Field 'priority' exists as type 'string' but import requires type 'number'"}`
+- AND the `errors` array MUST include: `{type: "metadataFieldTypeMismatch", fieldKey: "priority", message: "Metadata field \"priority\" exists here as type \"string\" but the archive requires type \"number\""}`
 - AND the dashboard count MUST be in `skippedDashboardCount`
+
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAFieldOfAnotherTypeSkipsTheDashboard: nothing is written, the dashboard counts as skipped and the error has type `metadataFieldTypeMismatch`. The error names the field under `fieldKey` and its message names both types (tests/Unit/Service/ImportServiceMetadataFieldsTest.php asserts the text). A skipped dashboard's icon and widget files are never written: ::testASkippedDashboardStoresNoAssets.
 
 #### Scenario: New fields created if not present
 - GIVEN the imported ZIP contains a dashboard that references `{fieldKey: "custom_field", type: "string"}`
@@ -289,15 +303,19 @@ When importing dashboards that reference metadata fields, the system MUST detect
 - AND the dashboard MUST reference the newly created field
 - AND import MUST succeed
 
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testAMissingFieldIsCreated and tests/Unit/Service/MetadataFieldImportTest.php::testCreatedFieldCarriesTheArchiveDefinition. The field is created through the field mapper, not `MetadataFieldService::create()`.
+
 #### Scenario: Field remapping preserves dashboard integrity
 - GIVEN a ZIP with 2 dashboards both referencing field `{key: "team", type: "string", id: 42}`
 - WHEN the ZIP is imported into an instance that already has `{key: "team", type: "string", id: 99}`
 - THEN the system MUST update both dashboards' field references to use ID `99`
 - AND both dashboards MUST be imported with correct field bindings
 
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceMetadataFieldsTest.php::testTwoDashboardsSharingAFieldBothUseTheLocalId: both dashboards' values land on the local field's id.
+
 ### Requirement: REQ-EXIM-007 Asset Import and Collision Handling
 
-@e2e exclude Not implemented, so there is nothing to drive. The export reserves empty `assets/icons/` and `assets/widgets/<uuid>/` directories and writes no bytes (change task 1.5); asset import was deferred with task 2.6 and the collision-rename test with 9.8, pending a read/write-by-uuid surface on the dashboard-icons and resource-uploads capabilities.
+Import is built by `DashboardAssetImport`, which stores each archive asset through the resource store and rewrites the dashboard references to it. The export bundles the referenced resources (`DashboardAssetExport`), so a round trip between instances carries them: tests/Unit/Service/DashboardAssetRoundTripTest.php.
 
 When importing dashboards with asset references (icons, widget uploads), the system MUST extract and restore those assets to Nextcloud storage. On filename collision, assets MUST be renamed with a collision-suffix rather than overwriting existing files.
 
@@ -309,11 +327,15 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - AND write it to Nextcloud storage at the original path (e.g., `/admin/dashboard-icons/dashboard-logo.png` or equivalent)
 - AND update the dashboard JSON to reference the new Nextcloud path
 
+@e2e exclude No admin control exports or imports a single dashboard's icon, so this is asserted at the archive level: tests/Unit/Service/ImportServiceAssetsTest.php::testTheIconIsRestoredAndTheDashboardPointsAtIt imports a ZIP whose dashboard icon is `assets/icons/logo.png` and asserts the file is written to the launchpad resources folder and the dashboard's icon names `/apps/launchpad/resource/<stored name>`.
+
 #### Scenario: Widget uploads imported to storage
 - GIVEN a ZIP with widget upload `assets/widgets/<placement-uuid>/chart-data.csv`
 - WHEN admin imports
 - THEN the system MUST extract the CSV and write it to Nextcloud storage
 - AND the dashboard's widget config MUST reference the new Nextcloud path
+
+@e2e exclude Asserted at the archive level by tests/Unit/Service/DashboardAssetImportTest.php::testStoresEveryAssetFileUnderItsArchivePath (an `assets/widgets/<uuid>/` file is stored) and ::testRewritePointsReferencesAtTheStoredCopies (a nested widget config reference is rewritten). Widget uploads go through the resource store, which takes images only (png, jpg, gif, webp, sanitised svg); a file of another type, such as the CSV above, is logged and left out (::testRefusedFileIsSkippedWithAWarning), so its reference stays as it was.
 
 #### Scenario: Asset filename collision triggers rename
 - GIVEN a ZIP with icon file `assets/icons/logo.png`
@@ -323,6 +345,16 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - AND instead write the imported asset to `/admin/dashboard-icons/logo-imported-20260501T143200Z.png` (or similar collision-suffix pattern)
 - AND update the dashboard JSON to reference the renamed path
 
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceAssetsTest.php::testASecondImportNeverOverwritesTheFirstFile: every imported asset is stored under a fresh `resource_<unique id>.<ext>` name, so importing the same archive twice writes two files and the two dashboards point at different copies. The fresh name is the collision suffix.
+
+#### Scenario: A large asset entry is refused before it is read
+- GIVEN a ZIP with an asset entry whose listed size is above 5 MB
+- WHEN admin imports
+- THEN the system MUST skip that entry with a warning naming it, without reading it into memory
+- AND the other assets and the dashboards MUST still be imported
+
+@e2e exclude Asserted at the archive level by tests/Unit/Service/DashboardAssetImportTest.php::testAnEntryAboveFiveMegabytesIsRefusedWithoutBeingRead: the entry's bytes never reach the resource store.
+
 #### Scenario: Missing asset in ZIP does not block dashboard import
 - GIVEN a ZIP with a dashboard that references `assets/icons/missing-icon.png`
 - AND that file does NOT exist in the ZIP
@@ -330,6 +362,8 @@ When importing dashboards with asset references (icons, widget uploads), the sys
 - THEN the system MUST log a warning: `"Asset not found in ZIP: assets/icons/missing-icon.png"`
 - AND the dashboard MUST still be imported with the asset path left as-is (importer cannot resolve the reference, but dashboard structure is preserved)
 - AND import MUST succeed (not treated as an error)
+
+@e2e exclude Asserted at the archive level by tests/Unit/Service/ImportServiceAssetsTest.php::testAMissingIconDoesNotBlockTheImport and tests/Unit/Service/DashboardAssetImportTest.php::testMissingAssetKeepsItsPathAndWarns, which checks the warning text.
 
 ### Requirement: REQ-EXIM-008 Manifest and ZIP Validation
 
@@ -392,37 +426,43 @@ The export format MUST support forward-compatible versioning. Only `schemaVersio
 
 ### Requirement: REQ-EXIM-010 CLI Commands for Export and Import
 
-@e2e exclude `occ` commands have no browser surface. They are implemented in lib/Command/ExportCommand.php and lib/Command/ImportCommand.php and have no tests of their own, so their output strings and exit codes are unverified.
+@e2e exclude `occ` commands have no browser surface. They are implemented in lib/Command/ExportCommand.php and lib/Command/ImportCommand.php, and their output strings and exit codes are pinned by tests/Unit/Command/ExportCommandGoldenTest.php and ImportCommandGoldenTest.php.
 
 Administrators MUST be able to export and import dashboards via command-line interface for automation, backup scripting, and disaster recovery workflows.
 
 #### Scenario: Export all dashboards via CLI
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testSiteArchive: exit 0, `Exported 5 dashboards to <path>`, the entries of the archive).
 - GIVEN an admin runs `php occ launchpad:export --scope=site --output=/tmp/launchpad-backup.zip`
 - THEN the command MUST create a ZIP archive at `/tmp/launchpad-backup.zip`
 - AND the command output MUST display: `"Exported N dashboards to /tmp/launchpad-backup.zip"`
 - AND the command exit code MUST be `0` (success)
 
 #### Scenario: Export single dashboard via CLI
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testSingleDashboardArchive: exit 0, `Exported 1 dashboard to <path>`, one dashboard in the archive).
 - GIVEN an admin runs `php occ launchpad:export --scope=dashboard --dashboard-uuid=<uuid> --output=/tmp/single-dashboard.zip`
 - THEN the command MUST create a ZIP with that single dashboard
 - AND the output MUST display: `"Exported 1 dashboard to /tmp/single-dashboard.zip"`
 
 #### Scenario: CLI export missing required parameters
+@e2e exclude covered by PHPUnit tests/Unit/Command/ExportCommandGoldenTest.php (testRefusals: exit 1 and `--output parameter is required`).
 - GIVEN an admin runs `php occ launchpad:export --scope=site` (missing --output)
 - THEN the command MUST return exit code `1` (error)
 - AND the command output MUST display: `"--output parameter is required"`
 
 #### Scenario: Import via CLI with default settings
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: the service is called with `preserveUuids` false and the output is `Imported 3 dashboards, skipped 1, errors: 2`).
 - GIVEN an admin runs `php occ launchpad:import --file=/tmp/launchpad-backup.zip`
 - THEN the command MUST import the ZIP with `preserveUuids=false` (default)
 - AND the output MUST display: `"Imported N dashboards, skipped M, errors: E"`
 
 #### Scenario: Import via CLI with UUID preservation
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: with `--preserve-uuids` the service is called with `preserveUuids` true, and a collision exits 1 and lists each one). The output is `UUID collisions detected (--preserve-uuids):` followed by one ` - <message>` line per collision, the message being the import service's own, which already says to use `preserveUuids=false`.
 - GIVEN an admin runs `php occ launchpad:import --file=/tmp/launchpad-backup.zip --preserve-uuids`
 - THEN the command MUST import with `preserveUuids=true`
-- AND if collisions are detected, the output MUST list them: `"UUID collision: abc-123. Use --no-preserve-uuids to assign new UUIDs."`
+- AND if collisions are detected, the command MUST exit `1` and the output MUST list them, one per line, each with the import's message (`Dashboard with UUID abc-123 already exists. Use preserveUuids=false to assign new UUIDs.`)
 
 #### Scenario: CLI import file not found
+@e2e exclude covered by PHPUnit tests/Unit/Command/ImportCommandGoldenTest.php (testImportCommandOutput: exit 1 and `File not found: /no/such.zip`, and the import service is never called).
 - GIVEN an admin runs `php occ launchpad:import --file=/nonexistent/file.zip`
 - THEN the command MUST return exit code `1`
 - AND the output MUST display: `"File not found: /nonexistent/file.zip"`

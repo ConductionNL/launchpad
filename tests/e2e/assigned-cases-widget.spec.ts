@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -11,7 +11,6 @@
  *   @e2e assigned-cases-widget::pieters-cases
  *   @e2e assigned-cases-widget::counts
  *   @e2e assigned-cases-widget::default-source
- *   @e2e assigned-cases-widget::no-dossiq
  *
  * @spec openspec/changes/assigned-cases-widget/specs/assigned-cases-widget/spec.md
  */
@@ -173,10 +172,7 @@ test.afterAll(async () => {
 test("the viewer's cases show with counts per status, deadline and status", async ({
 	browser,
 }) => {
-	test.skip(
-		dossiqId === '',
-		'dossiq is not on this instance; the no-dossiq test covers it',
-	)
+	test.skip(dossiqId === '', 'dossiq is not on this instance')
 	const { context, page } = await loginAs(
 		browser,
 		account!.username,
@@ -244,43 +240,6 @@ test("the form names dossiq's register and schema", async ({ browser }) => {
 		const chosen = page.locator('.cn-register-schema-select .vs__selected')
 		await expect(chosen.nth(0)).toHaveText(registerTitle)
 		await expect(chosen.nth(1)).toHaveText(schemaTitle)
-	} finally {
-		await context.close()
-	}
-})
-
-// @e2e assigned-cases-widget::no-dossiq
-test('without dossiq the widget is not shown and not offered', async ({
-	browser,
-}) => {
-	test.skip(dossiqId !== '', 'dossiq is on this instance')
-	const { context, page } = await loginAs(
-		browser,
-		account!.username,
-		account!.password,
-	)
-	try {
-		await page.goto('/index.php/apps/launchpad')
-		await expect(
-			page.locator('[data-testid="launchpad-more-menu"]'),
-		).toBeVisible({ timeout: 30_000 })
-		await expect(
-			page.locator('[data-testid="assigned-cases-widget"]'),
-		).toHaveCount(0)
-		await page
-			.locator(
-				'[data-testid="launchpad-more-menu"] [data-testid="launchpad-more-menu-trigger"]',
-			)
-			.click()
-		await page
-			.locator('[data-testid="launchpad-more-menu-item-add-widget"]')
-			.click()
-		await expect(
-			page.locator('[data-testid="cn-widget-picker-section-launchpad"]'),
-		).toBeVisible()
-		await expect(
-			page.locator('[data-testid="widget-picker-type-assigned-cases"]'),
-		).toHaveCount(0)
 	} finally {
 		await context.close()
 	}

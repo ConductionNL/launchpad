@@ -36,6 +36,9 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintProse::class)]
 #[UsesClass(\OCA\LaunchPad\Service\UnavailableNcWidgets::class)]
 #[UsesClass(\OCA\LaunchPad\Service\FirstPaintPhoneNotice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintRowShare::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintContentRules::class)]
+#[UsesClass(\OCA\LaunchPad\Service\FirstPaintHeader::class)]
 class FirstPaintShellPlaceholderTest extends TestCase {
 
 	/**
@@ -111,7 +114,7 @@ class FirstPaintShellPlaceholderTest extends TestCase {
 		$registry = self::json(path: 'lib/Service/widget-placeholders.json');
 		$table    = self::json(path: 'lib/Service/first-paint-kinds.json');
 
-		$this->assertGreaterThan(80, actual: count(value: $registry));
+		$this->assertGreaterThan(minimum: 80, actual: count(value: $registry));
 		foreach ($registry as $type => $declared) {
 			$this->assertContains(needle: $declared['shape'] ?? null, haystack: FirstPaintShell::KINDS, message: $type);
 		}

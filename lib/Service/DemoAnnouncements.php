@@ -103,10 +103,8 @@ class DemoAnnouncements {
 				$saturday,
 			],
 		];
-		foreach ($rows as [$kind, $title, $body, $category, $groups, $expiresAt]) {
-			$this->announcements->insert(
-				entity: $this->announcement(kind: $kind, text: [$title, $body], category: $category, groups: $groups, expiresAt: $expiresAt)
-			);
+		foreach ($rows as $row) {
+			$this->announcements->insert(entity: $this->announcement(row: $row));
 		}
 
 		return count($rows);
@@ -115,23 +113,21 @@ class DemoAnnouncements {
 	/**
 	 * One published demo announcement.
 	 *
-	 * @param string        $kind      `news` or `notice`.
-	 * @param array         $text      The title and the body.
-	 * @param string|null   $category  The category.
-	 * @param list<string>  $groups    The target groups.
-	 * @param DateTime|null $expiresAt The end time.
+	 * @param array{0: string, 1: string, 2: string, 3: string|null, 4: list<string>, 5: DateTime|null} $row The kind
+	 *        (`news` or `notice`), title, body, category, target groups and end time.
 	 *
 	 * @return Announcement
 	 *
 	 * @spec openspec/changes/engagement-announcements/tasks.md#task-11
 	 */
-	private function announcement(string $kind, array $text, ?string $category, array $groups, ?DateTime $expiresAt): Announcement {
+	private function announcement(array $row): Announcement {
+		[$kind, $title, $body, $category, $groups, $expiresAt] = $row;
 		$now = $this->time->getDateTime();
 		$announcement = new Announcement();
 		$announcement->setUuid($this->uuid());
 		$announcement->setKind($kind);
-		$announcement->setTitle($text[0]);
-		$announcement->setBody($text[1]);
+		$announcement->setTitle($title);
+		$announcement->setBody($body);
 		$announcement->setCategory($category);
 		$announcement->setTargetGroupList($groups);
 		$announcement->setStatus(Announcement::STATUS_PUBLISHED);

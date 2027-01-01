@@ -30,6 +30,7 @@ namespace OCA\LaunchPad\Middleware;
 
 use Exception;
 use OCA\LaunchPad\Controller\EmbedController;
+use OCA\LaunchPad\Entity\EmbedAnswer;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Service\Embed\EmbedGate;
 use OCA\LaunchPad\Service\Embed\EmbedRefusalPage;
@@ -153,30 +154,12 @@ class EmbedTokenMiddleware extends Middleware {
 
 		$this->telemetry->record(
 			tokenId: $tokenId,
-			eventType: 'pageView',
-			origin: $this->request->getHeader('Origin'),
-			referer: $this->request->getHeader('Referer'),
-			userAgent: $this->request->getHeader('User-Agent'),
-			viewport: $this->viewport(),
-			status: $refusal->status,
-			latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
+			answer: new EmbedAnswer(
+				eventType: 'pageView',
+				status: $refusal->status,
+				latencyMs: $this->context->latencyMs(now: (microtime(true) * 1000.0))
+			),
+			visit: $this->context->visit(request: $this->request)
 		);
 	}//end recordRefusal()
-
-	/**
-	 * The viewport the SDK reported, null without one.
-	 *
-	 * @return string|null
-	 *
-	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
-	 */
-	private function viewport(): ?string {
-		$viewport = $this->request->getParam('viewport');
-		if (is_string($viewport) === false || $viewport === '') {
-			return null;
-		}
-
-		return $viewport;
-	}//end viewport()
-
 }//end class

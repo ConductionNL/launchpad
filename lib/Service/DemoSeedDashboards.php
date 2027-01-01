@@ -26,9 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use DateTime;
-use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
-use OCA\LaunchPad\Db\WidgetPlacement;
 use OCP\AppFramework\Db\DoesNotExistException;
 use RuntimeException;
 use Throwable;
@@ -42,9 +40,16 @@ class DemoSeedDashboards {
 	/**
 	 * Builds placements from payloads, the same way showcases and imports do.
 	 *
-	 * @var PlacementPayloadHydrator
+	 * @var SeedPlacementBuilder
 	 */
-	private readonly PlacementPayloadHydrator $hydrator;
+	private readonly SeedPlacementBuilder $placements;
+
+	/**
+	 * Writes the look, hierarchies and create action of a seeded dashboard.
+	 *
+	 * @var SeededDashboardSettings
+	 */
+	private readonly SeededDashboardSettings $settings;
 
 	/**
 	 * Constructor.
@@ -60,7 +65,8 @@ class DemoSeedDashboards {
 		private readonly DemoSeedPreferences $preferences,
 		private readonly ?TitlePlacementService $titles = null,
 	) {
-		$this->hydrator = new PlacementPayloadHydrator();
+		$this->placements = new SeedPlacementBuilder();
+		$this->settings = new SeededDashboardSettings();
 	}//end __construct()
 
 	/**
@@ -108,7 +114,7 @@ class DemoSeedDashboards {
 
 		$this->stores->placementMapper->deleteByDashboardId(dashboardId: $dashboardId);
 		foreach ($payloads as $payload) {
-			$this->stores->placementMapper->insert(entity: $this->placementFor(dashboardId: $dashboardId, payload: $payload));
+			$this->stores->placementMapper->insert(entity: $this->placements->placementFor(dashboardId: $dashboardId, payload: $payload));
 		}
 
 		$this->titles?->ensure(dashboardId: $dashboardId);
@@ -187,93 +193,9 @@ class DemoSeedDashboards {
 		$dashboard->setPublicationStatus(Dashboard::STATUS_PUBLISHED);
 		$dashboard->setReactionsEnabled((int)($definition['reactionsEnabled'] ?? 0));
 		$dashboard->setUpdatedAt((new DateTime())->format(format: 'Y-m-d H:i:s'));
-		if (isset($definition['themeBackgroundColor']) === true) {
-			$background = DashboardLook::normaliseHex(colour: (string)$definition['themeBackgroundColor'], field: 'themeBackgroundColor');
-			$dashboard->setThemeBackgroundColor($background);
-		}
-
-		// The dashboard's own CSS (REQ-THM-003), cleaned and scoped to its
-		// region exactly as the look editor stores it; only an explicit value
-		// is written, so a seed without the key keeps the stored one.
-		if (array_key_exists(key: 'customCss', array: $definition) === true) {
-			$result = (new CustomCssSanitiser())->sanitise(
-				css: (string)$definition['customCss'],
-				scope: CustomCssSanitiser::dashboardScope(uuid: (string)$dashboard->getUuid())
-			);
-			$stored = null;
-			if ($result['css'] !== '') {
-				$stored = $result['css'];
-			}
-
-			$dashboard->setCustomCss($stored);
-		}
-
-		// The dashboard's conversation switch (REQ-LEAF-006): only an explicit
-		// value is written, so a seed without the key keeps the stored one.
-		if (array_key_exists(key: 'conversationEnabled', array: $definition) === true) {
-			$dashboard->setConversationEnabled((int)(bool)$definition['conversationEnabled']);
-		}
-
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$this->applyHierarchies(dashboard: $dashboard, definition: $definition);
-		$this->applyCreateAction(dashboard: $dashboard, definition: $definition);
+		$this->settings->apply(dashboard: $dashboard, definition: $definition);
 	}//end applyFields()
-
-	/**
-	 * Write the seed's drill-down hierarchies onto a dashboard, as the importer
-	 * and the showcases do (REQ-CWF-011), so its filter bus names each level.
-	 * Only an explicit value is written.
-	 *
-	 * @param Dashboard            $dashboard  The dashboard.
-	 * @param array<string, mixed> $definition The seed dashboard.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the seed's hierarchies are not valid descriptors.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardHierarchies is a stateless validator.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
-	 */
-	private function applyHierarchies(Dashboard $dashboard, array $definition): void {
-		if (array_key_exists(key: 'hierarchies', array: $definition) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setHierarchiesArray(DashboardHierarchies::validated(value: $definition['hierarchies']));
-		} catch (InvalidArgumentException $e) {
-			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
-		}
-	}//end applyHierarchies()
-
-	/**
-	 * Write the seed's create action onto a dashboard: what its start page
-	 * lets the reader create (REQ-DCA-002). Only an explicit value is
-	 * written; null clears it.
-	 *
-	 * @param Dashboard            $dashboard  The dashboard.
-	 * @param array<string, mixed> $definition The seed dashboard.
-	 *
-	 * @return void
-	 *
-	 * @throws RuntimeException When the seed's create action is not valid.
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) DashboardCreateAction is a stateless validator.
-	 *
-	 * @spec openspec/changes/dashboard-create-action/specs/dashboard-create-action/spec.md#requirement-req-dca-002-a-demo-seed-names-each-start-pages-create-action
-	 */
-	private function applyCreateAction(Dashboard $dashboard, array $definition): void {
-		if (array_key_exists(key: 'createAction', array: $definition) === false) {
-			return;
-		}
-
-		try {
-			$dashboard->setCreateActionArray(DashboardCreateAction::validated(value: $definition['createAction']));
-		} catch (InvalidArgumentException $e) {
-			throw new RuntimeException(message: 'Seed dashboard ' . (string)$definition['key'] . ': ' . $e->getMessage(), previous: $e);
-		}
-	}//end applyCreateAction()
 
 	/**
 	 * Write who a dashboard belongs to and what its audience may do: a
@@ -317,22 +239,6 @@ class DemoSeedDashboards {
 
 		return (string)$value;
 	}//end stringOrNull()
-
-	/**
-	 * A placement for a payload, with its read receipt when the payload asks
-	 * for one. A relative deadline (`+4 days`) resolves against the run time.
-	 *
-	 * @param integer              $dashboardId The dashboard id.
-	 * @param array<string, mixed> $payload     The placement payload.
-	 *
-	 * @return WidgetPlacement The placement, not yet persisted.
-	 */
-	private function placementFor(int $dashboardId, array $payload): WidgetPlacement {
-		return $this->hydrator->applyAcknowledgement(
-			placement: $this->hydrator->hydrate(dashboardId: $dashboardId, payload: $payload),
-			payload: $payload
-		);
-	}//end placementFor()
 
 	/**
 	 * Give a personal dashboard exactly the seeded shares, through the share

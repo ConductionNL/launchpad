@@ -18,14 +18,10 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTime;
-use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Exception\StalePlacementException;
 use OCA\LaunchPad\Exception\TitleWidgetException;
-use OCP\IDBConnection;
-use Throwable;
 
 /**
  * Service for managing widget placement CRUD operations.
@@ -56,10 +52,7 @@ class PlacementService {
 	 * @param QuotaService|null       $quotaService Widget-quota enforcer (dashboard-quota-limits
 	 *                                              REQ-QUOTA-003). Nullable to keep existing test doubles
 	 *                                              working — when absent no quota is enforced.
-	 * @param DashboardMapper|null    $dashboardMapper Reads the dashboard's grid width for a new widget's free spot.
-	 * @param FreeSpotFinder          $freeSpots The free-spot search for a new widget.
-	 * @param IDBConnection|null      $db           Wraps a bookmark import in one transaction
-	 *                                              (launcher-bookmark-import REQ-BMI-003).
+	 * @param PlacementSpots|null     $spots The free spot for a new widget; without it the spot is found on a 12-column grid.
 	 * @param DashboardLanguages|null $languages    The dashboard's primary language for a title in two languages (REQ-WTL-001).
 	 */
 	public function __construct(
@@ -67,9 +60,7 @@ class PlacementService {
 		private readonly PlacementUpdaters $updaters,
 		private readonly ?PublicShareContext $publicShareContext = null,
 		private readonly ?QuotaService $quotaService = null,
-		private readonly ?DashboardMapper $dashboardMapper = null,
-		private readonly FreeSpotFinder $freeSpots = new FreeSpotFinder(),
-		private readonly ?IDBConnection $db = null,
+		private readonly ?PlacementSpots $spots = null,
 		private readonly ?DashboardLanguages $languages = null,
 	) {
 	}//end __construct()
@@ -108,10 +99,10 @@ class PlacementService {
 		$this->quotaService?->assertCanAddPlacement(dashboardId: $dashboardId);
 		$this->assertNoSecondTitle(dashboardId: $dashboardId, widgetId: $widgetId);
 		$placement = new WidgetPlacement();
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
+		$now = date('Y-m-d H:i:s');
 		$placement->setDashboardId($dashboardId);
 		$placement->setWidgetId($widgetId);
-		$spot = $this->freeSpot(dashboardId: $dashboardId, wanted: $layout);
+		$spot = $this->spots()->freeSpot(dashboardId: $dashboardId, wanted: $layout);
 		$placement->setGridX($spot['gridX']);
 		$placement->setGridY($spot['gridY']);
 		$placement->setGridWidth($spot['gridWidth']);
@@ -162,11 +153,8 @@ class PlacementService {
 		// Dashboard-quota-limits REQ-QUOTA-003: tiles are placements too —
 		// bind them to the same per-dashboard widget quota choke point.
 		$this->quotaService?->assertCanAddPlacement(dashboardId: $dashboardId);
-		$placement = new WidgetPlacement();
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$placement->setDashboardId($dashboardId);
-		$placement->setWidgetId('tile-' . uniqid());
-		$spot = $this->freeSpot(
+		$now = date('Y-m-d H:i:s');
+		$spot = $this->spots()->freeSpot(
 			dashboardId: $dashboardId,
 			wanted: [
 				'gridX'      => (int)($tileData['gridX'] ?? 0),
@@ -175,21 +163,13 @@ class PlacementService {
 				'gridHeight' => (int)($tileData['gridHeight'] ?? 2),
 			]
 		);
-		$placement->setGridX($spot['gridX']);
-		$placement->setGridY($spot['gridY']);
-		$placement->setGridWidth($spot['gridWidth']);
-		$placement->setGridHeight($spot['gridHeight']);
-		$placement->setIsCompulsory(0);
-		$placement->setIsVisible(1);
-		$placement->setShowTitle(1);
+		$placement = $this->spots()->placementAt(dashboardId: $dashboardId, grid: $spot, now: $now);
+		$placement->setWidgetId('tile-' . uniqid());
 
 		$this->updaters->tileUpdater->applyTileConfig(
 			placement: $placement,
 			tileData: $tileData
 		);
-
-		$placement->setCreatedAt($now);
-		$placement->setUpdatedAt($now);
 
 		return $this->placementMapper->insert(entity: $placement);
 	}//end addTileFromArray()
@@ -219,6 +199,29 @@ class PlacementService {
 
 		$primary = (string)$this->languages?->primaryFor(dashboardId: (int)$placement->getDashboardId());
 
+		$this->applyUpdates(placement: $placement, data: $data, primary: $primary);
+
+		// The version is claimed only once the change has been checked: a change
+		// the updaters refuse (HTTP 400) leaves the version as it was, so the
+		// corrected retry on that same version is not refused as stale.
+		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
+		$placement->setUpdatedAt(
+			date('Y-m-d H:i:s')
+		);
+
+		return $this->placementMapper->update(entity: $placement);
+	}//end updatePlacement()
+
+	/**
+	 * Apply the grid, display, tile, acknowledgement and rule-match parts of an update.
+	 *
+	 * @param WidgetPlacement      $placement The placement being updated.
+	 * @param array<string, mixed> $data      The update.
+	 * @param string               $primary   The dashboard's primary language.
+	 *
+	 * @return void
+	 */
+	private function applyUpdates(WidgetPlacement $placement, array $data, string $primary): void {
 		$this->updaters->placementUpdater->applyGridUpdates(
 			placement: $placement,
 			data: $data
@@ -242,17 +245,7 @@ class PlacementService {
 			placement: $placement,
 			data: $data
 		);
-
-		// The version is claimed only once the change has been checked: a change
-		// the updaters refuse (HTTP 400) leaves the version as it was, so the
-		// corrected retry on that same version is not refused as stale.
-		$placement->setVersion($this->nextVersion(placement: $placement, data: $data));
-		$placement->setUpdatedAt(
-			(new DateTime())->format(format: 'Y-m-d H:i:s')
-		);
-
-		return $this->placementMapper->update(entity: $placement);
-	}//end updatePlacement()
+	}//end applyUpdates()
 
 	/**
 	 * The version a save writes: one above the version it was made on.
@@ -285,60 +278,13 @@ class PlacementService {
 	}//end nextVersion()
 
 	/**
-	 * The spot a new widget takes: the one asked for when free in the saved
-	 * layout, else the first free one, never over another widget.
+	 * The free-spot search, on a 12-column grid when none was given.
 	 *
-	 * @param int                                                      $dashboardId The dashboard.
-	 * @param array{gridX:int,gridY:int,gridWidth:int,gridHeight:int} $wanted      The spot asked for and the size.
-	 *
-	 * @return array{gridX:int,gridY:int,gridWidth:int,gridHeight:int}
-	 *
-	 * @spec openspec/specs/dashboard-co-editing/spec.md
+	 * @return PlacementSpots
 	 */
-	private function freeSpot(int $dashboardId, array $wanted): array {
-		$occupied = array_map(
-			static fn (WidgetPlacement $saved): array => [
-				'gridX'      => (int)$saved->getGridX(),
-				'gridY'      => (int)$saved->getGridY(),
-				'gridWidth'  => (int)$saved->getGridWidth(),
-				'gridHeight' => (int)$saved->getGridHeight(),
-			],
-			array_filter(
-				(array)$this->placementMapper->findByDashboardId(dashboardId: $dashboardId),
-				static fn ($saved): bool => $saved instanceof WidgetPlacement
-			)
-		);
-
-		return $this->freeSpots->place(
-			occupied: array_values($occupied),
-			columns: $this->columnsOf(dashboardId: $dashboardId),
-			wanted: [
-				'gridX'      => (int)$wanted['gridX'],
-				'gridY'      => (int)$wanted['gridY'],
-				'gridWidth'  => (int)$wanted['gridWidth'],
-				'gridHeight' => (int)$wanted['gridHeight'],
-			]
-		);
-	}//end freeSpot()
-
-	/**
-	 * The dashboard's grid column count; 12 when it cannot be read.
-	 *
-	 * @param int $dashboardId The dashboard.
-	 *
-	 * @return int
-	 */
-	private function columnsOf(int $dashboardId): int {
-		if ($this->dashboardMapper === null) {
-			return 12;
-		}
-
-		try {
-			return max(1, (int)$this->dashboardMapper->find(id: $dashboardId)->getGridColumns());
-		} catch (\Throwable) {
-			return 12;
-		}
-	}//end columnsOf()
+	private function spots(): PlacementSpots {
+		return $this->spots ?? new PlacementSpots(placementMapper: $this->placementMapper);
+	}//end spots()
 
 	/**
 	 * Remove a widget placement.
@@ -409,106 +355,4 @@ class PlacementService {
 			dashboardId: $dashboardId
 		);
 	}//end getDashboardPlacements()
-
-	/**
-	 * Create the placements of a bookmark import: the dashboard quota is
-	 * checked once for the whole import before anything is written, and every
-	 * placement is created in one transaction, so a failure leaves nothing
-	 * behind (launcher-bookmark-import REQ-BMI-001, REQ-BMI-003). Everything
-	 * goes below the dashboard's lowest edge (bottom-append).
-	 *
-	 * @param int                $dashboardId The dashboard.
-	 * @param BookmarkImportPlan $plan        What to create.
-	 *
-	 * @return list<WidgetPlacement> The created placements, containers first.
-	 *
-	 * @throws \OCA\LaunchPad\Exception\QuotaExceededException When the import does not fit the quota.
-	 * @throws Throwable When a write fails; the transaction is rolled back first.
-	 *
-	 * @spec openspec/changes/launcher-bookmark-import/specs/tiles/spec.md#requirement-the-import-respects-the-widget-quota-as-one-operation-req-bmi-003
-	 */
-	public function importBookmarks(int $dashboardId, BookmarkImportPlan $plan): array {
-		$this->publicShareContext?->requireMutable();
-		$this->quotaService?->assertCanAddPlacements(dashboardId: $dashboardId, count: $plan->placementCount());
-
-		$bottom = 0;
-		foreach ($this->getDashboardPlacements(dashboardId: $dashboardId) as $existing) {
-			$bottom = max($bottom, ((int)$existing->getGridY() + (int)$existing->getGridHeight()));
-		}
-
-		$this->db?->beginTransaction();
-		try {
-			$created = [];
-			foreach ($plan->layout(bottom: $bottom) as $spec) {
-				$created[] = $this->placementMapper->insert(entity: $this->importedPlacement(dashboardId: $dashboardId, spec: $spec));
-			}
-
-			$this->db?->commit();
-		} catch (Throwable $e) {
-			$this->db?->rollBack();
-			throw $e;
-		}
-
-		return $created;
-	}//end importBookmarks()
-
-	/**
-	 * Refuse a bookmark import that does not fit the quota, before an
-	 * edit-mode draft takes its placements; nothing is written.
-	 *
-	 * @param int                $dashboardId The dashboard.
-	 * @param BookmarkImportPlan $plan        What to create.
-	 *
-	 * @return void
-	 *
-	 * @throws \OCA\LaunchPad\Exception\QuotaExceededException When the import does not fit the quota.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboards/spec.md#requirement-the-edit-bar-holds-a-draft-req-edit-001
-	 */
-	public function assertImportFits(int $dashboardId, BookmarkImportPlan $plan): void {
-		$this->quotaService?->assertCanAddPlacements(dashboardId: $dashboardId, count: $plan->placementCount());
-	}//end assertImportFits()
-
-	/**
-	 * One placement of an import: a container with its link children, or a
-	 * tile opening the bookmark in a new tab.
-	 *
-	 * @param int                  $dashboardId The dashboard.
-	 * @param array<string, mixed> $spec        One entry of {@see BookmarkImportPlan::layout()}.
-	 *
-	 * @return WidgetPlacement
-	 */
-	private function importedPlacement(int $dashboardId, array $spec): WidgetPlacement {
-		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
-		$placement = new WidgetPlacement();
-		$placement->setDashboardId($dashboardId);
-		$placement->setGridX($spec['gridX']);
-		$placement->setGridY($spec['gridY']);
-		$placement->setGridWidth($spec['gridWidth']);
-		$placement->setGridHeight($spec['gridHeight']);
-		$placement->setIsCompulsory(0);
-		$placement->setIsVisible(1);
-		$placement->setShowTitle(1);
-		$placement->setCreatedAt($now);
-		$placement->setUpdatedAt($now);
-
-		if (isset($spec['tile']) === true) {
-			$placement->setWidgetId('tile-' . uniqid());
-			$this->updaters->tileUpdater->applyTileConfig(
-				placement: $placement,
-				tileData: [
-					'title' => $spec['tile']['title'],
-					'linkType' => 'url',
-					'linkVal' => $spec['tile']['url'],
-					'icon' => 'icon-link',
-					'iconType' => 'class',
-				]
-			);
-			return $placement;
-		}
-
-		$placement->setWidgetId((string)$spec['widgetId']);
-		$placement->setContentArray($spec['content']);
-		return $placement;
-	}//end importedPlacement()
 }//end class

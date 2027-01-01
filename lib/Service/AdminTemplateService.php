@@ -98,11 +98,7 @@ class AdminTemplateService {
 			userGroups: $userGroups
 		);
 
-		if ($match === null) {
-			return Dashboard::DEFAULT_GROUP_ID;
-		}
-
-		return $match;
+		return ($match ?? Dashboard::DEFAULT_GROUP_ID);
 	}//end resolvePrimaryGroup()
 
 	/**
@@ -528,20 +524,35 @@ class AdminTemplateService {
 
 		$result = [];
 		foreach ($templates as $template) {
-			$result[] = [
-				'uuid' => $template->getUuid(),
-				'name' => $template->getName(),
-				'description' => $template->getTemplateDescription() ?? $template->getDescription(),
-				'category' => $template->getTemplateCategory(),
-				'previewImage' => $template->getTemplatePreviewImage(),
-				'gridColumns' => $template->getGridColumns(),
-				'widgetCount' => ($widgetCounts[(int)$template->getId()] ?? 0),
-				'lastUpdatedAt' => $template->getUpdatedAt(),
-			];
+			$result[] = $this->galleryCard(
+				template: $template,
+				widgetCount: ($widgetCounts[(int)$template->getId()] ?? 0)
+			);
 		}
 
 		return $result;
 	}//end getGallery()
+
+	/**
+	 * One gallery card for a template.
+	 *
+	 * @param Dashboard $template    The template on offer.
+	 * @param int       $widgetCount The widgets placed on it, counted once for the whole gallery.
+	 *
+	 * @return array<string, mixed> The card the gallery lists.
+	 */
+	private function galleryCard(Dashboard $template, int $widgetCount): array {
+		return [
+			'uuid' => $template->getUuid(),
+			'name' => $template->getName(),
+			'description' => $template->getTemplateDescription() ?? $template->getDescription(),
+			'category' => $template->getTemplateCategory(),
+			'previewImage' => $template->getTemplatePreviewImage(),
+			'gridColumns' => $template->getGridColumns(),
+			'widgetCount' => $widgetCount,
+			'lastUpdatedAt' => $template->getUpdatedAt(),
+		];
+	}//end galleryCard()
 
 	/**
 	 * The admin template with this UUID when the gallery offers it to the

@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -39,10 +39,10 @@ import {
 	readAllowUserDashboards,
 	readAppConfig,
 	setAllowUserDashboards,
+	useTemplate,
 	writeAppConfig,
 } from './support/adminTemplates.ts'
 import { BASE_URL as BASE } from './support/baseUrl.ts'
-import { expectOpenDashboard } from './support/dashboardSwitcher.ts'
 import {
 	addToGroup,
 	adminContext,
@@ -207,24 +207,29 @@ test('the admin adds mijn-werkdag on the Templates page and gives it to a group'
 			?.targetGroups,
 	).toEqual([medewerkers])
 
-	// AND a member opening LaunchPad for the first time gets a copy of it.
+	// AND a member opening LaunchPad gets no copy of it: a template is a
+	// starting point only (REQ-TMPL-025, organisation-default-is-a-normal-dashboard).
 	const { context, page: memberPage } = await loginAs(
 		browser,
 		sanne.username,
 		sanne.password,
 	)
 	try {
-		await memberPage.goto('/index.php/apps/launchpad/')
-		await expectOpenDashboard(memberPage, 'Mijn werkdag', 45_000)
+		const opened = await memberPage.goto('/index.php/apps/launchpad/')
+		expect(opened?.status()).toBe(200)
 	} finally {
 		await context.close()
 	}
-	const copy = await activeDashboard(sanne.api)
-	expect(copy.dashboard.basedOnTemplate).toBe(installed!.id)
-	const compulsory = copy.placements
-		.filter((p) => p.isCompulsory === 1)
-		.map((p) => p.widgetId)
-	// The header, which the install turns into the title (REQ-TTL-002), and
-	// the "First today" (attention) list are compulsory.
-	expect(compulsory).toEqual(expect.arrayContaining(['title', 'attention']))
+	const first = await activeDashboard(sanne.api)
+	expect(first.dashboard.basedOnTemplate ?? null).not.toBe(installed!.id)
+
+	// AND she starts from it: a dashboard of her own named after it, with its widgets.
+	const own = await useTemplate(sanne.api, installed!)
+	expect(own.status).toBe(200)
+	expect(own.dashboard).toMatchObject({
+		name: 'Mijn werkdag',
+		type: 'user',
+		userId: sanne.username,
+	})
+	expect(own.placements.length).toBeGreaterThanOrEqual(2)
 })

@@ -30,6 +30,8 @@ use OCA\LaunchPad\Db\WidgetPlacementMapper;
  * @spec openspec/specs/admin-templates/spec.md
  *
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) A copy reads the template, its placements and its published version.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class TemplateService {
 	/**
@@ -38,11 +40,13 @@ class TemplateService {
 	 * @param DashboardMapper $dashboardMapper Dashboard mapper.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
 	 * @param PlacementReader|null $reader Gives a copy the template's published version (REQ-PUB-003).
+	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly ?PlacementReader $reader=null,
+		private readonly UuidV4 $uuids = new UuidV4(),
 	) {
 	}//end __construct()
 
@@ -89,6 +93,8 @@ class TemplateService {
 	 *
 	 * @return Dashboard The built dashboard entity.
 	 * @spec openspec/changes/archive/2026-11-25-drill-down-cross-widget-filter/specs/cross-widget-filter/spec.md#requirement-req-cwf-011-a-dashboard-stores-its-hierarchies
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	private function buildDashboardFromTemplate(
 		string $userId,
@@ -97,7 +103,7 @@ class TemplateService {
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$published = $this->reader?->dashboardFieldsForViewer(dashboard: $template, mayChange: false) ?? [];
 		$dashboard = new Dashboard();
-		$dashboard->setUuid(UuidV4::generate());
+		$dashboard->setUuid($this->uuids->mint());
 		$dashboard->setName($published['name'] ?? $template->getName());
 		$dashboard->setDescription(
 			$published['description'] ?? $template->getDescription()
@@ -205,27 +211,8 @@ class TemplateService {
 		// renderer what to load. Dropping it distributes widgets into a
 		// sourceless "No items available" state.
 		$placement->setContent($source->getContent());
-		// Tile fields — a template placement may be a tile (REQ-TMPL-007
-		// "Template placements include tile data"); tileType is the
-		// discriminator gating jsonSerialize()'s tile block, so all tile
-		// columns must travel together.
-		$placement->setTileType($source->getTileType());
-		$placement->setTileTitle($source->getTileTitle());
-		$placement->setTileIcon($source->getTileIcon());
-		$placement->setTileIconType($source->getTileIconType());
-		$placement->setTileBackgroundColor($source->getTileBackgroundColor());
-		$placement->setTileTextColor($source->getTileTextColor());
-		$placement->setTileLinkType($source->getTileLinkType());
-		$placement->setTileLinkValue($source->getTileLinkValue());
-		// REQ-ACK-001: copy the acknowledgement requirement and the stable
-		// `announcementKey` so every recipient cloned from this template
-		// placement shares one announcement identity (design D2).
-		$placement->setRequiresAcknowledgement($source->getRequiresAcknowledgement());
-		$placement->setAcknowledgementPrompt($source->getAcknowledgementPrompt());
-		$placement->setAcknowledgementDeadline($source->getAcknowledgementDeadline());
-		$placement->setReacknowledgeOnChange($source->getReacknowledgeOnChange());
-		$placement->setAcknowledgementContentVersion($source->getAcknowledgementContentVersion());
-		$placement->setAnnouncementKey($source->getAnnouncementKey());
+		$this->copyTileFields(source: $source, placement: $placement);
+		$this->copyAcknowledgementFields(source: $source, placement: $placement);
 		// REQ-RESYNC-003/004: stamp the template-origin key so a later
 		// admin re-sync can reconcile this placement against the template
 		// while leaving genuinely user-added placements alone.
@@ -239,4 +226,47 @@ class TemplateService {
 
 		return $placement;
 	}//end clonePlacement()
+
+	/**
+	 * Copy the tile columns onto a clone; they travel together.
+	 *
+	 * @param WidgetPlacement $source    The source placement.
+	 * @param WidgetPlacement $placement The clone.
+	 *
+	 * @return void
+	 */
+	private function copyTileFields(WidgetPlacement $source, WidgetPlacement $placement): void {
+		// Tile fields — a template placement may be a tile (REQ-TMPL-007
+		// "Template placements include tile data"); tileType is the
+		// discriminator gating jsonSerialize()'s tile block, so all tile
+		// columns must travel together.
+		$placement->setTileType($source->getTileType());
+		$placement->setTileTitle($source->getTileTitle());
+		$placement->setTileIcon($source->getTileIcon());
+		$placement->setTileIconType($source->getTileIconType());
+		$placement->setTileBackgroundColor($source->getTileBackgroundColor());
+		$placement->setTileTextColor($source->getTileTextColor());
+		$placement->setTileLinkType($source->getTileLinkType());
+		$placement->setTileLinkValue($source->getTileLinkValue());
+	}//end copyTileFields()
+
+	/**
+	 * Copy the acknowledgement requirement and its stable announcement key onto a clone.
+	 *
+	 * @param WidgetPlacement $source    The source placement.
+	 * @param WidgetPlacement $placement The clone.
+	 *
+	 * @return void
+	 */
+	private function copyAcknowledgementFields(WidgetPlacement $source, WidgetPlacement $placement): void {
+		// REQ-ACK-001: copy the acknowledgement requirement and the stable
+		// `announcementKey` so every recipient cloned from this template
+		// placement shares one announcement identity (design D2).
+		$placement->setRequiresAcknowledgement($source->getRequiresAcknowledgement());
+		$placement->setAcknowledgementPrompt($source->getAcknowledgementPrompt());
+		$placement->setAcknowledgementDeadline($source->getAcknowledgementDeadline());
+		$placement->setReacknowledgeOnChange($source->getReacknowledgeOnChange());
+		$placement->setAcknowledgementContentVersion($source->getAcknowledgementContentVersion());
+		$placement->setAnnouncementKey($source->getAnnouncementKey());
+	}//end copyAcknowledgementFields()
 }//end class

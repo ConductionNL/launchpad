@@ -115,28 +115,21 @@ class CleanupPurgeCommand extends Command {
 			return 1;
 		}
 
-		$effectiveCategories = $categoryNames;
-		if (count(value: $effectiveCategories) === 0) {
-			$effectiveCategories = $this->registry->getCategoryNames();
-		}
-
 		if ($this->confirmPurge(
 			input: $input,
 			output: $output,
 			assumeYes: $assumeYes,
-			effectiveCategories: $effectiveCategories
+			effectiveCategories: $this->categoriesToPurge(requested: $categoryNames)
 		) === false
 		) {
 			$output->writeln(messages: 'Purge cancelled.');
 			return 0;
 		}
 
-		$result = $this->cleanupService->purge(
-			categoryNames: $categoryNames,
-			dryRun: $dryRun,
-			userId: null,
-			source: 'cli',
-		);
+		$result = match ($dryRun) {
+			true => $this->cleanupService->previewPurge(categoryNames: $categoryNames),
+			false => $this->cleanupService->purge(categoryNames: $categoryNames, userId: null, source: 'cli'),
+		};
 
 		$output->writeln(
 			messages: $this->formatSummary(
@@ -165,6 +158,21 @@ class CleanupPurgeCommand extends Command {
 
 		return [];
 	}//end requestedCategories()
+
+	/**
+	 * The categories a purge covers: the requested ones, else every category.
+	 *
+	 * @param string[] $requested The categories the `--category` option names.
+	 *
+	 * @return string[]
+	 */
+	private function categoriesToPurge(array $requested): array {
+		if (count(value: $requested) === 0) {
+			return $this->registry->getCategoryNames();
+		}
+
+		return $requested;
+	}//end categoriesToPurge()
 
 	/**
 	 * Print the unknown-category error and the valid categories.

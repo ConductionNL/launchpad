@@ -85,38 +85,46 @@ class MacroRenderer {
 	 * @return string The fragment with `<ac:image>` rewritten.
 	 */
 	private function renderImages(string $html): string {
-		$pattern = '/<ac:image\b[^>]*>(.*?)<\/ac:image>/is';
-		$callback = static function (array $match): string {
-			$body = (string)($match[1] ?? '');
-			if (preg_match(pattern: '/ri:filename\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
-				$name = htmlspecialchars(
-					string: $matches[1],
-					flags: (ENT_QUOTES | ENT_SUBSTITUTE),
-					encoding: 'UTF-8'
-				);
-				return '<img src="' . $name . '" alt="' . $name . '">';
-			}
-
-			if (preg_match(pattern: '/ri:value\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
-				$url = htmlspecialchars(
-					string: $matches[1],
-					flags: (ENT_QUOTES | ENT_SUBSTITUTE),
-					encoding: 'UTF-8'
-				);
-				return '<img src="' . $url . '" alt="">';
-			}
-
-			return '';
-		};
-
 		$result = preg_replace_callback(
-			pattern: $pattern,
-			callback: $callback,
+			pattern: '/<ac:image\b[^>]*>(.*?)<\/ac:image>/is',
+			callback: static fn (array $match): string => self::imageTag(body: (string)$match[1]),
 			subject: $html
 		);
 
 		return ($result ?? $html);
 	}//end renderImages()
+
+	/**
+	 * Build the `<img>` for the body of one `<ac:image>`: an attachment
+	 * filename wins over an external URL, and neither gives nothing.
+	 *
+	 * @param string $body The inner markup of the `<ac:image>` element.
+	 *
+	 * @return string The `<img>` tag, or an empty string.
+	 */
+	private static function imageTag(string $body): string {
+		if (preg_match(pattern: '/ri:filename\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
+			$name = self::escapeAttribute(value: $matches[1]);
+			return '<img src="' . $name . '" alt="' . $name . '">';
+		}
+
+		if (preg_match(pattern: '/ri:value\s*=\s*"([^"]+)"/i', subject: $body, matches: $matches) === 1) {
+			return '<img src="' . self::escapeAttribute(value: $matches[1]) . '" alt="">';
+		}
+
+		return '';
+	}//end imageTag()
+
+	/**
+	 * Escape a value for use inside a double-quoted HTML attribute.
+	 *
+	 * @param string $value The raw value.
+	 *
+	 * @return string The escaped value.
+	 */
+	private static function escapeAttribute(string $value): string {
+		return htmlspecialchars(string: $value, flags: (ENT_QUOTES | ENT_SUBSTITUTE), encoding: 'UTF-8');
+	}//end escapeAttribute()
 
 	/**
 	 * Render `<ac:structured-macro ac:name="code">` as `<pre><code>…</code></pre>`.
@@ -132,31 +140,9 @@ class MacroRenderer {
 		$pattern = '/<ac:structured-macro\b[^>]*ac:name="code"[^>]*>(.*?)<\/ac:structured-macro>/is';
 
 		$callback = static function (array $match): string {
-			$inner = (string)($match[1] ?? '');
-
-			$language = '';
-			if (preg_match(
-				pattern: '/<ac:parameter\b[^>]*ac:name="language"[^>]*>([^<]+)<\/ac:parameter>/i',
-				subject: $inner,
-				matches: $langMatch
-			) === 1
-			) {
-				$language = preg_replace(
-					pattern: '/[^A-Za-z0-9_-]/',
-					replacement: '',
-					subject: (string)$langMatch[1]
-				) ?? '';
-			}
-
-			$body = '';
-			if (preg_match(
-				pattern: '/<ac:plain-text-body><!\[CDATA\[(.*?)\]\]><\/ac:plain-text-body>/is',
-				subject: $inner,
-				matches: $bodyMatch
-			) === 1
-			) {
-				$body = (string)$bodyMatch[1];
-			}
+			$inner    = (string)($match[1] ?? '');
+			$language = self::codeLanguage(inner: $inner);
+			$body     = self::codeBody(inner: $inner);
 
 			$escaped = htmlspecialchars(
 				string: $body,
@@ -179,6 +165,50 @@ class MacroRenderer {
 
 		return ($result ?? $html);
 	}//end renderCodeMacros()
+
+	/**
+	 * Read the sanitised language hint of a code macro.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string The language, limited to [A-Za-z0-9_-]; empty when absent.
+	 */
+	private static function codeLanguage(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:parameter\b[^>]*ac:name="language"[^>]*>([^<]+)<\/ac:parameter>/i',
+			subject: $inner,
+			matches: $langMatch
+		) !== 1
+		) {
+			return '';
+		}
+
+		return (preg_replace(
+			pattern: '/[^A-Za-z0-9_-]/',
+			replacement: '',
+			subject: (string)$langMatch[1]
+		) ?? '');
+	}//end codeLanguage()
+
+	/**
+	 * Read the raw CDATA body of a code macro.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string The body; empty when the macro has none.
+	 */
+	private static function codeBody(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:plain-text-body><!\[CDATA\[(.*?)\]\]><\/ac:plain-text-body>/is',
+			subject: $inner,
+			matches: $bodyMatch
+		) !== 1
+		) {
+			return '';
+		}
+
+		return (string)$bodyMatch[1];
+	}//end codeBody()
 
 	/**
 	 * Render Confluence panel-style macros (`info`, `note`, `warning`,
@@ -232,31 +262,7 @@ class MacroRenderer {
 		$callback = static function (array $match): string {
 			$inner = (string)($match[1] ?? '');
 
-			$title = 'Details';
-			if (preg_match(
-				pattern: '/<ac:parameter\b[^>]*ac:name="title"[^>]*>([^<]+)<\/ac:parameter>/i',
-				subject: $inner,
-				matches: $titleMatch
-			) === 1
-			) {
-				$title = htmlspecialchars(
-					string: (string)$titleMatch[1],
-					flags: (ENT_QUOTES | ENT_SUBSTITUTE),
-					encoding: 'UTF-8'
-				);
-			}
-
-			$body = $inner;
-			if (preg_match(
-				pattern: '/<ac:rich-text-body>(.*?)<\/ac:rich-text-body>/is',
-				subject: $inner,
-				matches: $rawBody
-			) === 1
-			) {
-				$body = (string)$rawBody[1];
-			}
-
-			return '<details><summary>' . $title . '</summary>' . $body . '</details>';
+			return '<details><summary>' . self::expandTitle(inner: $inner) . '</summary>' . self::expandBody(inner: $inner) . '</details>';
 		};
 
 		$result = preg_replace_callback(
@@ -267,6 +273,50 @@ class MacroRenderer {
 
 		return ($result ?? $html);
 	}//end renderExpandMacros()
+
+	/**
+	 * The escaped title parameter of an expand macro, "Details" when it has none.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string
+	 */
+	private static function expandTitle(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:parameter\b[^>]*ac:name="title"[^>]*>([^<]+)<\/ac:parameter>/i',
+			subject: $inner,
+			matches: $titleMatch
+		) !== 1
+		) {
+			return 'Details';
+		}
+
+		return htmlspecialchars(
+			string: (string)$titleMatch[1],
+			flags: (ENT_QUOTES | ENT_SUBSTITUTE),
+			encoding: 'UTF-8'
+		);
+	}//end expandTitle()
+
+	/**
+	 * The rich-text body of an expand macro, the whole inner markup when it has none.
+	 *
+	 * @param string $inner The macro's inner markup.
+	 *
+	 * @return string
+	 */
+	private static function expandBody(string $inner): string {
+		if (preg_match(
+			pattern: '/<ac:rich-text-body>(.*?)<\/ac:rich-text-body>/is',
+			subject: $inner,
+			matches: $rawBody
+		) === 1
+		) {
+			return (string)$rawBody[1];
+		}
+
+		return $inner;
+	}//end expandBody()
 
 	/**
 	 * Render any remaining `<ac:structured-macro>` as the

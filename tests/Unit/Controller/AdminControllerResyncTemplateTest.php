@@ -37,6 +37,7 @@ use OCA\LaunchPad\Service\FooterService;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\RoleService;
 use OCA\LaunchPad\Service\SetupWizardService;
+use OCA\LaunchPad\Service\TemplateResyncRequest;
 use OCA\LaunchPad\Service\TemplateResyncService;
 use OCP\AppFramework\Http;
 use OCP\IGroupManager;
@@ -169,10 +170,9 @@ class AdminControllerResyncTemplateTest extends TestCase {
 		$this->resyncService->expects($this->once())
 			->method('resync')
 			->with(
-				templateId: 1,
-				strategy: 'merge',
-				dryRun: true,
-				actingAdminId: 'admin1'
+				$this->equalTo(new TemplateResyncRequest(templateId: 1, strategy: 'merge')),
+				true,
+				'admin1'
 			)
 			->willReturn($plan);
 
@@ -180,5 +180,26 @@ class AdminControllerResyncTemplateTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertSame($plan, $response->getData());
+	}
+
+	/**
+	 * A request that names neither dryRun nor publishCopies previews the plan
+	 * and publishes no copies: the defaults the parameters stand for.
+	 */
+	public function testOmittedFlagsPreviewWithoutPublishing(): void {
+		$this->loginAsAdmin();
+
+		$this->resyncService->expects($this->once())
+			->method('resync')
+			->with(
+				$this->equalTo(new TemplateResyncRequest(templateId: 1, strategy: 'merge', publishCopies: false)),
+				true,
+				'admin1'
+			)
+			->willReturn(['dryRun' => true]);
+
+		$response = $this->controller->resyncTemplate(id: 1, strategy: 'merge');
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 	}
 }

@@ -71,6 +71,13 @@ export default defineConfig({
 		// `npm run test:e2e:docs` (playwright.docs.config.ts). It carries no
 		// `@e2e` annotations.
 		'**/docs-screenshots.spec.ts',
+		// The cross-widget filter click and performance specs need the
+		// 50,000-object cwf-perf data set (tests/e2e/support/cwfPerfSeed.ts),
+		// which the CI fixture does not seed; in the main job every test in
+		// them skipped, a spec file executing zero tests. Run them with npm run test:e2e:excluded
+		// against a seeded instance. Their scenarios carry an @e2e exclude.
+		'**/cross-widget-filter-clicks.spec.ts',
+		'**/cross-widget-filter-performance.spec.ts',
 
 		// ── Nothing is excluded for being RED any more ───────────────────
 		// `dashboard-sharing` was the last one. Its note said it needed a

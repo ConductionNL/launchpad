@@ -119,7 +119,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->adminTemplateService = $this->createMock(AdminTemplateService::class);
 
 		$this->service = new AcknowledgementService(
-			acknowledgementMapper: $this->ackMapper,
+			ackMapper: $this->ackMapper,
 			placementMapper: $this->placementMapper,
 			dashboardMapper: $this->dashboardMapper,
 			groupManager: $this->groupManager,
@@ -1121,7 +1121,8 @@ class AcknowledgementServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAcknowledgeRethrowsAnyOtherDatabaseFailure(): void {
-		$this->ackMapper->method('findOneFor')->willReturn(null);
+		// Only the existing-receipt check reads; a failure that is not a lost race looks for no winner.
+		$this->ackMapper->expects($this->once())->method('findOneFor')->willReturn(null);
 		$failure = $this->createMock(DbException::class);
 		$failure->method('getReason')->willReturn(DbException::REASON_DRIVER);
 		$this->ackMapper->method('record')->willThrowException($failure);

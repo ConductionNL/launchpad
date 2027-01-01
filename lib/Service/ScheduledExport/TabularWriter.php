@@ -126,25 +126,59 @@ class TabularWriter {
 			throw new RenderException('The workbook could not be written');
 		}
 
-		$base        = 'http://schemas.openxmlformats.org/';
-		$rel       = $base . 'officeDocument/2006/relationships';
-		$head      = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
-		$overrides = '';
-		$entries   = '';
-		$rels      = '';
+		$base = 'http://schemas.openxmlformats.org/';
+		$rel  = $base . 'officeDocument/2006/relationships';
+		$frag = $this->sheetFragments(sheets: $sheets, rel: $rel);
 		foreach ($sheets as $index => $sheet) {
-			$n          = $index + 1;
-			$part       = 'worksheets/sheet' . $n . '.xml';
-			$overrides .= '<Override PartName="/xl/' . $part . '" ContentType="' . self::MIME_SHEET . '"/>';
-			$entries   .= '<sheet name="' . $this->xml(value: $sheet['name']) . '" sheetId="' . $n . '" r:id="rId' . $n . '"/>';
-			$rels      .= '<Relationship Id="rId' . $n . '" Type="' . $rel . '/worksheet" Target="' . $part . '"/>';
-			$zip->addFromString('xl/' . $part, $this->sheetXml(rows: $sheet['rows']));
+			$zip->addFromString('xl/worksheets/sheet' . ($index + 1) . '.xml', $this->sheetXml(rows: $sheet['rows']));
 		}
 
+		$this->addWorkbookParts(zip: $zip, base: $base, rel: $rel, frag: $frag);
+		$zip->close();
+
+		$bytes = (string)file_get_contents($path);
+		unlink($path);
+
+		return $bytes;
+	}//end package()
+
+	/**
+	 * The per-sheet fragments of the content types, workbook and workbook relationships.
+	 *
+	 * @param list<array{name: string, rows: list<list<mixed>>}> $sheets The sheets.
+	 * @param string                                             $rel    The officeDocument relationships namespace.
+	 *
+	 * @return array{overrides: string, entries: string, rels: string}
+	 */
+	private function sheetFragments(array $sheets, string $rel): array {
+		$frag = ['overrides' => '', 'entries' => '', 'rels' => ''];
+		foreach ($sheets as $index => $sheet) {
+			$n = $index + 1;
+			$part = 'worksheets/sheet' . $n . '.xml';
+			$frag['overrides'] .= '<Override PartName="/xl/' . $part . '" ContentType="' . self::MIME_SHEET . '"/>';
+			$frag['entries']   .= '<sheet name="' . $this->xml(value: $sheet['name']) . '" sheetId="' . $n . '" r:id="rId' . $n . '"/>';
+			$frag['rels']      .= '<Relationship Id="rId' . $n . '" Type="' . $rel . '/worksheet" Target="' . $part . '"/>';
+		}
+
+		return $frag;
+	}//end sheetFragments()
+
+	/**
+	 * Add the content types, root relationships, workbook and workbook relationships parts.
+	 *
+	 * @param ZipArchive                                           $zip  The open package.
+	 * @param string                                               $base The OpenXML schemas base URL.
+	 * @param string                                               $rel  The officeDocument relationships namespace.
+	 * @param array{overrides: string, entries: string, rels: string} $frag The per-sheet fragments.
+	 *
+	 * @return void
+	 */
+	private function addWorkbookParts(ZipArchive $zip, string $base, string $rel, array $frag): void {
+		$head  = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
 		$types = '<Types xmlns="' . $base . 'package/2006/content-types">'
 			. '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
 			. '<Default Extension="xml" ContentType="application/xml"/>'
-			. '<Override PartName="/xl/workbook.xml" ContentType="' . self::MIME_WORKBOOK . '"/>' . $overrides . '</Types>';
+			. '<Override PartName="/xl/workbook.xml" ContentType="' . self::MIME_WORKBOOK . '"/>' . $frag['overrides'] . '</Types>';
 		$zip->addFromString('[Content_Types].xml', $head . $types);
 		$zip->addFromString(
 			'_rels/.rels',
@@ -153,19 +187,13 @@ class TabularWriter {
 		);
 		$zip->addFromString(
 			'xl/workbook.xml',
-			$head . '<workbook xmlns="' . $base . 'spreadsheetml/2006/main" xmlns:r="' . $rel . '"><sheets>' . $entries . '</sheets></workbook>'
+			$head . '<workbook xmlns="' . $base . 'spreadsheetml/2006/main" xmlns:r="' . $rel . '"><sheets>' . $frag['entries'] . '</sheets></workbook>'
 		);
 		$zip->addFromString(
 			'xl/_rels/workbook.xml.rels',
-			$head . '<Relationships xmlns="' . $base . 'package/2006/relationships">' . $rels . '</Relationships>'
+			$head . '<Relationships xmlns="' . $base . 'package/2006/relationships">' . $frag['rels'] . '</Relationships>'
 		);
-		$zip->close();
-
-		$bytes = (string)file_get_contents($path);
-		unlink($path);
-
-		return $bytes;
-	}//end package()
+	}//end addWorkbookParts()
 
 	/**
 	 * One worksheet: numbers as numbers, everything else as inline strings.

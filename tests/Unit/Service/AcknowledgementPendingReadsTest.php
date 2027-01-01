@@ -44,6 +44,11 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardShare::class)]
 #[UsesClass(\OCA\LaunchPad\Db\WidgetPlacement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AddressedAnnouncements::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AcknowledgementReport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementAudience::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementChoice::class)]
+#[UsesClass(\OCA\LaunchPad\Service\UserDashboards::class)]
 class AcknowledgementPendingReadsTest extends TestCase {
 
 	/**
@@ -117,7 +122,7 @@ class AcknowledgementPendingReadsTest extends TestCase {
 		$templates->method('getUserGroupIdsFor')->willReturn([]);
 
 		$service = new AcknowledgementService(
-			acknowledgementMapper: $acks,
+			ackMapper: $acks,
 			placementMapper: $placements,
 			dashboardMapper: $dashboardMapper,
 			groupManager: $groups,
@@ -169,7 +174,7 @@ class AcknowledgementPendingReadsTest extends TestCase {
 		$groups->expects($this->never())->method('get');
 
 		$service = new AcknowledgementService(
-			acknowledgementMapper: $acks,
+			ackMapper: $acks,
 			placementMapper: $placements,
 			dashboardMapper: $dashboardMapper,
 			groupManager: $groups,

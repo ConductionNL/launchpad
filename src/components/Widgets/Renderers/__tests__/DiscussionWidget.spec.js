@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,7 +7,7 @@
  * any other, and renders and requests nothing without OpenRegister and Talk
  * (dashboard-discussion-widget, REQ-LEAF-002 to -004).
  *
- * @spec openspec/changes/dashboard-discussion-widget/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
+ * @spec openspec/specs/dashboard-talk-leaf/spec.md#requirement-req-leaf-002-the-discussion-is-a-widget-on-shared-dashboards
  */
 
 import { flushPromises, mount } from '@vue/test-utils'

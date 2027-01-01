@@ -134,7 +134,7 @@ class RetryHandler {
 	public function afterAttempt(array $delivery, RetryAttempt $attempt): array {
 		$attempts = (int)($delivery['attemptCount'] ?? 0) + 1;
 		$delivery['attemptCount'] = $attempts;
-		$attemptedAt = DateTimeImmutable::createFromInterface($attempt->now);
+		$attemptedAt = $this->immutable(moment: $attempt->now);
 
 		if ($attempt->succeeded === true) {
 			$delivery['status']        = self::STATUS_SUCCESS;
@@ -172,7 +172,7 @@ class RetryHandler {
 			return false;
 		}
 
-		$next = DateTimeImmutable::createFromFormat(DateTimeInterface::ATOM, (string)($delivery['nextAttemptAt'] ?? ''));
+		$next = date_create_immutable_from_format(DateTimeInterface::ATOM, (string)($delivery['nextAttemptAt'] ?? ''));
 		return $next !== false && $next <= $now;
 	}//end isDue()
 
@@ -195,7 +195,7 @@ class RetryHandler {
 
 		$delivery['status']        = self::STATUS_RETRYING;
 		$delivery['attemptCount']  = 0;
-		$delivery['nextAttemptAt'] = DateTimeImmutable::createFromInterface($now)->format(DateTimeInterface::ATOM);
+		$delivery['nextAttemptAt'] = $now->format(DateTimeInterface::ATOM);
 		return $delivery;
 	}//end rearm()
 
@@ -231,4 +231,15 @@ class RetryHandler {
 
 		return 'partial';
 	}//end rollUp()
+
+	/**
+	 * The moment as an immutable date, keeping its time zone and microseconds.
+	 *
+	 * @param DateTimeInterface $moment The moment to copy.
+	 *
+	 * @return DateTimeImmutable The immutable copy.
+	 */
+	private function immutable(DateTimeInterface $moment): DateTimeImmutable {
+		return new DateTimeImmutable($moment->format('Y-m-d H:i:s.u'), $moment->getTimezone());
+	}//end immutable()
 }//end class

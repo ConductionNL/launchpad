@@ -153,27 +153,13 @@ class UnavailableNcWidgets {
 	 * @return array<int, array{gridX: int, gridWidth: int}>
 	 */
 	private static function closeUp(array $placements, string $row, array $missing): array {
-		$band = [];
-		foreach ($placements as $index => $placement) {
-			if (self::rowOf(placement: $placement) === $row) {
-				$band[$index] = [(int) ($placement['gridX'] ?? 0), (int) ($placement['gridWidth'] ?? 1)];
-			}
+		$band = self::bandOf(placements: $placements, row: $row);
+		$run  = self::contiguousRun(band: $band);
+		if ($run === null) {
+			return [];
 		}
 
-		asort($band);
-		$span  = 0;
-		$edge  = null;
-		$start = 0;
-		foreach ($band as [$column, $width]) {
-			if ($edge === null) {
-				$start = $column;
-			} else if ($column !== $edge) {
-				return [];
-			}
-
-			$edge  = ($column + $width);
-			$span += $width;
-		}
+		[$start, $span] = $run;
 
 		$rest = array_diff_key($band, $missing);
 		if ($rest === []) {
@@ -190,6 +176,52 @@ class UnavailableNcWidgets {
 
 		return $moved;
 	}//end closeUp()
+
+	/**
+	 * The placements of one row as [column, width] by placement index, in column order.
+	 *
+	 * @param array<int, array<string, mixed>> $placements The placements.
+	 * @param string                           $row        The row key.
+	 *
+	 * @return array<int, array{0: int, 1: int}> The cells.
+	 */
+	private static function bandOf(array $placements, string $row): array {
+		$band = [];
+		foreach ($placements as $index => $placement) {
+			if (self::rowOf(placement: $placement) === $row) {
+				$band[$index] = [(int) ($placement['gridX'] ?? 0), (int) ($placement['gridWidth'] ?? 1)];
+			}
+		}
+
+		asort($band);
+
+		return $band;
+	}//end bandOf()
+
+	/**
+	 * Where a band starts and how wide it is, or null when its cells leave a gap.
+	 *
+	 * @param array<int, array{0: int, 1: int}> $band The cells in column order.
+	 *
+	 * @return array{0: int, 1: int}|null The start column and total span.
+	 */
+	private static function contiguousRun(array $band): ?array {
+		$span  = 0;
+		$edge  = null;
+		$start = 0;
+		foreach ($band as [$column, $width]) {
+			if ($edge === null) {
+				$start = $column;
+			} else if ($column !== $edge) {
+				return null;
+			}
+
+			$edge  = ($column + $width);
+			$span += $width;
+		}
+
+		return [$start, $span];
+	}//end contiguousRun()
 
 	/**
 	 * Widths that keep their proportions and add up to `$span`: each scaled

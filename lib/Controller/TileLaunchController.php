@@ -21,18 +21,12 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Controller;
 
-use InvalidArgumentException;
 use OCA\LaunchPad\AppInfo\Application;
-use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCA\LaunchPad\Kernel\Contracts\RdpFileWriterInterface;
 use OCA\LaunchPad\Service\PermissionService;
-use OCA\LaunchPad\Service\TileLinkValidator;
 use OCP\AppFramework\Controller;
-use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
-use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
 use OCP\IRequest;
@@ -49,17 +43,13 @@ class TileLaunchController extends Controller {
 	 * @param IRequest               $request     The request.
 	 * @param PermissionService      $permissions Decides who may view the tile's dashboard.
 	 * @param SessionLog             $session     The signed-in user.
-	 * @param WidgetPlacementMapper  $placements  Reads the tile.
-	 * @param TileLinkValidator      $links       Checks the tile's RDP connection again before it is written.
-	 * @param RdpFileWriterInterface $rdpFiles    Writes the file.
+	 * @param RdpTileDownload        $downloads   Reads the tile and builds its file.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PermissionService $permissions,
 		private readonly SessionLog $session,
-		private readonly WidgetPlacementMapper $placements,
-		private readonly TileLinkValidator $links,
-		private readonly RdpFileWriterInterface $rdpFiles,
+		private readonly RdpTileDownload $downloads,
 	) {
 		parent::__construct(appName: Application::APP_ID, request: $request);
 	}//end __construct()
@@ -86,29 +76,7 @@ class TileLaunchController extends Controller {
 			return $viewer;
 		}
 
-		try {
-			$placement = $this->placements->find(id: $placementId);
-			// REQ-TILE-PLACEMENT: a tile made with the form keeps its link type in content.
-			if ($placement->linkTileField(field: 'linkType') !== TileLinkValidator::TYPE_REMOTE) {
-				return $this->notFound();
-			}
-
-			$connection = $this->links->rdpConnection(content: $placement->getContentArray());
-		} catch (DoesNotExistException | InvalidArgumentException) {
-			return $this->notFound();
-		}
-
-		$response = new DataDisplayResponse(
-			data: $this->rdpFiles->contents(connection: $connection),
-			statusCode: Http::STATUS_OK
-		);
-		// After construction: DataDisplayResponse sets an inline disposition of its own.
-		$response->addHeader(name: 'Content-Type', value: RdpFileWriterInterface::MEDIA_TYPE);
-		$response->addHeader(
-			name: 'Content-Disposition',
-			value: $this->rdpFiles->disposition(fileName: $this->rdpFiles->fileName(title: $placement->linkTileField(field: 'title')))
-		);
-		return $response;
+		return $this->downloads->response(placementId: $placementId) ?? $this->notFound();
 	}//end rdp()
 
 	/**

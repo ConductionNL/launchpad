@@ -56,12 +56,16 @@ use ReflectionMethod;
  * The start page route.
  */
 #[CoversClass(PageController::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[UsesClass(PageSources::class)]
 #[UsesClass(PageSettingsSources::class)]
 #[UsesClass(InitialStateBuilder::class)]
 #[UsesClass(PublicShare::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\PageDashboards::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
 class PageControllerStartTest extends TestCase {
 
 	/**

@@ -7,7 +7,7 @@ or-policy: reviewed-2026-06-01
 
 ## Purpose
 
-Admin templates allow Nextcloud administrators to create pre-configured dashboards that are automatically distributed to users based on group membership. When a user opens LaunchPad for the first time (or when a new template targets their group), the system creates a personal copy of the matching template. This copy is an independent dashboard that the user can modify within the limits of the inherited permission level. Templates enable organizations to provide standardized dashboard layouts with compulsory widgets while still allowing user customization where appropriate.
+Admin templates allow Nextcloud administrators to create pre-configured dashboards that members of the targeted groups start from. A member chooses a template in New from a template (REQ-TMPL-025) and the system creates a personal copy of it; opening LaunchPad never makes a copy. This copy is an independent dashboard that the user can modify within the limits of the inherited permission level. Templates enable organizations to provide standardized dashboard layouts with compulsory widgets while still allowing user customization where appropriate.
 
 ## Storage policy
 
@@ -157,6 +157,8 @@ Administrators MUST be able to modify template configuration including name, des
 - AND existing user copies MUST inherit the new permission level at runtime because `PermissionService::getEffectivePermissionLevel()` dynamically resolves from the source template via `basedOnTemplate`
 - NOTE: This means permission level changes DO propagate to existing copies. The resolution chain is: template's level -> dashboard's own level -> admin default.
 
+@e2e exclude covered by PermissionServiceTemplateLevelPropagationTest::testAnExistingCopyInheritsTheTemplatesNewLevel (phpunit; an existing copy resolves the template's new level, not its own, and falls back to its own level once the template is gone)
+
 #### Scenario: Update template widget layout
 - GIVEN template id 1 has 4 widget placements
 - WHEN the admin adds a new widget to the template and repositions existing ones
@@ -210,6 +212,8 @@ Administrators MUST be able to delete templates, with proper cleanup of associat
 - AND no template MUST be the default afterward (this is allowed)
 - AND new users without a group-targeted template will get no template on first access
 
+@e2e exclude covered by AdminTemplateDefaultAndDeleteTest::testDeletingTheDefaultTemplateIsAllowedWithoutPromotingAnother (phpunit; the template is deleted and no other template is promoted or updated)
+
 ### Requirement: Template Distribution on First Access (REQ-TMPL-005)
 
 When a user accesses LaunchPad for the first time, the system MUST create personal copies of matching templates via the `DashboardResolver` chain.
@@ -224,6 +228,8 @@ When a user accesses LaunchPad for the first time, the system MUST create person
 - AND the copy MUST include all 5 widget placements with their positions, sizes, and isCompulsory flags
 - AND `basedOnTemplate` on the copy MUST reference the template's ID
 - AND the copy MUST be set as alice's active dashboard
+
+@e2e exclude covered by TemplateServiceDistributionTest::testFirstCopyIsAnActiveUserDashboardBasedOnTheTemplate and ::testCopyKeepsEveryPlacementWithItsPositionSizeAndCompulsoryFlag (phpunit; the copy's type, owner, template reference, permission level, active flag and placements). The GET /api/dashboard trigger is not part of these tests.
 
 #### Scenario: First-time user receives group-targeted template
 - GIVEN template "Marketing Dashboard" targets groups ["marketing"]
@@ -350,32 +356,6 @@ Administrators MUST be able to retrieve a specific template along with all its w
 - GIVEN template id 2 exists but has no widget placements
 - WHEN the admin sends GET /api/admin/templates/2
 - THEN the system MUST return the template object with an empty placements array
-
-### Requirement: Template Group Resolution (REQ-TMPL-010)
-
-Template distribution MUST use Nextcloud's `IGroupManager` API to resolve user group memberships accurately.
-
-#### Scenario: User added to a target group after template creation
-- GIVEN template "Marketing Dashboard" targets groups ["marketing"]
-- AND user "alice" was not in the "marketing" group when the template was created
-- AND alice is later added to the "marketing" group
-- WHEN alice opens LaunchPad for the first time
-- THEN the system MUST distribute the "Marketing Dashboard" template to alice
-- AND group membership MUST be checked at access time, not at template creation time
-
-#### Scenario: User removed from a target group after receiving template
-- GIVEN user "alice" received a copy of "Marketing Dashboard" while in the "marketing" group
-- AND alice is later removed from the "marketing" group
-- WHEN alice continues to use LaunchPad
-- THEN alice's copy MUST continue to function normally
-- AND the copy MUST NOT be deleted or revoked
-
-#### Scenario: Template targets non-existent group
-@e2e exclude covered by tests/Unit/Service/TemplateAudienceTest.php::testOffers (a group nobody is in) and tests/Unit/Service/AdminTemplateServiceTest.php::testResolvePrimaryGroupToleratesStaleGroupIds (phpunit)
-- GIVEN template "Test Dashboard" targets groups ["nonexistent-group"]
-- WHEN any user opens LaunchPad
-- THEN the template MUST NOT match any user (no user is in a non-existent group)
-- AND the system MUST NOT throw errors during group resolution
 
 ### Requirement: Template Administration UI (REQ-TMPL-011)
 
@@ -603,7 +583,7 @@ Administrators MUST be able to upload a preview image for a template, persisted 
 
 ### Requirement: REQ-RESYNC-001 Re-sync action pushes template updates to existing copies
 
-Administrators MUST be able to push an updated admin template to its already-provisioned user copies via `POST /api/admin/templates/{id}/resync`, choosing a `strategy` of `overwrite` or `merge`. The action MUST be restricted to Nextcloud admins and MUST target only copies whose `basedOnTemplate` references the given template. Re-sync is an explicit, opt-in override of template copy independence (REQ-TMPL-006); first-access distribution (REQ-TMPL-005) MUST be unaffected.
+Administrators MUST be able to push an updated admin template to its already-provisioned user copies via `POST /api/admin/templates/{id}/resync`, choosing a `strategy` of `overwrite` or `merge`. The action MUST be restricted to Nextcloud admins and MUST target only copies whose `basedOnTemplate` references the given template. Re-sync is an explicit, opt-in override of template copy independence (REQ-TMPL-006); it MUST NOT make a copy for a member who has none, and opening Launchpad still makes no copy (REQ-TMPL-025).
 
 A re-sync MUST write the change to each copy as a draft (publication-is-a-version, dashboards REQ-PUB-001): the copy gets one new version, and colleagues who read the copy keep the published version until it is published. A copy nobody else can see publishes the new version at once (dashboards REQ-PUB-002). With `publishCopies: true` (the re-sync window's "Publish all copies") every changed copy MUST publish its new version, inline and in the background job alike. A dry run MUST NOT publish.
 
@@ -819,74 +799,6 @@ The first shipped template is `mijn-werkdag`, a start page for a municipal emplo
 
 @e2e exclude A check on shipped data against copied schemas: pinned by ShippedTemplateServiceTest::testAShippedTemplateRendersAsInstalled. pipelinq and decidiq are not on the e2e instance.
 
-### Requirement: REQ-TMPL-019 A member is shown their template on the first visit
-
-A user who owns no personal dashboard and has no chosen start dashboard (`default_dashboard_uuid` naming a dashboard
-they can still see) MUST be shown the admin template that applies to them (REQ-TMPL-005: a template that targets one of
-their groups, else the default template). Both resolution chains MUST do this at the same place, directly after the
-start-dashboard step and before any group dashboard: the page shell's chain (REQ-DASH-018, step 1b) and
-`GET /api/dashboard` (REQ-DASH-009).
-
-Precedence:
-
-- A template that targets one of the user's groups MUST outrank every group dashboard, the user's own group's default
-  included.
-- The default template MUST outrank the dashboards of the `default` group (everyone), including the start page
-  Vandaag. It MUST step aside for a default dashboard of the user's own primary group, which is the more specific of
-  the two.
-
-What the user gets:
-
-- With personal dashboards allowed (`allowUserDashboards`), the user MUST receive a personal copy (REQ-TMPL-005), once.
-  The copy MUST be stored as their start dashboard (`default_dashboard_uuid`), so later visits resolve it through step
-  1 of REQ-DASH-018. The person can change it with Set as default.
-- With personal dashboards off, no copy MUST be made (REQ-ASET-003). The template itself MUST be shown, view only. Its
-  compulsory flags have no effect then, because nothing can be removed.
-
-A user who owns a personal dashboard, or has a chosen start dashboard, MUST NOT be affected by this requirement. Which
-dashboard the user looked at last MUST NOT count.
-
-There is no migration of the last-used dashboard: a member whose copy was only stored as their last-used dashboard
-before this rule lands on their group default or Vandaag until they choose Set as default.
-
-#### Scenario: A new member sees the template, although a dashboard for everyone exists
-
-- **GIVEN** the instance has the start page Vandaag for everyone and personal dashboards are allowed
-- **AND** the template "Mijn werkdag" targets the group "behandelaars"
-- **AND** Sanne is in "behandelaars" and has never opened launchpad
-- **WHEN** Sanne opens launchpad
-- **THEN** she MUST see "Mijn werkdag", as a personal copy with the template's compulsory widgets
-- **AND** her `default_dashboard_uuid` MUST name that copy, and a second visit MUST show the same copy without making
-  another
-
-#### Scenario: Without any other dashboard the page still shows the template
-
-- **GIVEN** no group dashboard exists and the template targets Sanne's group
-- **WHEN** Sanne opens launchpad for the first time
-- **THEN** she MUST see the template's dashboard and MUST NOT see "No dashboards available"
-
-@e2e exclude needs an instance with no group dashboard at all, and the e2e instance is shared with other suites' fixtures; pinned by tests/Unit/Service/DashboardServiceTemplateRungTest.php::testWithNoOtherDashboardThePageStillShowsTheTemplate
-
-#### Scenario: The default template replaces the dashboard for everyone
-
-- **GIVEN** the start page Vandaag exists for everyone and a default template exists
-- **AND** Mark is in no group that a template targets and his primary group has no default dashboard
-- **WHEN** Mark opens launchpad for the first time
-- **THEN** he MUST get the default template, not Vandaag
-
-#### Scenario: Personal dashboards off
-
-- **GIVEN** personal dashboards are off and the template targets Sanne's group
-- **WHEN** Sanne opens launchpad for the first time
-- **THEN** she MUST see the template itself, view only, and no personal dashboard MUST be created for her
-
-#### Scenario: People already using LaunchPad are left alone
-
-- **GIVEN** Pieter owns a personal dashboard, and Lotte chose a group dashboard as her start dashboard
-- **AND** a template now targets a group both are in
-- **WHEN** each opens launchpad
-- **THEN** neither MUST be moved to the template and no copy MUST be made for them
-
 ### Requirement: REQ-TMPL-020 Updating an installed shipped template in place
 
 When LaunchPad ships a higher `templateVersion` of a template than the one installed (`shipped_template_version_<id>`), an administrator MUST be able to bring the installed template to that version with one action: the "Update to version N" button on the Templates page (`POST /api/admin/templates/shipped/{id}/update`) or `occ launchpad:template:install <id> --update` (REQ-CLI-012). The listing (REQ-TMPL-018) MUST say so per template with `updateAvailable`.
@@ -901,7 +813,7 @@ The update MUST keep the installed template: its id, UUID, name, description, ta
 
 What is then left of the new version is added. What is left of the installed template is removed. Settings (`content`, `styleConfig`) are compared as data, so the same settings in another key order are unchanged.
 
-**Members' copies follow.** After the template is written, the update MUST re-sync the copies with the `merge` strategy (REQ-RESYNC-001, -003, -004). So a compulsory widget the new version adds arrives in every copy, a widget the new version drops leaves every copy, and a widget a member added to their own copy stays. As with every merge re-sync, a template widget a member moved or changed is set back to the template's, and a template widget a member removed comes back. More than 50 copies are re-synced in the background (REQ-RESYNC-005). With personal dashboards off there are no copies: members see the template itself (REQ-TMPL-019), so they see the new version at once.
+**Members' copies follow.** After the template is written, the update MUST re-sync the copies with the `merge` strategy (REQ-RESYNC-001, -003, -004). So a compulsory widget the new version adds arrives in every copy, a widget the new version drops leaves every copy, and a widget a member added to their own copy stays. As with every merge re-sync, a template widget a member moved or changed is set back to the template's, and a template widget a member removed comes back. More than 50 copies are re-synced in the background (REQ-RESYNC-005). With personal dashboards off there are no copies, and a template is never served as a live dashboard (REQ-TMPL-025), so there is nothing to refresh for those members.
 
 **Never silently.** The result MUST name every widget added, removed and changed, the number unchanged and the number of members' copies. A dry run (`dryRun=true`, `--dry-run`) MUST return the same lists and MUST write nothing: no widget, no version, no copy. The Templates page MUST show the dry run and ask for confirmation before it updates.
 
@@ -950,33 +862,33 @@ Pinned by ShippedTemplateUpdateServiceTest::testAMembersCopyFollowsAndKeepsTheir
 
 @e2e exclude A database fault cannot be staged in a browser. Pinned by ShippedTemplateUpdateServiceTest::testAFailedWriteKeepsTheRecordedVersion.
 
-### Requirement: REQ-TMPL-021 One rule picks the template when several target the same group
+### Requirement: REQ-TMPL-025 Use this template makes a normal dashboard
 
-When more than one admin template targets a group the user is in, `TemplateService::getApplicableTemplate()` MUST pick the same template on every instance and every visit, by this order:
+The system SHALL offer, in More's Dashboards column beside New dashboard and under the same rule, "New from a
+template", which lists the templates the gallery offers the person (REQ-TMPL-018). "Use this template" SHALL create a
+normal personal dashboard from the chosen template, named after it, with its widgets, and open it. A template SHALL
+never be served as a live dashboard.
 
-1. the installed copy of a shipped template (the template `shipped_template_<id>` names) goes before a template made by hand, and among shipped templates the higher recorded version goes first;
-2. then the lowest template id, which is the oldest template.
+#### Scenario: A member of a targeted group starts from the template
 
-A template that targets one of the user's groups still goes before the default template (REQ-TMPL-005).
+- GIVEN an admin template "Mijn werkdag" targeting group `werkdag`
+- AND personal dashboards are allowed
+- WHEN a member of `werkdag` chooses New from a template and then Use this template on "Mijn werkdag"
+- THEN a personal dashboard "Mijn werkdag" owned by the member, with the template's widgets, opens
+- AND the template itself is unchanged
 
-**Why.** The rule used to be "the first match", and the list was sorted by name, so two templates with the same name came out in the order the database happened to return them. After `occ launchpad:template:install <id> --force` an instance holds the old and the new copy of a shipped template for the same group, under the same name, and a new member could get either. The forced copy is the recorded one, so it now wins.
+#### Scenario: Someone outside the group is not offered the template
 
-**What changes on an existing instance.** Only where two or more templates target the same group. There, a user without a dashboard of their own used to get the template whose name sorts first; they now get the installed shipped template if one of them is that, else the oldest. With personal dashboards off, where members are shown the template itself on every visit (REQ-TMPL-019), such a member can see another template after the upgrade than before. A user who already has a copy keeps it. An instance where every group has one template is not affected.
+- GIVEN an admin template targeting group `werkdag`
+- WHEN someone outside `werkdag` opens New from a template
+- THEN the template is not listed
+- AND forking it by uuid answers 404
 
-#### Scenario: The oldest hand-made template wins
-- GIVEN the templates "Aanvragen" (id 9) and "Zaken" (id 4) both target a group Pieter is in
-- WHEN Pieter opens LaunchPad for the first time
-- THEN he MUST get "Zaken"
+#### Scenario: Opening Launchpad makes no copy
 
-#### Scenario: After a forced install the recorded copy wins
-- GIVEN a forced install left the earlier "Mijn werkdag" (id 7) next to the recorded one (id 9), both for "behandelaars"
-- WHEN a new member of "behandelaars" opens LaunchPad
-- THEN they MUST get the template with id 9
-
-#### Scenario: A shipped template goes before a hand-made one
-- GIVEN the hand-made template "Afdeling" (id 3) and the installed shipped template "Mijn werkdag" (id 9) both target a group Pieter is in
-- WHEN Pieter opens LaunchPad for the first time
-- THEN he MUST get "Mijn werkdag"
+- GIVEN an admin template targeting group `werkdag`
+- WHEN a new member of `werkdag` opens Launchpad
+- THEN no dashboard is made from the template
 
 ### Requirement: REQ-TMPL-022 A list on a register that is not here is hidden
 
@@ -1135,6 +1047,62 @@ dashboards"). Only Keep personal changes is preselected.
 - **THEN** the window says the template gained Leesbevestiging and Verjaardagen and lost Oud nieuws
 - **AND** it offers the three choices with Keep personal changes selected, says 38 people changed their dashboard, and the button reads "Push to 212 dashboards"
 
+### Requirement: REQ-TMPL-031 A chart, meter or object table of a missing app hides
+
+A `chart`, `gauge` or `object-table` placement with `hideWhenUnavailable: true` SHALL hide when its register is not on
+the instance, as an `object-list` or `stat` does (REQ-TMPL-022). A chart's source is its `dataSource`; a meter's is its
+`source`, or the source of its first segment; an object table's is its `source`. The page's server answer
+(REQ-TMPL-022c) SHALL read the same source.
+
+#### Scenario: Commercieel on an instance without shillinq
+- GIVEN the `commercieel` template installed where pipelinq is and shillinq is not
+- WHEN a member of `conduction-medewerkers` opens Commercieel
+- THEN the revenue chart, the overdue invoices table, the invoice figures and the meter are not shown
+- AND the pipeline figures, the pipeline per stage and the lead tables are shown
+
+@e2e exclude Needs an instance without shillinq; pinned by sourceAvailability.spec.js and HideableSourceAnswersTest.
+
+### Requirement: REQ-TMPL-032 The shipped template `commercieel` follows board conduction/LpCommercial
+LaunchPad SHALL ship a template `commercieel` (Dutch, with English texts) that reproduces board
+`conduction/LpCommercial` from configuration only, over pipelinq and shillinq. Like every shipped template it
+targets nobody in its definition; it is installed for group `conduction-medewerkers` (`--group`), never as default. Every widget except the title SHALL hide when its app is
+missing, and no block SHALL show made-up numbers.
+
+#### Scenario: What the page holds
+- GIVEN the template's definition
+- THEN it holds a title with a sentence of counts, four figures (Omzet deze maand, Openstaande facturen, Pijplijnwaarde, Gewonnen), the meter Prognose tegenover doel, the charts Omzet per maand and Pijplijn per fase, and the tables Facturen te laat, Grootste open leads and Gewonnen en verloren
+
+@e2e exclude Definition only; pinned by ShippedTemplateServiceTest.
+
+#### Scenario: The sales lead opens Commercieel
+- GIVEN pipelinq and shillinq with the `conduction` example sets, and the template installed
+- WHEN a member of `conduction-medewerkers` opens Commercieel and chooses Kwartaal
+- THEN Gewonnen and the table Gewonnen en verloren follow the quarter
+- AND Pijplijn per fase shows each stage's open value with a darker bar weighted by the stage's chance
+
+@e2e exclude Needs pipelinq and shillinq data on the instance; pinned by ShippedTemplateServiceTest.
+
+#### Scenario: Won and lost leads count by the day they closed
+- GIVEN a lead won in the quarter and moved to another stage afterwards
+- WHEN a member of `conduction-medewerkers` opens Commercieel and chooses Kwartaal
+- THEN Gewonnen counts the lead by its `wonAt`
+- AND the table Gewonnen en verloren orders and dates its rows by `closedAt`
+
+@e2e exclude Needs pipelinq data on the instance; pinned by ShippedTemplateServiceTest.
+
+## Removed requirements
+
+- **Template Distribution on First Access (REQ-TMPL-005).** Opening Launchpad never makes a copy of a template.
+  `TemplateService::getApplicableTemplate()` is gone; the first-access scenarios (default template, group-targeted
+  template, not in any target group, already distributed, several templates match) describe behaviour that no longer
+  exists. A member starts from a template through New from a template (REQ-TMPL-025, "Opening Launchpad makes no
+  copy"), and what opens first is the organisation or group default dashboard. Copies made earlier stay the members'
+  own dashboards. Decided in `openspec/changes/organisation-default-is-a-normal-dashboard`.
+- **One rule picks the template when several target the same group (REQ-TMPL-021).** No template is picked for a
+  visit any more, so the scenarios "The oldest hand-made template wins", "After a forced install the recorded copy
+  wins" and "A shipped template goes before a hand-made one" are removed. Several templates for one group are all
+  offered in the gallery (REQ-TMPL-018).
+
 ## Non-Functional Requirements
 
 - **Performance**: Template distribution (copying placements) MUST complete within 2 seconds per user, even for templates with 20+ widget placements. The first-access check MUST add no more than 200ms to the initial dashboard load. `GET /api/templates/gallery` MUST return within 500ms even with 100+ templates; the gallery list SHOULD NOT fetch widget placements (use `WidgetPlacementMapper::countByDashboardId()` for the count, not `findByDashboardId()`).
@@ -1151,7 +1119,7 @@ dashboards"). Only Keep personal changes is preselected.
 - REQ-TMPL-002 (List Admin Templates): `AdminTemplateService::listTemplates()` calls `DashboardMapper::findAdminTemplates()`.
 - REQ-TMPL-003 (Update Admin Template): `AdminTemplateService::updateTemplate()` with `applyTemplateUpdates()` handles name, description, targetGroups, permissionLevel, isDefault, gridColumns.
 - REQ-TMPL-004 (Delete Admin Template): `AdminTemplateService::deleteTemplate()` deletes placements first via `placementMapper->deleteByDashboardId()`, then deletes the template.
-- REQ-TMPL-005 (Template Distribution): `TemplateService::getApplicableTemplate()` checks group membership via `IGroupManager::getUserGroupIds()`. `createDashboardFromTemplate()` copies all placements including `isCompulsory` flags.
+- REQ-TMPL-005 (Template Distribution), REMOVED: opening Launchpad no longer copies a template (`DashboardService::tryCreateFromTemplate()` only provisions a personal dashboard from role defaults). A member starts from a template through the gallery (REQ-TMPL-025). `TemplateService::createDashboardFromTemplate()` still copies a template's placements and has no caller in `lib/`; removing it is a separate change.
 - REQ-TMPL-006 (Template Copy Independence): Copies are independent -- `buildDashboardFromTemplate()` creates a new Dashboard entity, `copyTemplatePlacements()` creates new WidgetPlacement entities.
 - REQ-TMPL-007 (Template Widget Management): Templates share the same widget placement API as regular dashboards.
 - REQ-TMPL-008 (Only One Default): `clearDefaultTemplates()` on DashboardMapper ensures single default.
@@ -1164,7 +1132,6 @@ dashboards"). Only Keep personal changes is preselected.
 **Not yet implemented:**
 - REQ-TMPL-001 validation: No server-side validation for `permissionLevel` values.
 - REQ-TMPL-002 widget_count: Template list response does NOT include a widget placement count.
-- REQ-TMPL-005 multi-template distribution: Only ONE template is distributed per first-access.
 - REQ-TMPL-011 group fetching: `AdminSettings.vue` group selector has `availableGroups` hardcoded to empty array.
 
 ### Standards & References

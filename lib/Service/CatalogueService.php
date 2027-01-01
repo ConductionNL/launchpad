@@ -46,8 +46,16 @@ use Throwable;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) One service for the catalogue and its requests, as the design keeps them together.
  *
  * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-3
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class CatalogueService {
+	/**
+	 * Mints the uuid of a new entry or request.
+	 *
+	 * @var UuidV4
+	 */
+	private readonly UuidV4 $uuids;
 
 	/**
 	 * Most open requests one user may have (REQ-ACAT-003).
@@ -78,42 +86,6 @@ class CatalogueService {
 	public const ERROR_NOT_OPEN = 'request_not_open';
 
 	/**
-	 * The entries a demo install starts with (design, "Seed data").
-	 *
-	 * @var array<int, array<string, mixed>>
-	 */
-	public const DEMO_ENTRIES = [
-		[
-			'name' => 'Zaaksysteem',
-			'description' => 'Cases and permits.',
-			'icon' => 'icon-category-organization',
-			'linkType' => 'url',
-			'linkValue' => 'https://zaken.example.nl',
-		],
-		[
-			'name' => 'Personeelsportaal',
-			'description' => 'Leave, payslips and personal details.',
-			'icon' => 'icon-user',
-			'linkType' => 'url',
-			'linkValue' => 'https://hr.example.nl',
-		],
-		[
-			'name' => 'Bestanden',
-			'description' => 'Your files and shared folders.',
-			'icon' => 'icon-files-dark',
-			'linkType' => 'app',
-			'linkValue' => 'files',
-		],
-		[
-			'name' => 'Agenda',
-			'description' => 'Your calendar and meetings.',
-			'icon' => 'icon-calendar-dark',
-			'linkType' => 'app',
-			'linkValue' => 'calendar',
-		],
-	];
-
-	/**
 	 * Constructor.
 	 *
 	 * @param CatalogueAppMapper   $appMapper           The approved applications.
@@ -137,6 +109,7 @@ class CatalogueService {
 		private readonly INotificationManager $notificationManager,
 		private readonly LoggerInterface $logger,
 	) {
+		$this->uuids = new UuidV4();
 	}//end __construct()
 
 	/**
@@ -184,13 +157,15 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-administrators-keep-a-catalogue-of-approved-apps-req-acat-001
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function create(array $input): CatalogueApp {
 		$now = self::now();
 		$app = new CatalogueApp();
 		// Entity setters take their argument positionally.
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$app->setUuid(UuidV4::generate());
+		$app->setUuid($this->uuids->mint());
 		$app->setCreatedAt($now);
 		$app->setUpdatedAt($now);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -250,6 +225,8 @@ class CatalogueService {
 	 * @throws DomainException          When the user already has the most open requests allowed (code `request_limit`).
 	 *
 	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/specs/app-catalogue/spec.md#requirement-users-can-ask-for-a-missing-app-req-acat-003
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless helper of pure functions.
 	 */
 	public function request(string $userId, string $appName, string $purpose): AppRequest {
 		$appName = trim(string: $appName);
@@ -263,7 +240,7 @@ class CatalogueService {
 
 		$request = new AppRequest();
 		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$request->setUuid(UuidV4::generate());
+		$request->setUuid($this->uuids->mint());
 		$request->setRequestedBy($userId);
 		$request->setAppName($appName);
 		$request->setPurpose(trim(string: $purpose));
@@ -421,26 +398,6 @@ class CatalogueService {
 	}//end setManagerGroup()
 
 	/**
-	 * Give an empty catalogue the four demo entries (design, "Seed data").
-	 * A catalogue that already holds entries is left alone.
-	 *
-	 * @return int How many entries were added.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-launcher-app-catalogue/tasks.md#task-9
-	 */
-	public function seedDemoEntries(): int {
-		if ($this->appMapper->findAllOrdered() !== []) {
-			return 0;
-		}
-
-		foreach (self::DEMO_ENTRIES as $position => $entry) {
-			$this->create(input: [...$entry, 'iconType' => 'class', 'sortOrder' => $position]);
-		}
-
-		return count(self::DEMO_ENTRIES);
-	}//end seedDemoEntries()
-
-	/**
 	 * Validate the input and write it onto an entry.
 	 *
 	 * @param CatalogueApp         $app   The entry.
@@ -451,27 +408,10 @@ class CatalogueService {
 	 * @throws InvalidArgumentException When a field is missing or invalid.
 	 */
 	private function apply(CatalogueApp $app, array $input): void {
-		$name = trim(string: (string)($input['name'] ?? ''));
-		if ($name === '' || mb_strlen(string: $name) > 255) {
-			throw new InvalidArgumentException(message: 'Give the app a name, at most 255 characters.');
-		}
-
-		$linkType  = (string)($input['linkType'] ?? 'url');
-		$linkValue = trim(string: (string)($input['linkValue'] ?? ''));
-		if ($linkType !== 'app' && $linkType !== 'url') {
-			throw new InvalidArgumentException(message: 'The address is a Nextcloud app or a web address.');
-		}
-
-		if ($linkType === 'url' && preg_match(pattern: '#^https?://[^\s/$.?\#].[^\s]*$#i', subject: $linkValue) !== 1) {
-			throw new InvalidArgumentException(message: 'Give a web address that starts with http:// or https://.');
-		}
-
-		if ($linkType === 'app' && preg_match(pattern: '/^[a-z0-9_-]+$/i', subject: $linkValue) !== 1) {
-			throw new InvalidArgumentException(message: 'Give the id of a Nextcloud app.');
-		}
-
+		$name = $this->validName(input: $input);
+		[$linkType, $linkValue] = (new CatalogueLinkRules())->valid(input: $input);
 		$iconType = (string)($input['iconType'] ?? 'class');
-		if ($iconType !== 'class' && $iconType !== 'url') {
+		if (in_array(needle: $iconType, haystack: ['class', 'url'], strict: true) === false) {
 			$iconType = 'class';
 		}
 
@@ -486,6 +426,24 @@ class CatalogueService {
 		$app->setSortOrder((int)($input['sortOrder'] ?? 0));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 	}//end apply()
+
+	/**
+	 * The entry's name, trimmed.
+	 *
+	 * @param array<string, mixed> $input The fields.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When it is empty or over 255 characters.
+	 */
+	private function validName(array $input): string {
+		$name = trim(string: (string)($input['name'] ?? ''));
+		if ($name === '' || mb_strlen(string: $name) > 255) {
+			throw new InvalidArgumentException(message: 'Give the app a name, at most 255 characters.');
+		}
+
+		return $name;
+	}//end validName()
 
 	/**
 	 * A list of distinct, non-empty group ids.

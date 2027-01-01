@@ -20,8 +20,11 @@ declare(strict_types=1);
 
 namespace Unit\Controller;
 
+use OCA\LaunchPad\Controller\ActiveDashboardResolver;
+use OCA\LaunchPad\Controller\DeepLinkRequest;
 use OCA\LaunchPad\Controller\PageController;
 use OCA\LaunchPad\Controller\PageDashboards;
+use OCA\LaunchPad\Controller\ViewerApps;
 use OCA\LaunchPad\Controller\PageSettingsSources;
 use OCA\LaunchPad\Controller\PageSources;
 use OCA\LaunchPad\Db\Dashboard;
@@ -47,6 +50,7 @@ use ReflectionMethod;
 use RuntimeException;
 
 #[UsesClass(\OCA\LaunchPad\Controller\WorkspaceStylesheets::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\WorkspaceLayout::class)]
 #[CoversClass(\OCA\LaunchPad\Controller\PageController::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSources::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\PageSettingsSources::class)]
@@ -57,6 +61,11 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Controller\ShellBootReads::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\VisibleDashboards::class)]
 #[UsesClass(\OCA\LaunchPad\Support\WidgetTexts::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ViewerApps::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WorkspaceInitialState::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PageInputs::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\ActiveDashboardResolver::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\DeepLinkRequest::class)]
 class PageControllerHelpersTest extends TestCase {
 	private WidgetService&MockObject $widgets;
 	private DashboardService&MockObject $dashboards;
@@ -66,6 +75,8 @@ class PageControllerHelpersTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 	private RoleFeaturePermissionService&MockObject $roles;
 	private PageController $controller;
+	private PageSources $sources;
+	private PageSettingsSources $settingsSources;
 
 	protected function setUp(): void {
 		$this->widgets = $this->createMock(WidgetService::class);
@@ -75,16 +86,13 @@ class PageControllerHelpersTest extends TestCase {
 		$this->tree = $this->createMock(DashboardTreeService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->roles = $this->createMock(RoleFeaturePermissionService::class);
-		$this->controller = new PageController(
-			request: $this->createMock(IRequest::class),
-			sources: new PageSources(
-				initialState: $this->createMock(IInitialState::class),
-				widgetService: $this->widgets,
-				dashboards: new PageDashboards(dashboardService: $this->dashboards),
-				adminTemplateService: $this->templates
-			),
-			userSession: $this->session,
-			settings: new PageSettingsSources(
+		$this->sources = new PageSources(
+			initialState: $this->createMock(IInitialState::class),
+			widgetService: $this->widgets,
+			dashboards: new PageDashboards(dashboardService: $this->dashboards),
+			adminTemplateService: $this->templates
+		);
+		$this->settingsSources = new PageSettingsSources(
 				roleFeaturePerm: $this->roles,
 				treeService: $this->tree,
 				logger: $this->logger,
@@ -92,8 +100,17 @@ class PageControllerHelpersTest extends TestCase {
 				publicStartPage: $this->createMock(\OCA\LaunchPad\Service\PublicStartPage::class),
 				urlGenerator: $this->createMock(\OCP\IURLGenerator::class),
 				searchShortcuts: $this->createMock(\OCA\LaunchPad\Service\SearchShortcutService::class)
-			)
 		);
+		$this->controller = new PageController(
+			request: $this->createMock(IRequest::class),
+			sources: $this->sources,
+			userSession: $this->session,
+			settings: $this->settingsSources
+		);
+	}
+
+	private function resolve(string $method, mixed ...$args): mixed {
+		return (new ActiveDashboardResolver($this->sources, $this->settingsSources))->{$method}(...$args);
 	}
 
 	private function call(string $method, mixed ...$args): mixed {
@@ -106,36 +123,6 @@ class PageControllerHelpersTest extends TestCase {
 		$dashboard->setUuid($uuid);
 		$dashboard->setName($name);
 		return $dashboard;
-	}
-
-	/**
-	 * A controller whose settings carry the given app manager.
-	 *
-	 * @param IAppManager|null $appManager The app manager, or null for none.
-	 *
-	 * @return PageController
-	 */
-	private function controllerWithApps(?IAppManager $appManager): PageController {
-		return new PageController(
-			request: $this->createMock(IRequest::class),
-			sources: new PageSources(
-				initialState: $this->createMock(IInitialState::class),
-				widgetService: $this->widgets,
-				dashboards: new PageDashboards(dashboardService: $this->dashboards),
-				adminTemplateService: $this->templates
-			),
-			userSession: $this->session,
-			settings: new PageSettingsSources(
-				roleFeaturePerm: $this->createMock(RoleFeaturePermissionService::class),
-				treeService: $this->tree,
-				logger: $this->logger,
-				adminSettingsService: $this->createMock(AdminSettingsService::class),
-				publicStartPage: $this->createMock(\OCA\LaunchPad\Service\PublicStartPage::class),
-				urlGenerator: $this->createMock(\OCP\IURLGenerator::class),
-				searchShortcuts: $this->createMock(\OCA\LaunchPad\Service\SearchShortcutService::class),
-				appManager: $appManager
-			)
-		);
 	}
 
 	/**
@@ -152,11 +139,10 @@ class PageControllerHelpersTest extends TestCase {
 			->method('isEnabledForUser')
 			->with('spreed', $user)
 			->willReturnOnConsecutiveCalls(true, false);
-		$controller = $this->controllerWithApps(appManager: $apps);
-		$check = new ReflectionMethod(PageController::class, 'isAppEnabledForViewer');
+		$viewerApps = $this->viewerApps(appManager: $apps);
 
-		$this->assertTrue(condition: $check->invoke($controller, 'spreed'));
-		$this->assertFalse(condition: $check->invoke($controller, 'spreed'));
+		$this->assertTrue(condition: $viewerApps->isEnabled(appId: 'spreed'));
+		$this->assertFalse(condition: $viewerApps->isEnabled(appId: 'spreed'));
 	}
 
 	/**
@@ -172,11 +158,10 @@ class PageControllerHelpersTest extends TestCase {
 		$apps->method('isEnabledForUser')->willReturnCallback(
 			static fn (string $appId, $viewer): bool => $appId === 'openregister' && $viewer === $user
 		);
-		$check = new ReflectionMethod(PageController::class, 'isAppEnabledForViewer');
-		$controller = $this->controllerWithApps(appManager: $apps);
+		$viewerApps = $this->viewerApps(appManager: $apps);
 
-		$this->assertTrue(condition: $check->invoke($controller, 'openregister'));
-		$this->assertFalse(condition: $check->invoke($controller, 'integration_openproject'));
+		$this->assertTrue(condition: $viewerApps->isEnabled(appId: 'openregister'));
+		$this->assertFalse(condition: $viewerApps->isEnabled(appId: 'integration_openproject'));
 	}
 
 	/**
@@ -188,22 +173,21 @@ class PageControllerHelpersTest extends TestCase {
 	public function testARenamedFleetAppAnswersWithItsInstalledId(): void {
 		$user = $this->createMock(IUser::class);
 		$this->session->method('getUser')->willReturn($user);
-		$check = new ReflectionMethod(PageController::class, 'enabledFleetAppId');
 
 		$legacy = $this->createMock(IAppManager::class);
 		$legacy->method('isInstalled')->willReturnCallback(static fn (string $appId): bool => $appId === 'procest');
 		$legacy->method('isEnabledForUser')->willReturn(true);
-		$this->assertSame(expected: 'procest', actual: $check->invoke($this->controllerWithApps(appManager: $legacy), 'dossiq'));
+		$this->assertSame(expected: 'procest', actual: $this->viewerApps(appManager: $legacy)->enabledFleetAppId(canonical: 'dossiq'));
 
 		$disabled = $this->createMock(IAppManager::class);
 		$disabled->method('isInstalled')->willReturn(true);
 		$disabled->method('isEnabledForUser')->willReturn(false);
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $disabled), 'dossiq'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: $disabled)->enabledFleetAppId(canonical: 'dossiq'));
 
 		$absent = $this->createMock(IAppManager::class);
 		$absent->method('isInstalled')->willReturn(false);
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $absent), 'dossiq'));
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'dossiq'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: $absent)->enabledFleetAppId(canonical: 'dossiq'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: null)->enabledFleetAppId(canonical: 'dossiq'));
 	}
 
 	/**
@@ -212,15 +196,25 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testTalkIsOffWithoutASessionAnAppManagerOrWhenTheCheckFails(): void {
-		$check = new ReflectionMethod(PageController::class, 'isAppEnabledForViewer');
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'spreed'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: null)->isEnabled(appId: 'spreed'));
 
 		$this->session->method('getUser')->willReturn($this->createMock(IUser::class));
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: null), 'spreed'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: null)->isEnabled(appId: 'spreed'));
 
 		$failing = $this->createMock(IAppManager::class);
 		$failing->method('isEnabledForUser')->willThrowException(new RuntimeException('app store down'));
-		$this->assertFalse(condition: $check->invoke($this->controllerWithApps(appManager: $failing), 'spreed'));
+		$this->assertFalse(condition: $this->viewerApps(appManager: $failing)->isEnabled(appId: 'spreed'));
+	}
+
+	/**
+	 * The viewer's apps as the page reads them, for the given app manager.
+	 *
+	 * @param IAppManager|null $appManager The app manager, or null.
+	 *
+	 * @return ViewerApps
+	 */
+	private function viewerApps(?IAppManager $appManager): ViewerApps {
+		return new ViewerApps(userSession: $this->session, appManager: $appManager);
 	}
 
 	public function testUserIdIsEmptyWithoutASession(): void {
@@ -255,24 +249,6 @@ class PageControllerHelpersTest extends TestCase {
 		$this->assertSame(['id' => 'sales', 'name' => 'Sales team'], $this->call('resolveRoutingGroup', 'alice'));
 	}
 
-	public function testDescriptorsSplitUserFromGroupDashboards(): void {
-		$visible = [
-			['dashboard' => $this->dashboard(1, 'u-1', 'Mine'), 'source' => Dashboard::SOURCE_USER],
-			['dashboard' => $this->dashboard(2, 'g-2', 'Team'), 'source' => Dashboard::SOURCE_GROUP],
-			['dashboard' => $this->dashboard(3, 's-3', 'Shared'), 'source' => Dashboard::SOURCE_SHARED],
-		];
-
-		$this->assertSame([
-			'group' => [
-				['id' => 'g-2', 'name' => 'Team', 'icon' => '', 'source' => Dashboard::SOURCE_GROUP],
-				['id' => 's-3', 'name' => 'Shared', 'icon' => '', 'source' => Dashboard::SOURCE_SHARED],
-			],
-			'user' => [
-				['id' => 'u-1', 'name' => 'Mine', 'icon' => ''],
-			],
-		], $this->call('splitDescriptors', $visible));
-	}
-
 	public function testNoActiveDashboardDescribesAnEmptyGroupWorkspace(): void {
 		$this->widgets->expects($this->never())->method('getDashboardPlacements');
 
@@ -281,7 +257,7 @@ class PageControllerHelpersTest extends TestCase {
 			'dashboardSource' => Dashboard::SOURCE_GROUP,
 			'layout' => [],
 			'deepLinkPath' => '',
-		], $this->call('describeActive', null, 'alice'));
+		], $this->resolve('describe', null, 'alice'));
 	}
 
 	public function testActiveDashboardCarriesItsLayoutAndPath(): void {
@@ -293,7 +269,7 @@ class PageControllerHelpersTest extends TestCase {
 
 		$this->roles->expects($this->never())->method('hideUnpermittedPlacements');
 
-		$state = $this->call('describeActive', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_USER], '');
+		$state = $this->resolve('describe', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_USER], '');
 
 		$this->assertSame('uuid-5', $state['activeDashboardId']);
 		$this->assertSame(Dashboard::SOURCE_USER, $state['dashboardSource']);
@@ -313,7 +289,7 @@ class PageControllerHelpersTest extends TestCase {
 			->with([$placement->jsonSerialize()], 'alice')
 			->willReturn($hidden);
 
-		$state = $this->call('describeActive', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_GROUP], 'alice');
+		$state = $this->resolve('describe', ['dashboard' => $this->dashboard(5, 'uuid-5'), 'source' => Dashboard::SOURCE_GROUP], 'alice');
 
 		$this->assertSame($hidden, $state['layout']);
 	}
@@ -327,7 +303,7 @@ class PageControllerHelpersTest extends TestCase {
 				['uuid' => 'uuid-5', 'message' => 'cycle']
 			);
 
-		$this->assertSame('', $this->call('computeDeepLinkPath', $this->dashboard(5, 'uuid-5')));
+		$this->assertSame('', $this->resolve('pathOf', $this->dashboard(5, 'uuid-5')));
 	}
 
 	public function testWithoutDeepLinkTheDefaultResolverPicksTheDashboard(): void {
@@ -392,7 +368,7 @@ class PageControllerHelpersTest extends TestCase {
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters -- variadic reflection helper, as around it.
-		$this->assertNull(actual: $this->call('resolveDeepLink', 'alice', 'dashboards/uuid-9', $visible));
+		$this->assertNull(actual: $this->resolve('deepLink', new DeepLinkRequest('alice', 'dashboards/uuid-9', $visible)));
 	}//end testUnknownDashboardAddressFallsThroughToTheSlugChain()
 
 	public function testDeepLinkTheUserCannotSeeFallsBackAndIsLogged(): void {
@@ -414,7 +390,7 @@ class PageControllerHelpersTest extends TestCase {
 		$this->tree->method('resolvePath')->willReturn(null);
 		$this->dashboards->expects($this->never())->method('getDashboardForUser');
 
-		$this->assertNull($this->call('resolveDeepLink', 'alice', 'nowhere'));
+		$this->assertNull($this->resolve('deepLink', new DeepLinkRequest('alice', 'nowhere')));
 	}
 
 	public function testDeepLinkResolutionFailureIsLoggedAndYieldsNull(): void {
@@ -426,11 +402,11 @@ class PageControllerHelpersTest extends TestCase {
 				['path' => '../x', 'message' => 'bad path']
 			);
 
-		$this->assertNull($this->call('resolveDeepLink', 'alice', '../x'));
+		$this->assertNull($this->resolve('deepLink', new DeepLinkRequest('alice', '../x')));
 	}
 
 	public function testWorkspacePolicyAllowsTheEmbedAndTileHosts(): void {
-		$csp = $this->call('buildWorkspaceCsp');
+		$csp = (new \OCA\LaunchPad\Controller\WorkspaceLayout(request: $this->createMock(\OCP\IRequest::class)))->policy();
 
 		$this->assertInstanceOf(ContentSecurityPolicy::class, $csp);
 		$policy = $csp->buildPolicy();
@@ -454,13 +430,13 @@ class PageControllerHelpersTest extends TestCase {
 	 * @return void
 	 */
 	public function testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst(): void {
-		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-main'));
+		$this->assertSame(expected: ['launchpad'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-main'));
 		$this->assertSame(expected: ['nextcloud-vue', 'launchpad-main'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-main'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: PageController::stylesFor(script: 'launchpad-public'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-public'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-public'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-public'));
-		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: PageController::stylesFor(script: 'launchpad-kiosk'));
+		$this->assertSame(expected: ['nextcloud-vue', 'launchpad', 'launchpad-kiosk'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-kiosk'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-kiosk'));
-		$this->assertSame(expected: ['launchpad'], actual: PageController::stylesFor(script: 'launchpad-embed'));
+		$this->assertSame(expected: ['launchpad'], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::stylesFor(script: 'launchpad-embed'));
 		$this->assertSame(expected: [], actual: \OCA\LaunchPad\Controller\WorkspaceStylesheets::deferredFor(script: 'launchpad-embed'));
 	}//end testWorkspaceAndPublicPageLinkTheLibraryStylesheetFirst()
 

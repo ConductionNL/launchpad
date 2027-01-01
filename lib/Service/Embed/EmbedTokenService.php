@@ -25,21 +25,16 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service\Embed;
 
-use DateTime;
-use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Entity\EmbedToken;
 use OCA\LaunchPad\Exception\InvalidTokenException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
 use OCA\LaunchPad\Exception\TokenRevokedException;
 use OCP\AppFramework\Utility\ITimeFactory;
-use OCP\EventDispatcher\IEventDispatcher;
-use OCP\Log\Audit\CriticalActionPerformedEvent;
-use OCP\Notification\IManager;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Issues, shows, validates and revokes embed tokens.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) The entity classes are stateless value helpers: named constructors and pure converters.
  *
  * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-001--token-issuance-returns-jwt-exactly-once
  */
@@ -66,29 +61,29 @@ class EmbedTokenService {
 	 */
 	public const REVOKED_SUBJECT = 'embed_token_revoked';
 
+	public const RESTORED_SUBJECT = 'embed_token_restored';
+
 	/**
 	 * Constructor.
 	 *
-	 * @param EmbedObjectStore  $store         The register objects.
-	 * @param SigningKeyService $keys          The signing keys.
-	 * @param JwtSigningService $jwt           Signs and verifies.
-	 * @param CspService        $csp           Validates host origins.
-	 * @param RevocationCache   $revocations   The 60-second revocation cache.
-	 * @param ITimeFactory      $time          The clock.
-	 * @param IManager          $notifications Tells a creator their token was revoked.
-	 * @param LoggerInterface   $logger        Logs a notification that could not be sent.
-	 * @param IEventDispatcher  $dispatcher    Carries the audit events of the token lifecycle.
+	 * @param EmbedObjectStore         $store       The register objects.
+	 * @param SigningKeyService        $keys        The signing keys.
+	 * @param JwtSigningService        $jwt         Signs and verifies.
+	 * @param EmbedTokenInputValidator $validator   Validates a create payload.
+	 * @param RevocationCache          $revocations The 60-second revocation cache.
+	 * @param ITimeFactory             $time        The clock.
+	 * @param EmbedTokenNotifier       $notifier    Tells a creator their token was revoked or restored.
+	 * @param EmbedTokenAudit          $audit       Writes the lifecycle steps to the audit log.
 	 */
 	public function __construct(
 		private readonly EmbedObjectStore $store,
 		private readonly SigningKeyService $keys,
 		private readonly JwtSigningService $jwt,
-		private readonly CspService $csp,
+		private readonly EmbedTokenInputValidator $validator,
 		private readonly RevocationCache $revocations,
 		private readonly ITimeFactory $time,
-		private readonly IManager $notifications,
-		private readonly LoggerInterface $logger,
-		private readonly IEventDispatcher $dispatcher,
+		private readonly EmbedTokenNotifier $notifier,
+		private readonly EmbedTokenAudit $audit,
 	) {
 	}//end __construct()
 
@@ -104,7 +99,7 @@ class EmbedTokenService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-001--token-issuance-returns-jwt-exactly-once
 	 */
 	public function createToken(array $input, string $userId): array {
-		$refusal = $this->refusalFor(input: $input);
+		$refusal = $this->validator->refusalFor(input: $input);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -126,7 +121,7 @@ class EmbedTokenService {
 		);
 
 		$issued = $this->issue(token: $token);
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) issued by %s', params: [$issued['name'], $issued['id'], $userId]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) issued by %s', params: [$issued['name'], $issued['id'], $userId]);
 
 		return $issued;
 	}//end createToken()
@@ -187,7 +182,7 @@ class EmbedTokenService {
 		$object = $token->toObject();
 		if (array_key_exists('name', $input) === true) {
 			if (trim((string)$input['name']) === '') {
-				return self::refusal(error: 'invalid_name', message: 'Give the token a name.', field: 'name');
+				return EmbedTokenInputValidator::refusal(error: 'invalid_name', message: 'Give the token a name.', field: 'name');
 			}
 
 			$object['name'] = trim((string)$input['name']);
@@ -198,7 +193,7 @@ class EmbedTokenService {
 		}
 
 		if (array_key_exists('rateLimitPolicy', $input) === true) {
-			$refusal = self::policyRefusal(policy: $input['rateLimitPolicy']);
+			$refusal = EmbedTokenInputValidator::policyRefusal(policy: $input['rateLimitPolicy']);
 			if ($refusal !== null) {
 				return $refusal;
 			}
@@ -263,8 +258,9 @@ class EmbedTokenService {
 	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-009--token-revocation-takes-effect-within-60-seconds
 	 */
 	public function revokeToken(string $id, string $reason, ?string $notes, string $userId): ?array {
-		if (in_array($reason, EmbedToken::REASONS, true) === false) {
-			return self::refusal(error: 'invalid_reason', message: 'Choose a revocation reason: ' . implode(', ', EmbedToken::REASONS) . '.', field: 'reason');
+		$refusal = self::reasonRefusal(reason: $reason);
+		if ($refusal !== null) {
+			return $refusal;
 		}
 
 		$token = $this->load(id: $id);
@@ -273,13 +269,43 @@ class EmbedTokenService {
 		}
 
 		$revoked = $token->revoked(revokedAt: $this->nowIso(), reason: $reason, notes: $notes, revokedBy: $userId);
-		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $revoked->toObject());
-		$this->revocations->markRevoked(tokenId: $token->id);
-		$this->notifyCreator(token: $revoked);
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) revoked by %s, reason %s', params: [$revoked->name, $revoked->id, $userId, $reason]);
+		$this->storeRevoked(revoked: $revoked);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) revoked by %s, reason %s', params: [$revoked->name, $revoked->id, $userId, $reason]);
 
 		return $revoked->metadata() + ['actions' => self::actionsOf(token: $revoked)];
 	}//end revokeToken()
+
+	/**
+	 * The refusal for a revocation reason that is not one of EmbedToken::REASONS, null for a valid one.
+	 *
+	 * @param string $reason The submitted reason.
+	 *
+	 * @return array<string, mixed>|null
+	 */
+	private static function reasonRefusal(string $reason): ?array {
+		if (in_array($reason, EmbedToken::REASONS, true) === true) {
+			return null;
+		}
+
+		return EmbedTokenInputValidator::refusal(
+			error: 'invalid_reason',
+			message: 'Choose a revocation reason: ' . implode(', ', EmbedToken::REASONS) . '.',
+			field: 'reason'
+		);
+	}//end reasonRefusal()
+
+	/**
+	 * Store a revoked token, mark it in the revocation list and tell its creator.
+	 *
+	 * @param EmbedToken $revoked The revoked token.
+	 *
+	 * @return void
+	 */
+	private function storeRevoked(EmbedToken $revoked): void {
+		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $revoked->toObject());
+		$this->revocations->markRevoked(tokenId: $revoked->id);
+		$this->notifier->revoked(token: $revoked);
+	}//end storeRevoked()
 
 	/**
 	 * Clear a token's revocation.
@@ -298,11 +324,13 @@ class EmbedTokenService {
 		}
 
 		$restored = $token->unrevoked(restoredAt: $this->nowIso());
-		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $restored->toObject());
+		$history = ['unrevokedAt' => $restored->updatedAt, 'unrevokedBy' => $userId];
+		$this->store->save(schema: EmbedObjectStore::TOKENS, object: $restored->toObject() + $history);
 		$this->revocations->purge(tokenId: $token->id);
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) restored by %s', params: [$restored->name, $restored->id, (string)$userId]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) restored by %s', params: [$restored->name, $restored->id, (string)$userId]);
+		$this->notifier->restored(token: $restored, history: $history);
 
-		return $restored->metadata() + ['actions' => self::actionsOf(token: $restored)];
+		return $restored->metadata() + $history + ['actions' => self::actionsOf(token: $restored)];
 	}//end unrevokeToken()
 
 	/**
@@ -334,7 +362,7 @@ class EmbedTokenService {
 		}
 
 		$issued = $this->issue(token: EmbedToken::fromObject(object: ['createdBy' => $userId, 'createdAt' => $now] + $fresh));
-		$this->audit(message: 'LaunchPad embed token "%s" (%s) re-issued as %s by %s', params: [$token->name, $token->id, $issued['id'], $userId]);
+		$this->audit->record(message: 'LaunchPad embed token "%s" (%s) re-issued as %s by %s', params: [$token->name, $token->id, $issued['id'], $userId]);
 
 		return $issued;
 	}//end reissueToken()
@@ -377,18 +405,7 @@ class EmbedTokenService {
 			)
 		);
 
-		$claims = [
-			'iss'         => self::ISSUER,
-			'jti'         => $stored->id,
-			'sub'         => (string)($stored->subject['type'] ?? '') . ':' . (string)($stored->subject['id'] ?? ''),
-			'scope'       => $stored->scope,
-			'hostOrigins' => $stored->hostOrigins,
-			'iat'         => $this->time->getTime(),
-		];
-		if ($stored->tokenExpiresAt !== null) {
-			$claims['exp'] = (int)strtotime($stored->tokenExpiresAt);
-		}
-
+		$claims = $this->claimsFor(token: $stored);
 		$jwt = $this->jwt->sign(claims: $claims, keys: $keys);
 		$this->store->save(
 			schema: EmbedObjectStore::TOKENS,
@@ -405,161 +422,27 @@ class EmbedTokenService {
 	}//end issue()
 
 	/**
-	 * Why a create payload is refused, or null when it is acceptable.
+	 * The JWT claims of a stored token.
 	 *
-	 * @param array<string, mixed> $input The create payload.
+	 * @param EmbedToken $token The stored token, with its id.
 	 *
-	 * @return array<string, mixed>|null
+	 * @return array<string, mixed> The claims.
 	 */
-	private function refusalFor(array $input): ?array {
-		if (trim((string)($input['name'] ?? '')) === '') {
-			return self::refusal(error: 'invalid_name', message: 'Give the token a name.', field: 'name');
+	private function claimsFor(EmbedToken $token): array {
+		$claims = [
+			'iss'         => self::ISSUER,
+			'jti'         => $token->id,
+			'sub'         => (string)($token->subject['type'] ?? '') . ':' . (string)($token->subject['id'] ?? ''),
+			'scope'       => $token->scope,
+			'hostOrigins' => $token->hostOrigins,
+			'iat'         => $this->time->getTime(),
+		];
+		if ($token->tokenExpiresAt !== null) {
+			$claims['exp'] = (int)strtotime($token->tokenExpiresAt);
 		}
 
-		$subject = ($input['subject'] ?? null);
-		if (is_array($subject) === false || in_array($subject['type'] ?? null, ['widget', 'dashboard'], true) === false
-			|| is_string($subject['id'] ?? null) === false || $subject['id'] === ''
-		) {
-			return self::refusal(error: 'invalid_subject', message: 'The subject is a widget or a dashboard with an id.', field: 'subject');
-		}
-
-		$scopeRefusal = self::scopeRefusal(scope: $input['scope'] ?? []);
-		if ($scopeRefusal !== null) {
-			return $scopeRefusal;
-		}
-
-		$originRefusal = $this->originRefusal(origins: $input['hostOrigins'] ?? null);
-		if ($originRefusal !== null) {
-			return $originRefusal;
-		}
-
-		return self::policyRefusal(policy: $input['rateLimitPolicy'] ?? null)
-			?? self::expiryRefusal(expiresAt: $input['tokenExpiresAt'] ?? null, now: $this->time->getTime());
-	}//end refusalFor()
-
-	/**
-	 * Why a scope is refused, or null.
-	 *
-	 * @param mixed $scope The scope.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private static function scopeRefusal(mixed $scope): ?array {
-		if (is_array($scope) === false
-			|| in_array($scope['mode'] ?? EmbedToken::MODE_READ, [EmbedToken::MODE_READ, EmbedToken::MODE_INTERACT], true) === false
-		) {
-			return self::refusal(error: 'invalid_scope', message: 'The scope mode is read or read-with-interactions.', field: 'scope.mode');
-		}
-
-		foreach ((array)($scope['allowedActions'] ?? []) as $action) {
-			if (in_array($action, EmbedToken::ACTIONS, true) === false) {
-				return self::refusal(
-					error: 'invalid_scope',
-					message: 'Allowed actions are ' . implode(', ', EmbedToken::ACTIONS) . '.',
-					field: 'scope.allowedActions'
-				);
-			}
-		}
-
-		return null;
-	}//end scopeRefusal()
-
-	/**
-	 * Why the host origins are refused, naming the first bad one, or null.
-	 *
-	 * @param mixed $origins The host origins.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private function originRefusal(mixed $origins): ?array {
-		$verdict = $this->csp->validateOrigins(origins: $origins);
-		if ($verdict === null) {
-			return null;
-		}
-
-		$index = 0;
-		$listed = [];
-		if (is_array($origins) === true) {
-			$listed = array_values($origins);
-		}
-
-		foreach ($listed as $index => $origin) {
-			if (is_string($origin) === false || str_contains($origin, '*') === true || $this->csp->validateOriginFormat(origin: $origin) === false) {
-				break;
-			}
-		}
-
-		$message = (string)($verdict['message'] ?? 'Invalid host origins.');
-		if ($listed !== []) {
-			$problem = 'not an origin';
-			if (is_string($listed[$index] ?? null) === true && str_contains((string)$listed[$index], '://') === false) {
-				$problem = 'missing URI scheme';
-			}
-
-			$message = 'Invalid origin format at index ' . $index . ': ' . $problem . '. Expected format: https://domain.com';
-			if (($verdict['details']['hostOrigins'] ?? '') === 'wildcard_not_permitted') {
-				$message = (string)$verdict['message'];
-			}
-		}
-
-		return self::refusal(error: 'invalid_hostOrigins', message: $message, field: 'hostOrigins[' . $index . ']');
-	}//end originRefusal()
-
-	/**
-	 * Why a rate-limit policy is refused, or null (null policy = the default).
-	 *
-	 * @param mixed $policy The policy.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private static function policyRefusal(mixed $policy): ?array {
-		if ($policy === null) {
-			return null;
-		}
-
-		$valid = is_array($policy) === true
-			&& is_int($policy['requestsPerMinute'] ?? null) === true && $policy['requestsPerMinute'] >= 1
-			&& is_int($policy['burstSize'] ?? null) === true && $policy['burstSize'] >= 1;
-
-		if ($valid === true) {
-			return null;
-		}
-
-		return self::refusal(
-			error: 'invalid_rateLimitPolicy',
-			message: 'requestsPerMinute and burstSize are whole numbers of at least 1.',
-			field: 'rateLimitPolicy'
-		);
-	}//end policyRefusal()
-
-	/**
-	 * Why an expiry is refused, or null (null = never expires).
-	 *
-	 * @param mixed $expiresAt The expiry.
-	 * @param int   $now       Unix time.
-	 *
-	 * @return array<string, mixed>|null
-	 */
-	private static function expiryRefusal(mixed $expiresAt, int $now): ?array {
-		if ($expiresAt === null) {
-			return null;
-		}
-
-		$time = false;
-		if (is_string($expiresAt) === true) {
-			$time = strtotime($expiresAt);
-		}
-
-		if ($time === false || $time <= $now) {
-			return self::refusal(
-				error: 'invalid_tokenExpiresAt',
-				message: 'The expiry is a date and time in the future, or empty for no expiry.',
-				field: 'tokenExpiresAt'
-			);
-		}
-
-		return null;
-	}//end expiryRefusal()
+		return $claims;
+	}//end claimsFor()
 
 	/**
 	 * The stored subject: type and id, and the filter context when one is given.
@@ -631,48 +514,6 @@ class EmbedTokenService {
 	}//end load()
 
 	/**
-	 * Tell the token's creator it was revoked; a failure is logged, never thrown.
-	 *
-	 * @param EmbedToken $token The revoked token.
-	 *
-	 * @return void
-	 */
-	private function notifyCreator(EmbedToken $token): void {
-		if ($token->createdBy === '') {
-			return;
-		}
-
-		try {
-			$notification = $this->notifications->createNotification();
-			$notification->setApp(Application::APP_ID)
-				->setUser($token->createdBy)
-				->setDateTime(new DateTime((string)$token->revokedAt))
-				->setObject('embed_token', $token->id)
-				->setSubject(
-					self::REVOKED_SUBJECT,
-					[$token->name, (string)$token->revokedBy, (string)$token->revocationReason, (string)$token->revocationNotes, (string)$token->revokedAt]
-				);
-			$this->notifications->notify($notification);
-		} catch (Throwable $failure) {
-			$this->logger->warning('[EmbedTokenService] The revocation notice could not be sent: ' . $failure->getMessage(), ['token' => $token->id]);
-		}
-	}//end notifyCreator()
-
-	/**
-	 * Write a token lifecycle step to the audit log.
-	 *
-	 * @param string       $message The audit message, sprintf-style.
-	 * @param list<string> $params  Its parameters.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/embedded-analytics/tasks.md#task-40
-	 */
-	private function audit(string $message, array $params): void {
-		$this->dispatcher->dispatchTyped(new CriticalActionPerformedEvent($message, $params));
-	}//end audit()
-
-	/**
 	 * Now, as ISO 8601 in UTC.
 	 *
 	 * @return string
@@ -680,17 +521,4 @@ class EmbedTokenService {
 	private function nowIso(): string {
 		return gmdate('Y-m-d\TH:i:s\Z', $this->time->getTime());
 	}//end nowIso()
-
-	/**
-	 * A refusal in the REQ-EMB-001 1.3 shape.
-	 *
-	 * @param string $error   The error code.
-	 * @param string $message The message.
-	 * @param string $field   The field at fault.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function refusal(string $error, string $message, string $field): array {
-		return ['status' => 'error', 'error' => $error, 'message' => $message, 'fieldErrors' => [$field => $error]];
-	}//end refusal()
 }//end class

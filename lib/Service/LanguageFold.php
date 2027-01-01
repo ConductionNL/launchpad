@@ -182,26 +182,49 @@ class LanguageFold {
 	 * @return WidgetPlacement|null
 	 */
 	private function match(array $copy, array $live, string $language): ?WidgetPlacement {
-		$id   = $copy['id'] ?? null;
-		$uuid = $copy['uuid'] ?? null;
+		$keys = ['id' => ($copy['id'] ?? null), 'uuid' => ($copy['uuid'] ?? null), 'language' => $language];
 		foreach ($live as $placement) {
-			if ($id !== null && (string)$placement->getId() === (string)$id) {
-				return $placement;
-			}
-
-			$content = $placement->getContentArray();
-			if ($uuid !== null && (string)($content['uuid'] ?? '') === (string)$uuid) {
-				return $placement;
-			}
-
-			$marker = $content[self::FOLDED_FROM] ?? null;
-			if (is_array($marker) === true && ($marker['language'] ?? null) === $language && (string)($marker['id'] ?? '') === (string)$id) {
+			if ($this->sameRecord(placement: $placement, keys: $keys) === true || $this->foldedFrom(placement: $placement, keys: $keys) === true) {
 				return $placement;
 			}
 		}
 
 		return null;
 	}//end match()
+
+	/**
+	 * Whether a live placement is the copied one: the same id, or the same uuid.
+	 *
+	 * @param WidgetPlacement                                    $placement The live placement.
+	 * @param array{id: mixed, uuid: mixed, language: string} $keys      The copy's id, uuid and language.
+	 *
+	 * @return bool
+	 */
+	private function sameRecord(WidgetPlacement $placement, array $keys): bool {
+		if ($keys['id'] !== null && (string)$placement->getId() === (string)$keys['id']) {
+			return true;
+		}
+
+		$content = $placement->getContentArray();
+		return $keys['uuid'] !== null && (string)($content['uuid'] ?? '') === (string)$keys['uuid'];
+	}//end sameRecord()
+
+	/**
+	 * Whether a live placement was appended by an earlier fold of the same copy.
+	 *
+	 * @param WidgetPlacement                                    $placement The live placement.
+	 * @param array{id: mixed, uuid: mixed, language: string} $keys      The copy's id, uuid and language.
+	 *
+	 * @return bool
+	 */
+	private function foldedFrom(WidgetPlacement $placement, array $keys): bool {
+		$marker = ($placement->getContentArray()[self::FOLDED_FROM] ?? null);
+		if (is_array($marker) === false) {
+			return false;
+		}
+
+		return ($marker['language'] ?? null) === $keys['language'] && (string)($marker['id'] ?? '') === (string)$keys['id'];
+	}//end foldedFrom()
 
 	/**
 	 * Set every copied text that differs from the live primary value as the
@@ -266,11 +289,7 @@ class LanguageFold {
 	 * @return WidgetPlacement The placement to insert.
 	 */
 	private function appended(array $copy, int $dashboardId, string $language, array $live): WidgetPlacement {
-		$bottom = 0;
-		foreach ($live as $placement) {
-			$bottom = max($bottom, (int)$placement->getGridY() + (int)$placement->getGridHeight());
-		}
-
+		$bottom    = self::bottomOf(live: $live);
 		$placement = new WidgetPlacement();
 		$now       = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		$widgetId  = (string)($copy['widgetId'] ?? 'text');
@@ -296,6 +315,37 @@ class LanguageFold {
 			}
 		}
 
+		$placement->setContentArray(content: $this->appendedContent(copy: $copy, widgetId: $widgetId, language: $language));
+		return $placement;
+	}//end appended()
+
+	/**
+	 * The grid row just below the lowest live placement, where an appended widget goes.
+	 *
+	 * @param list<WidgetPlacement> $live The live placements.
+	 *
+	 * @return int The first free row, 0 for an empty dashboard.
+	 */
+	private static function bottomOf(array $live): int {
+		$bottom = 0;
+		foreach ($live as $placement) {
+			$bottom = max($bottom, (int)$placement->getGridY() + (int)$placement->getGridHeight());
+		}
+
+		return $bottom;
+	}//end bottomOf()
+
+	/**
+	 * A copied widget's content with its texts under the copy's language,
+	 * marked with where it was folded from.
+	 *
+	 * @param array<string, mixed> $copy     The copied placement.
+	 * @param string               $widgetId The widget type.
+	 * @param string               $language The copy's language.
+	 *
+	 * @return array<string, mixed> The content to store.
+	 */
+	private function appendedContent(array $copy, string $widgetId, string $language): array {
 		$content = WidgetTexts::mapLeaves(
 			content: FoldTexts::contentOf(copy: $copy),
 			paths: $this->texts->paths(type: $widgetId),
@@ -308,9 +358,8 @@ class LanguageFold {
 			}
 		);
 		$content[self::FOLDED_FROM] = ['language' => $language, 'id' => (string)($copy['id'] ?? '')];
-		$placement->setContentArray(content: $content);
-		return $placement;
-	}//end appended()
+		return $content;
+	}//end appendedContent()
 
 	/**
 	 * One report line: the dashboard, the texts folded, the widgets appended

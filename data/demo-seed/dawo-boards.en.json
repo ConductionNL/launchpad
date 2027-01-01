@@ -1,0 +1,27 @@
+{
+	"_comment": [
+		"English strings for the dawo-boards demo seed, loaded by occ launchpad:demo:load --seed dawo-boards --lang=en, and written beside the Dutch texts when demo:load runs without --lang.",
+		"Each key is a Dutch string of dawo-boards.json and its value replaces that string wherever it is a whole text value."
+	],
+	"language": "en",
+	"strings": {
+		"Start": "Start",
+		"Startpagina van team Burgerzaken": "Start page of team Burgerzaken",
+		"Gemeente Noorderwaard": "Gemeente Noorderwaard",
+		"Vandaag eerst": "First things today",
+		"Zaken": "Cases",
+		"Termijn vandaag": "Deadline today",
+		"{value} zaken met een termijn vandaag": "{value} cases with a deadline today",
+		"Zaak {identifier}: de termijn loopt vandaag af": "Case {identifier}, the deadline ends today",
+		"Open": "Open",
+		"Agenda": "Calendar",
+		"Hele week": "Whole week",
+		"Mijn zaken met een termijn": "My cases with a deadline",
+		"Alle zaken": "All cases",
+		"Postvak": "Inbox",
+		"Naar Mail": "Open Mail",
+		"Recente bestanden": "Recent files",
+		"Team Burgerzaken": "Team Burgerzaken",
+		"Mededelingen": "Announcements"
+	}
+}

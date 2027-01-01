@@ -871,7 +871,7 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertStringContainsString('--group=conduction-medewerkers', $dashboard['templateDescription']);
 		self::assertArrayNotHasKey('isDefault', $dashboard);
 		$types = array_count_values(array_map(static fn (array $w): string => $w['widgetId'], $dashboard['widgets']));
-		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 2, 'object-table' => 3], $types);
+		self::assertSame(['title' => 1, 'stat' => 4, 'gauge' => 1, 'chart' => 3, 'object-table' => 3], $types);
 		foreach ($dashboard['widgets'] as $widget) {
 			if ($widget['widgetId'] !== 'title') {
 				self::assertTrue($widget['content']['hideWhenUnavailable'], $widget['widgetId'] . ' hides when its app is missing');
@@ -886,6 +886,23 @@ class ShippedTemplateServiceTest extends TestCase {
 		self::assertSame('Open pipeline', $widgets[5]['content']['segments'][1]['label']['en']);
 		self::assertSame('Days overdue', $widgets[8]['content']['columns'][3]['label']['en']);
 		self::assertSame('dueDate', $widgets[8]['content']['columns'][3]['daysSince'], 'a computed column stays as written');
+
+		// Won and lost leads count by the day they closed, not by the day they entered their stage.
+		self::assertSame('wonAt', $dashboard['widgets'][4]['content']['source']['periodField']);
+		$closed = $dashboard['widgets'][10]['content'];
+		self::assertSame('closedAt', $closed['source']['periodField']);
+		self::assertSame(['closedAt' => 'desc'], $closed['source']['order']);
+		self::assertSame('closedAt', $closed['columns'][4]['key']);
+		self::assertStringNotContainsString('stageEnteredAt', json_encode($dashboard['widgets']));
+
+		// Open invoices show the total and, beside it, the overdue amount (not a count) as money.
+		$invoices = $dashboard['widgets'][2]['content'];
+		self::assertSame('Openstaande facturen', $invoices['label']);
+		self::assertTrue($invoices['captionFigure']);
+		self::assertSame('sum', $invoices['captionSource']['metric']);
+		self::assertSame('amountDue', $invoices['captionSource']['field']);
+		self::assertSame(['style' => 'currency', 'currency' => 'EUR', 'decimals' => 0], $invoices['captionFormat']);
+		self::assertSame($invoices['format'], $invoices['captionFormat']);
 
 		// Every Dutch text of the English file is used, and none is left without English.
 		$used = json_encode($definition, JSON_UNESCAPED_UNICODE);

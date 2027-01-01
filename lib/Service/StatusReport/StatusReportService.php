@@ -45,6 +45,9 @@ use OCP\IL10N;
  * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/specs/dashboards-and-who-may-see-them/spec.md#requirement-req-dwms-004-a-dated-status-report-with-a-health-rating
  */
 class StatusReportService {
+	use StatusReportSubject;
+	use StatusReportHealth;
+
 
 	/**
 	 * The health ratings.
@@ -236,16 +239,8 @@ class StatusReportService {
 			}
 		}
 
-		$days = null;
-		if ($subject['deadline'] !== null) {
-			$deadline = self::day(value: $subject['deadline']);
-			$days     = (int) $today->diff($deadline)->format('%r%a');
-		}
-
-		$percent = 0;
-		if ($total > 0) {
-			$percent = (int) floor(($closed * 100) / $total);
-		}
+		$days    = self::daysToDeadline(subject: $subject, today: $today);
+		$percent = self::percentClosed(closed: $closed, total: $total);
 
 		return [
 			'total'          => $total,
@@ -258,31 +253,36 @@ class StatusReportService {
 	}//end figures()
 
 	/**
-	 * The rating the figures give.
+	 * The days from today to the subject's deadline, negative once it passed, or null without one.
 	 *
-	 * Off track: the deadline passed with items open, or more than a quarter of the open items are overdue.
-	 * At risk: any item is overdue, or the deadline is within NEAR_DAYS days with less than NEAR_DONE percent closed.
-	 * On track otherwise.
+	 * @param array<string,mixed> $subject The normalised subject.
+	 * @param DateTimeImmutable   $today   Today, at midnight UTC.
 	 *
-	 * @param array<string,int|null> $figures The figures.
-	 *
-	 * @return string One of HEALTH.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.2
+	 * @return int|null The days.
 	 */
-	public static function health(array $figures): string {
-		$days = $figures['daysToDeadline'];
-		if (($days !== null && $days < 0 && $figures['open'] > 0) || ($figures['overdue'] * 4) > $figures['open']) {
-			return 'off-track';
+	private static function daysToDeadline(array $subject, DateTimeImmutable $today): ?int {
+		if ($subject['deadline'] === null) {
+			return null;
 		}
 
-		$nearAndBehind = ($days !== null && $days <= self::NEAR_DAYS && $figures['percentClosed'] < self::NEAR_DONE && $figures['open'] > 0);
-		if ($figures['overdue'] > 0 || $nearAndBehind === true) {
-			return 'at-risk';
+		return (int) $today->diff(self::day(value: $subject['deadline']))->format('%r%a');
+	}//end daysToDeadline()
+
+	/**
+	 * The share of the items that is closed, rounded down to a whole percent.
+	 *
+	 * @param int $closed The closed items.
+	 * @param int $total  All items.
+	 *
+	 * @return int The percent, 0 without items.
+	 */
+	private static function percentClosed(int $closed, int $total): int {
+		if ($total === 0) {
+			return 0;
 		}
 
-		return 'on-track';
-	}//end health()
+		return (int) floor(($closed * 100) / $total);
+	}//end percentClosed()
 
 	/**
 	 * Which values were computed and which a person wrote.
@@ -305,74 +305,6 @@ class StatusReportService {
 			'figures' => array_fill_keys(array_keys($figures), 'computed'),
 		];
 	}//end provenance()
-
-	/**
-	 * The request's body of work, checked and with its defaults.
-	 *
-	 * @param array<string,mixed> $input The request.
-	 *
-	 * @return array{register:string,schema:string,title:string,deadline:string|null,filters:array<string,mixed>,statusProperty:string,closedValues:list<string>,dueProperty:string}
-	 *
-	 * @throws StatusReportRefusedException When the register, the schema or the deadline is not usable.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-dashboards-and-who-may-see-them/tasks.md#task-3.2
-	 */
-	public static function subject(array $input): array {
-		$register = trim((string) ($input['register'] ?? ''));
-		$schema   = trim((string) ($input['schema'] ?? ''));
-		if ($register === '' || $schema === '') {
-			throw new StatusReportRefusedException(message: 'A status report needs the register and the schema of the body of work.');
-		}
-
-		$deadline = trim((string) ($input['deadline'] ?? ''));
-		if ($deadline === '') {
-			$deadline = null;
-		}
-
-		if ($deadline !== null && self::day(value: $deadline) === null) {
-			throw new StatusReportRefusedException(message: 'The deadline must be a day, as YYYY-MM-DD.');
-		}
-
-		$closed = array_values(
-			array_filter(array_map('strval', (array) ($input['closedValues'] ?? [])), static fn (string $value): bool => trim($value) !== '')
-		);
-		if ($closed === []) {
-			$closed = self::CLOSED_VALUES;
-		}
-
-		$filters = $input['filters'] ?? [];
-		if (is_array($filters) === false) {
-			$filters = [];
-		}
-
-		return [
-			'register'       => $register,
-			'schema'         => $schema,
-			'title'          => trim((string) ($input['title'] ?? '')),
-			'deadline'       => $deadline,
-			'filters'        => $filters,
-			'statusProperty' => self::nameOr(value: $input['statusProperty'] ?? '', default: 'status'),
-			'closedValues'   => $closed,
-			'dueProperty'    => self::nameOr(value: $input['dueProperty'] ?? '', default: 'deadline'),
-		];
-	}//end subject()
-
-	/**
-	 * A property name from the request, or the default when it names none.
-	 *
-	 * @param mixed  $value   The request's value.
-	 * @param string $default The default.
-	 *
-	 * @return string
-	 */
-	private static function nameOr(mixed $value, string $default): string {
-		$name = trim((string) $value);
-		if ($name === '') {
-			return $default;
-		}
-
-		return $name;
-	}//end nameOr()
 
 	/**
 	 * The prefilled summary.
@@ -435,7 +367,7 @@ class StatusReportService {
 			return null;
 		}
 
-		$day = DateTimeImmutable::createFromFormat('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
+		$day = date_create_immutable_from_format('!Y-m-d', substr($value, 0, 10), new DateTimeZone('UTC'));
 		if ($day === false || $day->format('Y-m-d') !== substr($value, 0, 10)) {
 			return null;
 		}

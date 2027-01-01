@@ -22,7 +22,6 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Db\AdminSetting;
 use OCA\LaunchPad\Db\AdminSettingKey;
 use OCA\LaunchPad\Db\AdminSettingMapper;
-use OCA\LaunchPad\Db\Dashboard;
 use OCP\IAppConfig;
 
 /**
@@ -33,6 +32,7 @@ use OCP\IAppConfig;
  *     of many trivial members rather than any intricate logic, so splitting the
  *     class would scatter the settings surface without simplifying anything.
  * @spec                                             openspec/changes/groupfolder-storage-backend/tasks.md#task-7
+ *
  */
 class AdminSettingsService {
 	/**
@@ -52,7 +52,28 @@ class AdminSettingsService {
 		private readonly ?IAppConfig $appConfig = null,
 	) {
 		$this->tileLaunch = ($tileLaunch ?? new TileLaunchSettings());
+		$this->checks     = new AdminSettingValueChecks();
+		$this->reader     = new AdminSettingsReader(
+			tileLaunch: $this->tileLaunch,
+			checks: $this->checks,
+			officeNetworks: $officeNetworks,
+			appConfig: $appConfig
+		);
 	}//end __construct()
+
+	/**
+	 * Checks and normalises the values an administrator saves.
+	 *
+	 * @var AdminSettingValueChecks
+	 */
+	private readonly AdminSettingValueChecks $checks;
+
+	/**
+	 * Builds the settings, with their defaults, from the stored rows.
+	 *
+	 * @var AdminSettingsReader
+	 */
+	private readonly AdminSettingsReader $reader;
 
 	/**
 	 * Checks the program schemes and SSO launch templates (launcher-tile-launch-types).
@@ -84,184 +105,14 @@ class AdminSettingsService {
 	 *
 	 * @return array The settings array.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-1
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-1
 	 */
 	public function getSettings(): array {
-		$settings = $this->settingMapper->getAllAsArray();
-
-		$permKey = AdminSetting::KEY_DEFAULT_PERMISSION_LEVEL;
-		$permDef = Dashboard::PERMISSION_ADD_ONLY;
-		$userKey = AdminSetting::KEY_ALLOW_USER_DASHBOARDS;
-		$multiKey = AdminSetting::KEY_ALLOW_MULTIPLE_DASHBOARDS;
-		$gridKey = AdminSetting::KEY_DEFAULT_GRID_COLUMNS;
-		$extKey = AdminSetting::KEY_LINK_CREATE_FILE_EXTENSIONS;
-
-		$storedExt = ($settings[$extKey] ?? null);
-		if (is_array($storedExt) === false || count($storedExt) === 0) {
-			$storedExt = self::DEFAULT_LINK_CREATE_FILE_EXTENSIONS;
-		}
-
-		$sharePermKey = AdminSetting::KEY_DEFAULT_SHARE_PERMISSION_LEVEL;
-		$forcedShareKey = AdminSetting::KEY_FORCED_SHARE_GROUPS;
-		$bridgeKey = AdminSetting::KEY_LEGACY_WIDGET_BRIDGE_ENABLED;
-
-		$forcedShareGroups = ($settings[$forcedShareKey] ?? null);
-		if (is_array($forcedShareGroups) === false) {
-			$forcedShareGroups = [];
-		}
-
-		// Dashboard-quota-limits REQ-QUOTA-001: both quotas default to
-		// `0` (unlimited) so a fresh / upgraded instance behaves exactly
-		// as before. Stored values are clamped on write, so a defensive
-		// clamp on read is belt-and-braces against hand-edited rows.
-		$maxDashKey = AdminSetting::KEY_MAX_DASHBOARDS_PER_USER;
-		$maxWidgetKey = AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD;
-
-		// Tile-quick-search REQ-QSEARCH-004: fall back to the safe
-		// 'none' default when unset, OR when a previously-stored value no
-		// longer validates (e.g. an admin-edited DB row) — never surface
-		// a value the frontend can't safely act on.
-		$fallbackKey = AdminSetting::KEY_QUICKSEARCH_FALLBACK_TARGET;
-		$storedFallbackTarget = $settings[$fallbackKey] ?? null;
-
-		$quicksearchFallbackTarget = self::DEFAULT_QUICKSEARCH_FALLBACK_TARGET;
-		if (is_string($storedFallbackTarget) === true
-			&& $this->isValidQuicksearchFallbackTarget(value: $storedFallbackTarget) === true
-		) {
-			$quicksearchFallbackTarget = $storedFallbackTarget;
-		}
-
-		return [
-			'defaultPermissionLevel' => $settings[$permKey] ?? $permDef,
-			// REQ-ASET-003 (extended): default `false` — admins MUST opt in
-			// to personal dashboard creation.
-			'allowUserDashboards' => $settings[$userKey] ?? false,
-			'allowMultipleDashboards' => $settings[$multiKey] ?? true,
-			'defaultGridColumns' => $settings[$gridKey] ?? 12,
-			'linkCreateFileExtensions' => $storedExt,
-			// REQ-GFSB-006: surface active storage backend in admin settings.
-			// Dashboard-sharing spec: org-wide share defaults surfaced in
-			// Beheer ▸ Sharing. Default permission level mirrors the
-			// dashboard default; forced-share groups default to none.
-			'defaultSharePermissionLevel' => $settings[$sharePermKey] ?? $permDef,
-			'forcedShareGroups' => array_values($forcedShareGroups),
-			// REQ-SHARE-014: who may share (empty = everyone) and with whom.
-			'sharingAllowedGroups' => $this->storedGroupList(value: $settings[AdminSettingKey::SHARING_ALLOWED_GROUPS->value] ?? null),
-			'sharingRecipientScope' => $this->storedRecipientScope(value: $settings[AdminSettingKey::SHARING_RECIPIENT_SCOPE->value] ?? null),
-			'sharingAllowed' => $this->storedAllowedMode(settings: $settings),
-			'publicLinksAllowed' => ($settings[AdminSettingKey::PUBLIC_LINKS_ALLOWED->value] ?? true) !== false,
-			'screenLinksAllowed' => ($settings[AdminSettingKey::KIOSK_SCREEN_LINKS_ALLOWED->value] ?? true) !== false, // REQ-KIOSK-007
-			'leaverHandover' => $this->storedLeaverHandover(value: $settings[AdminSettingKey::LEAVER_HANDOVER->value] ?? null),
-			// Legacy-widget-bridge spec: the bridge defaults to OFF because
-			// turning it on makes the workspace read the Nextcloud widget
-			// registry, and IManager::getWidgets() injects the scripts of EVERY
-			// widget of every enabled app — measured at 118.6 MB of JS and ~30s
-			// of load on this fleet, for widgets the workspace never renders.
-			// Instances that rely on bridged placements switch it back on in
-			// Beheer; the setting is read on every render, so it takes effect
-			// immediately.
-			'legacyWidgetBridgeEnabled' => $settings[$bridgeKey] ?? false,
-			// Dashboard-quota-limits REQ-QUOTA-001: numeric governance
-			// quotas. `0` = unlimited (no enforcement).
-			'maxDashboardsPerUser' => $this->clampQuota(value: $settings[$maxDashKey] ?? 0),
-			'maxWidgetsPerDashboard' => $this->clampQuota(value: $settings[$maxWidgetKey] ?? 0),
-			// Tile-quick-search REQ-QSEARCH-004: 'none' | 'unified-search'
-			// | an https URL template containing '{query}'.
-			'quicksearchFallbackTarget' => $quicksearchFallbackTarget,
-			// Drill-down-cross-widget-filter REQ-CWF-010: filter telemetry is
-			// opt-in per organisation; only a stored `true` turns it on.
-			'filterTelemetryEnabled' => ($settings[AdminSettingKey::FILTER_TELEMETRY_ENABLED->value] ?? false) === true,
-			// Launcher-tile-launch-types D1/D4: empty until an administrator fills
-			// them; a stored value that no longer validates reads as empty.
-			'tileAllowedSchemes' => $this->tileLaunch->stored(setting: 'schemes', stored: $settings[AdminSetting::KEY_TILE_ALLOWED_SCHEMES] ?? null),
-			'ssoLaunchTemplates' => $this->tileLaunch->stored(setting: 'templates', stored: $settings[AdminSetting::KEY_SSO_LAUNCH_TEMPLATES] ?? null),
-			// Engagement-announcements D6: the groups whose members may write
-			// announcements besides administrators; none until one is chosen.
-			'announcementEditorGroups' => self::groupList(stored: $settings[AdminSetting::KEY_ANNOUNCEMENT_EDITOR_GROUPS] ?? null),
-			...$this->officeNetworkSettings(stored: $settings[AdminSetting::KEY_OFFICE_NETWORKS] ?? null),
-			// REQ-COMM-003: the pinned Talk conversations; an entry that is not a token is dropped.
-			'pinnedCommunities' => $this->readPinnedCommunities(stored: $settings[AdminSetting::KEY_PINNED_COMMUNITIES] ?? null),
-			'defaultAppEnabled' => ($settings[AdminSettingKey::DEFAULT_APP_ENABLED->value] ?? true) !== false,
-			// Admin-security-tab REQ-ASET-021: the allowed websites mode next to the list.
-			'allowedSitesMode' => $this->allowedSitesMode(),
-		];
+		return $this->reader->settings(settings: $this->settingMapper->getAllAsArray());
 	}//end getSettings()
 
 	/**
-	 * The allowed websites mode (REQ-ASET-021); Only this list without an app config.
-	 *
-	 * @return string `all`, `none` or `list`.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-admin-security-tab/specs/admin-settings/spec.md#requirement-one-list-of-allowed-websites-with-a-purpose-per-site-behind-a-mode-req-aset-021
-	 */
-	private function allowedSitesMode(): string {
-		if ($this->appConfig === null) {
-			return AllowedSitesService::MODE_LIST;
-		}
-
-		return (new AllowedSitesService(appConfig: $this->appConfig))->mode();
-	}//end allowedSitesMode()
-
-	/**
-	 * The office networks as CIDR ranges, none by default so no tile changes
-	 * address, plus the administrator's own address and whether it falls inside
-	 * them, so a wrong proxy setup shows at once (REQ-TIA-001).
-	 *
-	 * @param mixed $stored The stored ranges.
-	 *
-	 * @return array{officeNetworks: list<string>, currentAddress: string, currentAddressInOfficeNetworks: bool}
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-launcher-tile-internal-address/specs/tiles/spec.md
-	 */
-	private function officeNetworkSettings(mixed $stored): array {
-		return [
-			'officeNetworks' => $this->storedOfficeNetworks(stored: $stored),
-			'currentAddress' => ($this->officeNetworks?->currentAddress() ?? ''),
-			'currentAddressInOfficeNetworks' => ($this->officeNetworks?->isOfficeRequest() ?? false),
-		];
-	}//end officeNetworkSettings()
-
-	/**
-	 * Most Talk conversations an administrator may pin (engagement-communities D3).
-	 *
-	 * @var int
-	 */
-	public const PINNED_COMMUNITIES_MAX = 20;
-
-	/**
-	 * The shape of a Talk conversation token (engagement-communities D3).
-	 *
-	 * @var string
-	 */
-	public const COMMUNITY_TOKEN_PATTERN = '/^[a-z0-9]{4,30}$/';
-
-	/**
-	 * The pinned communities as stored, keeping only the entries that are
-	 * tokens, without duplicates, at most {@see self::PINNED_COMMUNITIES_MAX}.
-	 *
-	 * @param mixed $stored The stored value.
-	 *
-	 * @return array<int, string> The pinned tokens, in the order pinned.
-	 *
-	 * @spec openspec/changes/engagement-communities/specs/communities-widget/spec.md#requirement-administrators-pin-official-communities-req-comm-003
-	 */
-	private function readPinnedCommunities(mixed $stored): array {
-		if (is_array($stored) === false) {
-			return [];
-		}
-
-		$tokens = array_filter(
-			array: array_values($stored),
-			callback: fn (mixed $token): bool => $this->isCommunityToken(token: $token)
-		);
-
-		return array_slice(array: array_values(array_unique($tokens)), offset: 0, length: self::PINNED_COMMUNITIES_MAX);
-	}//end readPinnedCommunities()
-
-	/**
-	 * Validate the pinned communities an administrator saves: a list of at most
-	 * {@see self::PINNED_COMMUNITIES_MAX} Talk conversation tokens. Surrounding
-	 * blanks are trimmed, empty entries and duplicates are dropped.
+	 * Validate the pinned communities an administrator saves.
 	 *
 	 * @param array $tokens The tokens as submitted.
 	 *
@@ -269,70 +120,51 @@ class AdminSettingsService {
 	 *
 	 * @throws InvalidArgumentException When an entry is not a token, or there are too many.
 	 *
-	 * @spec openspec/changes/engagement-communities/specs/communities-widget/spec.md#requirement-administrators-pin-official-communities-req-comm-003
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-1
 	 */
 	public function normalisePinnedCommunities(array $tokens): array {
-		$clean = [];
-		foreach ($tokens as $token) {
-			if (is_string($token) === true) {
-				$token = trim($token);
-			}
-
-			if ($token === '') {
-				continue;
-			}
-
-			if ($this->isCommunityToken(token: $token) === false) {
-				$shown = '(not text)';
-				if (is_scalar($token) === true) {
-					$shown = (string) $token;
-				}
-
-				throw new InvalidArgumentException(
-					message: "Invalid value for pinnedCommunities: '" . $shown . "' is not a Talk conversation token "
-						. '(4 to 30 lowercase letters and digits).'
-				);
-			}
-
-			$clean[$token] = $token;
-		}//end foreach
-
-		if (count($clean) > self::PINNED_COMMUNITIES_MAX) {
-			throw new InvalidArgumentException(
-				message: 'Invalid value for pinnedCommunities: at most ' . self::PINNED_COMMUNITIES_MAX . ' conversations can be pinned.'
-			);
-		}
-
-		return array_values($clean);
+		return $this->checks->normalisePinnedCommunities(tokens: $tokens);
 	}//end normalisePinnedCommunities()
 
 	/**
-	 * Whether a value is a Talk conversation token.
+	 * Clamp a quota to the range QUOTA_MIN to QUOTA_MAX; a non-number becomes QUOTA_MIN.
 	 *
-	 * @param mixed $token The value.
+	 * @param mixed $value The quota as stored or submitted.
 	 *
-	 * @return bool True for 4 to 30 lowercase letters and digits.
+	 * @return int The clamped quota.
+	 *
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-1
 	 */
-	private function isCommunityToken(mixed $token): bool {
-		return is_string($token) === true && preg_match(pattern: self::COMMUNITY_TOKEN_PATTERN, subject: $token) === 1;
-	}//end isCommunityToken()
+	public function clampQuota(mixed $value): int {
+		return $this->checks->clampQuota(value: $value);
+	}//end clampQuota()
 
 	/**
-	 * A stored group-id list as it is read back: a list, empty when unset or not a list.
+	 * Whether a value is a valid quicksearch fallback target.
 	 *
-	 * @param mixed $stored The stored value.
+	 * @param string|null $value The target.
 	 *
-	 * @return list<mixed>
+	 * @return bool True when the target is valid.
 	 *
-	 * @spec openspec/changes/engagement-announcements/tasks.md#task-2
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-1
 	 */
-	private static function groupList(mixed $stored): array {
-		if (is_array($stored) === false) {
-			return [];
-		}
+	public function isValidQuicksearchFallbackTarget(?string $value): bool {
+		return $this->checks->isValidQuicksearchFallbackTarget(value: $value);
+	}//end isValidQuicksearchFallbackTarget()
 
-		return array_values($stored);
-	}//end groupList()
+	/**
+	 * Most Talk conversations an administrator may pin (engagement-communities D3).
+	 *
+	 * @var int
+	 */
+	public const PINNED_COMMUNITIES_MAX = AdminSettingValueChecks::PINNED_COMMUNITIES_MAX;
+
+	/**
+	 * The shape of a Talk conversation token (engagement-communities D3).
+	 *
+	 * @var string
+	 */
+	public const COMMUNITY_TOKEN_PATTERN = AdminSettingValueChecks::COMMUNITY_TOKEN_PATTERN;
 
 	/**
 	 * Lower bound for the numeric quota settings (dashboard-quota-limits
@@ -349,38 +181,6 @@ class AdminSettingsService {
 	 * @var int
 	 */
 	public const QUOTA_MAX = 10000;
-
-	/**
-	 * Clamp an admin-supplied quota value into `[QUOTA_MIN, QUOTA_MAX]`
-	 * (dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014).
-	 *
-	 * Non-integer / non-numeric input collapses to `0` (unlimited) so a
-	 * malformed body can never disable an instance by persisting garbage,
-	 * and a negative value clamps up to `0` rather than being rejected —
-	 * matching the lenient clamp contract the other numeric settings use.
-	 *
-	 * @param mixed $value The raw value (from the request body or a stored row).
-	 *
-	 * @return int The clamped non-negative integer.
-	 *
-	 * @spec openspec/changes/dashboard-quota-limits/specs/dashboard-quota-limits/spec.md#req-quota-001-quota-admin-settings
-	 */
-	public function clampQuota(mixed $value): int {
-		if (is_int($value) === false && is_numeric($value) === false) {
-			return self::QUOTA_MIN;
-		}
-
-		$int = (int)$value;
-		if ($int < self::QUOTA_MIN) {
-			return self::QUOTA_MIN;
-		}
-
-		if ($int > self::QUOTA_MAX) {
-			return self::QUOTA_MAX;
-		}
-
-		return $int;
-	}//end clampQuota()
 
 	/**
 	 * Tile-quick-search REQ-QSEARCH-004: no-match fallback disabled — Enter
@@ -406,46 +206,6 @@ class AdminSettingsService {
 	 * @var string
 	 */
 	public const DEFAULT_QUICKSEARCH_FALLBACK_TARGET = self::QUICKSEARCH_FALLBACK_NONE;
-
-	/**
-	 * Validate a `quicksearch_fallback_target` value (REQ-QSEARCH-004
-	 * "Fallback template validation" scenario). Valid values are the two
-	 * literal targets, or an `https` URL template containing the
-	 * `{query}` placeholder.
-	 *
-	 * @param string|null $value the candidate value.
-	 *
-	 * @return bool true when `$value` is a valid fallback target.
-	 *
-	 * @spec openspec/specs/tile-quick-search/spec.md
-	 */
-	public function isValidQuicksearchFallbackTarget(?string $value): bool {
-		if ($value === null) {
-			return false;
-		}
-
-		if ($value === self::QUICKSEARCH_FALLBACK_NONE || $value === self::QUICKSEARCH_FALLBACK_UNIFIED_SEARCH) {
-			return true;
-		}
-
-		return $this->isValidQuicksearchFallbackUrlTemplate(value: $value);
-	}//end isValidQuicksearchFallbackTarget()
-
-	/**
-	 * Validate the `https` + `{query}`-placeholder shape of a web-search
-	 * fallback URL template (REQ-QSEARCH-004). Substitutes a harmless
-	 * probe string for `{query}` before validating so a template like
-	 * `https://example.org/search?q={query}` — not a valid URL as
-	 * written — validates correctly.
-	 *
-	 * @param string $value the candidate URL template.
-	 *
-	 * @return bool true when `$value` is a valid `https` URL template
-	 *              containing `{query}`.
-	 */
-	private function isValidQuicksearchFallbackUrlTemplate(string $value): bool {
-		return QueryUrlTemplate::isValid(value: $value);
-	}//end isValidQuicksearchFallbackUrlTemplate()
 
 	/**
 	 * The settings updateSettings() writes as given, by input name.
@@ -486,7 +246,7 @@ class AdminSettingsService {
 	 * @throws \InvalidArgumentException When `defaultSharePermissionLevel` or
 	 *                                   `quicksearchFallbackTarget` is not a valid value.
 	 *
-	 * @spec openspec/changes/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-2
+	 * @spec openspec/changes/archive/retrofit-2026-05-24-annotate-launchpad/tasks.md#task-2
 	 */
 	public function updateSettings(array $settings): void {
 		(new AdminSettingsValidator())->assertValidCoreSettings(settings: $settings);
@@ -498,7 +258,7 @@ class AdminSettingsService {
 		if ($extensions !== null) {
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_LINK_CREATE_FILE_EXTENSIONS,
-				value: $this->normaliseExtensions(input: $extensions)
+				value: $this->checks->normaliseExtensions(input: $extensions)
 			);
 		}
 
@@ -512,9 +272,9 @@ class AdminSettingsService {
 		$this->persistLeaverHandover(handover: $settings['leaverHandover'] ?? null);
 
 		$this->persistSharingAndBridgeSettings(
-			defaultSharePermissionLevel: $settings['defaultSharePermissionLevel'] ?? null,
+			sharePermission: $settings['defaultSharePermissionLevel'] ?? null,
 			forcedShareGroups: $settings['forcedShareGroups'] ?? null,
-			legacyWidgetBridgeEnabled: $settings['legacyWidgetBridgeEnabled'] ?? null
+			bridgeEnabled: $settings['legacyWidgetBridgeEnabled'] ?? null
 		);
 
 		$this->persistIfGiven(key: AdminSettingKey::FILTER_TELEMETRY_ENABLED->value, value: $settings['filterTelemetryEnabled'] ?? null);
@@ -529,7 +289,7 @@ class AdminSettingsService {
 		if (is_array($pinned) === true) {
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_PINNED_COMMUNITIES,
-				value: $this->normalisePinnedCommunities(tokens: $pinned)
+				value: $this->checks->normalisePinnedCommunities(tokens: $pinned)
 			);
 		}
 	}//end updateSettings()
@@ -575,7 +335,7 @@ class AdminSettingsService {
 	 *
 	 * @throws InvalidArgumentException When the value is not a list.
 	 *
-	 * @spec openspec/changes/engagement-announcements/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-17-engagement-announcements/tasks.md#task-2
 	 */
 	private function persistAnnouncementEditorGroups(mixed $groups): void {
 		if ($groups === null) {
@@ -648,21 +408,6 @@ class AdminSettingsService {
 	}//end persistOfficeNetworks()
 
 	/**
-	 * The stored office networks as a list of strings.
-	 *
-	 * @param mixed $stored The stored value.
-	 *
-	 * @return array<int,string>
-	 */
-	private function storedOfficeNetworks(mixed $stored): array {
-		if (is_array($stored) === false) {
-			return [];
-		}
-
-		return array_values(array_filter($stored, 'is_string'));
-	}//end storedOfficeNetworks()
-
-	/**
 	 * Write one setting when a value is given.
 	 *
 	 * @param string $key   The setting key.
@@ -693,34 +438,53 @@ class AdminSettingsService {
 	 * @throws \InvalidArgumentException When the fallback target is invalid.
 	 */
 	private function persistQuotaAndQuicksearchSettings(array $settings): void {
-		$maxDashboardsPerUser      = $settings['maxDashboardsPerUser'] ?? null;
-		$maxWidgetsPerDashboard    = $settings['maxWidgetsPerDashboard'] ?? null;
-		$quicksearchFallbackTarget = $settings['quicksearchFallbackTarget'] ?? null;
-		// Dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014: persist the
-		// numeric quotas clamped into `[0, 10000]` so a negative or
-		// out-of-range value is never stored.
-		if ($maxDashboardsPerUser !== null) {
-			$this->settingMapper->setSetting(
-				key: AdminSetting::KEY_MAX_DASHBOARDS_PER_USER,
-				value: $this->clampQuota(value: $maxDashboardsPerUser)
-			);
-		}
+		$this->persistQuotas(settings: $settings);
 
-		if ($maxWidgetsPerDashboard !== null) {
-			$this->settingMapper->setSetting(
-				key: AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD,
-				value: $this->clampQuota(value: $maxWidgetsPerDashboard)
-			);
+		$fallback = $settings['quicksearchFallbackTarget'] ?? null;
+		if ($fallback !== null) {
+			$this->persistQuicksearchFallbackTarget(target: $fallback);
 		}
+	}//end persistQuotaAndQuicksearchSettings()
 
-		// Tile-quick-search REQ-QSEARCH-004 "Fallback template validation"
-		// scenario: reject an invalid target at save time rather than
-		// silently storing something the frontend can't act on.
-		if ($quicksearchFallbackTarget === null) {
-			return;
+	/**
+	 * Persist the per-user dashboard quota and the per-dashboard widget quota
+	 * that are given.
+	 *
+	 * Dashboard-quota-limits REQ-QUOTA-001 / REQ-ASET-014: the numeric quotas
+	 * are clamped into `[0, 10000]` so a negative or out-of-range value is
+	 * never stored.
+	 *
+	 * @param array<string, mixed> $settings The settings, with `maxDashboardsPerUser` and `maxWidgetsPerDashboard`.
+	 *
+	 * @return void
+	 */
+	private function persistQuotas(array $settings): void {
+		$quotas = [
+			AdminSetting::KEY_MAX_DASHBOARDS_PER_USER    => ($settings['maxDashboardsPerUser'] ?? null),
+			AdminSetting::KEY_MAX_WIDGETS_PER_DASHBOARD => ($settings['maxWidgetsPerDashboard'] ?? null),
+		];
+		foreach ($quotas as $key => $value) {
+			if ($value !== null) {
+				$this->settingMapper->setSetting(key: $key, value: $this->checks->clampQuota(value: $value));
+			}
 		}
+	}//end persistQuotas()
 
-		if ($this->isValidQuicksearchFallbackTarget(value: $quicksearchFallbackTarget) === false) {
+	/**
+	 * Persist the quick-search fallback target.
+	 *
+	 * Tile-quick-search REQ-QSEARCH-004 "Fallback template validation"
+	 * scenario: reject an invalid target at save time rather than silently
+	 * storing something the frontend can't act on.
+	 *
+	 * @param mixed $target The target as submitted, not null.
+	 *
+	 * @return void
+	 *
+	 * @throws \InvalidArgumentException When the target is invalid.
+	 */
+	private function persistQuicksearchFallbackTarget(mixed $target): void {
+		if ($this->checks->isValidQuicksearchFallbackTarget(value: $target) === false) {
 			throw new InvalidArgumentException(
 				message: "Invalid value for quicksearchFallbackTarget. Must be 'none', "
 					. "'unified-search', or an https URL template containing '{query}'."
@@ -729,63 +493,9 @@ class AdminSettingsService {
 
 		$this->settingMapper->setSetting(
 			key: AdminSetting::KEY_QUICKSEARCH_FALLBACK_TARGET,
-			value: $quicksearchFallbackTarget
+			value: $target
 		);
-	}//end persistQuotaAndQuicksearchSettings()
-
-	/**
-	 * A stored group list as ids, empty for anything else.
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return list<string> The group ids.
-	 */
-	private function storedGroupList(mixed $value): array {
-		if (is_array($value) === false) {
-			return [];
-		}
-
-		return array_values(array_filter(array_map('strval', $value), static fn (string $id): bool => $id !== ''));
-	}//end storedGroupList()
-
-	/**
-	 * A stored recipient scope, `everyone` for anything unknown (today's behaviour).
-	 *
-	 * @param mixed $value The stored value.
-	 *
-	 * @return string One of SharingLimits::SCOPES.
-	 */
-	private function storedRecipientScope(mixed $value): string {
-		if (in_array($value, SharingLimits::SCOPES, true) === false) {
-			return SharingLimits::SCOPE_EVERYONE;
-		}
-
-		return $value;
-	}//end storedRecipientScope()
-
-	/**
-	 * The "Sharing allowed for" choice: Nobody when stored, otherwise `groups`
-	 * when groups are set and `everyone` when not (REQ-SHARE-014).
-	 *
-	 * REQ-SHARE-015: Everyone, Only these groups or Nobody.
-	 *
-	 * @param array<string, mixed> $settings The stored settings by key.
-	 *
-	 * @return string One of SharingLimits::ALLOWED_MODES.
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-can-stop-sharing-and-limit-public-links-req-share-015
-	 */
-	private function storedAllowedMode(array $settings): string {
-		if (($settings[AdminSettingKey::SHARING_ALLOWED->value] ?? null) === SharingLimits::ALLOWED_NONE) {
-			return SharingLimits::ALLOWED_NONE;
-		}
-
-		if ($this->storedGroupList(value: $settings[AdminSettingKey::SHARING_ALLOWED_GROUPS->value] ?? null) === []) {
-			return SharingLimits::ALLOWED_EVERYONE;
-		}
-
-		return SharingLimits::ALLOWED_GROUPS;
-	}//end storedAllowedMode()
+	}//end persistQuicksearchFallbackTarget()
 
 	/**
 	 * Persist who may share and whether public and screen links may be made
@@ -803,7 +513,7 @@ class AdminSettingsService {
 	private function persistSharingPolicy(array $settings): void {
 		$allowed = $settings['sharingAllowed'] ?? null;
 		if ($allowed !== null) {
-			if (in_array(needle: $allowed, haystack: SharingLimits::ALLOWED_MODES, strict: true) === false) {
+			if ($this->checks->isSharingMode(value: $allowed) === false) {
 				throw new InvalidArgumentException(
 					message: "Invalid value for sharingAllowed. Must be 'everyone', 'groups' or 'none'."
 				);
@@ -830,35 +540,10 @@ class AdminSettingsService {
 		if ($handover !== null) {
 			$this->settingMapper->setSetting(
 				key: AdminSettingKey::LEAVER_HANDOVER->value,
-				value: $this->storedLeaverHandover(value: $handover)
+				value: $this->checks->leaverHandover(value: $handover)
 			);
 		}
 	}//end persistLeaverHandover()
-
-	/**
-	 * A leaver handover in its stored shape; anything else reads as not set.
-	 *
-	 * @param mixed $value The raw value.
-	 *
-	 * @return array{manager: bool, fallbackUid: string}
-	 *
-	 * @spec openspec/changes/archive/2026-11-25-sharing-policy-board-sync/specs/dashboard-sharing/spec.md#requirement-administrators-choose-where-a-leavers-dashboards-go-req-share-016
-	 */
-	private function storedLeaverHandover(mixed $value): array {
-		if (is_array($value) === false) {
-			$value = [];
-		}
-
-		$fallback = $value['fallbackUid'] ?? '';
-		if (is_string($fallback) === false) {
-			$fallback = '';
-		}
-
-		return [
-			'manager'     => ($value['manager'] ?? false) === true,
-			'fallbackUid' => trim(string: $fallback),
-		];
-	}//end storedLeaverHandover()
 
 	/**
 	 * Persist who may share and with whom (REQ-SHARE-014). A null value is left as it is.
@@ -870,7 +555,7 @@ class AdminSettingsService {
 	 *
 	 * @throws \InvalidArgumentException When the recipient scope is unknown.
 	 *
-	 * @spec openspec/changes/record-parity-requirements/specs/dashboard-sharing/spec.md#requirement-administrators-decide-who-may-share-and-with-whom-req-share-014
+	 * @spec openspec/changes/archive/2026-11-17-record-parity-requirements/specs/dashboard-sharing/spec.md#requirement-administrators-decide-who-may-share-and-with-whom-req-share-014
 	 */
 	private function persistSharingLimits(?array $allowedGroups, ?string $recipientScope): void {
 		if ($allowedGroups !== null) {
@@ -881,7 +566,7 @@ class AdminSettingsService {
 		}
 
 		if ($recipientScope !== null) {
-			if (in_array(needle: $recipientScope, haystack: SharingLimits::SCOPES, strict: true) === false) {
+			if ($this->checks->isRecipientScope(value: $recipientScope) === false) {
 				throw new InvalidArgumentException(
 					message: "Invalid value for sharingRecipientScope. Must be 'everyone' or 'shared-groups'."
 				);
@@ -898,22 +583,22 @@ class AdminSettingsService {
 	 * stays under the cyclomatic-complexity threshold. Each value is only
 	 * written when non-null (partial-patch contract).
 	 *
-	 * @param string|null $defaultSharePermissionLevel Org-wide default share
-	 *                                                 permission level.
+	 * @param string|null $sharePermission Org-wide default share
+	 *                                     permission level.
 	 * @param array|null $forcedShareGroups Forced-share group ids.
-	 * @param bool|null $legacyWidgetBridgeEnabled Bridge enable flag.
+	 * @param bool|null $bridgeEnabled Bridge enable flag.
 	 *
 	 * @return void
 	 *
 	 * @throws \InvalidArgumentException When the share permission level is invalid.
 	 */
 	private function persistSharingAndBridgeSettings(
-		?string $defaultSharePermissionLevel,
+		?string $sharePermission,
 		?array $forcedShareGroups,
-		?bool $legacyWidgetBridgeEnabled,
+		?bool $bridgeEnabled,
 	): void {
-		if ($defaultSharePermissionLevel !== null) {
-			if (in_array(needle: $defaultSharePermissionLevel, haystack: self::VALID_SHARE_PERMISSION_LEVELS, strict: true) === false) {
+		if ($sharePermission !== null) {
+			if (in_array(needle: $sharePermission, haystack: self::VALID_SHARE_PERMISSION_LEVELS, strict: true) === false) {
 				throw new InvalidArgumentException(
 					message: "Invalid value for defaultSharePermissionLevel. Must be 'view_only', 'add_only' or 'full'."
 				);
@@ -921,7 +606,7 @@ class AdminSettingsService {
 
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_DEFAULT_SHARE_PERMISSION_LEVEL,
-				value: $defaultSharePermissionLevel
+				value: $sharePermission
 			);
 		}
 
@@ -932,10 +617,10 @@ class AdminSettingsService {
 			);
 		}
 
-		if ($legacyWidgetBridgeEnabled !== null) {
+		if ($bridgeEnabled !== null) {
 			$this->settingMapper->setSetting(
 				key: AdminSetting::KEY_LEGACY_WIDGET_BRIDGE_ENABLED,
-				value: $legacyWidgetBridgeEnabled
+				value: $bridgeEnabled
 			);
 		}
 	}//end persistSharingAndBridgeSettings()
@@ -946,11 +631,7 @@ class AdminSettingsService {
 	 *
 	 * @var list<string>
 	 */
-	public const VALID_SHARE_PERMISSION_LEVELS = [
-		Dashboard::PERMISSION_VIEW_ONLY,
-		Dashboard::PERMISSION_ADD_ONLY,
-		Dashboard::PERMISSION_FULL,
-	];
+	public const VALID_SHARE_PERMISSION_LEVELS = AdminSettingValueChecks::SHARE_PERMISSION_LEVELS;
 
 	/**
 	 * Normalise an admin-supplied group-id list: drop non-strings and empty
@@ -1064,41 +745,4 @@ class AdminSettingsService {
 		);
 	}//end setGroupOrder()
 
-	/**
-	 * Normalise an admin-supplied extension allow-list.
-	 *
-	 * Lowercases each entry, strips leading dots, drops anything that
-	 * is not a bare alphanumeric token, de-duplicates, and falls back
-	 * to the default allow-list when the input collapses to empty —
-	 * the admin cannot brick the feature by saving an empty list.
-	 *
-	 * @param array $input Raw admin input.
-	 *
-	 * @return array<int, string> The normalised allow-list.
-	 */
-	private function normaliseExtensions(array $input): array {
-		$normalised = [];
-		foreach ($input as $value) {
-			if (is_string($value) === false) {
-				continue;
-			}
-
-			$token = strtolower(string: ltrim(string: trim(string: $value), characters: '.'));
-			if ($token === '') {
-				continue;
-			}
-
-			if (preg_match(pattern: '/^[a-z0-9]+$/', subject: $token) !== 1) {
-				continue;
-			}
-
-			$normalised[$token] = $token;
-		}
-
-		if (count($normalised) === 0) {
-			return self::DEFAULT_LINK_CREATE_FILE_EXTENSIONS;
-		}
-
-		return array_values(array: $normalised);
-	}//end normaliseExtensions()
 }//end class

@@ -334,16 +334,22 @@ class FoundServicesService {
 			return $cached;
 		}
 
-		$state = 'not_responding';
+		$state = $this->probe(url: $url);
+		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
+		return $state;
+	}//end stateOf()
+
+	/**
+	 * Ask the address whether it answers, through the egress guard.
+	 *
+	 * @param string $url The address.
+	 *
+	 * @return string `running` when it answers below 500, else `not_responding`.
+	 */
+	private function probe(string $url): string {
 		try {
-			$response = (new NoRedirectGet(
-				connectTimeout: self::CONNECT_TIMEOUT,
-				timeout: self::REQUEST_TIMEOUT,
-				guard: new EgressGuard(),
-				reachPrivate: $this->isListed(url: $url)
-			))->send(client: $this->clientService->newClient(), url: $url);
-			if ((int)$response->getStatusCode() < 500) {
-				$state = 'running';
+			if ($this->answerStatus(url: $url) < 500) {
+				return 'running';
 			}
 		} catch (Throwable $failure) {
 			// The host only: a refusal by the egress guard or a transport
@@ -354,22 +360,27 @@ class FoundServicesService {
 			);
 		}
 
-		$cache?->set($key, $state, self::CACHE_TTL_SECONDS);
-		return $state;
-	}//end stateOf()
+		return 'not_responding';
+	}//end probe()
 
 	/**
-	 * Whether an address is on the administrator's list. The egress guard
-	 * exempts exactly those addresses (REQ-ASET-022): the administrator named
-	 * them, so services on the server itself stay reachable.
+	 * The HTTP status the address answers with, fetched through the egress guard.
 	 *
-	 * @param string $url A normalised address.
+	 * @param string $url The address.
 	 *
-	 * @return bool
+	 * @return int The status code.
 	 */
-	private function isListed(string $url): bool {
-		return in_array(needle: $url, haystack: array_column(array: $this->getServices(), column_key: 'url'), strict: true);
-	}//end isListed()
+	private function answerStatus(string $url): int {
+		$guard = new EgressGuard();
+		$response = (new NoRedirectGet(
+			connectTimeout: self::CONNECT_TIMEOUT,
+			timeout: self::REQUEST_TIMEOUT,
+			guard: $guard,
+			reach: $guard->reachForListed(url: $url, listed: array_column(array: $this->getServices(), column_key: 'url'))
+		))->send(client: $this->clientService->newClient(), url: $url);
+
+		return (int)$response->getStatusCode();
+	}//end answerStatus()
 
 	/**
 	 * Read a JSON app config value as an array.

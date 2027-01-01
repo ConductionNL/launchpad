@@ -323,7 +323,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->treeService->expects($this->once())->method('deleteSubtree')->with(dashboard: $root);
 		$this->dashboardMapper->expects($this->never())->method('delete');
 
-		$this->service(translations: $translations, locks: $locks)->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: true);
+		$this->service(translations: $translations, locks: $locks)->deleteDashboardTree(dashboardId: 5, userId: 'alice');
 
 		$this->assertSame(expected: ['u-6', 'u-5'], actual: $cleared);
 	}//end testACascadingDeleteClearsTheSubtree()
@@ -340,7 +340,7 @@ class DashboardServiceLifecycleTest extends TestCase {
 		$this->dashboardMapper->expects($this->never())->method('findDescendants');
 		$this->treeService->expects($this->once())->method('deleteSubtree')->with(dashboard: $root);
 
-		$this->service()->deleteDashboard(dashboardId: 5, userId: 'alice', cascade: true);
+		$this->service()->deleteDashboardTree(dashboardId: 5, userId: 'alice');
 	}//end testACascadingDeleteWithoutOptionalStoresOnlyWalksTheTree()
 
 	/**
@@ -455,6 +455,20 @@ class DashboardServiceLifecycleTest extends TestCase {
 	}//end testGroupAccessFollowsAMembershipThatChanges()
 
 	/**
+	 * A UUID is stored as the user's explicit default-dashboard pin and
+	 * nothing is deleted.
+	 *
+	 * @return void
+	 */
+	public function testADefaultPreferenceIsStoredForTheUser(): void {
+		$this->config->expects($this->once())->method('setUserValue')
+			->with(userId: 'alice', appName: 'launchpad', key: DashboardService::DEFAULT_DASHBOARD_UUID_PREF_KEY, value: 'u-9');
+		$this->config->expects($this->never())->method('deleteUserValue');
+
+		$this->service()->setDefaultPreference(userId: 'alice', uuid: 'u-9');
+	}//end testADefaultPreferenceIsStoredForTheUser()
+
+	/**
 	 * An empty UUID clears the default-dashboard preference instead of
 	 * storing an empty one.
 	 *
@@ -509,6 +523,28 @@ class DashboardServiceLifecycleTest extends TestCase {
 
 		$this->assertSame(expected: $saved, actual: $result);
 	}//end testPublishingWithATakeDownTimeNormalisesItAndAnnounces()
+
+	/**
+	 * Republishing when the published version stays the same announces
+	 * nothing: only a newly live version is announced (#713).
+	 *
+	 * @return void
+	 */
+	public function testRepublishingTheSameVersionAnnouncesNothing(): void {
+		$dashboard = $this->dashboard(id: 5, uuid: 'u-5');
+		$dashboard->setPublishedVersionId(42);
+		$this->dashboardMapper->method('findByUuid')->willReturn($dashboard);
+
+		$publication = $this->createMock(DashboardPublicationService::class);
+		$publication->expects($this->once())->method('publish')->willReturn($dashboard);
+		$activity = $this->createMock(DashboardActivityEmitter::class);
+		$activity->expects($this->never())->method('published');
+
+		$result = $this->service(publication: $publication, activity: $activity)
+			->publishDashboard(uuid: 'u-5', userId: 'alice');
+
+		$this->assertSame(expected: $dashboard, actual: $result);
+	}//end testRepublishingTheSameVersionAnnouncesNothing()
 
 	/**
 	 * A blank or unparseable take-down time is refused before publishing.

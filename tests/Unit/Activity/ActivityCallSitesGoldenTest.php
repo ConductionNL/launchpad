@@ -54,6 +54,8 @@ use ReflectionClass;
 #[UsesClass(\OCA\LaunchPad\Activity\DebounceHelper::class)]
 #[UsesClass(\OCA\LaunchPad\Activity\PublisherTools::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AcknowledgementReport::class)]
+#[UsesClass(\OCA\LaunchPad\Service\TemplatePlacementFields::class)]
 class ActivityCallSitesGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/activity-call-sites.json';

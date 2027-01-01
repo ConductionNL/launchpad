@@ -117,6 +117,17 @@ class CalculatedFieldFunctionsTest extends TestCase {
 	}//end testParseDateWithAPattern()
 
 	/**
+	 * A date that would roll over into the next month is refused, and time tokens are read.
+	 *
+	 * @return void
+	 */
+	public function testParseDateRefusesARolledOverDate(): void {
+		$this->assertSame('invalid date', self::refusal(name: 'parseDate', args: ['31/02/2026', 'dd/MM/yyyy']));
+		$this->assertSame('invalid date', self::refusal(name: 'parseDate', args: ['00/05/2026', 'dd/MM/yyyy']));
+		$this->assertSame('2026-02-28T13:45:09Z', self::call(name: 'parseDate', args: ['2026-02-28 13:45:09', 'yyyy-MM-dd HH:mm:ss']));
+	}//end testParseDateRefusesARolledOverDate()
+
+	/**
 	 * Replacing an empty search leaves the text; a placeholder without a value stays as written.
 	 *
 	 * @return void

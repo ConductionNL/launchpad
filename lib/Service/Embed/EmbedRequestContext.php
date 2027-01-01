@@ -24,6 +24,8 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service\Embed;
 
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedVisit;
+use OCP\IRequest;
 
 /**
  * Holds the validated embed token of the current request.
@@ -109,4 +111,28 @@ class EmbedRequestContext {
 		return max(0, (int)round($now - $this->startedAt));
 	}//end latencyMs()
 
+	/**
+	 * What the embedding page sent with the request: the Origin, Referer and
+	 * User-Agent headers and the viewport the SDK reported (an empty or
+	 * non-string viewport is none).
+	 *
+	 * @param IRequest $request The embed request.
+	 *
+	 * @return EmbedVisit
+	 *
+	 * @spec openspec/changes/embedded-analytics/specs/embedded-analytics/spec.md#requirement-req-emb-008--usage-telemetry-without-leaking-pii
+	 */
+	public function visit(IRequest $request): EmbedVisit {
+		$viewport = $request->getParam('viewport');
+		if (is_string($viewport) === false || $viewport === '') {
+			$viewport = null;
+		}
+
+		return new EmbedVisit(
+			origin: $request->getHeader('Origin'),
+			referer: $request->getHeader('Referer'),
+			userAgent: $request->getHeader('User-Agent'),
+			viewport: $viewport
+		);
+	}//end visit()
 }//end class

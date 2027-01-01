@@ -488,18 +488,32 @@ class ReactionService {
 
 		$items = $this->reactorItems(reactions: $rows);
 
-		$nextOffset = ($offset + count($items));
-		$nextCursor = null;
-		if ($nextOffset < $total) {
-			$nextCursor = (string)$nextOffset;
-		}
-
 		return [
 			'items' => $items,
-			'nextCursor' => $nextCursor,
+			'nextCursor' => $this->nextCursor(offset: $offset, shown: count($items), total: $total),
 			'total' => $total,
 		];
 	}//end getReactorsByEmoji()
+
+	/**
+	 * The cursor of the page after this one, or null on the last page.
+	 *
+	 * @param int $offset Where this page started.
+	 * @param int $shown  How many rows this page holds.
+	 * @param int $total  How many rows there are in all.
+	 *
+	 * @return string|null The next cursor.
+	 *
+	 * @spec openspec/specs/dashboard-reactions/spec.md
+	 */
+	private function nextCursor(int $offset, int $shown, int $total): ?string {
+		$nextOffset = ($offset + $shown);
+		if ($nextOffset < $total) {
+			return (string)$nextOffset;
+		}
+
+		return null;
+	}//end nextCursor()
 
 	/**
 	 * The offset an opaque reactor cursor stands for; anything but a

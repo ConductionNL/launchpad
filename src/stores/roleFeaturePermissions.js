@@ -1,4 +1,4 @@
-/**
+/*!
  * Pinia store for role-feature permissions and role-layout defaults.
  *
  * Backs the admin UI's RolePermissionsSection. Talks to the four CRUD

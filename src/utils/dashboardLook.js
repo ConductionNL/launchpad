@@ -1,4 +1,4 @@
-/**
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -7,6 +7,7 @@
  * editor can show the refusal before saving, and the CSS variables that draw
  * the look on the dashboard region only.
  */
+
 import { generateUrl } from '@nextcloud/router'
 
 /** The least contrast an accent needs against the background (WCAG 2.2 SC 1.4.11). */

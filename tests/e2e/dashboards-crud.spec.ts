@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -28,7 +28,8 @@
  *   @e2e dashboards::dashboards-are-user-scoped
  *   @e2e dashboards::get-the-active-dashboard
  *   @e2e dashboards::no-active-dashboard-exists-but-user-has-dashboards
- *   @e2e dashboards::first-time-user-triggers-template-distribution
+ *   @e2e admin-templates::opening-launchpad-makes-no-copy
+ *   @e2e dashboards::template-derived-dashboards-have-type-user
  *   @e2e dashboards::update-dashboard-name-and-description
  *   @e2e dashboards::update-another-users-dashboard
  *   @e2e dashboards::update-permissionlevel-on-a-user-dashboard
@@ -59,6 +60,7 @@ import type { DashboardRow, DashboardSettings } from './support/dashboardsSpec.t
 import type { Principal } from './support/principals.ts'
 
 import { expect, test } from '@playwright/test'
+import { legacyCopy } from './support/adminTemplates.ts'
 import {
 	addTextWidget,
 	allowPersonalDashboardsFreely,
@@ -409,10 +411,11 @@ test.describe('REQ-DASH-003 get the active dashboard', () => {
 		expect(after).toHaveLength(2)
 	})
 
-	// @e2e dashboards::first-time-user-triggers-template-distribution
-	// @e2e dashboards::no-dashboards-at-all-with-template-available
+	// A template is a starting point only (REQ-TMPL-025, organisation-default-is-a-normal-dashboard):
+	// opening LaunchPad makes no copy. A copy made the earlier way is a personal `user` dashboard.
+	// @e2e admin-templates::opening-launchpad-makes-no-copy
 	// @e2e dashboards::template-derived-dashboards-have-type-user
-	test('a first-time member of a targeted group gets an active personal copy of the template', async () => {
+	test('a first-time member of a targeted group gets no copy on opening LaunchPad, and a copy is a personal dashboard', async () => {
 		const carol = await fresh('e2e-dash-tpl')
 		const group = await freshGroup('e2e-dash-tpl')
 		await addToGroup(admin, carol.username, group)
@@ -441,12 +444,16 @@ test.describe('REQ-DASH-003 get the active dashboard', () => {
 		expect(await listPersonal(carol.api)).toEqual([])
 		const res = await carol.api.get(`${API}/dashboard`)
 		expect(res.status(), await res.text()).toBe(200)
-		const body = await res.json()
+		const opened = await res.json()
+		expect(opened.dashboard.basedOnTemplate ?? null).not.toBe(templateId)
+		expect(await listPersonal(carol.api)).toEqual([])
+
+		const body = await legacyCopy(carol.api, carol.username, templateId)
+		expect(body.status).toBe(200)
 		expect(body.dashboard).toMatchObject({
 			type: 'user',
 			userId: carol.username,
 			basedOnTemplate: templateId,
-			isActive: 1,
 		})
 		expect(body.dashboard.id).not.toBe(templateId)
 		expect(body.placements).toHaveLength(sourceBody.placements.length)
@@ -456,11 +463,11 @@ test.describe('REQ-DASH-003 get the active dashboard', () => {
 			),
 		).toBe(true)
 
-		// Re-read: one personal copy, active, and the template is still a template.
+		// Re-read: one personal copy, and the template is still a template.
 		const rows = await listPersonal(carol.api)
-		expect(
-			rows.map((row) => [row.id, row.type, row.basedOnTemplate, row.isActive]),
-		).toEqual([[body.dashboard.id, 'user', templateId, 1]])
+		expect(rows.map((row) => [row.id, row.type, row.basedOnTemplate])).toEqual([
+			[body.dashboard.id, 'user', templateId],
+		])
 		const again = await admin.get(`${API}/admin/templates/${templateId}`)
 		expect((await again.json()).template.type).toBe('admin_template')
 	})
@@ -650,9 +657,9 @@ test.describe('REQ-DASH-005 delete a dashboard', () => {
 			permissionLevel: 'view_only',
 		})
 
-		const copy = await alice.api.get(`${API}/dashboard`)
-		expect(copy.status(), await copy.text()).toBe(200)
-		const body = await copy.json()
+		// Opening LaunchPad makes no copy any more (REQ-TMPL-025); a copy made the earlier way.
+		const body = await legacyCopy(alice.api, alice.username, template.id)
+		expect(body.status).toBe(200)
 		expect(body.dashboard).toMatchObject({
 			userId: alice.username,
 			basedOnTemplate: template.id,

@@ -53,6 +53,8 @@ use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 
 #[CoversClass(\OCA\LaunchPad\Controller\WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementRemovalEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ActorResponses::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\RequestActor::class)]
 #[UsesClass(\OCA\LaunchPad\Controller\ResponseHelper::class)]
@@ -270,8 +272,8 @@ class WidgetApiControllerTitleAndTileTest extends TestCase {
 				return ['widgetContent' => $this->content];
 			}//end jsonSerialize()
 		};
-		$extract    = new \ReflectionMethod(WidgetApiController::class, 'extractCalendarConfig');
-		$controller = $this->controller();
+		$extract    = new \ReflectionMethod(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class, 'extractCalendarConfig');
+		$controller = (new \ReflectionClass(\OCA\LaunchPad\Controller\WidgetDataEndpoints::class))->newInstanceWithoutConstructor();
 
 		$this->assertSame(
 			expected: ['internalCalendars' => ['team'], 'externalIcsUrls' => [], 'viewMode' => 'week', 'daysAhead' => 7, 'colorByCalendar' => true],

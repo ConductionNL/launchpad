@@ -228,8 +228,7 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 		$saved = $this->layers->save(
 			userId: self::READER,
 			dashboardId: self::DASHBOARD_ID,
-			overrides: [3 => ['sortOrder' => 0, 'gridWidth' => 4]],
-			hide: [2],
+			arrangement: ['overrides' => [3 => ['sortOrder' => 0, 'gridWidth' => 4]], 'hidden' => [2]],
 			placements: $this->dashboardOfThree()
 		);
 		$this->assertSame(['saved' => true], $saved, 'Premise: the layer was stored.');
@@ -279,8 +278,7 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 		$this->layers->save(
 			userId: self::READER,
 			dashboardId: self::DASHBOARD_ID,
-			overrides: [3 => ['sortOrder' => 0]],
-			hide: [],
+			arrangement: ['overrides' => [3 => ['sortOrder' => 0]], 'hidden' => []],
 			placements: $this->dashboardOfThree()
 		);
 
@@ -313,8 +311,7 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 		$this->layers->save(
 			userId: self::READER,
 			dashboardId: self::DASHBOARD_ID,
-			overrides: [3 => ['sortOrder' => 0]],
-			hide: [2],
+			arrangement: ['overrides' => [3 => ['sortOrder' => 0]], 'hidden' => [2]],
 			placements: $this->dashboardOfThree()
 		);
 
@@ -357,8 +354,7 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 		$this->layers->save(
 			userId: self::OWNER,
 			dashboardId: self::DASHBOARD_ID,
-			overrides: [3 => ['sortOrder' => 0]],
-			hide: [2],
+			arrangement: ['overrides' => [3 => ['sortOrder' => 0]], 'hidden' => [2]],
 			placements: $this->dashboardOfThree()
 		);
 
@@ -390,8 +386,7 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 		$this->layers->save(
 			userId: self::READER,
 			dashboardId: self::DASHBOARD_ID,
-			overrides: [3 => ['sortOrder' => 0]],
-			hide: [2],
+			arrangement: ['overrides' => [3 => ['sortOrder' => 0]], 'hidden' => [2]],
 			placements: $this->dashboardOfThree()
 		);
 		$this->assertTrue(
@@ -432,8 +427,7 @@ class DashboardServicePersonalLayerReadTest extends TestCase {
 		$this->layers->save(
 			userId: self::READER,
 			dashboardId: self::DASHBOARD_ID,
-			overrides: [3 => ['sortOrder' => 0]],
-			hide: [2],
+			arrangement: ['overrides' => [3 => ['sortOrder' => 0]], 'hidden' => [2]],
 			placements: $this->dashboardOfThree()
 		);
 

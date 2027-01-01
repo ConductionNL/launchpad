@@ -113,19 +113,17 @@ class ExpiredLocksCategory implements CleanupCategoryInterface {
 	/**
 	 * Delete stale lock rows (or simulate under transaction rollback).
 	 *
-	 * The orchestrator wraps the call in a transaction when
-	 * `$dryRun=true`, so this implementation can use the same
+	 * The orchestrator wraps the call in a transaction for
+	 * a dry run, so this implementation can use the same
 	 * delete-everything path for both modes — the rollback handles the
 	 * "do nothing" promise.
-	 *
-	 * @param bool $dryRun True for dry-run.
 	 *
 	 * @return int The number of rows deleted (or that would be).
 	 *
 	 * @spec openspec/specs/orphaned-data-cleanup/spec.md
 	 */
 	#[\Override]
-	public function purge(bool $dryRun = false): int {
+	public function purge(): int {
 		return $this->lockMapper->deleteAllExpired();
 	}//end purge()
 }//end class

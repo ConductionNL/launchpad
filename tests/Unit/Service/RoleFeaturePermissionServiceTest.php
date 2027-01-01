@@ -238,6 +238,21 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$this->assertSame(expected: ['activity'], actual: $result);
 	}//end testDenyWinsOverAllow()
 
+	public function testDeniesAccumulateAcrossGroupsAndOverlappingAllowsCollapse(): void {
+		$this->withUserGroups(userId: 'alice', groupIds: ['employees', 'managers', 'security']);
+		$this->adminSettings->method('getGroupOrder')
+			->willReturn(value: ['employees', 'managers', 'security']);
+		$this->permMapper->method('findByGroupIds')
+			->willReturn(value: [
+				$this->makePerm(groupId: 'employees', allowed: ['a', 'b'], denied: ['a']),
+				$this->makePerm(groupId: 'managers', allowed: ['b', 'c']),
+				$this->makePerm(groupId: 'security', allowed: [], denied: ['c']),
+			]);
+
+		$result = $this->service->getAllowedWidgetIds(userId: 'alice');
+		$this->assertSame(expected: ['b'], actual: $result);
+	}//end testDeniesAccumulateAcrossGroupsAndOverlappingAllowsCollapse()
+
 	public function testFallbackToDefaultGroupWhenNoGroupOrderMatch(): void {
 		$this->withUserGroups(userId: 'alice', groupIds: ['unmapped']);
 		$this->adminSettings->method('getGroupOrder')
@@ -388,12 +403,15 @@ class RoleFeaturePermissionServiceTest extends TestCase {
 		$rld->setGridHeight(5);
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$rld->setSortOrder(0);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$rld->setIsCompulsory(1);
 
 		$this->defaultMapper->method('findByGroupId')
 			->willReturn(value: [$rld]);
 
 		$this->placementMapper->expects($this->once())
-			->method('insert');
+			->method('insert')
+			->with($this->callback(static fn (WidgetPlacement $p): bool => $p->getIsCompulsory() === 1));
 
 		$created = $this->service->seedLayoutFromRoleDefaults(
 			userId: 'alice',

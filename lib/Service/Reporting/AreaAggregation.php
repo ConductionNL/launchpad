@@ -142,29 +142,38 @@ class AreaAggregation {
 	 * @return bool
 	 */
 	private function inPeriod(array $row, array $query): bool {
-		$from  = $query['from'];
-		$until = $query['until'];
-		if ($query['date'] === null || ($from === null && $until === null)) {
+		if ($query['date'] === null || ($query['from'] === null && $query['until'] === null)) {
 			return true;
 		}
 
-		$raw = $this->read(row: $row, path: $query['date']);
-		if (is_string($raw) === false || trim($raw) === '') {
+		$date = $this->dateOf(row: $row, path: $query['date']);
+		if ($date === null) {
 			return false;
+		}
+
+		return ($query['from'] === null || $date >= $query['from']) && ($query['until'] === null || $date < $query['until']);
+	}//end inPeriod()
+
+	/**
+	 * A row's date at a dot path, or null when it is missing or unreadable.
+	 *
+	 * @param array<string, mixed> $row  The object.
+	 * @param string               $path The date's dot path.
+	 *
+	 * @return DateTimeImmutable|null
+	 */
+	private function dateOf(array $row, string $path): ?DateTimeImmutable {
+		$raw = $this->read(row: $row, path: $path);
+		if (is_string($raw) === false || trim($raw) === '') {
+			return null;
 		}
 
 		try {
-			$date = new DateTimeImmutable($raw);
+			return new DateTimeImmutable($raw);
 		} catch (Exception) {
-			return false;
+			return null;
 		}
-
-		if ($from !== null && $date < $from) {
-			return false;
-		}
-
-		return ($until === null || $date < $until);
-	}//end inPeriod()
+	}//end dateOf()
 
 	/**
 	 * Read a dot path from a row.

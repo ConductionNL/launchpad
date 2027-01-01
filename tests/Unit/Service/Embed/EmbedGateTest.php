@@ -20,6 +20,9 @@ declare(strict_types=1);
 namespace Unit\Service\Embed;
 
 use OCA\LaunchPad\Entity\EmbedToken;
+use OCA\LaunchPad\Entity\EmbedTokenLimits;
+use OCA\LaunchPad\Entity\EmbedTokenRevocation;
+use OCA\LaunchPad\Entity\EmbedTokenStamps;
 use OCA\LaunchPad\Exception\EmbedRefusalException;
 use OCA\LaunchPad\Exception\InvalidTokenException;
 use OCA\LaunchPad\Exception\TokenExpiredException;
@@ -36,6 +39,9 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(EmbedGate::class)]
 #[CoversClass(EmbedRefusalException::class)]
+#[UsesClass(EmbedTokenLimits::class)]
+#[UsesClass(EmbedTokenRevocation::class)]
+#[UsesClass(EmbedTokenStamps::class)]
 #[UsesClass(EmbedToken::class)]
 #[UsesClass(JoseEncoding::class)]
 #[UsesClass(ScopeEnforcementService::class)]
@@ -93,6 +99,7 @@ class EmbedGateTest extends TestCase {
 			$refusal->body
 		);
 		$this->assertSame('', $refusal->tokenId);
+		$this->assertSame(['WWW-Authenticate' => 'Bearer'], $refusal->headers);
 	}//end testAMissingTokenIsA401NamingBothForms()
 
 	public function testAnExpiredTokenIsA401WithTheChallengeAndItsGenuineId(): void {

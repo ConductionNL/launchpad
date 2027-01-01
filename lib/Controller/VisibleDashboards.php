@@ -4,8 +4,8 @@
  * VisibleDashboards
  *
  * The visible-dashboard list the Workspace render reads once: resolving the
- * opened dashboard can hand a first-time user their copy of an admin template
- * (REQ-TMPL-019), which a list read before it does not hold.
+ * opened dashboard can create a dashboard for a first-time user
+ * (REQ-DASH-018), which a list read before it does not hold.
  *
  * @category Controller
  * @package  OCA\LaunchPad\Controller
@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-019-a-member-is-shown-their-template-on-the-first-visit
+ * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ namespace OCA\LaunchPad\Controller;
 /**
  * Keeps the visible list when it holds the opened dashboard, else reads it again.
  *
- * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-019-a-member-is-shown-their-template-on-the-first-visit
+ * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
  */
 final class VisibleDashboards {
 
@@ -42,7 +42,7 @@ final class VisibleDashboards {
 	 *
 	 * @return array The list as given when it holds the opened dashboard (or nothing opened), else a new read.
 	 *
-	 * @spec openspec/specs/admin-templates/spec.md#requirement-req-tmpl-019-a-member-is-shown-their-template-on-the-first-visit
+	 * @spec openspec/specs/dashboards/spec.md#requirement-req-dash-018-active-dashboard-resolution-chain-multi-scope
 	 */
 	public static function holding(array $visible, ?array $active, callable $read): array {
 		if ($active === null) {

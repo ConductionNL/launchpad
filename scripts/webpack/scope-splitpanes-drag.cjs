@@ -1,4 +1,4 @@
-/**
+/*!
  * Webpack loader for splitpanes/dist/splitpanes.css (imported by
  * @nextcloud/vue's NcAppContent): its drag rule `:has(.splitpanes--dragging)`
  * has no subject, so every element on the page is a `:has()` subject and every

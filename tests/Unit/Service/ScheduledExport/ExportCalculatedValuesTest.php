@@ -133,4 +133,37 @@ class ExportCalculatedValuesTest extends TestCase {
 		$this->assertEqualsCanonicalizing(expected: ['x', 'y'], actual: array_keys($values['a']));
 		$this->assertEquals(expected: 4, actual: $values['a']['y']);
 	}//end testAReferenceToAnUnknownFieldAddsNoValue()
+
+	/**
+	 * A field of another widget reads that widget's calculated value, not only its data.
+	 *
+	 * @return void
+	 */
+	public function testAFieldReadsAnotherWidgetsCalculatedValue(): void {
+		$half    = self::binary(op: '/', left: self::field(path: 'total'), right: self::number(value: 2));
+		$widgets = [
+			['id' => 'b', 'calculatedFields' => [['name' => 'copy', 'compiledExpression' => self::field(path: 'half', source: 'widget:a')]]],
+			['id' => 'a', 'calculatedFields' => [['name' => 'half', 'compiledExpression' => $half]]],
+		];
+
+		$values = (new ExportCalculatedValues())->values(widgets: $widgets, dataById: ['a' => ['total' => 8, 'half' => 99]]);
+
+		$this->assertSame(expected: ['b' => ['copy' => 4], 'a' => ['half' => 4]], actual: $values);
+	}//end testAFieldReadsAnotherWidgetsCalculatedValue()
+
+	/**
+	 * The evaluation moment given to values() is the one now() reads.
+	 *
+	 * @return void
+	 */
+	public function testTheGivenMomentIsWhatNowReads(): void {
+		$widgets = [['id' => 'a', 'calculatedFields' => [['name' => 'at', 'compiledExpression' => ['type' => 'call', 'name' => 'now', 'args' => []]]]]];
+		$sut     = new ExportCalculatedValues();
+
+		$first  = $sut->values(widgets: $widgets, dataById: ['a' => []], nowMs: 1700000000000);
+		$second = $sut->values(widgets: $widgets, dataById: ['a' => []], nowMs: 1800000000000);
+
+		$this->assertStringStartsWith(prefix: '2023-11-14', string: (string) $first['a']['at']);
+		$this->assertStringStartsWith(prefix: '2027-01-15', string: (string) $second['a']['at']);
+	}//end testTheGivenMomentIsWhatNowReads()
 }//end class

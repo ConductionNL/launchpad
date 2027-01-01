@@ -1,4 +1,4 @@
-/*
+/*!
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
@@ -34,6 +34,7 @@ import {
 	enterEditMode,
 	MORE_MENU,
 } from './support/dashboardSwitcher.ts'
+import { entranceSettled } from './support/gridMotion.ts'
 import { chooseAndAdd } from './support/widgetPicker.ts'
 
 const ADMIN = {
@@ -106,6 +107,11 @@ test('a section heading heads a group', async ({ page }) => {
 	const line = heading.locator('.lp-section-heading__description')
 	await expect(title).toHaveText('Samenwerken')
 	await expect(line).toHaveText('De tegels van het team')
+	// The edit-mode Save leaves edit mode, and the grid enters again.
+	await expect(
+		page.locator('.launchpad-grid-item--motion', { has: heading }),
+	).toHaveCount(1)
+	await entranceSettled(page)
 	const titleBox = await title.boundingBox()
 	const lineBox = await line.boundingBox()
 	expect(lineBox!.y, 'the line sits below the heading').toBeGreaterThanOrEqual(

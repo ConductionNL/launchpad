@@ -44,6 +44,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Db\DashboardVersion::class)]
 #[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotFields::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Versions\SnapshotDebounce::class)]
 class DashboardSnapshotGoldenTest extends TestCase {
 
 	private const FIXTURE = __DIR__.'/fixtures/dashboard-snapshot.json';

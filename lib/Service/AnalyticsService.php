@@ -77,20 +77,6 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	public const DEFAULT_RETENTION_DAYS = 365;
 
 	/**
-	 * Minimum retention window in days (REQ-ANLT-009).
-	 *
-	 * @var int
-	 */
-	public const MIN_RETENTION_DAYS = 30;
-
-	/**
-	 * Maximum retention window in days (REQ-ANLT-009).
-	 *
-	 * @var int
-	 */
-	public const MAX_RETENTION_DAYS = 3650;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param DashboardViewMapper $viewMapper Aggregate-row mapper.
@@ -248,6 +234,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 	 *
 	 * @return bool `true` when an event was recorded, `false` when
 	 *              the call was short-circuited.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) UniqueViewerDedup::utcDateFor is a pure clock-to-date function the dedup layer shares.
 	 *
 	 * @spec openspec/specs/dashboard-view-analytics/spec.md
 	 */
@@ -441,23 +429,29 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			endDate: $endDate
 		);
 
-		$nameByUuid = [];
-		$output = [];
-		$output[] = self::csvLine(
-			cells: [
-				'dashboardUuid',
-				'dashboardName',
-				'viewBucket',
-				'viewCount',
-				'uniqueViewerCount',
-			]
-		);
+		$output = [
+			self::csvLine(cells: ['dashboardUuid', 'dashboardName', 'viewBucket', 'viewCount', 'uniqueViewerCount']),
+			...$this->csvDataLines(rows: $rows),
+		];
 
+		return implode(separator: "\r\n", array: $output) . "\r\n";
+	}//end generateCsvExport()
+
+	/**
+	 * The CSV lines of the view rows, each with the dashboard name looked up once.
+	 *
+	 * @param iterable $rows The view rows.
+	 *
+	 * @return string[] The lines.
+	 */
+	private function csvDataLines(iterable $rows): array {
+		$nameByUuid = [];
+		$lines = [];
 		foreach ($rows as $row) {
 			$uuid = (string)$row->getDashboardUuid();
 			$nameByUuid[$uuid] ??= $this->dashboardName(uuid: $uuid);
 
-			$output[] = self::csvLine(
+			$lines[] = self::csvLine(
 				cells: [
 					$uuid,
 					$nameByUuid[$uuid],
@@ -468,8 +462,8 @@ class AnalyticsService implements AnalyticsServiceInterface {
 			);
 		}
 
-		return implode(separator: "\r\n", array: $output) . "\r\n";
-	}//end generateCsvExport()
+		return $lines;
+	}//end csvDataLines()
 
 	/**
 	 * The name of a dashboard; empty when it no longer exists.

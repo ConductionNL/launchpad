@@ -34,9 +34,12 @@ use PHPUnit\Framework\TestCase;
  * Tests for the default app toggle in the admin settings.
  */
 #[CoversClass(AdminSettingsService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingValueChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingsReader::class)]
 #[UsesClass(AdminSettingKey::class)]
 #[UsesClass(TileLaunchSettings::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\StoredAdminSettings::class)]
 class AdminSettingsDefaultAppTest extends TestCase {
 
 	/**

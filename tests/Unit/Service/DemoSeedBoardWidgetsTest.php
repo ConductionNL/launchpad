@@ -325,6 +325,39 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	}//end testTheManagementBoardShowsItsConnections()
 
 	/**
+	 * "Uitgaven per afdeling" sums shillinq's supplier invoices per department
+	 * in euros (the register keeps cents), and its reader may read them.
+	 *
+	 * @return void
+	 */
+	public function testTheManagementBoardChartsSpendFromShillinq(): void {
+		$this->assertSame(expected: [], actual: self::placementsOf(type: 'spend-analytics'));
+
+		$seed  = self::seed();
+		$spend = null;
+		foreach ($seed['dashboards'] as $dashboard) {
+			foreach ($dashboard['widgets'] as $widget) {
+				if (($widget['customTitle'] ?? '') === 'Uitgaven per afdeling') {
+					$this->assertSame(expected: 'LpManagement', actual: $dashboard['board']);
+					$spend = $widget;
+				}
+			}
+		}
+
+		$this->assertNotNull(actual: $spend);
+		$this->assertSame(expected: 'chart', actual: $spend['widgetId']);
+		$source = $spend['content']['dataSource'];
+		$this->assertSame(expected: ['shillinq', 'SupplierInvoice'], actual: [$source['register'], $source['schema']]);
+		$this->assertSame(expected: ['field' => 'costCenter', 'metric' => 'sum', 'metricField' => 'totalExclVat'], actual: array_intersect_key($source['groupBy'], array_flip(['field', 'metric', 'metricField'])));
+		$this->assertSame(expected: 100, actual: $spend['content']['props']['valueFormat']['divisor']);
+		$this->assertStringStartsWith(prefix: 'Inkoopfacturen', string: $spend['content']['footnote']);
+
+		$hanneke = array_values(array_filter($seed['users'], static fn (array $user): bool => $user['id'] === 'hanneke'))[0];
+		$this->assertContains(needle: 'shillinq_auditor', haystack: $hanneke['groups']);
+		$this->assertContains(needle: 'shillinq_auditor', haystack: array_column($seed['groups'], 'id'));
+	}//end testTheManagementBoardChartsSpendFromShillinq()
+
+	/**
 	 * The shared boards draw their widget cards without an Actions menu, as
 	 * the personal ones do.
 	 *
@@ -363,16 +396,47 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 				$this->assertSame(expected: 'stat', actual: $child['type'] ?? null);
 				// The container's inner grid has four columns (REQ-CONT-002).
 				$this->assertSame(expected: 1, actual: $child['gridWidth']);
-				$this->assertLessThan(4, actual: $child['gridX']);
+				$this->assertLessThan(maximum: 4, actual: $child['gridX']);
 				// A dossiq case carries the role of its status (statusType.role), the same for every case type.
-				$this->assertContains(
-					needle: $child['content']['source']['filter']['statusRole'] ?? null,
-					haystack: ['intake', 'pending-info', 'in-progress', 'review', 'closed', 'stranded']
-				);
+				$role = $child['content']['source']['filter']['statusRole'] ?? null;
+				if ($role !== null) {
+					$this->assertContains(
+						needle: $role,
+						haystack: ['intake', 'pending-info', 'in-progress', 'review', 'closed', 'stranded']
+					);
+				}
 				$this->assertArrayNotHasKey(key: 'widgetId', array: $child);
 			}
 		}
 	}//end testContainerChildrenNameTheirType()
+
+	/**
+	 * The management board's four permit tiles read the facts a dossiq case
+	 * carries: every application, the decided ones, the ones decided within
+	 * the term and the average turnaround in days.
+	 *
+	 * @return void
+	 */
+	public function testPermitTilesReadTheCaseFacts(): void {
+		$tiles = [];
+		foreach (self::placementsOf(type: 'container') as $container) {
+			foreach ($container['content']['placements'] as $child) {
+				$tiles[$child['content']['label']] = $child['content']['source'];
+			}
+		}
+
+		$this->assertSame(expected: ['Aanvragen', 'Afgehandeld', 'Binnen de termijn', 'Doorlooptijd'], actual: array_keys($tiles));
+		$this->assertSame(expected: 'count', actual: $tiles['Aanvragen']['metric']);
+		$this->assertSame(expected: [], actual: $tiles['Aanvragen']['filter']);
+		$this->assertSame(expected: 'startDate', actual: $tiles['Aanvragen']['periodField']);
+		$this->assertSame(expected: ['statusRole' => 'closed'], actual: $tiles['Afgehandeld']['filter']);
+		$this->assertSame(expected: ['decidedWithinTerm' => true], actual: $tiles['Binnen de termijn']['filter']);
+		$this->assertSame(expected: 'avg', actual: $tiles['Doorlooptijd']['metric']);
+		$this->assertSame(expected: 'turnaroundDays', actual: $tiles['Doorlooptijd']['field']);
+		foreach (['Afgehandeld', 'Binnen de termijn', 'Doorlooptijd'] as $decided) {
+			$this->assertSame(expected: 'endDate', actual: $tiles[$decided]['periodField'], message: $decided);
+		}
+	}//end testPermitTilesReadTheCaseFacts()
 
 	/**
 	 * The management board's 'Permits this month' counts follow the
@@ -384,7 +448,7 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 	public function testContainerStatsFollowThePeriod(): void {
 		foreach (self::placementsOf(type: 'container') as $container) {
 			foreach ($container['content']['placements'] as $child) {
-				$this->assertSame(expected: 'startDate', actual: $child['content']['source']['periodField'] ?? null);
+				$this->assertContains(needle: $child['content']['source']['periodField'] ?? null, haystack: ['startDate', 'endDate']);
 			}
 		}
 	}//end testContainerStatsFollowThePeriod()
@@ -459,4 +523,40 @@ class DemoSeedBoardWidgetsTest extends TestCase {
 		$this->assertArrayHasKey(key: 'Verjaardagen', array: $seen);
 		$this->assertArrayHasKey(key: 'Vind een collega op expertise', array: $seen);
 	}//end testListPeoplePlacementsHaveNoSearchBox()
+	/**
+	 * A markdown table in a text widget a third of the board wide fits its
+	 * widget: no cell is longer than a narrow column holds, in Dutch or in
+	 * English, so the last column is not clipped (the opening hours on LpToday).
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-010-demo-seed-of-the-boards
+	 *
+	 * @return void
+	 */
+	public function testNarrowTextTablesFitTheirWidget(): void {
+		$english = json_decode(json: (string)file_get_contents(self::SEED), associative: true);
+		$tables  = 0;
+		foreach ([self::seed(), $english] as $seed) {
+			foreach ($seed['dashboards'] as $dashboard) {
+				foreach ($dashboard['widgets'] as $widget) {
+					if (($widget['widgetId'] ?? null) !== 'text' || (int)($widget['gridWidth'] ?? 12) > 4) {
+						continue;
+					}
+
+					preg_match_all('/^\|(.+)\|$/m', (string)($widget['content']['text'] ?? ''), $rows);
+					foreach ($rows[1] as $row) {
+						$tables++;
+						foreach (explode('|', $row) as $cell) {
+							$this->assertLessThanOrEqual(
+								maximum: 12,
+								actual: mb_strlen(trim($cell)),
+								message: ($widget['customTitle'] ?? '').': "'.trim($cell).'" is too wide for a narrow table'
+							);
+						}
+					}
+				}
+			}
+		}
+
+		$this->assertGreaterThan(minimum: 0, actual: $tables);
+	}//end testNarrowTextTablesFitTheirWidget()
 }//end class

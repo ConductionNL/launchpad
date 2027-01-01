@@ -162,7 +162,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 			return $this->cards->noAccess(link: $referenceText);
 		}
 
-		return $this->cards->card(link: $referenceText, dashboard: $dashboard, public: false);
+		return $this->cards->card(link: $referenceText, dashboard: $dashboard);
 	}//end resolveReference()
 
 	/**
@@ -190,7 +190,7 @@ class LaunchPadReferenceProvider extends ADiscoverableReferenceProvider implemen
 			return $this->cards->noAccess(link: $referenceText);
 		}
 
-		return $this->cards->card(link: $referenceText, dashboard: $dashboard, public: true);
+		return $this->cards->publicCard(link: $referenceText, dashboard: $dashboard);
 	}//end resolveReferencePublic()
 
 	/**

@@ -26,9 +26,9 @@ namespace OCA\LaunchPad\Reference;
 
 use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\Dashboard;
+use OCA\LaunchPad\Search\DashboardSubline;
 use OCP\Collaboration\Reference\IReference;
 use OCP\Collaboration\Reference\Reference;
-use OCP\IGroupManager;
 use OCP\IL10N;
 use OCP\IURLGenerator;
 use OCP\IUserManager;
@@ -59,57 +59,84 @@ class DashboardReferenceCards {
 	/**
 	 * Constructor.
 	 *
-	 * @param IURLGenerator $urlGenerator Builds the icon URL.
-	 * @param IFactory      $l10nFactory  Launchpad's translations.
-	 * @param IUserManager  $userManager  The owner's display name.
-	 * @param IGroupManager $groupManager The group's display name.
+	 * @param IURLGenerator    $urlGenerator Builds the icon URL.
+	 * @param IFactory         $l10nFactory  Launchpad's translations.
+	 * @param IUserManager     $userManager  The owner's display name.
+	 * @param DashboardSubline $subline      The group line search results use.
 	 */
 	public function __construct(
 		private readonly IURLGenerator $urlGenerator,
 		private readonly IFactory $l10nFactory,
 		private readonly IUserManager $userManager,
-		private readonly IGroupManager $groupManager,
+		private readonly DashboardSubline $subline,
 	) {
 	}//end __construct()
 
 	/**
-	 * The card of a dashboard the viewer may see. A public card names no
-	 * owner or group.
+	 * The card of a dashboard the viewer may see, naming its owner or group.
 	 *
 	 * @param string    $link      The link as given.
 	 * @param Dashboard $dashboard The dashboard.
-	 * @param bool      $public    Whether an anonymous reader resolves it.
 	 *
 	 * @return IReference The card.
 	 *
 	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
-	public function card(string $link, Dashboard $dashboard, bool $public): IReference {
-		$l10n = $this->l10nFactory->get(app: Application::APP_ID);
-		$title = (string)$dashboard->getName();
-		$line = $l10n->t('Launchpad dashboard');
-		if ($public === false) {
-			$line = $this->detailLine(dashboard: $dashboard, l10n: $l10n);
-		}
-
+	public function card(string $link, Dashboard $dashboard): IReference {
 		$reference = new Reference(reference: $link);
-		$reference->setTitle(title: $title);
-		$reference->setDescription(description: $line);
+		$reference->setDescription(
+			description: $this->detailLine(dashboard: $dashboard, l10n: $this->l10nFactory->get(app: Application::APP_ID))
+		);
+
+		return $this->withDashboard(reference: $reference, dashboard: $dashboard);
+	}//end card()
+
+	/**
+	 * The card of a public dashboard for an anonymous reader; it names no
+	 * owner or group.
+	 *
+	 * @param string    $link      The link as given.
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return IReference The card.
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-003-public-pages-resolve-only-public-dashboards
+	 */
+	public function publicCard(string $link, Dashboard $dashboard): IReference {
+		$reference = new Reference(reference: $link);
+		$reference->setDescription(description: $this->l10nFactory->get(app: Application::APP_ID)->t('Launchpad dashboard'));
+
+		return $this->withDashboard(reference: $reference, dashboard: $dashboard);
+	}//end publicCard()
+
+	/**
+	 * Fill a card whose id is the link and whose description is set: the
+	 * dashboard's name, Launchpad's icon, the link and the rich object.
+	 *
+	 * @param Reference $reference The card so far.
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return IReference The card.
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
+	 */
+	private function withDashboard(Reference $reference, Dashboard $dashboard): IReference {
+		$reference->setTitle(title: (string)$dashboard->getName());
 		$reference->setImageUrl(imageUrl: $this->iconUrl());
-		$reference->setUrl(url: $link);
+		$reference->setUrl(url: $reference->getId());
 		$reference->setRichObject(
 			type: self::DASHBOARD_TYPE,
 			richObject: [
 				'id'          => (string)$dashboard->getUuid(),
-				'name'        => $title,
-				'description' => $line,
-				'url'         => $link,
-				'icon_url'    => $this->iconUrl(),
+				'name'        => $reference->getTitle(),
+				'description' => $reference->getDescription(),
+				'url'         => $reference->getId(),
+				'icon_url'    => $reference->getImageUrl(),
 			]
 		);
 
 		return $reference;
-	}//end card()
+	}//end withDashboard()
 
 	/**
 	 * The "No access" card: a translated title, the link as given and the
@@ -155,24 +182,18 @@ class DashboardReferenceCards {
 	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	private function detailLine(Dashboard $dashboard, IL10N $l10n): string {
-		$groupId = (string)$dashboard->getGroupId();
-		if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED && $groupId !== '' && $groupId !== Dashboard::DEFAULT_GROUP_ID) {
-			$group = $this->groupManager->get(gid: $groupId);
-			$name = $groupId;
-			if ($group !== null && $group->getDisplayName() !== '') {
-				$name = $group->getDisplayName();
-			}
-
-			return $l10n->t('Group dashboard of %s', [$name]);
+		$ownerId = (string)$dashboard->getUserId();
+		if ($dashboard->getType() === Dashboard::TYPE_GROUP_SHARED) {
+			return $this->subline->forDashboard(dashboard: $dashboard, source: Dashboard::SOURCE_GROUP, l10n: $l10n)
+				?? $l10n->t('Launchpad dashboard');
 		}
 
-		$ownerId = (string)$dashboard->getUserId();
 		if ($ownerId === '') {
 			return $l10n->t('Launchpad dashboard');
 		}
 
-		$owner = $this->userManager->getDisplayName(uid: $ownerId);
-		if ($owner === null || $owner === '') {
+		$owner = (string)$this->userManager->getDisplayName(uid: $ownerId);
+		if ($owner === '') {
 			$owner = $ownerId;
 		}
 

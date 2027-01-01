@@ -28,10 +28,12 @@ use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\PublicShare;
 use OCA\LaunchPad\Db\PublicShareMapper;
+use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Reference\DashboardLinkParser;
 use OCA\LaunchPad\Reference\DashboardReferenceAccess;
 use OCA\LaunchPad\Reference\DashboardReferenceCards;
 use OCA\LaunchPad\Reference\LaunchPadReferenceProvider;
+use OCA\LaunchPad\Search\DashboardSubline;
 use OCA\LaunchPad\Service\DashboardService;
 use OCA\LaunchPad\Service\PermissionService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -110,7 +112,11 @@ class LaunchPadReferenceProviderTest extends TestCase {
 				urlGenerator: $urls,
 				l10nFactory: $l10nFactory,
 				userManager: $users,
-				groupManager: $this->groupManager
+				subline: new DashboardSubline(
+					userManager: $users,
+					groupManager: $this->groupManager,
+					placementMapper: $this->createStub(WidgetPlacementMapper::class)
+				)
 			),
 			userSession: $this->userSession,
 			l10nFactory: $l10nFactory

@@ -98,6 +98,9 @@ class PublicShareService {
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper (public render).
 	 * @param PlacementReader|null $reader The published version's widgets (publication-is-a-version REQ-PUB-003).
 	 * @param IEventDispatcher|null $events Announces a changed public link, so cached reference cards are dropped.
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nine collaborators plus the optional event dispatcher
+	 *     that announces changed public links; each is a distinct Nextcloud service the share flows use.
 	 */
 	public function __construct(
 		private readonly PublicShareMapper $shareMapper,
@@ -147,10 +150,7 @@ class PublicShareService {
 		$this->applyPassword(share: $share, password: $password);
 		$this->applyExpiry(share: $share, expiresAt: $expiresAt);
 
-		$saved = $this->storeShare(share: $share, dashboardUuid: $dashboardUuid);
-		$this->announceChanged(dashboard: $dashboard);
-
-		return $saved;
+		return $this->storeShare(share: $share, dashboard: $dashboard);
 	}//end createPublicShare()
 
 	/**
@@ -249,22 +249,26 @@ class PublicShareService {
 	}//end parseExpiry()
 
 	/**
-	 * Insert the new share and log its creation.
+	 * Insert the new share, log its creation and announce the changed
+	 * public links.
 	 *
-	 * @param PublicShare $share         The new share.
-	 * @param string      $dashboardUuid Dashboard UUID.
+	 * @param PublicShare $share     The new share.
+	 * @param Dashboard   $dashboard The shared dashboard.
 	 *
 	 * @return PublicShare The stored share.
 	 *
 	 * @throws RuntimeException When the share cannot be stored.
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
-	private function storeShare(PublicShare $share, string $dashboardUuid): PublicShare {
+	private function storeShare(PublicShare $share, Dashboard $dashboard): PublicShare {
 		$saved = $this->insertShare(share: $share);
 
 		$this->logger->debug(
-			message: sprintf('launchpad: public share created for dashboard %s', $dashboardUuid),
+			message: sprintf('launchpad: public share created for dashboard %s', (string)$share->getDashboardUuid()),
 			context: ['app' => 'launchpad']
 		);
+		$this->announceChanged(dashboard: $dashboard);
 
 		return $saved;
 	}//end storeShare()
@@ -342,15 +346,8 @@ class PublicShareService {
 			dashboardUuid: $dashboardUuid
 		);
 
-		$found = false;
-		foreach ($shares as $s) {
-			if ($s->getId() === $shareId) {
-				$found = true;
-				break;
-			}
-		}
-
-		if ($found === false) {
+		$ids = array_map(callback: static fn (PublicShare $share): int => (int)$share->getId(), array: $shares);
+		if (in_array(needle: $shareId, haystack: $ids, strict: true) === false) {
 			throw new ShareNotFoundException();
 		}
 

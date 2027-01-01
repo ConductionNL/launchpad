@@ -309,12 +309,7 @@ class Registrations {
 		// Surface dashboards, widget content, and metadata values in
 		// Nextcloud's unified search (Ctrl+K). REQ-SRCH-001.
 		$context->registerSearchProvider(class: LaunchPadSearchProvider::class);
-
-		// Dashboard links resolve to reference cards; the Smart Picker entry searches the provider above.
-		$context->registerReferenceProvider(class: LaunchPadReferenceProvider::class);
-		foreach ([DashboardChangedEvent::class, DashboardAudienceChangedEvent::class, DashboardDeletedEvent::class] as $event) {
-			$context->registerEventListener(event: $event, listener: ReferenceCacheListener::class);
-		}
+		$this->registerReferences(context: $context);
 
 		// The user's news feeds and links on Nextcloud's own dashboard
 		// (REQ-NEWS-001, REQ-LNKS-001).
@@ -336,6 +331,24 @@ class Registrations {
 			listener: PublicStartRedirectListener::class
 		);
 	}//end registerIntegrations()
+
+	/**
+	 * Dashboard links resolve to reference cards, and the Smart Picker entry
+	 * searches the unified search provider; a dashboard's cards are dropped
+	 * when it is saved, shared differently or deleted.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
+	 */
+	private function registerReferences(IRegistrationContext $context): void {
+		$context->registerReferenceProvider(class: LaunchPadReferenceProvider::class);
+		foreach ([DashboardChangedEvent::class, DashboardAudienceChangedEvent::class, DashboardDeletedEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: ReferenceCacheListener::class);
+		}
+	}//end registerReferences()
 
 	/**
 	 * Wire the store service (ADR-080).

@@ -1153,8 +1153,7 @@ class DashboardService {
 
 		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
 		// Shared dashboards announce a save, at most once a day (#713).
-		$this->outlets->activity?->updated(dashboard: $saved, actor: $userId);
-		$this->announceChanged(dashboard: $saved);
+		$this->announceSaved(dashboard: $saved, actor: $userId);
 
 		return $saved;
 	}//end updateDashboard()
@@ -1664,8 +1663,7 @@ class DashboardService {
 
 		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
 		// The group hears about a save, at most once a day (#713).
-		$this->outlets->activity?->updated(dashboard: $saved, actor: $actorUserId);
-		$this->announceChanged(dashboard: $saved);
+		$this->announceSaved(dashboard: $saved, actor: $actorUserId);
 
 		return $saved;
 	}//end updateGroupShared()
@@ -3994,19 +3992,22 @@ class DashboardService {
 	}//end announceAudience()
 
 	/**
-	 * Announce a saved dashboard, so its cached reference cards are dropped.
+	 * Announce a saved dashboard: to its audience through the activity
+	 * stream, and to the reference cache, so its cards are dropped.
 	 *
 	 * @param Dashboard $dashboard The saved dashboard.
+	 * @param string    $actor     Who saved it.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
-	private function announceChanged(Dashboard $dashboard): void {
+	private function announceSaved(Dashboard $dashboard, string $actor): void {
+		$this->outlets->activity?->updated(dashboard: $dashboard, actor: $actor);
 		$this->outlets->eventDispatcher?->dispatchTyped(
 			new DashboardChangedEvent(dashboardUuid: (string)$dashboard->getUuid(), dashboardId: (int)$dashboard->getId())
 		);
-	}//end announceChanged()
+	}//end announceSaved()
 
 	/**
 	 * Seed the default widget bundle on a freshly-created dashboard.

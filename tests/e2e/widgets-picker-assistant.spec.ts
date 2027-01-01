@@ -22,6 +22,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e widgets::ask-the-assistant
+ *   @e2e widgets::the-assistant-line-still-proposes-a-card
  *   @e2e widgets::no-assistant
  *
  * @spec openspec/specs/widgets/spec.md#requirement-the-assistant-line-req-wdg-045
@@ -208,6 +209,7 @@ test('without an assistant the picker shows no assistant line', async ({
 })
 
 // @e2e widgets::ask-the-assistant
+// @e2e widgets::the-assistant-line-still-proposes-a-card
 test('asking the assistant proposes Case system and Place it like this opens the tile form with it ticked, which places a one-cell tile', async ({
 	browser,
 }) => {

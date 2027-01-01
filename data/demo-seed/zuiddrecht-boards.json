@@ -42,6 +42,10 @@
 		{
 			"id": "launchpad-beheer",
 			"name": "Launchpad beheer"
+		},
+		{
+			"id": "shillinq_auditor",
+			"name": "Shillinq auditors"
 		}
 	],
 	"users": [
@@ -126,7 +130,8 @@
 			"groups": [
 				"directie",
 				"bedrijfsvoering",
-				"medewerkers"
+				"medewerkers",
+				"shillinq_auditor"
 			]
 		},
 		{
@@ -378,6 +383,7 @@
 			"Checklist omgevingsvergunning.xlsx",
 			"Planning Havenpark Q4.xlsx"
 		],
+		"ageHomeFiles": {"_note": "Nextcloud copies its skeleton files into a home at first login with that moment's time; dated back, the shared Vergunningen files lead Continue where you were.", "users": ["pieter", "hanneke", "marieke"], "to": "-60 days"},
 		"modified": {
 			"Besluit kapvergunning Molenweg 4.docx": "today 10:12",
 			"Advies welstand Havenpark.pdf": "-3 days 11:40",
@@ -1051,7 +1057,7 @@
 					"showTitle": 1,
 					"customTitle": "Working at the city office",
 					"content": {
-						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Building | Reception |\n|---|---|---|\n| Mon to Thu | 07:00–19:00 | 08:00–17:30 |\n| Friday | 07:00–17:00 | 08:00–16:00 |\n| Saturday | 09:00–12:00 | Closed |\n\nOn Saturday only Civil affairs is open.",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -1084,7 +1090,7 @@
 								]
 							},
 							{
-								"title": "Cards",
+								"title": "Maps",
 								"links": [
 									{
 										"label": "Land Registry BAG viewer",
@@ -1410,7 +1416,7 @@
 								]
 							},
 							{
-								"title": "Cards",
+								"title": "Maps",
 								"links": [
 									{
 										"label": "Land Registry BAG viewer",
@@ -2035,7 +2041,7 @@
 					"showTitle": 1,
 					"customTitle": "Working at the city office",
 					"content": {
-						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Open | Reception |\n|---|---|---|\n| Monday to Thursday | 07:00 to 19:00 | 08:00 to 17:30 |\n| Friday | 07:00 to 17:00 | 08:00 to 16:00 |\n| Saturday | 09:00 to 12:00, Civil affairs only | |",
+						"text": "**Flexible desks**\n\n- Book a desk through the Workplace app, by the evening before at the latest.\n- A quiet desk on the 3rd floor is only for focused work.\n- Leave the desk empty at 17:30.\n\n**Building opening hours**\n\n| Day | Building | Reception |\n|---|---|---|\n| Mon to Thu | 07:00–19:00 | 08:00–17:30 |\n| Friday | 07:00–17:00 | 08:00–16:00 |\n| Saturday | 09:00–12:00 | Closed |\n\nOn Saturday only Civil affairs is open.",
 						"fontSize": "14px",
 						"textAlign": "left",
 						"contentMode": "markdown",
@@ -2645,7 +2651,7 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "Received",
+									"label": "Applications",
 									"caption": "cases",
 									"icon": "Inbox",
 									"format": {
@@ -2656,9 +2662,7 @@
 										"register": "dossiq",
 										"schema": "case",
 										"metric": "count",
-										"filter": {
-											"statusRole": "intake"
-										},
+										"filter": {},
 										"periodField": "startDate"
 									}
 								}
@@ -2670,57 +2674,7 @@
 								"gridWidth": 1,
 								"gridHeight": 2,
 								"content": {
-									"label": "In progress",
-									"caption": "cases",
-									"icon": "Briefcase",
-									"format": {
-										"style": "decimal",
-										"decimals": 0
-									},
-									"source": {
-										"register": "dossiq",
-										"schema": "case",
-										"metric": "count",
-										"filter": {
-											"statusRole": "in-progress"
-										},
-										"periodField": "startDate"
-									}
-								}
-							},
-							{
-								"type": "stat",
-								"gridX": 2,
-								"gridY": 0,
-								"gridWidth": 1,
-								"gridHeight": 2,
-								"content": {
-									"label": "Waiting for applicant",
-									"caption": "cases",
-									"icon": "History",
-									"format": {
-										"style": "decimal",
-										"decimals": 0
-									},
-									"source": {
-										"register": "dossiq",
-										"schema": "case",
-										"metric": "count",
-										"filter": {
-											"statusRole": "pending-info"
-										},
-										"periodField": "startDate"
-									}
-								}
-							},
-							{
-								"type": "stat",
-								"gridX": 3,
-								"gridY": 0,
-								"gridWidth": 1,
-								"gridHeight": 2,
-								"content": {
-									"label": "Completed",
+									"label": "Decided",
 									"caption": "cases",
 									"icon": "CheckCircleOutline",
 									"format": {
@@ -2734,7 +2688,56 @@
 										"filter": {
 											"statusRole": "closed"
 										},
-										"periodField": "startDate"
+										"periodField": "endDate"
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 2,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Within the term",
+									"caption": "cases",
+									"icon": "History",
+									"format": {
+										"style": "decimal",
+										"decimals": 0
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "count",
+										"filter": {
+											"decidedWithinTerm": true
+										},
+										"periodField": "endDate"
+									}
+								}
+							},
+							{
+								"type": "stat",
+								"gridX": 3,
+								"gridY": 0,
+								"gridWidth": 1,
+								"gridHeight": 2,
+								"content": {
+									"label": "Average turnaround",
+									"caption": "days",
+									"icon": "Briefcase",
+									"format": {
+										"style": "decimal",
+										"decimals": 1
+									},
+									"source": {
+										"register": "dossiq",
+										"schema": "case",
+										"metric": "avg",
+										"field": "turnaroundDays",
+										"filter": {},
+										"periodField": "endDate"
 									}
 								}
 							}
@@ -2897,7 +2900,7 @@
 					}
 				},
 				{
-					"widgetId": "spend-analytics",
+					"widgetId": "chart",
 					"gridX": 0,
 					"gridY": 15,
 					"gridWidth": 8,
@@ -2905,6 +2908,26 @@
 					"showTitle": 1,
 					"customTitle": "Spending per department",
 					"content": {
+						"chartKind": "bar",
+						"dataSource": {
+							"register": "shillinq",
+							"schema": "SupplierInvoice",
+							"groupBy": {
+								"field": "costCenter",
+								"metric": "sum",
+								"metricField": "totalExclVat",
+								"sort": "desc",
+								"limit": 6
+							}
+						},
+						"props": {
+							"horizontal": true,
+							"valueFormat": {
+								"name": "currency-compact",
+								"divisor": 100
+							}
+						},
+						"footnote": "Supplier invoices of the last weeks per department, excluding VAT.",
 						"showActions": false
 					}
 				},
@@ -3761,5 +3784,16 @@
 			"lotte": -7,
 			"ruud": -10
 		}
+	},
+	"calendar": {
+		"_note": "Calendar today on boards LpToday and LpStart: appointments in each account's personal calendar, always on the day the seed loads (DemoSeedCalendar). Times are local to timeZone.",
+		"timeZone": "Europe/Amsterdam",
+		"events": [
+			{"users": ["pieter", "marieke", "hanneke"], "title": "Permits team stand-up", "start": "09:00", "minutes": 15, "location": "Room 3.12"},
+			{"users": ["pieter", "marieke"], "title": "Havenpark building permit: site visit", "start": "10:30", "minutes": 60, "location": "Havenpark 14"},
+			{"users": ["pieter"], "title": "Call with the applicant about missing drawings", "start": "13:30", "minutes": 30},
+			{"users": ["hanneke"], "title": "Management team meeting", "start": "11:00", "minutes": 90, "location": "Council room"},
+			{"users": ["pieter", "hanneke"], "title": "Turnaround times review", "start": "15:00", "minutes": 45, "location": "Room 2.04"}
+		]
 	}
 }

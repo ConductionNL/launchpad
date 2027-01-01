@@ -1,0 +1,298 @@
+{
+	"_comment": [
+		"Start page of the dawo demo of workspace-demo as launchpad data: DAWO is the workspace commonground.nu offers a municipality, here for the made-up Gemeente Noorderwaard, team Burgerzaken. Board canon: design-system screens-src/commonground/LpWorkspace.",
+		"Uses the accounts and groups workspace-demo's dawo seed makes (\"accounts\": \"existing\"): run that first, then occ launchpad:demo:load --seed dawo-boards. The seed checks they exist and never creates or changes them.",
+		"One group dashboard for team Burgerzaken. Its widgets read the content that the dawo seed puts in place: the calendar of the day, the cases on Mohammed's name, his mail and his files."
+	],
+	"seedId": "dawo-boards",
+	"seedVersion": 1,
+	"language": "nl",
+	"accounts": "existing",
+	"groups": [
+		{
+			"id": "noorderwaard",
+			"name": "Gemeente Noorderwaard"
+		},
+		{
+			"id": "burgerzaken",
+			"name": "Team Burgerzaken"
+		}
+	],
+	"users": [
+		{
+			"id": "mohammed.elidrissi",
+			"displayName": "Mohammed el Idrissi",
+			"email": "mohammed.elidrissi@dawo.demo.example",
+			"groups": [
+				"noorderwaard",
+				"burgerzaken"
+			]
+		},
+		{
+			"id": "lotte.jansen",
+			"displayName": "Lotte Jansen",
+			"email": "lotte.jansen@dawo.demo.example",
+			"groups": [
+				"noorderwaard",
+				"burgerzaken"
+			]
+		},
+		{
+			"id": "pieter.vandam",
+			"displayName": "Pieter van Dam",
+			"email": "pieter.vandam@dawo.demo.example",
+			"groups": [
+				"noorderwaard",
+				"burgerzaken"
+			]
+		},
+		{
+			"id": "fatima.yilmaz",
+			"displayName": "Fatima Yilmaz",
+			"email": "fatima.yilmaz@dawo.demo.example",
+			"groups": [
+				"noorderwaard",
+				"burgerzaken"
+			]
+		},
+		{
+			"id": "anouk.degroot",
+			"displayName": "Anouk de Groot",
+			"email": "anouk.degroot@dawo.demo.example",
+			"groups": [
+				"noorderwaard",
+				"burgerzaken"
+			]
+		}
+	],
+	"dashboards": [
+		{
+			"key": "burgerzaken",
+			"board": "commonground/LpWorkspace",
+			"uuid": "5d1a7c30-2b4e-4f8a-9c61-0e3b7a9d2c01",
+			"name": "Start",
+			"description": "Startpagina van team Burgerzaken",
+			"icon": "Home",
+			"type": "group_shared",
+			"group": "burgerzaken",
+			"conversationEnabled": false,
+			"gridColumns": 12,
+			"permissionLevel": "add_only",
+			"defaultFor": [
+				"mohammed.elidrissi",
+				"lotte.jansen",
+				"pieter.vandam",
+				"fatima.yilmaz",
+				"anouk.degroot"
+			],
+			"widgets": [
+				{
+					"widgetId": "title",
+					"gridX": 0,
+					"gridY": 0,
+					"gridWidth": 12,
+					"gridHeight": 2,
+					"showTitle": 0,
+					"content": {
+						"heading": "greeting",
+						"greeting": true,
+						"showDate": true,
+						"showWeek": false,
+						"showControls": false,
+						"subline": "none",
+						"dateLineContext": "Gemeente Noorderwaard",
+						"figures": [],
+						"blockOffset": -7
+					}
+				},
+				{
+					"widgetId": "attention",
+					"gridX": 0,
+					"gridY": 2,
+					"gridWidth": 12,
+					"gridHeight": 4,
+					"showTitle": 1,
+					"customTitle": "Vandaag eerst",
+					"content": {
+						"layout": "list",
+						"plainRows": true,
+						"rowAlign": "center",
+						"itemCards": true,
+						"appSources": false,
+						"order": "when",
+						"whenField": "deadline",
+						"limit": 3,
+						"fitRows": true,
+						"showActions": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"sources": [
+							{
+								"appId": "dossiq",
+								"appName": "Zaken",
+								"id": "cases-due-today",
+								"title": "Termijn vandaag",
+								"reason": "{value} zaken met een termijn vandaag",
+								"recordReason": "Zaak {identifier}: de termijn loopt vandaag af",
+								"severity": "error",
+								"source": {
+									"register": "dossiq",
+									"schema": "case",
+									"filter": {
+										"assignee": "@me",
+										"isFinalStatus": false,
+										"statusHiddenInLists": false,
+										"isDraft": false,
+										"deadline[gte]": "@today",
+										"deadline[lt]": "@today+1d",
+										"_order[deadline]": "asc"
+									}
+								},
+								"op": "gt",
+								"value": 0,
+								"action": {
+									"label": "Open",
+									"href": "/index.php/apps/dossiq/"
+								}
+							}
+						]
+					}
+				},
+				{
+					"widgetId": "calendar",
+					"gridX": 0,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Agenda",
+					"content": {
+						"title": "Agenda",
+						"viewMode": "agenda",
+						"daysAhead": 7,
+						"agendaLayout": "list",
+						"colorByCalendar": false,
+						"internalCalendars": [
+							"personal"
+						],
+						"externalIcsUrls": [],
+						"showActions": false,
+						"showTitle": false,
+						"showViewModes": false,
+						"headerLink": {
+							"label": "Hele week",
+							"href": "/index.php/apps/calendar/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "assigned-cases",
+					"gridX": 6,
+					"gridY": 6,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mijn zaken met een termijn",
+					"content": {
+						"register": "dossiq",
+						"schema": "case",
+						"limit": 4,
+						"showActions": false,
+						"showCounts": false,
+						"showAllLink": false,
+						"headerLink": {
+							"label": "Alle zaken",
+							"href": "/index.php/apps/dossiq/",
+							"placement": "header"
+						}
+					}
+				},
+				{
+					"widgetId": "nc-widget",
+					"gridX": 0,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Postvak",
+					"content": {
+						"title": "Postvak",
+						"widgetId": "mail-unread",
+						"displayMode": "vertical",
+						"itemIcon": "initials",
+						"showActions": false,
+						"showHeader": false,
+						"headerLink": {
+							"label": "Naar Mail",
+							"href": "/apps/mail/"
+						}
+					}
+				},
+				{
+					"widgetId": "recent-work",
+					"gridX": 6,
+					"gridY": 12,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Recente bestanden",
+					"content": {
+						"limit": 6
+					}
+				},
+				{
+					"widgetId": "people",
+					"gridX": 0,
+					"gridY": 18,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Team Burgerzaken",
+					"content": {
+						"layout": "list",
+						"filters": [
+							{
+								"fieldName": "group",
+								"operator": "in",
+								"values": [
+									"burgerzaken"
+								]
+							}
+						],
+						"excludeDisabled": true,
+						"sortBy": "displayName",
+						"showFields": {
+							"role": true,
+							"status": true
+						},
+						"showActions": false,
+						"showSearch": false,
+						"listAvatar": "initials",
+						"avatarShape": "hex",
+						"profileLinks": false
+					}
+				},
+				{
+					"widgetId": "announcements",
+					"gridX": 6,
+					"gridY": 18,
+					"gridWidth": 6,
+					"gridHeight": 6,
+					"showTitle": 1,
+					"customTitle": "Mededelingen",
+					"content": {
+						"category": "",
+						"limit": 2,
+						"showActions": false,
+						"display": "list",
+						"cardMedia": false,
+						"cardMetaAuthor": false,
+						"cardCategory": "meta"
+					}
+				}
+			]
+		}
+	]
+}

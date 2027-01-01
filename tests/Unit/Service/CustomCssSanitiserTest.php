@@ -29,6 +29,9 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(CustomCssSanitiser::class)]
 #[UsesClass(DashboardLook::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssDeclarationJudge::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssNestingScanner::class)]
 class CustomCssSanitiserTest extends TestCase {
 
 	private const SCOPE = CustomCssSanitiser::GLOBAL_SCOPE;
@@ -295,5 +298,36 @@ class CustomCssSanitiserTest extends TestCase {
 			['css' => ".launchpad-workspace .a {\n  color: red;\n}", 'removed' => ['unreadable CSS']],
 			$this->sanitiser->sanitise(css: '.a { color: red; } .b { .c { }', scope: self::SCOPE)
 		);
+	}
+
+	/**
+	 * Applying CSS to a dashboard stores it cleaned and scoped to that dashboard's region.
+	 */
+	public function testApplyingCssToADashboardStoresItScopedToThatDashboard(): void {
+		$dashboard = new \OCA\LaunchPad\Db\Dashboard();
+		$dashboard->setUuid('a1b2c3d4-0000-4000-8000-000000000001');
+
+		$result = $this->sanitiser->applyToDashboard(
+			dashboard: $dashboard,
+			css: '@import url(https://evil.example/x.css); h2 { color: red; }'
+		);
+
+		$expected = ".launchpad-dashboard[data-dashboard-uuid=\"a1b2c3d4-0000-4000-8000-000000000001\"] h2 {\n  color: red;\n}";
+		$this->assertSame($expected, $dashboard->getCustomCss());
+		$this->assertSame(['css' => $expected, 'removed' => ['@import']], $result);
+	}
+
+	/**
+	 * CSS that cleans to nothing clears the dashboard's stored CSS.
+	 */
+	public function testApplyingCssThatCleansToNothingClearsTheDashboardsCss(): void {
+		$dashboard = new \OCA\LaunchPad\Db\Dashboard();
+		$dashboard->setUuid('a1b2c3d4-0000-4000-8000-000000000001');
+		$dashboard->setCustomCss('.old { color: blue; }');
+
+		$result = $this->sanitiser->applyToDashboard(dashboard: $dashboard, css: '@import url(https://evil.example/x.css);');
+
+		$this->assertNull($dashboard->getCustomCss());
+		$this->assertSame('', $result['css']);
 	}
 }

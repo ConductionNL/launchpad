@@ -49,7 +49,6 @@ use OCA\LaunchPad\AppInfo\Application;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\Connection\ConnectionReporter;
-use OCP\Http\Client\IResponse;
 use OCP\IAppConfig;
 use OCP\ICache;
 use Throwable;
@@ -63,6 +62,8 @@ use Throwable;
  *     status codes onto badge states. Splitting it would separate the table from
  *     the code that is the reason it exists.
  * @spec                                             openspec/specs/service-health-ping/spec.md
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList and EgressGuard::mayReachPrivate are stateless checks of their arguments.
  */
 class HealthPingService {
 	use ReadsJsonCache;
@@ -105,14 +106,14 @@ class HealthPingService {
 	 *
 	 * @var integer
 	 */
-	public const CONNECT_TIMEOUT = 5;
+	public const CONNECT_TIMEOUT = HealthPingSender::CONNECT_TIMEOUT;
 
 	/**
 	 * HTTP total request timeout in seconds for the health-check request.
 	 *
 	 * @var integer
 	 */
-	public const REQUEST_TIMEOUT = 10;
+	public const REQUEST_TIMEOUT = HealthPingSender::REQUEST_TIMEOUT;
 
 	/**
 	 * IAppConfig key — JSON array of hostnames permitted as a ping
@@ -452,6 +453,8 @@ class HealthPingService {
 	 * @return string[] Validation error codes; empty when the config is valid.
 	 *
 	 * @spec openspec/specs/service-health-ping/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList is a stateless helper of pure functions.
 	 */
 	public function validateConfig(array $config): array {
 		if (($config['healthPingEnabled'] ?? false) !== true) {
@@ -543,7 +546,7 @@ class HealthPingService {
 		$startedAt = microtime(as_float: true);
 
 		try {
-			$response = $this->sendPing(url: $url);
+			$response = (new HealthPingSender(transport: $this->transport, settings: $this->settings))->send(url: $url);
 		} catch (Throwable $exception) {
 			$latencyMs = (int)round((microtime(as_float: true) - $startedAt) * 1000.0);
 			$this->settings->logger->info(
@@ -560,31 +563,6 @@ class HealthPingService {
 
 		return $this->readingFor(status: $status, expectedStatus: $expectedStatus, latencyMs: $latencyMs);
 	}//end attemptPing()
-
-	/**
-	 * Send the ping without following redirects, through the egress guard.
-	 *
-	 * @param string $url The URL to ping.
-	 *
-	 * @return IResponse The response.
-	 *
-	 * @throws Throwable When the request fails.
-	 */
-	private function sendPing(string $url): IResponse {
-		$guard = new EgressGuard();
-		$reach = AddressReach::PublicOnly;
-		if ($guard->allowsPrivateReach(appConfig: $this->settings->appConfig) === true) {
-			$reach = AddressReach::PrivateAllowed;
-		}
-
-		return (new NoRedirectGet(
-			connectTimeout: self::CONNECT_TIMEOUT,
-			timeout: self::REQUEST_TIMEOUT,
-			guard: $guard,
-			reach: $reach
-		))
-			->send(client: $this->transport->clientService->newClient(), url: $url);
-	}//end sendPing()
 
 	/**
 	 * The reading for a completed request: offline on an unexpected status, degraded when slow, else online.
@@ -618,6 +596,8 @@ class HealthPingService {
 	 * @return string|null The URL, or null when it may not be pinged.
 	 *
 	 * @spec openspec/changes/adopt-connection-registry/specs/app-connections/spec.md#requirement-req-lp-conn-003-launchpad-reports-what-its-outbound-calls-met
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) HostAllowList is a stateless helper of pure functions.
 	 */
 	private function pingableUrl(array $config): ?string {
 		$url = trim(string: (string)($config['healthUrl'] ?? ''));

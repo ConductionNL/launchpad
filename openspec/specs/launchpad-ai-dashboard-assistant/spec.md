@@ -23,6 +23,8 @@ The widget MUST be registered in `src/constants/widgetRegistry.js` with `rendere
 
 #### Scenario: Widget registered and discoverable
 
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (the widget picker offers ai-assistant with a form and the widget renders in the placement)
+
 - **GIVEN** the registry completeness test
 - **WHEN** it runs
 - **THEN** `ai-assistant` is in `lib/widget-types.json` and surfaces in `listWidgetTypes()` with a form and a renderer
@@ -32,6 +34,8 @@ The widget MUST be registered in `src/constants/widgetRegistry.js` with `rendere
 The placement MUST persist `{type: 'ai-assistant', content: {agentUuid}}`. `agentUuid` is optional; empty means hermiq's default agent.
 
 #### Scenario: Default agent
+
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (an empty agentUuid is sent as "" and the default agent answers)
 
 - **GIVEN** a placement with `content: {agentUuid: ''}`
 - **WHEN** a question is sent
@@ -55,11 +59,15 @@ Every question MUST go to hermiq's chat endpoints (`/apps/hermiq/api/chat/stream
 
 #### Scenario: Question streams through hermiq
 
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (the request carries the dashboard as context and the answer streams in)
+
 - **GIVEN** hermiq is installed and its health probe answers
 - **WHEN** Pieter asks "Which of my cases are overdue?" in the assistant widget
 - **THEN** the request goes to hermiq with the dashboard as context, and the answer appears as it streams
 
 #### Scenario: hermiq absent
+
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (no input is offered, the widget says why, and the rest of the dashboard works)
 
 - **GIVEN** `GET /apps/hermiq/api/chat/health` does not answer 2xx
 - **WHEN** the widget mounts
@@ -79,6 +87,8 @@ launchpad MUST NOT pass a tool list. Which tools the model may call, and on what
 
 #### Scenario: No tools from launchpad
 
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (the request body has message, context and agentUuid and no tools field)
+
 - **GIVEN** any question sent from the widget
 - **WHEN** the request body is read
 - **THEN** it carries `message`, `context` and `agentUuid`, and no `tools` field
@@ -89,11 +99,15 @@ A placement of 6 grid cells or more (`gridWidth × gridHeight`) MUST render the 
 
 #### Scenario: Large placement renders full chat
 
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (a 4 by 4 placement shows the input and one turn per question)
+
 - **GIVEN** a placement of 4 by 4 cells
 - **WHEN** the widget renders and Hermiq answers its health probe
 - **THEN** the question input and the conversation are visible, and each question adds a turn
 
 #### Scenario: Small placement renders summary mode
+
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (a 2 by 2 placement summarises on each click and shows the answer in the cell)
 
 - **GIVEN** a placement of 2 by 2 cells
 - **WHEN** the viewer clicks "Summarise this dashboard"
@@ -104,6 +118,8 @@ A placement of 6 grid cells or more (`gridWidth × gridHeight`) MUST render the 
 Conversation turns MUST live only in the widget's own state for the page session. launchpad MUST NOT add a backend table or endpoint for chat history; Hermiq keeps its own conversations.
 
 #### Scenario: History scoped to session
+
+@e2e tests/e2e/launchpad-ai-dashboard-assistant.spec.ts (after a reload the widget is empty and asks for no history)
 
 - **GIVEN** a chat with 3 turns
 - **WHEN** the viewer reloads the page

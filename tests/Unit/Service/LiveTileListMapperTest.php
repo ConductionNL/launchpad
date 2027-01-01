@@ -23,10 +23,12 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\LiveTileListMapper;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Small;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 #[Small]
 #[CoversClass(LiveTileListMapper::class)]
+#[UsesClass(\OCA\LaunchPad\Service\LiveTileMappingRules::class)]
 class LiveTileListMapperTest extends TestCase {
 
 	/**

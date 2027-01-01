@@ -89,11 +89,12 @@ Users who have reacted to a dashboard MUST be able to remove their own reactions
 - AND no database error MUST be logged
 
 #### Scenario: User cannot remove another user's reaction
-@e2e exclude covered by tests/Unit/Controller/DashboardReactionApiControllerTest.php::testRemovingAnEmojiOnlyAnotherUserReactedWithIsAnIdempotent204 (phpunit: the service is asked for bob's own reaction only and the answer is 204) and tests/Unit/Service/ReactionServiceTest.php::testRemoveReactionDelegatesToMapper (phpunit: the delete is keyed on the calling user)
 - GIVEN user "alice" has reacted with `❤️` to dashboard `dash-123`
 - WHEN user "bob" sends `DELETE /api/dashboards/dash-123/reactions/❤️`
 - THEN if "bob" has NOT reacted with `❤️`, the delete is idempotent and returns 204 (per REQ-RXN-002 idempotency)
 - NOTE: The DELETE endpoint is not authenticated per-reactor; it removes the calling user's reaction with that emoji. Removing other users' reactions is prevented by the unique constraint: only the calling user's row can be deleted.
+
+@e2e exclude Reactions cannot be seeded for a dashboard from a browser run (see the other reaction scenarios); covered by DashboardReactionApiControllerTest::testRemovingAnEmojiOnlyAnotherUserReactedWithIsAnIdempotent204 (phpunit: bob's DELETE asks the service to remove bob's own reaction and answers 204 when none exists) and DashboardReactionMapperTest::testRemoveReactionDeletesTheExactReaction (phpunit: the delete filters on the dashboard, the calling user and the emoji, so another user's row is never touched)
 
 ### Requirement: REQ-RXN-003 Get Reactions Summary
 

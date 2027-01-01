@@ -106,6 +106,8 @@ use stdClass;
  * @method void setUpdatedAt(?string $updatedAt)
  *
  * @SuppressWarnings(PHPMD.StaticAccess) WidgetTexts is a stateless helper of pure functions over the text value shape.
+ * @SuppressWarnings(PHPMD.LongVariable) The five acknowledgement fields (REQ-ACK-001..005) map to stored columns and are
+ *                                       the API fields the frontend reads; shorter names need a column migration.
  */
 class WidgetPlacement extends Entity implements JsonSerializable {
 

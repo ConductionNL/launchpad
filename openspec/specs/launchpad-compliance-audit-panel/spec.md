@@ -49,6 +49,8 @@ declaration.
 
 #### Scenario: Widget appears in the Add modal
 
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** the Add Widget modal is open
 - **WHEN** the user opens the type picker
 - **THEN** `Compliance audit` MUST be selectable
@@ -69,6 +71,8 @@ The placement MUST persist `{type: 'compliance-audit', content: {...}}` with:
 
 #### Scenario: Default placement validates
 
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** the content shape contract
 - **WHEN** `{type: 'compliance-audit', content: {frameworks: ['BIO']}}` is saved
 - **THEN** validation MUST pass
@@ -76,6 +80,8 @@ The placement MUST persist `{type: 'compliance-audit', content: {...}}` with:
 
 
 #### Scenario: Unknown framework slug accepted (forward-compat)
+
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** `content.frameworks = ['BIO', 'CUSTOM-FRAMEWORK-X']`
 - **WHEN** validation runs
@@ -95,6 +101,8 @@ the audit trail (ADR-022 anti-pattern: "Home-grown audit trails").
 
 #### Scenario: Audit summary card renders from OR GraphQL
 
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** OR is installed AND the viewer has 4 recent audit
   events across their objects
 - **WHEN** the widget renders
@@ -105,6 +113,8 @@ the audit trail (ADR-022 anti-pattern: "Home-grown audit trails").
 
 
 #### Scenario: OR absent renders empty-state inline
+
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** OR is not reachable (`/graphql` returns 404)
 - **WHEN** the widget renders
@@ -132,6 +142,8 @@ locally and MUST NOT cache retention metadata.
 
 #### Scenario: Retention card renders with disposition states
 
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** OR archival + shillinq are installed AND the viewer's
   scope includes 12 objects pending destruction
 - **WHEN** the widget renders
@@ -143,6 +155,8 @@ locally and MUST NOT cache retention metadata.
 
 
 #### Scenario: shillinq absent partial-renders the card
+
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** OR present but shillinq absent
 - **WHEN** the card renders
@@ -164,6 +178,8 @@ widget reuses the placement's existing
 
 #### Scenario: Imminent deadline surfaces alert (Specter source)
 
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** a compliance deadline within the configured threshold
   exists for the viewer's scope
 - **WHEN** the viewer opens the dashboard
@@ -171,6 +187,8 @@ widget reuses the placement's existing
 
 
 #### Scenario: Alert persists until acknowledged (Specter source)
+
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** an unacknowledged imminent deadline alert
 - **WHEN** the viewer signs out and back in
@@ -221,6 +239,8 @@ client-side filter MUST NOT replace the server-side variable.
 
 #### Scenario: Summary metrics reflect filter (Specter source)
 
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** multiple portfolios exist AND the filter is applied
 - **WHEN** the cards re-render
 - **THEN** the audit-trail count, retention bucket counts, and
@@ -235,6 +255,8 @@ integration (ADR-022 + ADR-019). The widget MUST NOT call docudesk
 endpoints directly — uploads stay with docudesk.
 
 #### Scenario: Evidence files surface
+
+@e2e exclude never built: `compliance-audit` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** the viewer's scope includes 5 OR objects with attached
   compliance documents in docudesk

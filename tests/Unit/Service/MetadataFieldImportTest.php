@@ -75,10 +75,13 @@ final class MetadataFieldImportTest extends TestCase {
 	 *
 	 * @return void
 	 */
-	public function testTypeMismatchNamesTheConflictingKey(): void {
+	public function testTypeMismatchNamesTheConflictingKeyAndBothTypes(): void {
 		$import = new MetadataFieldImport($this->mapper(['cost' => $this->field(1, 'cost', 'number')]), $this->createStub(MetadataValueMapper::class));
 
-		$this->assertSame('cost', $import->typeMismatch([['fieldKey' => 'cost', 'type' => 'text', 'value' => 'x']]));
+		$this->assertSame(
+			['fieldKey' => 'cost', 'local' => 'number', 'imported' => 'text'],
+			$import->typeMismatch([['fieldKey' => 'cost', 'type' => 'text', 'value' => 'x']])
+		);
 		$this->assertNull($import->typeMismatch([['fieldKey' => 'cost', 'type' => 'number', 'value' => '1']]));
 		$this->assertNull($import->typeMismatch([['fieldKey' => 'new', 'type' => 'text', 'value' => '1']]));
 	}

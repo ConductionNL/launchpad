@@ -327,7 +327,7 @@ describe('AdminSettings: title and breadcrumbs', () => {
 
 	it('asks for the title unescaped, because the template escapes it once already', async () => {
 		const calls = []
-		const spy = (app, text, vars, count, options) => {
+		const spy = (app, text, vars, options) => {
 			calls.push({ text, options })
 			return t(app, text, vars)
 		}

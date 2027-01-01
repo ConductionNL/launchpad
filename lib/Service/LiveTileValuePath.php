@@ -42,6 +42,8 @@ class LiveTileValuePath {
 	 * @param string $expr The JSONPath-lite expression, e.g. `$.data.open_count`.
 	 *
 	 * @return mixed|null The extracted value, or `null`.
+	 *
+	 * @spec openspec/specs/live-data-tile-widget/spec.md
 	 */
 	public function extract(mixed $data, string $expr): mixed {
 		$expr = trim(string: $expr);

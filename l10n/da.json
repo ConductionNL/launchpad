@@ -830,6 +830,7 @@
         "Heading text is required": "Overskriftstekst er påkrævet",
         "Section": "Sektion",
         "Section heading": "Sektionsoverskrift",
+        "Section heading {title}": "Sektionsoverskrift {title}",
         "{heading} divider": "{heading}-adskiller",
         "Folder breadcrumb": "Mappebrødkrumme",
         "Root": "Rod",

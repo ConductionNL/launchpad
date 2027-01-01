@@ -29,6 +29,8 @@ so its bar rows sit 36px apart.
 - **WHEN** ruud.hofstede opens his start page at 1440px
 - **THEN** the rows of "Doorlooptijd per zaaktype" are about 36px apart
 
+@e2e exclude covered by tests/Unit/Service/DemoSeedScenarioFactsTest.php::testTheKvkTeamLeadBarListsKeepTheBoardsRhythm (phpunit: the seeded "Doorlooptijd per zaaktype" placement sets `--cn-chart-bar-list-gap` to 20px, with the 12px track the rows sit 36px apart; the measured distance in the browser is compared by compdiff, not asserted here)
+
 ### Requirement: The kvk team lead greeting and Agenda follow the board
 
 The kvk example set's teamleider title placement SHALL offset its centred block by -3.8px (`blockOffset`), and its

@@ -830,6 +830,7 @@
         "Heading text is required": "Το κείμενο της επικεφαλίδας είναι υποχρεωτικό",
         "Section": "Ενότητα",
         "Section heading": "Επικεφαλίδα ενότητας",
+        "Section heading {title}": "Επικεφαλίδα ενότητας {title}",
         "{heading} divider": "Διαχωριστικό {heading}",
         "Folder breadcrumb": "Διαδρομή πλοήγησης φακέλου",
         "Root": "Ρίζα",

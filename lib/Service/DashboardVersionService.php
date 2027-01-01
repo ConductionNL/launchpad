@@ -45,6 +45,8 @@ use OCA\LaunchPad\Db\DashboardVersionMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Service\Versions\SnapshotChangeDescriber;
 use OCA\LaunchPad\Service\Versions\SnapshotDebounce;
+use OCA\LaunchPad\Service\Versions\SnapshotPlacements;
+use OCA\LaunchPad\Service\Versions\VersionAccess;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\ICacheFactory;
 use OCP\IGroupManager;
@@ -106,6 +108,20 @@ class DashboardVersionService {
 	private readonly SnapshotDebounce $debounce;
 
 	/**
+	 * Reads placements into a snapshot and writes them back on a restore.
+	 *
+	 * @var SnapshotPlacements
+	 */
+	private readonly SnapshotPlacements $placements;
+
+	/**
+	 * Who may open the versions, and whether the backend keeps any.
+	 *
+	 * @var VersionAccess
+	 */
+	private readonly VersionAccess $access;
+
+	/**
 	 * Constructor
 	 *
 	 * @param VersionStores   $stores The version, dashboard and placement mappers and the database.
@@ -120,20 +136,18 @@ class DashboardVersionService {
 	 */
 	public function __construct(
 		private readonly VersionStores $stores,
-		private readonly IGroupManager $groupManager,
+		IGroupManager $groupManager,
 		ICacheFactory $cacheFactory,
 		private readonly LoggerInterface $logger,
 		private readonly SnapshotChangeDescriber $changeDescriber=new SnapshotChangeDescriber(),
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly VersionStates $states=new VersionStates(),
-		private readonly ?PermissionService $permissions=null,
+		?PermissionService $permissions=null,
 	) {
-		$this->debounce = new SnapshotDebounce(
-			cacheFactory: $cacheFactory,
-			logger: $logger,
-			namespace: self::CACHE_NAMESPACE,
-			seconds: self::DEBOUNCE_SECONDS
-		);
+		$this->placements = new SnapshotPlacements(stores: $stores, logger: $logger);
+		$this->access = new VersionAccess(groupManager: $groupManager, permissions: $permissions);
+		$this->debounce = new SnapshotDebounce(cacheFactory: $cacheFactory, logger: $logger,
+			namespace: self::CACHE_NAMESPACE, seconds: self::DEBOUNCE_SECONDS);
 	}//end __construct()
 
 	/**
@@ -155,7 +169,7 @@ class DashboardVersionService {
 	 * responsibility — pass the JSON-encoded content directly. When
 	 * `$snapshotJson` is empty the service derives a default payload
 	 * from the dashboard + its widget placements via
-	 * {@see self::buildDefaultSnapshot()} so the API stays usable from
+	 * {@see SnapshotPlacements::snapshotJson()} so the API stays usable from
 	 * controllers that don't yet pass an explicit body.
 	 *
 	 * @param Dashboard $dashboard The dashboard being snapshotted.
@@ -215,7 +229,7 @@ class DashboardVersionService {
 			return null;
 		}
 
-		return ['dashboard' => $dashboard, 'snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard)];
+		return ['dashboard' => $dashboard, 'snapshotJson' => $this->placements->snapshotJson(dashboard: $dashboard)];
 	}//end stateBeforeUpdate()
 
 	/**
@@ -276,7 +290,7 @@ class DashboardVersionService {
 	 */
 	private function captureSaved(Dashboard $after, ?array $before, string $createdBy): ?DashboardVersion {
 		$uuid = (string)$after->getUuid();
-		if ($uuid === '' || $this->isGroupfolderBacked(dashboard: $after) === true) {
+		if ($uuid === '' || $this->access->isGroupfolderBacked(dashboard: $after) === true) {
 			return null;
 		}
 
@@ -316,7 +330,7 @@ class DashboardVersionService {
 		// Auto-build the payload when the caller hands us nothing —
 		// this keeps the integration with `DashboardService` simple.
 		if ($snapshotJson === null || $snapshotJson === '') {
-			$snapshotJson = $this->buildDefaultSnapshot(dashboard: $dashboard);
+			$snapshotJson = $this->placements->snapshotJson(dashboard: $dashboard);
 		}
 
 		$coercedNote = null;
@@ -426,12 +440,12 @@ class DashboardVersionService {
 		Dashboard $dashboard,
 		string $requestingUser,
 	): array {
-		$this->assertMayOpenVersions(
+		$this->access->assertMayOpen(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
 
-		if ($this->isGroupfolderBacked(dashboard: $dashboard) === true) {
+		if ($this->access->isGroupfolderBacked(dashboard: $dashboard) === true) {
 			// REQ-VERS-009: groupfolder backend not yet wired; return
 			// the soft-fail envelope so the UI can hide the version
 			// list cleanly.
@@ -475,12 +489,12 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $requestingUser,
 	): DashboardVersion {
-		$this->assertMayOpenVersions(
+		$this->access->assertMayOpen(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
 
-		if ($this->isGroupfolderBacked(dashboard: $dashboard) === true) {
+		if ($this->access->isGroupfolderBacked(dashboard: $dashboard) === true) {
 			throw new DoesNotExistException(
 				msg: 'Version not found'
 			);
@@ -507,7 +521,7 @@ class DashboardVersionService {
 	 */
 	public function restorePreview(Dashboard $dashboard): array {
 		// Serialised as the snapshot stores them (no JSON round trip, which turns {} into []).
-		$placements = $this->currentPlacements(dashboard: $dashboard);
+		$placements = $this->placements->current(dashboard: $dashboard);
 		$uuid       = (string)$dashboard->getUuid();
 		$newest = $this->stores->versionMapper->findLatestByDashboard(dashboardUuid: $uuid, limit: 1)[0] ?? null;
 		if ($newest !== null && $this->holdsCurrentPlacements(dashboard: $dashboard, target: $newest) === true) {
@@ -539,12 +553,12 @@ class DashboardVersionService {
 		string $requestingUser,
 		?string $note = null,
 	): DashboardVersion {
-		$this->assertMayOpenVersions(
+		$this->access->assertMayOpen(
 			dashboard: $dashboard,
 			actorUserId: $requestingUser
 		);
 
-		if ($this->isGroupfolderBacked(dashboard: $dashboard) === true) {
+		if ($this->access->isGroupfolderBacked(dashboard: $dashboard) === true) {
 			throw new Exception(
 				message: self::ERR_VERSIONING_UNAVAILABLE
 			);
@@ -597,8 +611,8 @@ class DashboardVersionService {
 		int $versionNumber,
 		string $restoringUser,
 	): array {
-		$this->assertMayOpenVersions(dashboard: $dashboard, actorUserId: $restoringUser);
-		$this->assertVersioningAvailable(dashboard: $dashboard);
+		$this->access->assertMayOpen(dashboard: $dashboard, actorUserId: $restoringUser);
+		$this->access->assertAvailable(dashboard: $dashboard);
 
 		$uuid   = (string)$dashboard->getUuid();
 		$target = $this->stores->versionMapper->findByDashboardAndVersion(dashboardUuid: $uuid, versionNumber: $versionNumber);
@@ -609,7 +623,7 @@ class DashboardVersionService {
 			return ['snapshot' => (string)$target->getSnapshotJson(), 'version' => $target];
 		}
 
-		$snapshotJson = $this->inRestoreTransaction(
+		$snapshotJson = $this->placements->inTransaction(
 			restore: fn (): string => $this->applyRestore(
 				dashboard: $dashboard,
 				target: $target,
@@ -657,7 +671,7 @@ class DashboardVersionService {
 			return;
 		}
 
-		$preRestore = ['snapshotJson' => $this->buildDefaultSnapshot(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
+		$preRestore = ['snapshotJson' => $this->placements->snapshotJson(dashboard: $dashboard), 'note' => 'pre-restore', 'explicit' => true];
 		$this->captureSnapshot(dashboard: $dashboard, createdBy: $restoringUser, options: $preRestore);
 	}//end keepWorkingCopy()
 
@@ -671,63 +685,11 @@ class DashboardVersionService {
 	 * @return boolean True when restoring the version would change no placement.
 	 */
 	private function holdsCurrentPlacements(Dashboard $dashboard, DashboardVersion $target): bool {
-		$current = json_decode($this->buildDefaultSnapshot(dashboard: $dashboard), associative: true);
+		$current = json_decode($this->placements->snapshotJson(dashboard: $dashboard), associative: true);
 		$stored  = json_decode((string)$target->getSnapshotJson(), associative: true);
 
 		return $this->states->comparablePlacements(payload: $current) === $this->states->comparablePlacements(payload: $stored);
 	}//end holdsCurrentPlacements()
-
-	/**
-	 * Run a restore inside one DB transaction, rolled back and logged on failure.
-	 *
-	 * WF1 fix: wrap the wipe-and-reinsert in a DB transaction so a
-	 * mid-loop insert failure never leaves the dashboard with zero or
-	 * partial placements. When no db connection is wired (test doubles)
-	 * the operations run without an explicit transaction envelope,
-	 * preserving backwards-compat.
-	 *
-	 * @param \Closure $restore Runs the restore and returns the applied snapshot JSON.
-	 *
-	 * @return string The applied snapshot JSON.
-	 *
-	 * @throws Throwable The restore's failure, after the rollback.
-	 */
-	private function inRestoreTransaction(\Closure $restore): string {
-		$this->stores->db?->beginTransaction();
-
-		try {
-			$snapshotJson = $restore();
-
-			$this->stores->db?->commit();
-		} catch (Throwable $t) {
-			$this->stores->db?->rollBack();
-
-			$this->logger->error(
-				message: 'launchpad: restoreVersion failed, transaction rolled back',
-				context: ['exception' => $t]
-			);
-			throw $t;
-		}//end try
-
-		return $snapshotJson;
-	}//end inRestoreTransaction()
-
-	/**
-	 * Refuse versioning for a dashboard backed by a group folder.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception With {@see self::ERR_VERSIONING_UNAVAILABLE}.
-	 */
-	private function assertVersioningAvailable(Dashboard $dashboard): void {
-		if ($this->isGroupfolderBacked(dashboard: $dashboard) === true) {
-			throw new Exception(
-				message: self::ERR_VERSIONING_UNAVAILABLE
-			);
-		}
-	}//end assertVersioningAvailable()
 
 	/**
 	 * Apply a stored version to the dashboard and stamp its modification time.
@@ -746,7 +708,7 @@ class DashboardVersionService {
 		$snapshotJson = (string)$target->getSnapshotJson();
 		$payload = json_decode($snapshotJson, associative: true);
 		if (is_array($payload) === true) {
-			$this->applySnapshotPayload(
+			$this->placements->restore(
 				dashboard: $dashboard,
 				payload: $payload
 			);
@@ -775,261 +737,16 @@ class DashboardVersionService {
 	 */
 
 	/**
-	 * Whether the supplied dashboard is groupfolder-backed
-	 * (REQ-VERS-008). Currently always false because the groupfolder
-	 * storage backend is DEFERRED to a sibling spec; the hook exists
-	 * so wiring the strategy later is a one-line change.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return boolean Whether the dashboard's content lives in a groupfolder.
-	 *
-	 * @spec openspec/specs/dashboard-versioning/spec.md
-	 */
-	public function isGroupfolderBacked(Dashboard $dashboard): bool {
-		// The groupfolder-storage-backend change introduces a
-		// `contentBackend` field; until it lands we look up the value
-		// defensively via reflection-free magic getters and treat the
-		// unknown / 'database' value as DB-backed.
-		if (method_exists($dashboard, 'getContentBackend') === false) {
-			return false;
-		}
-
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$value = $dashboard->getContentBackend();
-		return $value === 'groupfolder';
-	}//end isGroupfolderBacked()
-
-	/**
-	 * The dashboard's placements as a snapshot stores them; empty when they
-	 * cannot be read.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return list<mixed> The serialised placements.
-	 */
-	private function currentPlacements(Dashboard $dashboard): array {
-		$dashboardId = $dashboard->getId();
-		if ($dashboardId === null) {
-			return [];
-		}
-
-		$placements = [];
-		try {
-			$rows = $this->stores->placementMapper->findByDashboardId(dashboardId: $dashboardId);
-			foreach ($rows as $row) {
-				$placements[] = $row->jsonSerialize();
-			}
-		} catch (Throwable $t) {
-			$this->logger->debug(
-				message: 'launchpad: failed to load placements for snapshot',
-				context: ['exception' => $t]
-			);
-		}
-
-		return $placements;
-	}//end currentPlacements()
-
-	/**
-	 * Build a default snapshot payload from a dashboard's live state.
-	 *
-	 * Combines the dashboard's `jsonSerialize()` output with the full
-	 * placements list so a future restore can rebuild the layout
-	 * deterministically. Always JSON-encodes — failure to encode falls
-	 * back to an empty object string so the row remains insertable.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return string The encoded snapshot body.
-	 */
-	private function buildDefaultSnapshot(Dashboard $dashboard): string {
-		$payload = [
-			'dashboard' => $dashboard->jsonSerialize(),
-			'placements' => $this->currentPlacements(dashboard: $dashboard),
-			'translations' => $this->stores->translationsOf(dashboard: $dashboard),
-		];
-
-		$encoded = json_encode($payload, JSON_UNESCAPED_SLASHES);
-		if ($encoded === false) {
-			return '{}';
-		}
-
-		return $encoded;
-	}//end buildDefaultSnapshot()
-
-	/**
-	 * Apply a decoded snapshot payload to the dashboard's child tables.
-	 *
-	 * Replaces the existing widget placements with those stored in the
-	 * snapshot. Runs as an all-or-nothing block: any failure is logged
-	 * and re-thrown so the caller can surface a 500 rather than leaving
-	 * the dashboard in a partial state.
-	 *
-	 * REQ-VERS-005 (C3 fix): makes restoreVersion() an actual state
-	 * restore rather than a no-op that only returns the historical JSON.
-	 *
-	 * @param Dashboard $dashboard The target dashboard.
-	 * @param array<string, mixed> $payload Decoded snapshot body.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable When a mapper operation fails.
-	 *
-	 * @spec openspec/specs/dashboard-versioning/spec.md
-	 */
-	private function applySnapshotPayload(Dashboard $dashboard, array $payload): void {
-		$dashboardId = (int)$dashboard->getId();
-		if ($dashboardId === 0) {
-			return;
-		}
-
-		// Wipe current placements and re-insert the historical set.
-		$rawPlacements = $payload['placements'] ?? [];
-		if (is_array($rawPlacements) === false) {
-			$rawPlacements = [];
-		}
-
-		try {
-			$this->replacePlacements(dashboardId: $dashboardId, rawPlacements: $rawPlacements);
-		} catch (Throwable $t) {
-			$this->logger->error(
-				message: 'launchpad: applySnapshotPayload failed for dashboard ' . $dashboardId,
-				context: ['exception' => $t]
-			);
-			throw $t;
-		}//end try
-	}//end applySnapshotPayload()
-
-	/**
-	 * Delete the dashboard's placements and insert the snapshot's, skipping entries that cannot be hydrated.
-	 *
-	 * @param int   $dashboardId   The dashboard being restored.
-	 * @param array $rawPlacements The snapshot's `placements` list.
-	 *
-	 * @return void
-	 *
-	 * @throws Throwable When a mapper operation fails.
-	 */
-	private function replacePlacements(int $dashboardId, array $rawPlacements): void {
-		$this->stores->placementMapper->deleteByDashboardId(
-			dashboardId: $dashboardId
-		);
-
-		foreach ($rawPlacements as $placementData) {
-			if (is_array($placementData) === false) {
-				continue;
-			}
-
-			$entity = $this->hydratePlacement(
-				placementData: $placementData,
-				dashboardId: $dashboardId
-			);
-			if ($entity === null) {
-				continue;
-			}
-
-			$this->stores->placementMapper->insert(entity: $entity);
-		}
-	}//end replacePlacements()
-
-	/**
 	 * Build one WidgetPlacement from a snapshot entry.
-	 *
-	 * Extracted from {@see applySnapshotPayload()} so that method stays within
-	 * the complexity budget; the interesting logic is all here.
-	 *
-	 * @param array<string, mixed> $placementData One entry from the snapshot's
-	 *                                            `placements` list.
-	 * @param int $dashboardId The dashboard being restored.
-	 *
-	 * @return WidgetPlacement|null The hydrated entity, or null when the entry
-	 *                              cannot be inserted and must be skipped.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
-	 */
-	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
-		if ($this->hasWidgetId(placementData: $placementData, dashboardId: $dashboardId) === false) {
-			return null;
-		}
-
-		$entity = new WidgetPlacement();
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-		$entity->setDashboardId($dashboardId);
-
-		// `id`: do not re-use the old PK, let the DB assign one.
-		// `dashboardId`: already set, and taking it from the snapshot would let a
-		// snapshot captured elsewhere move placements onto a different dashboard.
-		unset($placementData['id'], $placementData['dashboardId']);
-		(new PlacementSnapshotFields(entity: $entity))->apply(fields: $placementData);
-
-		return $entity;
-	}//end hydratePlacement()
-
-	/**
-	 * Whether a snapshot placement carries a widget id. One without cannot be
-	 * inserted (the column is NOT NULL and has no default): it is skipped
-	 * loudly instead of letting the DB turn it into a 500.
 	 *
 	 * @param array<string, mixed> $placementData One entry from the snapshot's `placements` list.
 	 * @param int                  $dashboardId   The dashboard being restored.
 	 *
-	 * @return bool True when the entry has a non-empty string widgetId.
+	 * @return WidgetPlacement|null The hydrated entity, or null when the entry must be skipped.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboards/spec.md#requirement-readers-always-get-the-published-version-req-pub-003
 	 */
-	private function hasWidgetId(array $placementData, int $dashboardId): bool {
-		$widgetId = ($placementData['widgetId'] ?? '');
-		if (is_string($widgetId) === true && $widgetId !== '') {
-			return true;
-		}
-
-		$this->logger->warning(
-			message: 'launchpad: skipping a snapshot placement with no widgetId',
-			context: ['dashboardId' => $dashboardId]
-		);
-		return false;
-	}//end hasWidgetId()
-
-	/**
-	 * The guard of every public endpoint: whoever may open the Versions tab,
-	 * the owner, an administrator or a person who may change the dashboard
-	 * (REQ-VERSUI-001, REQ-VERSUI-006). A plain reader is refused.
-	 *
-	 * @param Dashboard $dashboard The dashboard being acted upon.
-	 * @param string $actorUserId The acting user ID.
-	 *
-	 * @return void
-	 *
-	 * @throws Exception When the actor may not open the versions.
-	 *
-	 * @spec openspec/changes/archive/2026-11-29-publication-is-a-version/specs/dashboard-versioning/spec.md#requirement-a-person-can-view-an-older-version-on-the-page-req-versui-006
-	 */
-	private function assertMayOpenVersions(
-		Dashboard $dashboard,
-		string $actorUserId,
-	): void {
-		$ownerId = $dashboard->getUserId();
-		if ($ownerId !== null && $ownerId === $actorUserId) {
-			return;
-		}
-
-		try {
-			if ($this->groupManager->isAdmin(userId: $actorUserId) === true) {
-				return;
-			}
-		} catch (Throwable) {
-			// Defensive — fall through to the denial path so a flaky
-			// group manager never silently authorises a caller.
-		}
-
-		if ($this->permissions !== null && $dashboard->getId() !== null
-			&& $this->permissions->canEditDashboard(userId: $actorUserId, dashboardId: (int)$dashboard->getId()) === true
-		) {
-			return;
-		}
-
-		throw new Exception(
-			message: self::ERR_FORBIDDEN_NOT_OWNER_OR_ADMIN
-		);
-	}//end assertOwnerOrAdmin()
+	public function hydratePlacement(array $placementData, int $dashboardId): ?WidgetPlacement {
+		return $this->placements->hydrate(placementData: $placementData, dashboardId: $dashboardId);
+	}//end hydratePlacement()
 }//end class

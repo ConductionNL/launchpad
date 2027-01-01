@@ -25,6 +25,8 @@ use OCA\LaunchPad\Db\Dashboard;
 
 /**
  * Factory service for creating dashboard entities.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator is a pure function of its arguments.
  */
 class DashboardFactory {
 	/**
@@ -136,6 +138,8 @@ class DashboardFactory {
 	 *
 	 * @throws InvalidArgumentException When an explicit slug fails the
 	 *                                  REQ-DASH-024 grammar check.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) SlugGenerator is a stateless helper of pure functions.
 	 */
 	private function resolveSlug(string $name, ?string $slug): ?string {
 		if ($slug !== null && $slug !== '') {

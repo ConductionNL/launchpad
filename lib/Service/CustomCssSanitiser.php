@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Db\Dashboard;
 
 /**
  * Reads CSS as a list of plain rules (and `@media` groups of them) and rebuilds
@@ -38,6 +39,8 @@ use InvalidArgumentException;
  * result lists what was dropped, so the administrator can see it.
  *
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::isResourceName is a pure function of its argument.
  */
 final class CustomCssSanitiser {
 
@@ -52,32 +55,34 @@ final class CustomCssSanitiser {
 	public const GLOBAL_SCOPE = '.launchpad-workspace';
 
 	/**
-	 * Properties that run code in old browsers.
-	 */
-	private const SCRIPT_PROPERTIES = ['behavior', '-moz-binding'];
-
-	/**
-	 * Value fragments that run code or reach an address.
-	 *
-	 * @var array<string, string> Fragment => what the administrator is told.
-	 */
-	/**
 	 * What the running {@see self::sanitise()} call dropped, as labels.
 	 *
 	 * @var list<string>
 	 */
 	private array $removed = [];
 
-	private const UNSAFE_VALUES = [
-		'expression('  => 'expression()',
-		'javascript:'  => 'javascript:',
-		'vbscript:'    => 'javascript:',
-		'image-set('   => 'url() to another site',
-		'image('       => 'url() to another site',
-		'cross-fade('  => 'url() to another site',
-		'element('     => 'url() to another site',
-		'src('         => 'url() to another site',
-	];
+	/**
+	 * Finds positions and splits text outside strings and brackets.
+	 *
+	 * @var CssNestingScanner
+	 */
+	private readonly CssNestingScanner $scanner;
+
+	/**
+	 * Says why a declaration is refused.
+	 *
+	 * @var CssDeclarationJudge
+	 */
+	private readonly CssDeclarationJudge $judge;
+
+	/**
+	 * @param CssNestingScanner|null   $scanner The text scanner; one is made when none is given.
+	 * @param CssDeclarationJudge|null $judge   The declaration judge; one is made when none is given.
+	 */
+	public function __construct(?CssNestingScanner $scanner=null, ?CssDeclarationJudge $judge=null) {
+		$this->scanner = ($scanner ?? new CssNestingScanner());
+		$this->judge   = ($judge ?? new CssDeclarationJudge());
+	}//end __construct()
 
 	/**
 	 * The scope of the CSS for one dashboard: its region on the page.
@@ -97,6 +102,31 @@ final class CustomCssSanitiser {
 
 		return '.launchpad-dashboard[data-dashboard-uuid="' . $uuid . '"]';
 	}//end dashboardScope()
+
+	/**
+	 * Clean CSS, scope it to one dashboard's region and set it on that
+	 * dashboard; CSS that cleans to nothing clears it. The dashboard is not saved.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $css       The CSS as entered.
+	 *
+	 * @return array{css: string, removed: list<string>} The stored CSS and what was dropped.
+	 *
+	 * @throws InvalidArgumentException When the CSS is larger than 20 KB or the dashboard has no usable identifier.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 */
+	public function applyToDashboard(Dashboard $dashboard, string $css): array {
+		$result = $this->sanitise(css: $css, scope: $this->dashboardScope(uuid: (string)$dashboard->getUuid()));
+		$stored = null;
+		if ($result['css'] !== '') {
+			$stored = $result['css'];
+		}
+
+		$dashboard->setCustomCss($stored);
+
+		return $result;
+	}//end applyToDashboard()
 
 	/**
 	 * Clean and scope CSS.
@@ -146,13 +176,13 @@ final class CustomCssSanitiser {
 				break;
 			}
 
-			$end = $this->findTopLevel(css: $css, from: $pos, stops: '{;}');
+			$end = $this->scanner->findTopLevel(css: $css, from: $pos, stops: '{;}');
 			if ($end >= $length || $css[$end] !== '{') {
 				$pos = $this->dropStatement(css: $css, from: $pos, end: $end);
 				continue;
 			}
 
-			$close = $this->matchingBrace(css: $css, open: $end);
+			$close = $this->scanner->matchingBrace(css: $css, open: $end);
 			if ($close >= $length) {
 				$this->removed[] = 'unreadable CSS';
 				break;
@@ -230,7 +260,7 @@ final class CustomCssSanitiser {
 			return '@media ' . $query . " {\n" . implode("\n\n", $inner) . "\n}";
 		}
 
-		if ($this->findTopLevel(css: $body, from: 0, stops: '{') < strlen($body)) {
+		if ($this->scanner->findTopLevel(css: $body, from: 0, stops: '{') < strlen($body)) {
 			$this->removed[] = 'nested rules';
 			return null;
 		}
@@ -263,7 +293,7 @@ final class CustomCssSanitiser {
 		}
 
 		$scoped = [];
-		foreach ($this->splitTopLevel(text: $prelude, separator: ',') as $selector) {
+		foreach ($this->scanner->splitTopLevel(text: $prelude, separator: ',') as $selector) {
 			$selector = (string)preg_replace('/\s+/', ' ', trim($selector));
 			if ($selector === '') {
 				return null;
@@ -292,7 +322,7 @@ final class CustomCssSanitiser {
 		if (str_starts_with($selector, $scope) === true) {
 			$rest = substr($selector, strlen($scope));
 			if (($rest === '' || preg_match('/^[A-Za-z0-9_-]/', $rest) !== 1)
-				&& self::leavesTheCompoundBySibling(rest: $rest) === false
+				&& $this->scanner->leavesTheCompoundBySibling(rest: $rest) === false
 			) {
 				return $selector;
 			}
@@ -300,33 +330,6 @@ final class CustomCssSanitiser {
 
 		return $scope . ' ' . $selector;
 	}//end scopeOne()
-
-	/**
-	 * Whether the first combinator after the scope's compound is a sibling
-	 * combinator. The compound may go on with classes, ids, attributes and
-	 * pseudo-classes (their brackets and quotes are skipped); it ends at the
-	 * first top-level space or combinator.
-	 *
-	 * @param string $rest The selector after the scope.
-	 *
-	 * @return bool
-	 */
-	private static function leavesTheCompoundBySibling(string $rest): bool {
-		$nesting = ['depth' => 0, 'quote' => null];
-		$length  = strlen($rest);
-		for ($i = 0; $i < $length; $i++) {
-			$char = $rest[$i];
-			if (self::nestingStep(char: $char, nesting: $nesting) === true || $nesting['depth'] > 0) {
-				continue;
-			}
-
-			if (strpos(' >+~', $char) !== false) {
-				return in_array(ltrim(substr($rest, $i))[0] ?? '', ['+', '~'], true);
-			}
-		}
-
-		return false;
-	}//end leavesTheCompoundBySibling()
 
 	/**
 	 * Read the declarations of a rule and keep the safe ones.
@@ -337,7 +340,7 @@ final class CustomCssSanitiser {
 	 */
 	private function readDeclarations(string $body): array {
 		$kept = [];
-		foreach ($this->splitTopLevel(text: $body, separator: ';') as $declaration) {
+		foreach ($this->scanner->splitTopLevel(text: $body, separator: ';') as $declaration) {
 			$declaration = trim($declaration);
 			if ($declaration === '') {
 				continue;
@@ -351,7 +354,7 @@ final class CustomCssSanitiser {
 
 			$property = strtolower(trim(substr($declaration, 0, $colon)));
 			$value    = (string)preg_replace('/\s+/', ' ', trim(substr($declaration, ($colon + 1))));
-			$problem  = $this->declarationProblem(property: $property, value: $value);
+			$problem  = $this->judge->problem(property: $property, value: $value);
 			if ($problem !== null) {
 				$this->removed[] = $problem;
 				continue;
@@ -362,86 +365,6 @@ final class CustomCssSanitiser {
 
 		return $kept;
 	}//end readDeclarations()
-
-	/**
-	 * Why a declaration is dropped, or null when it is kept.
-	 *
-	 * @param string $property The property, lower case.
-	 * @param string $value    The value.
-	 *
-	 * @return string|null What the administrator is told.
-	 */
-	private function declarationProblem(string $property, string $value): ?string {
-		if (preg_match('/^-{0,2}[a-z][a-z0-9-]*$/', $property) !== 1 || $value === '') {
-			return 'unreadable CSS';
-		}
-
-		if (in_array($property, self::SCRIPT_PROPERTIES, true) === true) {
-			return $property;
-		}
-
-		if (str_contains($value, '\\') === true) {
-			return 'escapes';
-		}
-
-		if (str_contains($value, '<') === true) {
-			return 'markup';
-		}
-
-		$lower = strtolower($value);
-		foreach (self::UNSAFE_VALUES as $fragment => $label) {
-			if (str_contains($lower, $fragment) === true) {
-				return $label;
-			}
-		}
-
-		return $this->urlProblem(value: $value);
-	}//end declarationProblem()
-
-	/**
-	 * Why the `url()` references of a value are refused, or null when every one is a LaunchPad resource.
-	 *
-	 * @param string $value The value.
-	 *
-	 * @return string|null What the administrator is told.
-	 */
-	private function urlProblem(string $value): ?string {
-		$calls = substr_count(strtolower($value), 'url(');
-		if ($calls === 0) {
-			return null;
-		}
-
-		$found = preg_match_all('~url\(\s*(?:"([^"]*)"|\'([^\']*)\'|([^\s"\'()]*))\s*\)~i', $value, $matches, PREG_SET_ORDER);
-		if ($found !== $calls) {
-			return 'url() to another site';
-		}
-
-		foreach ($matches as $match) {
-			$target = (($match[1] ?? '') . ($match[2] ?? '') . ($match[3] ?? ''));
-			if ($this->isOwnResource(target: $target) === false) {
-				return 'url() to another site';
-			}
-		}
-
-		return null;
-	}//end urlProblem()
-
-	/**
-	 * Whether an address is one of LaunchPad's own uploaded resources, on this server.
-	 *
-	 * @param string $target The address inside `url()`.
-	 *
-	 * @return bool
-	 */
-	private function isOwnResource(string $target): bool {
-		if (str_contains($target, '..') === true) {
-			return false;
-		}
-
-		$isOwnPath = preg_match('~^(?:/[A-Za-z0-9_][A-Za-z0-9._-]*)*/apps/launchpad/resource/([^/?#]+)$~', $target, $match) === 1;
-
-		return $isOwnPath === true && (new DashboardLook())->isResourceName(name: $match[1]) === true;
-	}//end isOwnResource()
 
 	/**
 	 * What the administrator is told about a dropped at-rule or unreadable text.
@@ -457,146 +380,4 @@ final class CustomCssSanitiser {
 
 		return 'unreadable CSS';
 	}//end label()
-
-	/**
-	 * The first position of one of the stop characters outside strings,
-	 * parentheses and brackets, or the length of the text when there is none.
-	 *
-	 * @param string $css   The text.
-	 * @param int    $from  Where to start.
-	 * @param string $stops The stop characters.
-	 *
-	 * @return int The position.
-	 */
-	private function findTopLevel(string $css, int $from, string $stops): int {
-		$length  = strlen($css);
-		$nesting = ['depth' => 0, 'quote' => null];
-		for ($pos = $from; $pos < $length; $pos++) {
-			$char = $css[$pos];
-			if (self::nestingStep(char: $char, nesting: $nesting) === true) {
-				continue;
-			}
-
-			if ($nesting['depth'] === 0 && str_contains($stops, $char) === true) {
-				return $pos;
-			}
-		}
-
-		return $length;
-	}//end findTopLevel()
-
-	/**
-	 * Track one character's effect on string and bracket nesting.
-	 *
-	 * @param string                                $char    The character.
-	 * @param array{depth: int, quote: string|null} $nesting The parenthesis and bracket depth and the
-	 *                                                       quote of the open string; updated.
-	 *
-	 * @return bool True when the character belongs to the nesting (inside a
-	 *              string, a quote, or a bracket that opens or closes one), so
-	 *              it is no stop character.
-	 */
-	private static function nestingStep(string $char, array &$nesting): bool {
-		return self::quoteStep(char: $char, nesting: $nesting) === true
-			|| self::bracketStep(char: $char, nesting: $nesting) === true;
-	}//end nestingStep()
-
-	/**
-	 * Track a character inside a string, or a quote that opens one.
-	 *
-	 * @param string                                $char    The character.
-	 * @param array{depth: int, quote: string|null} $nesting The nesting; its quote is updated.
-	 *
-	 * @return bool True when the character is inside a string or a quote.
-	 */
-	private static function quoteStep(string $char, array &$nesting): bool {
-		if ($nesting['quote'] !== null) {
-			if ($char === $nesting['quote']) {
-				$nesting['quote'] = null;
-			}
-
-			return true;
-		}
-
-		if ($char === '"' || $char === "'") {
-			$nesting['quote'] = $char;
-			return true;
-		}
-
-		return false;
-	}//end quoteStep()
-
-	/**
-	 * Track a bracket that opens, or closes an open one.
-	 *
-	 * @param string                                $char    The character.
-	 * @param array{depth: int, quote: string|null} $nesting The nesting; its depth is updated.
-	 *
-	 * @return bool True when the character opens a parenthesis or bracket, or closes an open one.
-	 */
-	private static function bracketStep(string $char, array &$nesting): bool {
-		$delta = (['(' => 1, '[' => 1, ')' => -1, ']' => -1][$char] ?? 0);
-		if ($delta === 0 || ($nesting['depth'] + $delta) < 0) {
-			return false;
-		}
-
-		$nesting['depth'] += $delta;
-		return true;
-	}//end bracketStep()
-
-	/**
-	 * The position of the brace that closes the one at `$open`, or the length when it is never closed.
-	 *
-	 * @param string $css  The text.
-	 * @param int    $open The position of the opening brace.
-	 *
-	 * @return int The position.
-	 */
-	private function matchingBrace(string $css, int $open): int {
-		$length = strlen($css);
-		$depth  = 0;
-		$pos    = $open;
-		while ($pos < $length) {
-			$pos = $this->findTopLevel(css: $css, from: $pos, stops: '{}');
-			if ($pos >= $length) {
-				return $length;
-			}
-
-			if ($css[$pos] === '{') {
-				$depth++;
-			}
-
-			if ($css[$pos] === '}') {
-				$depth--;
-				if ($depth === 0) {
-					return $pos;
-				}
-			}
-
-			$pos++;
-		}
-
-		return $length;
-	}//end matchingBrace()
-
-	/**
-	 * Split text on a separator outside strings, parentheses and brackets.
-	 *
-	 * @param string $text      The text.
-	 * @param string $separator The separator character.
-	 *
-	 * @return list<string> The parts.
-	 */
-	private function splitTopLevel(string $text, string $separator): array {
-		$parts  = [];
-		$length = strlen($text);
-		$start  = 0;
-		while ($start <= $length) {
-			$end     = $this->findTopLevel(css: $text, from: $start, stops: $separator);
-			$parts[] = substr($text, $start, ($end - $start));
-			$start   = ($end + 1);
-		}
-
-		return $parts;
-	}//end splitTopLevel()
 }//end class

@@ -27,12 +27,10 @@ declare(strict_types=1);
 
 namespace OCA\LaunchPad\Service;
 
-use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
-use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IDBConnection;
@@ -151,15 +149,9 @@ class DashboardTreeService {
 
 		$parent = $this->findParent(parentUuid: (string)$newParentUuid);
 
-		$this->assertNotDescendant(
-			movingUuid: $movingUuid,
-			parent: $parent
-		);
-
-		$this->assertDepthWithinCap(
-			movingUuid: $movingUuid,
-			parent: $parent
-		);
+		$guard = new DashboardParentGuard(dashboardMapper: $this->dashboardMapper);
+		$guard->assertNotDescendant(movingUuid: $movingUuid, parent: $parent);
+		$guard->assertDepthWithinCap(movingUuid: $movingUuid, parent: $parent);
 	}//end validateParent()
 
 	/**
@@ -499,11 +491,8 @@ class DashboardTreeService {
 	/**
 	 * Cascade-delete a dashboard subtree (REQ-DASH-030).
 	 *
-	 * Deletes the dashboard plus every descendant (breadth-first). All
-	 * widget placements on every removed dashboard are cascaded via
-	 * {@see WidgetPlacementMapper::deleteByDashboardId()} per REQ-DASH-005.
-	 * Wrapped in a single transaction so a mid-walk failure leaves no
-	 * orphan placements.
+	 * Hands the walk to DashboardSubtreeDeleter: the dashboard plus every
+	 * descendant, with their widget placements, in a single transaction.
 	 *
 	 * @param Dashboard $dashboard The root of the subtree to delete.
 	 *
@@ -512,275 +501,15 @@ class DashboardTreeService {
 	 * @spec openspec/specs/dashboards/spec.md
 	 */
 	public function deleteSubtree(Dashboard $dashboard): int {
-		$this->db->beginTransaction();
-		try {
-			$deleted = $this->deleteLeavesFirst(dashboard: $dashboard);
-
-			$this->db->commit();
-		} catch (\Throwable $t) {
-			$this->db->rollBack();
-			throw $t;
-		}//end try
-
-		return $deleted;
-	}//end deleteSubtree()
-
-	/**
-	 * Delete the descendants of a dashboard, leaves first, then the
-	 * dashboard itself.
-	 *
-	 * Leaves go first (descendants in reverse order) so that the
-	 * adjacency-list invariants stay consistent during the walk.
-	 *
-	 * @param Dashboard $dashboard The subtree root.
-	 *
-	 * @return int The number of dashboards deleted.
-	 */
-	private function deleteLeavesFirst(Dashboard $dashboard): int {
-		$rootUuid = (string)$dashboard->getUuid();
-		$descendants = [];
-		if ($rootUuid !== '') {
-			$descendants = $this->dashboardMapper->findDescendants(
-				ancestorUuid: $rootUuid
-			);
-		}
-
-		$deletion = new SubtreeDeletion(root: $dashboard, deletedAt: new DateTimeImmutable());
-		foreach (array_reverse($descendants) as $child) {
-			$this->deleteDashboardWithPlacements(target: $child, deletion: $deletion);
-		}
-
-		$this->deleteDashboardWithPlacements(target: $dashboard, deletion: $deletion);
-
-		return (count($descendants) + 1);
-	}//end deleteLeavesFirst()
-
-	/**
-	 * Delete one dashboard, its widget placements, and announce the removal.
-	 *
-	 * Shared by the descendant walk and the subtree root. Owner and type
-	 * are read off the target and fall back to the subtree root when the
-	 * row does not carry them — for the root itself that collapses to
-	 * reading its own values.
-	 *
-	 * The event is only dispatched when a dispatcher is wired and the
-	 * dashboard carries a non-empty UUID (REQ-CSC-001).
-	 *
-	 * @param Dashboard       $target   The dashboard to remove.
-	 * @param SubtreeDeletion $deletion The subtree root and the timestamp shared by the whole cascade.
-	 *
-	 * @return void
-	 */
-	private function deleteDashboardWithPlacements(Dashboard $target, SubtreeDeletion $deletion): void {
-		$targetId = $target->getId();
-		if ($targetId !== null) {
-			$this->placementMapper->deleteByDashboardId(
-				dashboardId: $targetId
-			);
-		}
-
-		$this->dashboardMapper->delete(entity: $target);
-
-		// SB1 fix: dispatch cascade event (REQ-CSC-001).
-		$this->dispatchDeleted(target: $target, deletion: $deletion);
-	}//end deleteDashboardWithPlacements()
-
-	/**
-	 * Dispatch the cascade event of a deleted dashboard; skipped without
-	 * a dispatcher or a UUID. The owner and type fall back to the subtree
-	 * root's.
-	 *
-	 * @param Dashboard       $target   The deleted dashboard.
-	 * @param SubtreeDeletion $deletion The subtree delete it is part of.
-	 *
-	 * @return void
-	 */
-	private function dispatchDeleted(Dashboard $target, SubtreeDeletion $deletion): void {
-		$targetUuid = (string)$target->getUuid();
-		if ($this->eventDispatcher === null || $targetUuid === '') {
-			return;
-		}
-
-		$fallback = $deletion->root;
-		$this->eventDispatcher->dispatchTyped(
-			new DashboardDeletedEvent(
-				dashboardUuid: $targetUuid,
-				ownerUserId:   (string)($target->getUserId() ?? $fallback->getUserId() ?? ''),
-				type:          (string)($target->getType() ?? $fallback->getType() ?? Dashboard::TYPE_USER),
-				deletedAt:     $deletion->deletedAt,
-				dashboardId:   $target->getId()
-			)
+		$deleter = new DashboardSubtreeDeleter(
+			dashboardMapper: $this->dashboardMapper,
+			placementMapper: $this->placementMapper,
+			db: $this->db,
+			eventDispatcher: $this->eventDispatcher
 		);
-	}//end dispatchDeleted()
 
-	/**
-	 * Reject a parent that is a descendant of the moving dashboard
-	 * (REQ-DASH-028).
-	 *
-	 * Walks the proposed parent's ancestor chain — if `$movingUuid`
-	 * appears, the assignment would create a cycle. Also rejects the
-	 * pathological case where the proposed parent is itself a known
-	 * descendant of the moving dashboard.
-	 *
-	 * @param string|null $movingUuid The dashboard being re-parented.
-	 * @param Dashboard $parent The proposed parent entity.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the parent is a descendant.
-	 */
-	private function assertNotDescendant(
-		string|null $movingUuid,
-		Dashboard $parent,
-	): void {
-		$parentUuid = $parent->getUuid();
-		if (self::isBlank(uuid: $movingUuid) === true || self::isBlank(uuid: $parentUuid) === true) {
-			return;
-		}
-
-		// Walk parent's ancestor chain — the moving uuid MUST NOT appear.
-		$ancestors = $this->dashboardMapper->findAncestors(uuid: (string)$parentUuid);
-		if (self::containsUuid(dashboards: $ancestors, uuid: (string)$movingUuid) === true) {
-			throw new InvalidArgumentException(message: self::ERR_CYCLE_DETECTED);
-		}
-
-		// Also walk the moving dashboard's descendants — if the proposed
-		// parent appears there, the assignment is a cycle on the other
-		// side of the chain.
-		$descendants = $this->dashboardMapper->findDescendants(ancestorUuid: (string)$movingUuid);
-		if (self::containsUuid(dashboards: $descendants, uuid: (string)$parentUuid) === true) {
-			throw new InvalidArgumentException(message: self::ERR_CYCLE_DETECTED);
-		}
-	}//end assertNotDescendant()
-
-	/**
-	 * Whether one of the dashboards has the UUID.
-	 *
-	 * @param Dashboard[] $dashboards The dashboards.
-	 * @param string      $uuid       The UUID to look for.
-	 *
-	 * @return bool True when found.
-	 */
-	private static function containsUuid(array $dashboards, string $uuid): bool {
-		foreach ($dashboards as $dashboard) {
-			if ($dashboard->getUuid() === $uuid) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end containsUuid()
-
-	/**
-	 * Reject a parent assignment that would push the resulting tree
-	 * past {@see Dashboard::MAX_DEPTH} levels (REQ-DASH-028).
-	 *
-	 * The depth-after-attach is `parentDepth + 1 + movingSubtreeDepth`.
-	 * `parentDepth` counts ancestors above the proposed parent;
-	 * `movingSubtreeDepth` counts the deepest descendant under the
-	 * dashboard being moved (0 when no descendants exist or no UUID
-	 * supplied).
-	 *
-	 * @param string|null $movingUuid The dashboard being re-parented.
-	 * @param Dashboard $parent The proposed parent entity.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException When the cap would be exceeded.
-	 */
-	private function assertDepthWithinCap(
-		string|null $movingUuid,
-		Dashboard $parent,
-	): void {
-		$parentUuid = $parent->getUuid();
-		if (self::isBlank(uuid: $parentUuid) === true) {
-			return;
-		}
-
-		$parentDepth = (count(
-			$this->dashboardMapper->findAncestors(
-				uuid: (string)$parentUuid
-			)
-		) + 1);
-
-		// Layout once the move lands:
-		// parentDepth (ancestors of parent + parent itself)
-		// + 1 (the moving dashboard slotted as child)
-		// + movingSubtreeDepth (deepest descendant below the moving row).
-		$finalDepth = ($parentDepth + 1 + $this->movingSubtreeDepth(movingUuid: $movingUuid));
-
-		if ($finalDepth > Dashboard::MAX_DEPTH) {
-			throw new InvalidArgumentException(
-				message: self::ERR_MAX_DEPTH
-			);
-		}
-	}//end assertDepthWithinCap()
-
-	/**
-	 * The depth of the subtree below the moving dashboard; 0 on create.
-	 *
-	 * @param string|null $movingUuid The dashboard being re-parented, or null.
-	 *
-	 * @return int The subtree depth.
-	 */
-	private function movingSubtreeDepth(string|null $movingUuid): int {
-		if (self::isBlank(uuid: $movingUuid) === true) {
-			return 0;
-		}
-
-		return $this->measureSubtreeDepth(rootUuid: (string)$movingUuid);
-	}//end movingSubtreeDepth()
-
-	/**
-	 * Measure the depth of the subtree rooted at `$rootUuid`.
-	 *
-	 * Returns 0 when the root has no children, 1 when it has children
-	 * but no grandchildren, etc.
-	 *
-	 * @param string $rootUuid The subtree root UUID.
-	 *
-	 * @return int The maximum descendant depth (0 when no descendants).
-	 */
-	private function measureSubtreeDepth(string $rootUuid): int {
-		$maxDepth = 0;
-		$frontier = [['uuid' => $rootUuid, 'depth' => 0]];
-
-		while ($frontier !== []) {
-			$next = [];
-			foreach ($frontier as $entry) {
-				foreach ($this->childEntries(entry: $entry) as $childEntry) {
-					$maxDepth = max($maxDepth, $childEntry['depth']);
-					if ($childEntry['depth'] < Dashboard::MAX_DEPTH) {
-						$next[] = $childEntry;
-					}
-				}
-			}
-
-			$frontier = $next;
-		}
-
-		return $maxDepth;
-	}//end measureSubtreeDepth()
-
-	/**
-	 * The frontier entries of the children of one entry: their UUID and
-	 * depth. Children without a UUID are left out.
-	 *
-	 * @param array{uuid: string, depth: int} $entry The parent entry.
-	 *
-	 * @return list<array{uuid: string, depth: int}> The child entries.
-	 */
-	private function childEntries(array $entry): array {
-		$entries = [];
-		foreach ($this->dashboardMapper->findByParent(parentUuid: $entry['uuid']) as $child) {
-			$childUuid = $child->getUuid();
-			if (self::isBlank(uuid: $childUuid) === false) {
-				$entries[] = ['uuid' => (string)$childUuid, 'depth' => ($entry['depth'] + 1)];
-			}
-		}
-
-		return $entries;
-	}//end childEntries()
+		return $deleter->deleteSubtree(dashboard: $dashboard);
+	}//end deleteSubtree()
 
 	/**
 	 * Split a slug-chain path into its segments.

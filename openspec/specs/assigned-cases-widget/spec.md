@@ -20,6 +20,8 @@ lead to the case list.
 - **WHEN** he opens a dashboard with "My cases"
 - **THEN** both show, the one due today first, each with case number, deadline and status
 
+@e2e exclude covered by src/services/__tests__/assignedCases.spec.js "asks OpenRegister for the viewer's cases, deadline first, with their status" (vitest: the read asks for `_order[deadline]=asc`, so the due-today case comes first) and src/components/Widgets/Renderers/__tests__/AssignedCasesWidget.spec.js "reads the viewer's cases from the dossiq register and lists the first four with deadline and status" (vitest: each row carries case number, deadline and status)
+
 ### Requirement: The widget counts the open cases per status (REQ-CASES-002)
 
 Above the cases the widget SHALL show one count per status over the viewer's open cases.
@@ -28,6 +30,8 @@ Above the cases the widget SHALL show one count per status over the viewer's ope
 
 - **GIVEN** Pieter has 6 open cases "In behandeling" and 5 "Wacht op aanvrager"
 - **THEN** the widget shows "In behandeling 6" and "Wacht op aanvrager 5"
+
+@e2e exclude covered by src/services/__tests__/assignedCases.spec.js 'leaves closed cases out and counts the open ones per status' (vitest: open cases are counted per status label, with two statuses, and a closed case is left out); the sample there counts 2 and 1, not the 6 and 5 of the scenario
 
 ### Requirement: The widget names its data source (REQ-CASES-003)
 
@@ -46,6 +50,7 @@ when dossiq is enabled for the viewer. Outside edit mode a placed widget, and ev
 enabled for the viewer, SHALL be left out of the grid. Links SHALL use the id dossiq is installed under.
 
 #### Scenario: No dossiq
+@e2e exclude the CI fixture installs dossiq for the browser jobs (e2e-additional-apps), so it cannot stage an instance without it
 
 - **GIVEN** an instance without dossiq
 - **WHEN** a person opens a dashboard holding "My cases"

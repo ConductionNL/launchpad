@@ -59,6 +59,8 @@ use Throwable;
  *      one service so callers see a single entry point.
  * @SuppressWarnings(PHPMD.TooManyMethods)
  *      Same reason: each step of an install is a small private method.
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) UuidV4 is a stateless generator with no instance form.
  */
 class DemoShowcasesService {
 	/**
@@ -154,7 +156,7 @@ class DemoShowcasesService {
 	 * @param ShowcaseStores   $stores The dashboard and placement mappers, the database and the lock provider.
 	 * @param ShowcasePlatform $platform App config, dashboard manager, URL generator and event dispatcher.
 	 * @param LoggerInterface  $logger PSR-3 logger.
-	 * @param CatalogueService|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
+	 * @param CatalogueDemoSeeder|null $catalogue Seeds the demo app catalogue entries on an install (launcher-app-catalogue).
 	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
 	 * @param ShowcaseTranslations|null $translations Writes the dashboard's translation rows from the manifest (REQ-DEMO-013).
 	 * @param UuidV4 $uuids Mints the uuid of a new dashboard.
@@ -163,7 +165,7 @@ class DemoShowcasesService {
 		private readonly ShowcaseStores $stores,
 		private readonly ShowcasePlatform $platform,
 		private readonly LoggerInterface $logger,
-		private readonly ?CatalogueService $catalogue = null,
+		private readonly ?CatalogueDemoSeeder $catalogue = null,
 		private readonly ?TitlePlacementService $titles = null,
 		private readonly ?ShowcaseTranslations $translations = null,
 		private readonly UuidV4 $uuids = new UuidV4(),
@@ -588,7 +590,7 @@ class DemoShowcasesService {
 		}
 
 		try {
-			$this->catalogue->seedDemoEntries();
+			$this->catalogue->seed();
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				message: 'Could not seed the demo app catalogue: ' . $e->getMessage(),

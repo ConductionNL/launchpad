@@ -33,6 +33,8 @@ use PHPUnit\Framework\TestCase;
  * The written setting rows, case by case.
  */
 #[CoversClass(\OCA\LaunchPad\Service\AdminSettingsService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingValueChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingsReader::class)]
 #[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 #[UsesClass(\OCA\LaunchPad\Service\QueryUrlTemplate::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]

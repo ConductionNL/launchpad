@@ -1028,6 +1028,8 @@ WHEN they configure alerts on a token (v1.1 feature, out of scope here but schem
 THEN when the token reaches 80% of its rate limit in a given minute, an email alert is sent
   (This is a note for future expansion; not implemented in v1, but the schema supports it)
 
+@e2e exclude never built, and the scenario says so itself: no `alertPolicy` exists in lib/ or src/, so no alert email is sent at 80% of a rate limit.
+
 #### Scenario: 7.10 — Rate limit headers in all responses
 
 GIVEN any response from the embed render route
@@ -1245,6 +1247,8 @@ THEN a background job SHALL delete the old event
   AND the event is permanently removed (not soft-deleted; no recovery)
   AND the deletion is logged in the audit trail
 
+@e2e exclude never built for embed usage events: PurgeViewsJob purges the analytics view and tile-click rows only, and no job deletes an `embed_usage_event` after any period or logs such a deletion.
+
 #### Scenario: 8.12 — GDPR/AVG data subject access (not applicable)
 
 GIVEN a data subject (end-user) requesting access to their personal data per GDPR Article 15
@@ -1258,6 +1262,8 @@ THEN the system SHALL respond:
   not personal data of an end-user.
   ```
 AND the org does NOT need to include embed telemetry in GDPR access response letters
+
+@e2e exclude not applicable, as its title says: a statement about what embed telemetry stores (host origin and viewport, no identifiers). No data-subject query exists in the code, so there is no response to assert.
 
 ### Requirement: REQ-EMB-009 — Token revocation takes effect within 60 seconds
 
@@ -1393,6 +1399,8 @@ AND the response shows:
   Purge initiated at 2026-05-22T14:35:30Z.
   ```
 
+@e2e exclude partly built: tests/Unit/Service/Embed/EmbedTokenServiceTest.php::testThePurgeMakesEveryWorkerReadTheStore (phpunit) shows a purge makes every worker read the store again, and EmbedTokenApiControllerTest covers the endpoint and its 404. No broadcast message to the workers is sent; the scenario text needs a spec-drift fix.
+
 #### Scenario: 9.7 — Re-issue (new token, revoke old)
 
 GIVEN an admin who has lost a token or wants to refresh it
@@ -1422,6 +1430,8 @@ THEN they SHALL see:
   │  Scope: read, filters=[status, periode]
   └─ (no further events)
   ```
+
+@e2e exclude covered in its data half by tests/Unit/Service/Embed/EmbedTokenServiceTest.php::testTheLifecycleIsAudited (phpunit: the revocation is written to the audit log with token, admin and reason). The tree view of the audit trail shown in the scenario is not built or asserted.
 
 #### Scenario: 9.9 — Token state visibility
 
@@ -1476,6 +1486,8 @@ THEN an email SHALL be sent to the token's creator:
   
   If this was unexpected, contact the administrator.
   ```
+
+@e2e exclude built as a Nextcloud notification, not an email: covered in that form by tests/Unit/Service/Embed/EmbedTokenServiceTest.php::testRevocationTakesEffectAndCanBeUndone (the creator gets the `embed_token_revoked` notice) and tests/Unit/Notification/NotifierTest.php (its text with the token, reason and time). No email is sent; the scenario text needs a spec-drift fix.
 
 ### Requirement: Embed tokens on the Sharing tab (REQ-EMB-011)
 

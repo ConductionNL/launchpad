@@ -695,6 +695,25 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheKvkTeamLeadTeamIsSevenPlainRows()
 
 	/**
+	 * The team lead greeting band ends 3.4px before its grid cell and offsets its centred block by -3.8px,
+	 * and the Agenda card sets a 10.4px header gap, so the greeting sits at y 135 and the Agenda's first row
+	 * starts 25px under its title. The measured pixels are compared by compdiff, not asserted here.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/kvk-team-lead-board/spec.md#requirement-the-kvk-team-lead-greeting-and-agenda-follow-the-board
+	 */
+	public function testTheKvkTeamLeadGreetingAndAgendaCarryTheBoardsOffsets(): void {
+		$band = self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0];
+		$this->assertSame(expected: 'title', actual: $band['widgetId']);
+		$this->assertSame(expected: -3.8, actual: $band['content']['blockOffset']);
+		$this->assertSame(expected: 3.4, actual: $band['content']['cellEndTrim']);
+
+		$agenda = self::teamLeadCard(title: 'Agenda');
+		$this->assertSame(expected: '10.4px', actual: $agenda['styleConfig']['cssVars']['--cn-widget-header-gap']);
+	}//end testTheKvkTeamLeadGreetingAndAgendaCarryTheBoardsOffsets()
+
+	/**
 	 * Both team lead bar lists draw 12px square tracks and a 56px value column at 500, rows 20px apart;
 	 * no chart on another page sets those variables.
 	 *

@@ -3,13 +3,20 @@
  * SPDX-License-Identifier: EUPL-1.2
  */
 
+import AccountPlusOutline from 'vue-material-design-icons/AccountPlusOutline.vue'
+import AlertCircleOutline from 'vue-material-design-icons/AlertCircleOutline.vue'
 import BookOpenVariantOutline from 'vue-material-design-icons/BookOpenVariantOutline.vue'
+import CalendarCheckOutline from 'vue-material-design-icons/CalendarCheckOutline.vue'
 import CalendarClock from 'vue-material-design-icons/CalendarClock.vue'
+import CalendarPlus from 'vue-material-design-icons/CalendarPlus.vue'
+import CalendarToday from 'vue-material-design-icons/CalendarToday.vue'
 import ChartBoxOutline from 'vue-material-design-icons/ChartBoxOutline.vue'
 import ChartLine from 'vue-material-design-icons/ChartLine.vue'
 import ChartTimelineVariant from 'vue-material-design-icons/ChartTimelineVariant.vue'
 import ClipboardCheckOutline from 'vue-material-design-icons/ClipboardCheckOutline.vue'
+import ClockPlusOutline from 'vue-material-design-icons/ClockPlusOutline.vue'
 import CogOutline from 'vue-material-design-icons/CogOutline.vue'
+import EmailPlusOutline from 'vue-material-design-icons/EmailPlusOutline.vue'
 import FileExportOutline from 'vue-material-design-icons/FileExportOutline.vue'
 import FileReplaceOutline from 'vue-material-design-icons/FileReplaceOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
@@ -18,9 +25,12 @@ import MapMarkerPath from 'vue-material-design-icons/MapMarkerPath.vue'
 import PaletteOutline from 'vue-material-design-icons/PaletteOutline.vue'
 import PowerPlugOutline from 'vue-material-design-icons/PowerPlugOutline.vue'
 import SendOutline from 'vue-material-design-icons/SendOutline.vue'
+import ServerNetwork from 'vue-material-design-icons/ServerNetwork.vue'
 import ShieldKeyOutline from 'vue-material-design-icons/ShieldKeyOutline.vue'
 import Sitemap from 'vue-material-design-icons/Sitemap.vue'
 import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
+import TicketOutline from 'vue-material-design-icons/TicketOutline.vue'
+import TimerPlayOutline from 'vue-material-design-icons/TimerPlayOutline.vue'
 import ViewDashboardOutline from 'vue-material-design-icons/ViewDashboardOutline.vue'
 
 /**
@@ -69,4 +79,16 @@ export const LAUNCHPAD_ICONS = {
 	PaletteOutline,
 	SendOutline,
 	ShieldKeyOutline,
+	// Placement menu actions (content.menuActions) of the seeded boards and
+	// templates (widget-menu-actions): CnIcon renders them in the reader menu.
+	AccountPlusOutline,
+	AlertCircleOutline,
+	CalendarCheckOutline,
+	CalendarPlus,
+	CalendarToday,
+	ClockPlusOutline,
+	EmailPlusOutline,
+	ServerNetwork,
+	TicketOutline,
+	TimerPlayOutline,
 }

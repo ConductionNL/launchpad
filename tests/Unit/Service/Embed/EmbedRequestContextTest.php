@@ -109,6 +109,13 @@ class EmbedRequestContextTest extends TestCase {
 		$this->assertSame(0, $context->latencyMs(now: 900.0));
 	}
 
+	public function testAZeroStartGivesNoLatency(): void {
+		$context = new EmbedRequestContext();
+		$context->admit(token: $this->token(), form: 'query', startedAt: 0.0);
+
+		$this->assertSame(0, $context->latencyMs(now: 1700000000000.0));
+	}
+
 	public function testVisitCarriesTheHeadersAndAStringViewport(): void {
 		$visit = (new EmbedRequestContext())->visit(request: $this->request(viewport: '800x600'));
 

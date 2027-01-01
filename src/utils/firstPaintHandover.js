@@ -21,6 +21,8 @@
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 
+import { DASHBOARD_DETAIL_ROUTE } from './manifestRoutes.js'
+
 /** The shell's id, printed by templates/index.php. */
 export const SHELL_ID = 'launchpad-first-paint'
 
@@ -190,11 +192,15 @@ export function whenShellPaintReported(
  * @spec openspec/changes/archive/2026-11-28-first-paint-skeleton/specs/first-paint-shell/spec.md#requirement-the-page-takes-over-without-a-layout-shift-req-fps-003
  */
 export function workspacePageIds(manifest) {
-	return new Set(
-		(manifest?.pages ?? [])
-			.filter((page) => page?.component === 'WorkspaceApp')
-			.map((page) => page.id),
-	)
+	const ids = (manifest?.pages ?? [])
+		.filter((page) => page?.component === 'WorkspaceApp')
+		.map((page) => page.id)
+	// The dashboard-by-id route is the same view, registered by
+	// routesFromManifest rather than declared as a page.
+	if (ids.length > 0) {
+		ids.push(DASHBOARD_DETAIL_ROUTE)
+	}
+	return new Set(ids)
 }
 
 /**

@@ -68,6 +68,8 @@ use OCA\LaunchPad\Controller\WidgetApiAccess;
  */
 #[CoversClass(WidgetApiController::class)]
 #[CoversClass(WidgetApiSources::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateWriter::class)]
 #[UsesClass(\OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields::class)]
 #[UsesClass(RequestActor::class)]
 #[UsesClass(RequestDataExtractor::class)]

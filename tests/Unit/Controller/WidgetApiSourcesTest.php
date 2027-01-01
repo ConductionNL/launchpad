@@ -22,12 +22,14 @@ namespace Unit\Controller;
 use OCA\LaunchPad\Controller\WidgetApiSources;
 use OCA\LaunchPad\Kernel\Contracts\CalendarWidgetServiceInterface;
 use OCA\LaunchPad\Service\CalculatedFieldService;
+use OCA\LaunchPad\Service\CalculatedFields\CalculatedFieldServerFields;
 use OCA\LaunchPad\Service\NewsWidgetService;
 use OCA\LaunchPad\Service\WidgetPlacementService;
 use OCA\LaunchPad\Service\WidgetService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -35,6 +37,8 @@ use PHPUnit\Framework\TestCase;
  * the list of functions an administrator allows in calculated fields.
  */
 #[CoversClass(WidgetApiSources::class)]
+#[UsesClass(CalculatedFieldService::class)]
+#[UsesClass(CalculatedFieldServerFields::class)]
 class WidgetApiSourcesTest extends TestCase {
 
 	/**

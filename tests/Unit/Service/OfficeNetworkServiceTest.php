@@ -43,6 +43,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(\OCA\LaunchPad\Service\OfficeNetworkService::class)]
 #[CoversClass(\OCA\LaunchPad\Service\AdminSettingsService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingValueChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AdminSettingsReader::class)]
 #[UsesClass(\OCA\LaunchPad\Db\AdminSetting::class)]
 #[UsesClass(\OCA\LaunchPad\Service\TileLaunchSettings::class)]
 #[UsesClass(\OCA\LaunchPad\Service\AdminSettingsValidator::class)]

@@ -72,6 +72,9 @@ use OCA\LaunchPad\Controller\WidgetApiAccess;
  * @SuppressWarnings(PHPMD.CouplingBetweenObjects) Mirrors the controller constructor.
  */
 #[CoversClass(WidgetApiController::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementRemovalEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateEndpoint::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\PlacementUpdateWriter::class)]
 #[UsesClass(WidgetApiSources::class)]
 #[UsesClass(RequestActor::class)]
 #[UsesClass(RequestDataExtractor::class)]

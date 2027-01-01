@@ -80,6 +80,9 @@ use OCP\IRequest;
  *                                                  splitting would
  *                                                  fragment the routing
  *                                                  surface.
+ * @SuppressWarnings(PHPMD.StaticAccess)            MetadataFilterQuery::fromRequest is a
+ *                                                  pure function of the
+ *                                                  request's query string.
  * @spec                                             openspec/specs/dashboards/spec.md
  *
  * @psalm-import-type LaunchPadDashboard from ResponseDefinitions

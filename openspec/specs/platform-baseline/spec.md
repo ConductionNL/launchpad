@@ -119,6 +119,8 @@ LaunchPad pages MUST be installable from the browser's "add to home screen" opti
 - **THEN** a home screen icon appears
 - **AND** opening it shows his LaunchPad start page in a window without the browser bar
 
+@e2e exclude a phone browser's own "Add to home screen" action, the home screen icon and the window without the browser bar are browser and operating system chrome that Playwright cannot drive; what LaunchPad does on its side is pinned by src/utils/__tests__/installPrompt.spec.js ('hides once the page runs as an installed app' and 'reads the standalone display mode', vitest), and the web app manifest is Nextcloud's own, as the requirement says.
+
 ### Requirement: Pages follow light or dark mode (REQ-PLB-007)
 
 LaunchPad pages MUST use Nextcloud's theme variables for every surface, text and border colour, so they follow the user's Nextcloud theme setting, including "follow the system" light or dark, without a LaunchPad setting.

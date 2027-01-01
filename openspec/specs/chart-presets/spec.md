@@ -45,6 +45,8 @@ A `bar-list` chart placement SHALL pass `barListFilter`, `barListTotal` and `foo
 - **GIVEN** the drilldown showcase with Utrecht chosen
 - **THEN** the Provincies card reads "Totaal 50.000 meldingen" over twelve rows, Utrecht is bold with a darker bar, and the caption "Klik op een provincie: de gemeenten, wijken en statussen volgen." sits under a rule
 
+@e2e exclude the figures and the caption are content of the showcase board, which needs a loaded demo seed. The drawing itself (total line over every group, chosen row bold with a darker bar, caption under a rule) is tests/e2e/chart-bar-list-filter.spec.ts, on a fixture of 45 meldingen.
+
 #### Scenario: A cut filter list still totals every group
 
 - **GIVEN** a bar-list filter over 45 meldingen in six provinces, cut after four rows

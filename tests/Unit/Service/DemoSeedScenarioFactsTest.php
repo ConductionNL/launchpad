@@ -1710,4 +1710,31 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'vandaag', actual: $tiles[2]['content']['caption']);
 		$this->assertSame(expected: [10, 10, 10], actual: array_column(array: $tiles, column_key: 'gridY'));
 	}//end testTheCollegeTeachersWorkIsARowOfThreeCountTiles()
+
+	/**
+	 * The intranet's Woo item is one announcements card over the seeded Woo announcement, framed as an announcement.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/announcements/spec.md#requirement-the-zuiddrecht-intranet-shows-the-woo-announcement-as-one-card-req-ann-015
+	 */
+	public function testTheIntranetShowsTheWooAnnouncementAsOneFramedCard(): void {
+		$widgets = self::widgetsOf(seed: 'zuiddrecht-boards', name: 'Zuiddrecht intranet');
+		$cards   = array_values(array_filter($widgets, static fn (array $widget): bool => ($widget['widgetId'] ?? null) === 'announcements' && ($widget['content']['display'] ?? null) === 'single'));
+		$this->assertCount(expectedCount: 1, haystack: $cards);
+
+		$card = $cards[0];
+		$this->assertSame(expected: 'single', actual: $card['content']['display']);
+		$this->assertSame(expected: 'announcement', actual: $card['content']['frame']);
+		$this->assertSame(expected: 8, actual: $card['gridWidth']);
+		$this->assertSame(expected: 0, actual: $card['gridX']);
+		$this->assertEmpty($card['showTitle']);
+		$this->assertArrayNotHasKey(key: 'requiresAcknowledgement', array: $card['content']);
+
+		$data      = json_decode(json: (string)file_get_contents(self::SEEDS . 'zuiddrecht-boards.json'), associative: true);
+		$announced = array_column(array: $data['announcements'], column_key: null, index_key: 'uuid');
+		$this->assertArrayHasKey(key: $card['content']['announcement'], array: $announced);
+		$this->assertStringContainsString(needle: 'Woo', haystack: $announced[$card['content']['announcement']]['title']);
+		$this->assertSame(expected: 1, actual: $announced[$card['content']['announcement']]['requiresConfirmation']);
+	}//end testTheIntranetShowsTheWooAnnouncementAsOneFramedCard()
 }//end class

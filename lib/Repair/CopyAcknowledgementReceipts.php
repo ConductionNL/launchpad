@@ -85,24 +85,49 @@ class CopyAcknowledgementReceipts implements IRepairStep {
 		}
 
 		try {
-			$copied = 0;
-			$upTo   = $this->config->getValueInt(app: 'launchpad', key: self::CURSOR);
-			foreach ($this->receipts->findAllReceipts() as $row) {
-				if ((int)$row->getId() <= $upTo) {
-					continue;
-				}
-
-				$this->store->save(receipt: AcknowledgementReceiptStore::receiptOf(row: $row));
-				$this->config->setValueInt(app: 'launchpad', key: self::CURSOR, value: (int)$row->getId());
-				$copied++;
-			}
+			$copied = $this->copyNew();
 		} catch (Throwable $e) {
-			$this->logger->warning(message: '[CopyAcknowledgementReceipts] the copy stopped: ' . $e->getMessage());
-			$output->warning(message: 'The read confirmations were not copied into the register: ' . $e->getMessage());
+			$this->reportStopped(output: $output, error: $e);
 			return;
 		}
 
 		$this->config->setValueBool(app: 'launchpad', key: self::DONE, value: true);
 		$output->info(message: sprintf('%d read confirmation(s) copied into the register.', $copied));
 	}//end run()
+
+	/**
+	 * Copy every stored confirmation after the cursor into the register, moving the cursor as it goes.
+	 *
+	 * @return int How many confirmations were copied.
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AcknowledgementReceiptStore::receiptOf is a pure function over one stored row.
+	 */
+	private function copyNew(): int {
+		$copied = 0;
+		$upTo   = $this->config->getValueInt(app: 'launchpad', key: self::CURSOR);
+		foreach ($this->receipts->findAllReceipts() as $row) {
+			if ((int)$row->getId() <= $upTo) {
+				continue;
+			}
+
+			$this->store->save(receipt: AcknowledgementReceiptStore::receiptOf(row: $row));
+			$this->config->setValueInt(app: 'launchpad', key: self::CURSOR, value: (int)$row->getId());
+			$copied++;
+		}
+
+		return $copied;
+	}//end copyNew()
+
+	/**
+	 * Say the copy stopped; the next upgrade continues from the cursor.
+	 *
+	 * @param IOutput   $output The upgrade output.
+	 * @param Throwable $error  What stopped it.
+	 *
+	 * @return void
+	 */
+	private function reportStopped(IOutput $output, Throwable $error): void {
+		$this->logger->warning(message: '[CopyAcknowledgementReceipts] the copy stopped: ' . $error->getMessage());
+		$output->warning(message: 'The read confirmations were not copied into the register: ' . $error->getMessage());
+	}//end reportStopped()
 }//end class

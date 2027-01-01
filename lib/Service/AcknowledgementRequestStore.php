@@ -57,19 +57,39 @@ class AcknowledgementRequestStore {
 	/**
 	 * The request object for one announcement version: the same key and version always give the same id.
 	 *
-	 * @param string            $announcementKey The announcement identity.
-	 * @param int               $contentVersion  The version of the announcement's text.
-	 * @param array<int,string> $audience        The user ids who must confirm it.
-	 * @param string|null       $deadline        The deadline, or null for none.
-	 * @param string            $resolvedAt      When the audience was resolved (ISO 8601).
+	 * @param AcknowledgementRequestDraft $draft      Who must confirm which version, and by when.
+	 * @param string                      $resolvedAt When the audience was resolved (ISO 8601).
 	 *
 	 * @return array{uuid: string, object: array<string, mixed>}
 	 *
 	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
 	 */
-	public static function requestOf(string $announcementKey, int $contentVersion, array $audience, ?string $deadline, string $resolvedAt): array {
-		$hash = md5(string: 'launchpad:acknowledgement-request:' . $announcementKey . ':' . $contentVersion);
-		$uuid = sprintf(
+	public static function requestOf(AcknowledgementRequestDraft $draft, string $resolvedAt): array {
+		$object = [
+			'announcementKey' => $draft->announcementKey,
+			'contentVersion'  => $draft->contentVersion,
+			'audience'        => array_values(array: $draft->audience),
+			'resolvedAt'      => $resolvedAt,
+		];
+		if ($draft->deadline !== null && $draft->deadline !== '') {
+			$object['deadline'] = $draft->deadline;
+		}
+
+		return ['uuid' => self::uuidOf(key: $draft->announcementKey, version: $draft->contentVersion), 'object' => $object];
+	}//end requestOf()
+
+	/**
+	 * The fixed object id of one announcement version, so a second resolve updates the same object.
+	 *
+	 * @param string $key     The announcement identity.
+	 * @param int    $version The version of the announcement's text.
+	 *
+	 * @return string The uuid.
+	 */
+	private static function uuidOf(string $key, int $version): string {
+		$hash = md5(string: 'launchpad:acknowledgement-request:' . $key . ':' . $version);
+
+		return sprintf(
 			'%s-%s-%s-%s-%s',
 			substr(string: $hash, offset: 0, length: 8),
 			substr(string: $hash, offset: 8, length: 4),
@@ -77,19 +97,7 @@ class AcknowledgementRequestStore {
 			substr(string: $hash, offset: 16, length: 4),
 			substr(string: $hash, offset: 20, length: 12)
 		);
-
-		$object = [
-			'announcementKey' => $announcementKey,
-			'contentVersion'  => $contentVersion,
-			'audience'        => array_values(array: $audience),
-			'resolvedAt'      => $resolvedAt,
-		];
-		if ($deadline !== null && $deadline !== '') {
-			$object['deadline'] = $deadline;
-		}
-
-		return ['uuid' => $uuid, 'object' => $object];
-	}//end requestOf()
+	}//end uuidOf()
 
 	/**
 	 * Create or update the request of one announcement version, as a system write.

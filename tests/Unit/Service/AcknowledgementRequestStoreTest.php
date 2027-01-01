@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Unit\Service;
 
+use OCA\LaunchPad\Service\AcknowledgementRequestDraft;
 use OCA\LaunchPad\Service\AcknowledgementRequestStore;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -29,9 +30,9 @@ class AcknowledgementRequestStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSameVersionNamesTheSameObject(): void {
-		$one   = AcknowledgementRequestStore::requestOf('policy', 2, ['anna'], null, '2026-12-28T10:00:00+00:00');
-		$again = AcknowledgementRequestStore::requestOf('policy', 2, ['anna', 'bram'], null, '2026-12-29T10:00:00+00:00');
-		$next  = AcknowledgementRequestStore::requestOf('policy', 3, ['anna'], null, '2026-12-28T10:00:00+00:00');
+		$one   = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 2, ['anna'], null), '2026-12-28T10:00:00+00:00');
+		$again = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 2, ['anna', 'bram'], null), '2026-12-29T10:00:00+00:00');
+		$next  = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 3, ['anna'], null), '2026-12-28T10:00:00+00:00');
 
 		$this->assertSame($one['uuid'], $again['uuid']);
 		$this->assertNotSame($one['uuid'], $next['uuid']);
@@ -44,8 +45,8 @@ class AcknowledgementRequestStoreTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheObjectCarriesTheAudienceAndAnOptionalDeadline(): void {
-		$without = AcknowledgementRequestStore::requestOf('policy', 1, [3 => 'bram', 7 => 'anna'], null, '2026-12-28T10:00:00+00:00');
-		$with    = AcknowledgementRequestStore::requestOf('policy', 1, ['anna'], '2027-01-15T00:00:00+00:00', '2026-12-28T10:00:00+00:00');
+		$without = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 1, [3 => 'bram', 7 => 'anna'], null), '2026-12-28T10:00:00+00:00');
+		$with    = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 1, ['anna'], '2027-01-15T00:00:00+00:00'), '2026-12-28T10:00:00+00:00');
 
 		$this->assertSame(['bram', 'anna'], $without['object']['audience']);
 		$this->assertArrayNotHasKey('deadline', $without['object']);

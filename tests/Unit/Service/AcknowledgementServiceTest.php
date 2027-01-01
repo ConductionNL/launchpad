@@ -35,6 +35,7 @@ use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AcknowledgementReceiptStore;
+use OCA\LaunchPad\Service\AcknowledgementRequestDraft;
 use OCA\LaunchPad\Service\AcknowledgementRequestStore;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\AdminTemplateService;
@@ -537,7 +538,7 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->assertSame(expected: 2, actual: $saved[1]['contentVersion']);
 		$this->assertSame(expected: 'ak-1', actual: $saved[1]['announcementKey']);
 		$this->assertSame(
-			expected: AcknowledgementRequestStore::requestOf('ak-1', 2, [], null, 'x')['uuid'],
+			expected: AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('ak-1', 2, [], null), 'x')['uuid'],
 			actual: $saved[0]
 		);
 	}

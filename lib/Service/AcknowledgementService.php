@@ -488,7 +488,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$deadline = $blueprint->getAcknowledgementDeadline();
 
 		$audience = $this->resolveAudience(placements: $placements);
-		$this->storeRequest(announcementKey: $announcementKey, contentVersion: $contentVersion, audience: $audience, deadline: $deadline);
+		$this->storeRequest(draft: new AcknowledgementRequestDraft($announcementKey, $contentVersion, $audience, $deadline));
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
 		$report = new AcknowledgementReport();
@@ -507,10 +507,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * A failed save never stops the report: the register copy is refreshed the next time the audience is resolved.
 	 *
-	 * @param string            $announcementKey The announcement identity.
-	 * @param int               $contentVersion  The version of the announcement's text.
-	 * @param array<int,string> $audience        The user ids who must confirm it.
-	 * @param string|null       $deadline        The deadline, or null for none.
+	 * @param AcknowledgementRequestDraft $draft Who must confirm which version, and by when.
 	 *
 	 * @return void
 	 *
@@ -518,18 +515,12 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) AcknowledgementRequestStore::requestOf is a pure function over the resolved audience.
 	 */
-	private function storeRequest(string $announcementKey, int $contentVersion, array $audience, ?string $deadline): void {
+	private function storeRequest(AcknowledgementRequestDraft $draft): void {
 		if ($this->requests === null) {
 			return;
 		}
 
-		$request = AcknowledgementRequestStore::requestOf(
-			announcementKey: $announcementKey,
-			contentVersion: $contentVersion,
-			audience: $audience,
-			deadline: $deadline,
-			resolvedAt: gmdate(format: \DATE_ATOM)
-		);
+		$request = AcknowledgementRequestStore::requestOf(draft: $draft, resolvedAt: gmdate(format: \DATE_ATOM));
 
 		try {
 			$this->requests->save(uuid: $request['uuid'], object: $request['object']);

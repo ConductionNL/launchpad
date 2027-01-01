@@ -1570,6 +1570,7 @@ Refresh MUST be offered on every card that shows the menu and MUST reload that
 widget's content. The order follows the WidgetChrome board.
 
 #### Scenario: A task list puts its Add first
+@e2e exclude a component's menu order, no page of its own; covered by src/components/__tests__/WidgetWrapper.menuOrder.spec.js::WidgetWrapper reader menu order lists widget actions, Refresh, Hide for me, a separator, then the help items (vitest), which puts the widget's own "Nieuwe taak" action first and runs its handler on a click
 
 - **GIVEN** the Mijn taken widget with `allowCreate: true` and `addPlacement: "menu"`
 - **WHEN** the reader opens its ⋯ menu
@@ -1604,6 +1605,7 @@ Launchpad's Add widget window SHALL be nextcloud-vue's `CnWidgetPicker`, its dro
 The assistant line (REQ-WDG-045) SHALL be launchpad's content in the picker's `#before-search` slot. The App or link tile form (REQ-WDG-040) SHALL be launchpad's `TileEditor` in the `#card-form` slot, opened by the App or link tile card. "Can't find your app?" SHALL be launchpad's content in the `#after-sections` slot. Each SHALL behave as its requirement says today.
 
 #### Scenario: The assistant line still proposes a card
+@e2e tests/e2e/widgets-picker-assistant.spec.ts
 - **GIVEN** the server has a text-to-text assistant
 - **AND** Pieter opens Add widget on My workspace
 - **WHEN** he describes "where I handle my cases" and asks
@@ -1622,6 +1624,7 @@ The assistant line (REQ-WDG-045) SHALL be launchpad's content in the picker's `#
 After the move, REQ-WDG-010, REQ-WDG-028, REQ-WDG-040, REQ-WDG-041, REQ-WDG-043, REQ-WDG-045, REQ-WDG-048, REQ-WDG-049, REQ-WDG-051 and REQ-WDG-052 SHALL hold unchanged. The Playwright journeys that cover them (`widgets-picker.spec.ts`, `widgets-picker-board-sync.spec.ts`, `widgets-picker-assistant.spec.ts`, `widget-picker-miniatures.spec.ts`, `drag-widget-onto-grid.spec.ts`, `add-widget-modal.spec.ts`, `more-menu-add-widget.spec.ts`) SHALL pass without a change to what they assert.
 
 #### Scenario: Dragging Calendar still lands in the draft
+@e2e tests/e2e/drag-widget-onto-grid.spec.ts
 - **GIVEN** Femke edits Mijn werkplek with Add widget open, and column 7, row 3 is free for 4 by 3 cells
 - **WHEN** she drags the Calendar card over column 7, row 3 and drops it
 - **THEN** the window had collapsed to the tray during the drag, and the grid showed "Calendar goes here"

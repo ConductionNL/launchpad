@@ -103,6 +103,9 @@
 		"dompurify": "$dompurify",
 		"webdav": {
 			"minimatch": "^11.0.1"
+		},
+		"@nextcloud/stylelint-config": {
+			"stylelint": "$stylelint"
 		}
 	},
 	"prettier": "@nextcloud/prettier-config"

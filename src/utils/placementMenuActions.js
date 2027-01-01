@@ -88,7 +88,7 @@ function menuEntry(entry, context) {
 		return null
 	}
 	const shown = { key: context.key, label, icon: typeof entry.icon === 'string' ? entry.icon : '' }
-	const run = entryRun(entry, shown, context)
+	const run = entryRun(entry, { ...context, ...shown })
 	return run ? { ...shown, run } : null
 }
 
@@ -110,16 +110,15 @@ function entryLabel(entry, text) {
  * What choosing the action does: open its link or dispatch its event; null when neither can run.
  *
  * @param {object} entry The declared action.
- * @param {{label: string, icon: string}} shown Its label and icon.
- * @param {{navigate: (href: string) => void, dispatch: (action: object) => unknown, roots: object|null}} context The handlers.
+ * @param {{label: string, icon: string, navigate: (href: string) => void, dispatch: (action: object) => unknown, roots: object|null}} context Its label and icon, and the handlers.
  * @return {(() => unknown)|null}
  */
-function entryRun(entry, shown, context) {
+function entryRun(entry, context) {
 	if (isFilled(entry.href)) {
 		return linkAvailable(entry.href, context.roots) ? () => context.navigate(entry.href) : null
 	}
 	if (isFilled(entry.event)) {
-		return eventRun({ ...shown, event: entry.event, payload: entry.payload ?? null }, context.dispatch)
+		return eventRun({ label: context.label, icon: context.icon, event: entry.event, payload: entry.payload ?? null }, context.dispatch)
 	}
 	return null
 }

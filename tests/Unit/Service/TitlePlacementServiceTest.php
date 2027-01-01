@@ -47,6 +47,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\LaunchPad\Db\ContainerChildKeys::class)]
 #[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
 #[UsesClass(\OCA\LaunchPad\Service\TileLinkValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\PlacementSpots::class)]
 class TitlePlacementServiceTest extends TestCase {
 	private WidgetPlacementMapper&MockObject $placements;
 	private DashboardMapper&MockObject $dashboards;

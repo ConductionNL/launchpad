@@ -74,12 +74,16 @@ The placement MUST persist `{type: 'security-access', content: {...}}` with:
 
 #### Scenario: Default placement validates
 
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** the content shape
 - **WHEN** `{type: 'security-access', content: {scope: 'tenant'}}` is saved
 - **THEN** validation MUST pass
 
 
 #### Scenario: Group scope requires `groupIds`
+
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** `scope === 'group'` AND `groupIds = []`
 - **WHEN** `validate()` runs
@@ -140,6 +144,8 @@ the missing app.
 
 #### Scenario: SSO card shows configured provider
 
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** `user_saml` is installed with one active SAML 2.0
   provider
 - **WHEN** the card renders
@@ -148,6 +154,8 @@ the missing app.
 
 
 #### Scenario: SSO app absent
+
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** `user_saml` is not installed
 - **WHEN** the card renders
@@ -170,6 +178,8 @@ Nextcloud's `Settings → Security` UI for changes.
 
 #### Scenario: MFA card shows providers + enforcement
 
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** `twofactor_totp` enabled AND MFA enforcement is on
   for group `admins`
 - **WHEN** the card renders with `scope === 'tenant'`
@@ -178,6 +188,8 @@ Nextcloud's `Settings → Security` UI for changes.
 
 
 #### Scenario: No MFA providers
+
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** no twofactor app is enabled
 - **WHEN** the card renders
@@ -198,6 +210,8 @@ event table.
 
 #### Scenario: Role preview re-renders (Specter source)
 
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
+
 - **GIVEN** an IT admin AND `viewAsEnabled === true`
 - **WHEN** they select a target role from "View as"
 - **THEN** the dashboard MUST re-render showing only widgets +
@@ -205,6 +219,8 @@ event table.
 
 
 #### Scenario: Persistent banner with exit control (Specter source)
+
+@e2e exclude never built: `security-access` appears in no file under src, lib, templates or appinfo on main (code search, 30 Dec 2026), so there is nothing to test yet.
 
 - **GIVEN** a "View as" preview is active
 - **WHEN** the page renders

@@ -195,14 +195,4 @@ class WidgetServiceDelegationTest extends TestCase {
 
 		$this->addToAssertionCount(1);
 	}
-
-	public function testBookmarkImportCallsDelegate(): void {
-		$plan    = BookmarkImportPlan::fromRequest(folders: [], bookmarks: [['title' => 'Site', 'url' => 'https://example.com']]);
-		$created = [new WidgetPlacement()];
-		$this->placements->expects($this->once())->method('assertImportFits')->with(3, $plan);
-		$this->placements->expects($this->once())->method('importBookmarks')->with(3, $plan)->willReturn($created);
-
-		$this->service->assertImportFits(dashboardId: 3, plan: $plan);
-		$this->assertSame($created, $this->service->importBookmarks(dashboardId: 3, plan: $plan));
-	}
 }

@@ -488,7 +488,8 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 	// A template is a starting point only (REQ-TMPL-025, organisation-default-is-a-normal-dashboard):
 	// opening LaunchPad hands it to nobody, a first-time member included.
 	// @e2e admin-templates::opening-launchpad-makes-no-copy
-	test('with multiple dashboards off opening LaunchPad makes no copy of a new template, for a member with a dashboard or a first-time one', async () => {
+	// @e2e admin-settings::a-new-template-makes-no-copy-when-a-member-opens-launchpad
+	test('with multiple dashboards off a new template for the group makes no copy for a member who has a dashboard or one who has none', async () => {
 		const alice = await freshUser('e2e-aset-tmpl-multi')
 		const bob = await freshUser('e2e-aset-tmpl-first')
 		const group = await freshGroup('e2e-aset-tmpl-multi')
@@ -499,15 +500,17 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 
 		await writeSettings(admin, { allowMultiDash: false })
 		const template = await createTemplate({
-			name: `E2E Distributed ${Date.now()}`,
+			name: `E2E Not handed out ${Date.now()}`,
 			targetGroups: [group],
 			permissionLevel: 'add_only',
 		})
 
+		// WHEN both members open LaunchPad.
 		const visit = await alice.api.get(`${API}/dashboard`)
 		expect(visit.status(), await visit.text()).toBe(200)
+		const first = await firstVisit(bob)
 
-		// THEN: alice already has a dashboard, so no copy is made for her.
+		// THEN: alice keeps exactly her one dashboard and no copy is made for her.
 		expect(await ownDashboardIds(alice.api)).toEqual([Number(own.id)])
 		const res = await alice.api.get(`${API}/dashboards`)
 		const items = listItems(await res.json())
@@ -515,9 +518,15 @@ test.describe('REQ-ASET-004 the multiple-dashboards switch', () => {
 			Number(template.id),
 		)
 
-		// AND: bob opens LaunchPad for the first time and gets no copy either.
-		const first = await firstVisit(bob)
-		expect(first.dashboard.basedOnTemplate ?? null).not.toBe(Number(template.id))
+		// AND: bob's first visit does not open or make a copy of the template.
+		expect(first.dashboard?.basedOnTemplate ?? null).not.toBe(
+			Number(template.id),
+		)
+		const bobRes = await bob.api.get(`${API}/dashboards`)
+		const bobItems = listItems(await bobRes.json())
+		expect(bobItems.map((d) => d.basedOnTemplate)).not.toContain(
+			Number(template.id),
+		)
 		expect(await ownDashboardIds(bob.api)).toEqual([])
 	})
 })

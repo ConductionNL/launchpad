@@ -120,12 +120,13 @@ A lock owner or administrator MUST be able to release a lock, returning the dash
 - AND bob can now acquire the lock immediately
 
 #### Scenario: Non-owner cannot release another user's lock
-@e2e exclude covered by tests/Unit/Controller/DashboardLockApiControllerTest.php::testReleaseByNonOwnerAnswers403WithTheRefusal (phpunit: 403 and the refusal message, code and body) and tests/Unit/Service/DashboardLockServiceTest.php::testReleaseByNonOwnerNonAdminThrowsForbidden (phpunit: the lock row is never deleted)
 - GIVEN alice holds a lock on dashboard "d1"
 - WHEN bob sends `DELETE /api/dashboards/d1/lock`
 - THEN the system MUST return HTTP 403 (Forbidden)
 - AND the lock MUST remain intact
 - AND the response MUST indicate "Only the lock owner or an admin can release this lock"
+
+@e2e exclude Backend refusal with no page to drive; covered by DashboardLockServiceTest::testReleaseByNonOwnerNonAdminThrowsForbidden (phpunit: a non-owner who is not an admin gets LockForbiddenException with that message and the mapper never deletes the lock) and DashboardLockApiControllerTest::testReleaseByNonOwnerAnswers403WithTheRefusal (phpunit: the DELETE answers 403 with the message and the lock error code)
 
 #### Scenario: Admin can release any lock
 - GIVEN alice holds a lock on dashboard "d1"

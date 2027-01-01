@@ -56,6 +56,35 @@ class DashboardTalkLeafDeclarationTest extends TestCase {
 	}//end testTheBaseRegisterDeclaresNoLinkedTypes()
 
 	/**
+	 * The overlay's Dashboard schema declares exactly the talk leaf, and no
+	 * other register file of the app declares a linked type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/dashboard-talk-leaf/spec.md
+	 */
+	public function testTheOverlayDeclaresExactlyTheTalkLeaf(): void {
+		$fragment = json_decode(
+			json: (string)file_get_contents(filename: self::ROOT . '/lib/Settings/register.d/dashboard-talk-leaf.json'),
+			associative: true
+		);
+
+		$this->assertSame(
+			expected: ['talk'],
+			actual: $fragment['components']['schemas']['Dashboard']['configuration']['linkedTypes'] ?? null
+		);
+
+		$others = [];
+		foreach (glob(pattern: self::ROOT . '/lib/Settings/register.d/*.json') as $file) {
+			if (basename(path: $file) !== 'dashboard-talk-leaf.json' && str_contains(haystack: (string)file_get_contents(filename: $file), needle: '"linkedTypes"') === true) {
+				$others[] = basename(path: $file);
+			}
+		}
+
+		$this->assertSame(expected: [], actual: $others);
+	}//end testTheOverlayDeclaresExactlyTheTalkLeaf()
+
+	/**
 	 * No route in appinfo/routes.php and no controller under lib/Controller
 	 * is a Talk or discussion proxy.
 	 *

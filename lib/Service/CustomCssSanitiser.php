@@ -26,6 +26,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
+use OCA\LaunchPad\Db\Dashboard;
 
 /**
  * Reads CSS as a list of plain rules (and `@media` groups of them) and rebuilds
@@ -38,6 +39,8 @@ use InvalidArgumentException;
  * result lists what was dropped, so the administrator can see it.
  *
  * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+ *
+ * @SuppressWarnings(PHPMD.StaticAccess) DashboardLook::isResourceName is a pure function of its argument.
  */
 final class CustomCssSanitiser {
 
@@ -99,6 +102,31 @@ final class CustomCssSanitiser {
 
 		return '.launchpad-dashboard[data-dashboard-uuid="' . $uuid . '"]';
 	}//end dashboardScope()
+
+	/**
+	 * Clean CSS, scope it to one dashboard's region and set it on that
+	 * dashboard; CSS that cleans to nothing clears it. The dashboard is not saved.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $css       The CSS as entered.
+	 *
+	 * @return array{css: string, removed: list<string>} The stored CSS and what was dropped.
+	 *
+	 * @throws InvalidArgumentException When the CSS is larger than 20 KB or the dashboard has no usable identifier.
+	 *
+	 * @spec openspec/changes/archive/2026-11-19-platform-dashboard-theme-and-css/specs/dashboards/spec.md#requirement-administrators-add-custom-css-cleaned-and-scoped-req-thm-003
+	 */
+	public function applyToDashboard(Dashboard $dashboard, string $css): array {
+		$result = $this->sanitise(css: $css, scope: $this->dashboardScope(uuid: (string)$dashboard->getUuid()));
+		$stored = null;
+		if ($result['css'] !== '') {
+			$stored = $result['css'];
+		}
+
+		$dashboard->setCustomCss($stored);
+
+		return $result;
+	}//end applyToDashboard()
 
 	/**
 	 * Clean and scope CSS.

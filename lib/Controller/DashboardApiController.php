@@ -80,6 +80,9 @@ use OCP\IRequest;
  *                                                  splitting would
  *                                                  fragment the routing
  *                                                  surface.
+ * @SuppressWarnings(PHPMD.StaticAccess)            MetadataFilterQuery::fromRequest is a
+ *                                                  pure function of the
+ *                                                  request's query string.
  * @spec                                             openspec/specs/dashboards/spec.md
  *
  * @psalm-import-type LaunchPadDashboard from ResponseDefinitions
@@ -143,7 +146,7 @@ class DashboardApiController extends Controller {
 		$dashboards = $this->services->dashboardService->getUserDashboards(
 			userId: $this->context->userId
 		);
-		$filters    = $this->metadataFilters();
+		$filters    = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($filters !== [] && $this->services->metadataService !== null) {
 			$dashboards = $this->services->metadataService->filterDashboards(
 				dashboards: $dashboards,
@@ -334,9 +337,20 @@ class DashboardApiController extends Controller {
 			'sharedBy' => $sharedBy,
 			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
 			'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
-			'breadcrumbs' => $this->visibleBreadcrumbs(dashboard: $dashboard, userId: $this->context->userId),
+			'breadcrumbs' => $this->breadcrumbs()->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
 		];
 	}//end showEnvelope()
+
+	/**
+	 * The breadcrumbs of a dashboard as the caller may see them.
+	 *
+	 * @return DashboardBreadcrumbs The breadcrumb builder.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function breadcrumbs(): DashboardBreadcrumbs {
+		return new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService);
+	}//end breadcrumbs()
 
 	/**
 	 * The placements a dashboard renders for the caller, with the widget
@@ -402,7 +416,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
 	private function filterByMetadata(array $items): array {
-		$filters = $this->metadataFilters();
+		$filters = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($this->services->metadataService === null || $filters === []) {
 			return $items;
 		}
@@ -419,134 +433,6 @@ class DashboardApiController extends Controller {
 			)
 		);
 	}//end filterByMetadata()
-
-	/**
-	 * The metadata filters of the request, sent as `metadata[<key>]=` or as
-	 * `metadata.<key>=` (REQ-MDFL-007, REQ-MDUI-003).
-	 *
-	 * @return array<string, mixed> The filters by field key, empty without any.
-	 *
-	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
-	 */
-	private function metadataFilters(): array {
-		$filters = $this->request->getParam('metadata');
-		if (is_array($filters) === false) {
-			$filters = [];
-		}
-
-		$query = (string)parse_url($this->request->getRequestUri(), PHP_URL_QUERY);
-
-		return array_replace($filters, self::filtersFromQueryString(query: $query));
-	}//end metadataFilters()
-
-	/**
-	 * The `metadata.<key>=` and `metadata.<key>.<bound>=` filters of a raw
-	 * query string, in the shape MetadataService::filterDashboards() takes
-	 * (REQ-MDFL-007).
-	 *
-	 * PHP rewrites the dots of query parameter names to underscores, so
-	 * these cannot be read from the parsed parameters.
-	 *
-	 * @param string $query The query string, without the leading `?`.
-	 *
-	 * @return array<string, string|array<string, string>> The filters by field key.
-	 *
-	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
-	 */
-	private static function filtersFromQueryString(string $query): array {
-		$filters = [];
-		foreach (explode('&', $query) as $pair) {
-			$parts = explode('=', $pair, 2);
-			$name  = urldecode($parts[0]);
-			if (count($parts) !== 2 || str_starts_with($name, 'metadata.') === false) {
-				continue;
-			}
-
-			$path  = explode('.', substr($name, strlen('metadata.')));
-			$value = urldecode($parts[1]);
-			if ($path[0] === '' || count($path) > 2) {
-				continue;
-			}
-
-			if (count($path) === 1) {
-				$filters[$path[0]] = $value;
-				continue;
-			}
-
-			$bounds = [];
-			if (is_array($filters[$path[0]] ?? null) === true) {
-				$bounds = $filters[$path[0]];
-			}
-
-			$bounds[$path[1]]   = $value;
-			$filters[$path[0]] = $bounds;
-		}//end foreach
-
-		return $filters;
-	}//end filtersFromQueryString()
-
-	/**
-	 * The breadcrumbs of a child dashboard, root to leaf. An ancestor the
-	 * viewer may not see keeps its place but loses its uuid, name and slug,
-	 * so the trail never leaks a hidden dashboard's name. A top-level
-	 * dashboard has none.
-	 *
-	 * @param Dashboard $dashboard The dashboard being read.
-	 * @param string $userId The reader.
-	 *
-	 * @return array<int, array<string, mixed>> The crumbs.
-	 *
-	 * @spec openspec/specs/dashboards/spec.md
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function visibleBreadcrumbs(Dashboard $dashboard, string $userId): array {
-		$parent = $dashboard->getParentUuid();
-		if ($parent === null || $parent === '') {
-			return [];
-		}
-
-		$visible = $this->visibleUuids(userId: $userId);
-
-		$crumbs = [];
-		foreach ($this->access->history->treeService->computeBreadcrumbs(uuid: (string)$dashboard->getUuid()) as $crumb) {
-			$crumbs[] = self::crumbFor(crumb: $crumb, visible: $visible);
-		}
-
-		return $crumbs;
-	}//end visibleBreadcrumbs()
-
-	/**
-	 * The UUIDs of every dashboard visible to a user, keyed for `isset()`.
-	 *
-	 * @param string $userId The viewing user.
-	 *
-	 * @return array<string, true> The visible UUIDs.
-	 */
-	private function visibleUuids(string $userId): array {
-		$visible = [];
-		foreach ($this->services->dashboardService->getVisibleToUser(userId: $userId) as $entry) {
-			$visible[(string)$entry['dashboard']->getUuid()] = true;
-		}
-
-		return $visible;
-	}//end visibleUuids()
-
-	/**
-	 * One breadcrumb as the viewer may see it: as is when its dashboard is
-	 * visible, otherwise a hidden placeholder.
-	 *
-	 * @param array<string, mixed> $crumb   The breadcrumb.
-	 * @param array<string, true>  $visible The visible UUIDs.
-	 *
-	 * @return array<string, mixed> The breadcrumb to answer with.
-	 */
-	private static function crumbFor(array $crumb, array $visible): array {
-		if (isset($visible[(string)($crumb['uuid'] ?? '')]) === true) {
-			return $crumb + ['hidden' => false];
-		}
-
-		return ['uuid' => null, 'name' => null, 'slug' => null, 'hidden' => true];
-	}//end crumbFor()
 
 	/**
 	 * Create a new dashboard.

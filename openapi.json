@@ -2,7 +2,7 @@
     "openapi": "3.1.0",
     "info": {
         "title": "LaunchPad",
-        "version": "1.2.0-beta.30",
+        "version": "1.2.0-beta.32",
         "description": "The JSON API of LaunchPad, the dashboard app for Nextcloud: dashboards and their widgets and tiles, kiosk screens, public shares, role-based layouts and permissions, templates and the admin settings behind them.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -114,6 +114,10 @@
         {
             "name": "announcement-manager",
             "description": "The announcement managers' reminder and widgets list."
+        },
+        {
+            "name": "announcement-reaction",
+            "description": "Follow categories, and like and comment on announcements."
         },
         {
             "name": "announcement-read",
@@ -5300,12 +5304,12 @@
         },
         "/announcements/follows": {
             "post": {
-                "operationId": "announcement-follow",
+                "operationId": "announcement-reaction-follow",
                 "x-launchpad-stability": "internal",
                 "summary": "`POST /api/announcements/follows`: follow a category",
                 "description": "`POST /api/announcements/follows`: follow a category. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "announcement"
+                    "announcement-reaction"
                 ],
                 "requestBody": {
                     "required": false,
@@ -5347,12 +5351,12 @@
         },
         "/announcements/follows/{category}": {
             "delete": {
-                "operationId": "announcement-unfollow",
+                "operationId": "announcement-reaction-unfollow",
                 "x-launchpad-stability": "internal",
                 "summary": "`DELETE /api/announcements/follows/{category}`: stop following a category",
                 "description": "`DELETE /api/announcements/follows/{category}`: stop following a category. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "announcement"
+                    "announcement-reaction"
                 ],
                 "parameters": [
                     {
@@ -5849,12 +5853,12 @@
         },
         "/announcements/{uuid}/comments": {
             "get": {
-                "operationId": "announcement-comments",
+                "operationId": "announcement-reaction-comments",
                 "x-launchpad-stability": "internal",
                 "summary": "`GET /api/announcements/{uuid}/comments`: the comments on an announcement, oldest first",
                 "description": "GET /api/announcements/{uuid}/comments: the comments on an announcement that reaches the user, oldest first. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "announcement"
+                    "announcement-reaction"
                 ],
                 "parameters": [
                     {
@@ -5894,12 +5898,12 @@
                 }
             },
             "post": {
-                "operationId": "announcement-comment",
+                "operationId": "announcement-reaction-comment",
                 "x-launchpad-stability": "internal",
                 "summary": "`POST /api/announcements/{uuid}/comments`: comment on an announcement that allows comments",
                 "description": "POST /api/announcements/{uuid}/comments: comment on an announcement that reaches the user and allows comments. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "announcement"
+                    "announcement-reaction"
                 ],
                 "parameters": [
                     {
@@ -6026,12 +6030,12 @@
         },
         "/announcements/{uuid}/like": {
             "post": {
-                "operationId": "announcement-like",
+                "operationId": "announcement-reaction-like",
                 "x-launchpad-stability": "internal",
                 "summary": "`POST /api/announcements/{uuid}/like`: like an announcement",
                 "description": "POST /api/announcements/{uuid}/like: like an announcement that reaches the user; liking twice changes nothing. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "announcement"
+                    "announcement-reaction"
                 ],
                 "parameters": [
                     {
@@ -6071,12 +6075,12 @@
                 }
             },
             "delete": {
-                "operationId": "announcement-unlike",
+                "operationId": "announcement-reaction-unlike",
                 "x-launchpad-stability": "internal",
                 "summary": "`DELETE /api/announcements/{uuid}/like`: take back a like",
                 "description": "`DELETE /api/announcements/{uuid}/like`: take back a like. Needs a signed-in Nextcloud user.",
                 "tags": [
-                    "announcement"
+                    "announcement-reaction"
                 ],
                 "parameters": [
                     {
@@ -7473,16 +7477,6 @@
                 "tags": [
                     "dashboard-api"
                 ],
-                "parameters": [
-                    {
-                        "name": "metadata",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -8119,35 +8113,6 @@
                 "tags": [
                     "dashboard-api"
                 ],
-                "parameters": [
-                    {
-                        "name": "metadata",
-                        "in": "query",
-                        "required": false,
-                        "schema": {
-                            "type": "string"
-                        },
-                        "description": "The metadata."
-                    },
-                    {
-                        "name": "path",
-                        "in": "query",
-                        "required": false,
-                        "description": "The path.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    },
-                    {
-                        "name": "cascade",
-                        "in": "query",
-                        "required": false,
-                        "description": "The cascade.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -8192,7 +8157,36 @@
                     "500": {
                         "$ref": "#/components/responses/Problem500"
                     }
-                }
+                },
+                "parameters": [
+                    {
+                        "name": "metadata",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "The metadata."
+                    },
+                    {
+                        "name": "path",
+                        "in": "query",
+                        "required": false,
+                        "description": "The path.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "cascade",
+                        "in": "query",
+                        "required": false,
+                        "description": "The cascade.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ]
             }
         },
         "/dashboards/{dashboardId}/personal-layer": {
@@ -9597,9 +9591,6 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
                     }
@@ -9902,9 +9893,6 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
                     }
@@ -9991,30 +9979,11 @@
                             }
                         }
                     },
-                    "201": {
-                        "description": "The resource was created.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/Problem409"
                     },
                     "410": {
                         "$ref": "#/components/responses/Problem410"
@@ -10102,9 +10071,6 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
                     },
@@ -10162,9 +10128,6 @@
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
                     }
@@ -10217,9 +10180,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
@@ -15370,8 +15330,8 @@
             "get": {
                 "operationId": "widget-api-calendars",
                 "x-launchpad-stability": "internal",
-                "summary": "List the current user's internal Nextcloud calendars so the calendar widget's config form can offer a picker instead of free-text principal URIs (REQ-CAL-002)",
-                "description": "List the current user's internal Nextcloud calendars so the calendar widget's config form can offer a picker instead of free-text principal URIs (REQ-CAL-002). Each entry carries the calendar key (the identifier `fetchInternalEvents` filters on), display name, and colour. Needs a signed-in Nextcloud user.",
+                "summary": "The user's internal calendars for the calendar widget's config form (REQ-CAL-002)",
+                "description": "The user's internal calendars for the calendar widget's config form (REQ-CAL-002). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "widget-api"
                 ],
@@ -15391,9 +15351,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -15402,8 +15359,8 @@
             "get": {
                 "operationId": "widget-api-calendar-events",
                 "x-launchpad-stability": "internal",
-                "summary": "Get aggregated events for a calendar-widget placement",
-                "description": "Get aggregated events for a calendar-widget placement. Returns merged + sorted events from internal NC calendars and external ICS feeds configured on the placement. The date range is mandatory and is capped at one year in the controller as a defensive measure against runaway RRULE expansion. REQ-CAL-003. Needs a signed-in Nextcloud user.",
+                "summary": "Calendar events of a placement inside the range (REQ-CAL-003)",
+                "description": "Calendar events of a placement inside the range (REQ-CAL-003). Needs a signed-in Nextcloud user.",
                 "tags": [
                     "widget-api"
                 ],
@@ -15450,17 +15407,8 @@
                             }
                         }
                     },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -15793,14 +15741,8 @@
                             }
                         }
                     },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }
@@ -15916,26 +15858,6 @@
                         }
                     }
                 ],
-                "requestBody": {
-                    "required": false,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "content": {},
-                                    "ruleMatch": {},
-                                    "calculatedFields": {
-                                        "type": "array",
-                                        "items": {
-                                            "$ref": "#/components/schemas/CalculatedField"
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                },
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -15986,12 +15908,23 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/Problem409"
+                    }
+                },
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "calculatedFields": {
+                                        "type": "array",
+                                        "items": {
+                                            "$ref": "#/components/schemas/CalculatedField"
+                                        }
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
             },
@@ -16051,9 +15984,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
                     }
                 }
             }

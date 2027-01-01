@@ -156,9 +156,72 @@ class StoreUpdateService {
 	 * @spec openspec/changes/archive/2026-11-27-store-update-and-publish/specs/dashboard-store/spec.md#requirement-req-store-012-update-brings-an-installed-dashboard-to-the-newer-version-in-place
 	 */
 	private function apply(Dashboard $dashboard, array $job): array {
-		$install = $job['install'];
-		$resolved = $job['resolved'];
-		$userId = (string)$job['userId'];
+		[$plan, $own] = $this->updatePlan(dashboard: $dashboard, install: $job['install'], payload: $job['resolved']['dashboards'][0]);
+
+		$report = $this->pairing->describe(plan: $plan);
+		$this->pairing->apply(template: $dashboard, plan: $plan);
+		$this->recordUpdate(dashboard: $dashboard, job: $job + ['placedIds' => $this->idsAfter(plan: $plan)]);
+
+		$copies = $this->resyncCopies(dashboard: $dashboard, userId: (string)$job['userId']);
+		return self::updatedReport(version: $job['resolved']['version'], counts: ['kept' => count($own), 'copies' => $copies]) + $report;
+	}//end apply()
+
+	/**
+	 * Record the new version with the widgets it placed, and keep a version snapshot.
+	 *
+	 * @param Dashboard            $dashboard The installed dashboard.
+	 * @param array<string, mixed> $job       The update job, as apply() takes it, plus the
+	 *                                        `placedIds` the applied plan left.
+	 *
+	 * @return void
+	 */
+	private function recordUpdate(Dashboard $dashboard, array $job): void {
+		$this->installs->record(
+			slug: $job['slug'],
+			version: $job['resolved']['version'],
+			dashboard: ['id' => (int)$dashboard->getId(), 'uuid' => (string)$dashboard->getUuid(), 'placementIds' => $job['placedIds']]
+		);
+
+		$this->followUps->versions->captureSnapshot(
+			dashboard: $dashboard,
+			createdBy: (string)$job['userId'],
+			options: ['note' => self::VERSION_NOTE, 'explicit' => true]
+		);
+	}//end recordUpdate()
+
+	/**
+	 * The report of an update, before the pairing's own fields.
+	 *
+	 * @param mixed                $version The version the dashboard now has.
+	 * @param array<string, mixed> $counts  `kept`: the person's own widgets that were kept;
+	 *                                      `copies`: what re-syncing the copies did.
+	 *
+	 * @return array<string, mixed> The report.
+	 */
+	private static function updatedReport(mixed $version, array $counts): array {
+		return [
+			'success'    => true,
+			// The store page names every component that is not `installed`; an update has none to name.
+			'components' => [],
+			'upToDate'   => false,
+			'message'    => 'Updated to version ' . $version . '.',
+			'version'    => $version,
+			'kept'       => $counts['kept'],
+			'copies'     => $counts['copies'],
+		];
+	}//end updatedReport()
+
+	/**
+	 * Pair the widgets the install placed with the ones the new version wants.
+	 * A person's own widgets are left out of the pairing and only counted.
+	 *
+	 * @param Dashboard            $dashboard The installed dashboard.
+	 * @param array<string, mixed> $install   The install record, with its `placementIds`.
+	 * @param array<string, mixed> $payload   The new version's dashboard.
+	 *
+	 * @return array{0: array<string, mixed>, 1: array} The pairing plan, and the person's own placements.
+	 */
+	private function updatePlan(Dashboard $dashboard, array $install, array $payload): array {
 		$split = $this->split(
 			placements: $this->stores->placementMapper->findByDashboardId(dashboardId: (int)$dashboard->getId()),
 			tracked: $install['placementIds']
@@ -166,39 +229,15 @@ class StoreUpdateService {
 
 		$plan = $this->pairing->pair(
 			installed: $split['fromInstall'],
-			wanted: $this->wanted(dashboard: $dashboard, payload: $resolved['dashboards'][0])
+			wanted: $this->wanted(dashboard: $dashboard, payload: $payload)
 		);
 		if ($install['placementIds'] === []) {
 			// A record without ids cannot tell an installed widget from a person's own: remove nothing.
 			$plan['removed'] = [];
 		}
 
-		$report = $this->pairing->describe(plan: $plan);
-		$this->pairing->apply(template: $dashboard, plan: $plan);
-
-		$this->installs->record(
-			slug: $job['slug'],
-			version: $resolved['version'],
-			dashboard: ['id' => (int)$dashboard->getId(), 'uuid' => (string)$dashboard->getUuid(), 'placementIds' => $this->idsAfter(plan: $plan)]
-		);
-
-		$this->followUps->versions->captureSnapshot(
-			dashboard: $dashboard,
-			createdBy: $userId,
-			options: ['note' => self::VERSION_NOTE, 'explicit' => true]
-		);
-
-		return [
-			'success'    => true,
-			// The store page names every component that is not `installed`; an update has none to name.
-			'components' => [],
-			'upToDate'   => false,
-			'message'    => 'Updated to version ' . $resolved['version'] . '.',
-			'version'    => $resolved['version'],
-			'kept'       => count($split['own']),
-			'copies'     => $this->resyncCopies(dashboard: $dashboard, userId: $userId),
-		] + $report;
-	}//end apply()
+		return [$plan, $split['own']];
+	}//end updatePlan()
 
 	/**
 	 * Split the dashboard's widgets into those from the install and a person's own.

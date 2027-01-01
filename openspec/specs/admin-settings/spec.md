@@ -1050,6 +1050,8 @@ app's manifest says (launchpad opts out everywhere, REQ-SHELL of `no-buildiq-edi
 
 #### Scenario: Another app's admin page
 
+@e2e exclude another app's page: dossiq's admin settings and the page head they use belong to dossiq and nextcloud-vue, not to launchpad code. Launchpad's own opt-out of the buildiq control is pinned by src/__tests__/manifestNoBuildiqEdit.spec.js (vitest).
+
 - **GIVEN** dossiq renders its admin settings with the same head and its pages show the buildiq control
 - **WHEN** Noor opens `/settings/admin/dossiq`
 - **THEN** no buildiq button is shown there, while dossiq's own pages keep it

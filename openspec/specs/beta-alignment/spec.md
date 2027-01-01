@@ -17,6 +17,8 @@ is not present in `lib/` or `src/` at HEAD.
 - **THEN** that capability SHALL be traceable to a concrete file in `lib/`
   or `src/` (a controller, service, widget renderer, or registry entry)
 
+@e2e exclude a review rule over documentation and the website, not a behaviour of a running instance; no test performs the trace from a product-page bullet to a file in lib/ or src/.
+
 #### Scenario: info.xml does not declare an install-time dependency the architecture forbids
 - **WHEN** `docs/architecture.md` documents a "MUST NOT" install-time
   dependency rule for an app (e.g. OpenRegister)
@@ -49,3 +51,5 @@ renamed.
 - **THEN** every locale's translation under
   `i18n/<locale>/docusaurus-plugin-content-pages/apps/` SHALL be renamed to
   the same `<new-slug>.mdx`, and no stale `<old-slug>.mdx` file SHALL remain
+
+@e2e exclude a rule over files in the conduction-website repository (locale translations of a renamed page), outside this app; nothing in launchpad tests it.

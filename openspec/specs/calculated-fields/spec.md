@@ -217,6 +217,8 @@ When a calculated field fails to evaluate at runtime, the system SHALL render an
 
 #### Scenario: Server-side evaluation error
 
+@e2e exclude covered by tests/Unit/Service/CalculatedFields/CalculatedFieldEvaluatorTest.php::testEvaluateFieldCatchesTheFailure (phpunit: a division by zero gives a null value, the error 'division by zero' and the expression). The OpenRegister computed-field error log is OpenRegister's own code.
+
 - GIVEN the same calculated field on the server-side evaluator
 - WHEN the materialiser runs and encounters division by zero
 - THEN the materialised value SHALL be `null`

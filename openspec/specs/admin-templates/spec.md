@@ -239,6 +239,8 @@ When a user accesses LaunchPad for the first time, the system MUST create person
 - THEN the system MUST create a personal copy of "Marketing Dashboard" for bob
 - NOTE: `TemplateService::getApplicableTemplate()` returns only ONE template (a group-targeted template takes priority over the default; REQ-TMPL-021 says which one when several target the user's groups). Multiple template distribution is NOT implemented.
 
+@e2e exclude out of date since REQ-DASH-040: a template is a starting point only and is never copied or served on a read, so navigating to LaunchPad creates no copy. Pinned by tests/Unit/Service/DashboardServiceLifecycleTest.php::testATemplateIsNeverCopiedOnARead and DashboardServiceCreationGoldenTest::testProvisionWithATemplateServesNothing (phpunit); the copy a user makes from a template is TemplateServiceDistributionTest. The scenario text needs a spec-drift fix.
+
 #### Scenario: First-time user not in any target group
 - GIVEN template "Marketing Dashboard" targets groups ["marketing"]
 - AND no default template exists
@@ -255,12 +257,16 @@ When a user accesses LaunchPad for the first time, the system MUST create person
 - THEN the system MUST NOT create a duplicate copy
 - AND `DashboardResolver::tryGetActiveDashboard()` MUST find her existing dashboard first
 
+@e2e exclude out of date since REQ-DASH-040: no template is copied on a read, so a second visit cannot create a duplicate either; pinned by tests/Unit/Service/DashboardServiceLifecycleTest.php::testATemplateIsNeverCopiedOnARead (phpunit). The scenario text needs a spec-drift fix.
+
 #### Scenario: Multiple templates match the user
 - GIVEN templates "Company Dashboard" (default) and "Marketing Dashboard" (targets marketing group)
 - AND user "alice" is in the "marketing" group
 - WHEN alice navigates to LaunchPad for the first time
 - THEN alice MUST receive a copy of "Marketing Dashboard" (group-targeted template takes priority over default)
 - NOTE: Only ONE template per first-access. Group-targeted templates are evaluated first; the default template is the fallback.
+
+@e2e exclude out of date since REQ-DASH-040: a template is a starting point only and is never copied or served on a read, so navigating to LaunchPad creates no copy. Pinned by tests/Unit/Service/DashboardServiceLifecycleTest.php::testATemplateIsNeverCopiedOnARead and DashboardServiceCreationGoldenTest::testProvisionWithATemplateServesNothing (phpunit); the copy a user makes from a template is TemplateServiceDistributionTest. The scenario text needs a spec-drift fix. Which group-targeted template wins over the default is AdminTemplateServiceTest::testResolvePrimaryGroupReturnsFirstMatchByPriority for the group, not for a copy.
 
 ### Requirement: Template Copy Independence (REQ-TMPL-006)
 

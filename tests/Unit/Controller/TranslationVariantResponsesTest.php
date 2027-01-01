@@ -32,6 +32,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\DashboardTranslation;
 use OCA\LaunchPad\Service\ActionAuthService;
 use OCA\LaunchPad\Service\DashboardTranslationService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserSession;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -144,4 +145,100 @@ class TranslationVariantResponsesTest extends TestCase {
 		$this->assertSame(400, $response->getStatus());
 		$this->assertNotSame('language_exists', $response->getData()['error'] ?? null);
 	}//end testAnyOtherFailureIsTheGenericEnvelope()
+
+	/**
+	 * The responses over a translation service the caller has already stubbed.
+	 *
+	 * @param DashboardTranslationService $service The stubbed service.
+	 *
+	 * @return TranslationVariantResponses
+	 */
+	private function responsesOver(DashboardTranslationService $service): TranslationVariantResponses {
+		return new TranslationVariantResponses(
+			translations: new TranslationSources(
+				dashboardMapper: $this->createMock(DashboardMapper::class),
+				translationService: $service
+			),
+			caller: new ActionCaller(
+				actionAuth: $this->createMock(ActionAuthService::class),
+				userSession: $this->createMock(IUserSession::class)
+			),
+			context: new UserResponses(userId: 'alice', responseHelper: new ResponseHelper(logger: new NullLogger()))
+		);
+	}//end responsesOver()
+
+	/**
+	 * A deleted variant answers ok and the service is asked for that dashboard and language.
+	 *
+	 * @return void
+	 */
+	public function testADeletedVariantAnswersOk(): void {
+		$service = $this->createMock(DashboardTranslationService::class);
+		$service->expects($this->once())->method('deleteVariant')->with('uuid-1', 'fr');
+
+		$response = $this->responsesOver($service)->deleted(uuid: 'uuid-1', lang: 'fr');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame('ok', $response->getData()['data']['status'] ?? $response->getData()['status'] ?? null);
+	}//end testADeletedVariantAnswersOk()
+
+	/**
+	 * Deleting a variant that is not there answers 404.
+	 *
+	 * @return void
+	 */
+	public function testDeletingAnUnknownVariantAnswers404(): void {
+		$service = $this->createMock(DashboardTranslationService::class);
+		$service->method('deleteVariant')->willThrowException(new DoesNotExistException('gone'));
+
+		$this->assertSame(404, $this->responsesOver($service)->deleted(uuid: 'uuid-1', lang: 'fr')->getStatus());
+	}//end testDeletingAnUnknownVariantAnswers404()
+
+	/**
+	 * The two delete guards answer 400 with their own code, any other refusal with invalid_state.
+	 *
+	 * @return void
+	 */
+	public function testARefusedDeleteAnswers400WithItsCode(): void {
+		$expected = [
+			DashboardTranslationService::ERR_LAST_VARIANT => 'last_variant',
+			DashboardTranslationService::ERR_DELETE_PRIMARY => 'primary_variant',
+			'something else' => 'invalid_state',
+		];
+
+		foreach ($expected as $message => $code) {
+			$service = $this->createMock(DashboardTranslationService::class);
+			$service->method('deleteVariant')->willThrowException(new RuntimeException((string)$message));
+
+			$response = $this->responsesOver($service)->deleted(uuid: 'uuid-1', lang: 'fr');
+
+			$this->assertSame(400, $response->getStatus());
+			$this->assertSame($code, $response->getData()['error']);
+			$this->assertSame((string)$message, $response->getData()['message']);
+		}
+	}//end testARefusedDeleteAnswers400WithItsCode()
+
+	/**
+	 * A variant operation answers with the variant it returns, 404 when it is unknown, the generic envelope otherwise.
+	 *
+	 * @return void
+	 */
+	public function testAVariantOperationAnswersWithTheVariantOr404OrTheGenericEnvelope(): void {
+		$variant = new DashboardTranslation();
+		$variant->setLanguageCode('de');
+		$responses = $this->responsesOver($this->createMock(DashboardTranslationService::class));
+
+		$ok = $responses->variantOf(operation: static fn (): DashboardTranslation => $variant);
+		$this->assertSame(200, $ok->getStatus());
+
+		$missing = $responses->variantOf(operation: static function (): never {
+			throw new DoesNotExistException('gone');
+		});
+		$this->assertSame(404, $missing->getStatus());
+
+		$failed = $responses->variantOf(operation: static function (): never {
+			throw new RuntimeException('disk full');
+		});
+		$this->assertSame(400, $failed->getStatus());
+	}//end testAVariantOperationAnswersWithTheVariantOr404OrTheGenericEnvelope()
 }//end class

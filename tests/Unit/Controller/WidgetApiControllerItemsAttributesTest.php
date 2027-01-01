@@ -43,7 +43,10 @@ class WidgetApiControllerItemsAttributesTest extends TestCase {
 	public function testTheItemsEndpointSkipsTheCsrfCheckAndIsOpenToEveryUser(): void {
 		$method = new ReflectionMethod(WidgetApiController::class, 'getItems');
 
-		$this->assertCount(expectedCount: 1, haystack: $method->getAttributes(NoCSRFRequired::class), message: 'async loading needs NoCSRFRequired');
-		$this->assertCount(expectedCount: 1, haystack: $method->getAttributes(NoAdminRequired::class), message: 'a signed-in user, not only an admin, loads items');
+		$csrf  = $method->getAttributes(NoCSRFRequired::class);
+		$admin = $method->getAttributes(NoAdminRequired::class);
+
+		$this->assertCount(expectedCount: 1, haystack: $csrf, message: 'async loading needs NoCSRFRequired');
+		$this->assertCount(expectedCount: 1, haystack: $admin, message: 'a signed-in user, not only an admin, loads items');
 	}//end testTheItemsEndpointSkipsTheCsrfCheckAndIsOpenToEveryUser()
 }//end class

@@ -44,12 +44,12 @@
 		"prepare": "git config core.hooksPath .githooks || true"
 	},
 	"dependencies": {
-		"@conduction/nextcloud-vue": "2.313.0-dev.38",
+		"@conduction/nextcloud-vue": "2.313.0-dev.82",
 		"@mdi/js": "^7.4.47",
 		"@nextcloud/axios": "^2.6.0",
 		"@nextcloud/dialogs": "^8.0.0",
 		"@nextcloud/initial-state": "^2.2.0",
-		"@nextcloud/l10n": "^3.4.1",
+		"@nextcloud/l10n": "^4.0.0",
 		"@nextcloud/router": "^3.1.0",
 		"@nextcloud/vue": "^9.15.0",
 		"dexie": "^4.4.7",

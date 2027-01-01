@@ -73,6 +73,8 @@ class CopyAcknowledgementReceipts implements IRepairStep {
 	 * @param IOutput $output The upgrade output.
 	 *
 	 * @return void
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AcknowledgementReceiptStore::receiptOf is a pure function over one stored row.
 	 */
 	#[\Override]
 	public function run(IOutput $output): void {

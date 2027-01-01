@@ -17,6 +17,7 @@ use OCA\LaunchPad\Service\AcknowledgementReceiptStore;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -27,6 +28,8 @@ use RuntimeException;
  * @spec openspec/changes/acknowledgements-report-template/proposal.md
  */
 #[CoversClass(CopyAcknowledgementReceipts::class)]
+#[UsesClass(Acknowledgement::class)]
+#[UsesClass(AcknowledgementReceiptStore::class)]
 class CopyAcknowledgementReceiptsTest extends TestCase {
 
 	/**

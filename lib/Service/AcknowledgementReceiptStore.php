@@ -65,16 +65,16 @@ class AcknowledgementReceiptStore {
 	 * @return array{announcementKey: string, contentVersion: int, userId: string, acknowledgedAt: string|null}
 	 */
 	public static function receiptOf(Acknowledgement $row): array {
-		$at = $row->getAcknowledgedAt();
-		if ($at instanceof DateTimeInterface) {
-			$at = $at->format(format: DateTimeInterface::ATOM);
+		$moment = $row->getAcknowledgedAt();
+		if ($moment instanceof DateTimeInterface) {
+			$moment = $moment->format(format: DateTimeInterface::ATOM);
 		}
 
 		return [
 			'announcementKey' => (string)$row->getAnnouncementKey(),
 			'contentVersion'  => (int)$row->getContentVersion(),
 			'userId'          => (string)$row->getUserId(),
-			'acknowledgedAt'  => $at,
+			'acknowledgedAt'  => $moment,
 		];
 	}//end receiptOf()
 

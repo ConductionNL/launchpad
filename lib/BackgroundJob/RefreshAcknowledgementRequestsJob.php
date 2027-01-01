@@ -73,6 +73,8 @@ class RefreshAcknowledgementRequestsJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) The job framework fixes the signature of run().
 	 */
 	#[\Override]
 	protected function run($argument): void {

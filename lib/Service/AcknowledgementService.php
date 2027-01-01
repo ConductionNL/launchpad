@@ -515,6 +515,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 * @return void
 	 *
 	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) AcknowledgementRequestStore::requestOf is a pure function over the resolved audience.
 	 */
 	private function storeRequest(string $announcementKey, int $contentVersion, array $audience, ?string $deadline): void {
 		if ($this->requests === null) {

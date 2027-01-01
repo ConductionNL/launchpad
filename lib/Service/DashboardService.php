@@ -33,6 +33,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
+use OCA\LaunchPad\Event\DashboardChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
 use OCA\LaunchPad\Exception\ForbiddenException;
@@ -1129,6 +1130,7 @@ class DashboardService {
 	 * @return Dashboard The updated dashboard.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
 	 */
 	public function updateDashboard(
 		int $dashboardId,
@@ -1152,6 +1154,7 @@ class DashboardService {
 		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
 		// Shared dashboards announce a save, at most once a day (#713).
 		$this->outlets->activity?->updated(dashboard: $saved, actor: $userId);
+		$this->announceChanged(dashboard: $saved);
 
 		return $saved;
 	}//end updateDashboard()
@@ -1634,6 +1637,7 @@ class DashboardService {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
 	 */
 	public function updateGroupShared(
 		string $actorUserId,
@@ -1661,6 +1665,7 @@ class DashboardService {
 		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
 		// The group hears about a save, at most once a day (#713).
 		$this->outlets->activity?->updated(dashboard: $saved, actor: $actorUserId);
+		$this->announceChanged(dashboard: $saved);
 
 		return $saved;
 	}//end updateGroupShared()
@@ -1921,6 +1926,31 @@ class DashboardService {
 
 		return $this->withoutSetAside(userId: $userId, entries: $filtered);
 	}//end getVisibleToUser()
+
+	/**
+	 * Whether one dashboard passes the filters getVisibleToUser() puts on
+	 * top of access: a portal-only user sees none, and a draft or still
+	 * scheduled dashboard is seen only by its owner and administrators.
+	 * Who may reach the dashboard at all is PermissionService's answer.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The viewer.
+	 *
+	 * @return bool True when the filters let the viewer see it.
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
+	 */
+	public function passesVisibilityFilters(Dashboard $dashboard, string $userId): bool {
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return false;
+		}
+
+		return $this->filterByPublicationState(
+			entries: [['dashboard' => $dashboard, 'source' => Dashboard::SOURCE_USER]],
+			actorUserId: $userId,
+			actorIsAdmin: $this->safeIsAdmin(userId: $userId)
+		) !== [];
+	}//end passesVisibilityFilters()
 
 	/**
 	 * Add the dashboards reached through an explicit share row to the visible set.
@@ -3962,6 +3992,21 @@ class DashboardService {
 	private function announceAudience(Dashboard $dashboard): void {
 		$this->outlets->eventDispatcher?->dispatchTyped(new DashboardAudienceChangedEvent(dashboardId: (int)$dashboard->getId()));
 	}//end announceAudience()
+
+	/**
+	 * Announce a saved dashboard, so its cached reference cards are dropped.
+	 *
+	 * @param Dashboard $dashboard The saved dashboard.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-resolution-is-cached-invalidated-on-change-and-free-of-n1-reads
+	 */
+	private function announceChanged(Dashboard $dashboard): void {
+		$this->outlets->eventDispatcher?->dispatchTyped(
+			new DashboardChangedEvent(dashboardUuid: (string)$dashboard->getUuid(), dashboardId: (int)$dashboard->getId())
+		);
+	}//end announceChanged()
 
 	/**
 	 * Seed the default widget bundle on a freshly-created dashboard.

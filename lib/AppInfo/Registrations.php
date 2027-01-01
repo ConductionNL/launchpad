@@ -26,6 +26,7 @@ use OCA\LaunchPad\Dashboard\LinksWidget;
 use OCA\LaunchPad\Dashboard\NewsWidget;
 use OCA\LaunchPad\Controller\MetricsController;
 use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
+use OCA\LaunchPad\Event\DashboardChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\CspListener;
 use OCA\LaunchPad\Listener\DashboardDiscussionListener;
@@ -35,6 +36,8 @@ use OCA\LaunchPad\Listener\LocksListener;
 use OCA\LaunchPad\Listener\MetadataValuesListener;
 use OCA\LaunchPad\Listener\ProfileFieldsListener;
 use OCA\LaunchPad\Listener\PublicSharesListener;
+use OCA\LaunchPad\Listener\ReferenceCacheListener;
+use OCA\LaunchPad\Reference\LaunchPadReferenceProvider;
 use OCA\LaunchPad\Listener\ScreenLinksListener;
 use OCA\LaunchPad\Listener\ReactionsListener;
 use OCA\LaunchPad\Listener\TranslationsListener;
@@ -294,16 +297,24 @@ class Registrations {
 
 	/**
 	 * Register the Nextcloud-surface integrations — unified search and the
-	 * content-security-policy contribution.
+	 * content-security-policy contribution, and the dashboard reference provider.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/app-route-references/specs/app-route-references/spec.md#requirement-standalone-fleet-apps-follow-the-same-reference-contract
 	 */
 	private function registerIntegrations(IRegistrationContext $context): void {
 		// Surface dashboards, widget content, and metadata values in
 		// Nextcloud's unified search (Ctrl+K). REQ-SRCH-001.
 		$context->registerSearchProvider(class: LaunchPadSearchProvider::class);
+
+		// Dashboard links resolve to reference cards; the Smart Picker entry searches the provider above.
+		$context->registerReferenceProvider(class: LaunchPadReferenceProvider::class);
+		foreach ([DashboardChangedEvent::class, DashboardAudienceChangedEvent::class, DashboardDeletedEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: ReferenceCacheListener::class);
+		}
 
 		// The user's news feeds and links on Nextcloud's own dashboard
 		// (REQ-NEWS-001, REQ-LNKS-001).

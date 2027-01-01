@@ -30,19 +30,27 @@ const DASHBOARD_DETAIL = 'dashboard-detail'
  * @spec openspec/specs/runtime-or-consumption/spec.md
  */
 export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
-	const routeNames = new Set(
-		(bundledPages ?? []).map((page) => page?.id).filter(Boolean),
-	)
-	// routesFromManifest registers the dashboard-by-id route next to the
-	// start page, so it exists whenever the manifest has one.
-	if ((bundledPages ?? []).some((page) => page?.route === '/')) {
-		routeNames.add(DASHBOARD_DETAIL)
-	}
+	const routeNames = knownRouteNames(bundledPages ?? [])
 	const dashboardSlugs = runtimeDashboardSlugs(runtimePages ?? [])
 	return (runtimeMenu ?? [])
 		.filter(Boolean)
 		.map((entry) => linkedEntry(entry, { routeNames, dashboardSlugs }))
 		.filter(Boolean)
+}
+
+/**
+ * The router's route names: the bundled pages, plus the dashboard-by-id
+ * route that routesFromManifest registers next to a start page.
+ *
+ * @param {object[]} pages The bundled manifest's pages.
+ * @return {Set<string>}
+ */
+function knownRouteNames(pages) {
+	const names = new Set(pages.map((page) => page?.id).filter(Boolean))
+	if (pages.some((page) => page?.route === '/')) {
+		names.add(DASHBOARD_DETAIL)
+	}
+	return names
 }
 
 /**

@@ -29,6 +29,22 @@ export const DASHBOARD_DETAIL_ROUTE = 'dashboard-detail'
 export const DASHBOARD_DETAIL_PATH = '/dashboards/:id'
 
 /**
+ * The route that opens one dashboard by id, on the start page's component.
+ *
+ * @param {object} start The start page's route.
+ * @return {object} vue-router 4 route.
+ */
+function dashboardDetailRoute(start) {
+	return {
+		name: DASHBOARD_DETAIL_ROUTE,
+		path: DASHBOARD_DETAIL_PATH,
+		component: start.component,
+		props: true,
+		meta: { ...start.meta },
+	}
+}
+
+/**
  * Build the vue-router config from the manifest. Each declared page becomes one
  * route, named for its `id`, so a page cannot be declared without being served.
  *
@@ -67,13 +83,7 @@ export function routesFromManifest(manifest, component) {
 	const start = routes.find((route) => route.path === '/')
 	if (start) {
 		start.alias = CATCH_ALL
-		routes.push({
-			name: DASHBOARD_DETAIL_ROUTE,
-			path: DASHBOARD_DETAIL_PATH,
-			component: start.component,
-			props: true,
-			meta: { ...start.meta },
-		})
+		routes.push(dashboardDetailRoute(start))
 	} else {
 		routes.push({ path: CATCH_ALL, redirect: '/' })
 	}

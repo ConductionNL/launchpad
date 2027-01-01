@@ -19,6 +19,8 @@ offset its centred block by -6px (`blockOffset`), so the band measures 279.6px a
 - **WHEN** ruud.hofstede opens his start page at 1440px
 - **THEN** the greeting band is about 279.6px high and the greeting's top is at about y 135
 
+@e2e exclude pixel geometry of the greeting band (about 279.6px high, its top at about y 135), which is compared against the board by compdiff and not asserted by a test; that the page opens with the greeting is asserted by tests/e2e/demo-seed-kvk-boards.spec.ts 'Mijn team opens with Goedemorgen, Ruud in the morning, and Herverdelen in Dossiq on the workload card'.
+
 ### Requirement: The kvk team lead processing time rows follow the board
 
 The kvk example set's teamleider "Doorlooptijd per zaaktype" placement SHALL set `--cn-chart-bar-list-gap` to 20px,

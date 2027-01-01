@@ -94,7 +94,6 @@ export function namedList(titles) {
 				list: list.slice(0, -1).join(', '),
 				last: list[list.length - 1],
 			},
-			undefined,
 			{ escape: false },
 		)
 	}
@@ -105,7 +104,6 @@ export function namedList(titles) {
 			list: list.slice(0, NAMED_MAX).join(', '),
 			count: list.length - NAMED_MAX,
 		},
-		undefined,
 		{ escape: false },
 	)
 }
@@ -128,7 +126,6 @@ export function phoneHiddenSentence(titles) {
 			'launchpad',
 			'One widget does not work on a phone and is hidden: {names}.',
 			{ names },
-			undefined,
 			{ escape: false },
 		)
 	}
@@ -136,7 +133,6 @@ export function phoneHiddenSentence(titles) {
 		'launchpad',
 		'{count} widgets do not work on a phone and are hidden: {names}.',
 		{ count, names },
-		undefined,
 		{ escape: false },
 	)
 }

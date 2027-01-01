@@ -152,6 +152,8 @@ other widget. A waiting widget whose content fails SHALL show its error state (R
 - **THEN** the app tiles and the announcement show their content in the first render
 - **AND** the dossiq counter keeps its placeholder until dossiq answers, while the rest is usable (board LpLoadingPartial)
 
+@e2e exclude covered by tests/Unit/Service/FirstPaintShellTest.php::testWhatNextcloudDeliversComesFirst (phpunit: the announcement frame carries its card from the page's own reads, the tiles frame is a tiles frame, and the counter frame keeps its counter placeholder with no card) and tests/e2e/first-paint-subline-and-tiles.spec.ts 'the subline and a launcher tile are the same at first paint and after load' (playwright); a slow answer from dossiq needs a second app under test, which a shared CI runner does not hold
+
 #### Scenario: A slow widget does not hold up the others
 
 - **GIVEN** Pieter's start page with the OpenProject work packages widget, and OpenProject takes 5 seconds to answer

@@ -12,6 +12,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Service\AcknowledgementRequestDraft;
 use OCA\LaunchPad\Service\AcknowledgementRequestStore;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -22,6 +23,7 @@ use RuntimeException;
  * @spec openspec/changes/acknowledgements-report-template/proposal.md
  */
 #[CoversClass(AcknowledgementRequestStore::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AcknowledgementRequestDraft::class)]
 class AcknowledgementRequestStoreTest extends TestCase {
 
 	/**

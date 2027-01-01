@@ -99,6 +99,7 @@ The system MUST provide an API to fetch the content items for widgets that suppo
 - GIVEN a dashboard rendering request
 - WHEN widget items are fetched
 - THEN the endpoint MUST have `#[NoCSRFRequired]` to support async loading from the frontend
+@e2e exclude a route attribute, not a browser action; pinned by tests/Unit/Controller/WidgetApiControllerItemsAttributesTest.php::testTheItemsEndpointSkipsTheCsrfCheckAndIsOpenToEveryUser (phpunit)
 
 ### Requirement: Add Widget to Dashboard (REQ-WDG-003)
 

@@ -181,6 +181,7 @@ The zuiddrecht demo seed's Start dashboard MUST draw the "My work" heading witho
 16px between them, the row keeping the outer edges of the cards above and below it.
 
 #### Scenario: Pieter opens Start
+@e2e exclude covered by DemoSeedAgendaMarkFactsTest::testMyWorkHasNoRuleAndFourEqualCards (phpunit: the heading's showRule false and four 3-column cards in one row; the 292px and 16px are that grid drawn at 1440px)
 - GIVEN the zuiddrecht demo seed
 - WHEN Pieter opens the Start dashboard at a 1440px or wider viewport
 - THEN the "My work" heading has no rule under it

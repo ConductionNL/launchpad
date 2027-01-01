@@ -1098,11 +1098,13 @@ The kvk seed SHALL colour the `kcc` Agenda bars by the event's place: "balie" ma
 default.
 
 #### Scenario: a counter appointment
+@e2e exclude covered by DemoSeedAgendaMarkFactsTest::testACounterAppointmentTakesTheCounterMark (phpunit: the seeded mark rule and colour token; the hex is the kvk house style's token, resolved on the live page)
 - GIVEN Sanne has an appointment at "balie 2" today
 - WHEN the kvk Dashboard renders
 - THEN its Agenda bar is #aa418c
 
 #### Scenario: a call back
+@e2e exclude covered by DemoSeedAgendaMarkFactsTest::testACallBackTakesThePhoneMark (phpunit: the seeded mark rule and colour token; the hex is the kvk house style's token, resolved on the live page)
 - GIVEN Sanne has an appointment with place "telefonisch"
 - THEN its Agenda bar is #f56600
 

@@ -135,6 +135,8 @@ hand-over SHALL be 0. Focus SHALL NOT move during the hand-over.
 - **WHEN** the script loads and the page mounts
 - **THEN** every captured frame from first paint to the hand-over shows the header and the widget frames
 
+@e2e exclude pinned by src/utils/__tests__/firstPaintHandover.spec.js 'hides the mount point while the shell shows, then swaps in one frame' (vitest: the shell stays until the one frame in which the page shows, so neither is ever blank); a captured-frame run on a slow connection is a timing measurement, not a pass or fail in a shared CI runner
+
 ### Requirement: Each widget fills its own frame when its data arrives (REQ-FPS-004)
 
 No widget SHALL hold up the first paint or the hand-over. A widget whose data comes with the page (tiles, app tiles,
@@ -449,6 +451,8 @@ keeps around its card. Without them the shell looks as before.
 - **GIVEN** a house style that sets `--lp-first-paint-column-width: 1280px` and `--lp-first-paint-item-margin: 10px`, and holds the loaded page in the same column
 - **WHEN** a start page loads at 1440px and the shell shows "Loading widgets"
 - **THEN** every frame MUST sit where the grid puts its widget, within 1 px, and the title MUST not move at hand-over
+
+@e2e exclude pinned by src/utils/__tests__/firstPaintPageColumn.spec.js (vitest: the 1280px column and 10px margin options and their defaults) and the geometry of tests/e2e/first-paint-shell.spec.ts 'every frame sits where the grid puts its widget' (playwright, within 1 px, no shift at hand-over)
 
 #### Scenario: A house style that sets neither
 

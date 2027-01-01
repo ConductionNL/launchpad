@@ -679,7 +679,7 @@
 								"en": "New appointment"
 							},
 							"icon": "CalendarPlus",
-							"href": "/index.php/apps/calendar/"
+							"href": "/index.php/apps/calendar/new"
 						}
 					]
 				},
@@ -717,7 +717,7 @@
 								"en": "New mail"
 							},
 							"icon": "EmailPlusOutline",
-							"href": "/index.php/apps/mail/"
+							"href": "/index.php/apps/mail/compose?uri=mailto:"
 						}
 					]
 				},

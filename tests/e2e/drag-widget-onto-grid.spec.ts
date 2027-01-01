@@ -12,6 +12,7 @@
  *
  * Gate-19 @e2e traceability:
  *   @e2e widgets::dragging-calendar-to-a-free-spot
+ *   @e2e widgets::dragging-calendar-still-lands-in-the-draft
  *   @e2e widgets::the-drop-lands-in-the-draft
  *   @e2e widgets::escape-cancels-the-drag
  *   @e2e widgets::first-free-spot-by-keyboard
@@ -126,6 +127,7 @@ async function draftCells(page: Page): Promise<number[][]> {
 }
 
 // @e2e widgets::dragging-calendar-to-a-free-spot
+// @e2e widgets::dragging-calendar-still-lands-in-the-draft
 // @e2e widgets::the-drop-lands-in-the-draft
 test('dragging a card onto the grid shows the tray and the outline, and drops it into the draft there', async ({
 	page,

@@ -12,7 +12,7 @@
  * `NcAppNavigationItem` render throw vue-router's MATCHER_NOT_FOUND, logged as
  * a console error per entry on every page load, and the entry led nowhere.
  *
- * The bundled `dashboard-detail` route (`/dashboards/:id`) opens a dashboard
+ * The `dashboard-detail` route (`/dashboards/:id`, registered by `routesFromManifest`) opens a dashboard
  * by id, uuid or slug, so a runtime dashboard entry links there with its slug.
  * A runtime entry that names neither a known route nor a runtime dashboard
  * page is left out: it cannot be followed.
@@ -33,6 +33,11 @@ export function linkRuntimeMenu(runtimeMenu, runtimePages, bundledPages) {
 	const routeNames = new Set(
 		(bundledPages ?? []).map((page) => page?.id).filter(Boolean),
 	)
+	// routesFromManifest registers the dashboard-by-id route next to the
+	// start page, so it exists whenever the manifest has one.
+	if ((bundledPages ?? []).some((page) => page?.route === '/')) {
+		routeNames.add(DASHBOARD_DETAIL)
+	}
 	const dashboardSlugs = runtimeDashboardSlugs(runtimePages ?? [])
 	return (runtimeMenu ?? [])
 		.filter(Boolean)

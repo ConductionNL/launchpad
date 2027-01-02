@@ -2627,7 +2627,7 @@ OC.L10N.register(
     "Recipient {number}" : "Ontvanger {number}",
     "Scheduled exports…" : "Geplande exports…",
     "Ready-made reports" : "Kant-en-klare rapporten",
-    "Reports that ship with Launchpad: run one without composing a dashboard, or save its result as a dashboard of your own." : "Rapporten die met Launchpad worden meegeleverd: draai er een zonder eerst een dashboard samen te stellen, of bewaar de uitkomst als je eigen dashboard.",
+    "Reports that the installed apps ship: open one without composing a dashboard." : "Rapporten die de geïnstalleerde apps meeleveren: open er een zonder eerst een dashboard samen te stellen.",
     "No reports ship with this version." : "Deze versie levert geen rapporten mee.",
     "Report" : "Rapport",
     "What it shows" : "Wat het laat zien",

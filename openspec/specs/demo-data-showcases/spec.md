@@ -726,6 +726,8 @@ The kvk-boards seed SHALL set `endpointSource.refusedLabel` "Je hebt geen toegan
 - **THEN** "Doorlooptijd per zaaktype" shows "Je hebt geen toegang tot deze cijfers." as a muted line
 - **AND** no English warning card is drawn
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadLeadTimeChartRefusesQuietly (phpunit, the seeded refused label); the role check itself is the endpoint's refusal, which Dossiq owns.
+
 ### Requirement: REQ-DEMO-014 A seed is a file in the data folder
 
 LaunchPad SHALL treat every `data/demo-seed/<id>.json` as a seed with id `<id>`, and a file `<id>.<lang>.json` as a
@@ -912,6 +914,8 @@ as its date with the month written out.
 - WHEN ruud.hofstede opens the start page
 - THEN its Termijn cell reads "3 december" in the warning tone, led by a dot
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadTermijnReadsAsAStatusLine (phpunit, the seeded marker, long date label and warning variant); the date arithmetic itself is the list widget's.
+
 ### Requirement: REQ-DEMO-037 The kvk team lead's Termijnen in gevaar rows read as on the board
 
 The kvk teamleider "Termijnen in gevaar" list MUST NOT mark unread rows.
@@ -920,6 +924,8 @@ The kvk teamleider "Termijnen in gevaar" list MUST NOT mark unread rows.
 - GIVEN the kvk example set's teamleider page and a case unread for the team lead
 - WHEN the row draws
 - THEN no dot precedes the case title and the Onderneming, KVK-nummer and Behandelaar cells are regular weight, as kvk/LpTeamLead
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadDeadlinesDoNotMarkUnreadRows (phpunit, the seeded list).
 
 ### Requirement: REQ-DEMO-038 The kvk registratie team strip speaks the board's words
 The kvk-boards seed's "Team registratie Utrecht" placement MUST word its presence line "{total} collega's, {present}
@@ -1448,6 +1454,8 @@ through `styleConfig.cssVars`: a negative (red) top line on "Termijnen in gevaar
 - **GIVEN** the zuiddrecht token set is active
 - **WHEN** the same dashboard renders
 - **THEN** its cards look as they did before, since no zuiddrecht rule reads `--cn-widget-accent-*`
+
+@e2e exclude covered by DemoSeedScenarioFactsTest::testNoZuiddrechtSeedReadsTheWidgetAccentProperties (phpunit, the seeds carry no `--cn-widget-accent-*`).
 
 ### Requirement: The team lead's cards open their body at the board's distance under the title
 

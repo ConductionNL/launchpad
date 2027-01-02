@@ -159,6 +159,7 @@ existed, and the route MUST share the `launchpad_share_access` brute-force throt
 - AND the client MUST display `uuid-A` for 45 seconds, then `uuid-B` for 90 seconds, then loop back to `uuid-A`
 
 #### Scenario: Every entry of the rotation is the dashboard page without a bar
+@e2e exclude covered by src/views/__tests__/KioskPlayerView.bare.spec.js (vitest: each entry of a two-dashboard rotation draws no header row, clock, countdown or dashboard name of the player's own, hands the grid the entry's placements in the dashboard's order with their grid boxes, and keeps the dot indicator as the only visible element beside the grids). Pixel-equal bounding boxes against the dashboard's own page need a browser and a running Nextcloud.
 - GIVEN an active playlist `[uuid-A @ 10 s, uuid-B @ 10 s]`, both dashboards readable by Pieter
 - WHEN a screen opens `/kiosk/{token}` and the rotation has shown both entries
 - THEN while each entry shows, the screen MUST have no `#header` and no band, clock, dashboard name or countdown of the

@@ -1737,4 +1737,54 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertStringContainsString(needle: 'Woo', haystack: $announced[$card['content']['announcement']]['title']);
 		$this->assertSame(expected: 1, actual: $announced[$card['content']['announcement']]['requiresConfirmation']);
 	}//end testTheIntranetShowsTheWooAnnouncementAsOneFramedCard()
+
+	/**
+	 * A ticket taken by phone reads "telefoon", when it came in and the handover note on the second line of a plain
+	 * row, and the KCC question list draws no due column.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#scenario-a-kcc-question-taken-by-phone-this-morning
+	 */
+	public function testTheKvkKccQuestionRowReadsChannelTimeAndHandoverNote(): void {
+		$content = self::kvkCard(page: 'Dashboard', title: 'Vragen van het KCC')['content'];
+
+		$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+		$this->assertCount(expectedCount: 1, haystack: $content['columns']);
+		$this->assertSame(expected: 'title', actual: $content['columns'][0]['key']);
+		$this->assertSame(expected: '{channel} · {occurredAt|soon} · {handoverNote}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 'telefoon', actual: $content['columns'][0]['secondaryLabels']['channel']['phone']);
+		$this->assertNotContains(needle: 'slaDeadline', haystack: array_column(array: $content['columns'], column_key: 'key'));
+	}//end testTheKvkKccQuestionRowReadsChannelTimeAndHandoverNote()
+
+	/**
+	 * The Start page draws the "Today first" heading on a 27px line, 9px above the rule of the first row, with no
+	 * padding on the list under it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-seed/spec.md#scenario-pieter-opens-start-start-pages-today-first-rows-follow-the-title-as
+	 */
+	public function testTheStartTodayFirstRowsFollowTheTitleAsTheBoardDoes(): void {
+		$data = json_decode(json: (string)file_get_contents(self::SEEDS . 'zuiddrecht-boards.json'), associative: true);
+		$css  = '';
+		foreach ($data['dashboards'] as $dashboard) {
+			if ($dashboard['name'] === 'Start') {
+				$css = (string)$dashboard['customCss'];
+			}
+		}
+
+		$this->assertStringContainsString(
+			needle: '.attention-widget__heading:not(#lp-start-card) { font-size: 18px !important; line-height: 27px !important; }',
+			haystack: $css
+		);
+		$this->assertStringContainsString(
+			needle: '.attention-widget__head:not(#lp-start-card) { margin-bottom: 0 !important; padding-bottom: 9px !important;',
+			haystack: $css
+		);
+		$this->assertStringContainsString(
+			needle: '.attention-widget__head:not(#lp-start-card) + .attention-widget__list { padding-top: 0 !important; }',
+			haystack: $css
+		);
+	}//end testTheStartTodayFirstRowsFollowTheTitleAsTheBoardDoes()
 }//end class

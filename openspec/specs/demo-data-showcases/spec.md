@@ -950,6 +950,8 @@ including those already past, and SHALL name the late ones as part of them ("{n}
 - WHEN Ruud Hofstede opens his team page
 - THEN the header says "6 termijnen lopen deze week af, 2 daarvan zijn al over tijd"
 
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkTeamSummaryCountsTheLateAmongThisWeeksDeadlines (phpunit: the seeded header counts every case due up to today + 7, including the late ones, and names the late ones with "{n} daarvan is / zijn"; the rendered sentence needs a running stack)
+
 ### Requirement: The KvK team lead page shows the board's copy
 The kvk example set's teamleider page SHALL show the figure notes, header note and footnote of board kvk/LpTeamLead.
 

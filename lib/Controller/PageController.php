@@ -461,7 +461,7 @@ class PageController extends Controller {
 	): ?array {
 		$active = null;
 		if ($deepLink !== '') {
-			$active = $this->activeDashboards()->deepLink(userId: $userId, deepLink: $deepLink, visible: $visible);
+			$active = $this->activeDashboards()->deepLink(request: new DeepLinkRequest(userId: $userId, deepLink: $deepLink, visible: $visible));
 		}
 
 		if ($active !== null) {

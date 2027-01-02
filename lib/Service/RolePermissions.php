@@ -65,7 +65,7 @@ class RolePermissions {
 		$entity = $this->resolvePermissionEntity(groupId: $groupId);
 		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
 
-		$this->applyPermissionCopy(entity: $entity, data: $data);
+		$this->applyRowCopy(entity: $entity, data: $data);
 		$this->applyPermissionWidgetLists(entity: $entity, data: $data);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
@@ -106,37 +106,6 @@ class RolePermissions {
 			return $entity;
 		}
 	}//end resolvePermissionEntity()
-
-	/**
-	 * Apply the human-facing name/description fields when submitted.
-	 *
-	 * Both use `array_key_exists` so an omitted key leaves the stored
-	 * value alone while an explicit null clears the description.
-	 *
-	 * @param RoleFeaturePermission $entity The row being upserted.
-	 * @param array $data The submitted permission data.
-	 *
-	 * @return void
-	 */
-	private function applyPermissionCopy(
-		RoleFeaturePermission $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'name', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setName((string)$data['name']);
-		}
-
-		if (array_key_exists(key: 'description', array: $data) === true) {
-			$description = null;
-			if ($data['description'] !== null) {
-				$description = (string)$data['description'];
-			}
-
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setDescription($description);
-		}
-	}//end applyPermissionCopy()
 
 	/**
 	 * Apply the JSON-encoded widget allow/deny lists and priority weights.

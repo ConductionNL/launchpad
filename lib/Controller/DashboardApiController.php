@@ -80,6 +80,9 @@ use OCP\IRequest;
  *                                                  splitting would
  *                                                  fragment the routing
  *                                                  surface.
+ * @SuppressWarnings(PHPMD.StaticAccess)            MetadataFilterQuery::fromRequest is a
+ *                                                  pure function of the
+ *                                                  request's query string.
  * @spec                                             openspec/specs/dashboards/spec.md
  *
  * @psalm-import-type LaunchPadDashboard from ResponseDefinitions
@@ -90,6 +93,8 @@ use OCP\IRequest;
  * @psalm-import-type LaunchPadStatusOk from ResponseDefinitions
  */
 class DashboardApiController extends Controller {
+	use DashboardForkActions;
+	use DashboardGroupActions;
 	use RespondsWithErrors;
 
 	/**
@@ -143,7 +148,7 @@ class DashboardApiController extends Controller {
 		$dashboards = $this->services->dashboardService->getUserDashboards(
 			userId: $this->context->userId
 		);
-		$filters    = MetadataFilterQuery::fromRequest(request: $this->request);
+		$filters    = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($filters !== [] && $this->services->metadataService !== null) {
 			$dashboards = $this->services->metadataService->filterDashboards(
 				dashboards: $dashboards,
@@ -334,10 +339,20 @@ class DashboardApiController extends Controller {
 			'sharedBy' => $sharedBy,
 			'hasVariants' => $this->hasVariants(uuid: (string)$dashboard->getUuid()),
 			'languages' => $this->payloads()->languages(uuid: (string)$dashboard->getUuid()),
-			'breadcrumbs' => (new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService))
-				->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
+			'breadcrumbs' => $this->breadcrumbs()->visibleTo(dashboard: $dashboard, userId: $this->context->userId),
 		];
 	}//end showEnvelope()
+
+	/**
+	 * The breadcrumbs of a dashboard as the caller may see them.
+	 *
+	 * @return DashboardBreadcrumbs The breadcrumb builder.
+	 *
+	 * @spec openspec/specs/dashboards/spec.md
+	 */
+	private function breadcrumbs(): DashboardBreadcrumbs {
+		return new DashboardBreadcrumbs(tree: $this->access->history->treeService, dashboards: $this->services->dashboardService);
+	}//end breadcrumbs()
 
 	/**
 	 * The placements a dashboard renders for the caller, with the widget
@@ -403,7 +418,7 @@ class DashboardApiController extends Controller {
 	 * @spec openspec/specs/dashboard-metadata-fields/spec.md
 	 */
 	private function filterByMetadata(array $items): array {
-		$filters = MetadataFilterQuery::fromRequest(request: $this->request);
+		$filters = (new MetadataFilterQuery())->fromRequest(request: $this->request);
 		if ($this->services->metadataService === null || $filters === []) {
 			return $items;
 		}
@@ -1496,24 +1511,6 @@ class DashboardApiController extends Controller {
 	}//end listGroup()
 
 	/**
-	 * Whether the signed-in user reaches a group's dashboards: a member of
-	 * the group, an admin, or a Nextcloud group admin of that group
-	 * (REQ-PERM-012). The default group never counts for a group admin.
-	 *
-	 * @param string $groupId The group ID from the URL.
-	 *
-	 * @return bool TRUE when the user may read the group's dashboards.
-	 *
-	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
-	 */
-	private function reachesGroup(string $groupId): bool {
-		$userId = (string)$this->context->userId;
-
-		return $this->services->dashboardService->userCanAccessGroup(userId: $userId, groupId: $groupId) === true
-			|| $this->access->permissionService->managesGroup(userId: $userId, groupId: $groupId) === true;
-	}//end reachesGroup()
-
-	/**
 	 * Create a new group-shared dashboard.
 	 *
 	 * For a Nextcloud administrator, a LaunchPad Admin, or an Editor who is
@@ -1655,147 +1652,6 @@ class DashboardApiController extends Controller {
 	}//end updateGroup()
 
 	/**
-	 * Check a group-shared patch before anything is written (ADR-005): 401
-	 * without a user, 404 for an unknown dashboard, 403 for a patch the
-	 * user may not make; NULL when the save may go on.
-	 *
-	 * @param GroupDashboardTarget $target The group and dashboard UUID.
-	 * @param array<string, mixed> $patch  The non-null patch fields.
-	 *
-	 * @return JSONResponse|null The refusal, or NULL to go on.
-	 *
-	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
-	 */
-	private function authorizeGroupUpdate(GroupDashboardTarget $target, array $patch): ?JSONResponse {
-		if ($this->context->userId === null) {
-			return $this->context->responseHelper->unauthorized();
-		}
-
-		try {
-			$dashboardId = (int)$this->services->dashboardService->findGroupDashboard(
-				groupId: $target->groupId,
-				uuid: $target->uuid
-			)->getId();
-		} catch (DoesNotExistException) {
-			// ADR-005: do not leak raw exception messages to clients.
-			return $this->failure(message: 'Dashboard not found', statusCode: Http::STATUS_NOT_FOUND);
-		}
-
-		return $this->groupUpdateRefusal(dashboardId: $dashboardId, patch: $patch);
-	}//end authorizeGroupUpdate()
-
-	/**
-	 * Apply a group-shared patch for the signed-in user.
-	 *
-	 * @param GroupDashboardTarget $target The group and dashboard UUID.
-	 * @param array<string, mixed> $patch  The non-null patch fields.
-	 *
-	 * @return JSONResponse The updated dashboard, or the error.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function updateGroupDashboard(GroupDashboardTarget $target, array $patch): JSONResponse {
-		// The caller, authorizeGroupUpdate(), refused a request without a user already.
-		return $this->runGroupMutation(
-			mutation: fn (): JSONResponse => $this->dashboardResponse(
-				dashboard: $this->saveGroupWithVersion(target: $target, patch: $patch)
-			)
-		);
-	}//end updateGroupDashboard()
-
-	/**
-	 * The 403 for a group-shared patch the signed-in user may not make, or
-	 * NULL when they may. Layout and columns need edit rights; any other
-	 * field also needs an admin (REQ-PERM-012).
-	 *
-	 * @param int                  $dashboardId The group dashboard's ID.
-	 * @param array<string, mixed> $patch       The non-null patch fields.
-	 *
-	 * @return JSONResponse|null The refusal, or NULL to go on.
-	 *
-	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
-	 */
-	private function groupUpdateRefusal(int $dashboardId, array $patch): ?JSONResponse {
-		$userId      = (string)$this->context->userId;
-		$permissions = $this->access->permissionService;
-		if ($permissions->canEditDashboard(userId: $userId, dashboardId: $dashboardId) === false) {
-			return $this->context->responseHelper->forbidden();
-		}
-
-		$adminFields = array_diff_key($patch, ['placements' => true, 'gridColumns' => true]);
-		if ($adminFields !== [] && $permissions->administersGroupDashboards(userId: $userId) === false) {
-			return $this->context->responseHelper->forbidden();
-		}
-
-		return null;
-	}//end groupUpdateRefusal()
-
-	/**
-	 * Save a group-shared patch with its version (REQ-VERS-010/011): the
-	 * group dashboard's settings save makes one version, in the save's
-	 * transaction, like the personal dashboard's.
-	 *
-	 * @param GroupDashboardTarget $target The group and dashboard UUID.
-	 * @param array<string, mixed> $patch  The non-null patch fields.
-	 *
-	 * @return Dashboard The saved dashboard.
-	 *
-	 * @throws DoesNotExistException When the group has no dashboard with that UUID.
-	 *
-	 * @spec openspec/changes/archive/2026-11-28-edit-mode-draft-and-save/specs/dashboard-versioning/spec.md#requirement-every-save-makes-one-version-of-the-whole-dashboard-req-vers-010
-	 */
-	private function saveGroupWithVersion(GroupDashboardTarget $target, array $patch): Dashboard {
-		$service = $this->services->dashboardService;
-		$dashboardId = (int) $service->findGroupDashboard(groupId: $target->groupId, uuid: $target->uuid)->getId();
-
-		return $this->saveWithVersion(
-			dashboardId: $dashboardId,
-			save: fn (): Dashboard => $service->updateGroupShared(
-				actorUserId: (string) $this->context->userId,
-				groupId: $target->groupId,
-				uuid: $target->uuid,
-				patch: $patch
-			)
-		);
-	}//end saveGroupWithVersion()
-
-	/**
-	 * Run a group-shared mutation, answering an unknown dashboard with 404
-	 * and any other failure with the generic error.
-	 *
-	 * @param callable(): JSONResponse $mutation The mutation and its answer.
-	 *
-	 * @return JSONResponse The mutation's answer, or the error.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function runGroupMutation(callable $mutation): JSONResponse {
-		try {
-			return $mutation();
-		} catch (DoesNotExistException) {
-			// ADR-005: do not leak raw exception messages to clients.
-			return $this->failure(message: 'Dashboard not found', statusCode: Http::STATUS_NOT_FOUND);
-		} catch (\Exception $e) {
-			return $this->context->responseHelper->error(exception: $e);
-		}//end try
-	}//end runGroupMutation()
-
-	/**
-	 * Answer 200 with one dashboard.
-	 *
-	 * @param Dashboard $dashboard The dashboard.
-	 *
-	 * @return JSONResponse The response.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function dashboardResponse(Dashboard $dashboard): JSONResponse {
-		return $this->context->responseHelper->success(
-			data: ['dashboard' => $this->payloads()->dashboardJson(dashboard: $dashboard, userId: (string)$this->context->userId)]
-		);
-	}//end dashboardResponse()
-
-	/**
 	 * Delete a group-shared dashboard. Admin-only.
 	 *
 	 * Returns HTTP 400 when the last-in-group guard rejects the delete
@@ -1871,47 +1727,6 @@ class DashboardApiController extends Controller {
 			mutation: fn (): JSONResponse => $this->markGroupDefault(target: new GroupDashboardTarget(groupId: $groupId, uuid: $uuid))
 		);
 	}//end setGroupDefault()
-
-	/**
-	 * The 400 answer for a group-default request without a UUID.
-	 *
-	 * @return JSONResponse The response.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function missingUuid(): JSONResponse {
-		return $this->context->responseHelper->error(
-			exception: new InvalidArgumentException(
-				'Missing required field: uuid'
-			),
-			statusCode: Http::STATUS_BAD_REQUEST
-		);
-	}//end missingUuid()
-
-	/**
-	 * Make a group-shared dashboard its group's default and answer 200.
-	 *
-	 * @param GroupDashboardTarget $target The group and dashboard UUID.
-	 *
-	 * @return JSONResponse The response.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function markGroupDefault(GroupDashboardTarget $target): JSONResponse {
-		$this->services->dashboardService->setGroupDefault(
-			actorUserId: $this->context->userId,
-			groupId: $target->groupId,
-			uuid: $target->uuid
-		);
-
-		return $this->context->responseHelper->success(
-			data: [
-				'status' => 'ok',
-				'groupId' => $target->groupId,
-				'uuid' => $target->uuid,
-			]
-		);
-	}//end markGroupDefault()
 
 	/**
 	 * Persist the user's active-dashboard preference.
@@ -2050,99 +1865,6 @@ class DashboardApiController extends Controller {
 
 		return $this->forkFor(uuid: $uuid, name: $name);
 	}//end fork()
-
-	/**
-	 * Fork a dashboard for the signed-in user and answer 201, or map the
-	 * failure to its response.
-	 *
-	 * @param string      $uuid The source dashboard UUID.
-	 * @param string|null $name Optional name for the copy.
-	 *
-	 * @return JSONResponse The fork, or the error.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function forkFor(string $uuid, ?string $name): JSONResponse {
-		try {
-			$fork = $this->services->dashboardService->forkAsPersonal(
-				userId: $this->context->userId,
-				sourceUuid: $uuid,
-				name: $name
-			);
-
-			return self::forkCreated(fork: $fork);
-		} catch (\Throwable $t) {
-			return $this->forkFailure(throwable: $t);
-		}
-	}//end forkFor()
-
-	/**
-	 * Answer 201 with a fork.
-	 *
-	 * @param Dashboard $fork The personal copy.
-	 *
-	 * @return JSONResponse The response.
-	 */
-	private static function forkCreated(Dashboard $fork): JSONResponse {
-		return new JSONResponse(
-			data: [
-				'status' => 'success',
-				'dashboard' => $fork->jsonSerialize(),
-			],
-			statusCode: Http::STATUS_CREATED
-		);
-	}//end forkCreated()
-
-	/**
-	 * Map a failed fork to its response.
-	 *
-	 * Personal dashboards switched off answer 403; dashboard-quota-limits
-	 * REQ-QUOTA-002: a fork is bound by the per-user dashboard quota —
-	 * HTTP 409 with the structured body; REQ-DASH-020: a source that is
-	 * not visible answers 404 without leaking existence (the canonical
-	 * message rather than the exception detail); anything else is
-	 * logged and answered with a stable, generic envelope (REQ-DASH-021
-	 * + ADR-005).
-	 *
-	 * @param \Throwable $throwable What the fork threw.
-	 *
-	 * @return JSONResponse The error response.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function forkFailure(\Throwable $throwable): JSONResponse {
-		return match (true) {
-			$throwable instanceof PersonalDashboardsDisabledException => $this->personalDashboardsDisabled(exception: $throwable),
-			$throwable instanceof QuotaExceededException => $this->context->responseHelper->quotaExceeded(exception: $throwable),
-			$throwable instanceof DoesNotExistException => $this->errorCode(code: 'not_found', statusCode: Http::STATUS_NOT_FOUND),
-			default => $this->internalForkError(throwable: $throwable),
-		};
-	}//end forkFailure()
-
-	/**
-	 * Log the real cause of a failed fork and answer 500 with the generic
-	 * envelope.
-	 *
-	 * @param \Throwable $throwable What the fork threw.
-	 *
-	 * @return JSONResponse The 500 response.
-	 *
-	 * @spec openspec/changes/archive/2026-11-19-responsehelper-instance-api/tasks.md#task-2
-	 */
-	private function internalForkError(\Throwable $throwable): JSONResponse {
-		$this->access->history->logger->error(
-			message: 'launchpad: fork failed for user {user}: {message}',
-			context: [
-				'user' => $this->context->userId,
-				'message' => $throwable->getMessage(),
-			]
-		);
-
-		return new JSONResponse(
-			data: ['status' => 'error', 'error' => 'internal_error', 'message' => 'An unexpected error occurred'],
-			statusCode: Http::STATUS_INTERNAL_SERVER_ERROR
-		);
-	}//end internalForkError()
 
 	/**
 	 * Publish a dashboard. REQ-DASH-032.

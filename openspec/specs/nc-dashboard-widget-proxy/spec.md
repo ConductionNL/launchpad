@@ -45,6 +45,8 @@ Keyboard navigation MUST work as follows:
 - **AND** each card MUST display the widget's icon and title
 - **AND** the picker MUST NOT render a `<select>` element
 
+@e2e tests/e2e/nc-dashboard-widget-proxy.spec.ts 'eight discovered widgets render as eight icon cards in a grid, no <select>' (the grid has eight radio cards, each with the widget's icon, and no select element)
+
 #### Scenario: Selecting a card updates v-model
 
 - **GIVEN** the picker shows 8 cards, none selected
@@ -53,12 +55,16 @@ Keyboard navigation MUST work as follows:
 - **AND** the third card MUST display the selected-state border + check-mark
 - **AND** the other cards MUST display their unselected state
 
+@e2e tests/e2e/nc-dashboard-widget-proxy.spec.ts 'clicking the third card selects it and saves its widget id' (the third card is the selected one, the others are not, and the saved widget id is the third widget's)
+
 #### Scenario: Empty state when no widgets discovered
 
 - **GIVEN** the workspace's initial state contains zero Nextcloud widgets
 - **WHEN** the picker renders
 - **THEN** an empty-state message MUST display: localised `t('launchpad', 'No Nextcloud widgets are installed')`
 - **AND** no cards MUST render
+
+@e2e tests/e2e/nc-dashboard-widget-proxy.spec.ts 'with no discovered widgets the picker says so and renders no cards' (the empty-state message shows and no card renders)
 
 #### Scenario: Keyboard navigation works
 
@@ -67,4 +73,6 @@ Keyboard navigation MUST work as follows:
 - **THEN** focus MUST move to the second card
 - **AND** the second card MUST have `tabindex="0"` while the others have `tabindex="-1"`
 - **AND** pressing Enter MUST select the second card
+
+@e2e tests/e2e/nc-dashboard-widget-proxy.spec.ts 'Tab enters the grid, ArrowRight moves focus and the roving tabindex, Enter selects' (Tab focuses the first card, ArrowRight the second, the tabindex moves with it and Enter selects it)
 

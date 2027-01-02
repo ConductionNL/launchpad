@@ -82,7 +82,7 @@ use RuntimeException;
 #[UsesClass(\OCA\LaunchPad\Exception\ForbiddenException::class)]
 #[UsesClass(\OCA\LaunchPad\Exception\ResourceException::class)]
 #[UsesClass(\OCA\LaunchPad\Service\DashboardDraft::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Controller\MetadataFilterQuery::class)]
+#[UsesClass(\OCA\LaunchPad\Controller\MetadataFilterQuery::class)]
 class DashboardApiControllerErrorPathsTest extends TestCase {
 
 	/**

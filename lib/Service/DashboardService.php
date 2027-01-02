@@ -33,6 +33,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
+use OCA\LaunchPad\Event\DashboardChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Exception\DashboardHasChildrenException;
 use OCA\LaunchPad\Exception\ForbiddenException;
@@ -1129,6 +1130,7 @@ class DashboardService {
 	 * @return Dashboard The updated dashboard.
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function updateDashboard(
 		int $dashboardId,
@@ -1151,7 +1153,7 @@ class DashboardService {
 
 		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
 		// Shared dashboards announce a save, at most once a day (#713).
-		$this->outlets->activity?->updated(dashboard: $saved, actor: $userId);
+		$this->announceSaved(dashboard: $saved, actor: $userId);
 
 		return $saved;
 	}//end updateDashboard()
@@ -1634,6 +1636,7 @@ class DashboardService {
 	 *
 	 * @spec openspec/specs/dashboards/spec.md
 	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function updateGroupShared(
 		string $actorUserId,
@@ -1660,7 +1663,7 @@ class DashboardService {
 
 		$saved = $this->stores->dashboardMapper->update(entity: $dashboard);
 		// The group hears about a save, at most once a day (#713).
-		$this->outlets->activity?->updated(dashboard: $saved, actor: $actorUserId);
+		$this->announceSaved(dashboard: $saved, actor: $actorUserId);
 
 		return $saved;
 	}//end updateGroupShared()
@@ -1921,6 +1924,31 @@ class DashboardService {
 
 		return $this->withoutSetAside(userId: $userId, entries: $filtered);
 	}//end getVisibleToUser()
+
+	/**
+	 * Whether one dashboard passes the filters getVisibleToUser() puts on
+	 * top of access: a portal-only user sees none, and a draft or still
+	 * scheduled dashboard is seen only by its owner and administrators.
+	 * Who may reach the dashboard at all is PermissionService's answer.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 * @param string    $userId    The viewer.
+	 *
+	 * @return bool True when the filters let the viewer see it.
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
+	 */
+	public function passesVisibilityFilters(Dashboard $dashboard, string $userId): bool {
+		if ($this->limits->portalUsers?->isPortalOnly(userId: $userId) === true) {
+			return false;
+		}
+
+		return $this->filterByPublicationState(
+			entries: [['dashboard' => $dashboard, 'source' => Dashboard::SOURCE_USER]],
+			actorUserId: $userId,
+			actorIsAdmin: $this->safeIsAdmin(userId: $userId)
+		) !== [];
+	}//end passesVisibilityFilters()
 
 	/**
 	 * Add the dashboards reached through an explicit share row to the visible set.
@@ -3964,6 +3992,24 @@ class DashboardService {
 	}//end announceAudience()
 
 	/**
+	 * Announce a saved dashboard: to its audience through the activity
+	 * stream, and to the reference cache, so its cards are dropped.
+	 *
+	 * @param Dashboard $dashboard The saved dashboard.
+	 * @param string    $actor     Who saved it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
+	 */
+	private function announceSaved(Dashboard $dashboard, string $actor): void {
+		$this->outlets->activity?->updated(dashboard: $dashboard, actor: $actor);
+		$this->outlets->eventDispatcher?->dispatchTyped(
+			new DashboardChangedEvent(dashboardUuid: (string)$dashboard->getUuid(), dashboardId: (int)$dashboard->getId())
+		);
+	}//end announceSaved()
+
+	/**
 	 * Seed the default widget bundle on a freshly-created dashboard.
 	 *
 	 * Every brand-new personal dashboard is bootstrapped with three
@@ -4289,18 +4335,7 @@ class DashboardService {
 			return;
 		}
 
-		$sanitiser = new CustomCssSanitiser();
-		$result    = $sanitiser->sanitise(
-			css: (string)$data['customCss'],
-			scope: $sanitiser->dashboardScope(uuid: (string)$dashboard->getUuid())
-		);
-
-		$stored = null;
-		if ($result['css'] !== '') {
-			$stored = $result['css'];
-		}
-
-		$dashboard->setCustomCss($stored);
+		(new CustomCssSanitiser())->applyToDashboard(dashboard: $dashboard, css: (string)$data['customCss']);
 	}//end applyCustomCssUpdate()
 
 	/**

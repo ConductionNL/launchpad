@@ -69,32 +69,38 @@ class RoleLayoutDefaults {
 		$groupId = (string)($data['groupId'] ?? '');
 		$widgetId = (string)($data['widgetId'] ?? '');
 		if ($groupId === '' || $widgetId === '') {
-			throw new InvalidArgumentException(
-				message: 'groupId and widgetId are required'
-			);
+			throw new InvalidArgumentException(message: 'groupId and widgetId are required');
 		}
 
-		$entity = $this->resolveLayoutDefaultEntity(
-			groupId: $groupId,
-			widgetId: $widgetId
-		);
+		$entity = $this->resolveLayoutDefaultEntity(groupId: $groupId, widgetId: $widgetId);
 		$this->requireNameForNewRow(isNew: ($entity->getId() === null), data: $data);
 
-		$this->applyLayoutDefaultCopy(entity: $entity, data: $data);
+		$this->applyRowCopy(entity: $entity, data: $data);
 		$this->applyLayoutDefaultGeometry(entity: $entity, data: $data);
 		$this->applyLayoutDefaultOrdering(entity: $entity, data: $data);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
 		$entity->setUpdatedAt((new DateTime())->format(format: 'c'));
 
-		// Same upsert semantics as above — null-on-insert tolerated.
+		return $this->upsert(entity: $entity);
+	}//end save()
+
+	/**
+	 * Insert a new layout default row, update an existing one.
+	 *
+	 * @param RoleLayoutDefault $entity The row to persist.
+	 *
+	 * @return RoleLayoutDefault The persisted row.
+	 */
+	private function upsert(RoleLayoutDefault $entity): RoleLayoutDefault {
+		// Same upsert semantics as RolePermissions::save() — null-on-insert tolerated.
 		// @phpstan-ignore-next-line identical.alwaysFalse — null on insert, ok.
 		if ($entity->getId() === null) {
 			return $this->defaultMapper->insert(entity: $entity);
 		}
 
 		return $this->defaultMapper->update(entity: $entity);
-	}//end save()
+	}//end upsert()
 
 	/**
 	 * Load the existing layout default for a `(groupId, widgetId)` pair,
@@ -130,37 +136,6 @@ class RoleLayoutDefaults {
 			return $entity;
 		}
 	}//end resolveLayoutDefaultEntity()
-
-	/**
-	 * Apply the human-facing name/description fields when submitted.
-	 *
-	 * Both use `array_key_exists` so an omitted key leaves the stored
-	 * value alone while an explicit null clears the description.
-	 *
-	 * @param RoleLayoutDefault $entity The row being upserted.
-	 * @param array $data The submitted layout default data.
-	 *
-	 * @return void
-	 */
-	private function applyLayoutDefaultCopy(
-		RoleLayoutDefault $entity,
-		array $data,
-	): void {
-		if (array_key_exists(key: 'name', array: $data) === true) {
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setName((string)$data['name']);
-		}
-
-		if (array_key_exists(key: 'description', array: $data) === true) {
-			$description = null;
-			if ($data['description'] !== null) {
-				$description = (string)$data['description'];
-			}
-
-			// phpcs:ignore CustomSniffs.Functions.NamedParameters.RequireNamedParameters
-			$entity->setDescription($description);
-		}
-	}//end applyLayoutDefaultCopy()
 
 	/**
 	 * Apply the grid geometry fields when submitted.
@@ -300,28 +275,20 @@ class RoleLayoutDefaults {
 	 * @spec openspec/specs/role-feature-permissions/spec.md#req-rfp-002-role-based-default-dashboard-layout
 	 */
 	public function seed(string $userId, Dashboard $dashboard): int {
-		$existing = $this->placementMapper->findByDashboardId(
-			dashboardId: $dashboard->getId()
-		);
+		$existing = $this->placementMapper->findByDashboardId(dashboardId: $dashboard->getId());
 		$firstRow = (new SeededPlacements())->firstFreeRow(existing: $existing);
 		if ($firstRow === null) {
 			return 0;
 		}
 
 		$defaults = $this->resolveLayoutDefaultsFor(userId: $userId);
-		if ($defaults === []) {
-			return 0;
-		}
-
-		$created = 0;
 		$now = (new DateTime())->format(format: 'Y-m-d H:i:s');
 		foreach ($defaults as $default) {
 			$placement = (new SeededPlacements())->placement(dashboardId: $dashboard->getId(), default: $default, firstRow: $firstRow, now: $now);
 			$this->placementMapper->insert(entity: $placement);
-			$created++;
 		}//end foreach
 
-		return $created;
+		return count($defaults);
 	}//end seed()
 
 	/**

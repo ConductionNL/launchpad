@@ -195,10 +195,10 @@ export function joinList(items, orList = false) {
 	const list = items.slice(0, -1).join(', ')
 	const last = items[items.length - 1]
 	return orList
-		? t('launchpad', '{list} or {last}', { list, last }, undefined, {
+		? t('launchpad', '{list} or {last}', { list, last }, {
 				escape: false,
 			})
-		: t('launchpad', '{list} and {last}', { list, last }, undefined, {
+		: t('launchpad', '{list} and {last}', { list, last }, {
 				escape: false,
 			})
 }
@@ -212,10 +212,10 @@ export function joinList(items, orList = false) {
  */
 function groupReason(matched, vars) {
 	return matched
-		? t('launchpad', '{name} is in {groups}', vars, undefined, {
+		? t('launchpad', '{name} is in {groups}', vars, {
 				escape: false,
 			})
-		: t('launchpad', '{name} is not in {groups}', vars, undefined, {
+		: t('launchpad', '{name} is not in {groups}', vars, {
 				escape: false,
 			})
 }
@@ -229,10 +229,10 @@ function groupReason(matched, vars) {
  */
 function timeReason(matched, vars) {
 	return matched
-		? t('launchpad', '{moment} is within the times', vars, undefined, {
+		? t('launchpad', '{moment} is within the times', vars, {
 				escape: false,
 			})
-		: t('launchpad', '{moment} is outside the times', vars, undefined, {
+		: t('launchpad', '{moment} is outside the times', vars, {
 				escape: false,
 			})
 }
@@ -246,10 +246,10 @@ function timeReason(matched, vars) {
  */
 function dateReason(matched, vars) {
 	return matched
-		? t('launchpad', '{moment} is within the period', vars, undefined, {
+		? t('launchpad', '{moment} is within the period', vars, {
 				escape: false,
 			})
-		: t('launchpad', '{moment} is outside the period', vars, undefined, {
+		: t('launchpad', '{moment} is outside the period', vars, {
 				escape: false,
 			})
 }
@@ -267,7 +267,6 @@ function attributeReason(matched, vars) {
 				'launchpad',
 				'the profile field {field} of {name} matches',
 				vars,
-				undefined,
 				{
 					escape: false,
 				},
@@ -276,7 +275,6 @@ function attributeReason(matched, vars) {
 				'launchpad',
 				'the profile field {field} of {name} does not match',
 				vars,
-				undefined,
 				{
 					escape: false,
 				},
@@ -374,14 +372,12 @@ export function visibilitySentence({
 				'launchpad',
 				'{name} sees this widget, because {reasons}.',
 				{ name, reasons },
-				undefined,
 				{ escape: false },
 			)
 		: t(
 				'launchpad',
 				'{name} does not see this widget, because {reasons}.',
 				{ name, reasons },
-				undefined,
 				{ escape: false },
 			)
 }
@@ -399,7 +395,6 @@ function noRuleSentence(name, visible) {
 				'launchpad',
 				'{name} sees this widget: no rule limits who sees it.',
 				{ name },
-				undefined,
 				{ escape: false },
 			)
 		: ''

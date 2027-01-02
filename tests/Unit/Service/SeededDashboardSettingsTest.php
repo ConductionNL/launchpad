@@ -25,6 +25,7 @@ namespace Unit\Service;
 use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Service\SeededDashboardSettings;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
@@ -32,13 +33,13 @@ use RuntimeException;
  * A seed writes its look, hierarchies and create action only when it names them.
  */
 #[CoversClass(SeededDashboardSettings::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\CssDeclarationJudge::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\CssNestingScanner::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\CustomCssSanitiser::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DashboardCreateAction::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
-#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssDeclarationJudge::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CssNestingScanner::class)]
+#[UsesClass(\OCA\LaunchPad\Service\CustomCssSanitiser::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardCreateAction::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardLook::class)]
 class SeededDashboardSettingsTest extends TestCase {
 
 	/**

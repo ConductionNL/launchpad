@@ -30,6 +30,7 @@ use OCA\LaunchPad\Service\Embed\EmbedTokenService;
 use OCP\Notification\IManager;
 use OCP\Notification\INotification;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -37,6 +38,10 @@ use Psr\Log\LoggerInterface;
  * The creator of a token hears when it is revoked or restored.
  */
 #[CoversClass(EmbedTokenNotifier::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedToken::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenLimits::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenRevocation::class)]
+#[UsesClass(\OCA\LaunchPad\Entity\EmbedTokenStamps::class)]
 class EmbedTokenNotifierTest extends TestCase {
 
 	/**

@@ -25,12 +25,15 @@ use OCA\LaunchPad\Service\Embed\CspService;
 use OCA\LaunchPad\Service\Embed\EmbedTokenInputValidator;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
 /**
  * The create payload of an embed token is refused field by field.
  */
 #[CoversClass(EmbedTokenInputValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\CspService::class)]
+#[UsesClass(\OCA\LaunchPad\Service\Embed\HostOriginRefusal::class)]
 class EmbedTokenInputValidatorTest extends TestCase {
 
 	private const NOW = 1779460200;

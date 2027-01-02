@@ -1,0 +1,562 @@
+{
+	"info": {
+		"name": "Launchpad reference cards: reader and outsider",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "adminUser",
+			"value": "admin"
+		},
+		{
+			"key": "adminPassword",
+			"value": "admin"
+		},
+		{
+			"key": "ref_reader",
+			"value": "refreader"
+		},
+		{
+			"key": "ref_outsider",
+			"value": "refoutsider"
+		},
+		{
+			"key": "ref_password",
+			"value": "Ref-Cards-Pw-12345"
+		}
+	],
+	"item": [
+		{
+			"name": "00 setup",
+			"item": [
+				{
+					"name": "create the reader",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{ref_reader}}\", \"password\": \"{{ref_password}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the reader exists (created now or by an earlier run)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+									"    pm.expect([100, 102, 200]).to.include(pm.response.json().ocs.meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "create the outsider",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/cloud/users?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{ref_outsider}}\", \"password\": \"{{ref_password}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the outsider exists (created now or by an earlier run)', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 400]);",
+									"    pm.expect([100, 102, 200]).to.include(pm.response.json().ocs.meta.statuscode);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the admin creates the dashboard Incidents",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboard",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"name\": \"Incidents {{$timestamp}}\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the dashboard is created', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"    const json = pm.response.json();",
+									"    const dash = json.dashboard || json;",
+									"    pm.expect(dash.uuid).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('ref_dash_id', String(dash.id));",
+									"    pm.collectionVariables.set('ref_dash_uuid', dash.uuid);",
+									"    pm.collectionVariables.set('ref_dash_name', dash.name);",
+									"    const base = pm.variables.get('baseUrl');",
+									"    pm.collectionVariables.set('ref_link_dash', encodeURIComponent(base + '/index.php/apps/launchpad/#dashboard/' + dash.uuid));",
+									"    pm.collectionVariables.set('ref_link_missing', encodeURIComponent(base + '/index.php/apps/launchpad/#dashboard/00000000-0000-4000-8000-000000000000'));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the admin publishes it, a draft is seen by its owner only",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboards/{{ref_dash_uuid}}/publish",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the dashboard is published', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the admin shares it with the reader only",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboard/{{ref_dash_id}}/shares",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"shareType\": \"user\", \"shareWith\": \"{{ref_reader}}\", \"permissionLevel\": \"view_only\"}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the share is created', function () {",
+									"    pm.expect(pm.response.code).to.be.oneOf([200, 201]);",
+									"});"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "REQ-REF-001 a reader resolves a shared dashboard",
+			"item": [
+				{
+					"name": "the reader resolves the shared dashboard",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/references/resolve?format=json&reference={{ref_link_dash}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ref_reader}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ref_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the request is accepted', function () { pm.response.to.have.status(200); });",
+									"const refs = pm.response.json().ocs.data.references;",
+									"const card = refs[Object.keys(refs)[0]];",
+									"pm.test('the reference is a Launchpad dashboard', function () { pm.expect(card.richObjectType).to.equal('launchpad-dashboard'); });",
+									"pm.test('its title is the dashboard name', function () { pm.expect(card.openGraphObject.name).to.equal(pm.collectionVariables.get('ref_dash_name')); });",
+									"pm.test('the card is not the No access card', function () { pm.expect(card.richObjectType).to.not.equal('conduction-no-access'); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "REQ-REF-002 an outsider gets the No access card",
+			"item": [
+				{
+					"name": "the outsider resolves the same dashboard",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/references/resolve?format=json&reference={{ref_link_dash}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ref_outsider}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ref_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the request is accepted', function () { pm.response.to.have.status(200); });",
+									"const refs = pm.response.json().ocs.data.references;",
+									"const card = refs[Object.keys(refs)[0]];",
+									"pm.test('the outsider gets the No access card', function () { pm.expect(card.richObjectType).to.equal('conduction-no-access'); pm.expect(card.openGraphObject.name).to.equal('No access'); });",
+									"pm.test('the card names nothing of the dashboard', function () { pm.expect(JSON.stringify(card)).to.not.include(pm.collectionVariables.get('ref_dash_name')); });",
+									"const copy = JSON.parse(JSON.stringify(card)); const key = Object.keys(refs)[0];",
+									"delete copy.openGraphObject.link; delete copy.openGraphObject.id; delete copy.openGraphObject.url; delete copy.openGraphObject.link;",
+									"pm.collectionVariables.set('ref_outsider_card', JSON.stringify(copy));"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the outsider resolves a uuid that does not exist",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/ocs/v2.php/references/resolve?format=json&reference={{ref_link_missing}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{ref_outsider}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{ref_password}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the request is accepted', function () { pm.response.to.have.status(200); });",
+									"const refs = pm.response.json().ocs.data.references;",
+									"const card = refs[Object.keys(refs)[0]];",
+									"pm.test('a missing dashboard gets the No access card', function () { pm.expect(card.richObjectType).to.equal('conduction-no-access'); pm.expect(card.openGraphObject.name).to.equal('No access'); });",
+									"const copy = JSON.parse(JSON.stringify(card)); delete copy.openGraphObject.link; delete copy.openGraphObject.id; delete copy.openGraphObject.url;",
+									"pm.test('the hidden and the missing dashboard have identical cards apart from the url', function () { pm.expect(JSON.stringify(copy)).to.equal(pm.collectionVariables.get('ref_outsider_card')); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "99 teardown",
+			"item": [
+				{
+					"name": "the admin removes the dashboard",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{baseUrl}}/index.php/apps/launchpad/api/dashboard/{{ref_dash_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{adminUser}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{adminPassword}}",
+									"type": "string"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the dashboard is removed or already gone', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

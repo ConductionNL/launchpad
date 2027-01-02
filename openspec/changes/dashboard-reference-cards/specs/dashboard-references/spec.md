@@ -16,7 +16,9 @@ as `PermissionService::resolveAccessLevel()` answers them.
 - WHEN the user pastes `https://cloud.example.nl/apps/launchpad/#dashboard/<uuid>` in Talk
 - THEN Talk shows a card titled "Incidents" with Launchpad's icon and a line naming the owner or group
 
-@e2e exclude asserted by tests/Unit/Reference/LaunchPadReferenceProviderTest.php testAVisibleDashboardResolvesToItsCard and testAGroupDashboardNamesItsGroup; the Talk and Text paste test is task 7
+@e2e tests/e2e/reference-card-paste.spec.ts (the link pasted in a Text document shows the card with the dashboard name; Talk renders the same reference)
+@e2e tests/integration/launchpad-api-reference-cards.postman_collection.json (a reader the dashboard is shared with resolves it to a `launchpad-dashboard` reference)
+@e2e exclude the owner or group line is asserted by tests/Unit/Reference/LaunchPadReferenceProviderTest.php testAVisibleDashboardResolvesToItsCard and testAGroupDashboardNamesItsGroup
 
 #### Scenario: The manifest route resolves too
 - GIVEN the same dashboard
@@ -36,7 +38,8 @@ SHALL be identical.
 - WHEN a user outside Finance resolves its link
 - THEN the reference is the `conduction-no-access` card, the same as for a uuid that does not exist
 
-@e2e exclude asserted by tests/Unit/Reference/LaunchPadReferenceProviderTest.php testHiddenAndMissingGiveTheSameNoAccessCard and testADashboardTheFiltersHideIsNoAccess
+@e2e tests/integration/launchpad-api-reference-cards.postman_collection.json (a user the dashboard is not shared with, and a uuid that does not exist, both get the identical `conduction-no-access` card)
+@e2e exclude a dashboard hidden by the publication filters is asserted by tests/Unit/Reference/LaunchPadReferenceProviderTest.php testADashboardTheFiltersHideIsNoAccess
 
 ### Requirement: REQ-REF-003 Public pages resolve only public dashboards
 Public resolution SHALL return the card only for a dashboard with an active public link (not revoked, not expired)

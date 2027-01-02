@@ -113,6 +113,8 @@ class AnnouncementPeople {
 	 * @param string $userId The author.
 	 *
 	 * @return string A base language code.
+	 *
+	 * @spec openspec/specs/announcement-texts-per-language/spec.md#requirement-the-primary-language-is-a-field-of-the-announcement-req-atl-003
 	 */
 	public function authorLanguage(string $userId): string {
 		$user = $this->userManager->get($userId);

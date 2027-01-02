@@ -772,6 +772,8 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **WHEN** `vo-docent-03` or `vo-docent-12` opens `/apps/launchpad/`
 - **THEN** she sees the instructors' page Mijn werkdag with Vandaag eerst, Mijn werk and Van de school
 
+@e2e exclude covered by `tests/Unit/Service/DemoSeedCollegeTeacherPageTest.php::testTheTeachersLandOnMijnWerkdag` and `::testTheTeacherPageShowsVandaagEerstMijnWerkAndVanDeSchool` (phpunit, the seeded page, its audience and the order of its cards)
+
 #### Scenario: A pupil opens launchpad
 
 - **GIVEN** the same install

@@ -1308,7 +1308,7 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-leads-cards-carry-the-boards-per-card-line-corners-and-title-size
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-lead-cards-carry-the-boards-per-card-line-corners-and-title-size
 	 */
 	public function testNoZuiddrechtSeedReadsTheWidgetAccentProperties(): void {
 		$seeds = glob(self::SEEDS . 'zuiddrecht*.json');

@@ -49,7 +49,7 @@ class DemoSeedKvkRegistrationPageTest extends TestCase {
 		$cards = self::placements();
 
 		$this->assertEqualsWithDelta(expected: 1.2, actual: $cards['Vandaag eerst']['gridWidth'] / $cards['Mijn werkvoorraad']['gridWidth'], delta: 0.0001);
-		$this->assertSame(expected: $cards['Vandaag eerst']['gridWidth'] / $cards['Agenda']['gridWidth'], actual: 1.2);
+		$this->assertEqualsWithDelta(expected: 1.2, actual: $cards['Vandaag eerst']['gridWidth'] / $cards['Agenda']['gridWidth'], delta: 0.0001);
 		$this->assertEqualsWithDelta(expected: 2.0, actual: $cards['Nieuws van KVK']['gridWidth'] / $cards['Werkinstructies']['gridWidth'], delta: 0.0001);
 	}//end testTheStartPageColumnsKeepTheBoardsProportions()
 

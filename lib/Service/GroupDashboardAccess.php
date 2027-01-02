@@ -159,6 +159,8 @@ class GroupDashboardAccess {
 	 * @param Dashboard $dashboard The group-shared dashboard.
 	 *
 	 * @return bool TRUE when the user reaches it.
+	 *
+	 * @spec openspec/specs/permissions/spec.md#requirement-group-dashboard-editing-by-admins-and-group-admins-req-perm-012
 	 */
 	public function reaches(string $userId, Dashboard $dashboard): bool {
 		$groupId = (string)$dashboard->getGroupId();

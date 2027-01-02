@@ -58,9 +58,13 @@ describe('routesFromManifest catch-all', () => {
 
 		expect(detail).toHaveLength(1)
 		expect(detail[0].path).toBe('/dashboards/:id')
-		expect(detail[0].component).toBe(routes.find((route) => route.name === 'Workspace').component)
+		expect(detail[0].component).toBe(
+			routes.find((route) => route.name === 'Workspace').component,
+		)
 		expect(detail[0].props).toBe(true)
-		expect(manifest.pages.some((page) => page.id === 'dashboard-detail')).toBe(false)
+		expect(manifest.pages.some((page) => page.id === 'dashboard-detail')).toBe(
+			false,
+		)
 
 		const router = routerFor(manifest)
 		await router.push({ name: 'dashboard-detail', params: { id: '7' } })
@@ -69,11 +73,17 @@ describe('routesFromManifest catch-all', () => {
 
 	it('carries the start page permission onto the dashboard route', () => {
 		const routes = routesFromManifest(
-			{ pages: [{ id: 'Workspace', route: '/', permission: 'launchpad:use' }] },
+			{
+				pages: [
+					{ id: 'Workspace', route: '/', permission: 'launchpad:use' },
+				],
+			},
 			component,
 		)
 
-		expect(routes.find((route) => route.name === 'dashboard-detail').meta).toEqual({ permission: 'launchpad:use' })
+		expect(
+			routes.find((route) => route.name === 'dashboard-detail').meta,
+		).toEqual({ permission: 'launchpad:use' })
 	})
 
 	it('registers no dashboard route without a start page', () => {

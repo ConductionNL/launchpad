@@ -195,12 +195,22 @@ export function joinList(items, orList = false) {
 	const list = items.slice(0, -1).join(', ')
 	const last = items[items.length - 1]
 	return orList
-		? t('launchpad', '{list} or {last}', { list, last }, {
-				escape: false,
-			})
-		: t('launchpad', '{list} and {last}', { list, last }, {
-				escape: false,
-			})
+		? t(
+				'launchpad',
+				'{list} or {last}',
+				{ list, last },
+				{
+					escape: false,
+				},
+			)
+		: t(
+				'launchpad',
+				'{list} and {last}',
+				{ list, last },
+				{
+					escape: false,
+				},
+			)
 }
 
 /**
@@ -263,14 +273,9 @@ function dateReason(matched, vars) {
  */
 function attributeReason(matched, vars) {
 	return matched
-		? t(
-				'launchpad',
-				'the profile field {field} of {name} matches',
-				vars,
-				{
-					escape: false,
-				},
-			)
+		? t('launchpad', 'the profile field {field} of {name} matches', vars, {
+				escape: false,
+			})
 		: t(
 				'launchpad',
 				'the profile field {field} of {name} does not match',

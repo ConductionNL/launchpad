@@ -24,7 +24,14 @@ vi.mock('../../components/admin/ProfileFieldForm.vue', () => ({
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
-		props: ['name', 'kicker', 'primaryLabel', 'primaryDisabled', 'loading', 'error'],
+		props: [
+			'name',
+			'kicker',
+			'primaryLabel',
+			'primaryDisabled',
+			'loading',
+			'error',
+		],
 		emits: ['primary', 'close', 'closing'],
 		render() {
 			return h('section', {}, this.$slots.default?.())

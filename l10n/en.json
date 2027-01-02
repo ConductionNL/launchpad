@@ -3731,6 +3731,8 @@
         "Use this template": "Use this template",
         "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.": "A group dashboard is a normal dashboard shared with a group. Make one the default and it opens first for that group. The default of the whole organisation opens for everyone whose groups have none.",
         "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.": "Templates are starting points. Someone picks one under New from a template and gets a dashboard of their own. Set what opens first on the Group dashboards tab.",
-        "Whole organisation": "Whole organisation"
+        "Whole organisation": "Whole organisation",
+        "No access": "No access",
+        "Dashboard of %s": "Dashboard of %s"
     }
 }

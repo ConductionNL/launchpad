@@ -35,6 +35,7 @@ use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\AcknowledgementReceiptStore;
+use OCA\LaunchPad\Service\AcknowledgementRegisterCopy;
 use OCA\LaunchPad\Service\AcknowledgementRequestDraft;
 use OCA\LaunchPad\Service\AcknowledgementRequestStore;
 use OCA\LaunchPad\Service\AcknowledgementService;
@@ -280,7 +281,7 @@ class AcknowledgementServiceTest extends TestCase {
 			activityPublisher: $this->activityPublisher,
 			shareMapper: $this->shareMapper,
 			adminTemplateService: $this->adminTemplateService,
-			receipts: $receipts,
+			registerCopy: new AcknowledgementRegisterCopy(requests: $this->createMock(AcknowledgementRequestStore::class), receipts: $receipts),
 		);
 
 		$this->assertSame(expected: $recorded, actual: $service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1));
@@ -303,7 +304,7 @@ class AcknowledgementServiceTest extends TestCase {
 			activityPublisher: $this->activityPublisher,
 			shareMapper: $this->shareMapper,
 			adminTemplateService: $this->adminTemplateService,
-			receipts: $receipts,
+			registerCopy: new AcknowledgementRegisterCopy(requests: $this->createMock(AcknowledgementRequestStore::class), receipts: $receipts),
 		);
 
 		$service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1);
@@ -528,7 +529,7 @@ class AcknowledgementServiceTest extends TestCase {
 			activityPublisher: $this->activityPublisher,
 			shareMapper: $this->shareMapper,
 			adminTemplateService: $this->adminTemplateService,
-			requests: $store,
+			registerCopy: new AcknowledgementRegisterCopy(requests: $store, receipts: $this->createMock(AcknowledgementReceiptStore::class)),
 		);
 
 		$report = $service->report(announcementKey: 'ak-1');

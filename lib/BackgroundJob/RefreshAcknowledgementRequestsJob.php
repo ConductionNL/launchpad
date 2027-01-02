@@ -51,19 +51,38 @@ class RefreshAcknowledgementRequestsJob extends TimedJob {
 	/**
 	 * Constructor.
 	 *
-	 * @param ITimeFactory                    $time            Time factory (parent requirement).
+	 * @param ITimeFactory                    $time             Time factory (parent requirement).
+	 * @param LoggerInterface                 $logger           PSR-3 logger.
 	 * @param AcknowledgementServiceInterface $acknowledgements The acknowledgement service.
-	 * @param LoggerInterface                 $logger          PSR-3 logger.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly AcknowledgementServiceInterface $acknowledgements,
 		private readonly LoggerInterface $logger,
+		private readonly AcknowledgementServiceInterface $acknowledgements,
 	) {
 		parent::__construct(time: $time);
 		$this->setInterval(seconds: self::INTERVAL_SECONDS);
 		$this->setTimeSensitivity(sensitivity: IJob::TIME_INSENSITIVE);
 	}//end __construct()
+
+	/**
+	 * The announcements that carry a confirmation request, or null when they could not be read.
+	 *
+	 * @return int|null How many announcements were refreshed.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 */
+	private function refreshedCount(): ?int {
+		try {
+			return count($this->acknowledgements->listAcknowledged());
+		} catch (Throwable $exception) {
+			$this->logger->warning(
+				message: 'launchpad.acknowledgements.refresh_failed',
+				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
+			);
+			return null;
+		}
+	}//end refreshedCount()
 
 	/**
 	 * Refresh every request. Never throws, so one failing tick cannot poison the job list.
@@ -78,18 +97,11 @@ class RefreshAcknowledgementRequestsJob extends TimedJob {
 	 */
 	#[\Override]
 	protected function run($argument): void {
-		try {
-			$announcements = $this->acknowledgements->listAcknowledged();
-		} catch (Throwable $exception) {
-			$this->logger->warning(
-				message: 'launchpad.acknowledgements.refresh_failed',
-				context: ['app' => Application::APP_ID, 'exception' => $exception->getMessage()]
-			);
+		$count = $this->refreshedCount();
+		if ($count === null) {
 			return;
 		}
 
-		$this->logger->debug(
-			message: sprintf('launchpad.acknowledgements.refresh_run announcements=%d', count($announcements))
-		);
+		$this->logger->debug(message: sprintf('launchpad.acknowledgements.refresh_run announcements=%d', $count));
 	}//end run()
 }//end class

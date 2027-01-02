@@ -70,12 +70,13 @@ class CopyAcknowledgementReceiptsTest extends TestCase {
 	 *
 	 * @param list<Acknowledgement> $rows   The stored confirmations.
 	 * @param int|null              $failOn A row id whose save fails.
+	 * @param list<Acknowledgement>|null $rowsAfterFlag The stored confirmations read after the done flag is set.
 	 *
 	 * @return CopyAcknowledgementReceipts The step.
 	 */
-	private function step(array $rows, ?int $failOn = null): CopyAcknowledgementReceipts {
+	private function step(array $rows, ?int $failOn = null, ?array $rowsAfterFlag = null): CopyAcknowledgementReceipts {
 		$mapper = $this->createMock(AcknowledgementMapper::class);
-		$mapper->method('findAllReceipts')->willReturn($rows);
+		$mapper->method('findAllReceipts')->willReturnOnConsecutiveCalls($rows, $rowsAfterFlag ?? $rows);
 
 		$store = $this->createMock(AcknowledgementReceiptStore::class);
 		$store->method('save')->willReturnCallback(function (array $receipt) use ($failOn): void {
@@ -156,4 +157,20 @@ class CopyAcknowledgementReceiptsTest extends TestCase {
 		$this->assertSame(['user-1', 'user-2', 'user-3'], array_column($this->saved, 'userId'));
 		$this->assertTrue($this->config[CopyAcknowledgementReceipts::DONE]);
 	}//end testAStoppedCopyContinuesWithoutDuplicates()
+
+	/**
+	 * A confirmation recorded after the first read but before the done flag is copied by the pass after the flag.
+	 *
+	 * @return void
+	 */
+	public function testAConfirmationRecordedDuringTheCopyIsNotLost(): void {
+		$first = [self::row(1, 'user-1')];
+		$later = [self::row(1, 'user-1'), self::row(2, 'user-2')];
+
+		$this->step($first, rowsAfterFlag: $later)->run($this->createMock(IOutput::class));
+
+		$this->assertSame(['user-1', 'user-2'], array_column($this->saved, 'userId'));
+		$this->assertSame(2, $this->config[CopyAcknowledgementReceipts::CURSOR]);
+		$this->assertTrue($this->config[CopyAcknowledgementReceipts::DONE]);
+	}//end testAConfirmationRecordedDuringTheCopyIsNotLost()
 }//end class

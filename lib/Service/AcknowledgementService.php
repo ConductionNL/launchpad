@@ -108,9 +108,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *                                          audience.
 	 * @param AdminTemplateService $adminTemplateService The groups of a
 	 *                                                   share recipient.
-	 * @param AcknowledgementRequestStore|null $requests Keeps the resolved audience of each
-	 *                                                   announcement version in the register.
-	 * @param AcknowledgementReceiptStore|null $receipts Writes each new receipt into the register too.
+	 * @param AcknowledgementRegisterCopy|null $registerCopy Writes receipts and resolved audiences
+	 *                                                       into the register too.
 	 */
 	public function __construct(
 		private readonly AcknowledgementMapper $ackMapper,
@@ -120,15 +119,25 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly ActivityPublisher $activityPublisher,
 		private readonly DashboardShareMapper $shareMapper,
 		private readonly AdminTemplateService $adminTemplateService,
-		private readonly ?AcknowledgementRequestStore $requests=null,
-		private readonly ?AcknowledgementReceiptStore $receipts=null,
+		private readonly ?AcknowledgementRegisterCopy $registerCopy=null,
 	) {
+		$this->buildHelpers();
+	}//end __construct()
+
+	/**
+	 * Build the helpers that are derived from the injected mappers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 */
+	private function buildHelpers(): void {
 		$this->audience = new PlacementAudience(groupManager: $this->groupManager, shareMapper: $this->shareMapper);
 		$this->userDashboards  = $this->newUserDashboards();
 		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $this->userDashboards);
 		$this->titles          = new PlacementTitle();
 		$this->addressed       = $this->newAddressedAnnouncements();
-	}//end __construct()
+	}//end buildHelpers()
 
 	/**
 	 * The reader of the shared and group dashboards a user reaches.
@@ -182,11 +191,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		string $userId,
 		int $contentVersion,
 	): Acknowledgement {
-		$existing = $this->ackMapper->findOneFor(
-			announcementKey: $announcementKey,
-			userId: $userId,
-			contentVersion: $contentVersion
-		);
+		$existing = $this->ackMapper->findOneFor(announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		if ($existing !== null) {
 			return $existing;
 		}
@@ -201,7 +206,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return $this->receiptThatWon(exception: $exception, announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		}//end try
 
-		$this->storeReceipt(receipt: $receipt);
+		$this->registerCopy?->storeReceipt(receipt: $receipt);
 		$this->emitAcknowledgedActivity(receipt: $receipt);
 
 		return $receipt;
@@ -474,13 +479,9 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 */
 	#[\Override]
 	public function report(string $announcementKey): array {
-		$placements = $this->placementMapper->findByAnnouncementKey(
-			announcementKey: $announcementKey
-		);
+		$placements = $this->placementMapper->findByAnnouncementKey(announcementKey: $announcementKey);
 		if (empty($placements) === true) {
-			throw new DoesNotExistException(
-				msg: 'Unknown announcement key'
-			);
+			throw new DoesNotExistException(msg: 'Unknown announcement key');
 		}
 
 		$blueprint = $this->placementChoice->blueprint(placements: $placements);
@@ -488,7 +489,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$deadline = $blueprint->getAcknowledgementDeadline();
 
 		$audience = $this->resolveAudience(placements: $placements);
-		$this->storeRequest(draft: new AcknowledgementRequestDraft($announcementKey, $contentVersion, $audience, $deadline));
+		$this->registerCopy?->storeRequest(draft: new AcknowledgementRequestDraft($announcementKey, $contentVersion, $audience, $deadline));
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
 		$report = new AcknowledgementReport();
@@ -501,57 +502,6 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			rows: $rows
 		);
 	}//end report()
-
-	/**
-	 * Keep the audience of one announcement version in the register, so the report template can subtract the receipts from it.
-	 *
-	 * A failed save never stops the report: the register copy is refreshed the next time the audience is resolved.
-	 *
-	 * @param AcknowledgementRequestDraft $draft Who must confirm which version, and by when.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
-	 *
-	 * @SuppressWarnings(PHPMD.StaticAccess) AcknowledgementRequestStore::requestOf is a pure function over the resolved audience.
-	 */
-	private function storeRequest(AcknowledgementRequestDraft $draft): void {
-		if ($this->requests === null) {
-			return;
-		}
-
-		$request = AcknowledgementRequestStore::requestOf(draft: $draft, resolvedAt: gmdate(format: \DATE_ATOM));
-
-		try {
-			$this->requests->save(uuid: $request['uuid'], object: $request['object']);
-		} catch (\RuntimeException) {
-			return;
-		}
-	}//end storeRequest()
-
-	/**
-	 * Write a new receipt into the register as well, so the report template counts it.
-	 *
-	 * A failed write never fails the acknowledgement: the table row is the record until
-	 * the report reads the register.
-	 *
-	 * @param Acknowledgement $receipt The receipt just recorded.
-	 *
-	 * @return void
-	 *
-	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
-	 */
-	private function storeReceipt(Acknowledgement $receipt): void {
-		if ($this->receipts === null) {
-			return;
-		}
-
-		try {
-			$this->receipts->recordNew(row: $receipt);
-		} catch (\RuntimeException) {
-			return;
-		}
-	}//end storeReceipt()
 
 	/**
 	 * The "Widgets that ask for confirmation" list (REQ-ACK-008): one row

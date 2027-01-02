@@ -92,6 +92,7 @@ class CopyAcknowledgementReceipts implements IRepairStep {
 		}
 
 		$this->config->setValueBool(app: 'launchpad', key: self::DONE, value: true);
+		$copied += $this->copyRecordedMeanwhile(output: $output);
 		$output->info(message: sprintf('%d read confirmation(s) copied into the register.', $copied));
 	}//end run()
 
@@ -117,6 +118,27 @@ class CopyAcknowledgementReceipts implements IRepairStep {
 
 		return $copied;
 	}//end copyNew()
+
+	/**
+	 * Copy the confirmations recorded between the first read and the done flag, which the live write skipped.
+	 *
+	 * From the done flag on, every new confirmation is written by the acknowledgement itself, so one more
+	 * pass after setting it leaves no gap.
+	 *
+	 * @param IOutput $output The upgrade output.
+	 *
+	 * @return int How many confirmations this pass copied.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
+	 */
+	private function copyRecordedMeanwhile(IOutput $output): int {
+		try {
+			return $this->copyNew();
+		} catch (Throwable $e) {
+			$this->reportStopped(output: $output, error: $e);
+			return 0;
+		}
+	}//end copyRecordedMeanwhile()
 
 	/**
 	 * Say the copy stopped; the next upgrade continues from the cursor.

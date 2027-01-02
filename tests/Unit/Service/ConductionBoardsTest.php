@@ -425,9 +425,52 @@ class ConductionBoardsTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(expected: 24, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
-		$this->assertSame(expected: 22, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
+		$this->assertSame(expected: 25, actual: self::data(path: 'templates/conduction.json')['templateVersion']);
+		$this->assertSame(expected: 23, actual: self::data(path: 'demo-seed/conduction-boards.json')['seedVersion']);
 	}//end testTheMainDashboardRepeatsNoKpiDashboard()
+
+	/**
+	 * Each widget on the Vandaag board carries its own menu actions, with Dutch and English labels, in the
+	 * template and in the seed alike (widget-menu-actions, launchpad#5117).
+	 *
+	 * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
+	 *
+	 * @return void
+	 */
+	public function testTheVandaagWidgetsCarryTheirOwnMenuActions(): void {
+		$seed = array_values(
+			array_filter(self::data(path: 'demo-seed/conduction-boards.json')['dashboards'], static fn (array $d): bool => $d['name'] === 'Vandaag')
+		);
+		$expected = [
+			'Uren deze week'  => ['Uren boeken', 'Timer starten', 'Dag afsluiten'],
+			'Klanttickets'    => ['Nieuw verzoek'],
+			'Leads'           => ['Nieuwe lead'],
+			'Omgevingen'      => ['Storingen bekijken'],
+			'Issues'          => ['Issue melden'],
+			'calendar'        => ['Vandaag', 'Nieuwe afspraak'],
+			'Mail'            => ['Nieuwe mail'],
+		];
+		foreach (['template' => self::templateWidgets(templateId: 'conduction'), 'seed' => $seed[0]['widgets']] as $where => $widgets) {
+			$found = [];
+			foreach ($widgets as $widget) {
+				$name = match ($widget['widgetId']) {
+					'stat'     => ($widget['content']['label'] ?? ''),
+					'calendar' => 'calendar',
+					default    => ($widget['customTitle'] ?? ''),
+				};
+				foreach (($widget['content']['menuActions'] ?? []) as $action) {
+					$this->assertNotSame(expected: '', actual: (string) ($action['label']['en'] ?? ''), message: "$where $name");
+					$this->assertTrue(condition: isset($action['href']) || isset($action['event']), message: "$where $name");
+					$found[$name][] = $action['label']['nl'];
+				}
+			}
+
+			$this->assertSame(expected: $expected, actual: $found, message: $where);
+		}
+
+		$calendar = array_values(array_filter($seed[0]['widgets'], static fn (array $w): bool => $w['widgetId'] === 'calendar'));
+		$this->assertSame(expected: 'cn-calendar-widget:today', actual: $calendar[0]['content']['menuActions'][0]['event']);
+	}//end testTheVandaagWidgetsCarryTheirOwnMenuActions()
 
 	/**
 	 * Klanttickets, Leads and Issues carry a past-due sub-count ("12 / 3") read by the schema's own

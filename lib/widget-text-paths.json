@@ -3,18 +3,32 @@
 		"The content paths of each LaunchPad widget type that hold a text a reader sees (widget-texts-per-language REQ-WTL-008).",
 		"Each holds a plain string (the primary language) or a language map. The column texts customTitle, tileTitle and",
 		"acknowledgementPrompt are translatable on every type and are not listed. src/constants/__tests__/widgetTextPaths.spec.js",
-		"asserts the frontend registry declares the same paths."
+		"asserts the frontend registry declares the same paths.",
+		"menuActions[].label (widget-menu-actions) is on every type with chrome: a placement's own reader-menu actions."
 	],
 	"paths": {
-		"active-filters": [],
-		"activity-report": [],
-		"ai-assistant": [],
-		"announcements": [
-			"headerLink.label"
+		"active-filters": [
+			"menuActions[].label"
 		],
-		"app-tile": [],
-		"app-tiles": [],
-		"assigned-cases": [],
+		"activity-report": [
+			"menuActions[].label"
+		],
+		"ai-assistant": [
+			"menuActions[].label"
+		],
+		"announcements": [
+			"headerLink.label",
+			"menuActions[].label"
+		],
+		"app-tile": [
+			"menuActions[].label"
+		],
+		"app-tiles": [
+			"menuActions[].label"
+		],
+		"assigned-cases": [
+			"menuActions[].label"
+		],
 		"attention": [
 			"title",
 			"headerNote",
@@ -22,11 +36,13 @@
 			"sources[].reason",
 			"sources[].recordTitle",
 			"sources[].recordReason",
-			"sources[].action.label"
+			"sources[].action.label",
+			"menuActions[].label"
 		],
 		"calendar": [
 			"title",
-			"headerLink.label"
+			"headerLink.label",
+			"menuActions[].label"
 		],
 		"chart": [
 			"props.categories[]",
@@ -41,79 +57,110 @@
 			"dataSource.bucket.sources[].name",
 			"barListWeighted.label",
 			"referenceLines[].label",
-			"emptyAction.label"
+			"emptyAction.label",
+			"menuActions[].label"
 		],
-		"clock": [],
-		"colleague-activity": [],
-		"communities": [],
-		"connections": [],
+		"clock": [
+			"menuActions[].label"
+		],
+		"colleague-activity": [
+			"menuActions[].label"
+		],
+		"communities": [
+			"menuActions[].label"
+		],
+		"connections": [
+			"menuActions[].label"
+		],
 		"container": [
-			"title"
+			"title",
+			"menuActions[].label"
 		],
 		"tabs": [
 			"title",
-			"tabs[].title"
+			"tabs[].title",
+			"menuActions[].label"
 		],
 		"delta": [
-			"label"
+			"label",
+			"menuActions[].label"
 		],
-		"discussion": [],
+		"discussion": [
+			"menuActions[].label"
+		],
 		"divider": [
 			"headingText"
 		],
-		"files": [],
+		"files": [
+			"menuActions[].label"
+		],
 		"gauge": [
 			"label",
-			"segments[].label"
+			"segments[].label",
+			"menuActions[].label"
 		],
 		"graph": [
 			"categories[]",
-			"series[].name"
+			"series[].name",
+			"menuActions[].label"
 		],
 		"header": [
 			"title",
 			"subtitle",
 			"cta.label",
 			"figures[].label",
-			"figures[].caption"
+			"figures[].caption",
+			"menuActions[].label"
 		],
 		"iframe": [
-			"title"
+			"title",
+			"menuActions[].label"
 		],
 		"image": [
-			"alt"
+			"alt",
+			"menuActions[].label"
 		],
 		"label": [
-			"text"
+			"text",
+			"menuActions[].label"
 		],
 		"link": [
 			"label",
-			"links[].label"
+			"links[].label",
+			"menuActions[].label"
 		],
 		"links": [
 			"sections[].title",
 			"sections[].links[].label",
 			"sections[].links[].description",
 			"sections[].links[].badge",
-			"headerLink.label"
+			"headerLink.label",
+			"menuActions[].label"
 		],
 		"livetile": [
 			"label",
 			"format.suffix",
-			"mapping[].label"
+			"mapping[].label",
+			"menuActions[].label"
 		],
-		"map": [],
+		"map": [
+			"menuActions[].label"
+		],
 		"menu": [
 			"title",
 			"items[].label",
 			"items[].children[].label",
-			"items[].children[].children[].label"
+			"items[].children[].children[].label",
+			"menuActions[].label"
 		],
 		"nc-widget": [
 			"title",
-			"headerLink.label"
+			"headerLink.label",
+			"menuActions[].label"
 		],
-		"news": [],
+		"news": [
+			"menuActions[].label"
+		],
 		"object-list": [
 			"title",
 			"headerLink.label",
@@ -128,42 +175,58 @@
 			"columns[].widgetProps.due.upcomingLabel.one",
 			"columns[].widgetProps.due.upcomingLabel.other",
 			"footerSum.text",
-			"columns[].nextStep.emptyLabel"
+			"columns[].nextStep.emptyLabel",
+			"menuActions[].label"
 		],
 		"people": [
 			"presenceSummaryText",
 			"headerLink.label",
-			"headerLink.lead"
+			"headerLink.lead",
+			"menuActions[].label"
 		],
 		"pie-chart": [
-			"labels[]"
+			"labels[]",
+			"menuActions[].label"
 		],
 		"quicklinks": [
-			"links[].label"
+			"links[].label",
+			"menuActions[].label"
 		],
-		"recent-work": [],
+		"recent-work": [
+			"menuActions[].label"
+		],
 		"search": [
-			"placeholder"
+			"placeholder",
+			"menuActions[].label"
 		],
 		"section-heading": [
 			"title",
 			"description",
-			"link.label"
+			"link.label",
+			"menuActions[].label"
 		],
-		"spend-analytics": [],
+		"spend-analytics": [
+			"menuActions[].label"
+		],
 		"stat": [
 			"label",
 			"caption",
 			"note",
-			"emptyText"
+			"emptyText",
+			"menuActions[].label"
 		],
-		"stats-block": [],
-		"status-report": [],
+		"stats-block": [
+			"menuActions[].label"
+		],
+		"status-report": [
+			"menuActions[].label"
+		],
 		"status-list": [
 			"rows[].label",
 			"rows[].note",
 			"rows[].value",
-			"link.label"
+			"link.label",
+			"menuActions[].label"
 		],
 		"table": [
 			"title",
@@ -177,13 +240,16 @@
 			"columns[].widgetProps.due.overdueLabel.one",
 			"columns[].widgetProps.due.overdueLabel.other",
 			"columns[].widgetProps.due.upcomingLabel.one",
-			"columns[].widgetProps.due.upcomingLabel.other"
+			"columns[].widgetProps.due.upcomingLabel.other",
+			"menuActions[].label"
 		],
 		"text": [
-			"text"
+			"text",
+			"menuActions[].label"
 		],
 		"tile": [
-			"title"
+			"title",
+			"menuActions[].label"
 		],
 		"title": [
 			"summary.text",
@@ -195,39 +261,60 @@
 			"dateLineContext",
 			"kindText"
 		],
-		"video": [],
-		"weather": [],
-		"wiki-pages": [],
+		"video": [
+			"menuActions[].label"
+		],
+		"weather": [
+			"menuActions[].label"
+		],
+		"wiki-pages": [
+			"menuActions[].label"
+		],
 		"work-packages": [
-			"listLink"
+			"listLink",
+			"menuActions[].label"
 		],
 		"banner": [
 			"text",
 			"kicker",
 			"title",
-			"reason"
+			"reason",
+			"menuActions[].label"
 		],
-		"flow-runs": [],
+		"flow-runs": [
+			"menuActions[].label"
+		],
 		"markdown": [
-			"markdown"
+			"markdown",
+			"menuActions[].label"
 		],
 		"notepad": [
-			"title"
+			"title",
+			"menuActions[].label"
 		],
 		"object-table": [
 			"columns[].label",
 			"emptyText",
-			"emptyAction.label"
+			"emptyAction.label",
+			"menuActions[].label"
 		],
-		"saved-view": [],
+		"saved-view": [
+			"menuActions[].label"
+		],
 		"shared-with-me": [
-			"emptyText"
+			"emptyText",
+			"menuActions[].label"
 		],
-		"stacked-bar": [],
+		"stacked-bar": [
+			"menuActions[].label"
+		],
 		"tasks": [
-			"emptyText"
+			"emptyText",
+			"menuActions[].label"
 		],
-		"week-strip": [],
+		"week-strip": [
+			"menuActions[].label"
+		],
 		"today-first": [
 			"summary.text",
 			"summary.counts[].one",
@@ -238,7 +325,8 @@
 			"sources[].reason",
 			"sources[].recordTitle",
 			"sources[].recordReason",
-			"sources[].action.label"
+			"sources[].action.label",
+			"menuActions[].label"
 		]
 	}
 }

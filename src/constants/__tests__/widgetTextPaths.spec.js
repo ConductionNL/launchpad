@@ -48,6 +48,17 @@ describe('widget text paths (REQ-WTL-008)', () => {
 		expect(drift).toEqual([])
 	})
 
+	it('every type with chrome lists its menu action labels, on both sides (widget-menu-actions)', async () => {
+		const { MENU_ACTION_TEXT_PATH } = await import('../widgetRegistry.js')
+		expect(MENU_ACTION_TEXT_PATH).toBe('menuActions[].label')
+		for (const type of ['search', 'attention', 'graph']) {
+			expect(getTranslatablePaths(type)).toContain(MENU_ACTION_TEXT_PATH)
+			expect(textPaths.paths[type]).toContain(MENU_ACTION_TEXT_PATH)
+		}
+		expect(getTranslatablePaths('title')).not.toContain(MENU_ACTION_TEXT_PATH)
+		expect(textPaths.paths.title).not.toContain(MENU_ACTION_TEXT_PATH)
+	})
+
 	it('the title widget has no chrome, so no Appearance block and no chrome title (REQ-TTL-005)', async () => {
 		await import('../widgetRegistry.js')
 		expect(getTranslatablePaths('title')).not.toContain('customTitle')

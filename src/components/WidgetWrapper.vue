@@ -207,6 +207,19 @@
 						</template>
 						{{ entry.label }}
 					</NcActionButton>
+					<!-- widget-menu-actions: the placement's own content.menuActions,
+					     after the widget's relayed actions and before Refresh. -->
+					<NcActionButton
+						v-for="entry in placementMenuEntries"
+						:key="entry.key"
+						:closeAfterClick="true"
+						:data-testid="`widget-reader-placement-action-${entry.key}`"
+						@click="entry.run()">
+						<template v-if="entry.icon" #icon>
+							<CnIcon :name="entry.icon" :size="20" />
+						</template>
+						{{ entry.label }}
+					</NcActionButton>
 					<NcActionButton
 						:closeAfterClick="true"
 						data-testid="widget-reader-action-refresh"
@@ -308,6 +321,7 @@ import {
 	NcActionSeparator,
 } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
+import { generateUrl } from '@nextcloud/router'
 import DragVertical from 'vue-material-design-icons/DragVertical.vue'
 import EyeOff from 'vue-material-design-icons/EyeOff.vue'
 import LockOutline from 'vue-material-design-icons/LockOutline.vue'
@@ -331,6 +345,7 @@ import { isDraftPlacement } from '../utils/editDraft.js'
 import { inFirstViewport } from '../utils/firstViewport.js'
 import { syncScrollRegions } from '../utils/focusableScrollRegion.js'
 import { withQuery } from '../utils/objectListExtras.js'
+import { placementMenuActions } from '../utils/placementMenuActions.js'
 import { readerText } from '../utils/readerLanguage.js'
 import { isTilePlacement } from '../utils/tilePlacement.js'
 import { isPlainBanner, isWelcomeBanner } from '../utils/welcomeBanner.js'
@@ -502,6 +517,7 @@ export default {
 		'embed',
 		'acknowledged',
 		'hideForMe',
+		'menuAction',
 		'addChild',
 		'childLayout',
 	],
@@ -915,6 +931,33 @@ export default {
 						),
 				},
 			]
+		},
+
+		/**
+		 * The placement's own reader-menu actions (`content.menuActions`): a
+		 * link opens in this tab, an event goes to the dashboard as
+		 * `menuAction`, and as a `launchpad:widget-menu-action` window event
+		 * and a window event of its own name, both naming the placement, so the
+		 * widget that handles it can listen for its placement.
+		 *
+		 * @return {Array<{key: string, label: string, icon: string, run: () => unknown}>}
+		 * @spec openspec/changes/widget-menu-actions/specs/widgets/spec.md#requirement-a-placement-adds-its-own-actions-to-its-reader-menu
+		 */
+		placementMenuEntries() {
+			const placement = this.placement
+			return placementMenuActions(placement, {
+				text: readerText,
+				navigate: (href) => window.location.assign(href.startsWith('/apps/') ? generateUrl(href) : href),
+				dispatch: (action) => {
+					const detail = { placementId: placement?.id ?? null, event: action.event, payload: action.payload }
+					this.$emit('menuAction', detail)
+					window.dispatchEvent(new CustomEvent('launchpad:widget-menu-action', { detail }))
+					// The event's own name too, naming the placement, as the
+					// files widget's `cn-files-widget:upload`: a widget listens
+					// for its own events without knowing LaunchPad.
+					window.dispatchEvent(new CustomEvent(action.event, { detail }))
+				},
+			})
 		},
 
 		/** @spec openspec/specs/widgets/spec.md */

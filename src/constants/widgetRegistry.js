@@ -58,6 +58,9 @@ import {
 	registerBuiltinDashboardWidgets,
 	registerDashboardWidget,
 } from '@conduction/nextcloud-vue'
+import { withMenuActionTexts } from './menuActionTexts.js'
+
+export { MENU_ACTION_TEXT_PATH } from './menuActionTexts.js'
 
 // The kit's own types, so a page that loads only this registry (admin
 // settings, #3863) knows their names too.
@@ -1236,7 +1239,9 @@ for (const type of offerableTypes()) {
  * @type {Record<string, WidgetRegistryEntry>}
  */
 export const widgetRegistry = Object.fromEntries(
-	offerableTypes().map((type) => [
+	// widget-menu-actions: every type with chrome lists its menu action
+	// labels as reader texts (REQ-WTL-008) before the entries are copied.
+	withMenuActionTexts(dashboardWidgetRegistry, offerableTypes()).map((type) => [
 		type,
 		decorate(type, dashboardWidgetRegistry[type]),
 	]),

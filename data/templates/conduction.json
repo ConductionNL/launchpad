@@ -1,6 +1,6 @@
 {
 	"templateId": "conduction",
-	"templateVersion": 24,
+	"templateVersion": 25,
 	"language": "nl",
 	"dashboard": {
 		"uuid": "c0d0c7a1-0b1e-4c0d-9a1e-2026121200a1",
@@ -238,7 +238,33 @@
 					"limitStyle": "remaining",
 					"link": "/index.php/apps/humaniq/",
 					"hideWhenUnavailable": true,
-					"fitRows": true
+					"fitRows": true,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Uren boeken",
+								"en": "Log hours"
+							},
+							"icon": "ClockPlusOutline",
+							"href": "/apps/humaniq/mijn/uren"
+						},
+						{
+							"label": {
+								"nl": "Timer starten",
+								"en": "Start timer"
+							},
+							"icon": "TimerPlayOutline",
+							"href": "/apps/humaniq/mijn/uren?timer=start"
+						},
+						{
+							"label": {
+								"nl": "Dag afsluiten",
+								"en": "Close the day"
+							},
+							"icon": "CalendarCheckOutline",
+							"href": "/apps/humaniq/mijn/uren"
+						}
+					]
 				},
 				"showTitle": 0,
 				"sortOrder": 2
@@ -302,7 +328,17 @@
 					},
 					"link": "/index.php/apps/pipelinq/tickets",
 					"hideWhenUnavailable": true,
-					"fitRows": true
+					"fitRows": true,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Nieuw verzoek",
+								"en": "New request"
+							},
+							"icon": "TicketOutline",
+							"href": "/apps/pipelinq/tickets?new=1"
+						}
+					]
 				},
 				"showTitle": 0,
 				"sortOrder": 3
@@ -360,7 +396,17 @@
 					},
 					"link": "/index.php/apps/pipelinq/leads",
 					"hideWhenUnavailable": true,
-					"fitRows": true
+					"fitRows": true,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Nieuwe lead",
+								"en": "New lead"
+							},
+							"icon": "AccountPlusOutline",
+							"href": "/apps/pipelinq/leads?new=1"
+						}
+					]
 				},
 				"showTitle": 0,
 				"sortOrder": 4
@@ -417,7 +463,17 @@
 					},
 					"link": "/index.php/apps/stackiq/omgevingen",
 					"hideWhenUnavailable": true,
-					"fitRows": true
+					"fitRows": true,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Storingen bekijken",
+								"en": "View failures"
+							},
+							"icon": "ServerNetwork",
+							"href": "/apps/stackiq/omgevingen"
+						}
+					]
 				},
 				"showTitle": 0,
 				"sortOrder": 5
@@ -475,7 +531,17 @@
 					},
 					"link": "/index.php/apps/dossiq/cases?caseTypeIdentifier=conduction-issue&isFinalStatus=false&isDraft=false",
 					"hideWhenUnavailable": true,
-					"fitRows": true
+					"fitRows": true,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Issue melden",
+								"en": "Report an issue"
+							},
+							"icon": "AlertCircleOutline",
+							"href": "/apps/dossiq/cases?new=1&caseTypeIdentifier=conduction-issue"
+						}
+					]
 				},
 				"showTitle": 0,
 				"sortOrder": 6
@@ -597,7 +663,25 @@
 						"label": "Agenda",
 						"href": "/index.php/apps/calendar/"
 					},
-					"attentionWithinMinutes": 30
+					"attentionWithinMinutes": 30,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Vandaag",
+								"en": "Today"
+							},
+							"icon": "CalendarToday",
+							"event": "cn-calendar-widget:today"
+						},
+						{
+							"label": {
+								"nl": "Nieuwe afspraak",
+								"en": "New appointment"
+							},
+							"icon": "CalendarPlus",
+							"href": "/apps/calendar/new"
+						}
+					]
 				},
 				"showTitle": 1,
 				"sortOrder": 8
@@ -625,7 +709,17 @@
 						"label": "Alle mail",
 						"href": "/index.php/apps/mail/"
 					},
-					"attentionWhen": true
+					"attentionWhen": true,
+					"menuActions": [
+						{
+							"label": {
+								"nl": "Nieuwe mail",
+								"en": "New mail"
+							},
+							"icon": "EmailPlusOutline",
+							"href": "/apps/mail/compose?uri=mailto:"
+						}
+					]
 				},
 				"showTitle": 1,
 				"sortOrder": 9

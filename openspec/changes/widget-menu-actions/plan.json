@@ -1,0 +1,56 @@
+{
+  "change": "widget-menu-actions",
+  "project": "launchpad",
+  "repo": "ConductionNL/launchpad",
+  "base_branch": "main",
+  "tracking_issue": 5117,
+  "feature_branch": "feature/5117/widget-menu-actions",
+  "created": "2026-12-29",
+  "tasks": [
+    {
+      "id": 1,
+      "title": "OpenSpec deltas on widgets (REQ-WDG-061), lpvandaag-start-page and widget-texts-per-language",
+      "status": "done"
+    },
+    {
+      "id": 2,
+      "title": "Resolve content.menuActions through nc-vue's resolver in WidgetWrapper and merge after widgetMenuActions",
+      "status": "done"
+    },
+    {
+      "id": 3,
+      "title": "Hide actions for apps that are not installed",
+      "status": "done"
+    },
+    {
+      "id": 4,
+      "title": "Declare menuActions[].label in lib/widget-text-paths.json and src/constants/widgetRegistry.js",
+      "status": "done"
+    },
+    {
+      "id": 5,
+      "title": "The calendar widget handles the Vandaag action (back to today)",
+      "status": "done"
+    },
+    {
+      "id": 6,
+      "title": "Seed and template the Vandaag board's actions (nl and en labels)",
+      "status": "done"
+    },
+    {
+      "id": 7,
+      "title": "Check the Calendar new-event and Mail compose routes and the stackiq failing filter against the installed apps",
+      "status": "done"
+    },
+    {
+      "id": 8,
+      "title": "Tests (vitest, DemoSeedIntegrityTest)",
+      "status": "done"
+    },
+    {
+      "id": 9,
+      "title": "Screenshots in the PR",
+      "status": "done"
+    }
+  ]
+}

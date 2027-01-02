@@ -1172,6 +1172,8 @@ row mark carries the due state.
 - THEN its row shows the title in the main text colour without an underline and under it "telefoon · 09:14" followed
   by the handover note, and no deadline column
 
+@e2e exclude covered in part by DemoSeedScenarioFactsTest::testTheKvkKccQuestionRowReadsChannelTimeAndHandoverNote (phpunit, the seeded list): the list draws plain rows with one column whose second line is `{channel} · {occurredAt|soon} · {handoverNote}`, phone reads "telefoon", and no due column is seeded; the colour, the missing underline and the 09:14 rendering are the list widget's
+
 #### Scenario: a case without a deadline
 - GIVEN a case assigned to sanne.verhoeven has no deadline
 - WHEN she opens the KCC page

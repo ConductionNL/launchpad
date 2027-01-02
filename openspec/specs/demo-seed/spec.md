@@ -196,6 +196,8 @@ first row, with no extra list padding.
 - WHEN Pieter opens the Start dashboard
 - THEN the first attention row's text starts about 30px below the "Today first" title
 
+@e2e exclude covered in part by DemoSeedScenarioFactsTest::testTheStartTodayFirstRowsFollowTheTitleAsTheBoardDoes (phpunit, the seeded board CSS): the heading is drawn on a 27px line, 9px above the rule of the first row, and the list under it has no top padding; the resulting 30px distance is a layout measurement
+
 ### Requirement: The demo's project work package cards read a project the demo's OpenProject has
 Every `scope: "project"` work package placement of the zuiddrecht demo seed MUST name the OpenProject project
 identifier `zuiddrecht`, the one project the demo's OpenProject seed creates.

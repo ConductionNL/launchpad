@@ -82,4 +82,14 @@ class LiveTileBadgeTest extends TestCase {
 			$badge->forValue(value: 1, badge: ['thresholds' => [['max' => 5]]])
 		);
 	}
+
+	public function testAMalformedThresholdEntryIsIgnoredWithoutAnError(): void {
+		$thresholds = $this->badge()['thresholds'];
+		$badge = new LiveTileBadge();
+		$malformed = ['thresholds' => array_merge(['oops', 7, null], $thresholds, ['trailing'])];
+
+		$this->assertSame(['state' => 'ok', 'label' => 'Fine'], $badge->forValue(value: 3, badge: $malformed));
+		$this->assertSame(['state' => 'alert', 'label' => 'Too many'], $badge->forValue(value: 5000, badge: $malformed), 'the highest tier is the last valid one');
+		$this->assertNull($badge->forValue(value: 3, badge: ['thresholds' => ['oops', 7]]));
+	}
 }

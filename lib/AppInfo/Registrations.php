@@ -26,6 +26,7 @@ use OCA\LaunchPad\Dashboard\LinksWidget;
 use OCA\LaunchPad\Dashboard\NewsWidget;
 use OCA\LaunchPad\Controller\MetricsController;
 use OCA\LaunchPad\Event\DashboardAudienceChangedEvent;
+use OCA\LaunchPad\Event\DashboardChangedEvent;
 use OCA\LaunchPad\Event\DashboardDeletedEvent;
 use OCA\LaunchPad\Listener\CspListener;
 use OCA\LaunchPad\Listener\DashboardDiscussionListener;
@@ -35,6 +36,8 @@ use OCA\LaunchPad\Listener\LocksListener;
 use OCA\LaunchPad\Listener\MetadataValuesListener;
 use OCA\LaunchPad\Listener\ProfileFieldsListener;
 use OCA\LaunchPad\Listener\PublicSharesListener;
+use OCA\LaunchPad\Listener\ReferenceCacheListener;
+use OCA\LaunchPad\Reference\LaunchPadReferenceProvider;
 use OCA\LaunchPad\Listener\ScreenLinksListener;
 use OCA\LaunchPad\Listener\ReactionsListener;
 use OCA\LaunchPad\Listener\TranslationsListener;
@@ -294,16 +297,19 @@ class Registrations {
 
 	/**
 	 * Register the Nextcloud-surface integrations — unified search and the
-	 * content-security-policy contribution.
+	 * content-security-policy contribution, and the dashboard reference provider.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
 	 */
 	private function registerIntegrations(IRegistrationContext $context): void {
 		// Surface dashboards, widget content, and metadata values in
 		// Nextcloud's unified search (Ctrl+K). REQ-SRCH-001.
 		$context->registerSearchProvider(class: LaunchPadSearchProvider::class);
+		$this->registerReferences(context: $context);
 
 		// The user's news feeds and links on Nextcloud's own dashboard
 		// (REQ-NEWS-001, REQ-LNKS-001).
@@ -325,6 +331,24 @@ class Registrations {
 			listener: PublicStartRedirectListener::class
 		);
 	}//end registerIntegrations()
+
+	/**
+	 * Dashboard links resolve to reference cards, and the Smart Picker entry
+	 * searches the unified search provider; a dashboard's cards are dropped
+	 * when it is saved, shared differently or deleted.
+	 *
+	 * @param IRegistrationContext $context The registration context.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-001-a-dashboard-link-resolves-to-a-reference-card
+	 */
+	private function registerReferences(IRegistrationContext $context): void {
+		$context->registerReferenceProvider(class: LaunchPadReferenceProvider::class);
+		foreach ([DashboardChangedEvent::class, DashboardAudienceChangedEvent::class, DashboardDeletedEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: ReferenceCacheListener::class);
+		}
+	}//end registerReferences()
 
 	/**
 	 * Wire the store service (ADR-080).

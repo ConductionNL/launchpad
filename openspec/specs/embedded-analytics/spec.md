@@ -590,6 +590,8 @@ THEN a test step SHALL:
   4. Log a warning for medium/low violations with IDs
   AND the build output SHALL include an axe-core report
 
+@e2e exclude covered by src/__tests__/axe-core-check.spec.js::the embed render passes axe-core (vitest, run by `npm run build` through `check:a11y`): each widget shape is rendered, axe-core runs over it, a serious or critical violation fails the test, moderate and minor ones are logged with their rule ids, and docs/accessibility/axe-results.json is written.
+
 #### Scenario: 10.4 — Admin warned of accessibility violations on token creation
 
 GIVEN an admin creating an `embed_token` for a widget W

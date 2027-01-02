@@ -430,6 +430,90 @@ async function after(page: Page, ms: number, dashboard: Dashboard): Promise<void
 	await expect(onScreen(page)).toHaveText(dashboard.name)
 }
 
+/** One widget's box relative to its grid. */
+type Box = { left: number; top: number; width: number; height: number }
+
+/**
+ * Every widget's box relative to the grid, in DOM order, by placement id.
+ *
+ * @param page the page.
+ * @param grid the grid selector.
+ * @param cell the selector of one widget's card, carrying `data-placement-id`.
+ * @return the boxes.
+ */
+async function cellBoxes(
+	page: Page,
+	grid: string,
+	cell: string,
+): Promise<Array<{ id: string } & Box>> {
+	return page.evaluate(
+		({ grid, cell }) => {
+			const root = document.querySelector(grid)!.getBoundingClientRect()
+			return [...document.querySelectorAll(cell)].map((el) => {
+				const box = el.getBoundingClientRect()
+				return {
+					id: (el as HTMLElement).dataset.placementId ?? '',
+					left: box.left - root.left,
+					top: box.top - root.top,
+					width: box.width,
+					height: box.height,
+				}
+			})
+		},
+		{ grid, cell },
+	)
+}
+
+/**
+ * The widget boxes once the grid has stopped moving: two reads a quarter of a
+ * second apart that agree, so a grid that is still animating into place is
+ * not measured halfway.
+ *
+ * @param page the page.
+ * @param grid the grid selector.
+ * @param cell the selector of one widget's card, carrying `data-placement-id`.
+ * @return the boxes.
+ */
+async function settledCellBoxes(
+	page: Page,
+	grid: string,
+	cell: string,
+): Promise<Array<{ id: string } & Box>> {
+	let last = JSON.stringify(await cellBoxes(page, grid, cell))
+	for (let i = 0; i < 40; i++) {
+		await page.waitForTimeout(250)
+		const now = JSON.stringify(await cellBoxes(page, grid, cell))
+		if (now === last) {
+			return JSON.parse(now)
+		}
+		last = now
+	}
+	throw new Error(`the widgets of ${grid} did not settle within 10 seconds`)
+}
+
+/**
+ * The test ids of the player's elements outside its dashboard layers that take
+ * up room on the screen (the screen-reader announcement is 1 x 1 and clipped).
+ *
+ * @param page the player page.
+ * @return the test ids, in DOM order.
+ */
+async function visibleOutsideTheLayers(page: Page): Promise<string[]> {
+	return page.evaluate(() => {
+		const root = document.querySelector('[data-testid="kiosk-dashboard"]')!
+		return [...root.children]
+			.filter(
+				(el) =>
+					!(el as HTMLElement).dataset.testid?.startsWith('kiosk-layer-'),
+			)
+			.filter((el) => {
+				const box = el.getBoundingClientRect()
+				return box.width > 1 && box.height > 1
+			})
+			.map((el) => (el as HTMLElement).dataset.testid ?? el.className)
+	})
+}
+
 /**
  * Whether the page's layout overflows the viewport (scrollbars would show).
  *
@@ -1307,6 +1391,105 @@ test.describe('REQ-KIOSK-003 public playlist render', () => {
 			await after(page, 80_000, b) // 130 s
 			await after(page, 10_000, a) // 140 s: looped
 			await expect(page.locator(SIDEBAR_TOGGLE)).toHaveCount(0)
+		} finally {
+			await context.close()
+		}
+	})
+
+	// @e2e dashboard-kiosk-mode::every-entry-of-the-rotation-is-the-dashboard-page-without-a-bar
+	test('every entry of a two-dashboard rotation is its dashboard page, without a top bar or a bar of the player', async ({
+		browser,
+	}) => {
+		const a = await createDashboard(alice!.api, 'Page A')
+		const b = await createDashboard(alice!.api, 'Page B')
+		const playlist = await createPlaylist(
+			alice!.api,
+			`Pages ${stamp()}`,
+			[
+				[a, 10],
+				[b, 10],
+			],
+			3600,
+		)
+
+		// Each dashboard's own page, at the default viewport the player uses too.
+		const own = await loginAs(browser, alice!.username, alice!.password)
+		const onPage: Record<string, Array<{ id: string } & Box>> = {}
+		try {
+			for (const dash of [a, b]) {
+				await own.page.goto(`${APP}/${dash.slug}`)
+				await expect(own.page.getByText(dash.text).first()).toBeVisible({
+					timeout: 30_000,
+				})
+				onPage[dash.uuid] = await settledCellBoxes(
+					own.page,
+					'.cn-dashboard-grid .grid-stack',
+					'.grid-stack-item-content .launchpad-grid-item[data-placement-id]',
+				)
+				expect(
+					onPage[dash.uuid].map((box) => box.id),
+					'CONTROL: the page shows the placed widget',
+				).toContain(String(dash.placementId))
+			}
+		} finally {
+			await own.context.close()
+		}
+
+		const { context, page } = await openPlayer(browser, playlist.token)
+		try {
+			for (const [i, dash] of [a, b].entries()) {
+				if (i > 0) {
+					await after(page, 11_000, dash)
+				}
+				// The fade runs on the page's paused clock: step it until the
+				// dashboard that left is gone, well inside this entry's dwell.
+				const outgoing = page.getByTestId('kiosk-layer-outgoing')
+				for (
+					let step = 0;
+					step < 20 && (await outgoing.count()) > 0;
+					step++
+				) {
+					await page.clock.runFor(250)
+				}
+				await expect(outgoing).toHaveCount(0)
+				await expect(page.locator(ON_SCREEN_WIDGET_TEXT)).toHaveText(
+					dash.text,
+				)
+
+				await expect(
+					page.locator(NC_HEADER),
+					`${dash.name}: no top bar`,
+				).toHaveCount(0)
+				await expect(
+					page.locator(
+						'.kiosk-player__band, [data-testid="kiosk-clock"], [data-testid="kiosk-position"], [data-testid="kiosk-countdown"]',
+					),
+					`${dash.name}: no band, clock, name or countdown of the player`,
+				).toHaveCount(0)
+				expect(
+					await visibleOutsideTheLayers(page),
+					`${dash.name}: only the dots sit outside the dashboard`,
+				).toEqual(['kiosk-dots'])
+
+				const onScreen = await settledCellBoxes(
+					page,
+					'[data-testid="kiosk-layer-current"] .public-share-view__grid',
+					'[data-testid="kiosk-layer-current"] .public-share-view__cell[data-placement-id]',
+				)
+				const expected = onPage[dash.uuid]
+				expect(
+					onScreen.map((box) => box.id),
+					`${dash.name}: the same widgets in the same order`,
+				).toEqual(expected.map((box) => box.id))
+				expected.forEach((box, n) => {
+					for (const side of ['left', 'top', 'width', 'height'] as const) {
+						expect(
+							Math.abs(onScreen[n][side] - box[side]),
+							`${dash.name} placement ${box.id} ${side}`,
+						).toBeLessThanOrEqual(1)
+					}
+				})
+			}
 		} finally {
 			await context.close()
 		}

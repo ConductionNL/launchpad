@@ -988,6 +988,7 @@ The kvk-boards seed's `registratie` title widget MUST count only today's balie a
 in the "afspraak balie" figure and in the summary count `appointments`; the team page keeps counting the office.
 
 #### Scenario: Sanne has one of the office's nine appointments
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll and ::testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst (phpunit, the figure filters on `@me`, the sentence starts "Je hebt vandaag", the team page figure has no assignee filter); the counted numbers need a stack with the booked appointments
 - GIVEN the kvk example set books nine balie appointments today, one assigned to sanne.verhoeven
 - WHEN sanne.verhoeven opens her start page
 - THEN the second figure reads "1 afspraak balie"
@@ -1604,6 +1605,7 @@ greeting as the heading, the date line, a summary with live counts and figures f
 user's name and the deadlines this week, as board frankendesk-LpToday draws it.
 
 #### Scenario: Inês opens her Today page
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheFrankendeskTodayOpensOnAGreetingBandWithFigures (phpunit, the first placement is one full-width title widget with greeting, date and two figures and every other widget sits below it); the page as rendered needs a stack
 
 - **GIVEN** `occ launchpad:demo:load --seed=frankendesk-boards` ran
 - **WHEN** `ines` opens `/apps/launchpad/`

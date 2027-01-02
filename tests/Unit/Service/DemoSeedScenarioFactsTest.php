@@ -1051,6 +1051,29 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst()
 
 	/**
+	 * The registratie figure counts only the reader's own balie appointments, the team page counts every one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-start-page-counts-the-balie-appointments-of-today
+	 */
+	public function testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll(): void {
+		$own = self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag')[0]['content']['figures'][1];
+		$this->assertSame(expected: 'afspraak balie', actual: $own['caption']);
+		$this->assertSame(expected: '@me', actual: $own['source']['filter']['assignee']);
+
+		$team = array_values(
+			array: array_filter(
+				array: self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['content']['figures'],
+				callback: static fn (array $figure): bool => $figure['caption'] === 'afspraken balie vandaag'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $team);
+		$this->assertSame(expected: 'appointmentBooking', actual: $team[0]['source']['schema']);
+		$this->assertArrayNotHasKey(key: 'assignee', array: $team[0]['source']['filter']);
+	}//end testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll()
+
+	/**
 	 * Every card of the team lead page hides the overflow menu.
 	 *
 	 * @return void

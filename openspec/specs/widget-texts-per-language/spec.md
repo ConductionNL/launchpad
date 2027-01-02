@@ -228,3 +228,5 @@ launchpad form MUST edit those fields through `CnTranslatableTextField`.
 - **WHEN** the widget registry completeness test (REQ-WDG-023) runs
 - **THEN** every launchpad type MUST declare `translatable` (an empty array when it has only the title) and every
   declared path MUST be edited by the shared field in its form
+
+@e2e exclude covered by src/constants/__tests__/widgetRegistry.translatable.spec.js (vitest)

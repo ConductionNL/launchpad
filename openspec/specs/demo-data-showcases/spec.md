@@ -1410,6 +1410,7 @@ The kvk-boards seed SHALL configure the teamleider title widget with `figuresWra
 the lead-time figure "werkdagen doorlooptijd".
 
 #### Scenario: The team lead views Mijn team in the kvk set (team lead's greeting band wraps its figures under the)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadBandWrapsItsFigures and ::testTheKvkTeamLeadFigureShowsProcessingTimeToOneDecimal (phpunit, the seed's `figuresWrap`, gridHeight 4 and the "werkdagen doorlooptijd" caption); the wrapped row on screen needs a stack
 
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1468,6 +1469,7 @@ and "Doorlooptijd per zaaktype", 12px on "Termijnen in gevaar", 9px on "Team van
 presence count).
 
 #### Scenario: The team lead views Mijn team in the kvk set (team lead's cards open their body at the board's)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadCardsOpenAtTheBoardsDistance (phpunit, the seeded `--cn-widget-header-gap` of 19px, 12px and 9px on the four cards); the rendered distance in pixels needs a stack
 
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1609,6 +1611,7 @@ user's name and the deadlines this week, as board frankendesk-LpToday draws it.
 - **AND** no weather or clock widget sits beside it
 
 #### Scenario: The figures sit under the sentence
+@e2e exclude covered by DemoSeedIntegrityTest::testFrankendeskTodayBandFollowsTheBoard (phpunit, the seeded `figuresBelow`, 158px figure width, hidden controls and the band's inset and offset); the pixel position at 1440px needs a stack
 
 - **GIVEN** the same seed
 - **WHEN** `ines` opens `/apps/launchpad/` at 1440px

@@ -1458,6 +1458,8 @@ through `styleConfig.cssVars`: a negative (red) top line on "Termijnen in gevaar
 - **AND** "Team vandaag" and "Agenda" have a hairline top, 8px corners and an 18px title
 - **AND** "Werkvoorraad per medewerker" keeps the 4px orange line
 
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadCardsCarryTheBoardsLineCornersAndTitleSize (phpunit, the seeded cssVars: the red line colour, the hairline, 8px corners and 18px titles, and no accent or corner property on Werkvoorraad, which leaves its own line alone); the drawn line needs a stack
+
 #### Scenario: Another set ignores the properties
 
 - **GIVEN** the zuiddrecht token set is active

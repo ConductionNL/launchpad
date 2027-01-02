@@ -1758,6 +1758,21 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheKvkKccQuestionRowReadsChannelTimeAndHandoverNote()
 
 	/**
+	 * A case without a deadline reads its identifier alone: the seeded row template ends in the deadline behind its
+	 * separator, so the table drops both together when the field is empty.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#scenario-a-case-without-a-deadline
+	 */
+	public function testTheKvkMyWorkRowTemplateDropsAnEmptyDeadlineWithItsSeparator(): void {
+		$content = self::kvkCard(page: 'Dashboard', title: 'Mijn werk')['content'];
+
+		$this->assertSame(expected: '{identifier} · termijn {deadline|longdate}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 'deadline', actual: $content['sort']['field']);
+	}//end testTheKvkMyWorkRowTemplateDropsAnEmptyDeadlineWithItsSeparator()
+
+	/**
 	 * The Start page draws the "Today first" heading on a 27px line, 9px above the rule of the first row, with no
 	 * padding on the list under it.
 	 *

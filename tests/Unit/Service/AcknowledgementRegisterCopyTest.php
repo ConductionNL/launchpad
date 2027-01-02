@@ -27,6 +27,7 @@ use RuntimeException;
 #[CoversClass(AcknowledgementRegisterCopy::class)]
 #[UsesClass(AcknowledgementRequestDraft::class)]
 #[UsesClass(Acknowledgement::class)]
+#[UsesClass(\OCA\LaunchPad\Service\AcknowledgementRequestStore::class)]
 class AcknowledgementRegisterCopyTest extends TestCase {
 
 	/**

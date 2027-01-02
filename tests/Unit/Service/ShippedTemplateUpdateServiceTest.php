@@ -23,6 +23,7 @@ use OCA\LaunchPad\Exception\TemplateNotInstalledException;
 use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\PlacementPayloadHydrator;
 use OCA\LaunchPad\Service\ShippedTemplateService;
 use OCA\LaunchPad\Service\ShippedTemplateUpdateService;
@@ -128,12 +129,7 @@ class ShippedTemplateUpdateServiceTest extends TestCase {
 		);
 
 		$this->shipped = new ShippedTemplateService(
-			importService: new ImportService(
-				dashboardMapper: $this->dashboardMapper,
-				placementMapper: $this->placementMapper,
-				db: $this->db,
-				logger: new NullLogger(),
-			),
+			importService: new ImportService(dashboardMapper: $this->dashboardMapper, writer: new ImportedDashboardWriter(dashboardMapper: $this->dashboardMapper, placementMapper: $this->placementMapper, db: $this->db, logger: new NullLogger())),
 			templateService: $adminTemplates,
 			store: new ShippedTemplateStore(
 				dashboardMapper: $this->dashboardMapper,

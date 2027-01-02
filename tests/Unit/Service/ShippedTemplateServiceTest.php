@@ -24,6 +24,7 @@ use OCA\LaunchPad\Service\AdminSettingsService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\ShippedTemplateService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\Dashboard\IManager;
@@ -124,12 +125,7 @@ class ShippedTemplateServiceTest extends TestCase {
 			'placements' => $placements,
 			'dashboardMapper' => $dashboardMapper,
 			'placementMapper' => $placementMapper,
-			'import' => new ImportService(
-				dashboardMapper: $dashboardMapper,
-				placementMapper: $placementMapper,
-				db: $this->createMock(IDBConnection::class),
-				logger: new NullLogger(),
-			),
+			'import' => new ImportService(dashboardMapper: $dashboardMapper, writer: new ImportedDashboardWriter(dashboardMapper: $dashboardMapper, placementMapper: $placementMapper, db: $this->createMock(IDBConnection::class), logger: new NullLogger())),
 			'export' => new ExportService(
 				dashboardMapper: $dashboardMapper,
 				placementMapper: $placementMapper,

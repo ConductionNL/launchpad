@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use OCP\IGroupManager;
@@ -62,12 +63,7 @@ class ImportServiceTest extends TestCase {
 		$this->placementMapper = $this->createMock(WidgetPlacementMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
 
-		$this->service = new ImportService(
-			dashboardMapper: $this->dashboardMapper,
-			placementMapper: $this->placementMapper,
-			db: $this->db,
-			logger: new NullLogger(),
-		);
+		$this->service = new ImportService(dashboardMapper: $this->dashboardMapper, writer: new ImportedDashboardWriter(dashboardMapper: $this->dashboardMapper, placementMapper: $this->placementMapper, db: $this->db, logger: new NullLogger()));
 	}
 
 	/**
@@ -732,12 +728,7 @@ class ImportServiceTest extends TestCase {
 					return $placement;
 				}
 			);
-			$service = new ImportService(
-				dashboardMapper: $dashboardMapper,
-				placementMapper: $placementMapper,
-				db: $this->db,
-				logger: new NullLogger(),
-			);
+			$service = new ImportService(dashboardMapper: $dashboardMapper, writer: new ImportedDashboardWriter(dashboardMapper: $dashboardMapper, placementMapper: $placementMapper, db: $this->db, logger: new NullLogger()));
 
 			$uuid = 'a0000000-0000-4000-8000-00000000000' . (string)count($seen);
 			$zipPath = $this->makeZip(entries: [

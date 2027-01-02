@@ -31,7 +31,9 @@ describe('linkRuntimeMenu', () => {
 
 	it('names only routes the router has: the bundled pages and the dashboard-by-id route', () => {
 		const routeNames = new Set(
-			routesFromManifest(bundledStub, { render: () => null }).map((route) => route.name).filter(Boolean),
+			routesFromManifest(bundledStub, { render: () => null })
+				.map((route) => route.name)
+				.filter(Boolean),
 		)
 		for (const entry of linkRuntimeMenu(
 			[runtimeEntry],

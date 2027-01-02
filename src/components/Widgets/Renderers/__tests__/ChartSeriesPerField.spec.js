@@ -89,19 +89,28 @@ describe('a bucket chart with a line per value or per field', () => {
 		})
 		await wrapper.vm.$nextTick()
 
-		expect(wrapper.emitted('update:content').at(-1)[0].dataSource.bucket.seriesFields)
-			.toEqual(['prsOpen', 'prsApproved'])
+		expect(
+			wrapper.emitted('update:content').at(-1)[0].dataSource.bucket
+				.seriesFields,
+		).toEqual(['prsOpen', 'prsApproved'])
 	})
 
 	it('hands both back to the shared form when the widget is opened again', () => {
 		for (const dataSource of [perAccount, perField]) {
-			const content = { ...getDefaultContent('graph'), source: 'register', chartKind: 'line', dataSource }
+			const content = {
+				...getDefaultContent('graph'),
+				source: 'register',
+				chartKind: 'line',
+				dataSource,
+			}
 			const wrapper = mount(ChartSourceForm, {
 				props: { editingWidget: { content } },
 				global: { stubs },
 			})
-			expect(wrapper.getComponent(CnChartWidgetForm).props('value').dataSource.bucket)
-				.toEqual(dataSource.bucket)
+			expect(
+				wrapper.getComponent(CnChartWidgetForm).props('value').dataSource
+					.bucket,
+			).toEqual(dataSource.bucket)
 		}
 	})
 
@@ -112,7 +121,9 @@ describe('a bucket chart with a line per value or per field', () => {
 			props: { value: getDefaultContent('graph') },
 			global: { stubs },
 		})
-		wrapper.getComponent(CnChartWidgetForm).vm.$emit('update:content', { chartKind: 'line', dataSource: single })
+		wrapper
+			.getComponent(CnChartWidgetForm)
+			.vm.$emit('update:content', { chartKind: 'line', dataSource: single })
 		await wrapper.vm.$nextTick()
 
 		const bucket = wrapper.emitted('update:content').at(-1)[0].dataSource.bucket

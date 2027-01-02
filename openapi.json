@@ -6574,10 +6574,7 @@
                                         ],
                                         "description": "Optional sibling sort order (REQ-DASH-029). NULL ⇒ 0."
                                     },
-                                    "widgets": {},
-                                    "gridColumns": {
-                                        "type": "integer"
-                                    }
+                                    "widgets": {}
                                 }
                             }
                         }
@@ -7072,18 +7069,13 @@
                                             }
                                         }
                                     },
-                                    "gridColumns": {
-                                        "type": "integer"
-                                    },
                                     "defaultLinkTarget": {
                                         "type": [
                                             "string",
                                             "null"
                                         ],
                                         "description": "The default way the dashboard's tiles open; anything not a string is ignored."
-                                    },
-                                    "draft": {},
-                                    "publish": {}
+                                    }
                                 }
                             }
                         }
@@ -7114,20 +7106,8 @@
                             }
                         }
                     },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    },
-                    "409": {
-                        "$ref": "#/components/responses/Problem409"
                     }
                 }
             },
@@ -7846,17 +7826,11 @@
                             }
                         }
                     },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -8008,9 +7982,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             },
@@ -8570,15 +8541,6 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
-                    },
-                    "500": {
-                        "$ref": "#/components/responses/Problem500"
                     }
                 }
             }
@@ -9299,9 +9261,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -9663,9 +9622,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             },
@@ -9708,9 +9664,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -10122,9 +10075,6 @@
                             }
                         }
                     },
-                    "400": {
-                        "$ref": "#/components/responses/Problem400"
-                    },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
                     },
@@ -10227,9 +10177,6 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
-                    },
-                    "404": {
-                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }

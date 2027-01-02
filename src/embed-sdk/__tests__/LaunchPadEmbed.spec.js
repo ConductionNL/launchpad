@@ -179,6 +179,54 @@ describe('an embed instance', () => {
 		expect(() => embed.on('export', 'not a function')).toThrow(TypeError)
 	})
 
+	it('hands a filter the end user applied to the host page handler with its dimension, value and source', async () => {
+		const { embed, iframe } = await rendered()
+		const applied = vi.fn()
+		embed.on('filterApplied', applied)
+
+		deliver(
+			{
+				type: MESSAGES.event,
+				event: 'filterApplied',
+				payload: {
+					dimension: 'gemeente',
+					value: 'Amsterdam',
+					source: 'user-interaction',
+				},
+			},
+			iframe.contentWindow,
+		)
+
+		expect(applied.mock.calls).toEqual([
+			[
+				{
+					dimension: 'gemeente',
+					value: 'Amsterdam',
+					source: 'user-interaction',
+				},
+			],
+		])
+	})
+
+	it('hands an export the end user started to the host page handler with its format and url', async () => {
+		const { embed, iframe } = await rendered()
+		const exported = vi.fn()
+		const filtered = vi.fn()
+		embed.on('export', exported).on('filterApplied', filtered)
+		const file = {
+			format: 'csv',
+			url: 'https://cloud.example.nl/api/downloads/export-123.csv',
+		}
+
+		deliver(
+			{ type: MESSAGES.event, event: 'export', payload: file },
+			iframe.contentWindow,
+		)
+
+		expect(exported.mock.calls).toEqual([[file]])
+		expect(filtered).not.toHaveBeenCalled()
+	})
+
 	it('ignores messages from another origin, another window or of another kind', async () => {
 		const { embed, iframe } = await rendered()
 		const handler = vi.fn()

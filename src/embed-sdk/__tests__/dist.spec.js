@@ -88,6 +88,13 @@ describe('embed-sdk distribution', () => {
 		expect(typeof sdk.default.render).toBe('function')
 	})
 
+	it('ships type definitions for the config and the instance the ES module hands out', () => {
+		const types = readFileSync(resolve(__dirname, '../src/types.ts'), 'utf8')
+		expect(types).toMatch(/export interface EmbedConfig\b/)
+		expect(types).toMatch(/export interface EmbedInstance\b/)
+		expect(types).toMatch(/export interface LaunchPadEmbedApi\b/)
+	})
+
 	it('the UMD bundle sets the LaunchPadEmbed global', () => {
 		const scope = {}
 		new Function(readFileSync(join(out, 'embed-sdk.umd.js'), 'utf8')).call(scope)

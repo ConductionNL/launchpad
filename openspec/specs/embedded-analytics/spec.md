@@ -745,6 +745,8 @@ THEN the iframe SHALL:
   3. The SDK receives the message and invokes the registered handler
   4. The host page can read the filter and update its own UI/URL
 
+@e2e exclude covered by src/embed-sdk/__tests__/LaunchPadEmbed.spec.js::hands a filter the end user applied to the host page handler with its dimension, value and source (vitest): the embed's filterApplied message reaches the handler registered with on(), with dimension, value and source unchanged
+
 #### Scenario: 6.4 — Export event (read-with-interactions)
 
 GIVEN an embed with `scope.allowedActions=["export"]`
@@ -760,6 +762,8 @@ THEN the iframe SHALL:
      }, '<SDK-origin>')
      ```
   3. The host page can download the file or handle it custom (e.g., send to email)
+
+@e2e exclude covered by src/embed-sdk/__tests__/LaunchPadEmbed.spec.js::hands an export the end user started to the host page handler with its format and url (vitest): the embed's export message reaches the handler registered with on(), with the format and the url, and no other handler hears it
 
 #### Scenario: 6.5 — Resize API for responsive layout
 

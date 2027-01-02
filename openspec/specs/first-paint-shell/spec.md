@@ -152,6 +152,8 @@ other widget. A waiting widget whose content fails SHALL show its error state (R
 - **THEN** the app tiles and the announcement show their content in the first render
 - **AND** the dossiq counter keeps its placeholder until dossiq answers, while the rest is usable (board LpLoadingPartial)
 
+@e2e exclude covered in two halves: what comes with the page (tiles, acknowledgements, the default dashboard) is read without a request by tests/e2e/workspace-boot-reads-initial-state.spec.ts, and a widget that waits on its own data keeps its placeholder while the rest is filled by tests/e2e/first-paint-shell.spec.ts 'a slow widget keeps its placeholder while the others fill' (a held-back Nextcloud API widget stands in for the dossiq counter). The announcement frame carrying its card while the counter frame keeps its placeholder is pinned by tests/Unit/Service/FirstPaintShellTest.php::testWhatNextcloudDeliversComesFirst (phpunit).
+
 #### Scenario: A slow widget does not hold up the others
 
 - **GIVEN** Pieter's start page with the OpenProject work packages widget, and OpenProject takes 5 seconds to answer

@@ -246,6 +246,40 @@ class FirstPaintShellTest extends TestCase {
 	}//end testAnAnnouncementFrameCarriesItsFirstCard()
 
 	/**
+	 * A start page with app tiles, the announcement and a counter that waits on
+	 * another app: the announcement frame carries its card from the page's own
+	 * reads, the tiles frame is a tiles frame, and the counter frame keeps its
+	 * counter placeholder with no card.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/first-paint-shell/spec.md#requirement-each-widget-fills-its-own-frame-when-its-data-arrives-req-fps-004
+	 */
+	public function testWhatNextcloudDeliversComesFirst(): void {
+		$item  = ['uuid' => 'w', 'kind' => 'news', 'category' => 'Announcement', 'title' => 'Woo', 'body' => 'From 1 November.'];
+		$reads = [['path' => '/api/announcements', 'params' => [], 'data' => ['announcements' => [$item]]]];
+		$frame = ['category' => 'Announcement', 'showFilter' => false, 'frame' => 'announcement'];
+		$model = (new FirstPaintShell())->build(
+			page: [
+				'dashboard'  => ['name' => 'Vandaag', 'gridColumns' => 12],
+				'placements' => [
+					self::placement(id: 1, widgetId: 'app-tiles'),
+					self::placement(id: 2, widgetId: 'announcements', extra: ['content' => $frame]),
+					self::placement(id: 3, widgetId: 'livetile', extra: ['content' => ['source' => 'dossiq']]),
+				],
+				'reads'      => $reads,
+			],
+			catalogue: self::catalogue()
+		);
+
+		$this->assertSame(expected: ['tiles', 'rows', 'counter'], actual: array_column($model['frames'], 'kind'));
+		$this->assertSame(
+			expected: [null, ['category' => 'Announcement', 'title' => 'Woo', 'body' => 'From 1 November.'], null],
+			actual: array_column($model['frames'], 'announcement')
+		);
+	}//end testWhatNextcloudDeliversComesFirst()
+
+	/**
 	 * A widget that draws its own heading from its content with the card
 	 * title off (attention: `title`, stat: `label`) has that heading as its
 	 * frame title, as board LpLoading draws it; another type does not, and a

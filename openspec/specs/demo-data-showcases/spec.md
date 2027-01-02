@@ -826,6 +826,7 @@ draws "Leesverslag H4b: 19 stukken binnen", not one card per record: the school'
 A source's title, reason and action label, and the widget's header note, are reader texts (REQ-WTL-008).
 
 #### Scenario: The mentor opens launchpad (school's Vandaag eerst lists one row per topic)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeMentorAttentionListHasOneRowPerTopic (phpunit, the mentor's list is plain rows, one source per topic, the marking row carries the title "Nakijken" and the count reason); the count shown for `vo-docent-01` needs the loaded learniq example set
 
 - **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
 - **WHEN** `vo-docent-01` opens `/apps/launchpad/`
@@ -988,6 +989,7 @@ The kvk-boards seed's `registratie` title widget MUST count only today's balie a
 in the "afspraak balie" figure and in the summary count `appointments`; the team page keeps counting the office.
 
 #### Scenario: Sanne has one of the office's nine appointments
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll and ::testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst (phpunit, the figure filters on `@me`, the sentence starts "Je hebt vandaag", the team page figure has no assignee filter); the counted numbers need a stack with the booked appointments
 - GIVEN the kvk example set books nine balie appointments today, one assigned to sanne.verhoeven
 - WHEN sanne.verhoeven opens her start page
 - THEN the second figure reads "1 afspraak balie"
@@ -1335,6 +1337,7 @@ The kvk-boards seed's `registratie` title widget (board kvk/LpStart) MUST show t
 Pipelinq appointment bookings, and its summary MUST name the balie appointments first.
 
 #### Scenario: Sanne opens her start page (kvk registratie start page counts the balie appointments of)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst and ::testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll (phpunit, the figure order, the balie figure's own-appointment filter and the sentence start); the number one needs the booked appointment on a stack
 - GIVEN the kvk-boards seed is loaded and one balie appointment is booked today
 - WHEN sanne.verhoeven opens her start page
 - THEN the second figure reads "1 afspraak balie"
@@ -1344,6 +1347,7 @@ Pipelinq appointment bookings, and its summary MUST name the balie appointments 
 The kvk-boards seed's `registratie` title placement (board kvk/LpStart) MUST set `content.inlineInset` to 16.
 
 #### Scenario: Sanne opens her start page (kvk registratie greeting sits at the board's inset)
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkRegistratieWorkQueueRowsCarryAMark (phpunit, which among its other checks asserts the registratie title's `inlineInset` of 16); the 16px on screen needs a stack
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN the greeting and the figures under it start 16px inside the band, as on the board
@@ -1410,6 +1414,7 @@ The kvk-boards seed SHALL configure the teamleider title widget with `figuresWra
 the lead-time figure "werkdagen doorlooptijd".
 
 #### Scenario: The team lead views Mijn team in the kvk set (team lead's greeting band wraps its figures under the)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadBandWrapsItsFigures and ::testTheKvkTeamLeadFigureShowsProcessingTimeToOneDecimal (phpunit, the seed's `figuresWrap`, gridHeight 4 and the "werkdagen doorlooptijd" caption); the wrapped row on screen needs a stack
 
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1468,6 +1473,7 @@ and "Doorlooptijd per zaaktype", 12px on "Termijnen in gevaar", 9px on "Team van
 presence count).
 
 #### Scenario: The team lead views Mijn team in the kvk set (team lead's cards open their body at the board's)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkTeamLeadCardsOpenAtTheBoardsDistance (phpunit, the seeded `--cn-widget-header-gap` of 19px, 12px and 9px on the four cards); the rendered distance in pixels needs a stack
 
 - **GIVEN** the kvk-boards seed is loaded and the kvk token set is active
 - **WHEN** ruud.hofstede opens "Mijn team"
@@ -1602,6 +1608,7 @@ greeting as the heading, the date line, a summary with live counts and figures f
 user's name and the deadlines this week, as board frankendesk-LpToday draws it.
 
 #### Scenario: Inês opens her Today page
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheFrankendeskTodayOpensOnAGreetingBandWithFigures (phpunit, the first placement is one full-width title widget with greeting, date and two figures and every other widget sits below it); the page as rendered needs a stack
 
 - **GIVEN** `occ launchpad:demo:load --seed=frankendesk-boards` ran
 - **WHEN** `ines` opens `/apps/launchpad/`
@@ -1609,6 +1616,7 @@ user's name and the deadlines this week, as board frankendesk-LpToday draws it.
 - **AND** no weather or clock widget sits beside it
 
 #### Scenario: The figures sit under the sentence
+@e2e exclude covered by DemoSeedIntegrityTest::testFrankendeskTodayBandFollowsTheBoard (phpunit, the seeded `figuresBelow`, 158px figure width, hidden controls and the band's inset and offset); the pixel position at 1440px needs a stack
 
 - **GIVEN** the same seed
 - **WHEN** `ines` opens `/apps/launchpad/` at 1440px
@@ -1666,6 +1674,7 @@ never to the light error background.
 @e2e exclude covered by DemoSeedVoorbeeldzakenTeamLeadTest::testTheTitleHoldsItsFiguresBelowTheSummary and ::testTheSummaryAndFiguresCountLive (phpunit, the seeded title widget); that the live counts draw with a real register is not proven here.
 
 #### Scenario: No token set is applied
+@e2e exclude covered by DemoSeedVoorbeeldzakenTeamLeadTest::testTheAtRiskFigureFallsBackToTheErrorTextColour (phpunit, the at-risk figure's colour chain ends on Nextcloud's error text colour for Wouter and Hans); how the colour renders on the tile needs a stack
 
 - **GIVEN** the rijkshuisstijl token set is not applied
 - **WHEN** a user opens Wouter's Vandaag or Hans's Mijn team

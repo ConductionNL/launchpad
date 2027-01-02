@@ -1051,6 +1051,29 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst()
 
 	/**
+	 * The registratie figure counts only the reader's own balie appointments, the team page counts every one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-kvk-registratie-start-page-counts-the-balie-appointments-of-today
+	 */
+	public function testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll(): void {
+		$own = self::widgetsOf(seed: 'kvk-boards', name: 'Vandaag')[0]['content']['figures'][1];
+		$this->assertSame(expected: 'afspraak balie', actual: $own['caption']);
+		$this->assertSame(expected: '@me', actual: $own['source']['filter']['assignee']);
+
+		$team = array_values(
+			array: array_filter(
+				array: self::widgetsOf(seed: 'kvk-boards', name: 'Mijn team')[0]['content']['figures'],
+				callback: static fn (array $figure): bool => $figure['caption'] === 'afspraken balie vandaag'
+			)
+		);
+		$this->assertCount(expectedCount: 1, haystack: $team);
+		$this->assertSame(expected: 'appointmentBooking', actual: $team[0]['source']['schema']);
+		$this->assertArrayNotHasKey(key: 'assignee', array: $team[0]['source']['filter']);
+	}//end testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll()
+
+	/**
 	 * Every card of the team lead page hides the overflow menu.
 	 *
 	 * @return void
@@ -1707,6 +1730,32 @@ class DemoSeedScenarioFactsTest extends TestCase {
 		$this->assertSame(expected: 'Mark work', actual: $english[$marking['title']]);
 		$this->assertSame(expected: '{value} handed-in pieces wait to be marked', actual: $english[$marking['reason']]);
 	}//end testTheCollegeMarkingRowReadsInEnglish()
+
+	/**
+	 * The mentor's attention list holds one plain row per topic, and its marking row names the topic and the count.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-req-demo-042-the-schools-vandaag-eerst-lists-one-row-per-topic
+	 */
+	public function testTheCollegeMentorAttentionListHasOneRowPerTopic(): void {
+		[$mentor] = self::collegeDashboard(key: 'mentor');
+		$attention = array_values(
+			array: array_filter(
+				array: $mentor['widgets'],
+				callback: static fn (array $widget): bool => $widget['widgetId'] === 'attention'
+			)
+		)[0];
+		$this->assertSame(expected: 'list', actual: $attention['content']['layout']);
+		$this->assertTrue(condition: $attention['content']['plainRows']);
+		$this->assertFalse(condition: $attention['content']['itemCards']);
+
+		$sources = array_column(array: $attention['content']['sources'], column_key: null, index_key: 'id');
+		$this->assertCount(expectedCount: count($attention['content']['sources']), haystack: $sources);
+		$this->assertSame(expected: 'Nakijken', actual: $sources['submissions-to-mark']['title']);
+		$this->assertSame(expected: '{value} ingeleverde stukken wachten op nakijken', actual: $sources['submissions-to-mark']['reason']);
+		$this->assertSame(expected: 'submission', actual: $sources['submissions-to-mark']['source']['schema']);
+	}//end testTheCollegeMentorAttentionListHasOneRowPerTopic()
 
 	/**
 	 * The teachers' Mijn werk is a row of three count tiles: lessons, marking and absence today.

@@ -46,6 +46,10 @@ use ZipArchive;
 #[UsesClass(\OCA\LaunchPad\Service\ExportService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardBuilder::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ImportOwnership::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardImportChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportManifestValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardInserter::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardWriter::class)]
 class DashboardHierarchiesCopyTest extends TestCase {
 
 	/**

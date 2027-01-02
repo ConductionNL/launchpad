@@ -29,6 +29,7 @@ use OCA\LaunchPad\Service\DashboardImportChecks;
 use OCA\LaunchPad\Service\ImportService;
 use OCA\LaunchPad\Service\MetadataFieldImport;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -36,6 +37,8 @@ use Psr\Log\LoggerInterface;
  * Which dashboards of an archive are skipped, and how the error reads.
  */
 #[CoversClass(DashboardImportChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Db\MetadataField::class)]
+#[UsesClass(\OCA\LaunchPad\Service\MetadataFieldImport::class)]
 class DashboardImportChecksTest extends TestCase {
 
 	/**

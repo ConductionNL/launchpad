@@ -32,6 +32,7 @@ use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\TitlePlacementService;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -40,6 +41,13 @@ use RuntimeException;
  * One transaction per dashboard of an import batch.
  */
 #[CoversClass(ImportedDashboardWriter::class)]
+#[UsesClass(\OCA\LaunchPad\Db\Dashboard::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardHierarchies::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardImportChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardImportRun::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportOwnership::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardBuilder::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardInserter::class)]
 class ImportedDashboardWriterTest extends TestCase {
 
 	/**

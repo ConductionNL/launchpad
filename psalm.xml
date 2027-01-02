@@ -24,6 +24,13 @@
         -->
         <file name="tests/Stubs/Integriq/Event/ConnectionStatusReportedEvent.php" />
         <file name="tests/Stubs/Integriq/Event/ConnectionRefreshRequestedEvent.php" />
+        <!--
+            OpenRegister's MCP contract (mcp-tool-surface). The listener and the
+            provider name it only when OpenRegister is installed; the stubs let
+            psalm see registerProvider() and the interface the provider implements.
+        -->
+        <file name="tests/Stubs/Mcp/IMcpToolProvider.php" />
+        <file name="tests/Stubs/Mcp/RegisterMcpToolProvidersEvent.php" />
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>

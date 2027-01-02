@@ -30,6 +30,7 @@ use OCA\LaunchPad\Db\MetadataValueMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\DashboardAssetImport;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\MetadataFieldImport;
 use OCA\LaunchPad\Service\ResourceService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -82,13 +83,7 @@ final class ImportServiceMetadataFieldsTest extends TestCase {
 		$dashboards->method('insert')->willReturnCallback(static fn (Dashboard $entity): Dashboard => $entity);
 		$this->fieldMapper = $this->createMock(type: MetadataFieldMapper::class);
 		$this->valueMapper = $this->createMock(type: MetadataValueMapper::class);
-		$this->service     = new ImportService(
-			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(type: WidgetPlacementMapper::class),
-			db: $this->createMock(type: IDBConnection::class),
-			logger: new NullLogger(),
-			fields: new MetadataFieldImport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper),
-		);
+		$this->service     = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $this->createMock(type: WidgetPlacementMapper::class), db: $this->createMock(type: IDBConnection::class), logger: new NullLogger(), fields: new MetadataFieldImport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper)));
 	}
 
 	/**
@@ -219,14 +214,7 @@ final class ImportServiceMetadataFieldsTest extends TestCase {
 		$dashboards = $this->createMock(type: DashboardMapper::class);
 		$dashboards->method('findByUuid')->willThrowException(exception: new DoesNotExistException(msg: 'no'));
 		$dashboards->method('insert')->willReturnCallback(static fn (Dashboard $entity): Dashboard => $entity);
-		$service = new ImportService(
-			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(type: WidgetPlacementMapper::class),
-			db: $this->createMock(type: IDBConnection::class),
-			logger: new NullLogger(),
-			fields: new MetadataFieldImport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper),
-			assets: new DashboardAssetImport(resources: $resources, logger: new NullLogger()),
-		);
+		$service = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $this->createMock(type: WidgetPlacementMapper::class), db: $this->createMock(type: IDBConnection::class), logger: new NullLogger(), fields: new MetadataFieldImport(fieldMapper: $this->fieldMapper, valueMapper: $this->valueMapper)), assets: new DashboardAssetImport(resources: $resources, logger: new NullLogger()));
 
 		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-import-skip-');
 		$this->files[] = $path;

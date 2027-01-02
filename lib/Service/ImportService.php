@@ -26,13 +26,8 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use InvalidArgumentException;
-use OCA\LaunchPad\Db\Dashboard;
 use OCA\LaunchPad\Db\DashboardMapper;
-use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCP\AppFramework\Db\DoesNotExistException;
-use OCP\IDBConnection;
-use Psr\Log\LoggerInterface;
-use Throwable;
 use ZipArchive;
 
 /**
@@ -82,34 +77,6 @@ class ImportService {
 	public const ERR_INVALID_DASHBOARD = 'invalidDashboard';
 
 	/**
-	 * Internal payload key holding the UUID an archive gave a dashboard.
-	 *
-	 * Set by {@see self::remapUuids()} when it mints a fresh UUID, and read
-	 * only when reporting an error, so the admin is told which file in their
-	 * archive went wrong rather than a UUID this import invented.
-	 *
-	 * @var string
-	 */
-	private const KEY_SOURCE_UUID = '__sourceUuid__';
-
-	/**
-	 * Builds placements from their exported form; see PlacementPayloadHydrator
-	 * for which fields travel and why this is one builder and not two. It
-	 * holds no state and has no dependencies, so it is constructed here rather
-	 * than injected.
-	 *
-	 * @var PlacementPayloadHydrator
-	 */
-	private readonly PlacementPayloadHydrator $placementHydrator;
-
-	/**
-	 * Builds the Dashboard entity of one imported payload.
-	 *
-	 * @var ImportedDashboardBuilder
-	 */
-	private readonly ImportedDashboardBuilder $dashboardBuilder;
-
-	/**
 	 * Mints the uuid of a new dashboard.
 	 *
 	 * @var UuidV4
@@ -119,26 +86,16 @@ class ImportService {
 	/**
 	 * Constructor.
 	 *
-	 * @param DashboardMapper $dashboardMapper Dashboard data mapper.
-	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper.
-	 * @param IDBConnection $db Database connection.
-	 * @param LoggerInterface $logger PSR-3 logger.
-	 * @param TitlePlacementService|null $titles Gives a new dashboard its title widget (REQ-TTL-002).
-	 * @param MetadataFieldImport|null $fields Matches, creates and assigns metadata fields (REQ-EXIM-006).
-	 * @param DashboardAssetImport|null $assets Stores the archive's icons and widget uploads (REQ-EXIM-007).
+	 * @param DashboardMapper           $dashboardMapper Dashboard data mapper.
+	 * @param ImportedDashboardWriter   $writer          Validates and stores the dashboards of an archive.
+	 * @param DashboardAssetImport|null $assets          Stores the archive's icons and widget uploads (REQ-EXIM-007).
 	 */
 	public function __construct(
 		private readonly DashboardMapper $dashboardMapper,
-		private readonly WidgetPlacementMapper $placementMapper,
-		private readonly IDBConnection $db,
-		private readonly LoggerInterface $logger,
-		private readonly ?TitlePlacementService $titles = null,
-		private readonly ?MetadataFieldImport $fields = null,
+		private readonly ImportedDashboardWriter $writer,
 		private readonly ?DashboardAssetImport $assets = null,
 	) {
-		$this->uuids             = new UuidV4();
-		$this->placementHydrator = new PlacementPayloadHydrator();
-		$this->dashboardBuilder  = new ImportedDashboardBuilder(logger: $logger);
+		$this->uuids = new UuidV4();
 	}//end __construct()
 
 	/**
@@ -224,7 +181,7 @@ class ImportService {
 		$run->fieldDefinitions = $this->readFieldDefinitions(zip: $zip);
 		$remapped = $this->restoreAssets(zip: $zip, dashboards: $remapped);
 
-		return ['status' => 'ok', 'manifest' => $manifest] + $this->importDashboardBatch(dashboards: $remapped, run: $run);
+		return ['status' => 'ok', 'manifest' => $manifest] + $this->writer->importBatch(dashboards: $remapped, run: $run);
 	}//end importArchive()
 
 	/**
@@ -241,7 +198,7 @@ class ImportService {
 		}
 
 		// A dashboard that will be skipped leaves no files behind.
-		$importable = array_values(array_filter($dashboards, fn (array $payload): bool => $this->skipReason(payload: $payload) === null));
+		$importable = array_values(array_filter($dashboards, fn (array $payload): bool => $this->writer->skipReason(payload: $payload) === null));
 		$stored = $this->assets->store(zip: $zip, only: $this->assets->referencedPaths(payloads: $importable));
 
 		return array_map(
@@ -318,7 +275,7 @@ class ImportService {
 				// SKIPPED never exists under the new one, so reporting the new
 				// UUID names a row nobody can look up and a file the admin
 				// cannot find. The source UUID is the file's own name.
-				$dashboard[self::KEY_SOURCE_UUID] = $original;
+				$dashboard[ImportedDashboardWriter::KEY_SOURCE_UUID] = $original;
 			}
 
 			$parent = $dashboard['parentUuid'] ?? null;
@@ -331,128 +288,6 @@ class ImportService {
 
 		return $result;
 	}//end remapUuids()
-
-	/**
-	 * Persist a batch of remapped dashboards.
-	 *
-	 * Each dashboard runs in its own DB transaction so a single bad
-	 * record cannot poison the batch (REQ-EXIM-011).
-	 *
-	 * @param array<int, array<string, mixed>> $dashboards Decoded dashboards.
-	 * @param DashboardImportRun               $run        The batch: importing UID, preserve flag, tally.
-	 *
-	 * @return array{importedDashboardCount:int, skippedDashboardCount:int,
-	 *               errors:array<int, array<string,mixed>>,
-	 *               dashboards:array<int, array{sourceUuid:string, uuid:string, id:int}>}
-	 */
-	private function importDashboardBatch(array $dashboards, DashboardImportRun $run): array {
-		foreach ($dashboards as $payload) {
-			$this->importOneDashboard(run: $run, payload: $payload);
-		}
-
-		return $run->summary();
-	}//end importDashboardBatch()
-
-	/**
-	 * Import one dashboard of the batch, or record why it was skipped.
-	 *
-	 * @param DashboardImportRun   $run     The batch.
-	 * @param array<string, mixed> $payload The decoded dashboard.
-	 *
-	 * @return void
-	 */
-	private function importOneDashboard(DashboardImportRun $run, array $payload): void {
-		$skipped = $this->skipReason(payload: $payload);
-		if ($skipped !== null) {
-			$run->recordSkipped(error: $skipped);
-			return;
-		}
-
-		$this->persistInTransaction(run: $run, payload: $payload);
-	}//end importOneDashboard()
-
-	/**
-	 * Why a dashboard of the batch cannot be imported, or null when it can.
-	 *
-	 * @param array<string, mixed> $payload The decoded dashboard.
-	 *
-	 * @return array<string, mixed>|null The skip error.
-	 */
-	private function skipReason(array $payload): ?array {
-		$missing = $this->validateDashboardPayload(payload: $payload);
-		if ($missing !== null) {
-			return $this->invalidDashboardError(payload: $payload, missing: $missing);
-		}
-
-		$mismatch = $this->fields?->typeMismatch(assignments: $this->assignmentsOf(payload: $payload));
-		if ($mismatch !== null) {
-			return $this->fieldTypeMismatchError(uuid: $this->reportableUuid(payload: $payload), mismatch: $mismatch);
-		}
-
-		return null;
-	}//end skipReason()
-
-	/**
-	 * Insert one dashboard in its own transaction, and record the outcome.
-	 *
-	 * @param DashboardImportRun   $run     The batch.
-	 * @param array<string, mixed> $payload The decoded dashboard.
-	 *
-	 * @return void
-	 */
-	private function persistInTransaction(DashboardImportRun $run, array $payload): void {
-		// The archive's UUID, not the one a remap may have minted: it is
-		// what the admin can find in their file.
-		$uuid = $this->reportableUuid(payload: $payload);
-		$this->db->beginTransaction();
-		try {
-			$persisted = $this->persistDashboard(run: $run, payload: $payload);
-			$this->db->commit();
-			$run->recordImported(sourceUuid: $uuid, persisted: $persisted);
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			$run->recordSkipped(error: $this->failedDashboardError(payload: $payload, exception: $e));
-		}
-	}//end persistInTransaction()
-
-	/**
-	 * Insert one dashboard and its widget placements.
-	 *
-	 * @param DashboardImportRun   $run     The batch.
-	 * @param array<string, mixed> $payload The decoded dashboard.
-	 *
-	 * @return Dashboard The inserted dashboard.
-	 */
-	private function persistDashboard(DashboardImportRun $run, array $payload): Dashboard {
-		$dashboard = $this->dashboardBuilder->build(
-			payload: $payload,
-			ownership: new ImportOwnership(currentUserId: $run->currentUserId, preserveUuids: $run->preserveUuids)
-		);
-
-		$persisted = $this->dashboardMapper->insert(entity: $dashboard);
-		$this->insertPlacements(persisted: $persisted, widgets: ($payload['widgets'] ?? []));
-		$this->titles?->ensure(dashboardId: (int)$persisted->getId());
-		$this->fields?->forArchive(definitions: $run->fieldDefinitions)
-			->assign(dashboardUuid: (string)$persisted->getUuid(), assignments: $this->assignmentsOf(payload: $payload));
-
-		return $persisted;
-	}//end persistDashboard()
-
-	/**
-	 * The metadata field assignments a dashboard payload carries.
-	 *
-	 * @param array<string, mixed> $payload The decoded dashboard.
-	 *
-	 * @return array<int, mixed> The assignments, empty when absent or malformed.
-	 */
-	private function assignmentsOf(array $payload): array {
-		$assignments = ($payload['metadataFieldAssignments'] ?? []);
-		if (is_array($assignments) === false) {
-			return [];
-		}
-
-		return array_values($assignments);
-	}//end assignmentsOf()
 
 	/**
 	 * The field definitions of the archive's `metadata-fields.json`.
@@ -474,75 +309,6 @@ class ImportService {
 
 		return array_values(array_filter($decoded, 'is_array'));
 	}//end readFieldDefinitions()
-
-	/**
-	 * The error for a dashboard whose field has another type here.
-	 *
-	 * @param string                                                   $uuid     The archive's dashboard UUID.
-	 * @param array{fieldKey: string, local: string, imported: string} $mismatch The conflicting field with both types.
-	 *
-	 * @return array<string, string> The entry for the `errors` array.
-	 */
-	private function fieldTypeMismatchError(string $uuid, array $mismatch): array {
-		return [
-			'type' => self::ERR_FIELD_TYPE_MISMATCH,
-			'uuid' => $uuid,
-			'fieldKey' => $mismatch['fieldKey'],
-			'message' => 'Metadata field "' . $mismatch['fieldKey'] . '" exists here as type "' . $mismatch['local']
-				. '" but the archive requires type "' . $mismatch['imported'] . '"',
-		];
-	}//end fieldTypeMismatchError()
-
-	/**
-	 * Insert a placement for every widget entry that is an object; other
-	 * entries, and a widgets value that is not a list, are ignored.
-	 *
-	 * @param Dashboard $persisted The inserted dashboard.
-	 * @param mixed     $widgets   The dashboard's widgets value.
-	 *
-	 * @return void
-	 */
-	private function insertPlacements(Dashboard $persisted, mixed $widgets): void {
-		if (is_array($widgets) === false) {
-			return;
-		}
-
-		foreach ($widgets as $widgetPayload) {
-			if (is_array($widgetPayload) === false) {
-				continue;
-			}
-
-			$placement = $this->placementHydrator->hydrate(
-				dashboardId: (int)$persisted->getId(),
-				payload: $widgetPayload,
-				asTemplate: $persisted->getType() === Dashboard::TYPE_ADMIN_TEMPLATE
-			);
-			$this->placementMapper->insert(entity: $placement);
-		}
-	}//end insertPlacements()
-
-	/**
-	 * The error entry of a dashboard whose insert failed; logs the skip.
-	 *
-	 * @param array<string, mixed> $payload   The decoded dashboard.
-	 * @param Throwable            $exception Why it failed.
-	 *
-	 * @return array<string, mixed> The error entry.
-	 */
-	private function failedDashboardError(array $payload, Throwable $exception): array {
-		$uuid = $this->reportableUuid(payload: $payload);
-		$error = [
-			'type' => self::ERR_INVALID_DASHBOARD,
-			'uuid' => $uuid,
-			'message' => 'Failed to import dashboard: ' . $exception->getMessage(),
-		];
-		$this->logger->warning(
-			message: 'Skipped dashboard during import',
-			context: ['uuid' => $uuid, 'exception' => $exception]
-		);
-
-		return $error;
-	}//end failedDashboardError()
 
 	/**
 	 * Read decoded dashboards from the archive.
@@ -636,74 +402,4 @@ class ImportService {
 
 		return true;
 	}//end isDashboardEntry()
-
-	/**
-	 * Validate that a dashboard payload has the minimum required fields.
-	 *
-	 * @param array<string, mixed> $payload The decoded payload.
-	 *
-	 * @return string|null The first missing field name, or NULL when valid.
-	 */
-	private function validateDashboardPayload(array $payload): ?string {
-		if (isset($payload['__corrupt__']) === true) {
-			return 'corrupt JSON payload';
-		}
-
-		foreach (['uuid', 'name', 'widgets'] as $required) {
-			if (array_key_exists(key: $required, array: $payload) === false) {
-				return $required;
-			}
-		}
-
-		return null;
-	}//end validateDashboardPayload()
-
-	/**
-	 * The error entry for a dashboard the import has to skip.
-	 *
-	 * A dashboard file that is not valid JSON has no `uuid` to report, so it
-	 * used to come back as `uuid: ""` with the message "Missing required
-	 * field: corrupt JSON payload", which names neither the file nor what is
-	 * wrong with it. REQ-EXIM-004 asks for the corrupt dashboard to be
-	 * identified; the archive entry name is the only identity it has, and the
-	 * file name is the exported UUID.
-	 *
-	 * @param array<string, mixed> $payload The payload that failed validation.
-	 * @param string               $missing What validation reported missing.
-	 *
-	 * @return array<string, string> The entry for the `errors` array.
-	 */
-	private function invalidDashboardError(array $payload, string $missing): array {
-		if (isset($payload['__corrupt__']) === true) {
-			$entry = (string)($payload['__entry__'] ?? '');
-			return [
-				'type' => self::ERR_INVALID_DASHBOARD,
-				'uuid' => basename(path: $entry, suffix: '.json'),
-				'entry' => $entry,
-				'message' => $entry . ' is not valid JSON',
-			];
-		}
-
-		return [
-			'type' => self::ERR_INVALID_DASHBOARD,
-			'uuid' => $this->reportableUuid(payload: $payload),
-			'message' => 'Missing required field: ' . $missing,
-		];
-	}//end invalidDashboardError()
-
-	/**
-	 * The UUID to name in an error: the archive's, not the remapped one.
-	 *
-	 * @param array<string, mixed> $payload The dashboard payload.
-	 *
-	 * @return string The UUID the archive used, or the current one.
-	 */
-	private function reportableUuid(array $payload): string {
-		$source = (string)($payload[self::KEY_SOURCE_UUID] ?? '');
-		if ($source !== '') {
-			return $source;
-		}
-
-		return (string)($payload['uuid'] ?? '');
-	}//end reportableUuid()
 }//end class

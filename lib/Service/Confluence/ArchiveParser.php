@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service\Confluence;
 
 use DOMDocument;
+use DOMNode;
 use DOMXPath;
 use InvalidArgumentException;
 use ZipArchive;
@@ -559,7 +560,8 @@ class ArchiveParser {
 			$node = $nodes->item(index: 0);
 		}
 
-		if ($node === null) {
+		// A namespace node from item() has no children to read.
+		if ($node instanceof DOMNode === false) {
 			return '';
 		}
 

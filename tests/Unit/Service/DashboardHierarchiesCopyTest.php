@@ -23,6 +23,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\TemplateService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
@@ -45,6 +46,10 @@ use ZipArchive;
 #[UsesClass(\OCA\LaunchPad\Service\ExportService::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardBuilder::class)]
 #[UsesClass(\OCA\LaunchPad\Service\ImportOwnership::class)]
+#[UsesClass(\OCA\LaunchPad\Service\DashboardImportChecks::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportManifestValidator::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardInserter::class)]
+#[UsesClass(\OCA\LaunchPad\Service\ImportedDashboardWriter::class)]
 class DashboardHierarchiesCopyTest extends TestCase {
 
 	/**
@@ -128,12 +133,7 @@ class DashboardHierarchiesCopyTest extends TestCase {
 				return $dashboard;
 			}
 		);
-		$service = new ImportService(
-			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(WidgetPlacementMapper::class),
-			db: $this->createMock(IDBConnection::class),
-			logger: new NullLogger(),
-		);
+		$service = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $this->createMock(WidgetPlacementMapper::class), db: $this->createMock(IDBConnection::class), logger: new NullLogger()));
 
 		$path = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-hierarchies-');
 		$zip  = new ZipArchive();

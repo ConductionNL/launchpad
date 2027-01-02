@@ -31,6 +31,7 @@ use OCA\LaunchPad\Service\DashboardAssetImport;
 use OCA\LaunchPad\Service\ExportService;
 use OCA\LaunchPad\Service\ImageMimeValidator;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\ResourceService;
 use OCA\LaunchPad\Service\SvgSanitiser;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -163,13 +164,7 @@ final class DashboardAssetRoundTripTest extends TestCase {
 		);
 
 		$resources = new ResourceService(appData: $appData, mimeValidator: new ImageMimeValidator(), svgSanitiser: new SvgSanitiser());
-		$import    = new ImportService(
-			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(type: WidgetPlacementMapper::class),
-			db: $this->createMock(type: IDBConnection::class),
-			logger: new NullLogger(),
-			assets: new DashboardAssetImport(resources: $resources, logger: new NullLogger()),
-		);
+		$import    = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $this->createMock(type: WidgetPlacementMapper::class), db: $this->createMock(type: IDBConnection::class), logger: new NullLogger()), assets: new DashboardAssetImport(resources: $resources, logger: new NullLogger()));
 		$result    = $import->import(zipPath: $archive, preserveUuids: false, currentUserId: 'admin');
 		$this->assertSame(expected: 1, actual: $result['importedDashboardCount']);
 

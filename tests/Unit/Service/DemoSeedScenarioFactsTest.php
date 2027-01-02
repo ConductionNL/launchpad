@@ -1787,4 +1787,20 @@ class DemoSeedScenarioFactsTest extends TestCase {
 			haystack: $css
 		);
 	}//end testTheStartTodayFirstRowsFollowTheTitleAsTheBoardDoes()
+
+	/**
+	 * The KCC "Mijn werk" row reads its identifier first and puts the deadline after a separator of its own, so a
+	 * case without a deadline has a field to drop and the library's empty-field rule leaves the identifier alone.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#scenario-a-case-without-a-deadline
+	 */
+	public function testTheKvkKccWorkRowPutsTheDeadlineAfterItsOwnSeparator(): void {
+		$content = self::kvkCard(page: 'Dashboard', title: 'Mijn werk')['content'];
+
+		$this->assertSame(expected: 'plain', actual: $content['rowTitle']);
+		$this->assertSame(expected: '{identifier} · termijn {deadline|longdate}', actual: $content['columns'][0]['secondary']);
+		$this->assertSame(expected: 'deadline', actual: $content['sort']['field']);
+	}//end testTheKvkKccWorkRowPutsTheDeadlineAfterItsOwnSeparator()
 }//end class

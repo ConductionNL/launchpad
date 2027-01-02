@@ -1179,6 +1179,8 @@ row mark carries the due state.
 - WHEN she opens the KCC page
 - THEN its row in "Mijn werk" reads its identifier alone, without a trailing separator
 
+@e2e exclude covered in part by DemoSeedScenarioFactsTest::testTheKvkKccWorkRowPutsTheDeadlineAfterItsOwnSeparator (phpunit, the seeded row): the row's second line is `{identifier} · termijn {deadline|longdate}`, so the deadline is a field with its own separator; that an empty field takes its separator with it is the library's fillTemplate rule, not run here
+
 ### Requirement: The kvk KCC page lists draw no Add button
 The kvk-boards seed's kcc page (board kvk/Dashboard) MUST set `content.allowCreate: false` on Mijn werk and Vragen van
 het KCC.

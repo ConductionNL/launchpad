@@ -1304,6 +1304,21 @@ class DemoSeedScenarioFactsTest extends TestCase {
 	}//end testTheKvkTeamLeadDeadlinesDoNotMarkUnreadRows()
 
 	/**
+	 * No zuiddrecht seed carries a widget accent property, so the set's cards look as before.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/demo-data-showcases/spec.md#requirement-the-team-lead-cards-carry-the-boards-per-card-line-corners-and-title-size
+	 */
+	public function testNoZuiddrechtSeedReadsTheWidgetAccentProperties(): void {
+		$seeds = glob(self::SEEDS . 'zuiddrecht*.json');
+		$this->assertNotEmpty(actual: $seeds);
+		foreach ($seeds as $seed) {
+			$this->assertStringNotContainsString(needle: '--cn-widget-accent-', haystack: (string)file_get_contents($seed), message: basename($seed));
+		}
+	}//end testNoZuiddrechtSeedReadsTheWidgetAccentProperties()
+
+	/**
 	 * The lead time chart refuses quietly with a Dutch muted line.
 	 *
 	 * @return void

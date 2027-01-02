@@ -13,7 +13,10 @@ describe('isTilePlacement', () => {
 		['the launcher tile', { widgetId: 'tile' }],
 		['the app tile', { widgetId: 'app-tile' }],
 		['a launcher tile with an id', { widgetId: 'tile-7' }],
-		['an inline tile with a tile type', { widgetId: 'custom-1', tileType: 'link' }],
+		[
+			'an inline tile with a tile type',
+			{ widgetId: 'custom-1', tileType: 'link' },
+		],
 	])('counts %s as a tile', (_label, placement) => {
 		expect(isTilePlacement(placement)).toBe(true)
 	})

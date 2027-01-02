@@ -43,7 +43,9 @@ describe('workspace.css board card tokens', () => {
 			css,
 			'.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__header',
 		)
-		expect(head).toContain('padding: var(--cn-board-card-head-padding, 16px 18px 8px)')
+		expect(head).toContain(
+			'padding: var(--cn-board-card-head-padding, 16px 18px 8px)',
+		)
 		expect(head).toContain('border-bottom: var(--cn-board-card-head-rule, none)')
 	})
 
@@ -62,7 +64,9 @@ describe('workspace.css board card tokens', () => {
 			css,
 			'.cn-look-board .launchpad-container .cn-widget-wrapper--nc-dashboard .cn-widget-wrapper__content',
 		)
-		expect(rule).toContain('padding: var(--cn-board-card-content-padding, 0 18px 12px)')
+		expect(rule).toContain(
+			'padding: var(--cn-board-card-content-padding, 0 18px 12px)',
+		)
 	})
 
 	it('reads the link rows and their widget inset from tokens', () => {
@@ -71,7 +75,9 @@ describe('workspace.css board card tokens', () => {
 			'.cn-look-board .launchpad-container .cn-links-widget__link--card-row',
 		)
 		expect(row).toContain('padding: var(--cn-board-link-row-padding, 10px 12px)')
-		expect(row).toContain('border-width: var(--cn-board-link-row-border-width, 1px)')
+		expect(row).toContain(
+			'border-width: var(--cn-board-link-row-border-width, 1px)',
+		)
 		expect(row).toContain('border-radius: var(--cn-board-link-row-radius, 8px)')
 		expect(row).toContain('--cn-board-link-row-background')
 		const widget = body(

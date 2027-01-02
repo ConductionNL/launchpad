@@ -120,9 +120,14 @@ export function lastChangeText(lastChange, now, locale) {
 	const when = whenText(changed, now, locale)
 	const name = typeof lastChange.name === 'string' ? lastChange.name.trim() : ''
 	if (name === '') {
-		return t('launchpad', 'Last updated {when}', { when }, {
-			escape: false,
-		})
+		return t(
+			'launchpad',
+			'Last updated {when}',
+			{ when },
+			{
+				escape: false,
+			},
+		)
 	}
 	return t(
 		'launchpad',

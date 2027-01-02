@@ -1337,6 +1337,7 @@ The kvk-boards seed's `registratie` title widget (board kvk/LpStart) MUST show t
 Pipelinq appointment bookings, and its summary MUST name the balie appointments first.
 
 #### Scenario: Sanne opens her start page (kvk registratie start page counts the balie appointments of)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheKvkRegistratieBandCountsTheBalieAppointmentsFirst and ::testTheKvkBalieFigureCountsTheReadersOwnAppointmentsAndTheTeamPageAll (phpunit, the figure order, the balie figure's own-appointment filter and the sentence start); the number one needs the booked appointment on a stack
 - GIVEN the kvk-boards seed is loaded and one balie appointment is booked today
 - WHEN sanne.verhoeven opens her start page
 - THEN the second figure reads "1 afspraak balie"
@@ -1346,6 +1347,7 @@ Pipelinq appointment bookings, and its summary MUST name the balie appointments 
 The kvk-boards seed's `registratie` title placement (board kvk/LpStart) MUST set `content.inlineInset` to 16.
 
 #### Scenario: Sanne opens her start page (kvk registratie greeting sits at the board's inset)
+@e2e exclude covered by DemoSeedServiceTest::testTheKvkRegistratieWorkQueueRowsCarryAMark (phpunit, which among its other checks asserts the registratie title's `inlineInset` of 16); the 16px on screen needs a stack
 - GIVEN the kvk-boards seed is loaded
 - WHEN sanne.verhoeven opens her start page
 - THEN the greeting and the figures under it start 16px inside the band, as on the board
@@ -1672,6 +1674,7 @@ never to the light error background.
 @e2e exclude covered by DemoSeedVoorbeeldzakenTeamLeadTest::testTheTitleHoldsItsFiguresBelowTheSummary and ::testTheSummaryAndFiguresCountLive (phpunit, the seeded title widget); that the live counts draw with a real register is not proven here.
 
 #### Scenario: No token set is applied
+@e2e exclude covered by DemoSeedVoorbeeldzakenTeamLeadTest::testTheAtRiskFigureFallsBackToTheErrorTextColour (phpunit, the at-risk figure's colour chain ends on Nextcloud's error text colour for Wouter and Hans); how the colour renders on the tile needs a stack
 
 - **GIVEN** the rijkshuisstijl token set is not applied
 - **WHEN** a user opens Wouter's Vandaag or Hans's Mijn team

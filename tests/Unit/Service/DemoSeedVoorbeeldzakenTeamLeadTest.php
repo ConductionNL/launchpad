@@ -70,4 +70,33 @@ class DemoSeedVoorbeeldzakenTeamLeadTest extends TestCase {
 			$this->assertNotEmpty(actual: $figure['source']['register']);
 		}
 	}//end testTheSummaryAndFiguresCountLive()
+
+	/**
+	 * The at-risk figure of the team lead and of the director's page falls back to Nextcloud's error text colour.
+	 *
+	 * @return void
+	 * @spec openspec/specs/demo-data-showcases/spec.md
+	 */
+	public function testTheAtRiskFigureFallsBackToTheErrorTextColour(): void {
+		$data = json_decode(json: (string)file_get_contents(__DIR__ . '/../../../data/demo-seed/voorbeeldzaken-boards.json'), associative: true);
+		$checked = [];
+		foreach ($data['dashboards'] as $dashboard) {
+			$owners = array_intersect(['hans.koster', 'wouter.dijkstra'], ($dashboard['defaultFor'] ?? []));
+			if ($owners === []) {
+				continue;
+			}
+
+			foreach ($dashboard['widgets'][0]['content']['figures'] as $figure) {
+				if (str_contains(haystack: $figure['valueColor'], needle: 'negative-500') === true) {
+					$this->assertSame(
+						expected: 'var(--rijkshuisstijl-color-negative-500, var(--color-text-error, var(--color-error-text)))',
+						actual: $figure['valueColor']
+					);
+					$checked[] = array_values($owners)[0];
+				}
+			}
+		}
+
+		$this->assertSame(expected: ['wouter.dijkstra', 'hans.koster'], actual: $checked);
+	}//end testTheAtRiskFigureFallsBackToTheErrorTextColour()
 }//end class

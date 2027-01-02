@@ -101,7 +101,10 @@ class ImportLaunchpadRegister implements IRepairStep {
 	 * viewers); 1.0.8 adds the scheduled export's read-only `createdBy` and
 	 * lets a run's purged `storagePath`, settled `nextAttemptAt` and cleared
 	 * `error` be null (scheduled-exports); 1.0.9 ships the report template
-	 * `launchpad-dashboards-by-type` (report-definitions-to-templates). The import is also
+	 * `launchpad-dashboards-by-type` (report-definitions-to-templates); 1.0.10 adds
+	 * the acknowledgement receipt and request schemas and the `acknowledgements`
+	 * report template of `register.d/acknowledgements-report-template.json`
+	 * (acknowledgements-report-template). The import is also
 	 * content-authoritative for schemas — OpenRegister's
 	 * `ImportHandler::schemaContentDiffers()` compares properties, required and
 	 * authorization — so a schema edit still applies even when this version has
@@ -109,7 +112,7 @@ class ImportLaunchpadRegister implements IRepairStep {
 	 *
 	 * @var string
 	 */
-	private const REGISTER_VERSION = '1.0.9';
+	private const REGISTER_VERSION = '1.0.10';
 
 	/**
 	 * Constructor.

@@ -1032,6 +1032,75 @@
         "customCss": "Voorbeeld Customcss 3",
         "createdBy": "Voorbeeld Createdby 3",
         "createdAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "launchpad",
+          "schema": "acknowledgement_receipt",
+          "slug": "acknowledgement-receipt-acknowledgement-receipt-1-1"
+        },
+        "announcementKey": "Voorbeeld Announcementkey 1",
+        "contentVersion": 1,
+        "userId": "Voorbeeld Userid 1",
+        "acknowledgedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "launchpad",
+          "schema": "acknowledgement_receipt",
+          "slug": "acknowledgement-receipt-acknowledgement-receipt-2-2"
+        },
+        "announcementKey": "Voorbeeld Announcementkey 2",
+        "contentVersion": 2,
+        "userId": "Voorbeeld Userid 2",
+        "acknowledgedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "launchpad",
+          "schema": "acknowledgement_receipt",
+          "slug": "acknowledgement-receipt-acknowledgement-receipt-3-3"
+        },
+        "announcementKey": "Voorbeeld Announcementkey 3",
+        "contentVersion": 3,
+        "userId": "Voorbeeld Userid 3",
+        "acknowledgedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "launchpad",
+          "schema": "acknowledgement_request",
+          "slug": "acknowledgement-request-acknowledgement-request-1-1"
+        },
+        "announcementKey": "Voorbeeld Announcementkey 1",
+        "contentVersion": 1,
+        "audience": [],
+        "deadline": "2026-03-01T09:00:00+00:00",
+        "resolvedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "launchpad",
+          "schema": "acknowledgement_request",
+          "slug": "acknowledgement-request-acknowledgement-request-2-2"
+        },
+        "announcementKey": "Voorbeeld Announcementkey 2",
+        "contentVersion": 2,
+        "audience": [],
+        "deadline": "2026-03-02T09:00:00+00:00",
+        "resolvedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "launchpad",
+          "schema": "acknowledgement_request",
+          "slug": "acknowledgement-request-acknowledgement-request-3-3"
+        },
+        "announcementKey": "Voorbeeld Announcementkey 3",
+        "contentVersion": 3,
+        "audience": [],
+        "deadline": "2026-03-03T09:00:00+00:00",
+        "resolvedAt": "2026-03-03T09:00:00+00:00"
       }
     ]
   }

@@ -108,6 +108,8 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 *                                          audience.
 	 * @param AdminTemplateService $adminTemplateService The groups of a
 	 *                                                   share recipient.
+	 * @param AcknowledgementRegisterCopy|null $registerCopy Writes receipts and resolved audiences
+	 *                                                       into the register too.
 	 */
 	public function __construct(
 		private readonly AcknowledgementMapper $ackMapper,
@@ -117,13 +119,25 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		private readonly ActivityPublisher $activityPublisher,
 		private readonly DashboardShareMapper $shareMapper,
 		private readonly AdminTemplateService $adminTemplateService,
+		private readonly ?AcknowledgementRegisterCopy $registerCopy=null,
 	) {
+		$this->buildHelpers();
+	}//end __construct()
+
+	/**
+	 * Build the helpers that are derived from the injected mappers.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/proposal.md
+	 */
+	private function buildHelpers(): void {
 		$this->audience = new PlacementAudience(groupManager: $this->groupManager, shareMapper: $this->shareMapper);
 		$this->userDashboards  = $this->newUserDashboards();
 		$this->placementChoice = new PlacementChoice(dashboardMapper: $this->dashboardMapper, userDashboards: $this->userDashboards);
 		$this->titles          = new PlacementTitle();
 		$this->addressed       = $this->newAddressedAnnouncements();
-	}//end __construct()
+	}//end buildHelpers()
 
 	/**
 	 * The reader of the shared and group dashboards a user reaches.
@@ -177,11 +191,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		string $userId,
 		int $contentVersion,
 	): Acknowledgement {
-		$existing = $this->ackMapper->findOneFor(
-			announcementKey: $announcementKey,
-			userId: $userId,
-			contentVersion: $contentVersion
-		);
+		$existing = $this->ackMapper->findOneFor(announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		if ($existing !== null) {
 			return $existing;
 		}
@@ -196,6 +206,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 			return $this->receiptThatWon(exception: $exception, announcementKey: $announcementKey, userId: $userId, contentVersion: $contentVersion);
 		}//end try
 
+		$this->registerCopy?->storeReceipt(receipt: $receipt);
 		$this->emitAcknowledgedActivity(receipt: $receipt);
 
 		return $receipt;
@@ -468,13 +479,9 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 	 */
 	#[\Override]
 	public function report(string $announcementKey): array {
-		$placements = $this->placementMapper->findByAnnouncementKey(
-			announcementKey: $announcementKey
-		);
+		$placements = $this->placementMapper->findByAnnouncementKey(announcementKey: $announcementKey);
 		if (empty($placements) === true) {
-			throw new DoesNotExistException(
-				msg: 'Unknown announcement key'
-			);
+			throw new DoesNotExistException(msg: 'Unknown announcement key');
 		}
 
 		$blueprint = $this->placementChoice->blueprint(placements: $placements);
@@ -482,6 +489,7 @@ class AcknowledgementService implements AcknowledgementServiceInterface {
 		$deadline = $blueprint->getAcknowledgementDeadline();
 
 		$audience = $this->resolveAudience(placements: $placements);
+		$this->registerCopy?->storeRequest(draft: new AcknowledgementRequestDraft($announcementKey, $contentVersion, $audience, $deadline));
 
 		$ackMap = $this->acknowledgedAtByUser(announcementKey: $announcementKey, contentVersion: $contentVersion);
 		$report = new AcknowledgementReport();

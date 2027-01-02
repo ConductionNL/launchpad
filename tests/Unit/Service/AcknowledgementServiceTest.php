@@ -34,6 +34,10 @@ use OCA\LaunchPad\Db\DashboardShare;
 use OCA\LaunchPad\Db\DashboardShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Service\AcknowledgementReceiptStore;
+use OCA\LaunchPad\Service\AcknowledgementRegisterCopy;
+use OCA\LaunchPad\Service\AcknowledgementRequestDraft;
+use OCA\LaunchPad\Service\AcknowledgementRequestStore;
 use OCA\LaunchPad\Service\AcknowledgementService;
 use OCA\LaunchPad\Service\AdminTemplateService;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -256,6 +260,57 @@ class AcknowledgementServiceTest extends TestCase {
 	}
 
 	/**
+	 * A new receipt is written into the register as well; a failing register write does not fail the acknowledgement.
+	 *
+	 * @return void
+	 */
+	public function testANewReceiptIsWrittenToTheRegisterAndAFailedWriteIsIgnored(): void {
+		$recorded = $this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1);
+		$this->ackMapper->method('findOneFor')->willReturn(null);
+		$this->ackMapper->method('record')->willReturn($recorded);
+		$this->placementMapper->method('findByAnnouncementKey')->willReturn([]);
+
+		$receipts = $this->createMock(AcknowledgementReceiptStore::class);
+		$receipts->expects($this->once())->method('recordNew')->with($recorded)
+			->willThrowException(new \RuntimeException('register unavailable'));
+		$service = new AcknowledgementService(
+			ackMapper: $this->ackMapper,
+			placementMapper: $this->placementMapper,
+			dashboardMapper: $this->dashboardMapper,
+			groupManager: $this->groupManager,
+			activityPublisher: $this->activityPublisher,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService,
+			registerCopy: new AcknowledgementRegisterCopy(requests: $this->createMock(AcknowledgementRequestStore::class), receipts: $receipts),
+		);
+
+		$this->assertSame(expected: $recorded, actual: $service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1));
+	}
+
+	/**
+	 * A repeated acknowledgement writes nothing new into the register.
+	 *
+	 * @return void
+	 */
+	public function testARepeatedAcknowledgementWritesNothingToTheRegister(): void {
+		$this->ackMapper->method('findOneFor')->willReturn($this->makeReceipt(key: 'ak-1', userId: 'alice', version: 1));
+		$receipts = $this->createMock(AcknowledgementReceiptStore::class);
+		$receipts->expects($this->never())->method('recordNew');
+		$service = new AcknowledgementService(
+			ackMapper: $this->ackMapper,
+			placementMapper: $this->placementMapper,
+			dashboardMapper: $this->dashboardMapper,
+			groupManager: $this->groupManager,
+			activityPublisher: $this->activityPublisher,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService,
+			registerCopy: new AcknowledgementRegisterCopy(requests: $this->createMock(AcknowledgementRequestStore::class), receipts: $receipts),
+		);
+
+		$service->acknowledge(announcementKey: 'ak-1', userId: 'alice', contentVersion: 1);
+	}
+
+	/**
 	 * REQ-ACK-003: a repeated acknowledgement is idempotent — no second
 	 * insert, no second activity event, original timestamp preserved.
 	 *
@@ -433,6 +488,60 @@ class AcknowledgementServiceTest extends TestCase {
 		$this->assertSame(expected: 1, actual: $report['pendingCount']);
 		$this->assertSame(expected: ['bob'], actual: $report['pending']);
 		$this->assertCount(expectedCount: 3, haystack: $report['rows']);
+	}
+
+	/**
+	 * The report keeps the audience it resolved in the register, and a failing save does not stop the report.
+	 *
+	 * @return void
+	 */
+	public function testReportKeepsTheResolvedAudienceInTheRegister(): void {
+		$template = new Dashboard();
+		// phpcs:disable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+		$template->setId(1);
+		$template->setUuid('tmpl-uuid');
+		$template->setName('HR 2026');
+		$template->setType(Dashboard::TYPE_ADMIN_TEMPLATE);
+		$template->setTargetGroups(json_encode(['sociaal-domein']));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters.RequireNamedParameters
+
+		$this->placementMapper->method('findByAnnouncementKey')
+			->with('ak-1')->willReturn([$this->makePlacement(key: 'ak-1', dashboardId: 1, version: 2)]);
+		$this->dashboardMapper->method('find')->with(1)->willReturn($template);
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn([$this->makeUser(uid: 'bob'), $this->makeUser(uid: 'alice')]);
+		$this->groupManager->method('get')->with('sociaal-domein')->willReturn($group);
+		$this->ackMapper->method('findByAnnouncement')->with('ak-1', 2)->willReturn([]);
+
+		$saved = [];
+		$store = $this->createMock(AcknowledgementRequestStore::class);
+		$store->expects($this->once())->method('save')->willReturnCallback(
+			function (string $uuid, array $object) use (&$saved): void {
+				$saved = [$uuid, $object];
+				throw new \RuntimeException('register unavailable');
+			}
+		);
+		$service = new AcknowledgementService(
+			ackMapper: $this->ackMapper,
+			placementMapper: $this->placementMapper,
+			dashboardMapper: $this->dashboardMapper,
+			groupManager: $this->groupManager,
+			activityPublisher: $this->activityPublisher,
+			shareMapper: $this->shareMapper,
+			adminTemplateService: $this->adminTemplateService,
+			registerCopy: new AcknowledgementRegisterCopy(requests: $store, receipts: $this->createMock(AcknowledgementReceiptStore::class)),
+		);
+
+		$report = $service->report(announcementKey: 'ak-1');
+
+		$this->assertSame(expected: 2, actual: $report['pendingCount']);
+		$this->assertSame(expected: ['alice', 'bob'], actual: $saved[1]['audience']);
+		$this->assertSame(expected: 2, actual: $saved[1]['contentVersion']);
+		$this->assertSame(expected: 'ak-1', actual: $saved[1]['announcementKey']);
+		$this->assertSame(
+			expected: AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('ak-1', 2, [], null), 'x')['uuid'],
+			actual: $saved[0]
+		);
 	}
 
 	/**

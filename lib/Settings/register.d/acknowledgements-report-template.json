@@ -1,0 +1,178 @@
+{
+ "components": {
+  "registers": {
+   "launchpad": {
+    "schemas": [
+     "acknowledgement_receipt",
+     "acknowledgement_request"
+    ]
+   }
+  },
+  "schemas": {
+   "acknowledgement_receipt": {
+    "slug": "acknowledgement_receipt",
+    "icon": "CheckDecagramOutline",
+    "version": "1.0.0",
+    "title": "Acknowledgement receipt",
+    "description": "One reader's confirmation that they read one version of a mandatory-read announcement. Written once, when the reader confirms; the acknowledgements report counts these.",
+    "type": "object",
+    "x-openregister": {
+     "active": true,
+     "hardDelete": false,
+     "searchable": false,
+     "mailEnabled": false
+    },
+    "required": [
+     "announcementKey",
+     "contentVersion",
+     "userId",
+     "acknowledgedAt"
+    ],
+    "properties": {
+     "announcementKey": {
+      "type": "string",
+      "title": "Announcement",
+      "description": "The key of the mandatory-read announcement the reader confirmed.",
+      "maxLength": 255
+     },
+     "contentVersion": {
+      "type": "integer",
+      "title": "Content version",
+      "description": "The version of the announcement's text the reader confirmed; a new version asks every reader again.",
+      "minimum": 1
+     },
+     "userId": {
+      "type": "string",
+      "title": "Reader",
+      "description": "The Nextcloud user id of the reader who confirmed.",
+      "maxLength": 64
+     },
+     "acknowledgedAt": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Acknowledged at",
+      "description": "When the reader confirmed, in UTC."
+     }
+    }
+   },
+   "acknowledgement_request": {
+    "slug": "acknowledgement_request",
+    "icon": "BellRingOutline",
+    "version": "1.0.0",
+    "title": "Acknowledgement request",
+    "description": "Who must read one version of a mandatory-read announcement, and by when. The audience is resolved from the dashboards and shares the announcement is placed on, so the report can count who has not confirmed yet.",
+    "type": "object",
+    "x-openregister": {
+     "active": true,
+     "hardDelete": false,
+     "searchable": false,
+     "mailEnabled": false
+    },
+    "required": [
+     "announcementKey",
+     "contentVersion",
+     "audience"
+    ],
+    "properties": {
+     "announcementKey": {
+      "type": "string",
+      "title": "Announcement",
+      "description": "The key of the mandatory-read announcement.",
+      "maxLength": 255
+     },
+     "contentVersion": {
+      "type": "integer",
+      "title": "Content version",
+      "description": "The version of the announcement's text this audience must confirm.",
+      "minimum": 1
+     },
+     "audience": {
+      "type": "array",
+      "title": "Audience",
+      "description": "The Nextcloud user ids who must confirm this version, resolved from the announcement's placements and shares.",
+      "items": {
+       "type": "string"
+      },
+      "default": []
+     },
+     "deadline": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Deadline",
+      "description": "When every reader must have confirmed; empty for no deadline."
+     },
+     "resolvedAt": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Resolved at",
+      "description": "When the audience was last resolved from the placements and shares."
+     }
+    }
+   }
+  },
+  "objects": [
+   {
+    "@self": {
+     "register": "report-templates",
+     "schema": "report-templates",
+     "slug": "acknowledgements"
+    },
+    "name": "Read confirmations",
+    "slug": "acknowledgements",
+    "app": "launchpad",
+    "description": "Who confirmed reading one version of a mandatory-read announcement, and how many did. Rendered per announcement key and content version.",
+    "parameters": [
+     {
+      "name": "announcementKey",
+      "type": "string",
+      "required": true
+     },
+     {
+      "name": "contentVersion",
+      "type": "integer",
+      "required": true
+     }
+    ],
+    "dataSource": {
+     "register": "launchpad",
+     "schema": "acknowledgement_receipt",
+     "filters": {
+      "announcementKey": {
+       "$param": "announcementKey"
+      },
+      "contentVersion": {
+       "$param": "contentVersion"
+      }
+     }
+    },
+    "dateField": "acknowledgedAt",
+    "sections": [
+     {
+      "key": "acknowledged",
+      "title": "Confirmed",
+      "type": "total"
+     },
+     {
+      "key": "perReader",
+      "title": "Confirmed per reader",
+      "type": "grouped",
+      "groupBy": "userId"
+     },
+     {
+      "key": "perDay",
+      "title": "Confirmations per day",
+      "type": "series",
+      "interval": "day"
+     }
+    ],
+    "formats": [
+     "csv",
+     "xlsx",
+     "ods",
+     "html",
+     "pdf"
+    ]
+   }
+  ]
+ }
+}

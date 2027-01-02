@@ -52,7 +52,7 @@ Ideaal voor organisaties die consistente, samengestelde dashboards willen voor h
 
 Vrij en open source onder de EUPL-1.2-licentie.
     ]]></description>
-	<version>1.2.0-beta.33</version>
+	<version>1.2.0-beta.34</version>
 	<licence>EUPL-1.2</licence>
 	<author mail="info@conduction.nl" homepage="https://www.conduction.nl/">Conduction</author>
 	<namespace>LaunchPad</namespace>
@@ -107,6 +107,8 @@ Vrij en open source onder de EUPL-1.2-licentie.
 		<job>OCA\LaunchPad\BackgroundJob\StorageSnapshotJob</job>
 		<!-- personal-settings REQ-PSET-002: the summary emails at 07:30 local, hourly. -->
 		<job>OCA\LaunchPad\BackgroundJob\SummaryMailJob</job>
+		<!-- acknowledgements-report-template: re-resolve each announcement's audience into the register, hourly. -->
+		<job>OCA\LaunchPad\BackgroundJob\RefreshAcknowledgementRequestsJob</job>
 	</background-jobs>
 
 	<repair-steps>
@@ -159,6 +161,9 @@ Vrij en open source onder de EUPL-1.2-licentie.
 			<!-- REQ-ACK-009: a widget that asks for a read confirmation gets its
 			     announcement key, so Read receipts shows for it. -->
 			<step>OCA\LaunchPad\Repair\MintAnnouncementKeys</step>
+			<!-- acknowledgements-report-template: every stored read confirmation
+			     becomes an acknowledgement_receipt object, once. -->
+			<step>OCA\LaunchPad\Repair\CopyAcknowledgementReceipts</step>
 			<!-- REQ-TILE-041: the address links stored inside tile groups become
 			     tile nodes the tile form edits. Idempotent. -->
 			<step>OCA\LaunchPad\Repair\ConvertGroupLinksToTiles</step>

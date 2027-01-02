@@ -16,15 +16,15 @@ import ExportOptionFields from '../ExportOptionFields.vue'
 
 vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 
-function stub (name, props) {
-  return {
-	name,
-	props,
-	emits: ['update:modelValue'],
-	render() {
-		return h('div', { class: name }, this.$slots.default?.())
-	},
-}
+function stub(name, props) {
+	return {
+		name,
+		props,
+		emits: ['update:modelValue'],
+		render() {
+			return h('div', { class: name }, this.$slots.default?.())
+		},
+	}
 }
 vi.mock('@conduction/nextcloud-vue', () => ({
 	NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch', ['modelValue', 'type']),
@@ -51,11 +51,11 @@ const fields = [
 	{ key: 'rows', label: 'Rows', kind: 'text', type: 'number' },
 ]
 
-function open (values = {}) {
-  return mount(ExportOptionFields, { props: { fields, values } })
+function open(values = {}) {
+	return mount(ExportOptionFields, { props: { fields, values } })
 }
-function one (wrapper, name, label) {
-  return wrapper
+function one(wrapper, name, label) {
+	return wrapper
 		.findAllComponents({ name })
 		.find((component) => component.props('label') === label)
 }
@@ -64,7 +64,9 @@ describe('ExportOptionFields', () => {
 	it('REQ-SCH-010: draws one control per field, by kind, in order', () => {
 		const wrapper = open()
 
-		expect(wrapper.findAll('[class^="Nc"]').map((el) => el.classes()[0])).toEqual([
+		expect(
+			wrapper.findAll('[class^="Nc"]').map((el) => el.classes()[0]),
+		).toEqual([
 			'NcCheckboxRadioSwitch',
 			'NcSelect',
 			'NcPasswordField',
@@ -83,8 +85,14 @@ describe('ExportOptionFields', () => {
 			rows: 25,
 		})
 
-		expect(wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).props('modelValue')).toBe(true)
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toEqual({
+		expect(
+			wrapper
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
+				.props('modelValue'),
+		).toBe(true)
+		expect(
+			wrapper.findComponent({ name: 'NcSelect' }).props('modelValue'),
+		).toEqual({
 			id: 'xlsx',
 			label: 'Excel',
 		})
@@ -97,8 +105,14 @@ describe('ExportOptionFields', () => {
 	it('REQ-SCH-010: a switch is on only for true, and a select with no match shows nothing', () => {
 		const wrapper = open({ header: 'yes', format: 'pdf' })
 
-		expect(wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).props('modelValue')).toBe(false)
-		expect(wrapper.findComponent({ name: 'NcSelect' }).props('modelValue')).toBeNull()
+		expect(
+			wrapper
+				.findComponent({ name: 'NcCheckboxRadioSwitch' })
+				.props('modelValue'),
+		).toBe(false)
+		expect(
+			wrapper.findComponent({ name: 'NcSelect' }).props('modelValue'),
+		).toBeNull()
 	})
 
 	it('REQ-SCH-010: a saved secret reads as saved, any other helper is the field help', () => {
@@ -108,18 +122,32 @@ describe('ExportOptionFields', () => {
 		expect(one(saved, 'NcPasswordField', 'Token').props('helperText')).toBe(
 			'Saved. Leave it as it is to keep it, or type a new one.',
 		)
-		expect(one(fresh, 'NcPasswordField', 'Token').props('helperText')).toBe('A bearer token')
-		expect(one(fresh, 'NcTextArea', 'Note').props('helperText')).toBe('Shown to recipients')
+		expect(one(fresh, 'NcPasswordField', 'Token').props('helperText')).toBe(
+			'A bearer token',
+		)
+		expect(one(fresh, 'NcTextArea', 'Note').props('helperText')).toBe(
+			'Shown to recipients',
+		)
 	})
 
 	it('REQ-SCH-010: emits update(key, value) for every kind of change', async () => {
 		const wrapper = open()
 
-		await wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', true)
-		await wrapper.findComponent({ name: 'NcSelect' }).vm.$emit('update:modelValue', { id: 'csv', label: 'CSV' })
-		await one(wrapper, 'NcPasswordField', 'Token').vm.$emit('update:modelValue', 'new')
+		await wrapper
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', true)
+		await wrapper
+			.findComponent({ name: 'NcSelect' })
+			.vm.$emit('update:modelValue', { id: 'csv', label: 'CSV' })
+		await one(wrapper, 'NcPasswordField', 'Token').vm.$emit(
+			'update:modelValue',
+			'new',
+		)
 		await one(wrapper, 'NcTextArea', 'Note').vm.$emit('update:modelValue', 'Hi')
-		await one(wrapper, 'NcTextField', 'Name').vm.$emit('update:modelValue', 'Report')
+		await one(wrapper, 'NcTextField', 'Name').vm.$emit(
+			'update:modelValue',
+			'Report',
+		)
 
 		expect(wrapper.emitted('update')).toEqual([
 			['header', true],
@@ -138,6 +166,10 @@ describe('ExportOptionFields', () => {
 		await rows.vm.$emit('update:modelValue', '')
 		await rows.vm.$emit('update:modelValue', 'many')
 
-		expect(wrapper.emitted('update')).toEqual([['rows', 40], ['rows', null], ['rows', null]])
+		expect(wrapper.emitted('update')).toEqual([
+			['rows', 40],
+			['rows', null],
+			['rows', null],
+		])
 	})
 })

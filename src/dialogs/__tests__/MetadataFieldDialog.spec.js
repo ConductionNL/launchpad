@@ -17,7 +17,14 @@ vi.mock('@nextcloud/l10n', () => ({ t: (_app, text) => text }))
 vi.mock('@conduction/nextcloud-vue', () => ({
 	CnDialog: {
 		name: 'CnDialog',
-		props: ['name', 'kicker', 'primaryLabel', 'primaryDisabled', 'loading', 'error'],
+		props: [
+			'name',
+			'kicker',
+			'primaryLabel',
+			'primaryDisabled',
+			'loading',
+			'error',
+		],
 		emits: ['primary', 'close', 'closing'],
 		render() {
 			return h('section', {}, this.$slots.default?.())
@@ -50,19 +57,25 @@ const selectField = {
 	required: 1,
 }
 
-function open (field, props = {}) {
-  return mount(MetadataFieldDialog, { props: { field, typeName: 'Selection', ...props } })
+function open(field, props = {}) {
+	return mount(MetadataFieldDialog, {
+		props: { field, typeName: 'Selection', ...props },
+	})
 }
 const dialog = (wrapper) => wrapper.findComponent({ name: 'CnDialog' })
-function input (wrapper, label) {
-  return wrapper
+function input(wrapper, label) {
+	return wrapper
 		.findAllComponents({ name: 'NcTextField' })
 		.find((field) => field.props('label') === label)
 }
 
 describe('splitOptions', () => {
 	it('REQ-ADM-037: trims each option and drops blanks', () => {
-		expect(splitOptions(' North ,South,, ,East ')).toEqual(['North', 'South', 'East'])
+		expect(splitOptions(' North ,South,, ,East ')).toEqual([
+			'North',
+			'South',
+			'East',
+		])
 		expect(splitOptions('')).toEqual([])
 		expect(splitOptions(null)).toEqual([])
 	})
@@ -79,12 +92,19 @@ describe('MetadataFieldDialog', () => {
 	})
 
 	it('REQ-ADM-037: offers options only for a select or multi-select type', () => {
-		expect(input(open(textField), 'Options, separated by commas')).toBeUndefined()
 		expect(
-			input(open(selectField), 'Options, separated by commas').props('modelValue'),
+			input(open(textField), 'Options, separated by commas'),
+		).toBeUndefined()
+		expect(
+			input(open(selectField), 'Options, separated by commas').props(
+				'modelValue',
+			),
 		).toBe('North, South')
 		expect(
-			input(open({ ...selectField, type: 'multi-select' }), 'Options, separated by commas'),
+			input(
+				open({ ...selectField, type: 'multi-select' }),
+				'Options, separated by commas',
+			),
 		).toBeDefined()
 	})
 
@@ -110,18 +130,23 @@ describe('MetadataFieldDialog', () => {
 			.vm.$emit('update:modelValue', true)
 		await dialog(wrapper).vm.$emit('primary')
 
-		expect(wrapper.emitted('save')).toEqual([[{ label: 'Team name', required: 1 }]])
+		expect(wrapper.emitted('save')).toEqual([
+			[{ label: 'Team name', required: 1 }],
+		])
 	})
 
 	it('REQ-ADM-037: Save sends Required as 0 for a field that is not required and for one switched off', async () => {
 		const wrapper = open(textField)
-		const required = () => wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' })
+		const required = () =>
+			wrapper.findComponent({ name: 'NcCheckboxRadioSwitch' })
 
 		await dialog(wrapper).vm.$emit('primary')
 		expect(wrapper.emitted('save')[0]).toEqual([{ label: 'Team', required: 0 }])
 
 		const mandatory = open(selectField)
-		await mandatory.findComponent({ name: 'NcCheckboxRadioSwitch' }).vm.$emit('update:modelValue', false)
+		await mandatory
+			.findComponent({ name: 'NcCheckboxRadioSwitch' })
+			.vm.$emit('update:modelValue', false)
 		await dialog(mandatory).vm.$emit('primary')
 		expect(mandatory.emitted('save')[0][0].required).toBe(0)
 		expect(required().props('modelValue')).toBe(false)

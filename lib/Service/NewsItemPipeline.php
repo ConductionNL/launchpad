@@ -57,6 +57,8 @@ class NewsItemPipeline {
 	 * @param string $sourceTitle Title to show for the feed.
 	 *
 	 * @return array<int, array<string, mixed>> The items.
+	 *
+	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function parse(string $feedContent, string $sourceUrl, string $sourceTitle): array {
 		$this->feedParser ??= new NewsFeedParser(logger: $this->logger);
@@ -117,6 +119,8 @@ class NewsItemPipeline {
 	 * @param array<int, array<string, mixed>> $items The items.
 	 *
 	 * @return array<int, array<string, mixed>> The items, newest first.
+	 *
+	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sortByDate(array $items): array {
 		$sortable = $items;
@@ -131,6 +135,8 @@ class NewsItemPipeline {
 	 * @param string $html Raw summary HTML.
 	 *
 	 * @return string The sanitised HTML.
+	 *
+	 * @spec openspec/specs/news-widget/spec.md
 	 */
 	public function sanitise(string $html): string {
 		return (new NewsSummarySanitiser())->sanitise(html: $html);

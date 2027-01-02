@@ -37,7 +37,8 @@ describe('label widget in the registry', () => {
 	})
 
 	it('offers label as a selectable type, distinct from text', async () => {
-		const { listWidgetTypes, getWidgetTypeEntry } = await import('../widgetRegistry.js')
+		const { listWidgetTypes, getWidgetTypeEntry } =
+			await import('../widgetRegistry.js')
 		const types = listWidgetTypes()
 
 		expect(types).toContain('label')
@@ -52,6 +53,8 @@ describe('label widget in the registry', () => {
 		const { getWidgetTypeEntry } = await import('../widgetRegistry.js')
 
 		expect(getWidgetTypeEntry('label').form).toBeTruthy()
-		expect(getWidgetTypeEntry('label').form).not.toBe(getWidgetTypeEntry('text').form)
+		expect(getWidgetTypeEntry('label').form).not.toBe(
+			getWidgetTypeEntry('text').form,
+		)
 	})
 })

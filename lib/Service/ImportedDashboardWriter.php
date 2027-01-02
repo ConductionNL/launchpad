@@ -68,23 +68,32 @@ class ImportedDashboardWriter {
 	 * @param MetadataFieldImport|null   $fields          Matches, creates and assigns metadata fields (REQ-EXIM-006).
 	 */
 	public function __construct(
-		DashboardMapper $dashboardMapper,
-		WidgetPlacementMapper $placementMapper,
+		private readonly DashboardMapper $dashboardMapper,
+		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly IDBConnection $db,
-		LoggerInterface $logger,
-		?TitlePlacementService $titles = null,
-		?MetadataFieldImport $fields = null,
+		private readonly LoggerInterface $logger,
+		private readonly ?TitlePlacementService $titles = null,
+		private readonly ?MetadataFieldImport $fields = null,
 	) {
 		$this->checks   = new DashboardImportChecks(fields: $fields, logger: $logger);
-		$this->inserter = new ImportedDashboardInserter(
-			dashboardMapper: $dashboardMapper,
-			placementMapper: $placementMapper,
-			logger: $logger,
-			checks: $this->checks,
-			titles: $titles,
-			fields: $fields
-		);
+		$this->inserter = $this->newInserter();
 	}//end __construct()
+
+	/**
+	 * The inserter that stores each dashboard of the batch with its placements.
+	 *
+	 * @return ImportedDashboardInserter
+	 */
+	private function newInserter(): ImportedDashboardInserter {
+		return new ImportedDashboardInserter(
+			dashboardMapper: $this->dashboardMapper,
+			placementMapper: $this->placementMapper,
+			logger: $this->logger,
+			checks: $this->checks,
+			titles: $this->titles,
+			fields: $this->fields
+		);
+	}//end newInserter()
 
 	/**
 	 * Why a dashboard of the batch cannot be imported, or null when it can.

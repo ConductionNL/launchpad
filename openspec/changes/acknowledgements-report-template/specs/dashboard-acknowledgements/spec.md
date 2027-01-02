@@ -10,6 +10,15 @@ The read-receipt report of an announcement MUST be the report template `acknowle
 - WHEN the template `acknowledgements` renders through the engine for the same announcement key and content version
 - THEN every figure equals the old output, or this change names each deliberate difference
 
+#### Scenario: Pending and overdue come from the engine
+
+- GIVEN a request object listing the audience of one announcement version, and receipts from part of that audience
+- WHEN the template renders its `pending` and `overdue` sections
+- THEN `pending` counts the audience members with no receipt for the same announcement key and content version, and `overdue` counts those members only when the request's deadline lies before today
+- AND neither count is stored by launchpad
+
+Deliberate differences from `AcknowledgementService::report()`: the old `overdue` is a yes/no flag for the announcement, the template's `overdue` is the number of readers still pending past the deadline (non-zero exactly when the old flag is true and someone is pending); the template's `acknowledged` counts every receipt of the version, the old `acknowledgedCount` only receipts of readers in the current audience.
+
 #### Scenario: The screen and the route read the engine
 
 - GIVEN the read-receipt report in launchpad

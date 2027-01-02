@@ -4,7 +4,7 @@
 - [x] 2. Repair step that copies existing receipts once, without secrets or tokens
 - [x] 2a. New receipts are written into the register too, once the copy has finished (AcknowledgementReceiptStore::recordNew)
 - [x] 2b. Spec delta for the template and the register objects (REQ-ACK-013, REQ-ACK-014)
-- [ ] 3. (audience stored on each report and refreshed hourly by RefreshAcknowledgementRequestsJob; pending and overdue in the template still to do) Report template `acknowledgements` in launchpad's register configuration
+- [x] 3. Report template `acknowledgements` in launchpad's register configuration (audience stored on each report and refreshed hourly by RefreshAcknowledgementRequestsJob; pending and overdue through the engine's `difference` section)
 - [ ] 4. Parity test: the template's figures equal `AcknowledgementService::report()` on a fixture
 - [ ] 5. Report and CSV routes answer from the engine render; the frontend reads it
 - [ ] 6. Remove the old report code, its routes and tests; gate-119's count does not rise

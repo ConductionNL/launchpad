@@ -98,7 +98,30 @@ class AcknowledgementSchemasTest extends TestCase {
 		$this->assertSame('acknowledgement_receipt', $template['dataSource']['schema']);
 		$this->assertSame(['announcementKey', 'contentVersion'], array_column($template['parameters'], 'name'));
 		$this->assertSame(['$param' => 'contentVersion'], $template['dataSource']['filters']['contentVersion']);
-		$this->assertSame(['acknowledged', 'perReader', 'perDay'], array_column($template['sections'], 'key'));
+		$this->assertSame(['acknowledged', 'pending', 'overdue', 'perReader', 'perDay'], array_column($template['sections'], 'key'));
 		$this->assertContains('csv', $template['formats']);
 	}//end testTheTemplateCountsTheReceiptsOfOneVersion()
+
+	/**
+	 * Pending and overdue are the audience of the version minus its receipts, worked out by the engine.
+	 *
+	 * @return void
+	 */
+	public function testPendingAndOverdueSubtractTheReceiptsFromTheAudience(): void {
+		$sections = array_column(self::fragment()['components']['objects'][0]['sections'], null, 'key');
+		$expected = [
+			'from'     => ['schema' => 'acknowledgement_request', 'expand' => 'audience'],
+			'subtract' => 'acknowledgement_receipt',
+			'on'       => [['from' => 'audience', 'subtract' => 'userId'], 'announcementKey', 'contentVersion'],
+		];
+
+		foreach (['pending', 'overdue'] as $key) {
+			$this->assertSame('metric', $sections[$key]['type']);
+			$this->assertSame($expected, $sections[$key]['difference']);
+			$this->assertSame('resolvedAt', $sections[$key]['dateField']);
+		}
+
+		$this->assertArrayNotHasKey('condition', $sections['pending']);
+		$this->assertSame('deadline < TODAY', $sections['overdue']['condition']);
+	}//end testPendingAndOverdueSubtractTheReceiptsFromTheAudience()
 }//end class

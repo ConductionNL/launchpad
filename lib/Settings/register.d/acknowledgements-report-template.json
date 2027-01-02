@@ -120,7 +120,7 @@
     "name": "Read confirmations",
     "slug": "acknowledgements",
     "app": "launchpad",
-    "description": "Who confirmed reading one version of a mandatory-read announcement, and how many did. Rendered per announcement key and content version.",
+    "description": "Who confirmed reading one version of a mandatory-read announcement, how many did, and how many of its audience have not yet (in total and past the deadline). Rendered per announcement key and content version.",
     "parameters": [
      {
       "name": "announcementKey",
@@ -151,6 +151,51 @@
       "key": "acknowledged",
       "title": "Confirmed",
       "type": "total"
+     },
+     {
+      "key": "pending",
+      "title": "Not confirmed yet",
+      "type": "metric",
+      "metric": "count",
+      "dateField": "resolvedAt",
+      "difference": {
+       "from": {
+        "schema": "acknowledgement_request",
+        "expand": "audience"
+       },
+       "subtract": "acknowledgement_receipt",
+       "on": [
+        {
+         "from": "audience",
+         "subtract": "userId"
+        },
+        "announcementKey",
+        "contentVersion"
+       ]
+      }
+     },
+     {
+      "key": "overdue",
+      "title": "Not confirmed, past the deadline",
+      "type": "metric",
+      "metric": "count",
+      "dateField": "resolvedAt",
+      "condition": "deadline < TODAY",
+      "difference": {
+       "from": {
+        "schema": "acknowledgement_request",
+        "expand": "audience"
+       },
+       "subtract": "acknowledgement_receipt",
+       "on": [
+        {
+         "from": "audience",
+         "subtract": "userId"
+        },
+        "announcementKey",
+        "contentVersion"
+       ]
+      }
      },
      {
       "key": "perReader",

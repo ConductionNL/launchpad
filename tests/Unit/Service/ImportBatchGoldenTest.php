@@ -28,6 +28,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -94,7 +95,7 @@ class ImportBatchGoldenTest extends TestCase {
 			$this->callback(static fn (array $context): bool => $context['uuid'] === 'uuid-e' && $context['exception'] instanceof RuntimeException)
 		);
 
-		$service = new ImportService(dashboardMapper: $dashboards, placementMapper: $placements, db: $db, logger: $logger);
+		$service = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $placements, db: $db, logger: $logger));
 		$result = $service->import(zipPath: $path, preserveUuids: true, currentUserId: 'admin');
 		@unlink(filename: $path);
 
@@ -151,12 +152,7 @@ class ImportBatchGoldenTest extends TestCase {
 		$zip->addFromString(name: ($manifest === null ? 'other.json' : 'manifest.json'), content: (string)$manifest);
 		$zip->close();
 
-		$service = new ImportService(
-			dashboardMapper: $this->createMock(DashboardMapper::class),
-			placementMapper: $this->createMock(WidgetPlacementMapper::class),
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$service = new ImportService(dashboardMapper: $this->createMock(DashboardMapper::class), writer: new ImportedDashboardWriter(dashboardMapper: $this->createMock(DashboardMapper::class), placementMapper: $this->createMock(WidgetPlacementMapper::class), db: $this->createMock(IDBConnection::class), logger: $this->createMock(LoggerInterface::class)));
 
 		try {
 			$service->import(zipPath: $path, preserveUuids: false, currentUserId: 'admin');
@@ -169,12 +165,7 @@ class ImportBatchGoldenTest extends TestCase {
 	}
 
 	public function testMissingAndNonZipFilesAreRefused(): void {
-		$service = new ImportService(
-			dashboardMapper: $this->createMock(DashboardMapper::class),
-			placementMapper: $this->createMock(WidgetPlacementMapper::class),
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$service = new ImportService(dashboardMapper: $this->createMock(DashboardMapper::class), writer: new ImportedDashboardWriter(dashboardMapper: $this->createMock(DashboardMapper::class), placementMapper: $this->createMock(WidgetPlacementMapper::class), db: $this->createMock(IDBConnection::class), logger: $this->createMock(LoggerInterface::class)));
 		$text = (string)tempnam(directory: sys_get_temp_dir(), prefix: 'launchpad-import-golden-');
 		file_put_contents($text, 'not a zip');
 
@@ -201,12 +192,7 @@ class ImportBatchGoldenTest extends TestCase {
 		$dashboards = $this->createMock(DashboardMapper::class);
 		$dashboards->method('findByUuid')->willReturn(new Dashboard());
 		$dashboards->expects($this->never())->method('insert');
-		$service = new ImportService(
-			dashboardMapper: $dashboards,
-			placementMapper: $this->createMock(WidgetPlacementMapper::class),
-			db: $this->createMock(IDBConnection::class),
-			logger: $this->createMock(LoggerInterface::class)
-		);
+		$service = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $this->createMock(WidgetPlacementMapper::class), db: $this->createMock(IDBConnection::class), logger: $this->createMock(LoggerInterface::class)));
 
 		$result = $service->import(zipPath: $path, preserveUuids: true, currentUserId: 'admin');
 		@unlink(filename: $path);

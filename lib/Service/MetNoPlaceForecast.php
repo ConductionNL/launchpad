@@ -165,7 +165,7 @@ class MetNoPlaceForecast {
 			&& is_numeric(value: ($first['lat'] ?? null)) === true
 			&& is_numeric(value: ($first['lon'] ?? null)) === true
 		) {
-			$value = $first['lat'] . ',' . $first['lon'];
+			$value = (string) $first['lat'] . ',' . (string) $first['lon'];
 		}
 
 		$ttl = self::MISS_TTL;

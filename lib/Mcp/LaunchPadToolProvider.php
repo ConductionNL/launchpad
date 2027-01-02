@@ -789,6 +789,7 @@ class LaunchPadToolProvider implements IMcpToolProvider {
 	 *
 	 * @spec openspec/changes/mcp-tool-surface/specs/mcp-tools/spec.md
 	 */
+	#[\Override]
 	public function getAppId(): string {
 		return self::APP_ID;
 	}//end getAppId()
@@ -800,6 +801,7 @@ class LaunchPadToolProvider implements IMcpToolProvider {
 	 *
 	 * @spec openspec/changes/mcp-tool-surface/specs/mcp-tools/spec.md
 	 */
+	#[\Override]
 	public function getTools(): array {
 		return self::TOOL_DESCRIPTORS;
 	}//end getTools()
@@ -820,6 +822,7 @@ class LaunchPadToolProvider implements IMcpToolProvider {
 	 * @spec openspec/changes/mcp-tool-surface/tasks.md#task-7
 	 * @spec openspec/changes/mcp-tool-surface/tasks.md#task-29
 	 */
+	#[\Override]
 	public function invokeTool(string $toolId, array $arguments): array {
 		$handler = (self::TOOL_HANDLERS[$toolId] ?? null);
 		if ($handler === null) {

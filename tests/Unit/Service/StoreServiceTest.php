@@ -29,6 +29,7 @@ use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Service\StoreService;
 use OCA\OpenRegister\AppHost\Service\GenericStoreService;
 use OCA\OpenRegister\AppHost\Service\StoreDescriptor;
@@ -125,12 +126,7 @@ class StoreServiceTest extends TestCase {
 			}
 		);
 
-		$importer = new ImportService(
-			dashboardMapper: $dashboards,
-			placementMapper: $placements,
-			db: $this->createMock(IDBConnection::class),
-			logger: new NullLogger(),
-		);
+		$importer = new ImportService(dashboardMapper: $dashboards, writer: new ImportedDashboardWriter(dashboardMapper: $dashboards, placementMapper: $placements, db: $this->createMock(IDBConnection::class), logger: new NullLogger()));
 
 		$discovery = $this->createMock(GenericStoreService::class);
 		$discovery->method('resolve')->willReturn([

@@ -26,6 +26,7 @@ use InvalidArgumentException;
 use OCA\LaunchPad\Db\DashboardMapper;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
 use OCA\LaunchPad\Service\ImportService;
+use OCA\LaunchPad\Service\ImportedDashboardWriter;
 use OCA\LaunchPad\Db\Dashboard;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
@@ -74,12 +75,7 @@ class ImportServiceUuidCollisionTest extends TestCase {
 		parent::setUp();
 		$this->dashboardMapper = $this->createMock(type: DashboardMapper::class);
 		$this->placementMapper = $this->createMock(type: WidgetPlacementMapper::class);
-		$this->service = new ImportService(
-			dashboardMapper: $this->dashboardMapper,
-			placementMapper: $this->placementMapper,
-			db: $this->createMock(type: IDBConnection::class),
-			logger: new NullLogger(),
-		);
+		$this->service = new ImportService(dashboardMapper: $this->dashboardMapper, writer: new ImportedDashboardWriter(dashboardMapper: $this->dashboardMapper, placementMapper: $this->placementMapper, db: $this->createMock(type: IDBConnection::class), logger: new NullLogger()));
 	}
 
 	/**

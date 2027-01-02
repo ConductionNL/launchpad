@@ -1394,6 +1394,11 @@ class DemoSeedScenarioFactsTest extends TestCase {
 
 		$news = self::kvkCard(page: 'Mijn team', title: 'Nieuws van KVK')['styleConfig']['cssVars'];
 		$this->assertSame(expected: '18px', actual: $news['--cn-widget-title-size']);
+
+		$workload = self::kvkCard(page: 'Mijn team', title: 'Werkvoorraad per medewerker')['styleConfig']['cssVars'];
+		foreach (['--cn-widget-accent-width', '--cn-widget-accent-color', '--cn-widget-radius', '--cn-widget-title-size'] as $property) {
+			$this->assertArrayNotHasKey(key: $property, array: $workload, message: 'Werkvoorraad keeps the widget line, it sets no ' . $property);
+		}
 	}//end testTheKvkTeamLeadCardsCarryTheBoardsLineCornersAndTitleSize()
 
 	/**

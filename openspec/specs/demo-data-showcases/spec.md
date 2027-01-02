@@ -826,6 +826,7 @@ draws "Leesverslag H4b: 19 stukken binnen", not one card per record: the school'
 A source's title, reason and action label, and the widget's header note, are reader texts (REQ-WTL-008).
 
 #### Scenario: The mentor opens launchpad (school's Vandaag eerst lists one row per topic)
+@e2e exclude covered by DemoSeedScenarioFactsTest::testTheCollegeMentorAttentionListHasOneRowPerTopic (phpunit, the mentor's list is plain rows, one source per topic, the marking row carries the title "Nakijken" and the count reason); the count shown for `vo-docent-01` needs the loaded learniq example set
 
 - **GIVEN** `occ learniq:example-set:load vo` ran and `occ launchpad:demo:load --seed zuiddrecht-college-boards` ran after it
 - **WHEN** `vo-docent-01` opens `/apps/launchpad/`

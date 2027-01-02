@@ -32,7 +32,11 @@ function writeSource(name: string, body: string): void {
 
 /** Run the guard copied into the throwaway tree, so it scans that tree's src/. */
 function runGuard() {
-	return spawnSync(process.execPath, [join(tree, 'scripts', 'lint-translation-domain.js')], { encoding: 'utf8' })
+	return spawnSync(
+		process.execPath,
+		[join(tree, 'scripts', 'lint-translation-domain.js')],
+		{ encoding: 'utf8' },
+	)
 }
 
 beforeEach(() => {
@@ -47,7 +51,10 @@ afterEach(() => {
 
 describe('lint-translation-domain', () => {
 	it('fails with the file and line of a call under another domain', () => {
-		writeSource('views/Page.js', "const a = t('launchpad', 'Fine')\nconst b = t('mydash', 'New string')\n")
+		writeSource(
+			'views/Page.js',
+			"const a = t('launchpad', 'Fine')\nconst b = t('mydash', 'New string')\n",
+		)
 
 		const result = runGuard()
 
@@ -76,7 +83,10 @@ describe('lint-translation-domain', () => {
 	})
 
 	it('leaves single-argument snippets, variable domains and test folders alone', () => {
-		writeSource('a.js', "// t('Save')\nt(app, 'Dynamic')\nsomething.t('mydash', 'Method call')\n")
+		writeSource(
+			'a.js',
+			"// t('Save')\nt(app, 'Dynamic')\nsomething.t('mydash', 'Method call')\n",
+		)
 		writeSource('__tests__/a.spec.js', "t('mydash', 'In a test')\n")
 
 		const result = runGuard()

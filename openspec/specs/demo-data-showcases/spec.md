@@ -1256,6 +1256,8 @@ row in 2:1, on a grid whose column count holds both exactly, and SHALL draw its 
 - **AND** "Nieuws van KVK" is twice as wide as "Werkinstructies"
 - **AND** the "Team registratie Utrecht" card has a 1px top line and 8px corners
 
+@e2e exclude covered by DemoSeedKvkRegistrationPageTest::testTheStartPageColumnsKeepTheBoardsProportions and ::testTheTeamStripHasAHairlineTopAndRoundedCorners (phpunit, the seeded column spans and card style); the rendered pixel widths at 1440px follow from the spans and are not measured.
+
 ### Requirement: REQ-DEMO-022 The kvk registratie page shows news and instructions on the page ground
 
 The `registratie` dashboard of the seed `kvk-boards` SHALL show "Nieuws van KVK" as a heading on the page ground over

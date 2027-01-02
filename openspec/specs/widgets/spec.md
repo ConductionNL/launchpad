@@ -371,6 +371,7 @@ The widget picker MUST be implemented as a single modal for the creation flow; e
 - WHEN a section holds short fields (a select, a unit, a refresh interval, a title and a colour)
 - THEN they MUST be laid out two per row, as the board draws them (Koppeling | Waarde uit het antwoord, Eenheid | Verversen, Titel | Kleur)
 - AND below 720 px every field MUST take the full width
+- @e2e exclude a CSS media query of the shared Add widget window, not launchpad code or a page of its own: `.cn-add-widget-modal__grid` in nextcloud-vue's `CnAddWidgetModal` lays the fields two per row from `min-width: 720px` and in one column below, and a jsdom test does not evaluate media queries; it was checked live against the board's 640 px dialog when the shared window was built
 
 #### Scenario: Another type means picking again
 

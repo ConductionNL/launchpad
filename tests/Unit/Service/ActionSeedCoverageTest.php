@@ -109,10 +109,11 @@ class ActionSeedCoverageTest extends TestCase {
 
 		$missing = [];
 		foreach ($seedKeys as $key) {
-			// Match requireAction($user, 'key') or RequestGuard's
-			// actionRefusal(action: 'key') - single or double quotes.
+			// Match requireAction($user, 'key'), RequestGuard's
+			// actionRefusal(action: 'key') or ActionCaller's
+			// refusal(userId: ..., action: 'key') - single or double quotes.
 			$quoted = '[\'"]' . preg_quote($key, '/') . '[\'"]\s*\)';
-			$pattern = '/(?:requireAction\s*\([^,]+,\s*|actionRefusal\s*\(\s*(?:action:\s*)?)' . $quoted . '/';
+			$pattern = '/(?:requireAction\s*\([^,]+,\s*|actionRefusal\s*\(\s*(?:action:\s*)?|->refusal\s*\(\s*userId:[^,]+,\s*action:\s*)' . $quoted . '/';
 			if (preg_match($pattern, $combinedSource) !== 1) {
 				$missing[] = $key;
 			}

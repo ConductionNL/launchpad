@@ -790,7 +790,6 @@ export default {
 				'launchpad',
 				'Launchpad administration: {tab}',
 				{ tab: label },
-				undefined,
 				{ escape: false },
 			)
 		},

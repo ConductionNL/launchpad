@@ -123,11 +123,6 @@ describe('handOverOffTheWorkspace', () => {
 	const manifest = {
 		pages: [
 			{ id: 'Workspace', route: '/', component: 'WorkspaceApp' },
-			{
-				id: 'dashboard-detail',
-				route: '/dashboards/:id',
-				component: 'WorkspaceApp',
-			},
 			{ id: 'Store', route: '/store', type: 'store' },
 		],
 	}

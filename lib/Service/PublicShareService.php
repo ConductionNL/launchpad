@@ -34,10 +34,12 @@ use OCA\LaunchPad\Db\PublicShare;
 use OCA\LaunchPad\Db\PublicShareMapper;
 use OCA\LaunchPad\Db\WidgetPlacement;
 use OCA\LaunchPad\Db\WidgetPlacementMapper;
+use OCA\LaunchPad\Event\DashboardChangedEvent;
 use OCA\LaunchPad\Exception\ShareNotFoundException;
 use OCA\LaunchPad\Exception\SharePasswordRequiredException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\OCS\OCSForbiddenException;
+use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IGroupManager;
 use OCP\Security\Bruteforce\IThrottler;
 use RuntimeException;
@@ -95,6 +97,10 @@ class PublicShareService {
 	 * @param LoggerInterface $logger PSR-3 logger.
 	 * @param WidgetPlacementMapper $placementMapper Widget placement mapper (public render).
 	 * @param PlacementReader|null $reader The published version's widgets (publication-is-a-version REQ-PUB-003).
+	 * @param IEventDispatcher|null $events Announces a changed public link, so cached reference cards are dropped.
+	 *
+	 * @SuppressWarnings(PHPMD.ExcessiveParameterList) Nine collaborators plus the optional event dispatcher
+	 *     that announces changed public links; each is a distinct Nextcloud service the share flows use.
 	 */
 	public function __construct(
 		private readonly PublicShareMapper $shareMapper,
@@ -106,6 +112,7 @@ class PublicShareService {
 		private readonly LoggerInterface $logger,
 		private readonly WidgetPlacementMapper $placementMapper,
 		private readonly ?PlacementReader $reader=null,
+		private readonly ?IEventDispatcher $events=null,
 	) {
 	}//end __construct()
 
@@ -127,6 +134,7 @@ class PublicShareService {
 	 * @throws RuntimeException When the share cannot be stored.
 	 *
 	 * @spec openspec/changes/dashboard-public-share/tasks.md#task-5
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function createPublicShare(
 		string $dashboardUuid,
@@ -142,7 +150,7 @@ class PublicShareService {
 		$this->applyPassword(share: $share, password: $password);
 		$this->applyExpiry(share: $share, expiresAt: $expiresAt);
 
-		return $this->storeShare(share: $share, dashboardUuid: $dashboardUuid);
+		return $this->storeShare(share: $share, dashboard: $dashboard);
 	}//end createPublicShare()
 
 	/**
@@ -241,22 +249,26 @@ class PublicShareService {
 	}//end parseExpiry()
 
 	/**
-	 * Insert the new share and log its creation.
+	 * Insert the new share, log its creation and announce the changed
+	 * public links.
 	 *
-	 * @param PublicShare $share         The new share.
-	 * @param string      $dashboardUuid Dashboard UUID.
+	 * @param PublicShare $share     The new share.
+	 * @param Dashboard   $dashboard The shared dashboard.
 	 *
 	 * @return PublicShare The stored share.
 	 *
 	 * @throws RuntimeException When the share cannot be stored.
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
-	private function storeShare(PublicShare $share, string $dashboardUuid): PublicShare {
+	private function storeShare(PublicShare $share, Dashboard $dashboard): PublicShare {
 		$saved = $this->insertShare(share: $share);
 
 		$this->logger->debug(
-			message: sprintf('launchpad: public share created for dashboard %s', $dashboardUuid),
+			message: sprintf('launchpad: public share created for dashboard %s', (string)$share->getDashboardUuid()),
 			context: ['app' => 'launchpad']
 		);
+		$this->announceChanged(dashboard: $dashboard);
 
 		return $saved;
 	}//end storeShare()
@@ -319,6 +331,7 @@ class PublicShareService {
 	 * @throws ShareNotFoundException When the share does not belong to this dashboard.
 	 *
 	 * @spec openspec/changes/dashboard-public-share/tasks.md#task-5
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
 	 */
 	public function revokeShare(
 		string $dashboardUuid,
@@ -333,20 +346,30 @@ class PublicShareService {
 			dashboardUuid: $dashboardUuid
 		);
 
-		$found = false;
-		foreach ($shares as $s) {
-			if ($s->getId() === $shareId) {
-				$found = true;
-				break;
-			}
-		}
-
-		if ($found === false) {
+		$ids = array_map(callback: static fn (PublicShare $share): int => (int)$share->getId(), array: $shares);
+		if (in_array(needle: $shareId, haystack: $ids, strict: true) === false) {
 			throw new ShareNotFoundException();
 		}
 
 		$this->shareMapper->softRevoke(id: $shareId);
+		$this->announceChanged(dashboard: $dashboard);
 	}//end revokeShare()
+
+	/**
+	 * Announce that a dashboard's public links changed, so its cached
+	 * reference cards are dropped.
+	 *
+	 * @param Dashboard $dashboard The dashboard.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/dashboard-reference-cards/specs/dashboard-references/spec.md#requirement-req-ref-005-cards-are-cached-per-viewer-and-dropped-on-change
+	 */
+	private function announceChanged(Dashboard $dashboard): void {
+		$this->events?->dispatchTyped(
+			new DashboardChangedEvent(dashboardUuid: (string)$dashboard->getUuid(), dashboardId: (int)$dashboard->getId())
+		);
+	}//end announceChanged()
 
 	/**
 	 * Render a share's dashboard content for anonymous access.

@@ -160,26 +160,26 @@ class StoreUpdateService {
 
 		$report = $this->pairing->describe(plan: $plan);
 		$this->pairing->apply(template: $dashboard, plan: $plan);
-		$this->recordUpdate(dashboard: $dashboard, job: $job, plan: $plan);
+		$this->recordUpdate(dashboard: $dashboard, job: $job + ['placedIds' => $this->idsAfter(plan: $plan)]);
 
 		$copies = $this->resyncCopies(dashboard: $dashboard, userId: (string)$job['userId']);
-		return self::updatedReport(version: $job['resolved']['version'], kept: count($own), copies: $copies) + $report;
+		return self::updatedReport(version: $job['resolved']['version'], counts: ['kept' => count($own), 'copies' => $copies]) + $report;
 	}//end apply()
 
 	/**
 	 * Record the new version with the widgets it placed, and keep a version snapshot.
 	 *
 	 * @param Dashboard            $dashboard The installed dashboard.
-	 * @param array<string, mixed> $job       The update job, as apply() takes it.
-	 * @param array<string, mixed> $plan      The applied pairing plan.
+	 * @param array<string, mixed> $job       The update job, as apply() takes it, plus the
+	 *                                        `placedIds` the applied plan left.
 	 *
 	 * @return void
 	 */
-	private function recordUpdate(Dashboard $dashboard, array $job, array $plan): void {
+	private function recordUpdate(Dashboard $dashboard, array $job): void {
 		$this->installs->record(
 			slug: $job['slug'],
 			version: $job['resolved']['version'],
-			dashboard: ['id' => (int)$dashboard->getId(), 'uuid' => (string)$dashboard->getUuid(), 'placementIds' => $this->idsAfter(plan: $plan)]
+			dashboard: ['id' => (int)$dashboard->getId(), 'uuid' => (string)$dashboard->getUuid(), 'placementIds' => $job['placedIds']]
 		);
 
 		$this->followUps->versions->captureSnapshot(
@@ -192,13 +192,13 @@ class StoreUpdateService {
 	/**
 	 * The report of an update, before the pairing's own fields.
 	 *
-	 * @param mixed $version The version the dashboard now has.
-	 * @param int   $kept    The person's own widgets that were kept.
-	 * @param mixed $copies  What re-syncing the copies did.
+	 * @param mixed                $version The version the dashboard now has.
+	 * @param array<string, mixed> $counts  `kept`: the person's own widgets that were kept;
+	 *                                      `copies`: what re-syncing the copies did.
 	 *
 	 * @return array<string, mixed> The report.
 	 */
-	private static function updatedReport(mixed $version, int $kept, mixed $copies): array {
+	private static function updatedReport(mixed $version, array $counts): array {
 		return [
 			'success'    => true,
 			// The store page names every component that is not `installed`; an update has none to name.
@@ -206,8 +206,8 @@ class StoreUpdateService {
 			'upToDate'   => false,
 			'message'    => 'Updated to version ' . $version . '.',
 			'version'    => $version,
-			'kept'       => $kept,
-			'copies'     => $copies,
+			'kept'       => $counts['kept'],
+			'copies'     => $counts['copies'],
 		];
 	}//end updatedReport()
 

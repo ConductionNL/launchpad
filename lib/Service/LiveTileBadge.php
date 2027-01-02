@@ -68,7 +68,8 @@ class LiveTileBadge {
 	 * @return array<int,mixed> The sorted thresholds.
 	 */
 	private function sortedThresholds(array $thresholds): array {
-		$sorted = $thresholds;
+		// A tier that is not an object is dropped first: the sort callback takes arrays only.
+		$sorted = array_values(array: array_filter(array: $thresholds, callback: static fn (mixed $entry): bool => is_array(value: $entry)));
 		usort(
 			array: $sorted,
 			callback: static fn (array $a, array $b): int => ((float)($a['max'] ?? 0)) <=> ((float)($b['max'] ?? 0))

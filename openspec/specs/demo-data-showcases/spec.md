@@ -1661,6 +1661,8 @@ never to the light error background.
 - **THEN** the date line, the greeting, the summary sentence and the figure tiles sit inside the title widget's cell
 - **AND** the figure tiles sit below the summary sentence
 
+@e2e exclude covered by DemoSeedVoorbeeldzakenTeamLeadTest::testTheTitleHoldsItsFiguresBelowTheSummary and ::testTheSummaryAndFiguresCountLive (phpunit, the seeded title widget); that the live counts draw with a real register is not proven here.
+
 #### Scenario: No token set is applied
 
 - **GIVEN** the rijkshuisstijl token set is not applied

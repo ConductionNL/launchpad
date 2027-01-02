@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\LaunchPad\Service;
 
 use Closure;
+use DateTimeImmutable;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Throwable;
@@ -71,12 +72,34 @@ class AcknowledgementRequestStore {
 			'audience'        => array_values(array: $draft->audience),
 			'resolvedAt'      => $resolvedAt,
 		];
-		if ($draft->deadline !== null && $draft->deadline !== '') {
-			$object['deadline'] = $draft->deadline;
+		$deadline = self::deadlineOf(deadline: $draft->deadline);
+		if ($deadline !== null) {
+			$object['deadline'] = $deadline;
 		}
 
 		return ['uuid' => self::uuidOf(key: $draft->announcementKey, version: $draft->contentVersion), 'object' => $object];
 	}//end requestOf()
+
+	/**
+	 * A stored deadline ('Y-m-d', 'Y-m-d H:i:s' or ISO 8601) as the ISO 8601 date-time the register schema requires.
+	 *
+	 * @param string|null $deadline The stored value.
+	 *
+	 * @return string|null The ISO 8601 value, or null when there is no readable deadline.
+	 *
+	 * @spec openspec/changes/acknowledgements-report-template/specs/dashboard-acknowledgements/spec.md#req-ack-014
+	 */
+	private static function deadlineOf(?string $deadline): ?string {
+		if ($deadline === null || $deadline === '') {
+			return null;
+		}
+
+		try {
+			return (new DateTimeImmutable($deadline))->format(DATE_ATOM);
+		} catch (Throwable) {
+			return null;
+		}
+	}//end deadlineOf()
 
 	/**
 	 * The fixed object id of one announcement version, so a second resolve updates the same object.

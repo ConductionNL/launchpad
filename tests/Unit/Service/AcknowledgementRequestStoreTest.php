@@ -58,6 +58,21 @@ class AcknowledgementRequestStoreTest extends TestCase {
 	}//end testTheObjectCarriesTheAudienceAndAnOptionalDeadline()
 
 	/**
+	 * A deadline stored as a date or a date and time reaches the register as ISO 8601, so the schema accepts it.
+	 *
+	 * @return void
+	 */
+	public function testAStoredDeadlineIsWrittenAsIso8601(): void {
+		$date = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 1, ['anna'], '2027-01-15'), '2026-12-28T10:00:00+00:00');
+		$time = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 1, ['anna'], '2027-01-15 08:30:00'), '2026-12-28T10:00:00+00:00');
+		$bad  = AcknowledgementRequestStore::requestOf(new AcknowledgementRequestDraft('policy', 1, ['anna'], 'not a date'), '2026-12-28T10:00:00+00:00');
+
+		$this->assertMatchesRegularExpression('/^2027-01-15T00:00:00[+-]\d{2}:\d{2}$/', $date['object']['deadline']);
+		$this->assertMatchesRegularExpression('/^2027-01-15T08:30:00[+-]\d{2}:\d{2}$/', $time['object']['deadline']);
+		$this->assertArrayNotHasKey('deadline', $bad['object']);
+	}//end testAStoredDeadlineIsWrittenAsIso8601()
+
+	/**
 	 * A save goes to OpenRegister as a system write, updating the object the uuid names.
 	 *
 	 * @return void

@@ -772,6 +772,8 @@ person of the set, in Dutch with an English translation, without creating or cha
 - **WHEN** `vo-docent-03` or `vo-docent-12` opens `/apps/launchpad/`
 - **THEN** she sees the instructors' page Mijn werkdag with Vandaag eerst, Mijn werk and Van de school
 
+@e2e exclude covered by `tests/Unit/Service/DemoSeedCollegeTeacherPageTest.php::testTheTeachersLandOnMijnWerkdag` and `::testTheTeacherPageShowsVandaagEerstMijnWerkAndVanDeSchool` (phpunit, the seeded page, its audience and the order of its cards)
+
 #### Scenario: A pupil opens launchpad
 
 - **GIVEN** the same install
@@ -1121,6 +1123,8 @@ contact questions, the agenda, news, mail and recent files, three to a row.
 - **THEN** the first row shows "Mijn werk" (Dossiq cases), "Vragen van het KCC" (Pipelinq tickets) and "Agenda"
 - **AND** the second row shows "Nieuws van KVK", "Mail" and "Recente bestanden"
 
+@e2e exclude covered by `tests/Unit/Service/DemoSeedKccPageTest.php::testTheKccPageHasTwoRowsOfThreeCards` (phpunit, the seeded rows and the registers of the first two cards)
+
 ### Requirement: REQ-DEMO-020 The kvk seed's KCC page greets on the page ground
 
 The `kcc` dashboard of the seed `kvk-boards` SHALL open with a header widget that greets the reader with today's date
@@ -1132,6 +1136,8 @@ above the greeting, drawn on the page ground without a card or a page title.
 - **WHEN** `esmee.vos` opens `/apps/launchpad/`
 - **THEN** the page opens with today's date and "Goedemorgen, Esmée" (by time of day) as the heading, without a card
 - **AND** the row "Mijn werk", "Vragen van het KCC", "Agenda" starts directly under it
+
+@e2e exclude covered by `tests/Unit/Service/DemoSeedKccPageTest.php::testTheKccPageGreetsWithTheDateAndTheCardsStartUnderIt` (phpunit, the seeded header and the row under it); the time-of-day wording of the greeting is the title widget's own behaviour
 
 ### Requirement: The kvk Dashboard row bars follow the board
 The kvk seed SHALL colour the row bars of the `kcc` dashboard's "Mijn werk" and "Vragen van het KCC" cards through
